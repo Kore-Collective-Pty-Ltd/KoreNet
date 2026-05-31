@@ -1,0 +1,135 @@
+{
+  "correlationId": "UL-AUTH-MATRIX-F3A15924BDAB",
+  "apiBase": "https://api.korenet.cloud",
+  "modes": {
+    "override_only": [
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": false,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+          },
+          "timestamp": "2026-05-21T11:23:06.2380452Z"
+        }
+      },
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": true,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+            "universalLedger": "reachable"
+          },
+          "timestamp": "2026-05-21T11:23:08.2473683Z"
+        }
+      }
+    ],
+    "jwt_override": [
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": false,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+          },
+          "timestamp": "2026-05-21T11:23:09.6912451Z"
+        }
+      },
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": true,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+            "universalLedger": "reachable"
+          },
+          "timestamp": "2026-05-21T11:23:12.8558649Z"
+        }
+      }
+    ],
+    "jwt_mtls_override": [
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": false,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+          },
+          "timestamp": "2026-05-21T11:23:16.5151822Z"
+        }
+      },
+      {
+        "path": "/api/v1/universal-ledger/blockchain-bridge/readiness",
+        "status": 200,
+        "ok": true,
+        "body": {
+          "success": true,
+          "failGated": true,
+          "status": "healthy",
+          "ready": true,
+          "ullReachable": true,
+          "overrideArmed": true,
+          "sovereignOverride": true,
+          "checks": {
+            "database": "connected",
+            "koreChain": "http://localhost:8080/api/korechain",
+            "universalLedgerEndpoint": "http://ull.korenet.svc:80",
+            "universalLedger": "reachable"
+          },
+          "timestamp": "2026-05-21T11:23:21.1729466Z"
+        }
+      }
+    ]
+  }
+}

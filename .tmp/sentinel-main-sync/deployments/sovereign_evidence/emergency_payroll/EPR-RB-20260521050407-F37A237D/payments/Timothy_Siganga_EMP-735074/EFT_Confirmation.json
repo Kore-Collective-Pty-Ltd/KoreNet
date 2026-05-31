@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-15634F82",
+  "bankSide": "sender",
+  "uetr": "054f4c69-ed22-4fda-b30b-082952654b9e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-735074",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803276.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Timothy Siganga",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:08Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-15634F82",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "206ea0e6398c29ccfcdc0b45142919e41a488de4b29f6a7dc038a39cc8a561e1",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,237 @@
+{
+  "pack_type": "CAISSE_FINANCIAL_GROUP_100M_USD_NCD_FINAL_PACK",
+  "template": "Final NCD",
+  "generation_timestamp": "2026-03-09T01:14:33.054694+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260309_011433/NCD_100M_USD",
+  "ncd_details": {
+    "ncd_id": "CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "isin": "FR1614087237",
+    "cusip": "CAISFG7C1",
+    "coreledger_isin": "CLBK20260309FFCACB",
+    "instrument_kore_id": "KORE-NCD-174D0B84-7466",
+    "principal": 100000000.0,
+    "currency": "USD",
+    "interest_rate": 5.0,
+    "term_years": 5,
+    "issue_date": "2026-03-09",
+    "maturity_date": "2031-03-09",
+    "immediately_callable": true,
+    "immediately_puttable": true,
+    "uetr": "2d49027e-2e9a-4d91-b0bd-9074faa45d42",
+    "kore_id_ref": "KORE-TXN-CFG1-20260309011433-6B300C49"
+  },
+  "registrations": {
+    "isin": "FR1614087237",
+    "cusip": "CAISFG7C1",
+    "clearstream": "CLR-CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "euroclear": "EUR-CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "binance_ref": "BNB-CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "binance_asset_id": "BNB-NCD-C741537E9894",
+    "binance_listing_id": "BNB-LIST-4FC8EDD7",
+    "globally_searchable": true
+  },
+  "issuer": {
+    "bank_name": "Caisse Financial Group",
+    "swift_code": "CAISFGXX",
+    "jurisdiction": "France",
+    "regulator": "Autorite de Controle Prudentiel et de Resolution (ACPR), Banque de France",
+    "address": "56 Rue de Lille, 75007 Paris, France",
+    "treasury_account": "CFG-TREASURY-USD-001"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "address": "70 Kruger Street, President Park AH, Midrand, South Africa"
+  },
+  "isin_registration": {
+    "isin": "FR1614087237",
+    "coreledger_isin": "CLBK20260309FFCACB",
+    "registration_id": "ISIN-REG-9D8967433821",
+    "instrument_type": "NCD",
+    "issuer": "Caisse Financial Group",
+    "holder": "Kore Collective Pty Ltd",
+    "principal": 100000000.0,
+    "currency": "USD",
+    "issue_date": "2026-03-09",
+    "maturity_date": "2031-03-09",
+    "ncd_id": "CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "coreledger_ref": "CLBK2026030947D06F",
+    "deposit_reference": "CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C6CE2C53",
+    "registration_timestamp": "2026-03-09T01:14:33.060864+00:00",
+    "status": "REGISTERED",
+    "registry": "KoreNet ISIN Registry",
+    "registry_bank": "CoreLedger Bank AG",
+    "registry_swift": "CLBKCHZZ",
+    "validation": {
+      "isin_valid": true,
+      "check_digit": "7",
+      "country_code": "FR"
+    },
+    "blockchain_anchor": "8dca23a9d1c809a55bd5e3a0ce18996ad4ba73be4c69f307d1e4d9ffdd03c903",
+    "additional_data": {
+      "listing": "Clearstream Banking S.A.",
+      "euroclear_listing": "Euroclear Bank SA/NV",
+      "binance_listing": "Binance Exchange",
+      "depository_code": "CEDELULLXXX",
+      "euroclear_code": "MABORBEAXXX",
+      "term_years": 5,
+      "interest_rate": 5.0,
+      "day_count": "ACT/360",
+      "payment_frequency": "SEMI_ANNUAL",
+      "instrument_kore_id": "KORE-NCD-174D0B84-7466",
+      "uetr": "2d49027e-2e9a-4d91-b0bd-9074faa45d42",
+      "escrow_id": "KESF-CFG-20260309-98ed738d",
+      "immediately_callable": true,
+      "immediately_puttable": true,
+      "coupon_rate": "5.00%",
+      "globally_searchable": true
+    }
+  },
+  "documents": [
+    {
+      "type": "ncd_long_form_certificate",
+      "filename": "Caisse_Financial_Group_100M_USD_NCD_Long_Form_Certificate_20260309_011433.pdf"
+    },
+    {
+      "type": "ownership_certificate",
+      "filename": "Caisse_Financial_Group_100M_USD_NCD_Ownership_Certificate_20260309_011433.pdf"
+    },
+    {
+      "type": "pacs008_customer_copy",
+      "filename": "Caisse_Financial_Group_100M_PACS008_Customer_Copy_20260309_011433.pdf"
+    },
+    {
+      "type": "mt103_customer_copy",
+      "filename": "Caisse_Financial_Group_100M_MT103_Customer_Copy_20260309_011433.pdf"
+    },
+    {
+      "type": "balance_sheet_location_guide",
+      "filename": "Caisse_Financial_Group_100M_Balance_Sheet_Location_Guide_20260309_011433.pdf"
+    },
+    {
+      "type": "black_screen",
+      "filename": "BlackScreen_100M_CFG-NCD-100MUSD-5Y-20260309-C6CE2C53_20260309_011433.png"
+    },
+    {
+      "type": "isin_cusip_registration",
+      "filename": "Caisse_Financial_Group_100M_ISIN_CUSIP_Registration_20260309_011433.pdf"
+    },
+    {
+      "type": "clearstream_registration",
+      "filename": "Caisse_Financial_Group_100M_Clearstream_Registration_20260309_011433.pdf"
+    },
+    {
+      "type": "clearstream_screenshot",
+      "filename": "Clearstream_Screenshot_100M_20260309_011433.png"
+    },
+    {
+      "type": "euroclear_registration",
+      "filename": "Caisse_Financial_Group_100M_Euroclear_Registration_20260309_011433.pdf"
+    },
+    {
+      "type": "euroclear_screenshot",
+      "filename": "Euroclear_Screenshot_100M_20260309_011433.png"
+    },
+    {
+      "type": "binance_registration",
+      "filename": "Caisse_Financial_Group_100M_Binance_Registration_20260309_011433.pdf"
+    }
+  ],
+  "contacts": {
+    "caisse_treasury": {
+      "department": "Caisse Financial Group Treasury Operations",
+      "contact_name": "Treasury Operations Desk",
+      "phone": "+33 1 58 50 00 00",
+      "email": "treasury.operations@caissefinancialgroup.com",
+      "swift": "CAISFGXX",
+      "address": "56 Rue de Lille, 75007 Paris, France"
+    },
+    "clearstream": {
+      "department": "Clearstream Banking S.A.",
+      "contact_name": "Client Services",
+      "phone": "+352 243-0",
+      "email": "client.services@clearstream.com",
+      "swift": "CEDELULLXXX",
+      "address": "42 Avenue JF Kennedy, L-1855 Luxembourg"
+    },
+    "euroclear": {
+      "department": "Euroclear Bank SA/NV",
+      "contact_name": "Client Services",
+      "phone": "+32 2 326 1211",
+      "email": "client.services@euroclear.com",
+      "swift": "MABORBEAXXX",
+      "address": "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium"
+    },
+    "korenet_treasury": {
+      "department": "KoreNet Treasury Operations",
+      "contact_name": "Treasury Desk",
+      "email": "treasury@korenet.cloud",
+      "phone": "+27 11 000 0000"
+    },
+    "korenet_settlement": {
+      "department": "KoreNet Settlement Desk",
+      "contact_name": "Settlement Operations",
+      "email": "settlement@korenet.cloud"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.266152+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.266163+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.266167+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.266170+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

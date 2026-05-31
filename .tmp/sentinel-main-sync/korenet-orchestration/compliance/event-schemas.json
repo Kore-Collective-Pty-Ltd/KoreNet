@@ -1,0 +1,433 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.korenet.cloud/events/v1/event-schemas.json",
+  "title": "KoreNet Event and Command Schemas",
+  "description": "Canonical JSON schemas for all KoreNet Service Bus command and event payloads. These schemas are the authoritative contract between producers and consumers. The Executor Logic App validates every inbound command against the PaymentCommand or SettlementCommand schema before processing. Violations produce a ComplianceErrorEvent and result in a hard stop.",
+
+  "definitions": {
+
+    "settlementRail": {
+      "description": "The settlement rail for this transaction. EXACTLY ONE rail must be chosen. Mixed-rail narratives are a compliance violation.",
+      "type": "string",
+      "enum": ["SAMOS_RTGS", "SWIFT_MT103", "SWIFT_MX_PACS008"]
+    },
+
+    "uetr": {
+      "description": "SWIFT Unique End-to-End Transaction Reference. UUID v4 format (8-4-4-4-12). REQUIRED for all SWIFT rails. MUST be absent for SAMOS_RTGS.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+
+    "correlationId": {
+      "description": "Workflow correlation identifier. UUID v4. Propagated unchanged through the entire event chain for end-to-end traceability.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+
+    "commandId": {
+      "description": "Unique identifier for this command instance. UUID v4. Used for idempotency and duplicate detection on the Service Bus topic.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+
+    "iso8601DateTime": {
+      "description": "ISO 8601 datetime with timezone offset. Example: 2026-05-06T10:30:00+02:00",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+
+    "monetaryAmount": {
+      "description": "Monetary amount. Decimal with up to 2 decimal places. Must be positive.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "multipleOf": 0.01
+    },
+
+    "iso4217Currency": {
+      "description": "ISO 4217 3-letter currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+
+    "samosSupportingFields": {
+      "description": "Fields required exclusively when rail = SAMOS_RTGS. UETR must NOT be present.",
+      "type": "object",
+      "required": ["samosQueueId", "samosBranchCode"],
+      "properties": {
+        "samosQueueId": {
+          "type": "string",
+          "description": "SAMOS queue identifier assigned by the originating bank's RTGS interface.",
+          "minLength": 1,
+          "maxLength": 35
+        },
+        "samosBranchCode": {
+          "type": "string",
+          "description": "SARB-assigned branch code of the originating bank.",
+          "pattern": "^[0-9]{6}$"
+        },
+        "samosParticipantId": {
+          "type": "string",
+          "description": "SARB SAMOS participant identifier.",
+          "minLength": 1,
+          "maxLength": 11
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "swiftSupportingFields": {
+      "description": "Fields required exclusively when rail = SWIFT_MT103 or SWIFT_MX_PACS008. UETR MUST be present and valid UUID v4.",
+      "type": "object",
+      "required": ["uetr", "swiftChargesCode"],
+      "properties": {
+        "uetr": { "$ref": "#/definitions/uetr" },
+        "swiftBic": {
+          "type": "string",
+          "description": "BIC (SWIFT address) of the receiving financial institution.",
+          "pattern": "^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+        },
+        "correspondentBic": {
+          "type": "string",
+          "description": "Correspondent/intermediary BIC if applicable. Nostro/vostro involvement must be noted.",
+          "pattern": "^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+        },
+        "swiftChargesCode": {
+          "type": "string",
+          "description": "SWIFT charges field (field 71A). Must be consistent with transaction terms.",
+          "enum": ["OUR", "SHA", "BEN"]
+        },
+        "mxMessageId": {
+          "type": "string",
+          "description": "ISO 20022 MX message identifier. Required for SWIFT_MX_PACS008 rail.",
+          "maxLength": 35
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "kycAmlFields": {
+      "description": "KYC/AML attestation fields. Required on all Payment and Settlement commands for large-value transfers.",
+      "type": "object",
+      "required": ["amlScreeningRef", "sanctionsScreeningRef", "kycStatus"],
+      "properties": {
+        "amlScreeningRef": {
+          "type": "string",
+          "description": "AML screening reference number from the compliance system.",
+          "minLength": 1
+        },
+        "sanctionsScreeningRef": {
+          "type": "string",
+          "description": "Sanctions screening reference number.",
+          "minLength": 1
+        },
+        "kycStatus": {
+          "type": "string",
+          "description": "KYC status at time of transaction.",
+          "enum": ["VERIFIED", "ENHANCED_DUE_DILIGENCE", "PENDING_REVIEW"]
+        },
+        "economicPurpose": {
+          "type": "string",
+          "description": "Documented economic purpose of the transfer.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "sourcesOfFundsRef": {
+          "type": "string",
+          "description": "Reference to the source-of-funds documentation in the document management system.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "dualAuthFields": {
+      "description": "4-eyes (dual authorisation) attestation. Required for all large-value transfers.",
+      "type": "object",
+      "required": ["firstApproverRef", "secondApproverRef", "approvalTimestamp"],
+      "properties": {
+        "firstApproverRef": {
+          "type": "string",
+          "description": "Identity reference (UPN or employee ID) of the first authorising officer.",
+          "minLength": 1
+        },
+        "secondApproverRef": {
+          "type": "string",
+          "description": "Identity reference of the second authorising officer. Must differ from firstApproverRef.",
+          "minLength": 1
+        },
+        "approvalTimestamp": { "$ref": "#/definitions/iso8601DateTime" },
+        "treasuryMandateRef": {
+          "type": "string",
+          "description": "Reference to the treasury mandate document authorising this limit.",
+          "minLength": 1
+        },
+        "riskClassification": {
+          "type": "string",
+          "description": "Risk classification per treasury risk framework.",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "BaseCommand": {
+      "description": "Fields common to all KoreNet command payloads.",
+      "type": "object",
+      "required": ["commandId", "commandType", "correlationId", "issuedBy", "issuedAt"],
+      "properties": {
+        "commandId":     { "$ref": "#/definitions/commandId" },
+        "commandType":   { "type": "string" },
+        "correlationId": { "$ref": "#/definitions/correlationId" },
+        "issuedBy": {
+          "type": "string",
+          "description": "Identity of the AI agent or user that issued this command (UPN or service principal client ID).",
+          "minLength": 1
+        },
+        "issuedAt": { "$ref": "#/definitions/iso8601DateTime" },
+        "metadata": {
+          "type": "object",
+          "description": "Optional extensible metadata bag. Must not be used to carry fields required by schema.",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "BaseEvent": {
+      "description": "Fields common to all KoreNet event payloads.",
+      "type": "object",
+      "required": ["eventId", "eventType", "correlationId", "occurredAt", "source"],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Unique event identifier. UUID v4."
+        },
+        "eventType":     { "type": "string" },
+        "correlationId": { "$ref": "#/definitions/correlationId" },
+        "commandId":     { "$ref": "#/definitions/commandId" },
+        "occurredAt":    { "$ref": "#/definitions/iso8601DateTime" },
+        "source": {
+          "type": "string",
+          "description": "Originating workflow or service name.",
+          "minLength": 1
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["INFO", "WARNING", "HIGH", "CRITICAL"]
+        }
+      }
+    }
+  },
+
+  "PaymentCommand": {
+    "description": "Command to execute a payment. Placed on korenet-commands by the AI orchestrator. The Executor Logic App validates and routes this command. Mixed-rail narratives are rejected immediately.",
+    "allOf": [{ "$ref": "#/definitions/BaseCommand" }],
+    "type": "object",
+    "required": ["commandType", "settlementRail", "amount", "currency", "valueDate", "originatorAccountId", "beneficiaryAccountId", "kycAml", "dualAuth"],
+    "properties": {
+      "commandType": { "type": "string", "const": "Payment" },
+      "settlementRail": { "$ref": "#/definitions/settlementRail" },
+      "amount":    { "$ref": "#/definitions/monetaryAmount" },
+      "currency":  { "$ref": "#/definitions/iso4217Currency" },
+      "valueDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Value date in ISO 8601 date format (YYYY-MM-DD)."
+      },
+      "originatorAccountId": { "type": "string", "minLength": 1 },
+      "beneficiaryAccountId": { "type": "string", "minLength": 1 },
+      "remittanceInfo": {
+        "type": "string",
+        "description": "Payment narrative / remittance information.",
+        "maxLength": 140
+      },
+      "samosSupportingFields": { "$ref": "#/definitions/samosSupportingFields" },
+      "swiftSupportingFields":  { "$ref": "#/definitions/swiftSupportingFields" },
+      "kycAml":   { "$ref": "#/definitions/kycAmlFields" },
+      "dualAuth": { "$ref": "#/definitions/dualAuthFields" }
+    },
+    "allOf": [
+      {
+        "description": "Rail separation rule: if rail = SAMOS_RTGS, samosSupportingFields is required and swiftSupportingFields must be absent.",
+        "if":   { "properties": { "settlementRail": { "const": "SAMOS_RTGS" } } },
+        "then": {
+          "required": ["samosSupportingFields"],
+          "not": { "required": ["swiftSupportingFields"] }
+        }
+      },
+      {
+        "description": "Rail separation rule: if rail = SWIFT_MT103 or SWIFT_MX_PACS008, swiftSupportingFields (with UETR) is required and samosSupportingFields must be absent.",
+        "if":   { "properties": { "settlementRail": { "enum": ["SWIFT_MT103", "SWIFT_MX_PACS008"] } } },
+        "then": {
+          "required": ["swiftSupportingFields"],
+          "not": { "required": ["samosSupportingFields"] }
+        }
+      }
+    ],
+    "additionalProperties": false
+  },
+
+  "SettlementCommand": {
+    "description": "Command to finalise settlement of a payment. References the originating PaymentCommand. Applies the same rail-separation enforcement.",
+    "allOf": [{ "$ref": "#/definitions/BaseCommand" }],
+    "type": "object",
+    "required": ["commandType", "paymentCommandId", "settlementRail", "amount", "currency", "valueDate"],
+    "properties": {
+      "commandType":      { "type": "string", "const": "Settlement" },
+      "paymentCommandId": { "$ref": "#/definitions/commandId" },
+      "settlementRail":   { "$ref": "#/definitions/settlementRail" },
+      "amount":    { "$ref": "#/definitions/monetaryAmount" },
+      "currency":  { "$ref": "#/definitions/iso4217Currency" },
+      "valueDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "samosSupportingFields": { "$ref": "#/definitions/samosSupportingFields" },
+      "swiftSupportingFields":  { "$ref": "#/definitions/swiftSupportingFields" }
+    },
+    "additionalProperties": false
+  },
+
+  "ComplianceCommand": {
+    "description": "Command to trigger a compliance check (AML, KYC, sanctions, rule evaluation).",
+    "allOf": [{ "$ref": "#/definitions/BaseCommand" }],
+    "type": "object",
+    "required": ["commandType", "entityId", "entityType", "checkType"],
+    "properties": {
+      "commandType": { "type": "string", "const": "Compliance" },
+      "entityId":    { "type": "string", "minLength": 1 },
+      "entityType":  { "type": "string", "enum": ["Account", "Transaction", "Counterparty", "Document"] },
+      "checkType":   { "type": "string", "enum": ["AML", "KYC", "Sanctions", "RailSeparation", "EvidencePack"] },
+      "referenceId": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+
+  "InfrastructureCommand": {
+    "description": "Command for platform/infrastructure operations (scaling, health checks, rotation triggers, etc.).",
+    "allOf": [{ "$ref": "#/definitions/BaseCommand" }],
+    "type": "object",
+    "required": ["commandType", "operation"],
+    "properties": {
+      "commandType": { "type": "string", "const": "Infrastructure" },
+      "operation":   { "type": "string", "minLength": 1 },
+      "targetResourceId": { "type": "string" },
+      "parameters":  { "type": "object", "additionalProperties": true }
+    },
+    "additionalProperties": false
+  },
+
+  "PaymentExecutedEvent": {
+    "description": "Emitted to korenet-events when a payment command has been successfully handed off to the payment service for execution.",
+    "allOf": [{ "$ref": "#/definitions/BaseEvent" }],
+    "type": "object",
+    "required": ["eventType", "settlementRail", "amount", "currency", "valueDate", "originatorAccountId", "beneficiaryAccountId"],
+    "properties": {
+      "eventType":            { "type": "string", "const": "PaymentExecuted" },
+      "settlementRail":       { "$ref": "#/definitions/settlementRail" },
+      "amount":               { "$ref": "#/definitions/monetaryAmount" },
+      "currency":             { "$ref": "#/definitions/iso4217Currency" },
+      "valueDate":            { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "originatorAccountId":  { "type": "string", "minLength": 1 },
+      "beneficiaryAccountId": { "type": "string", "minLength": 1 },
+      "uetr":                 { "$ref": "#/definitions/uetr" },
+      "samosQueueId":         { "type": "string" }
+    },
+    "additionalProperties": false
+  },
+
+  "ComplianceErrorEvent": {
+    "description": "Emitted to korenet-compliance-errors on any schema validation failure, rail-separation breach, missing UETR, or compliance rule violation. Triggers the Compliance-Approval workflow. HARD STOP — no continuation.",
+    "allOf": [{ "$ref": "#/definitions/BaseEvent" }],
+    "type": "object",
+    "required": ["eventType", "violationType", "reason", "railDetected"],
+    "properties": {
+      "eventType":     { "type": "string", "const": "ComplianceError" },
+      "violationType": {
+        "type": "string",
+        "description": "Machine-readable violation category.",
+        "enum": [
+          "RAIL_SEPARATION_BREACH",
+          "UETR_MISSING_ON_SWIFT_RAIL",
+          "UETR_PRESENT_ON_SAMOS_RAIL",
+          "UETR_INVALID_FORMAT",
+          "SCHEMA_VALIDATION_FAILURE",
+          "KYC_NOT_VERIFIED",
+          "SANCTIONS_FLAG",
+          "AML_FLAG",
+          "DUAL_AUTH_MISSING",
+          "EVIDENCE_PACK_INCOMPLETE",
+          "MIXED_RAIL_NARRATIVE"
+        ]
+      },
+      "reason":        { "type": "string", "description": "Human-readable explanation for audit.", "minLength": 1 },
+      "railDetected":  { "type": "string", "description": "The rail value present in the payload at time of violation." },
+      "fieldPath":     { "type": "string", "description": "JSON path to the offending field, if applicable." },
+      "amount":        { "$ref": "#/definitions/monetaryAmount" },
+      "currency":      { "$ref": "#/definitions/iso4217Currency" },
+      "valueDate":     { "type": "string" },
+      "referenceId":   { "type": "string" }
+    },
+    "additionalProperties": false
+  },
+
+  "ExecutorErrorEvent": {
+    "description": "Emitted to the appropriate *-errors topic when the Executor Logic App encounters a runtime failure (non-compliance). Always includes correlationId, rail, amount, and referenceId for cross-system tracing.",
+    "allOf": [{ "$ref": "#/definitions/BaseEvent" }],
+    "type": "object",
+    "required": ["eventType", "errorType", "workflowRunId"],
+    "properties": {
+      "eventType":     { "type": "string", "const": "ExecutorError" },
+      "errorType":     { "type": "string", "enum": ["HTTP_CALL_FAILURE", "TIMEOUT", "UNKNOWN_COMMAND_TYPE", "DOWNSTREAM_REJECTION", "INTERNAL_ERROR"] },
+      "workflowRunId": { "type": "string", "description": "Logic App workflow run ID for correlation with run history." },
+      "workflowName":  { "type": "string" },
+      "commandType":   { "type": "string" },
+      "settlementRail": { "$ref": "#/definitions/settlementRail" },
+      "amount":        { "$ref": "#/definitions/monetaryAmount" },
+      "currency":      { "$ref": "#/definitions/iso4217Currency" },
+      "valueDate":     { "type": "string" },
+      "referenceId":   { "type": "string" },
+      "scopeResult":   { "type": "object", "description": "Raw Logic App scope result for diagnostics." }
+    },
+    "additionalProperties": false
+  },
+
+  "ContainmentActivatedEvent": {
+    "description": "Emitted to korenet-events when the Containment playbook activates in response to a Sentinel incident.",
+    "allOf": [{ "$ref": "#/definitions/BaseEvent" }],
+    "type": "object",
+    "required": ["eventType", "sentinelIncidentId", "sentinelSeverity"],
+    "properties": {
+      "eventType":          { "type": "string", "const": "ContainmentActivated" },
+      "sentinelIncidentId": { "type": "string", "minLength": 1 },
+      "sentinelSeverity":   { "type": "string", "enum": ["High", "Critical"] },
+      "incidentTitle":      { "type": "string" },
+      "actionsCompleted": {
+        "type": "object",
+        "properties": {
+          "executorHalted":      { "type": "boolean" },
+          "paymentsBlocked":     { "type": "boolean" },
+          "settlementsBlocked":  { "type": "boolean" },
+          "identitiesRevoked":   { "type": "boolean" }
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+
+  "VaultErrorEvent": {
+    "description": "Emitted to korenet-vault-errors on any Key Vault anomaly, rotation failure, or Sentinel vault alert.",
+    "allOf": [{ "$ref": "#/definitions/BaseEvent" }],
+    "type": "object",
+    "required": ["eventType", "vaultName", "vaultErrorType"],
+    "properties": {
+      "eventType":      { "type": "string", "const": "VaultError" },
+      "vaultName":      { "type": "string", "minLength": 1 },
+      "vaultErrorType": {
+        "type": "string",
+        "enum": ["ACCESS_ANOMALY", "ROTATION_FAILURE", "SECRET_EXPIRY", "IDENTITY_COMPROMISED", "SENTINEL_ALERT"]
+      },
+      "secretName":     { "type": "string" },
+      "principalId":    { "type": "string" },
+      "remediationApplied": { "type": "boolean" }
+    },
+    "additionalProperties": false
+  }
+}

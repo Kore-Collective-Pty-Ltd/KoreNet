@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-589181",
+  "beneficiaryName": "Donna Riley",
+  "amount": 98775.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-589181",
+    "amount": 98775.0,
+    "currency": "USD",
+    "holder": "Donna Riley",
+    "account": "325215607672",
+    "bic": "BOFAUS3N",
+    "payable": true,
+    "email": "donna.riley@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

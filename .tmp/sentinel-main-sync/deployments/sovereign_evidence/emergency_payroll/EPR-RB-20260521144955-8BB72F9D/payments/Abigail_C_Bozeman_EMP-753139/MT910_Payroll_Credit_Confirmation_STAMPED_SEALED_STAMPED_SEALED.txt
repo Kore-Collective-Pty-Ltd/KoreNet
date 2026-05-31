@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-16955A54
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-753139
+UETR          : d7820fc1-1f2e-4bfc-9e82-95acba4ca483
+To Account    : 7054564542
+Issued By     : Navy Federal Credit Union
+Bank Stamp    : Navy Federal Credit Union - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:52:09Z
+Entry Dir     : CREDIT
+Credit        : USD 65500.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-B71E2E229CF5
+API Seal      : SEAL-MT910-PAY-16955A54
+==============================================================================

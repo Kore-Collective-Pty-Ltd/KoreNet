@@ -1,0 +1,24 @@
+{
+  "agentSlug": "bunny",
+  "botId": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
+  "displayName": "Bunny",
+  "correlationId": "c7c3566a-f003-4956-b6ca-d4e771a74948",
+  "provisionedAt": "2026-05-24T18:01:14.432555+00:00",
+  "lickSignerId": "bunny",
+  "lickHmacKeyRef": "agents/bunny/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-bunny",
+  "mtlsFingerprintSha256": "18F1A83277D60924EA9A322A63E662CB768A9501CA2EFBED57344D1B2B8BA809",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

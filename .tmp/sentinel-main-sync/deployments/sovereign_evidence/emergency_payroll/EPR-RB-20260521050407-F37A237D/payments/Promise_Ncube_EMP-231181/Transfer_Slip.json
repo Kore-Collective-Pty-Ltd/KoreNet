@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-6A0660A7",
+  "bankSide": "sender",
+  "uetr": "dce51112-b5ca-4f40-aeb2-3c54a06b2092",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-231181",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "866454.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Promise Ncube",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:50Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-6A0660A7",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9dc3dcacbd9dece4ea056f9fb90a6f09308ffd1fb53757a735327b8d3631e3cd",
+    "lickVersion": "V6"
+  }
+}

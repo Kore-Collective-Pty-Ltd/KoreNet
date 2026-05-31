@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-7E72EAE1",
+  "uetr": "EMP-002",
+  "koreId": "EPR-RB-20260521055405-5067AE1E",
+  "slipNumber": "TRF-20260521-TS-7E72EAE1",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "David Andrew Ford",
+  "beneficiaryAccount": "80205397293",
+  "amount": "5350770.00",
+  "currency": "ZAR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-002",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:48.8821425Z",
+  "service": "BankBridge"
+}

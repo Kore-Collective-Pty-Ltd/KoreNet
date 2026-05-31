@@ -35,7 +35,7 @@ KCSA_VAULT_ID = (
 
 def get_auth_token():
     """Retrieve production token from secure storage"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         # PRODUCTION: Fail explicitly instead of using placeholder token
         is_production = (os.getenv("ENVIRONMENT") or "").lower() == "production" or (

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-A13D75C0",
+  "bankSide": "sender",
+  "uetr": "b6b1848e-2a04-4025-8db1-1954ca93c634",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-014",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "75556.00",
+  "currency": "USD",
+  "beneficiaryName": "Kris William Barrett",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-A13D75C0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9f5f44c79f36dbec6fe8bb59d10b4363ff4b27eef3c186af79ec772f1c4d238a",
+    "lickVersion": "V6"
+  }
+}

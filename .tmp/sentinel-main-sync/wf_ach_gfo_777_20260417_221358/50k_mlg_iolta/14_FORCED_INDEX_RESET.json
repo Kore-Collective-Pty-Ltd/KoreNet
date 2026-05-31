@@ -1,0 +1,68 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/index/force-reset",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:14:06 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_INDEX_RESET-20260417-2B6897DB",
+    "operation": "FORCED_INDEX_RESET",
+    "opNumber": 14,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-50K-MLG-20260417004808",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+    "amount": 50000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "2be0560ba6d984241b38704862aba5bb24d31bad38f4899dcb9468e28dac87a4",
+      "timestamp": "1776464046",
+      "nonce": "NONCE-202604172214066452",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": true,
+    "clsl": "FINALIZED",
+    "lcr": "COMMITTED",
+    "shade": "CLEARED",
+    "operationResult": {
+      "indexResetType": "FULL",
+      "resetTargets": [
+        "TRANSACTION_INDEX",
+        "LEDGER_INDEX",
+        "VISIBILITY_INDEX",
+        "SETTLEMENT_INDEX"
+      ],
+      "shadowPendingCleared": true,
+      "maskedVisibilityCleared": true,
+      "broadcastFragmentationCleared": true,
+      "isTailOperation": true
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:14:06.6451833Z"
+  },
+  "elapsed_ms": 252,
+  "timestamp_utc": "2026-04-17T22:14:06Z",
+  "mtls_used": false,
+  "operation_number": 14,
+  "operation_name": "FORCED_INDEX_RESET"
+}

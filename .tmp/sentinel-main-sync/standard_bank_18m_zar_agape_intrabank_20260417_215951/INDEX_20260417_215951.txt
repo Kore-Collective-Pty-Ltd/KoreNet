@@ -1,0 +1,20 @@
+================================================================================
+STANDARD BANK 18M ZAR AGAPE INTRABANK EXECUTION - FILE INDEX
+================================================================================
+Execution: 2026-04-17T21:59:51.952980+00:00
+Rail: INTRABANK (Standard Bank Internal)
+KoreID: KORE-TXN-17042601/724AB9AC-7CC0
+UETR: 827eb213-fc00-4e46-9e26-9eb52e6001ed
+
+FILES:
+--------------------------------------------------------------------------------
+   1. STANDARD_BANK_INTRABANK_TRANSFER_CONFIRMATION_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   2. STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   3. STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   4. STANDARD_BANK_TREASURY_TRANSFER_RECEIPT_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   5. STANDARD_BANK_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   6. STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_215951-03925651.txt
+   7. PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_20260417_215951.pdf
+   8. standard_bank_18m_zar_agape_intrabank_summary_20260417_215951.json
+
+================================================================================

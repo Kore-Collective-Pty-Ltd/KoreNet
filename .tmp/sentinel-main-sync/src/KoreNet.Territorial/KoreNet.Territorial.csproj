@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.Territorial</RootNamespace>
+    <AssemblyName>KoreNet.Territorial</AssemblyName>
+    <Version>7.7.7</Version>
+    <Description>KoreNet Territorial and Recognition Strategy - Lawful acquisition pathways, treaty negotiation, diplomatic recognition, conflict-of-law enforcement</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../../KoreNet.Common/KoreNet.Common.csproj" />
+    <ProjectReference Include="../KoreNet.Sovereign/KoreNet.Sovereign.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-FDAE9F17",
+  "bankSide": "sender",
+  "uetr": "2aeefb2a-51b0-4646-bbd2-09030b70fddd",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-967716",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798700.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Gilbert T Makotore",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-FDAE9F17",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3205e4e022e3fd7f5890ce5bf13ae4025627154d9cff1b9d35b233f692d3d266",
+    "lickVersion": "V6"
+  }
+}

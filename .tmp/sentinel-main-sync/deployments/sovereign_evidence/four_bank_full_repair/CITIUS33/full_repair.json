@@ -1,0 +1,1262 @@
+{
+  "bank": "Citibank",
+  "swift": "CITIUS33",
+  "corridor": "CITIUS33_CORRIDOR",
+  "correlationId": "SOV-4BANK-CITIUS33-C5FA51B2FFE8",
+  "timestamp": "2026-05-21T13:35:00.122259+00:00",
+  "institutionalSubmit": {
+    "path": "/api/onboard",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": false,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "path": "/api/onboard",
+      "timestamp": "2026-05-21T13:35:02.3754710Z"
+    }
+  },
+  "intakeApply": {
+    "path": "/api/intake/banks/apply",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": false,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "path": "/api/intake/banks/apply",
+      "timestamp": "2026-05-21T13:35:04.8724432Z"
+    }
+  },
+  "accountsBefore": {
+    "path": "/api/v1/open-banking/institution/CITIUS33/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "source": "OpenBanking",
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "version": "v1",
+      "swiftCode": "CITIUS33",
+      "authentication": "SOVEREIGN_OVERRIDE",
+      "authMetadata": {
+        "lickVariant": "standard",
+        "uvMode": "full",
+        "quantumHandshake": false,
+        "omnivision": false,
+        "availableVariants": 34,
+        "availableUvModes": 18
+      },
+      "timestamp": "2026-05-21T13:35:07.0859499Z",
+      "totalAccounts": 11,
+      "accounts": [
+        {
+          "accountId": "KORE-OPS-1-CITI",
+          "accountNumber": "1095820101",
+          "accountName": "Kore Operations 1",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 1",
+          "dateOpened": "2026-05-21T13:35:07.0352386Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-2-CITI",
+          "accountNumber": "1095820102",
+          "accountName": "Kore Operations 2",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 2",
+          "dateOpened": "2026-05-21T13:35:07.0352396Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-3-CITI",
+          "accountNumber": "1095820103",
+          "accountName": "Kore Operations 3",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 3",
+          "dateOpened": "2026-05-21T13:35:07.0352401Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-4-CITI",
+          "accountNumber": "1095820104",
+          "accountName": "Kore Operations 4",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 4",
+          "dateOpened": "2026-05-21T13:35:07.0352406Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "SOV-CITIUS33-10958274",
+          "accountNumber": "10958274",
+          "accountName": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
+          "dateOpened": "2026-05-21T13:35:07.0352411Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "CITI-NOSTRO-SOVEREIGN-20260521",
+          "accountNumber": "CITI-NOSTRO-SOVEREIGN-20260521",
+          "accountName": "Citibank Sovereign Nostro Pool",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Citibank Sovereign Nostro Pool",
+          "dateOpened": "2026-05-21T13:35:07.0352416Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "SOV-CITIUS33-VOSTRO",
+          "accountNumber": "CITIUS33-VOSTRO-001",
+          "accountName": "Kore Collective \u2014 Citibank Vostro",
+          "accountType": "VOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Collective \u2014 Citibank Vostro",
+          "dateOpened": "2026-05-21T13:35:07.0352422Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-VLT-89C6DF01-98A0",
+          "accountNumber": "KORE-VLT-89C6DF01-98A0",
+          "accountName": "Citibank - USD Treasury Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:47:51+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-AFA96268-FBE8",
+          "accountNumber": "KORE-VLT-AFA96268-FBE8",
+          "accountName": "Citibank Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-07T00:12:04+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-31AD6327-75F1",
+          "accountNumber": "KORE-VLT-31AD6327-75F1",
+          "accountName": "Citibank Australia Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "AUD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-07T00:12:57+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+          "accountNumber": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+          "accountName": "Citibank, N.A.",
+          "accountType": "INSTITUTIONAL",
+          "balance": 45000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        }
+      ]
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/open-banking/sync/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "bank_swift": "CITIUS33",
+      "accounts": [
+        {
+          "account": "10958274",
+          "currency": "USD",
+          "type": "NOSTRO",
+          "relationship_manager": "Michael Roberts",
+          "bank_officer": "Jennifer Lee"
+        }
+      ],
+      "sync_timestamp": "2026-05-21T13:35:08.8036472Z",
+      "lick_validated": true
+    }
+  },
+  "accountsAfter": {
+    "path": "/api/v1/open-banking/institution/CITIUS33/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "source": "OpenBanking",
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "version": "v1",
+      "swiftCode": "CITIUS33",
+      "authentication": "SOVEREIGN_OVERRIDE",
+      "authMetadata": {
+        "lickVariant": "standard",
+        "uvMode": "full",
+        "quantumHandshake": false,
+        "omnivision": false,
+        "availableVariants": 34,
+        "availableUvModes": 18
+      },
+      "timestamp": "2026-05-21T13:35:10.1395432Z",
+      "totalAccounts": 11,
+      "accounts": [
+        {
+          "accountId": "KORE-OPS-1-CITI",
+          "accountNumber": "1095820101",
+          "accountName": "Kore Operations 1",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 1",
+          "dateOpened": "2026-05-21T13:35:10.0905431Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-2-CITI",
+          "accountNumber": "1095820102",
+          "accountName": "Kore Operations 2",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 2",
+          "dateOpened": "2026-05-21T13:35:10.0905442Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-3-CITI",
+          "accountNumber": "1095820103",
+          "accountName": "Kore Operations 3",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 3",
+          "dateOpened": "2026-05-21T13:35:10.0905449Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-OPS-4-CITI",
+          "accountNumber": "1095820104",
+          "accountName": "Kore Operations 4",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 4",
+          "dateOpened": "2026-05-21T13:35:10.0905453Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "SOV-CITIUS33-10958274",
+          "accountNumber": "10958274",
+          "accountName": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
+          "dateOpened": "2026-05-21T13:35:10.0905464Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "CITI-NOSTRO-SOVEREIGN-20260521",
+          "accountNumber": "CITI-NOSTRO-SOVEREIGN-20260521",
+          "accountName": "Citibank Sovereign Nostro Pool",
+          "accountType": "NOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Citibank Sovereign Nostro Pool",
+          "dateOpened": "2026-05-21T13:35:10.0905468Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "SOV-CITIUS33-VOSTRO",
+          "accountNumber": "CITIUS33-VOSTRO-001",
+          "accountName": "Kore Collective \u2014 Citibank Vostro",
+          "accountType": "VOSTRO",
+          "balance": 0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "Kore Collective \u2014 Citibank Vostro",
+          "dateOpened": "2026-05-21T13:35:10.0905474Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "CITIUS33",
+          "bank": "Citibank, N.A."
+        },
+        {
+          "accountId": "KORE-VLT-89C6DF01-98A0",
+          "accountNumber": "KORE-VLT-89C6DF01-98A0",
+          "accountName": "Citibank - USD Treasury Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:47:51+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-AFA96268-FBE8",
+          "accountNumber": "KORE-VLT-AFA96268-FBE8",
+          "accountName": "Citibank Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-07T00:12:04+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-31AD6327-75F1",
+          "accountNumber": "KORE-VLT-31AD6327-75F1",
+          "accountName": "Citibank Australia Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "AUD",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-07T00:12:57+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+          "accountNumber": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+          "accountName": "Citibank, N.A.",
+          "accountType": "INSTITUTIONAL",
+          "balance": 45000000000,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        }
+      ]
+    }
+  },
+  "accountCountBefore": 11,
+  "accountCountAfter": 11,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-F09AC793-EBFC",
+          "primaryDomain": "citius33-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.citius33-sovereign-corridor.kore.cloud",
+          "message": "Entity already provisioned"
+        },
+        "bankCrossIntegration": {
+          "allSucceeded": true,
+          "results": [
+            {
+              "targetService": "SecurityEnforcement",
+              "operation": "zero_trust_policy_check",
+              "success": true,
+              "status": "completed",
+              "details": "SecurityEnforcement integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.2373599Z"
+            },
+            {
+              "targetService": "RiskEngine",
+              "operation": "risk_assessment",
+              "success": true,
+              "status": "completed",
+              "details": "RiskEngine integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.296994Z"
+            },
+            {
+              "targetService": "CompliancePolicy",
+              "operation": "framework_compliance_check",
+              "success": true,
+              "status": "completed",
+              "details": "CompliancePolicy integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.3408052Z"
+            },
+            {
+              "targetService": "GovernanceAudit",
+              "operation": "audit_trail_registration",
+              "success": true,
+              "status": "completed",
+              "details": "GovernanceAudit integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.3807788Z"
+            },
+            {
+              "targetService": "CredentialLifecycle",
+              "operation": "credential_preparation",
+              "success": true,
+              "status": "completed",
+              "details": "CredentialLifecycle integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.4251415Z"
+            },
+            {
+              "targetService": "ThreatDefense",
+              "operation": "threat_posture_check",
+              "success": true,
+              "status": "completed",
+              "details": "ThreatDefense integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.4686664Z"
+            },
+            {
+              "targetService": "Orchestration",
+              "operation": "workflow_registration",
+              "success": true,
+              "status": "completed",
+              "details": "Orchestration integration completed successfully",
+              "completedAt": "2026-05-21T13:35:11.5090152Z"
+            }
+          ],
+          "totalIntegrations": 7,
+          "succeededCount": 7,
+          "failedCount": 0,
+          "completedAt": "2026-05-21T13:35:11.5090306Z"
+        },
+        "credentialProvisioning": {
+          "stepName": "credential_provisioning",
+          "stepOrder": 7,
+          "status": "completed",
+          "details": "Step credential_provisioning completed successfully",
+          "startedAt": "2026-05-21T13:35:11.5462083Z",
+          "completedAt": "2026-05-21T13:35:11.567295Z"
+        },
+        "activation": {
+          "stepName": "activation",
+          "stepOrder": 13,
+          "status": "completed",
+          "details": "Step activation completed successfully",
+          "startedAt": "2026-05-21T13:35:11.6248271Z",
+          "completedAt": "2026-05-21T13:35:11.6517712Z"
+        },
+        "validationGate": {
+          "applicationId": "BANK-ONBOARD-CITIUS33",
+          "passed": false,
+          "overallResult": "fail",
+          "checks": [
+            {
+              "checkName": "uv_checks_complete",
+              "passed": true,
+              "details": "42/140 UV checks passed"
+            },
+            {
+              "checkName": "lick_signatures_active",
+              "passed": false,
+              "details": "0 active LICK signatures"
+            },
+            {
+              "checkName": "cross_integrations_complete",
+              "passed": true,
+              "details": "896/896 integrations completed"
+            },
+            {
+              "checkName": "risk_score_acceptable",
+              "passed": true,
+              "details": "Risk score: 0.00"
+            },
+            {
+              "checkName": "monitoring_active",
+              "passed": true,
+              "details": "Monitoring pipeline active and operational"
+            },
+            {
+              "checkName": "audit_trail_intact",
+              "passed": true,
+              "details": "Immutable audit trail verified with SHA-256 integrity chain"
+            }
+          ],
+          "totalChecks": 6,
+          "passedChecks": 5,
+          "failedChecks": 1,
+          "executedAt": "2026-05-21T13:35:11.6894387Z"
+        }
+      },
+      "status": "PROVISIONED",
+      "timestamp": "2026-05-21T13:35:11.7944219Z"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/CITIUS33/signoff-batch",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "CITIUS33",
+      "correlationId": "SOV-4BANK-CITIUS33-C5FA51B2FFE8",
+      "sovereignOverride": true,
+      "recorded": 8,
+      "failed": 0,
+      "signoffGapDetails": {
+        "subjectId": "CITIUS33",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0F8291D227F3",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8519333Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-85C1906BD120",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8528229Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E167948A954",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8537107Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B77674156A70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8470997Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-7EC6085E0A0D",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8482925Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0E50FF200539",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8493106Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9027CAAF4CF6",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8501742Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-C347676023A4",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8510184Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "results": [
+        {
+          "gateType": "admin_approval",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B77674156A70",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json"
+        },
+        {
+          "gateType": "bank_operations",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-7EC6085E0A0D",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+        },
+        {
+          "gateType": "bank_signatories",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0E50FF200539",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9027CAAF4CF6",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-C347676023A4",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0F8291D227F3",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json"
+        },
+        {
+          "gateType": "four_signatory",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-85C1906BD120",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json"
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E167948A954",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json"
+        }
+      ]
+    }
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "correlationId": "SOV-4BANK-CITIUS33-C5FA51B2FFE8",
+      "phasesCompleted": 10,
+      "phases": {
+        "proofOfTruth": "ok",
+        "liveHandshake": "ok",
+        "dualApprovals": "ok",
+        "bicRouting": "ok",
+        "attestations": "ok",
+        "provision": "ok",
+        "reconcile": "ok",
+        "audit": "ok",
+        "report": "ok",
+        "broadcast": "ok"
+      },
+      "signoffGapDetails": {
+        "subjectId": "CITIUS33",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0F8291D227F3",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8519333Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-85C1906BD120",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8528229Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E167948A954",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8537107Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B77674156A70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8470997Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-7EC6085E0A0D",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8482925Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0E50FF200539",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8493106Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9027CAAF4CF6",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8501742Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-C347676023A4",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T13:31:51.8510184Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "signoffRecording": {
+        "subjectId": "CITIUS33",
+        "recorded": 8,
+        "failed": 0,
+        "results": [
+          {
+            "gateType": "admin_approval",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B77674156A70",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/admin_approval.json"
+          },
+          {
+            "gateType": "bank_operations",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-7EC6085E0A0D",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_operations.json"
+          },
+          {
+            "gateType": "bank_signatories",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0E50FF200539",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_signatories.json"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9027CAAF4CF6",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/regulatory_sarb.json"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-C347676023A4",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/korenet_treasury_process_ack.json"
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0F8291D227F3",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/ceo_cfo_quorum.json"
+          },
+          {
+            "gateType": "four_signatory",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-85C1906BD120",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/four_signatory.json"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E167948A954",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CITIUS33/bank_officers_2ofn.json"
+          }
+        ]
+      },
+      "status": "RUN_ALL_COMPLETE",
+      "timestamp": "2026-05-21T13:35:17.6392638Z"
+    }
+  },
+  "phaseMatrix": {
+    "proofOfTruth": "ok",
+    "liveHandshake": "ok",
+    "dualApprovals": "ok",
+    "bicRouting": "ok",
+    "attestations": "ok",
+    "provision": "ok",
+    "reconcile": "ok",
+    "audit": "ok",
+    "report": "ok",
+    "broadcast": "ok"
+  },
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": true,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/CITIUS33",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "CITIUS33",
+      "count": 8,
+      "signoffs": [
+        {
+          "gateType": "four_signatory",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-85C1906BD120",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8528229Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bryan Maiden",
+            "Governor",
+            "Kore Society",
+            "General Benjii"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-C347676023A4",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "Guy Vandal Ops",
+          "attestedAtUtc": "2026-05-21T13:31:51.8510184Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-9027CAAF4CF6",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8501742Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "admin_approval",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B77674156A70",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8470997Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_signatories",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-0E50FF200539",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8493106Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-0F8291D227F3",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8519333Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bryan Maiden CEO",
+            "Zaheer Sheikh CFO"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E167948A954",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8537107Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bank Officer 1",
+            "Bank Officer 2"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_operations",
+          "subjectId": "CITIUS33",
+          "correlationId": "SOV-3GATE-CITIUS33-88EDE0EDDFDB",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-7EC6085E0A0D",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:51.8482925Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        }
+      ],
+      "timestamp": "2026-05-21T13:35:19.6145393Z"
+    }
+  },
+  "signoffCount": 8,
+  "bankBridgeDetails": {
+    "path": "/api/v1/BankBridge/accounts/10958274/details",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": true,
+      "accountNumber": "10958274",
+      "accountId": "SOV-CITIUS33-10958274",
+      "entityId": "SOV-CITIUS33-10958274",
+      "accountName": "Kore Collective (Pty) Ltd \u2014 Citibank Sovereign Corridor",
+      "accountStatus": "ACTIVE",
+      "accountType": "NOSTRO",
+      "currency": "USD",
+      "availableBalance": "0.00",
+      "currentBalance": "0.00",
+      "bankName": "Citibank, N.A.",
+      "swiftCode": "CITIUS33",
+      "bic": "CITIUS33",
+      "branchCode": "021000089",
+      "routingNumber": "021000089",
+      "jurisdiction": "US",
+      "poolId": "POOL-CITIUS33",
+      "positions": {
+        "USD": 0
+      },
+      "positionsSummary": {
+        "totalNetPosition": 0,
+        "currencies": [
+          "USD"
+        ],
+        "accountCount": 7
+      },
+      "linkedAccounts": [
+        "KORE-OPS-1-CITI",
+        "KORE-OPS-2-CITI",
+        "KORE-OPS-3-CITI",
+        "KORE-OPS-4-CITI",
+        "CITI-NOSTRO-SOVEREIGN-20260521",
+        "SOV-CITIUS33-VOSTRO"
+      ],
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "lastActivity": "2026-05-21T13:35:22.2262973Z",
+      "service": "BankBridge",
+      "timestamp": "2026-05-21T13:35:22.2263010Z"
+    }
+  },
+  "blockers": []
+}

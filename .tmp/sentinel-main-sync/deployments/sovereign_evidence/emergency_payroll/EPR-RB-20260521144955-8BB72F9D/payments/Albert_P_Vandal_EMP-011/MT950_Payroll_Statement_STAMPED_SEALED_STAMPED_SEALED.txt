@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-88D460B0
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-011
+UETR          : 9c0da3b2-afa3-46ba-8520-56b26040eb73
+To Account    : 2506064
+Issued By     : TD Canada Trust
+Bank Stamp    : TD Canada Trust - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:51:19Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-9C0DA3B2-RCVR
+:25:2506064
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C95676,00NTRFNONREF//UETR-AUTO-EMP-011
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-011
+     /T0SETTL/CONFIRMED
+:62F:CUSD95676,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-2C997142655E
+API Seal      : SEAL-MT950-PAY-88D460B0
+==============================================================================

@@ -1,0 +1,73 @@
+{
+  "overall_status": "PARTIAL_SUCCESS",
+  "success_rate": "1/9",
+  "workflow_results": {
+    "fnb_signoff": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /fnb/core-banking/signoff (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF50B380>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "vault_release": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /vaults/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CFDD07D0>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "dixon_withdrawal": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /api/v1/forced-credit/apply-all (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF49BED0>, 'Connection to 4.236.240.87 timed out. (connect timeout=60)'))"
+    },
+    "dissolve_pairings": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /vaults/dissolve-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF49A850>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "master_sync": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /vaults/sync-master (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF49B390>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "ull_broadcast": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /api/v1/broadcast/all-systems (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF49A990>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "reinstate_pairings": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /vaults/reinstate-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CF49AE90>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "ledger_sync": {
+      "status": "ERROR",
+      "error": "HTTPSConnectionPool(host='4.236.240.87', port=443): Max retries exceeded with url: /ledgers/sync-all (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x00000202CFDD0A50>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "release_codes": {
+      "status": "SUCCESS",
+      "codes": {
+        "bank": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "vault_id": "fnb-20b-drawdown-20250829-0001",
+        "unused_release_codes": [
+          "REL_FNB_DIXON_20B_20260222_080316_001",
+          "REL_FNB_DIXON_20B_20260222_080316_002",
+          "REL_FNB_DIXON_20B_20260222_080316_003",
+          "FNB_DIXON_CONF_20260222_080316_A1B2C3",
+          "FNB_DIXON_CONF_20260222_080316_D4E5F6",
+          "FNB_DIXON_SETTLE_20260222_080316_G7H8I9",
+          "FNB_DIXON_SETTLE_20260222_080316_J0K1L2"
+        ],
+        "confirmation_codes": [
+          "CONF_FNB_DIXON_20260222_080316_M3N4O5",
+          "CONF_FNB_DIXON_20260222_080316_P6Q7R8",
+          "CONF_FNB_DIXON_20260222_080316_S9T0U1"
+        ],
+        "operational_codes": [
+          "FNB_DIXON_OP_20260222_080316_V2W3X4",
+          "FNB_DIXON_OP_20260222_080316_Y5Z6A7",
+          "FNB_DIXON_OP_20260222_080316_B8C9D0"
+        ],
+        "transactionId": "FNB-DIXON-20B-1771740196",
+        "amount": 20000000000.0,
+        "currency": "ZAR",
+        "sourceAccount": "63172234460",
+        "destinationAccount": "6304 2640 359",
+        "reference": "BLC-001",
+        "timestamp": "2026-02-22T08:03:16.455819"
+      }
+    }
+  },
+  "timestamp": "2026-02-22T08:03:16.475703"
+}

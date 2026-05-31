@@ -1,0 +1,174 @@
+{
+  "tenantProvision": {
+    "path": "/api/tenants/provision",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-8a7aa8f21a77497ba979d00cbe41",
+      "primaryDomain": "wells-fargo.korenet.cloud",
+      "adminDomain": "wells-fargoadmin.korenet.cloud",
+      "status": "provisioning",
+      "message": "Tenant provisioned: wells-fargo.korenet.cloud"
+    }
+  },
+  "tenantProvisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-BB68B22D-56E3",
+          "primaryDomain": "wfbius6s-sovereign-corridor.kore.cloud",
+          "adminDomain": "admin.wfbius6s-sovereign-corridor.kore.cloud",
+          "message": "Entity already provisioned"
+        },
+        "bankCrossIntegration": {
+          "allSucceeded": true,
+          "results": [
+            {
+              "targetService": "SecurityEnforcement",
+              "operation": "zero_trust_policy_check",
+              "success": true,
+              "status": "completed",
+              "details": "SecurityEnforcement integration completed successfully",
+              "completedAt": "2026-05-25T18:25:54.8852103Z"
+            },
+            {
+              "targetService": "RiskEngine",
+              "operation": "risk_assessment",
+              "success": true,
+              "status": "completed",
+              "details": "RiskEngine integration completed successfully",
+              "completedAt": "2026-05-25T18:25:54.9480927Z"
+            },
+            {
+              "targetService": "CompliancePolicy",
+              "operation": "framework_compliance_check",
+              "success": true,
+              "status": "completed",
+              "details": "CompliancePolicy integration completed successfully",
+              "completedAt": "2026-05-25T18:25:54.9937107Z"
+            },
+            {
+              "targetService": "GovernanceAudit",
+              "operation": "audit_trail_registration",
+              "success": true,
+              "status": "completed",
+              "details": "GovernanceAudit integration completed successfully",
+              "completedAt": "2026-05-25T18:25:55.0347687Z"
+            },
+            {
+              "targetService": "CredentialLifecycle",
+              "operation": "credential_preparation",
+              "success": true,
+              "status": "completed",
+              "details": "CredentialLifecycle integration completed successfully",
+              "completedAt": "2026-05-25T18:25:55.0807691Z"
+            },
+            {
+              "targetService": "ThreatDefense",
+              "operation": "threat_posture_check",
+              "success": true,
+              "status": "completed",
+              "details": "ThreatDefense integration completed successfully",
+              "completedAt": "2026-05-25T18:25:55.1261194Z"
+            },
+            {
+              "targetService": "Orchestration",
+              "operation": "workflow_registration",
+              "success": true,
+              "status": "completed",
+              "details": "Orchestration integration completed successfully",
+              "completedAt": "2026-05-25T18:25:55.1755969Z"
+            }
+          ],
+          "totalIntegrations": 7,
+          "succeededCount": 7,
+          "failedCount": 0,
+          "completedAt": "2026-05-25T18:25:55.175609Z"
+        },
+        "credentialProvisioning": {
+          "stepName": "credential_provisioning",
+          "stepOrder": 7,
+          "status": "completed",
+          "details": "Step credential_provisioning completed successfully",
+          "startedAt": "2026-05-25T18:25:55.2155459Z",
+          "completedAt": "2026-05-25T18:25:55.2375345Z"
+        },
+        "activation": {
+          "stepName": "activation",
+          "stepOrder": 13,
+          "status": "completed",
+          "details": "Step activation completed successfully",
+          "startedAt": "2026-05-25T18:25:55.3178568Z",
+          "completedAt": "2026-05-25T18:25:55.3401759Z"
+        },
+        "validationGate": {
+          "applicationId": "BANK-ONBOARD-WFBIUS6S",
+          "passed": false,
+          "overallResult": "fail",
+          "checks": [
+            {
+              "checkName": "uv_checks_complete",
+              "passed": true,
+              "details": "45/150 UV checks passed"
+            },
+            {
+              "checkName": "lick_signatures_active",
+              "passed": false,
+              "details": "0 active LICK signatures"
+            },
+            {
+              "checkName": "cross_integrations_complete",
+              "passed": true,
+              "details": "245/245 integrations completed"
+            },
+            {
+              "checkName": "risk_score_acceptable",
+              "passed": true,
+              "details": "Risk score: 0.00"
+            },
+            {
+              "checkName": "monitoring_active",
+              "passed": true,
+              "details": "Monitoring pipeline active and operational"
+            },
+            {
+              "checkName": "audit_trail_intact",
+              "passed": true,
+              "details": "Immutable audit trail verified with SHA-256 integrity chain"
+            }
+          ],
+          "totalChecks": 6,
+          "passedChecks": 5,
+          "failedChecks": 1,
+          "executedAt": "2026-05-25T18:25:55.3817957Z"
+        }
+      },
+      "status": "PROVISIONED",
+      "timestamp": "2026-05-25T18:25:55.4820248Z"
+    }
+  },
+  "tenantActivate": {
+    "path": "/api/tenants/TNT-8a7aa8f21a77497ba979d00cbe41/activate",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "tenantId": "TNT-8a7aa8f21a77497ba979d00cbe41",
+      "primaryDomain": "wells-fargo.korenet.cloud",
+      "adminDomain": "wells-fargoadmin.korenet.cloud",
+      "status": "active",
+      "message": "Tenant activated"
+    }
+  },
+  "ok": true
+}

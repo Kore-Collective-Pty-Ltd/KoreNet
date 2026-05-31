@@ -50,7 +50,7 @@ from emirates_payment_config import EMIRATES_BANK_CONFIG, get_emirates_payment_c
 
 def setup_lick_authentication():
     """Setup LICK authentication using production JWT token from Azure Key Vault"""
-    production_jwt = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    production_jwt = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not production_jwt:
         raise RuntimeError(
             "KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token."

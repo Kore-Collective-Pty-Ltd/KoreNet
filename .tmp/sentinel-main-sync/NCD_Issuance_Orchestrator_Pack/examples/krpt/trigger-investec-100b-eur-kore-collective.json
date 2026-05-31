@@ -1,0 +1,39 @@
+{
+  "krptVersion": "1.1",
+  "triggerType": "NCD_ISSUANCE_INSTRUCTION_PACK",
+  "priority": "URGENT",
+  "requestedBy": "Bryan Wayne Maiden",
+  "entity": "Kore Collective (Pty) Ltd",
+  "correlationId": "KORE-NCD-INVESTEC-100B-EUR",
+  "approval": {
+    "mode": "TWO_PERSON",
+    "required": true,
+    "approvers": ["SENTINEL_USER_A", "SENTINEL_USER_B"],
+    "gbccGate": {
+      "required": true,
+      "flag": "INVESTEC_100B_EUR_NCD_ISSUANCE_KORE_COLLECTIVE_LIVE",
+      "tokenEnv": "GBCC_ISSUANCE_AUTHORIZATION_TOKEN",
+      "note": "Default OFF. GBCC operator must flip the flag AND provide the authorization token before live execution."
+    }
+  },
+  "action": {
+    "type": "HTTP_POST",
+    "endpointRef": "logicapp:ncd-issuance-orchestrator",
+    "payloadRef": "examples/payloads/example-investec-100b-eur-kore-collective.json",
+    "headers": {
+      "x-correlation-id": "KORE-NCD-INVESTEC-100B-EUR"
+    }
+  },
+  "controls": {
+    "noFundsMovement": true,
+    "auditRequired": true,
+    "failClosed": true,
+    "gbccGated": true,
+    "defaultDryRun": true
+  },
+  "signatures": {
+    "lickRequired": true,
+    "lickEndpoint": "https://lick.korenet.cloud",
+    "signingPolicy": "SENTINEL_EXECUTION_SIGNOFF"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-8B87662C",
+  "bankSide": "sender",
+  "uetr": "8e03e615-d1ee-4dbd-af77-042a8005d408",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-839218",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798056.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Elise Tshilumba",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-839218",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-8B87662C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "354dbf61911b383c774759b699aaed9028303a7990d1611470f321d7a42d2ba8",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

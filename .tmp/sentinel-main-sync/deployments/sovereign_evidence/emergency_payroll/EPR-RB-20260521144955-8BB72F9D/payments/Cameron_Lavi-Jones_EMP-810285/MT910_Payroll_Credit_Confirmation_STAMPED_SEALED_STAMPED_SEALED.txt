@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-783E6169
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-810285
+UETR          : 8cee057b-6f43-48c9-a3dc-d40e8d66594f
+To Account    : 707025982
+Issued By     : Chase Bank
+Bank Stamp    : Chase Bank - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:52:17Z
+Entry Dir     : CREDIT
+Credit        : USD 49670.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-DDFA85921854
+API Seal      : SEAL-MT910-PAY-783E6169
+==============================================================================

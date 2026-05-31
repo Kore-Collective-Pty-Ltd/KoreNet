@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-B83CD783",
+  "uetr": "30fcc3b6-385f-4bca-9bc5-6039fb7974d9",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-783484",
+  "slipNumber": "TRF-20260521-TS-B83CD783",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "William Bozeman III",
+  "beneficiaryAccount": "7153398792",
+  "amount": "65500.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-783484",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:42.3833608Z",
+  "service": "BankBridge"
+}

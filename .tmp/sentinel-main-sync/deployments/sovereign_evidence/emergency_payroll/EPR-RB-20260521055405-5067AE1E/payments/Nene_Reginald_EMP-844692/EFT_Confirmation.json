@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-FE530331",
+  "bankSide": "sender",
+  "uetr": "ffc8cd9f-37f7-461a-9121-9f6859f7753d",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-844692",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "734344.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nene  Reginald",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-844692",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-FE530331",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4a6c0f8812aa8a2a10a5f15d2c8ea113a8013508c956b7976c622c8d21f2c70f",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

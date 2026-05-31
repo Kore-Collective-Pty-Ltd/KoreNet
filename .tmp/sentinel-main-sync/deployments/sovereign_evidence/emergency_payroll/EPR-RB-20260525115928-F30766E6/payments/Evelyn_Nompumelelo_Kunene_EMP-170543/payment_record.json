@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-170543",
+  "beneficiaryName": "Evelyn Nompumelelo Kunene",
+  "amount": 800590.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-170543",
+    "amount": 800590.0,
+    "currency": "ZAR",
+    "holder": "Evelyn Nompumelelo Kunene",
+    "account": "1857546162",
+    "bic": "CABLZAJJ",
+    "payable": true,
+    "email": "evelyn.nompumelelo.kunene@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

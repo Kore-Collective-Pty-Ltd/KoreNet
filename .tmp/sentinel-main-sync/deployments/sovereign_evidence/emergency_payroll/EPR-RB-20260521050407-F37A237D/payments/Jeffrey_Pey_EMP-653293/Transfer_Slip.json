@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-03264927",
+  "bankSide": "sender",
+  "uetr": "5bd445a5-7d26-4d2c-a937-b4140928130e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-653293",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "53450.00",
+  "currency": "USD",
+  "beneficiaryName": "Jeffrey Pey",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:04Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-03264927",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a7ba9a3a2368d041ec0be2ff8c5b2eebf144867b3e9588c9d7837f572fd5f7b6",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,1002 @@
+{
+  "operation_id": "GRVCS-20251202101806-B48B77F8",
+  "operation_type": "GLOBAL_RELEASE_VAULT_CARD_RESYNC",
+  "authority_level": "SOVEREIGN",
+  "timestamp": "2025-12-02T10:18:06.473542+00:00",
+  "total_vaults_released": 67,
+  "total_vaults_preserved": 0,
+  "total_cards_resynced": 19,
+  "master_vault": {
+    "vault_id": "KV-MASTER-EUR-500B",
+    "vault_name": "KoreVault Master EUR",
+    "capacity": "500B EUR",
+    "sub_vaults": {
+      "instant_liquidity": {
+        "id": "KV-INSTANT-75B",
+        "capacity": "75B EUR"
+      },
+      "crypto_reserves": {
+        "id": "KV-CRYPTO-90B",
+        "capacity": "90B EUR"
+      },
+      "compliance_reserve": {
+        "id": "KV-COMPLIANCE-15B",
+        "capacity": "15B EUR"
+      }
+    }
+  },
+  "preserved_escrow": [
+    {
+      "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "bank": "Investec",
+      "swift": "IVESZAJJXXX",
+      "amount": "20B USD",
+      "account_number": "50023258486",
+      "purpose": "Nostro Escrow Preservation"
+    },
+    {
+      "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+      "bank": "Bank of China",
+      "swift": "BKCHCNBJ",
+      "amount": "20B USD",
+      "purpose": "BOC Escrow Preservation"
+    },
+    {
+      "account_id": "BOC_VALE_LIQUIDITY_BRIDGE",
+      "bank": "Bank of China",
+      "swift": "BKCHCNBJ",
+      "capacity": "700M DCCNY",
+      "reserves": {
+        "DCCNY": "400M",
+        "USD": "150M",
+        "ZAR": "100M",
+        "CNY": "50M"
+      },
+      "purpose": "Liquidity Bridge Preservation"
+    }
+  ],
+  "uv_authentication": {
+    "uv_reference": "UV-GLOBAL-RESYNC-20251202101806-B3D03CBD",
+    "uv_timestamp": "2025-12-02T10:18:06.473714+00:00",
+    "uv_authority": "KoreNet Universal Visibility Service",
+    "uv_operation": "GLOBAL_RELEASE_VAULT_CARD_RESYNC",
+    "uv_broadcast_status": "BROADCAST_COMPLETE",
+    "uv_verification": "VERIFIED",
+    "uv_integrity_hash": "bd0da43ccf928de8b2acb9a65fe111237af03c57eaf7f63e92c626505795e069",
+    "uv_scope": "GLOBAL_RELEASE_VAULT_CARD_RESYNC",
+    "uv_modes_applied": [
+      "UV_STANDARD",
+      "UV_SOVEREIGN",
+      "UV_EMERGENCY",
+      "UV_GLOBAL",
+      "UV_LICK",
+      "UV_BROADCAST",
+      "UV_REALTIME",
+      "UV_12MONTH",
+      "UV_GODMODE"
+    ]
+  },
+  "lick_authentication": {
+    "lick_signature": "c8634d7794d5c9e59e8818bc4da2ff8556faaedd39629838fa8ef11b5bf7e8ec",
+    "lick_timestamp": "2025-12-02T10:18:06.474834+00:00",
+    "lick_authority": "KoreNet Sovereign Authority",
+    "lick_operation": "GLOBAL_RELEASE_VAULT_CARD_RESYNC",
+    "lick_verification": "VERIFIED",
+    "sentinel_trace_id": "cf8132c8-7d6a-41f7-abf8-03accb97c054",
+    "krpt_route": "KRPTRT.GLOBAL.RESYNC.GLOBAL_RELEASE_VAULT_CARD_RESYNC",
+    "lick_modes_applied": [
+      "LICK_STANDARD",
+      "LICK_SOVEREIGN",
+      "LICK_EMERGENCY",
+      "LICK_UNIVERSAL",
+      "UNIVERSAL_LICK_SIGNATURE",
+      "LICK_MULTI_SIG",
+      "LICK_AUTO_APPROVAL",
+      "LICK_BLANKET_LIFT",
+      "LICK_GLOBAL_RELEASE"
+    ]
+  },
+  "sync_result": {
+    "master_vault_id": "KV-MASTER-EUR-500B",
+    "master_vault_name": "KoreVault Master EUR",
+    "master_vault_capacity": "500B EUR",
+    "sync_timestamp": "2025-12-02T10:18:06.474706+00:00",
+    "sync_status": "COMPLETE",
+    "vaults_synced": 67,
+    "cards_synced": 19,
+    "sub_vaults_synced": [
+      "instant_liquidity",
+      "crypto_reserves",
+      "compliance_reserve"
+    ],
+    "preserved_escrow_accounts": 3,
+    "sync_verification": "fc186b45d727e73a2d42577f575ef49a7087a44adaa19beea5c01ecf98c39e54"
+  },
+  "broadcast_result": {
+    "broadcast_id": "BCAST-20251202101806-3E51799C",
+    "broadcast_timestamp": "2025-12-02T10:18:06.474760+00:00",
+    "broadcast_status": "COMPLETE",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "OmniView LV (God Mode)",
+      "KoreLedger Compliance Log",
+      "Global Nostro Search",
+      "SWIFT Mesh Lattice",
+      "Sentinel Ops Console",
+      "KRPT Sovereign Trigger Bus",
+      "KoreNet Ops Console",
+      "Master Vault",
+      "ULL (Universal Ledger Layer)",
+      "BALKC Systems",
+      "Distributed Ledger Sync"
+    ],
+    "targets_reached": 16,
+    "vaults_broadcast": 67,
+    "cards_broadcast": 19,
+    "master_vault_confirmed": true,
+    "ull_confirmed": true,
+    "balkc_confirmed": true
+  },
+  "released_vaults": [
+    {
+      "vault_id": "KV-STD-001",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-20B448C1",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-002",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-AD2BEEAA",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-003",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-7F5AF6A4",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-004",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-1BF16D7A",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-005",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-1D840380",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-006",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-5F598128",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-007",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-5B032C48",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-008",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-F5E39AD8",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-009",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-E26EF157",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-010",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-B3B3585F",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-011",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-4C904A36",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-012",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-46B1CF67",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-013",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-9F1A36E6",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-014",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-C419450C",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-STD-015",
+      "vault_type": "STANDARD",
+      "status": "RELEASED",
+      "release_code": "REL-4C183526",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-001",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-F541F1DB",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-002",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-804C95FC",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-003",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-1A652925",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-004",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-07780E7E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-005",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-C252C67C",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-006",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-CE6C986C",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-007",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-39026928",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INST-008",
+      "vault_type": "INSTITUTIONAL",
+      "status": "RELEASED",
+      "release_code": "REL-18820CB3",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-SOV-001",
+      "vault_type": "SOVEREIGN",
+      "status": "RELEASED",
+      "release_code": "REL-B818DFBD",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-SOV-002",
+      "vault_type": "SOVEREIGN",
+      "status": "RELEASED",
+      "release_code": "REL-40FC3D2E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-SOV-003",
+      "vault_type": "SOVEREIGN",
+      "status": "RELEASED",
+      "release_code": "REL-0BF6813E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-SOV-004",
+      "vault_type": "SOVEREIGN",
+      "status": "RELEASED",
+      "release_code": "REL-BD527828",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-SOV-005",
+      "vault_type": "SOVEREIGN",
+      "status": "RELEASED",
+      "release_code": "REL-1B51EDA9",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INF-001",
+      "vault_type": "INFINITY",
+      "status": "RELEASED",
+      "release_code": "REL-F0BCE0E6",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INF-002",
+      "vault_type": "INFINITY",
+      "status": "RELEASED",
+      "release_code": "REL-3F46EE28",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-INF-003",
+      "vault_type": "INFINITY",
+      "status": "RELEASED",
+      "release_code": "REL-D96E35D4",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-001",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-A67CF557",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-002",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-AC93327E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-003",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-BA9AAE47",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-004",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-820E8C54",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-005",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-CD7A4884",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-006",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-0B59BD27",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-007",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-A3863C0F",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-008",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-D9F89A4C",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-009",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-E22D6380",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-010",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-66F8D2F6",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-011",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-2E84B3AF",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-EXC-012",
+      "vault_type": "EXCHANGE",
+      "status": "RELEASED",
+      "release_code": "REL-5F0CEB29",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-001",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-6C565644",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-002",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-2B300CFD",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-003",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-A4D4B9C3",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-004",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-99F39334",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-005",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-D953634E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-MIR-006",
+      "vault_type": "MIRROR",
+      "status": "RELEASED",
+      "release_code": "REL-64D9F096",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-001",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-EEA0104C",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-002",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-C03C7773",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-003",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-ACE21F13",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-004",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-5ADE6958",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-005",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-BA9CE7C8",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-006",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-3AAF6BA7",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-007",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-D00277F3",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-008",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-CD75FF7B",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-009",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-96566A56",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-CRY-010",
+      "vault_type": "CRYPTO",
+      "status": "RELEASED",
+      "release_code": "REL-14E60E23",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-001",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-B1AFFAA3",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-002",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-CA6E50AF",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-003",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-75B744E8",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-004",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-CCDD9295",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-005",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-041E8FDE",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-006",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-BAD851C5",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-007",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-4C50280E",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    },
+    {
+      "vault_id": "KV-FIAT-008",
+      "vault_type": "FIAT",
+      "status": "RELEASED",
+      "release_code": "REL-7C973A42",
+      "release_timestamp": "2025-12-02T10:18:06.473830+00:00",
+      "synced_with_master": true,
+      "master_vault_id": "KV-MASTER-EUR-500B"
+    }
+  ],
+  "resynced_cards": [
+    {
+      "card_id": "CARD-CAPITEC-001",
+      "card_type": "CAPITEC",
+      "bank": "Capitec Business",
+      "swift": "CABLZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-84FA57D9",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-CAPITEC-002",
+      "card_type": "CAPITEC",
+      "bank": "Capitec Business",
+      "swift": "CABLZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-9FB770AA",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-CAPITEC-003",
+      "card_type": "CAPITEC",
+      "bank": "Capitec Business",
+      "swift": "CABLZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-BA796E2B",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-CAPITEC-004",
+      "card_type": "CAPITEC",
+      "bank": "Capitec Business",
+      "swift": "CABLZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-F8ADC252",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-CAPITEC-005",
+      "card_type": "CAPITEC",
+      "bank": "Capitec Business",
+      "swift": "CABLZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-802B7D26",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-TYME-001",
+      "card_type": "TYME",
+      "bank": "Morrison/Tyme Bank",
+      "swift": "CBZAZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-A86BBB2F",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-TYME-002",
+      "card_type": "TYME",
+      "bank": "Morrison/Tyme Bank",
+      "swift": "CBZAZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-A8983D6E",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-TYME-003",
+      "card_type": "TYME",
+      "bank": "Morrison/Tyme Bank",
+      "swift": "CBZAZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-0322596D",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-WISE-001",
+      "card_type": "WISE",
+      "bank": "Wise",
+      "swift": "TRWIGB2L",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-82D4E85D",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-WISE-002",
+      "card_type": "WISE",
+      "bank": "Wise",
+      "swift": "TRWIGB2L",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-D64C8F54",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-WISE-003",
+      "card_type": "WISE",
+      "bank": "Wise",
+      "swift": "TRWIGB2L",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-164BC642",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-WISE-004",
+      "card_type": "WISE",
+      "bank": "Wise",
+      "swift": "TRWIGB2L",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-D1C35E06",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-STANDARD_BANK-001",
+      "card_type": "STANDARD_BANK",
+      "bank": "Standard Bank",
+      "swift": "SBZAZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-BDF049B5",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-STANDARD_BANK-002",
+      "card_type": "STANDARD_BANK",
+      "bank": "Standard Bank",
+      "swift": "SBZAZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-61E9E7B0",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-FNB-001",
+      "card_type": "FNB",
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-5056388D",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-FNB-002",
+      "card_type": "FNB",
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-F2C1E1CD",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-FNB-003",
+      "card_type": "FNB",
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-BCAB7D86",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-INVESTEC-001",
+      "card_type": "INVESTEC",
+      "bank": "Investec",
+      "swift": "IVESZAJJXXX",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-87336EC9",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    },
+    {
+      "card_id": "CARD-INVESTEC-002",
+      "card_type": "INVESTEC",
+      "bank": "Investec",
+      "swift": "IVESZAJJXXX",
+      "status": "RESYNCED",
+      "resync_code": "RSYNC-D02D22CA",
+      "resync_timestamp": "2025-12-02T10:18:06.474517+00:00",
+      "funding_source": "VAULT",
+      "vault_paired": true,
+      "master_vault_synced": true
+    }
+  ],
+  "status": "COMPLETE",
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signature_id": "SIG-BWM-7BB11124"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "signature_id": "SIG-GBJ-76B0601D"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "signature_id": "SIG-DAO-4E2451E5"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Witness",
+      "signature_id": "SIG-NP-5E57B736"
+    }
+  ]
+}

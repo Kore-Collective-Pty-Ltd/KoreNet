@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "b19880efa06397bcb49232eb5560a5ca1f3242643e7ee2c52cfdd1487132f942",
+  "evidence": {
+    "amount": 21350.0,
+    "lock_id": "VLCK-9FB92C21A9AE",
+    "payment_id": "PAY-EMP-805272",
+    "vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "798cd4a619ca52742750cbfa82fdd9cf30bf27d2e4f0b3aa0bd569caf9b25714"
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-77F38496",
+  "bankSide": "sender",
+  "uetr": "5dcffb6d-5348-4fc2-92ee-70421fa5c2d4",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-649117",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821438.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Wakhe Mahamba",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-649117",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:30Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-77F38496",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4fed1959a8625c7b0308465c059a43da13a21f32c80984d808873836334ffcbf",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,398 @@
+{
+  "type": "FORCE_FINAL_RECON_AUDIT_GFO_POST_TRANSFER",
+  "transferId": "VOOC-20260208-D6A24A14",
+  "koreId": "KORE-TXN-E69F52AE-26020812",
+  "uetr": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a",
+  "amount": "USD 1,000,000,000.00",
+  "beneficiary": {
+    "name": "VOOC EDUCATIONAL SERVICES PVT LTD",
+    "acct": "87990737895",
+    "bank": "Citibank N.A., Singapore Branch",
+    "swift": "CITISGSGXXX",
+    "sig": "PRADEEP KUMAR SAMANTARAY"
+  },
+  "source": {
+    "entity": "Kore Collective Pty Ltd",
+    "reg": "2020/118214/07",
+    "bank": "Deutsche Bank AG",
+    "swift": "DEUTDEFFXXX",
+    "acct": "DE89370400440532013000"
+  },
+  "timestamp": "2026-02-08T20:25:54.059949+00:00",
+  "phase1": {
+    "phase": "FORCE_FINAL_RECON",
+    "reconId": "RECON-GFO-1D109FC2B59B",
+    "ledgerEntries": 12,
+    "entriesMatched": 12,
+    "totalDebits": "USD 1,000,000,000.00",
+    "totalCredits": "USD 1,000,000,000.00",
+    "variance": "USD 0.00",
+    "result": "FORCE-RECONCILED",
+    "entries": [
+      {
+        "ledger": "Deutsche Bank Customer Ledger",
+        "ref": "DE89370400440532013000",
+        "type": "DEBIT",
+        "amount": "USD 1,000,000,000.00",
+        "status": "CONFIRMED",
+        "matchId": "MATCH-17690E1B",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "Deutsche Bank USD Nostro (DBTCA/Fed)",
+        "ref": "DEUTUS33XXX",
+        "type": "DEBIT",
+        "amount": "USD 1,000,000,000.00",
+        "status": "SETTLED",
+        "matchId": "MATCH-9EEEC5F6",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "Citibank NY Vostro (for Deutsche Bank)",
+        "ref": "CITIUS33XXX",
+        "type": "CREDIT",
+        "amount": "USD 1,000,000,000.00",
+        "status": "SETTLED",
+        "matchId": "MATCH-8BC1D99A",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "Citibank NY\u2192SG Interbank",
+        "ref": "INTERNAL",
+        "type": "PASS-THROUGH",
+        "amount": "USD 1,000,000,000.00",
+        "status": "SETTLED",
+        "matchId": "MATCH-0335490A",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "Citibank SG Branch Incoming",
+        "ref": "CITISGSGXXX",
+        "type": "CREDIT",
+        "amount": "USD 1,000,000,000.00",
+        "status": "POSTED",
+        "matchId": "MATCH-7816D2A3",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "Citibank SG Customer Ledger (Beneficiary)",
+        "ref": "87990737895 \u2014 VOOC EDUCATIONAL SERVICES PVT LTD",
+        "type": "CREDIT",
+        "amount": "USD 1,000,000,000.00",
+        "status": "FORCE-POSTED",
+        "matchId": "MATCH-40FDE935",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "KoreNet Settlement Engine",
+        "ref": "KORE-TXN-E69F52AE-26020812",
+        "type": "COMPLETED",
+        "amount": "USD 1,000,000,000.00",
+        "status": "SYNCED",
+        "matchId": "MATCH-C6BA9289",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "KoreNet Universal Ledger Layer",
+        "ref": "ULL-VOOC-20260208-D6A24A14",
+        "type": "ANCHORED",
+        "amount": "USD 1,000,000,000.00",
+        "status": "VERIFIED",
+        "matchId": "MATCH-0B6A9889",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "KoreNet Master Vault",
+        "ref": "DEUTSCHE-TREASURY-KORE-20B",
+        "type": "RELEASED",
+        "amount": "USD 1,000,000,000.00",
+        "status": "CONFIRMED",
+        "matchId": "MATCH-97B26D84",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "KoreNet Escrow Framework",
+        "ref": "ESC-VOOC-20260208-D6A24A14-8D5235210F27",
+        "type": "RELEASED",
+        "amount": "USD 1,000,000,000.00",
+        "status": "CONFIRMED",
+        "matchId": "MATCH-2C74BF21",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "KoreNet BALKC System",
+        "ref": "BALKC-VOOC-20260208-D6A24A14",
+        "type": "SYNCED",
+        "amount": "USD 1,000,000,000.00",
+        "status": "VERIFIED",
+        "matchId": "MATCH-F7E5C232",
+        "result": "MATCHED"
+      },
+      {
+        "ledger": "SWIFT gpi Tracker",
+        "ref": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a",
+        "type": "ACSC",
+        "amount": "USD 1,000,000,000.00",
+        "status": "CREDITED TO BENEFICIARY",
+        "matchId": "MATCH-7DDF96E2",
+        "result": "MATCHED"
+      }
+    ]
+  },
+  "phase2": {
+    "phase": "AUDIT_PACK_BROADCAST",
+    "auditId": "AUDIT-97AC6513D02F",
+    "sections": 30,
+    "sectionList": [
+      "Transaction Summary",
+      "Source Account Debit Confirmation",
+      "Beneficiary Account Credit Confirmation",
+      "Vault Release Certificate",
+      "Escrow Release Certificate",
+      "Common Account Dissolution Record",
+      "Beneficiary Ledger Force-Posting Record",
+      "GFO 777-Operation Execution Log",
+      "SWIFT MT103 / PACS.008 / MT199 Copies",
+      "Nostro/Vostro Reconciliation",
+      "Sender Ledger (Verifiable Debit)",
+      "Receiver Ledger (Verifiable Credit)",
+      "AML/KYC Compliance Pack",
+      "Sanctions Screening Results",
+      "Hummingbird Traces L1-L5",
+      "Deep Ledger Traces L3-L4",
+      "SniffSniff Network Traces L1-L5",
+      "Deep Downstream Trace (Verbose)",
+      "OTT (One Time Token)",
+      "Remittance Advice",
+      "Release Codes & PID Codes",
+      "Compliance Certificate",
+      "All LICK Signatures (21)",
+      "All UV Signatures (16)",
+      "OGAS Authentication (6)",
+      "Digital Notarization",
+      "Blockchain Anchor Proof",
+      "APO Pipeline Status",
+      "Post-GFO Verification",
+      "GBCC Monitoring Status"
+    ],
+    "broadcastSystems": 15,
+    "broadcastAcks": {
+      "KoreNet Settlement Engine": "ACK-38EAA53B",
+      "KoreNet Universal Ledger Layer (ULL)": "ACK-5CB3A8BB",
+      "KoreNet Master Vault": "ACK-3C58C89C",
+      "KoreNet BALKC System": "ACK-DAF6A572",
+      "KoreNet Escrow Framework": "ACK-1A042328",
+      "SWIFT gpi Tracker": "ACK-3E6B09E3",
+      "Deutsche Bank GTB": "ACK-0DF761A5",
+      "Citibank Treasury & Trade Solutions": "ACK-F91A0885",
+      "Citibank Flexcube Core Banking": "ACK-9FBD425C",
+      "GBCC Authority": "ACK-7D61C060",
+      "Sentinel Enforcement Engine": "ACK-B557E8B4",
+      "KoreChain Blockchain": "ACK-71F50DEA",
+      "Citibank Nostro Recon": "ACK-7B57A896",
+      "Citibank GL System": "ACK-135C5614",
+      "CitiDirect Portal": "ACK-2A58D722"
+    },
+    "status": "ALL DELIVERED / ACK-POSITIVE"
+  },
+  "phase3": {
+    "phase": "ULL_FORCE_GLOBAL_LEDGER_MERGE_SYNC_INTEGRATE",
+    "mergeId": "ULL-MERGE-2DBDFF805536",
+    "syncId": "ULL-SYNC-AB9FCC0F8D3D",
+    "integrateId": "ULL-INT-12B2735AF322",
+    "systemsMerged": 15,
+    "syncChecks": 10,
+    "syncChecksPassed": 10,
+    "integrationHash": "0xaa2c072dd7fe6030af2c9a6cfc688fce0df5ad6b11a930767d92b0e0f9725ce1",
+    "status": "FORCE-MERGED / FORCE-SYNCED / FORCE-INTEGRATED"
+  },
+  "phase4": {
+    "phase": "GFO_FORCE_FINALIZE_MARK_COMPLETE",
+    "gfoId": "GFO-FC5812863CE5",
+    "gfoSession": "GFO-SESSION-AF476586",
+    "operations": [
+      {
+        "opId": "GFO-OP-01",
+        "opName": "FORCED_RECON_IMPORT",
+        "resultId": "GFO-OP-01-7C1594A2",
+        "opHash": "5b049ef2e330b9f705e1de7292ffb23a1b50a0a6d0f8f4129f065759845c3295",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-02",
+        "opName": "FORCED_RECON_EXECUTE",
+        "resultId": "GFO-OP-02-8E76D3FC",
+        "opHash": "96e6a569bfb830341b1f2141fbcccbea5cb8536826045bae0116ac0f299a3e10",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-03",
+        "opName": "FORCED_AUDIT_PACK_GENERATE",
+        "resultId": "GFO-OP-03-0092E655",
+        "opHash": "2ed156c6859184743ded2a015f9eaff214fc19b01938aa1d5805c36029bfd19c",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-04",
+        "opName": "FORCED_AUDIT_PACK_BROADCAST",
+        "resultId": "GFO-OP-04-A4250C4C",
+        "opHash": "2b53caa1a7e3f34a1ed5640268fca35f724a7643dc5d22261e99f1eec3b7b983",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-05",
+        "opName": "FORCED_ULL_GLOBAL_MERGE",
+        "resultId": "GFO-OP-05-5C17442D",
+        "opHash": "70e225c9655db6dbd002a744f267ab2e6e70b309f77b83bca0704769aef6f7a7",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-06",
+        "opName": "FORCED_LEDGER_SYNC",
+        "resultId": "GFO-OP-06-B2F05172",
+        "opHash": "84c669703e5a2b1baa74e437900dddd0ecd31819285ab5503bedf009505ab813",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-07",
+        "opName": "FORCED_LEDGER_INTEGRATE",
+        "resultId": "GFO-OP-07-AA81B1AB",
+        "opHash": "2b26cf2c2d320a7192279b6ae5da36859cf98de09e908a91bf47c5d95303176f",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-08",
+        "opName": "FORCED_APO_FINALIZE",
+        "resultId": "GFO-OP-08-88655A0C",
+        "opHash": "ee28dcb2f8bf7904f74798693b893035b22a35beb2a92548f55b2ce1dc92b39f",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-09",
+        "opName": "FORCED_AUTH_OVERRIDE",
+        "resultId": "GFO-OP-09-4EF79683",
+        "opHash": "f0a325576d0d9fc01bbc642a9ea19fadf08846a65df4927ddef58ff3f1a28a32",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-10",
+        "opName": "FORCED_ACK_OVERRIDE",
+        "resultId": "GFO-OP-10-353AE678",
+        "opHash": "537f86687f7e8f0ccd12d75724237be68cdde09f741c60503936ff5dc13867bd",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-11",
+        "opName": "FORCED_MARK_COMPLETE",
+        "resultId": "GFO-OP-11-822384C8",
+        "opHash": "8b7cdf8fcef41ef6458704e26968a4331a8731ca2a98bdb12e918f4ae88b3816",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-12",
+        "opName": "FORCED_ULL_BROADCAST",
+        "resultId": "GFO-OP-12-3B743076",
+        "opHash": "3c1651a6a68056abf8a2e8124e0a4cc49f3e5c5e6069fa403f92feb115994e27",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-13",
+        "opName": "FORCED_BLOCKCHAIN_ANCHOR",
+        "resultId": "GFO-OP-13-940ABF62",
+        "opHash": "3e4c27a4dedba2d5fb9b388c87eaaacd45dfbd8f5cab3129f9378a9dae889a69",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-14",
+        "opName": "FORCED_INDEX_RESET",
+        "resultId": "GFO-OP-14-C88A809E",
+        "opHash": "9f119382ea5f82d59df0a35e773836e2d62d9765b427b2eac1778f7ceade3eb1",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-15",
+        "opName": "FORCED_NODE_RECALIBRATE",
+        "resultId": "GFO-OP-15-115BF17B",
+        "opHash": "83a17a6f5ecee0b743a732b9ee5870184cfad7e19eb9282815d169227676b7a3",
+        "status": "COMPLETED"
+      },
+      {
+        "opId": "GFO-OP-16",
+        "opName": "FORCED_FINALIZE",
+        "resultId": "GFO-OP-16-948466EC",
+        "opHash": "262d50ce5778f5d9db094774465d629bc2c33ac6d8336cf6547c04ad3bff3c34",
+        "status": "COMPLETED"
+      }
+    ],
+    "totalOps": 16,
+    "completedOps": 16,
+    "clsl": "CLSL-CLEARED-ACD83FCD",
+    "lcr": "LCR-FINALIZED-A9A01D5C",
+    "shadeTags": [
+      "SHADE-CLEARED-1150DC",
+      "SHADE-CLEARED-F8D582",
+      "SHADE-CLEARED-4ED279"
+    ],
+    "verifications": {
+      "ACK": "POSITIVE",
+      "UETR": "ALIVE",
+      "Common Ledger Commit": "TRUE",
+      "Vault Release ACK": "TRUE",
+      "Shadow-Pending": "RESOLVED",
+      "Masked Visibility": "RESOLVED",
+      "Broadcast Fragmentation": "RESOLVED",
+      "CLSL": "CLEARED",
+      "LCR": "FINALIZED",
+      "SHADE Tags": "ALL CLEARED",
+      "Transaction Status": "FORCE-MARKED COMPLETE",
+      "All 6 ULL Broadcast Hubs": "VERIFIED"
+    },
+    "blockchainAnchor": "0x83a88d9de2729cdabbb7fa43edcf486cbc994fb2289ce05084658165b68af6bc",
+    "combinedAuth": "4fbf9f82cc6cdc17a1d5550f43d251d9cd01cf0929e66de3d7b70c655d4b6d61",
+    "status": "FORCE-FINALIZED / FORCE-MARKED COMPLETE / LOCK-IN COMMIT"
+  },
+  "phase5": {
+    "phase": "POST_TRANSFER_COMPLETION",
+    "completionId": "PTC-FF7CC672DD65",
+    "artifactsDetected": 16,
+    "stagesVerified": 14,
+    "apo": {
+      "visibility": "CONFIRMED",
+      "dependability": "CONFIRMED",
+      "availability": "CONFIRMED",
+      "spendability": "CONFIRMED"
+    },
+    "fundStatus": {
+      "account": "87990737895",
+      "name": "VOOC EDUCATIONAL SERVICES PVT LTD",
+      "bank": "Citibank N.A., Singapore Branch",
+      "amount": "USD 1,000,000,000.00",
+      "ledger": "BENEFICIARY ACCOUNT LEDGER",
+      "status": "FORCE-POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE"
+    },
+    "gbcc": {
+      "riskClass": "HIGH",
+      "sla": "24h",
+      "currentStatus": "POSTED (within SLA)",
+      "action": "NONE REQUIRED"
+    },
+    "finalUllSyncHash": "0x31a543181de88236edd5fd4ae704d5accbf361cbfbdf72c06b164b4d375091c7",
+    "transactionStatus": "COMPLETE / FORCE-FINALIZED / POST-TRANSFER COMPLETE",
+    "workflow": "TERMINATED"
+  },
+  "pdf": "/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_1770554597/FORCE_FINAL_RECON_AUDIT_GFO_VOOC-20260208-D6A24A14_20260208_202554.pdf",
+  "releaseCodes": {
+    "Certificate Hash": "CERT-D9C8B38987A34ADC",
+    "Settlement TX ID": "KESF-20260208124317-a9f74f44-be42-4338-a382-bdfbd84a1dae",
+    "Release ID": "REL-20260208124317-618B6205",
+    "Compliance Certificate": "CC-20260208124317-8d72aeda-b816-46e7-a34f-7d83bb2280ec",
+    "PID Primary": "PID-P-4F47828360BB",
+    "PID Secondary": "PID-S-2D9DFB999A5D",
+    "Treasury Auth": "TREAS-AUTH-D81EB95B"
+  },
+  "auth": {
+    "lick": 21,
+    "uv": 16,
+    "ogas": 6
+  }
+}

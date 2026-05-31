@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-umbrella-omnifinal-mx
+  namespace: korenet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-umbrella
+      app.kubernetes.io/name: omnifinal-mx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: korenet-umbrella
+        app.kubernetes.io/name: omnifinal-mx
+    spec:
+      serviceAccountName: korenet-umbrella-omnifinal-mx
+      imagePullSecrets:
+        - name: korenetsacr
+      containers:
+        - name: omnifinal-mx
+          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: CLEARING_SYSTEM
+              value: SAMOS
+            - name: KORENET_API_URL
+              value: https://api.korenet.cloud/api/v1
+            - name: LICK_AUTHENTICATION_ENABLED
+              value: "true"
+            - name: MX_MESSAGE_FORMAT
+              value: pacs.008
+            - name: NODE_DESK_VERIFICATION_REQUIRED
+              value: "true"
+            - name: PASA_RAIL_ENABLED
+              value: "true"
+            - name: PASA_RAIL_GATEWAY_EFT
+              value: https://eft.bankservafrica.com/api/v1/clearing
+            - name: PASA_RAIL_GATEWAY_PAYSHAP
+              value: https://payshap.bankservafrica.com/api/v1/instant
+            - name: PASA_RAIL_GATEWAY_RTC
+              value: https://rtc.bankservafrica.com/api/v1/realtime
+            - name: PASA_RAIL_GATEWAY_SAMOS
+              value: https://samos.resbank.co.za/api/v1/settlement
+            - name: SETTLEMENT_TYPE
+              value: T0
+            - name: UV_BROADCAST_ENABLED
+              value: "true"
+            - name: VISIBILITY_STATE_STRICT_MODE
+              value: "true"
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: KORE_LICK_HMAC_KEY
+                  name: korenet-secrets
+                  optional: true
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: JWT_SECRET
+                  name: korenet-secrets
+                  optional: true
+            - name: BLOCKCHAIN_MODE
+              value: PRODUCTION
+            - name: BRIDGE_MODE
+              value: production
+            - name: SIMULATION_MODE
+              value: "false"
+            - name: ENABLE_SIMULATION
+              value: "false"
+            - name: DEPLOYMENT_MODE
+              value: PRODUCTION
+            - name: KORENET_JWT_SECRET
+              value: korenet-JWT-Secret-Key-2024-Production-Grade
+            # Service Bus - provided via multiple keys for compatibility
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  key: SERVICEBUS_CONNECTION_STRING
+                  name: korenet-api-secrets
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  key: SERVICEBUS_CONNECTION_STRING
+                  name: korenet-api-secrets
+            # Microsoft Graph credentials (required by PRODUCTION_ENFORCEMENT)
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  key: GRAPH_TENANT_ID
+                  name: korenet-api-secrets
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  key: GRAPH_CLIENT_ID
+                  name: korenet-api-secrets
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  key: GRAPH_CLIENT_SECRET
+                  name: korenet-api-secrets
+          volumeMounts:
+            - mountPath: /config/sentinel
+              name: sentinel-config
+            - mountPath: /config/krpt/triggers.yaml
+              name: sentinel-config
+              subPath: krpt-triggers.yaml
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-config

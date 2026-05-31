@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-15C64AFF",
+  "bankSide": "sender",
+  "uetr": "a7260cc4-2a7b-4b8e-844a-b4e3de4d37e5",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-516825",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1973026758",
+  "beneficiaryAccountNumber": "1973026758",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "832400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "CBB Mahlati",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-516825",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:51Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-15C64AFF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "bcbf8c1a25c21c699ded090285de4d5fc1aeeadddd91cd6457106b18bdf5de45",
+    "lickVersion": "V6"
+  }
+}

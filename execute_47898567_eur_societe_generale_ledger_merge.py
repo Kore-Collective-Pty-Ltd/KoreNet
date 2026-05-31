@@ -80,7 +80,7 @@ def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
 
 def get_production_jwt_token():
     """Get production JWT token from environment or generate"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if token:
         return token
 

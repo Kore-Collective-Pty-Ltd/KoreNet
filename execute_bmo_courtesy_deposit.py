@@ -84,7 +84,7 @@ LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
 LICK_BEARER = (
     os.getenv("LICK_BEARER")
     or os.getenv("LICK_TOKEN")
-    or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 )
 
 

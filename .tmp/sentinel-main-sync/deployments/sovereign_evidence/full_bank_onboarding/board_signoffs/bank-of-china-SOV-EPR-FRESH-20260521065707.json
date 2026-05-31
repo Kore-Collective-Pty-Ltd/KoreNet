@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-EPR-FRESH-20260521065707",
+  "bankSlug": "bank-of-china",
+  "swiftBic": "BKCHCNBJ",
+  "institutionName": "Bank of China Limited",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T05:21:17.299587+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T05:21:17.299601+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T05:21:17.299604+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

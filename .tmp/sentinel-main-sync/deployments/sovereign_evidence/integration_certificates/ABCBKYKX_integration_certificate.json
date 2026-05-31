@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABCBKYKX-443D3A2B",
+  "swiftCode": "ABCBKYKX",
+  "institutionName": "BANCO ABC BRASIL S.A. - CAYMAN ISLANDS BRANCH",
+  "generatedAt": "2026-05-21T19:51:33.572120+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABCBKYKX-AC6B1968CAE6",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

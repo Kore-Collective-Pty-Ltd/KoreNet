@@ -1,0 +1,140 @@
+{
+  "kip_context": {
+    "payment_id": "EUR-100K-WISE-BRYAN",
+    "kip_resync_timestamp": "2025-09-25T13:52:24.631188+00:00",
+    "original_payment": {
+      "payment_id": "EUR-100K-WISE-BRYAN",
+      "amount": 100000.0,
+      "currency": "EUR",
+      "beneficiary_account": "WISE-EUR-ACCOUNT",
+      "beneficiary_name": "Bryan Wise Account",
+      "bank": "Wise",
+      "swift_code": "TRWIGB2L",
+      "branch_code": "N/A",
+      "payment_type": "INTERNATIONAL",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-03T18:41:22Z"
+    },
+    "kip_protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_level": "INSTITUTIONAL_GRADE"
+  },
+  "mt103_message": {
+    "message_type": "MT103",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "TRWIGB2L",
+    "transaction_reference": "WIS250925-BRYAN",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "EUR",
+      "amount": "100000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-MAIN",
+      "name": "KORENET ENTERPRISE"
+    },
+    "receiver_correspondent": {
+      "account": "/D/WISE-EUR-ACCOUNT",
+      "name": "Bryan Wise Account"
+    },
+    "beneficiary_bank": {
+      "bic": "TRWIGB2L",
+      "name": "Wise",
+      "country": "DE"
+    },
+    "remittance_information": "KIP RESYNC - INTERNATIONAL",
+    "regulatory_reporting": "ECB_COMPLIANT",
+    "charges": "OUR",
+    "generated_at": "2025-09-25T13:52:24.631411+00:00",
+    "kip_protocol_version": "2.1"
+  },
+  "payment_confirmation": {
+    "confirmation_id": "CONF-EUR-100K-WISE-BRYAN-KIP",
+    "payment_details": {
+      "payment_id": "EUR-100K-WISE-BRYAN",
+      "amount": 100000.0,
+      "currency": "EUR",
+      "beneficiary_account": "WISE-EUR-ACCOUNT",
+      "beneficiary_name": "Bryan Wise Account",
+      "bank": "Wise",
+      "swift_code": "TRWIGB2L",
+      "branch_code": "N/A",
+      "payment_type": "INTERNATIONAL",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-03T18:41:22Z"
+    },
+    "confirmation_timestamp": "2025-09-25T13:52:24.631431+00:00",
+    "status": "CONFIRMED_KIP_RESYNC",
+    "authorization": {
+      "authorized_by": "KIP Resync System",
+      "authorization_level": "SYSTEM_AUTOMATED",
+      "multi_sig_compliance": true
+    },
+    "settlement_confirmation": {
+      "settlement_network": "Wise",
+      "settlement_reference": "EUR-100K-WISE-BRYAN",
+      "estimated_settlement": "T+1"
+    },
+    "kip_metadata": {
+      "protocol_version": "2.1",
+      "resync_mode": "COMPREHENSIVE",
+      "documentation_complete": true
+    }
+  },
+  "compliance_verification": {
+    "sarb_compliant": true,
+    "aml_checked": true,
+    "kyc_verified": true,
+    "regulatory_reporting": "ECB_COMPLIANT",
+    "purpose_code": "TRAD"
+  },
+  "settlement_details": {
+    "settlement_mode": "T+1",
+    "correspondent_bank": "TRWIGB2L",
+    "routing_instructions": "Via Wise correspondent network"
+  },
+  "technical_metadata": {
+    "generated_at": "2025-09-25T13:52:24.631456+00:00",
+    "generator": "KoreNet KIP Resync v2.1",
+    "workspace_mode": "COMPREHENSIVE_RESYNC",
+    "validation_status": "COMPLETE"
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

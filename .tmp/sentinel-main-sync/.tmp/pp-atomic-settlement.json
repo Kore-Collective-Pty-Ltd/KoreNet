@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"atomic-settlement","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-8075125B",
+  "bankSide": "sender",
+  "uetr": "7b7a480e-5a09-4d9f-92dc-5559b464796f",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-547711",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "755345.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dr. Thele L N Moema",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547711",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:24Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-8075125B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1dc5802f75f41fcc8a1db185e9fbecd100637e5027f0116ab43656d88a5fcd53",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

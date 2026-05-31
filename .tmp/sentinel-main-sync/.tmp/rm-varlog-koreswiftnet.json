@@ -1,0 +1,1 @@
+[{"op":"remove","path":"/spec/template/spec/containers/0/volumeMounts/5"},{"op":"remove","path":"/spec/template/spec/volumes/3"}]

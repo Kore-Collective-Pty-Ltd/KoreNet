@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-6A8516AD",
+  "uetr": "1f5c28cd-796a-4f4e-82c1-9f0642fa4a24",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-457020",
+  "slipNumber": "TRF-20260521-TS-6A8516AD",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "April Peebles",
+  "beneficiaryAccount": "3890928873",
+  "amount": "46556.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-457020",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:17.1379945Z",
+  "service": "BankBridge"
+}

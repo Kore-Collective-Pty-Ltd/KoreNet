@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C3266558",
+  "bankSide": "sender",
+  "uetr": "0017c8e2-9810-4b63-b299-48835c06cffd",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-518510",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25447.00",
+  "currency": "USD",
+  "beneficiaryName": "Robert Terhune IV",
+  "transactionRef": "UETR-AUTO-EMP-518510",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:42Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C3266558",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "bddc54f7fba9a383978e62308cb335e8d088c80ee1202ebc8067189732005dc6",
+    "lickVersion": "V6"
+  }
+}

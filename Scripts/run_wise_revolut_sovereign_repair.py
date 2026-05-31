@@ -283,6 +283,34 @@ def _write_gate_evidence(swift: str, batch: Dict[str, Any]) -> None:
         )
 
 
+def _refresh_sitrep_index() -> None:
+    refresh_script = REPO_ROOT / "Scripts" / "refresh_wise_revolut_sitrep_index.py"
+    if not refresh_script.exists():
+        print(
+            json.dumps(
+                {
+                    "warning": "sitrep_refresh_missing",
+                    "script": str(refresh_script),
+                }
+            ),
+            file=sys.stderr,
+        )
+        return
+
+    result = subprocess.run([sys.executable, str(refresh_script)], cwd=str(REPO_ROOT))
+    if result.returncode != 0:
+        print(
+            json.dumps(
+                {
+                    "warning": "sitrep_refresh_failed",
+                    "script": str(refresh_script),
+                    "returncode": result.returncode,
+                }
+            ),
+            file=sys.stderr,
+        )
+
+
 def process_bank(bank: Dict[str, str], token: Optional[str]) -> Dict[str, Any]:
     swift = bank["swift"]
     correlation_id = f"SOV-WISE-REVO-{swift}-{uuid.uuid4().hex[:12].upper()}"
@@ -564,6 +592,7 @@ def main() -> int:
     MASTER_ROOT.mkdir(parents=True, exist_ok=True)
     master_path = MASTER_ROOT / f"wise-revolut-repair-{ts}.json"
     master_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
+    _refresh_sitrep_index()
 
     print(json.dumps(master["matrix"], indent=2))
     print(f"\nMaster: {master_path}", file=sys.stderr)

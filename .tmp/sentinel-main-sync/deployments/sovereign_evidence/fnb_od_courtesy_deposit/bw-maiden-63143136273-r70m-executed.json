@@ -1,0 +1,141 @@
+{
+  "correlationId": "SOV-FNB-BW-CD70M-F0D56FD7CAE7",
+  "runbookId": "RB-FNB-BW-COURTESY-DEP-70M-ZAR",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-FNB-BW-COURTESY-DEP-70M-ZAR",
+  "confirmationAccepted": true,
+  "operation": "courtesy_deposit_vault_to_account",
+  "fundTransfer": true,
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "vaultId": "FIRNZAJJ_CORRIDOR",
+  "account": "63143136273",
+  "beneficiary": "BW Maiden",
+  "amountZar": 70000000,
+  "currency": "ZAR",
+  "linkedOdRef": "KORE-OD-FIRNZAJJ-3F1BE0E29CCD",
+  "apiBase": "http://127.0.0.1:18081",
+  "timestampUtc": "2026-05-21T19:58:09.819634+00:00",
+  "apiProbe": {
+    "ok": true,
+    "status_code": 200,
+    "body": {
+      "active": true,
+      "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)",
+      "authorityChain": [
+        "KORENET",
+        "SOVEREIGN",
+        "MTLS_SUPERADMIN",
+        "UNIVERSAL_QUANTUM"
+      ],
+      "armedBy": "config+mtls_superadmin",
+      "mtlsSuperadmin": true,
+      "adminApprovalBypassAllBanks": true,
+      "configPath": "config/sovereign/global-sovereign-stack-override.yaml",
+      "armHint": "Set KORENET_SOVEREIGN_STACK_OVERRIDE=1 or SovereignStackOverride:Enabled=true"
+    },
+    "server": "Kestrel"
+  },
+  "transferRequest": {
+    "fromVaultId": "FIRNZAJJ_CORRIDOR",
+    "toAccountNumber": "63143136273",
+    "toAccountName": "BW Maiden",
+    "amount": 70000000,
+    "currency": "ZAR",
+    "transferType": "COURTESY_DEPOSIT",
+    "purpose": "Courtesy deposit R70M backing OD facility KORE-OD-FIRNZAJJ-3F1BE0E29CCD",
+    "reference": "COURTESY-DEP-BW-MAIDEN-70M-OD-KORE-OD-FIRNZAJJ-3F1BE0E29CCD",
+    "paymentMethod": "ZA-DOMESTIC",
+    "settlementType": "T+0",
+    "executionMode": "PRODUCTION",
+    "enableAutoApproval": true,
+    "approvedExecution": true,
+    "initiatedBy": "RB-FNB-BW-COURTESY-DEP-70M-ZAR",
+    "idempotencyKey": "RB-FNB-BW-COURTESY-DEP-70M-ZAR-KORE-OD-FIRNZAJJ-3F1BE0E29CCD",
+    "auditTags": [
+      "RB-FNB-BW-COURTESY-DEP-70M-ZAR",
+      "KORE-OD-FIRNZAJJ-3F1BE0E29CCD",
+      "FIRNZAJJ"
+    ]
+  },
+  "health": {
+    "path": "/health",
+    "method": "GET",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "Healthy",
+      "totalDuration": "00:00:00.0317077",
+      "entries": {
+        "korenet": {
+          "data": {
+            "banking_features_enabled": true,
+            "escrow_auto_release": true,
+            "governance_emergency_controls": true,
+            "ai_risk_gates": true,
+            "production_mode": true,
+            "timestamp": "2026-05-21T19:58:09.85172Z"
+          },
+          "description": "KoreNet services operational",
+          "duration": "00:00:00.0000216",
+          "status": "Healthy",
+          "tags": []
+        },
+        "npgsql": {
+          "data": {},
+          "duration": "00:00:00.0172294",
+          "status": "Healthy",
+          "tags": []
+        },
+        "redis": {
+          "data": {},
+          "duration": "00:00:00.0316159",
+          "status": "Healthy",
+          "tags": []
+        }
+      }
+    }
+  },
+  "vaultToAccountTransfer": {
+    "path": "/api/transfer/vault-to-account",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "koreId": "KORE-TXN-9351B5D9-439F",
+      "transferId": "KORE-TXN-9351B5D9-439F",
+      "status": "initiated",
+      "amount": 70000000,
+      "currency": "ZAR",
+      "fromVaultId": "FIRNZAJJ_CORRIDOR",
+      "toAccountNumber": "63143136273",
+      "toAccountName": "BW Maiden",
+      "toRoutingNumber": "",
+      "settlementType": "T+0",
+      "paymentMethod": "ZA-DOMESTIC",
+      "pdfEnqueued": true,
+      "message": "Vault-to-account transfer initiated: 70000000 ZAR from FIRNZAJJ_CORRIDOR to account 63143136273",
+      "timestamp": "2026-05-21T19:58:09.9815442Z"
+    }
+  },
+  "eventbusAudit": {
+    "path": "/api/v1/eventbus/publish",
+    "method": "POST",
+    "status_code": 401,
+    "ok": false,
+    "body": {
+      "raw": "LICK authentication failed: invalid signature"
+    },
+    "mcpFallback": {
+      "endpoint": "http://127.0.0.1:9092/mcp",
+      "tool": "eventbus.publish",
+      "topic": "korenet-payment-errors",
+      "published": true,
+      "correlationId": "SOV-FNB-BW-CD70M-F0D56FD7CAE7",
+      "timestamp": "2026-05-21T19:59:27.399Z"
+    }
+  },
+  "transactionRef": "KORE-TXN-9351B5D9-439F",
+  "httpStatus": 200,
+  "success": true
+}

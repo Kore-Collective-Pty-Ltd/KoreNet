@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "a5f9c2dc1879824904dc3650128bb5d3804b4b1afbe399fc1e2a0c086868f359",
+  "evidence": {
+    "drift_detected": false,
+    "fx_coverage": "A",
+    "liquidity_confirmed": true,
+    "snapshot_id": "TSNAP-5A507DCE3A"
+  },
+  "lick_signature_hex": "8d5cbf11b4bdfdb184803e098fe418e2068519b8b2616633a018e2cf109fe4a9"
+}

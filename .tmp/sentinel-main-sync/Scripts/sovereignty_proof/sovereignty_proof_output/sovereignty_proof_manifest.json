@@ -1,0 +1,30 @@
+{
+  "generator": "KoreNation Sovereignty Proof Generator v7.7.7",
+  "generated_at": "2026-04-27T23:51:45.525601Z",
+  "documents": {
+    "compliance_attestation": {
+      "path": "sovereignty_proof_output\\KoreNation_Compliance_Attestation_KCSA-20260427235144-63E507D9.pdf",
+      "size_bytes": 1553382,
+      "sha256": "ff82ab4774c24401fb07ff59ca3adfa7b813411df98900e19f92c18567d67e8a",
+      "lick_hash": "300e974ee2ded65dc787174cd0a90edfbc81b24cd6e6eee929acc017dd6a285c"
+    },
+    "self_sovereign_declaration": {
+      "path": "sovereignty_proof_output\\KoreNation_Self_Sovereign_Declaration_KSSD-20260427235144-A109B0F1.pdf",
+      "size_bytes": 1555657,
+      "sha256": "51bca0a0b2526957f308fd144dd5f0da18ae0cafcf108f26b55e338c0249adab",
+      "lick_hash": "e7a1e56154c8c2e656cbeb7b394195ae649d64b09acaa0c02dce778b17c13489"
+    },
+    "technical_sovereignty_audit": {
+      "path": "sovereignty_proof_output\\KoreNation_Technical_Sovereignty_Audit_KTSA-20260427235145-DDD9DCA7.pdf",
+      "size_bytes": 1568251,
+      "sha256": "6a65c4a6769143cfee40f60c84af5132d410ab8ccd6dac0ceba28f11e2bb2c3f",
+      "lick_hash": "6bbb15aa20627ac404fc1dbded9b26bd3b30d809bf4b166aefc1a0bba8f3c0c2"
+    }
+  },
+  "lick_attestation": {
+    "signature": "rwFMhWaPcWdRMd4ipcF6IJiRIsNJV/sgMeRgOb9gAK4=",
+    "signed_at": "2026-04-27T23:51:45.529777Z",
+    "digest": "3c2ee77d0fab9239c740a37bb9ff84e6715d4f9486e840ec1ed241c3c4e29d4e",
+    "sign_method": "hmac-sha256-lick-v7"
+  }
+}

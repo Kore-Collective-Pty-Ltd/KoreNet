@@ -1,0 +1,25 @@
+{
+  "agentSlug": "admiral-togo",
+  "botId": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+  "displayName": "Admiral Togo",
+  "correlationId": "95feab79-331a-4b64-9584-cd3c495660ad",
+  "provisionedAt": "2026-05-24T18:01:14.430207+00:00",
+  "lickSignerId": "admiral-togo",
+  "lickHmacKeyRef": "agents/admiral-togo/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-admiral-togo",
+  "mtlsFingerprintSha256": "F657A64ED2A164329E984D137E60C57BA8906BE3C797FBCEA1B1EFC0DAC75D09",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-payment-errors",
+    "korenet-settlement-errors"
+  ],
+  "domainTopics": [
+    "settlement.route.decided"
+  ]
+}

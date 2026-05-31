@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "FIRNZAJJ_CORRIDOR",
+      "deploymentConfigId": "sov-fnb",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T18:12:53.1629338Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "FIRNZAJJ_CORRIDOR",
+      "bankName": "First National Bank Limited",
+      "pairingId": "PAIR-FIRNZAJJ",
+      "orchestrationId": "",
+      "accountNumber": "62890547123",
+      "iban": "",
+      "sortCode": "",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T18:12:53.2348977Z",
+      "completedAt": "2026-05-25T18:12:53.2348978Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T18:12:53.2348989Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-FIRNZAJJ-SOV-FNB-FULL",
+      "koreId": "FIRNZAJJ_CORRIDOR",
+      "uetr": "SOV-SOV-FNB-FULL-20260521",
+      "hash": "aa794ab802a0947ff44ea9498978727a",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T18:12:53.295681Z"
+    }
+  },
+  "ok": true
+}

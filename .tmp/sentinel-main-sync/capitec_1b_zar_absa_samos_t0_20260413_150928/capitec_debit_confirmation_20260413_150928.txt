@@ -1,0 +1,28 @@
+================================================================================
+CAPITEC BUSINESS BANK - DEBIT CONFIRMATION
+================================================================================
+Date: 2026-04-13 15:09:28 UTC
+Transaction Reference: TRN-CAPITEC-ABSA-1B-20260413150928
+SAMOS Reference: SAMOS202604132968577
+
+Account Debited: 1560706447
+Account Holder: KORE COLLECTIVE (PTY) LTD
+Amount Debited: ZAR 1,000,000,000.00
+Currency: ZAR
+Value Date: 2026-04-13
+
+Beneficiary: STRATEGIC FIVE ENERGY (PTY) LTD
+Beneficiary Account: 4123642931
+Beneficiary Bank: Absa Bank Limited (ABSAZAJJ)
+
+Settlement: SAMOS RTGS - T+0
+Finality: IRREVOCABLE
+
+KoreID: KORE-TXN-13042628/7092-B180
+UETR: 0472919c-f57f-4a51-bce7-30cd1704216a
+SARB Reference: SARB20260413968577
+
+STATUS: DEBIT CONFIRMED - SETTLEMENT FINAL
+================================================================================
+Capitec Bank Limited Reg. 1999/025903/06
+================================================================================
