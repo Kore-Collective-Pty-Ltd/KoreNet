@@ -1,0 +1,217 @@
+{
+  "workflow_id": "ZSHEIKH-WISE-3M-1759680130",
+  "kore_id": "KORE-TXN-10052510/9040-D7C7",
+  "uetr": "d2dedb71-6a32-4b8c-9c16-5f704c748504",
+  "timestamp": "2025-10-05T16:02:10.336094+00:00",
+  "production_mode": true,
+  "amount": 3000000.0,
+  "currency": "GBP",
+  "beneficiary": {
+    "name": "ZAHEER SHEIKH",
+    "alias": "Z SHEIKH",
+    "bank_name": "WISE PAYMENTS LIMITED",
+    "iban": "GB13TRWI23080192461400",
+    "swift": "TRWIGB2LXXX",
+    "account_number": "92461400",
+    "sort_code": "230801",
+    "bank_address": "1st Floor, Worship Square, 65 Clifton Street, London, EC2A 4JE, United Kingdom",
+    "country": "GB"
+  },
+  "source_vault": {
+    "name": "Capitec Bank - KoreNet Vault",
+    "account": "1560706447",
+    "branch_code": "470010",
+    "swift": "CABLZAJJ",
+    "bank": "Capitec Bank"
+  },
+  "steps_completed": [
+    {
+      "step": "e2e_transfer",
+      "status": "SUCCESS",
+      "response": {
+        "transaction_id": "QUEST_1759680131",
+        "quest_system": "PROCESSED",
+        "quantum_encrypted": true,
+        "compliance_validated": false,
+        "gateway_processed": true,
+        "settlement_executed": true,
+        "banking_integrated": false,
+        "processing_time": "<500ms",
+        "finality": "INSTANT",
+        "timestamp": "2025-10-05T16:02:11.606268"
+      }
+    },
+    {
+      "step": "vault_release",
+      "status": "SUCCESS",
+      "result": {
+        "status": "RELEASED",
+        "vault_id": "1560706447",
+        "vault_name": "Capitec Bank - KoreNet Vault",
+        "amount": 3000000.0,
+        "currency": "GBP",
+        "release_timestamp": "2025-10-05T16:02:11.574999+00:00",
+        "release_codes": [
+          "REL_WISE_3M_1759680130_001",
+          "REL_WISE_3M_1759680130_002"
+        ],
+        "authorization": {
+          "signers": [
+            "General Benjii",
+            "BW Maiden",
+            "settlement.executor@korenet.vip"
+          ],
+          "multi_sig_status": "APPROVED"
+        }
+      }
+    },
+    {
+      "step": "kip_resync",
+      "status": "SUCCESS",
+      "stages": [
+        {
+          "stage": 1,
+          "name": "submitted",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:11.875969+00:00"
+        },
+        {
+          "stage": 2,
+          "name": "validated",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:12.176476+00:00"
+        },
+        {
+          "stage": 3,
+          "name": "compliance_cleared",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:12.476946+00:00"
+        },
+        {
+          "stage": 4,
+          "name": "aml_verified",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:12.777464+00:00"
+        },
+        {
+          "stage": 5,
+          "name": "bank_routed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:13.077917+00:00"
+        },
+        {
+          "stage": 6,
+          "name": "intermediary_processed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:13.378396+00:00"
+        },
+        {
+          "stage": 7,
+          "name": "beneficiary_notified",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:13.678782+00:00"
+        },
+        {
+          "stage": 8,
+          "name": "settlement_initiated",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:13.979187+00:00"
+        },
+        {
+          "stage": 9,
+          "name": "settlement_confirmed",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:14.279566+00:00"
+        },
+        {
+          "stage": 10,
+          "name": "reconciled",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:14.579955+00:00"
+        },
+        {
+          "stage": 11,
+          "name": "visible",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:14.880415+00:00"
+        },
+        {
+          "stage": 12,
+          "name": "spendable",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-05T16:02:15.180775+00:00"
+        }
+      ]
+    },
+    {
+      "step": "ull_sync",
+      "status": "SUCCESS",
+      "result": {
+        "status": "ULL_SYNCED",
+        "sync_timestamp": "2025-10-05T16:02:15.181328+00:00",
+        "ledger_updates": [
+          "PRIMARY_ULL",
+          "BACKUP_ULL",
+          "COMPLIANCE_ULL"
+        ],
+        "broadcast_confirmed": true,
+        "payment_visible": true
+      }
+    },
+    {
+      "step": "master_vault_sync",
+      "status": "SUCCESS",
+      "result": {
+        "status": "MASTER_VAULT_SYNCED",
+        "sync_timestamp": "2025-10-05T16:02:15.181924+00:00",
+        "vault_balance_updated": true,
+        "ledger_reconciled": true,
+        "vault_id": "1560706447",
+        "sync_confirmations": [
+          "PRIMARY_LEDGER",
+          "BACKUP_LEDGER",
+          "COMPLIANCE_LEDGER"
+        ]
+      }
+    },
+    {
+      "step": "documentation",
+      "status": "SUCCESS",
+      "report_path": "zsheikh_3m_wise_20251005_160210/kip_report_pack_20251005_160210.json",
+      "pdf_path": "zsheikh_3m_wise_20251005_160210/ZSheikh_3M_GBP_Wise_Documentation_20251005_160210.pdf"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.126964+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.697114+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

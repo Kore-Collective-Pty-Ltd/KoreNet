@@ -1,0 +1,308 @@
+{
+  "executionId": "EXEC-20260122190202-65C57A",
+  "executionTimestamp": "2026-01-22T19:02:02.851704Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+    "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+    "trn": "SWIFT-INT-20260122-DF8F",
+    "amount": 100000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "WILLIAM BOZEMAN III",
+      "accountNumber": "7153398792",
+      "bankName": "NAVY FEDERAL",
+      "swiftCode": "NFCUUS33XXX",
+      "routingNumber": "256074974",
+      "iban": "",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-7048E7CB",
+    "escrowAddress": "0x315de11e14557404d2450b211bb17e1c43b599c8",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "4B98D9AA648E4F1F34FB1AF04AAE985B",
+      "settlementTxId": "KESF-20260122-588265f3",
+      "releaseId": "REL-20260122190202-02ED38",
+      "complianceCertNo": "CC-20260122-ab3765d9",
+      "primaryPidCode": "PID-P-4A9410FB6F34",
+      "secondaryPidCode": "PID-S-D8185D67038C",
+      "verificationHash": "67DFBD2AC9F106523BDA4F978D012C7E24D0A16B012DD363"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190202-7A2636",
+      "monitoringTimestamp": "2026-01-22T19:02:02.851778Z",
+      "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+      "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+      "transactionAmount": 100000.0,
+      "currency": "USD",
+      "beneficiaryName": "WILLIAM BOZEMAN III",
+      "beneficiaryAccount": "7153398792",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190202-C1BFB1",
+      "monitoringTimestamp": "2026-01-22T19:02:02.851797Z",
+      "sentinelTraceId": "SENT-D5E40AA88F0949A8",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:02.851804Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190202-96C146",
+      "reconciliationTimestamp": "2026-01-22T19:02:02.851816Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-1F0C44E7",
+      "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+      "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+      "debitReconciliation": {
+        "expectedDebit": 100000.0,
+        "actualDebit": 100000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 100000.0,
+        "actualCredit": 100000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49999900000.0,
+        "movement": -100000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190202-DA0A70",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:02.851871Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+      "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+      "currency": "USD",
+      "amount": 100000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49999900000.0,
+      "narrative": "Wire transfer to WILLIAM BOZEMAN III"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190202-7F1423",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:02.851888Z",
+      "accountName": "WILLIAM BOZEMAN III",
+      "accountNumber": "7153398792",
+      "bankName": "NAVY FEDERAL",
+      "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+      "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+      "currency": "USD",
+      "amount": 100000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 100000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190202-660B4C",
+      "koreId": "22012601/60910BEF-AE0D-4E47-B84A",
+      "uetr": "CAEB9F331F2D4B27905AF79D345F8F2F",
+      "approvalTimestamp": "2026-01-22T19:02:02.851903Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "143c6897cfc289107f357ae2d02f152352f0f50f0ffc8fb4e1df3f191d9bd4a7"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190202-036D52",
+      "releaseTimestamp": "2026-01-22T19:02:02.851919Z",
+      "escrowId": "ESC-WIRE-20260122-7D516FF0",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "4B98D9AA648E4F1F34FB1AF04AAE985B",
+        "settlementTxId": "KESF-20260122-96baa8c3",
+        "complianceCertNo": "CC-20260122-3550cdb4",
+        "primaryPidCode": "PID-P-F054AF7832B6",
+        "secondaryPidCode": "PID-S-17873239727E"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190202-2215BF",
+      "broadcastTimestamp": "2026-01-22T19:02:02.851967Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.666961+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.053680+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.666961+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.666961+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.666961+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.666961+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

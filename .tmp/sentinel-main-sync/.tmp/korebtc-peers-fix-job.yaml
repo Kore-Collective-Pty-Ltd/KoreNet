@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korebtc-peers-fix
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: fix
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              if [ -f /data/signet/peers.dat ]; then
+                mv /data/signet/peers.dat /data/signet/peers.dat.bak-3key-migration
+                echo "renamed peers.dat"
+              else
+                echo "peers.dat not found (ok)"
+              fi
+              ls -la /data/signet/peers.dat* 2>/dev/null || true
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: chaindata-korenet-akskoreneet-korebtc-node-0

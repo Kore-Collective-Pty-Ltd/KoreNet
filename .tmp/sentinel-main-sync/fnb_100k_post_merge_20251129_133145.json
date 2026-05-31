@@ -1,0 +1,58 @@
+{
+  "koreId": "KORE-TXN-E6B09EB4-1331",
+  "uetr": "badfeb65-9d3a-4af8-99a8-a83968c31368",
+  "timestamp": "2025-11-29T13:31:44.168646",
+  "endpoints": {
+    "/api/transfer/nostro-transfer": {
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    "/api/transfer/straight-bank-transfer": {
+      "status": 400,
+      "response": "{\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    "/api/transfer/fnb-from-vault": {
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Invalid signatures for FNB institutional vault transfer\"}"
+    },
+    "/api/transfer/vault-to-account": {
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-E6B09EB4-1331\",\"transferId\":\"KORE-TXN-E6B09EB4-1331\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from  to account \",\"timestamp\":\"2025-11-29T13:31:45.3901931Z\"}"
+    }
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.207141+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.583586+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.971975+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.583586+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.583586+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.583586+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.583586+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

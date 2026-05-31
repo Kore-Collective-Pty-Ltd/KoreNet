@@ -1,0 +1,23 @@
+{
+  "stage": "STAGE_1_FI_ERROR_DETECTION",
+  "payment_key": "delta_energis",
+  "trn": "WIRE-20260418-191C",
+  "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+  "scanned_classes": [
+    "FI.GW.TIMEOUT",
+    "FI.EDGE.HANDSHAKE_MISSING",
+    "FI.RTNG.OBSOLETE",
+    "FI.SUSP.HOLDING_ACCT",
+    "FI.HOP.INTERMEDIARY_BLOCK",
+    "FI.ACK.SILENCE",
+    "FI.DRIFT.SCORE_BREACH",
+    "FI.NACK.PRESENT",
+    "FI.CACHE.STALE_SSI",
+    "FI.LCR.PARTIAL_COMMIT",
+    "FI.CLSL.NOT_FINAL",
+    "FI.SHADE.TAG_RESIDUAL"
+  ],
+  "detected_count": 0,
+  "detected_errors": [],
+  "outcome": "NO_ERRORS_DETECTED"
+}

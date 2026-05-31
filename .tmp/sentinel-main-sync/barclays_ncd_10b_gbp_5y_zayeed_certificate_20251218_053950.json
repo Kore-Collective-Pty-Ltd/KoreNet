@@ -1,0 +1,111 @@
+{
+  "document_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+  "document_id": "NCD-CERT-6313F1A33471",
+  "ncd_id": "BARC-NCD-10BGBP-5Y-20251218-80D897D1",
+  "isin": "GB80D1218898",
+  "issue_number": "BARC-20251218-80D897",
+  "instrument_kore_id": "KORE-NCD-80D897D1-BCC9",
+  "title": "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+  "subtitle": "Barclays Bank Plc London - 5 Year Term",
+  "terms": {
+    "principal": 10000000000.0,
+    "currency": "GBP",
+    "interest_rate_percent": 5.0,
+    "day_count_convention": "365",
+    "payment_frequency": "ANNUAL",
+    "term_years": 5,
+    "issue_date": "2025-12-18T05:39:50.818110",
+    "maturity_date": "2030-12-17T05:39:50.818116",
+    "annual_interest": 500000000.0,
+    "total_interest": 2500000000.0,
+    "maturity_value": 12500000000.0
+  },
+  "issuer": {
+    "bank_name": "Barclays Bank Plc",
+    "swift_code": "ABCKKENA",
+    "lei": "G5GSEF7VJP5I7OUK5573",
+    "jurisdiction": "England and Wales",
+    "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",
+    "treasury_account": "BARC-TREASURY-GBP-10B",
+    "vault_id": "BARC-SOVEREIGN-VAULT-UK-80D897D1"
+  },
+  "holder": {
+    "entity_name": "Zayeed",
+    "registration_number": "HOLDER-80D897D1",
+    "jurisdiction": "International",
+    "kore_id": "KORE-80D897D11598D5B3"
+  },
+  "listing": {
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX"
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED"
+    }
+  ],
+  "blockchain_anchor": "9c15a0f9f22d4c069d566796781eaa7bdd9c4f6dc7d5ede5c4183b06be711875",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.240568+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.240577+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.240580+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.240583+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

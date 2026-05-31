@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-755672CF",
+  "bankSide": "sender",
+  "uetr": "14d9a7b0-f37f-41f9-8415-f814959bd651",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-778718",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51250.00",
+  "currency": "USD",
+  "beneficiaryName": "Muhammad Bilal",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-778718",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:53Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-755672CF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8fd27a61b852b37938507b9d6ac7eab03f91b3ca5c1ff2ebb6e2129071abe691",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

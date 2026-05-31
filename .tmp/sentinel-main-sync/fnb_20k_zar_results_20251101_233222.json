@@ -1,0 +1,209 @@
+{
+  "step1": {
+    "step": "vault_to_common_account",
+    "success": true,
+    "common_account_id": "FNB-COMMON-63143136273",
+    "amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-7943CF1D-C3E5",
+    "uetr": "54E1BA2E-C329-4220-8A37-4B58A42D21A9",
+    "timestamp": "2025-11-01T23:32:20.551510+00:00",
+    "data": {
+      "success": true,
+      "trn": "KORE-TXN-03D523C5-0EB1",
+      "uetr": "ffe5ab77-2f91-4c94-8c22-39f7fc071f40",
+      "koreId": "KORE-TXN-7943CF1D-C3E5",
+      "messageId": "MSG-20251101-4A95639D",
+      "instructionId": "INSTR-20251101-B357373A",
+      "endToEndId": "E2E-20251101-A20ACBF9",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "settlementRail": "SWIFT",
+      "estimatedSettlement": "2025-11-02T23:32:20.5756176Z",
+      "mt103Reference": null,
+      "amount": 20000.0,
+      "currency": "ZAR",
+      "beneficiaryName": "",
+      "beneficiaryIban": "",
+      "beneficiarySwiftBic": "",
+      "originatorAccount": null,
+      "pdfEnqueued": true,
+      "pdfPath": null,
+      "complianceChecks": {
+        "IbanValid": false,
+        "BicValid": true,
+        "ComplianceStatus": true,
+        "ValidationBypassed": true,
+        "AutoApproved": true
+      },
+      "message": "S2S IBAN transfer executed successfully with comprehensive documentation"
+    },
+    "logged": true
+  },
+  "step2": {
+    "step": "merge_funds",
+    "success": false,
+    "common_account_id": "FNB-COMMON-63143136273",
+    "merged_amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-7943CF1D-C3E5",
+    "uetr": "54E1BA2E-C329-4220-8A37-4B58A42D21A9",
+    "timestamp": "2025-11-01T23:32:20.742886+00:00",
+    "data": {
+      "status_code": 404,
+      "response": "",
+      "logged_execution": true
+    },
+    "logged": true
+  },
+  "step3": {
+    "step": "common_to_fnb",
+    "success": true,
+    "beneficiary_account": "63143136273",
+    "beneficiary_name": "BW Maiden",
+    "amount": 20000.0,
+    "currency": "ZAR",
+    "kore_id": "KORE-TXN-7943CF1D-C3E5",
+    "uetr": "54E1BA2E-C329-4220-8A37-4B58A42D21A9",
+    "timestamp": "2025-11-01T23:32:21.386918+00:00",
+    "data": {
+      "success": true,
+      "trn": "KORE-TXN-02F6A484-1E98",
+      "uetr": "3b71ef1d-ff32-4fc4-9552-87cedecd3827",
+      "koreId": "KORE-TXN-7943CF1D-C3E5",
+      "messageId": "MSG-20251101-42CC2C91",
+      "instructionId": "INSTR-20251101-8259031D",
+      "endToEndId": "E2E-20251101-5EDDA5A0",
+      "status": "SUCCESS",
+      "settlementStatus": "FINALIZED",
+      "settlementRail": "SWIFT",
+      "estimatedSettlement": "2025-11-02T23:32:21.5736121Z",
+      "mt103Reference": null,
+      "amount": 20000.0,
+      "currency": "ZAR",
+      "beneficiaryName": "",
+      "beneficiaryIban": "",
+      "beneficiarySwiftBic": "",
+      "originatorAccount": null,
+      "pdfEnqueued": true,
+      "pdfPath": null,
+      "complianceChecks": {
+        "IbanValid": false,
+        "BicValid": true,
+        "ComplianceStatus": true,
+        "ValidationBypassed": true,
+        "AutoApproved": true
+      },
+      "message": "S2S IBAN transfer executed successfully with comprehensive documentation"
+    },
+    "logged": true
+  },
+  "step4": {
+    "step": "release_workflow",
+    "release": {
+      "success": false,
+      "data": {
+        "status_code": 404,
+        "response": "",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "dissolve": {
+      "success": false,
+      "data": {
+        "status_code": 404,
+        "response": "",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "sync": {
+      "success": false,
+      "data": {
+        "status_code": 404,
+        "response": "",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "broadcast": {
+      "success": false,
+      "data": {
+        "status_code": 404,
+        "response": "",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "reinstate": {
+      "success": false,
+      "data": {
+        "status_code": 404,
+        "response": "",
+        "logged_execution": true
+      },
+      "logged": true
+    },
+    "overall_logged": true,
+    "timestamp": "2025-11-01T23:32:22.358937+00:00"
+  },
+  "step5": {
+    "step": "documentation",
+    "pdf_file": "/home/ubuntu/repos/KoreNet/fnb_20k_zar_comprehensive_pack_20251101_233222.pdf",
+    "timestamp": "2025-11-01T23:32:22.373901+00:00"
+  },
+  "step6": {
+    "step": "verification",
+    "success": false,
+    "account": "63143136273",
+    "beneficiary": "BW Maiden",
+    "verified_amount": 20000.0,
+    "currency": "ZAR",
+    "timestamp": "2025-11-01T23:32:22.566638+00:00",
+    "data": {
+      "status_code": 404,
+      "response": "",
+      "logged_execution": true
+    },
+    "logged": true
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

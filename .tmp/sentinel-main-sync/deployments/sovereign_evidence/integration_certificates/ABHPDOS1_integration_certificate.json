@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABHPDOS1-99427C59",
+  "swiftCode": "ABHPDOS1",
+  "institutionName": "ASOCIACION BARAHONA DE AHORROS Y PRESTAMOS",
+  "generatedAt": "2026-05-21T19:51:57.388500+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABHPDOS1-EFA558290FB4",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

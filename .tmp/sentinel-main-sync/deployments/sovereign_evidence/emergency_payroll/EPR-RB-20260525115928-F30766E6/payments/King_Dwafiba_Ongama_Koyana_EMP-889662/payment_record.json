@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-889662",
+  "beneficiaryName": "King Dwafiba Ongama Koyana",
+  "amount": 1560080.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "korechainAnchor": "KORECHAIN-EPR-965F89DE6E28E382DD1EF0250F46CFA2AB0281A6",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-889662",
+    "amount": 1560080.0,
+    "currency": "ZAR",
+    "holder": "King Dwafiba Ongama Koyana",
+    "account": "10030352507",
+    "bic": "SBZAZAJJXXX",
+    "payable": true,
+    "email": "king.dwafiba.ongama.koyana@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

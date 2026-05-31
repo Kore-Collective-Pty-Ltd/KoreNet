@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-2C7CB681",
+  "bankSide": "sender",
+  "uetr": "ddeb9903-1cce-45c2-89de-03eefb4e2218",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-006",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "3573200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Thabiso Morrison Mokoena",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-2C7CB681",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "99b11ac2913da8ab63a99f73f620842dd2f6427ddce40c41dd3799dabf047e42",
+    "lickVersion": "V6"
+  }
+}

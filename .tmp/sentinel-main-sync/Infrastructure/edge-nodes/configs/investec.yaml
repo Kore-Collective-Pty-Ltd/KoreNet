@@ -1,0 +1,51 @@
+# Investec Bank Edge Node Configuration
+bank:
+  code: "INV"
+  name: "Investec Bank"
+  swiftBic: "LOYDGB21"
+  sarbLicense: "SARB-BL-INV-006"
+  tier: "premium"
+
+replicaCount: 3
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: true
+    popiaEnabled: true
+    realTimeReporting: true
+  transactionRelay:
+    maxTpsPerBank: 10000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "ZAR"
+
+ingress:
+  hosts:
+    - host: investec.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: investec-edge-tls
+      hosts:
+        - investec.edge.korenet.cloud
+
+database:
+  host: "sql-korenet-edge-investec.database.windows.net"
+  name: "db-edge-ledger-investec"
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi

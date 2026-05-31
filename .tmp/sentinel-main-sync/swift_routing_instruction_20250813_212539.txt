@@ -1,0 +1,53 @@
+PAYMENT ROUTING INSTRUCTION
+
+ROUTING BANK DETAILS:
+---------------------
+Bank Name: FIRSTRAND BANK LTD HEAD OFFICE SANDOWN
+SWIFT BIC: FIRNZAJJ
+Address: FirstRand Bank Ltd, 4 Sandown Valley Crescent, Sandown, Sandton, 2196, South Africa
+
+BENEFICIARY BANK DETAILS:
+------------------------
+Bank Name: METROPOLITAN BANK & TRUST COMPANY
+Bank Address: G/F PSBank Center, 777 Paseo de Roxas Avenue corner Sedeno Street, Makati City, Metro Manila, Philippines
+SWIFT Code: MBTCPHMMXXX
+
+BENEFICIARY ACCOUNT DETAILS:
+---------------------------
+Account Name: First Fideliter Holdings Inc
+Account Number: 292-2-9200896-6
+
+TRANSACTION DETAILS:
+------------------
+Amount: USD500,000,000
+Purpose of Remittance: Proceeds of equity investments
+Purpose Code: 6110
+
+KORENET INTEGRATION:
+-------------------
+KoreID: 13082502/01140001-840c-0a1b-03e8-00010896dc8b
+Vault ID: philippines-routing-vault-001
+Transfer ID: SWIFT_ROUTING_20250813_212539
+
+PAYMENT ROUTING INSTRUCTIONS:
+-----------------------------
+1. Payment to be routed via FIRSTRAND BANK LTD HEAD OFFICE SANDOWN (FIRNZAJJ)
+2. Funds to be credited to METROPOLITAN BANK & TRUST COMPANY (MBTCPHMMXXX)
+3. Purpose code 6110 must be included in all payment messages
+4. All intermediary charges to be borne by beneficiary
+5. KoreID 13082502/01140001-840c-0a1b-03e8-00010896dc8b must be included in Field 70 for compliance
+
+MESSAGE FORMAT REQUIREMENTS:
+---------------------------
+Field 70: Must include "Proceeds of equity investments"
+Field 70: Must include "KoreID: 13082502/01140001-840c-0a1b-03e8-00010896dc8b"
+Field 23E: Must include purpose code "6110"
+
+COMPLIANCE INFORMATION:
+----------------------
+- This transaction is subject to South African and Philippine banking regulations
+- AML/KYC verification completed
+- Sanctions screening cleared
+- KoreNet compliance validation: VERIFIED
+
+DOCUMENT GENERATED ON: 2025-08-13 21:25:39.595011

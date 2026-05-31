@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-874D9BBE",
+  "bankSide": "sender",
+  "uetr": "f336b384-1875-4c49-a0ea-10501907062c",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-406077",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "68536.00",
+  "currency": "CAD",
+  "beneficiaryName": "Joy I Hughes",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:56Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-874D9BBE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "20f1172b93fe50e82831f7ec4ed8ff30ea485642dadaf2d76629968ddd56b950",
+    "lickVersion": "V6"
+  }
+}

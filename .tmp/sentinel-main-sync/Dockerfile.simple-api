@@ -1,0 +1,33 @@
+# Simple Dockerfile for KoreNet.API only (no modules)
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 8081
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy only necessary projects
+COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+
+# Restore dependencies
+RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
+
+# Copy source code
+COPY KoreNet.API/ KoreNet.API/
+COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
+
+# Build
+WORKDIR "/src/KoreNet.API"
+RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "KoreNet.API.dll"]

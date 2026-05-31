@@ -1,0 +1,86 @@
+═══════════════════════════════════════════════════════════════
+                   CAPITEC BANK LIMITED
+            BANK-ISSUED TRANSFER SLIP PACK
+         RETRIEVED VIA CAPITEC BUSINESS BANK API
+═══════════════════════════════════════════════════════════════
+
+DOCUMENT INFORMATION
+====================
+Document Type: TRANSFER_SLIP_PACK
+Document ID: SLIP-CAP-1775506307
+Payment ID: PAY-F41FE730C91C
+KoreID: KORE-TXN-04062647/CEB5-59F7
+Retrieved At: 2026-04-06T20:11:48.606799+00:00
+
+═══════════════════════════════════════════════════════════════
+                     DEBIT TRANSACTION SLIP
+═══════════════════════════════════════════════════════════════
+
+SLIP INFORMATION
+================
+Slip ID: DEBIT-SLIP-PAY-F41FE730C91C
+Transaction Type: DEBIT
+Posting Date: 2026-04-06
+Posting Time: 20:11:47 UTC
+
+ACCOUNT INFORMATION
+===================
+Account Holder: BW Maiden
+Account Number: 1560706447
+Account Type: BUSINESS_OPERATIONS_TREASURY
+Branch Code: 470010
+
+TRANSACTION DETAILS
+===================
+Amount: ZAR 100,000.00
+Reference: Ncedo Msithini - Treasury Transfer
+UETR: 70bbcc1b-ba3d-4494-84e9-a78054e679da
+Status: POSTED
+
+═══════════════════════════════════════════════════════════════
+                    CREDIT TRANSACTION SLIP
+═══════════════════════════════════════════════════════════════
+
+SLIP INFORMATION
+================
+Slip ID: CREDIT-SLIP-PAY-F41FE730C91C
+Transaction Type: CREDIT
+Posting Date: 2026-04-06
+Posting Time: 20:11:47 UTC
+
+ACCOUNT INFORMATION
+===================
+Account Holder: Ncedo N Msithini
+Account Number: 1767071807
+Account Type: SAVINGS
+Branch Code: 470010
+ID Number: 9407265452084
+
+TRANSACTION DETAILS
+===================
+Amount: ZAR 100,000.00
+Reference: Ncedo Msithini - Treasury Transfer
+UETR: 70bbcc1b-ba3d-4494-84e9-a78054e679da
+Status: POSTED_AND_AVAILABLE
+
+═══════════════════════════════════════════════════════════════
+API RETRIEVAL DETAILS
+======================
+Retrieved Via: Capitec Business Bank API
+API Endpoint: /open-banking/v1/payments/PAY-F41FE730C91C/transfer-slip
+HTTP Status: 200
+API Version: v1
+Authentication: LICK + mTLS + OAuth2
+
+═══════════════════════════════════════════════════════════════
+Document Generated: 2026-04-06T20:11:48.606811+00:00
+Document Source: CAPITEC BUSINESS BANK API
+Security: BANK-AUTHENTICATED
+═══════════════════════════════════════════════════════════════
+
+These are official bank-issued transaction slips retrieved via
+Capitec Business Bank API confirming the debit and credit transactions.
+
+CAPITEC BANK LIMITED
+FSP 46669 | Registered Bank
+Registration No. 1999/025903/06

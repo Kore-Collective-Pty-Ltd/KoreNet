@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "f31587367fabcdaf1879279d6c96e3b1cb6f139e838653b966a809cfab92636e",
+  "evidence": {
+    "derived_from": "pain.001.001.09",
+    "message": "pacs.008.001.08",
+    "mode": "SOVEREIGN_AUTO",
+    "transform_ref": "KoreSwiftNet.Module/Transforms/pain001-to-pacs008.xslt",
+    "uetr": "B38DDD716FA14341976C7669F6198FAC",
+    "unified_pack_id": "UNI-STACK-285425D8"
+  },
+  "lick_signature_hex": "f91d96010f3978a33fc1e1dfec75271f11dca4b092d17969b570ea866db23372"
+}

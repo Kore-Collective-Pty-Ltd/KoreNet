@@ -1,0 +1,148 @@
+{
+  "key": "mlg_bofa_10m",
+  "label": "MLG IOLTA $10M Bank of America (Citi treasury GFO-777)",
+  "uetr": "c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+  "koreId": "KOREID-RERUN-10-3F645D883891",
+  "amount": "10000000",
+  "currency": "USD",
+  "probes": {
+    "uetr_search": {
+      "path": "/api/v1/uetr/search/c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+        "koreId": "KOREID-RERUN-10-3F645D883891",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 10000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:52.346858+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "kore_search": {
+      "path": "/api/v1/uetr/search/koreid/KOREID-RERUN-10-3F645D883891",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+        "koreId": "KOREID-RERUN-10-3F645D883891",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 10000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:52.896960+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "tracker": {
+      "path": "/api/v1/railsync/uetr/c2055e1f-11b9-48ba-bc0f-60e16fce0000/tracker",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "uetr": "c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+        "rail": "SWIFT",
+        "status": "GPI_QUERY_ERROR",
+        "description": "Name or service not known (gpi-tracker.swift.com:443)",
+        "lastUpdated": null,
+        "trackerSource": "SWIFT_GPI_LIVE",
+        "queriedAt": "2026-05-26T17:19:52.9127805Z",
+        "isSimulated": false,
+        "trackerAvailable": true
+      },
+      "lickVerified": null
+    },
+    "uv_status": {
+      "path": "/api/v1/railsync/uv/uetr/c2055e1f-11b9-48ba-bc0f-60e16fce0000/status",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "transactionId": "TXN-10M-MLG-BOFA-IOLTA-20260526115710-D6237461",
+        "version": 1,
+        "queriedAt": "2026-05-26T17:19:52.9448732Z",
+        "success": true,
+        "statusRecord": {
+          "id": "92dcd8f0-ae17-47f7-8363-aa59f078b380",
+          "transactionId": "TXN-10M-MLG-BOFA-IOLTA-20260526115710-D6237461",
+          "uetr": "c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+          "koreId": null,
+          "pid": null,
+          "ssi": null,
+          "vaultId": null,
+          "escrowAddress": null,
+          "ullRid": null,
+          "institution": null,
+          "currentState": 3,
+          "previousState": 2,
+          "stateChangedAt": "2026-05-26T11:57:20.1037724Z",
+          "visibleAt": null,
+          "dependableAt": "2026-05-26T11:57:20.0805038Z",
+          "availableAt": "2026-05-26T11:57:20.0929548Z",
+          "spendableAt": "2026-05-26T11:57:20.1037732Z",
+          "hasActiveHolds": false,
+          "activeHolds": [],
+          "amount": null,
+          "currency": null,
+          "sourceCorridor": null,
+          "targetCorridor": null,
+          "createdAt": "2026-05-26T11:57:20.0804897Z",
+          "updatedAt": "2026-05-26T11:57:20.1037731Z"
+        },
+        "currentState": 3,
+        "isSpendable": true,
+        "activeHolds": [],
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "lickVerified": null
+    },
+    "graph": {
+      "path": "/api/v1/graph/correlations/uetr/c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    },
+    "payments_search": {
+      "path": "/api/v1/payments/search/uetr/c2055e1f-11b9-48ba-bc0f-60e16fce0000",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    }
+  },
+  "assessment": {
+    "platformRecordFound": true,
+    "coreStatus": "POSTED",
+    "koreStatus": "SYNCED",
+    "uvState": 3,
+    "isSpendable": true,
+    "trackerResponded": true,
+    "trackerFound": true,
+    "trackerStatus": "GPI_QUERY_ERROR",
+    "trackerSource": "SWIFT_GPI_LIVE",
+    "trackerSimulatedAcsc": false,
+    "uetrSearchAuthorized": true,
+    "platformSettledIndicator": true,
+    "verdict": "PLATFORM_ONLY"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-CHASUS33-20260525-E8B9EF44",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "CHASUS33",
+  "bankName": "JPMorgan Chase Bank, N.A.",
+  "bankSlug": "jpmorgan",
+  "corridor": "CHASUS33_CORRIDOR",
+  "country": "US",
+  "currency": "USD",
+  "issuedAtUtc": "2026-05-25T20:06:44.412991+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:44.412991+00:00",
+  "correlationId": "SOV-FLEET-CHASUS33-CD552C754934",
+  "certificateHash": "sha256:e4c8e05da7c60ad61349e8f0568fdef3c088a7a8d4cceef61331340663dc6aae",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-002044C911CC",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9644454Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-43EC5AA7E0B5",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9649290Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-D7A93D580461",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9654150Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-2E96D9B16E04",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9587914Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-CB2A20C29564",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9624204Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-2C3C1891332F",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9629394Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-C764B4E4D09D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9634000Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-1185F922AA0B",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/CHASUS33/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:19:36.9638825Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-CHASUS33-CD552C754934"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/CHASUS33",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/CHASUS33/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/CHASUS33/certificate/issue",
+    "get": "/api/v1/sovereign/integration/CHASUS33/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/CHASUS33",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/CHASUS33/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:06:46.227436+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-jpmorgan-eastus",
+    "vaultId": "CHASUS33_CORRIDOR",
+    "pairingId": "PAIR-CHASUS33",
+    "poolId": "POOL-CHASUS33",
+    "treasuryAccountNumber": "595097828",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "595097828",
+        "accountId": "SOV-CHASUS33-595097828",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "59509782801",
+        "accountId": "SOV-CHASUS33-SETTLEMENT-USD",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "59509782802",
+        "accountId": "SOV-CHASUS33-POSTING-USD",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/CHASUS33/topology_chasus33.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": "SOV-JPMORGAN-FULL-20260521",
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_jpmorgan.yaml",
+      "fleetTopologyBankKey": "jpmorgan",
+      "fleetTopologyDisplayName": "JPMorgan Chase",
+      "topologyDiagramRendered": true
+    }
+  }
+}

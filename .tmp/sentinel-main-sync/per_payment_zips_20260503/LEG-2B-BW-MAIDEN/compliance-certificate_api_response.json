@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "documentId": "CC-20260503-B443F030",
+  "documentType": "COMPLIANCE_CERTIFICATE",
+  "branding": "KORE_COLLECTIVE",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2B-BW-MAIDEN-20260503-8DB730E6",
+  "amlScreening": {
+    "status": "CLEARED",
+    "screenedAt": "2026-05-03T02:23:06.8605587Z"
+  },
+  "sanctionsScreening": {
+    "status": "CLEARED",
+    "screenedAt": "2026-05-03T02:23:06.8605606Z"
+  },
+  "kycVerification": {
+    "status": "VERIFIED",
+    "verifiedAt": "2026-05-03T02:23:06.8605608Z"
+  },
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:06.8605613Z"
+}

@@ -1,0 +1,81 @@
+﻿{{- $th := .Values.topologyHydration | default dict }}
+{{- $rails := $th.rails | default dict }}
+{{- $corridors := $th.corridors | default dict }}
+{{- $clearingMethods := $th.clearingMethods | default dict }}
+{{- $sla := $th.sla | default dict }}
+{{- $settlement := $th.settlement | default dict }}
+{{- $domains := $th.domains | default dict }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-atomic-settlement-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: payment-policy
+    policy-type: atomic-settlement
+    app.kubernetes.io/part-of: korenet
+data:
+  policy.json: |
+    {
+      "policyVersion": "1.0.0",
+      "atomicSettlement": {
+        "required": {{ ($settlement.atomicSettlementRequired | default false) }},
+        "twoPhaseCommit": {
+          "required": {{ ($settlement.twoPhaseCommitRequired | default false) }},
+          "prepareTimeoutSeconds": {{ .Values.settlementPolicy.twoPhaseCommit.prepareTimeoutSeconds | default 30 }},
+          "commitTimeoutSeconds": {{ .Values.settlementPolicy.twoPhaseCommit.commitTimeoutSeconds | default 60 }},
+          "rollbackOnTimeout": true,
+          "coordinatorService": "korenet-settlement-coordinator",
+          "participantServices": [
+            "korenet-vault-service",
+            "korenet-ledger-service",
+            "korenet-payment-service"
+          ]
+        },
+        "finalityProof": {
+          "required": {{ ($settlement.finalityProofRequired | default false) }},
+          "proofType": "BLOCKCHAIN_ANCHOR",
+          "minConfirmations": {{ .Values.settlementPolicy.finalityProof.minConfirmations | default 3 }},
+          "proofRetentionDays": {{ .Values.settlementPolicy.finalityProof.retentionDays | default 2555 }},
+          "blockchainNetwork": "EthereumMainnet",
+          "fallbackProofType": "HASH_CHAIN",
+          "auditProofs": true
+        },
+        "rollbackPolicy": {
+          "enabled": true,
+          "maxRollbackWindowMinutes": {{ .Values.settlementPolicy.rollback.maxWindowMinutes | default 15 }},
+          "requiresDualApproval": true,
+          "approvers": ["OPS", "COMPLIANCE"],
+          "auditAllRollbacks": true,
+          "notifyOnRollback": true,
+          "rollbackReasonRequired": true
+        }
+      },
+      "clearingSettlementAlignment": {
+        "paymentClearingAligned": {{ ($settlement.paymentClearingAligned | default false) }},
+        "clearingSettlementAligned": {{ ($settlement.clearingSettlementAligned | default false) }},
+        "maxDriftMinutes": {{ .Values.settlementPolicy.maxDriftMinutes | default 5 }},
+        "driftAlertEnabled": true,
+        "driftAlertThresholdMinutes": 2,
+        "autoReconcileOnDrift": false
+      },
+      "domainAlignment": {
+        "accounts": {{ ($domains.accountsAligned | default false) }},
+        "vaults": {{ ($domains.vaultsAligned | default false) }},
+        "infinityMesh": {{ ($domains.infinityMeshAligned | default false) }},
+        "globalMesh": {{ ($domains.globalMeshAligned | default false) }},
+        "koreMesh": {{ ($domains.koreMeshAligned | default false) }},
+        "satelliteNetwork": {{ ($domains.satelliteNetworkAligned | default false) }},
+        "alignmentCheckIntervalSeconds": 60,
+        "failOnMisalignment": false,
+        "alertOnMisalignment": true
+      },
+      "settlementFinality": {
+        "immutable": true,
+        "signatureRequired": true,
+        "signatureAlgorithm": "ECDSA-SHA256",
+        "timestampAuthority": "korenet-tsa",
+        "retentionDays": {{ .Values.settlementPolicy.finalityProof.retentionDays | default 2555 }}
+      }
+    }

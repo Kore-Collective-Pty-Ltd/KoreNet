@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-worker
+  template:
+    metadata:
+      labels:
+        app: korenet-worker
+    spec:
+      containers:
+        - name: korenet-worker
+          image: "{{ .Values.image.repository }}/worker:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: BUS__FULLYQUALIFIEDNAMESPACE
+              value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
+            - name: BUS__TOPICEVENTS
+              value: "{{ .Values.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgresConnectionString
+            - name: KEYVAULT__VAULTURI
+              value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
+            - name: EXECUTION__ENABLED
+              value: "{{ .Values.env.EXECUTION__ENABLED | quote }}"
+          envFrom:
+            - configMapRef:
+                name: korenet-connector-config
+          ports:
+            - containerPort: 8081
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 30
+            periodSeconds: 30

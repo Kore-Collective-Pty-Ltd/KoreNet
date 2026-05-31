@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-BCA5C536",
+  "bankSide": "sender",
+  "uetr": "f5e08050-0b28-4396-99ce-15d803d7c6a5",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-809316",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "732335.00",
+  "currency": "ZAR",
+  "beneficiaryName": "EC Smith",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:10Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-BCA5C536",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2fe5f04206bafaf238ee46ec74e19b1bce727bb29ca439c9622df4b6b2aa91da",
+    "lickVersion": "V6"
+  }
+}

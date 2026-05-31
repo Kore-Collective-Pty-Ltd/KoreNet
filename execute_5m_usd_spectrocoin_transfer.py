@@ -53,7 +53,7 @@ def execute_spectrocoin_usd_transfer():
     print(f"   Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("-" * 80)
 
-    fresh_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    fresh_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     print(f"🔑 Using JWT token provided by user")
 
     headers = {

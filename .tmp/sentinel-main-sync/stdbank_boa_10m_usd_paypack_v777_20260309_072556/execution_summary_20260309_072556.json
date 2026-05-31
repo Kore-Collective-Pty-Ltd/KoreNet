@@ -1,0 +1,108 @@
+{
+  "execution": {
+    "script": "execute_stdbank_boa_10m_usd_swift_t0.py",
+    "timestamp": "2026-03-09T07:25:56.712925+00:00",
+    "version": "7.7.7"
+  },
+  "transfer": {
+    "transfer_id": "STDBANK-BOA-USD10M-1773041156",
+    "kore_id": "KORE-TXN-090326/C99F8A3B-1799",
+    "uetr": "0A4A8C16-AE18-4B29-81DF-CE4B0B0DDA3D",
+    "trn": "PAY-20260309-E78F",
+    "amount": "10000000.00",
+    "currency": "USD",
+    "formatted": "USD 10,000,000.00",
+    "settlement": "T+0 SWIFT MT103",
+    "network": "SWIFT Network (MT103)",
+    "purpose": "Legal services - Reference: Kore Collective Pty Ltd"
+  },
+  "source": {
+    "bank": "The Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJ",
+    "account": "410009627352",
+    "holder": "Kore Collective Pty Ltd"
+  },
+  "beneficiary": {
+    "name": "Bank of America, N.A. - Media Law Group",
+    "bank": "Bank of America, N.A.",
+    "swift": "BOFAUS3N",
+    "account": "898170054629",
+    "routing": "026009593",
+    "reference": "Kore Collective Pty Ltd"
+  },
+  "settlement": {
+    "status": "T+0_SETTLED",
+    "apo_state": "SPENDABLE",
+    "escrow": "KESF-20260309-98DF3AF53B7C",
+    "gfo_session": "GFO-20260309072556-3CF9EA7A"
+  },
+  "compliance": {
+    "aml": "CLEARED",
+    "kyc": "PASSED",
+    "pep": "CLEARED",
+    "ofac": "CLEARED",
+    "sanctions": "CLEARED"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operating Officer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Institutional Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Digital Notary"
+    }
+  ],
+  "documentation": {
+    "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
+    "pages_per_pdf": 31,
+    "total_pdfs": 1,
+    "pdf_path": "stdbank_boa_10m_usd_paypack_v777_20260309_072556/PAY_PACK_V777_USD10M_BOA_MEDIALAWGRP_20260309_072556.pdf"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.696434+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.696442+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.696445+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.696448+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -31,7 +31,7 @@ print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Get JWT token
-jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 if not jwt_token:
     print("❌ ERROR: No JWT token found in environment")
     sys.exit(1)

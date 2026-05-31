@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-FULL-STACK-20260521-GLOBAL",
+  "bankSlug": "rabobank",
+  "swiftBic": "RABONL2U",
+  "institutionName": "Cooperatieve Rabobank U.A.",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T11:08:58.063011+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T11:08:58.063107+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T11:08:58.063111+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

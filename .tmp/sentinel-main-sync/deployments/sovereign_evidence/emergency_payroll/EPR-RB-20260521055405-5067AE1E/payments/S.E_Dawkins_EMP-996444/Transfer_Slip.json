@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-7BEFEB93",
+  "uetr": "90814e3d-a8b8-434d-8b5d-4f3834030c8e",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-996444",
+  "slipNumber": "TRF-20260521-TS-7BEFEB93",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "S.E Dawkins",
+  "beneficiaryAccount": "80311178",
+  "amount": "21200.00",
+  "currency": "GBP",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-996444",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:56.9939912Z",
+  "service": "BankBridge"
+}

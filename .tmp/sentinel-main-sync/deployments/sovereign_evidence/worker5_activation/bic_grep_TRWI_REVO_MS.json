@@ -1,0 +1,80 @@
+{
+  "patterns": [
+    "TRWI",
+    "REVO",
+    "MSNYUS33"
+  ],
+  "primary": {
+    "wise": "TRWIGB22",
+    "revolut": "REVOGB21",
+    "morganStanley": "MSNYUS33"
+  },
+  "matches": {
+    "TRWI": [
+      "TRWIAEA2",
+      "TRWIAUS1",
+      "TRWIBE22",
+      "TRWIBEB1",
+      "TRWIBEB1XXX",
+      "TRWIBEB3",
+      "TRWIBEBB",
+      "TRWICAW1",
+      "TRWICAW1XXX",
+      "TRWIGB",
+      "TRWIGB21",
+      "TRWIGB22",
+      "TRWIGB2B",
+      "TRWIGB2L",
+      "TRWIGB2LXX",
+      "TRWIGB2LXXX",
+      "TRWIGB740",
+      "TRWIHKK1",
+      "TRWIJPJ1",
+      "TRWIMYK1",
+      "TRWINL21",
+      "TRWINZ21",
+      "TRWIPHM2",
+      "TRWISGS1",
+      "TRWISGSG",
+      "TRWIUS31",
+      "TRWIUS33XXX",
+      "TRWIUS34",
+      "TRWIUS35",
+      "TRWIUS35XX",
+      "TRWIUS35XXX"
+    ],
+    "REVO": [
+      "REVOAU32",
+      "REVOBEB2",
+      "REVODEB2",
+      "REVOESM2",
+      "REVOESM3",
+      "REVOFRP2",
+      "REVOGB21",
+      "REVOGB21XXX",
+      "REVOGB23",
+      "REVOGB2L",
+      "REVOHUHB",
+      "REVOIE22",
+      "REVOIE23",
+      "REVOINB2",
+      "REVOITM2",
+      "REVOJPJ2",
+      "REVOLT21",
+      "REVOLT23",
+      "REVOLUT",
+      "REVOMXM2",
+      "REVONL22",
+      "REVONZ23",
+      "REVOPTP2",
+      "REVOROBB",
+      "REVOSGS2",
+      "REVOUS31"
+    ],
+    "MSNYUS33": [
+      "MSNYUS33",
+      "MSNYUS33XXX"
+    ]
+  },
+  "grepAt": "2026-05-25T22:09:01.280553+00:00"
+}

@@ -23,7 +23,7 @@ def wait_for_transfer_arrivals(surety_data, promissory_data):
     import requests
 
     api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+    token = (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")) or os.getenv(
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:

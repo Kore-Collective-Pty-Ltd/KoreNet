@@ -1,0 +1,44 @@
+{
+  "workflow_id": "WF-HAL-HIRSCH-IOLTA-497M-T0-1774009339",
+  "kore_id": "KORE-TXN-497M-WF-11AA4BDB",
+  "uetr": "1434f401-3e0b-4879-8641-7b1f52fca23c",
+  "timestamp": "2026-03-20T12:22:19.711053+00:00",
+  "transfer_config": {
+    "amount": 497000000.0,
+    "currency": "USD",
+    "beneficiary_name": "HAL HIRSCH IOLTA",
+    "bank_name": "WELLS FARGO BANK N.A.",
+    "account_number": "4523891067234",
+    "routing_number": "121000248",
+    "swift_code": "WFBIUS6S",
+    "account_type": "IOLTA_TRUST_ACCOUNT",
+    "purpose_code": "LEGAL_SERVICES_TRUST",
+    "reference": "WF-HAL-HIRSCH-IOLTA-497M-T0",
+    "settlement_type": "T0_FLASH",
+    "beneficiary_type": "IOLTA",
+    "trust_account_designation": "Interest on Lawyers Trust Account"
+  },
+  "workflow_steps": {
+    "vault_release": {
+      "status": "RELEASED",
+      "amount": 497000000.0,
+      "currency": "USD",
+      "source_vault": "wells-fargo-usd-vault-50b",
+      "target_account": "4523891067234",
+      "escrow_preserved": [
+        "CHASE-100B-USD",
+        "CITI-100B-USD",
+        "BOA-75B-USD"
+      ],
+      "release_time": "2026-03-20T12:22:19.711053+00:00",
+      "release_codes": [
+        "REL_WF_497M_1774009339_001",
+        "REL_WF_497M_1774009339_002",
+        "REL_WF_497M_1774009339_003"
+      ],
+      "trust_account_verification": "IOLTA_VERIFIED"
+    }
+  },
+  "overall_status": "FAILED",
+  "error": "'charmap' codec can't encode characters in position 0-62: character maps to <undefined>"
+}

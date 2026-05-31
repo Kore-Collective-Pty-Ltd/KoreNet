@@ -1,0 +1,185 @@
+{
+  "document_type": "CITIBANK_TREASURY_ACCOUNT_CONFIRMATION",
+  "generation_timestamp": "2025-12-01T17:10:17.354710+00:00",
+  "corporate_account": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "trading_as": "Kore Collective",
+    "registration_number": "2020/118214/07",
+    "tax_id": "US-TAX-KC-2019",
+    "email": "corporate@korecollective.korenet.cloud",
+    "phone": "+1-212-555-0199",
+    "address": {
+      "street": "550 Hunts Point Ave.",
+      "city": "Bronx",
+      "state": "NY",
+      "postal_code": "10474",
+      "country": "United States"
+    }
+  },
+  "treasury_account": {
+    "bank_name": "Citibank N.A.",
+    "bank_full_name": "Citibank N.A. New York - Treasury Services Division",
+    "swift_code": "CITIUS33XXX",
+    "routing_number": "021000089",
+    "aba_number": "021000089",
+    "chips_uid": "0008",
+    "fedwire_routing": "021000089",
+    "branch_address": "1748 Broadway, New York, NY 10019, United States",
+    "head_office": "388 Greenwich Street, New York, NY 10013, United States",
+    "account_type": "Treasury Services Account - Corporate",
+    "previous_account_type": "Corporate Checking / IOLTA Trust Account",
+    "account_classification": "Institutional Treasury",
+    "currency": "USD",
+    "multi_currency_enabled": true,
+    "supported_currencies": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CHF",
+      "JPY",
+      "CAD",
+      "AUD",
+      "SGD",
+      "HKD"
+    ],
+    "credit_line": "1,000,000,000.00 USD",
+    "account_limit": "2,000,000,000,000.00 USD",
+    "fdic_insured": true,
+    "member_fdic": true
+  },
+  "account_identifiers": {
+    "account_number": "4C5FA1201F",
+    "pseudo_iban": "US3ACITI0210000894C5FA1201F",
+    "iban_note": "US-domiciled accounts do not have official IBANs. This reference number is provided for international wire compatibility.",
+    "bban": "0210000894C5FA1201F"
+  },
+  "access_platform": {
+    "platform_name": "CitiDirect BE - Treasury & Trade Solutions",
+    "access_level": "ACCESS - Institutional Treasury",
+    "modules": [
+      "CitiDirect BE (Business Edition) - Full Platform Access",
+      "Treasury & Trade Solutions (TTS) Dashboard",
+      "Real-time Liquidity Management & Cash Positioning",
+      "Cash Concentration & Notional Pooling",
+      "Multi-Currency Account Management",
+      "Intra-day Balance & Transaction Reporting",
+      "High-Value Wire Transfers (Fedwire / SWIFT / CHIPS)",
+      "ACH Origination & Collections",
+      "FX & Money Market Dealing",
+      "Trade Finance & Letters of Credit",
+      "Supply Chain Finance",
+      "Receivables & Payables Management",
+      "Positive Pay & Fraud Prevention",
+      "CitiConnect API Integration",
+      "Real-time Alerts & Notifications",
+      "Regulatory Reporting & Compliance Tools"
+    ],
+    "entitlements": {
+      "wire_transfer_limit": "Unlimited (Board Approval Required > $100M)",
+      "ach_limit": "Unlimited",
+      "fx_dealing_limit": "Unlimited (Compliance Review Required)",
+      "intraday_overdraft": "Enabled - Subject to Credit Approval",
+      "real_time_reporting": "Enabled",
+      "api_access": "Full CitiConnect API Suite"
+    }
+  },
+  "uv_authentication": {
+    "uv_reference": "UV-20251201171017-444DAA86",
+    "uv_timestamp": "2025-12-01T17:10:17.314065+00:00",
+    "uv_authority": "KoreNet Universal Visibility Service",
+    "uv_broadcast_status": "BROADCAST_COMPLETE",
+    "uv_targets": [
+      "OmniView LV (God Mode)",
+      "KoreLedger Compliance Log",
+      "Global Nostro Search",
+      "SWIFT Mesh Lattice",
+      "Sentinel Ops Console",
+      "KRPT Sovereign Trigger Bus"
+    ],
+    "uv_verification": "VERIFIED",
+    "uv_integrity_hash": "87cde1103258de99dd02985033da5d1d4f81934c6965e4e6abd461e3b5330333"
+  },
+  "lick_authentication": {
+    "lick_signature": "b86b3972c3d55a69be7d08b8df7c91c82cdcae6027418c88753bf9770933e4d2",
+    "lick_timestamp": "2025-12-01T17:10:17.314140+00:00",
+    "lick_authority": "KoreNet Sovereign Authority",
+    "lick_verification": "VERIFIED",
+    "lick_payload_hash": "2e30a998e5389293f103d1cf2fc50358801b486e7d2299f120d178fed4474deb",
+    "sentinel_trace_id": "f7fbc580-4c7d-44cf-a7d3-40e707a256ce",
+    "krpt_route": "KRPTRT.CITI.TREASURY.CONFIRMATION",
+    "idempotency_key": "e6a54385-1edb-4409-9738-ca2af2b8597f",
+    "auto_approval": true,
+    "bypass_manual_signature": true
+  },
+  "release_codes": {
+    "certificate_hash": "5b6769e52fb5ee073aa34dff72cc69a1",
+    "settlement_transaction_id": "KESF-20251201-aabc49ac7c8f",
+    "release_id": "REL-20251201171017-813ACDB5",
+    "compliance_certificate_number": "CC-20251201-76f83d78",
+    "pid_primary": "PID1-53B8001A2513",
+    "pid_secondary": "PID2-96E4F8952EB6",
+    "verification_hash": "c745cb161160fe0b7b01c16dc09ef4dd86b4b46a"
+  },
+  "bank_contacts": {
+    "relationship_manager": {
+      "name": "Victoria Sterling",
+      "title": "Senior Relationship Manager - Level 28 Corporate Banking",
+      "email": "victoria.sterling@citi.com",
+      "phone": "+1-212-559-1000",
+      "direct_line": "+1-212-559-1001",
+      "department": "Treasury & Trade Solutions - Sovereign Accounts Division"
+    },
+    "bank_officer_primary": {
+      "name": "Michael Yorio",
+      "title": "Vice President, Business Branch Manager",
+      "email": "Michael.yorio@citi.com",
+      "phone": "+1-212-489-2768",
+      "department": "Corporate Banking - New York"
+    },
+    "bank_officer_secondary": {
+      "name": "Manuela Ortiz Burgos",
+      "title": "Corporate Account Officer - Level 26",
+      "email": "manuela.ortizburgos@citi.com",
+      "phone": "+1-718-328-2672",
+      "department": "Account Services - Bronx Branch"
+    },
+    "treasury_services": {
+      "name": "Treasury & Trade Solutions Division",
+      "title": "Institutional Client Services",
+      "email": "tts.support@citi.com",
+      "phone": "+1-800-285-1709",
+      "portal": "https://citidirect.citibank.com"
+    }
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "email": "bryan@korechain.cloud",
+      "signature_id": "SIG-BWM-001"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "email": "benjii@korenet.cloud",
+      "signature_id": "SIG-GBJ-002"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "email": "dao@koresociety.korenet.cloud",
+      "signature_id": "SIG-DAO-003"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Witness",
+      "email": "notary@korenet.cloud",
+      "signature_id": "SIG-NTP-004"
+    }
+  ],
+  "digital_notarization": {
+    "status": "NOTARIZED",
+    "signatories_count": 4,
+    "all_signatures_verified": true
+  }
+}

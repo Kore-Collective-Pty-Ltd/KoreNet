@@ -66,7 +66,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")}',
                 "X-LICK-Signature": lick_signature,
                 "X-Lift-Blanket": "true",
                 "Content-Type": "application/json",

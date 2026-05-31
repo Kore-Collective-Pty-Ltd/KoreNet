@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-80F58F0C",
+  "bankSide": "sender",
+  "uetr": "e0861506-5d43-496f-973d-5be6a075a825",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-805272",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "21350.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zain Sheikh",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-805272",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-80F58F0C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4e79010426a7f98889612063ba553bd1f132092da196cac1df1b70bbfd803e7b",
+    "lickVersion": "V6"
+  }
+}

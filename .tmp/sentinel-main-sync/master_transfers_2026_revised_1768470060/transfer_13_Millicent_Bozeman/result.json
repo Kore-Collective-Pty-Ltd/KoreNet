@@ -1,0 +1,16 @@
+{
+  "id": 13,
+  "name": "Millicent Bozeman",
+  "bank": "REVOLUT",
+  "account": "216078589259",
+  "bic": "REVOUS31",
+  "from": "Citibank",
+  "type": "FED WIRE",
+  "amount": 800000,
+  "currency": "USD",
+  "uetr": "9b2b08fb-7aa6-4aa7-8822-f336fc6bea9f",
+  "trn": "FDW-20260115-B7A0",
+  "koreid": "KORE-20260115094100-6600CDE6",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

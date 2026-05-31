@@ -1,0 +1,43 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-NCD-BLKS-20260326-1D2CB96A-20260511_234620</MsgId>
+      <CreDtTm>2026-05-11T23:46:20</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>NCD-BLKS-20260326-1D2CB96A</InstrId>
+        <EndToEndId>a1b2c3d4-e5f6-7890-abcd-ef1234567890</EndToEndId>
+        <UETR>a1b2c3d4-e5f6-7890-abcd-ef1234567890</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">500000000</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>26 March 2026</IntrBkSttlmDt>
+      <Dbtr>
+        <Nm>Bank Negara Indonesia (Persero) Tbk</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>BNINIDJA-TREASURY-EUR-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BNINIDJA</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <Cdtr>
+        <Nm>BLACKSTONE UK INVESTMENTS LIMITED</Nm>
+      </Cdtr>
+      <RmtInf>
+        <Ustrd>Negotiable Certificate of Deposit Issuance NCD-BLKS-20260326-1D2CB96A ISIN GBBLKST283533 KC-NCD-BLKS-1D2CB96A</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

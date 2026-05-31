@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "106cb3ff5cb554e51b41740d26157b73877029df923480016de8237b7cdd7a8d",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {
+      "blockchain-verify": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      },
+      "compute-hash": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      },
+      "finalize": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      },
+      "ledger-snapshot": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      },
+      "resync-anchor": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      },
+      "vault-pairing-verify": {
+        "data": {},
+        "detail": "{\"error\":\"Re-authentication required\"}",
+        "success": false
+      }
+    },
+    "api_step": "kip-reconcile",
+    "channel": "settlement-channel",
+    "payload": {
+      "kip_session_id": "KIP-STD-20260521-2041C8E9",
+      "runbook_id": "EPR-RB-20260521055405-5067AE1E"
+    },
+    "phase": "RECONCILE",
+    "success": true,
+    "timestamp": "2026-05-21T05:54:09.839077+00:00",
+    "waypoint_id": "WP-RECON"
+  },
+  "lick_signature_hex": "97779551db69705a2bbfb71005eaf4bfcafef0475c702d1a52204b3b44b1dfb4"
+}

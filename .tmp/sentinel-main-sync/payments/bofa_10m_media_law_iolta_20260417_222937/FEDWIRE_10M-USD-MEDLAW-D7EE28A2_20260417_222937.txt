@@ -1,0 +1,36 @@
+FEDWIRE FUNDS TRANSFER
+================================================================================
+Message Type: 1000 (Funds Transfer)
+IMAD: IMAD-20260417222937-INVESTEC-MEDLAW
+OMAD: OMAD-20260417222937-BOFA
+
+SENDER INFORMATION:
+  ABA Routing: 580105
+  SWIFT/BIC: IVESZAJJ
+  Account: 10012345678
+  Name: KORE COLLECTIVE PTY LTD
+  Bank: INVESTEC BANK LIMITED
+  Address: 100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+
+RECEIVER INFORMATION:
+  ABA Routing: 026009593
+  SWIFT/BIC: BOFAUS3N
+  Account: 334067891245
+  Name: MEDIA LAW GROUP IOLTA
+  Bank: Bank of America, N.A.
+  Address: 100 N Tryon St, Charlotte, NC 28255, USA
+
+PAYMENT DETAILS:
+  Amount: USD 10,000,000.00
+  Value Date: 2026-04-17
+  Reference: T0-10M-MEDIA-LAW-IOLTA-BOFA
+  UETR: A7D8D9A8FC9C4D18899461BB8D6B38FD
+  KoreID: KORE-TXN-17042637/DC84-1D3F
+
+ORIGINATOR TO BENEFICIARY INFORMATION:
+  $10,000,000 USD T+0 OmniFinal MX Settlement to Media Law Group IOLTA
+  OMNIFINAL MX T+0 SETTLEMENT
+  TREASURY PRIORITY HANDLING
+
+================================================================================
+END OF FEDWIRE MESSAGE

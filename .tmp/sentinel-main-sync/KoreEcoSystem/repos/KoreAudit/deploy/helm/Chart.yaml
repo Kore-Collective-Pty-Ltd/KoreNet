@@ -1,0 +1,7 @@
+apiVersion: v2
+name: koreaudit
+description: Helm chart for KoreAudit service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies: []

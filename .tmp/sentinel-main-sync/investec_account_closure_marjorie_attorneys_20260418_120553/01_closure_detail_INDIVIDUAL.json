@@ -1,0 +1,193 @@
+{
+  "entityName": "Marjorie Bingham",
+  "entityType": "INDIVIDUAL",
+  "koreId": "ACCT-CLOSE-MARJORIE-20260418120553-43137D86",
+  "accountId": "INVESTEC-INDIVIDUAL-43137D86",
+  "accountNumber": "",
+  "branchCode": "580105",
+  "currency": "ZAR",
+  "apoState": "UNKNOWN",
+  "residualBalance": 0.0,
+  "sweepUetr": "",
+  "sweepStatus": "NOT_REQUIRED",
+  "closureStatus": "API_FAILED",
+  "closureHash": "b43abf44c6eb6b06b2b5a7c77cf37e527fe66eb1bef159af28b706f0f315f602",
+  "closeTimestamp": "",
+  "masterReference": "ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+  "auth": {
+    "lickSignatureCount": 26,
+    "uvBroadcastCount": 25,
+    "authTiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign"
+    ]
+  },
+  "apiCalls": [
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/accounts/lookup",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "openbanking-lookup"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-INDIVIDUAL-43137D86",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "account-get"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-INDIVIDUAL-43137D86/balance",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "account-balance"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/accounts/INVESTEC-INDIVIDUAL-43137D86/balance",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "openbanking-balance"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/celestial/audit",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "error": "internal_error",
+        "message": "Celestial Audit failed"
+      },
+      "step": "pre-audit:audit"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/quantum/audit/INVESTEC-INDIVIDUAL-43137D86",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "error": "internal_error",
+        "message": "Quantum Audit failed"
+      },
+      "step": "pre-audit:INVESTEC-INDIVIDUAL-43137D86"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/sovereign/audit/INVESTEC-INDIVIDUAL-43137D86",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "auditId": "SOVEREIGN-20260418120602",
+        "accountId": "INVESTEC-INDIVIDUAL-43137D86",
+        "totalityResult": {
+          "totalityId": "cc64e3f1-5eb0-40c0-ad5c-57b54ef7c4c6",
+          "success": true,
+          "startedAt": "2026-04-18T12:06:02.3673331Z",
+          "completedAt": "2026-04-18T12:06:02.3788715Z",
+          "duration": "00:00:00.0115384",
+          "output": "Celestial Totality mode engaged.",
+          "transactionScopeResult": {
+            "scopeType": "all_transactions",
+            "processedCount": 1250000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:06:02.3701883Z",
+            "details": {
+              "swiftTransactions": 450000,
+              "cryptoTransactions": 350000,
+              "internalTransfers": 250000,
+              "settlementTransactions": 200000
+            }
+          },
+          "accountScopeResult": {
+            "scopeType": "all_accounts",
+            "processedCount": 500000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:06:02.3708996Z",
+            "details": {
+              "institutionalAccounts": 25000,
+              "retailAccounts": 400000,
+              "nostroAccounts": 45000,
+              "vostroAccounts": 30000
+            }
+          },
+          "vaultScopeResult": {
+            "scopeType": "all_vaults",
+            "processedCount": 25000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:06:02.3717418Z",
+            "details": {
+              "sovereignVaults": 500,
+              "institutionalVaults": 2500,
+              "perpetualVaults": 1000,
+              "standardVaults": 21000
+            }
+          },
+          "railsScopeResult": {
+            "scopeType": "all_rails",
+            "processedCount": 150,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:06:02.3724697Z",
+            "details": {
+              "swiftRails": 45,
+              "sepaRails": 25,
+              "fedwireRails": 15,
+              "rtgsRails": 35,
+              "cryptoRails": 30
+            }
+          },
+          "lickTotalitySignature": {
+            "signatureType": 2,
+            "signatureId": "CELESTIAL-SIG-Totality-20260418120602",
+            "signature": "a5df8f4b8a017377a676fb1baf600eaa1b49abb13d3af5dc6a6ef714e25bd2d4",
+            "timestamp": "1776513962",
+            "nonce": "NONCE-202604181206023731",
+            "signerId": "celestial-totality",
+            "algorithm": "HMAC-SHA256",
+            "isValid": true,
+            "generatedAt": "2026-04-18T12:06:02.3735359Z",
+            "errorMessage": ""
+          },
+          "errors": []
+        },
+        "sovereignSignature": {
+          "signatureType": 4,
+          "signatureId": "CELESTIAL-SIG-Sovereign-20260418120602",
+          "signature": "ee5232c598378cd78b2fca2377d4f5f9391859c3995a3a8ddec9773e9cf6259f",
+          "timestamp": "1776513962",
+          "nonce": "NONCE-202604181206023820",
+          "signerId": "celestial-sovereign",
+          "algorithm": "HMAC-SHA256",
+          "isValid": true,
+          "generatedAt": "2026-04-18T12:06:02.3822377Z",
+          "errorMessage": ""
+        },
+        "auditedAt": "2026-04-18T12:06:02.3825881Z",
+        "error": ""
+      },
+      "step": "pre-audit:INVESTEC-INDIVIDUAL-43137D86"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-INDIVIDUAL-43137D86/close",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "account-close"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/uv/broadcast",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "error": "operation_required",
+        "message": "Operation is required"
+      },
+      "step": "uv-broadcast-closure"
+    }
+  ]
+}

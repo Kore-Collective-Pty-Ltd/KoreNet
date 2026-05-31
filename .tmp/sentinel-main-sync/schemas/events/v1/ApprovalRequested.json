@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/ApprovalRequested.json",
+  "title": "ApprovalRequested Event",
+  "description": "Event emitted when an approval is requested for an operation",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "ApprovalRequested"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "approvalRequestId",
+        "approvalType",
+        "requestedBy",
+        "requestedAt",
+        "approvalChain",
+        "expiresAt"
+      ],
+      "properties": {
+        "approvalRequestId": {
+          "type": "string",
+          "description": "Unique identifier for this approval request"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Related transaction identifier (if applicable)"
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Related case identifier (if applicable)"
+        },
+        "approvalType": {
+          "type": "string",
+          "enum": [
+            "FREEZE",
+            "KILL_SWITCH",
+            "RELEASE",
+            "MISMATCH_RESOLUTION",
+            "BENEFICIARY_CHANGE",
+            "HIGH_VALUE_TRANSFER",
+            "MANUAL_OVERRIDE",
+            "ESCALATION"
+          ],
+          "description": "Type of approval being requested"
+        },
+        "approvalReason": {
+          "type": "string",
+          "description": "Reason for the approval request"
+        },
+        "requestedBy": {
+          "type": "object",
+          "required": ["userId", "userName"],
+          "properties": {
+            "userId": {
+              "type": "string",
+              "description": "User ID of requester"
+            },
+            "userName": {
+              "type": "string",
+              "description": "User name of requester"
+            },
+            "role": {
+              "type": "string",
+              "description": "Role of requester"
+            }
+          },
+          "description": "Who requested the approval"
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when approval was requested"
+        },
+        "approvalChain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["step", "role", "status"],
+            "properties": {
+              "step": {
+                "type": "integer",
+                "description": "Step number in approval chain"
+              },
+              "role": {
+                "type": "string",
+                "enum": ["OPS", "COMPLIANCE", "EXEC", "TREASURY"],
+                "description": "Role required for this step"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["PENDING", "APPROVED", "REJECTED", "SKIPPED"],
+                "description": "Status of this approval step"
+              },
+              "approver": {
+                "type": "string",
+                "description": "User who approved/rejected (if completed)"
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Timestamp of approval/rejection"
+              },
+              "comments": {
+                "type": "string",
+                "description": "Comments from approver"
+              }
+            }
+          },
+          "description": "Approval chain steps"
+        },
+        "currentStep": {
+          "type": "integer",
+          "description": "Current step in approval chain"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this approval request expires"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "NORMAL", "HIGH", "URGENT"],
+          "description": "Priority of the approval request"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount involved (if applicable)"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Currency (if applicable)"
+        },
+        "contextHash": {
+          "type": "string",
+          "description": "Immutable hash of the approval context"
+        },
+        "supportingDocuments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "documentType": {
+                "type": "string"
+              },
+              "documentPath": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Supporting documents for the approval"
+        }
+      }
+    }
+  }
+}

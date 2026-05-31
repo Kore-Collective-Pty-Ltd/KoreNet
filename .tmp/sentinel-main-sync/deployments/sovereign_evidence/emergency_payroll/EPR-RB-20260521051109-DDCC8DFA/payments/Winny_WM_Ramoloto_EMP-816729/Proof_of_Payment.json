@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-2DF64AEE",
+  "bankSide": "sender",
+  "uetr": "3e644730-06ae-42f9-a68f-9a5de10ce908",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-816729",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "796890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Winny WM Ramoloto",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-816729",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-2DF64AEE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b1f4f6a33c51a7cd601fa66b8345ccbe10293f1ae3c59b7dc40db21462a64113",
+    "lickVersion": "V6"
+  }
+}

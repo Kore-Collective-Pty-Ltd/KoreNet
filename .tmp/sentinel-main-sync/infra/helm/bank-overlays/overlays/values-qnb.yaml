@@ -1,0 +1,42 @@
+# QNB (Qatar National Bank) - Qatar
+# Bank Profile Overlay for KoreNet Deployment
+
+bankProfile:
+  code: "QNB"
+  name: "Qatar National Bank"
+  swiftCode: "QNBAQAQA"
+  country: "QA"
+  currency: "QAR"
+  regulator: "QCB"
+  timezone: "Asia/Qatar"
+
+banks:
+  qnb:
+    enabled: true
+    name: "Qatar National Bank"
+    swiftCode: "QNBAQAQA"
+    country: "QA"
+    currency: "QAR"
+    rtgsEnabled: true
+    achEnabled: false
+    config:
+      apiEndpoint: "https://api.qnb.com"
+      ledgerModel: "CORRESPONDENT"
+      accountingStandard: "IFRS"
+      settlementWindow: "T+1"
+
+sentinelThresholds:
+  singleTransaction: 100000000
+  dailyAggregate: 500000000
+  tier1Alert: 10000000
+  tier2Alert: 50000000
+  tier3Alert: 100000000
+  tier4Alert: 500000000
+
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+    priority: 1
+  - type: "SWIFT"
+    enabled: true
+    priority: 2

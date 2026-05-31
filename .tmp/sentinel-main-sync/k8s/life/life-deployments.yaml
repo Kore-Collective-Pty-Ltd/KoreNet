@@ -1,0 +1,468 @@
+---
+# ACB — African Clearing Bank
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acb-module
+  namespace: korenet-life
+  labels: { app: acb-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: acb-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: acb-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: acb-module
+          image: korenetsacr.azurecr.io/acb-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: acb-module, namespace: korenet-life }
+spec:
+  selector: { app: acb-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# AFRA — African Resource Authority
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: afra-module
+  namespace: korenet-life
+  labels: { app: afra-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: afra-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: afra-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: afra-module
+          image: korenetsacr.azurecr.io/afra-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: afra-module, namespace: korenet-life }
+spec:
+  selector: { app: afra-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# GRU — Global Reserve Unit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gru-module
+  namespace: korenet-life
+  labels: { app: gru-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: gru-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: gru-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: gru-module
+          image: korenetsacr.azurecr.io/gru-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gru-module, namespace: korenet-life }
+spec:
+  selector: { app: gru-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# Block07 — Final Extinguishment Ledger
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: block07-module
+  namespace: korenet-life
+  labels: { app: block07-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: block07-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: block07-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: block07-module
+          image: korenetsacr.azurecr.io/block07-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: block07-module, namespace: korenet-life }
+spec:
+  selector: { app: block07-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# BRYAN — Decision + Risk AI
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bryan-module
+  namespace: korenet-life
+  labels: { app: bryan-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: bryan-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: bryan-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: bryan-module
+          image: korenetsacr.azurecr.io/bryan-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: 1000m, memory: 1Gi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: bryan-module, namespace: korenet-life }
+spec:
+  selector: { app: bryan-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# LAURA — Automation + Workflow Engine
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laura-module
+  namespace: korenet-life
+  labels: { app: laura-module, layer: L3-connectivity, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: laura-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: laura-module, layer: L3-connectivity } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: laura-module
+          image: korenetsacr.azurecr.io/laura-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: laura-module, namespace: korenet-life }
+spec:
+  selector: { app: laura-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# UBI — Universal Basic Income Engine
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ubi-module
+  namespace: korenet-life
+  labels: { app: ubi-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: ubi-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: ubi-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: ubi-module
+          image: korenetsacr.azurecr.io/ubi-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ubi-module, namespace: korenet-life }
+spec:
+  selector: { app: ubi-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# Healthcare — Sovereign Health Financing
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: healthcare-module
+  namespace: korenet-life
+  labels: { app: healthcare-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: healthcare-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: healthcare-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: healthcare-module
+          image: korenetsacr.azurecr.io/healthcare-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: healthcare-module, namespace: korenet-life }
+spec:
+  selector: { app: healthcare-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# Education — Sovereign Credential Engine
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: education-module
+  namespace: korenet-life
+  labels: { app: education-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: education-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: education-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: education-module
+          image: korenetsacr.azurecr.io/education-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: education-module, namespace: korenet-life }
+spec:
+  selector: { app: education-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# Treaty — Sovereign Treaty Registry
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treaty-module
+  namespace: korenet-life
+  labels: { app: treaty-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: treaty-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: treaty-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: treaty-module
+          image: korenetsacr.azurecr.io/treaty-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: treaty-module, namespace: korenet-life }
+spec:
+  selector: { app: treaty-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# SovereignGlobal — UN/IMF/BIS/WorldBank/CentralBank
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sovereignglobal-module
+  namespace: korenet-life
+  labels: { app: sovereignglobal-module, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: sovereignglobal-module } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: sovereignglobal-module, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: sovereignglobal-module
+          image: korenetsacr.azurecr.io/sovereignglobal-module:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: sovereignglobal-module, namespace: korenet-life }
+spec:
+  selector: { app: sovereignglobal-module }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP
+---
+# LIFE.Orchestrator — Master Lane Router
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: life-orchestrator
+  namespace: korenet-life
+  labels: { app: life-orchestrator, layer: L4-settlement, environment: production }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: life-orchestrator } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: life-orchestrator, layer: L4-settlement } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      automountServiceAccountToken: false
+      containers:
+        - name: life-orchestrator
+          image: korenetsacr.azurecr.io/life-orchestrator:77.7.38
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8080 }]
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: 1000m, memory: 1Gi } }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: life-orchestrator, namespace: korenet-life }
+spec:
+  selector: { app: life-orchestrator }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+  type: ClusterIP

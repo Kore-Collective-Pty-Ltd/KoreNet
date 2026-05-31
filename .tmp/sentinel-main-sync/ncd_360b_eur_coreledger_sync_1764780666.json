@@ -1,0 +1,178 @@
+{
+  "sync_metadata": {
+    "sync_id": "SYNC-NCD-CL-1764780666",
+    "session_id": "1764780666",
+    "timestamp": "2025-12-03T16:51:06.440958+00:00",
+    "mode": "PRODUCTION"
+  },
+  "ncd_details": {
+    "ncd_id": "NCD-EUR-360B-1764780666",
+    "instrument_type": "Negotiable Certificate of Deposit",
+    "principal_amount": 360000000000.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 360,000,000,000.00",
+    "issuer": "Kore Collective Pty Ltd",
+    "issuer_registration": "2020/118214/07",
+    "issue_date": "2025-12-03",
+    "maturity_date": "2026-12-03",
+    "interest_rate": "4.25%",
+    "interest_type": "Fixed",
+    "payment_frequency": "Annual",
+    "isin": "ZA16307E2F7C",
+    "cusip": "K2C85E979"
+  },
+  "coreledger_sync": {
+    "ledger_name": "CoreLedger",
+    "ledger_type": "Distributed Ledger Technology (DLT)",
+    "network": "CoreLedger Enterprise Network",
+    "asset_id": "CL-ASSET-NCD-EUR-360B-1764780666",
+    "digital_twin_id": "DT-NCD-EUR-360B-1764780666",
+    "registry_entry": "REG-NCD-EUR-360B-1764780666",
+    "sync_status": "SYNCED",
+    "synced_at": "2025-12-03T16:51:06.440958+00:00"
+  },
+  "authentication": {
+    "lick_signature": "87A096B8F37F2D48E121B438A8D5F65DE1FFB8E47BC4FCE0A019339C2698E270",
+    "lick_type": "UNIVERSAL",
+    "timestamp": "1764780666",
+    "status": "AUTHENTICATED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-NCD-1764780666",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "CoreLedger"
+    ],
+    "broadcast_status": "COMPLETED",
+    "broadcast_at": "2025-12-03T16:51:06.440958+00:00"
+  },
+  "blockchain_anchor": {
+    "hash": "691a6db1cb2f9cac83b5468cad4ff594200082f4a939a2700fa4b633fe18e4ff",
+    "network": "CoreLedger Enterprise",
+    "block_reference": "BLK-1D58872C768B4F74",
+    "verification_url": "https://explorer.coreledger.net/asset/NCD-EUR-360B-1764780666"
+  },
+  "sync_operations": [
+    {
+      "step": "Validate NCD Instrument",
+      "status": "SUCCESS",
+      "details": {
+        "ncd_id": "NCD-EUR-360B-1764780666",
+        "principal": "EUR 360,000,000,000.00",
+        "issuer": "Kore Collective Pty Ltd",
+        "validation_status": "VALID",
+        "compliance_check": "PASSED"
+      }
+    },
+    {
+      "step": "Register Asset on CoreLedger",
+      "status": "SUCCESS",
+      "details": {
+        "asset_id": "CL-ASSET-NCD-EUR-360B-1764780666",
+        "asset_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+        "asset_class": "FIXED_INCOME",
+        "registration_status": "REGISTERED",
+        "registry": "CoreLedger Asset Registry"
+      }
+    },
+    {
+      "step": "Create Digital Twin",
+      "status": "SUCCESS",
+      "details": {
+        "digital_twin_id": "DT-NCD-EUR-360B-1764780666",
+        "twin_type": "FINANCIAL_INSTRUMENT",
+        "linked_asset": "NCD-EUR-360B-1764780666",
+        "creation_status": "CREATED",
+        "smart_contract": "0x6ecbbf26eaceaba0ff53be95d03f13cc43a732c3"
+      }
+    },
+    {
+      "step": "Apply LICK Authentication",
+      "status": "SUCCESS",
+      "details": {
+        "lick_type": "UNIVERSAL",
+        "signature": "87A096B8F37F2D48E121B438A8D5F65D...",
+        "timestamp": "1764780666",
+        "status": "AUTHENTICATED"
+      }
+    },
+    {
+      "step": "Sync with Asset Registry",
+      "status": "SUCCESS",
+      "details": {
+        "registry_entry": "REG-NCD-EUR-360B-1764780666",
+        "registry_name": "CoreLedger Asset Registry",
+        "entry_status": "ACTIVE",
+        "isin": "ZA16307E2F7C",
+        "cusip": "K2C85E979"
+      }
+    },
+    {
+      "step": "Broadcast to ULL",
+      "status": "SUCCESS",
+      "details": {
+        "broadcast_id": "ULL-NCD-1764780666",
+        "targets_count": 7,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "CoreLedger"
+        ],
+        "broadcast_status": "COMPLETED"
+      }
+    },
+    {
+      "step": "Generate Confirmation",
+      "status": "SUCCESS",
+      "details": {
+        "confirmation_id": "CONF-NCD-CL-1764780666",
+        "sync_id": "SYNC-NCD-CL-1764780666",
+        "ncd_id": "NCD-EUR-360B-1764780666",
+        "status": "CONFIRMED"
+      }
+    }
+  ],
+  "status": "SYNCED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.685526+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.091351+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.685526+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.685526+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.685526+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.685526+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

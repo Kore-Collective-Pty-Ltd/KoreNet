@@ -1,0 +1,21 @@
+# Minimal sovereign deployment config for Morgan Stanley (MSNYUS33).
+# Registers KoreNow deployment id sov-morgan-stanley for vault setup-with-deployment-config.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sov-morgan-stanley-deployment
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api
+    korenet.cloud/sovereign-bank: morgan-stanley
+    korenet.cloud/swift: MSNYUS33
+data:
+  deployment-config.json: |
+    {
+      "deploymentId": "sov-morgan-stanley",
+      "status": "ACTIVE",
+      "globalBanks": ["Morgan Stanley Bank, N.A.", "MSNYUS33"],
+      "paymentSystems": ["SWIFT", "MT103", "MT202", "FedWire", "FedACH", "RTGS"],
+      "compliance": "Fully Enforced - US OCC Tier-1",
+      "notes": "MSNYUS33 corridor � see config/vaults/morgan-stanley-treasury-vault-pairing.yaml"
+    }

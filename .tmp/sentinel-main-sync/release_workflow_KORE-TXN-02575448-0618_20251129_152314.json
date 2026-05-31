@@ -1,0 +1,67 @@
+{
+  "payment": {
+    "kore_id": "KORE-TXN-02575448-0618",
+    "uetr": "f3f12df0-af47-4a38-8cdc-b116eb2ed3f8",
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "bank_name": "First National Bank",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+    "settlement_type": "T+0",
+    "status": "settled",
+    "settlement_timestamp": "2025-11-29T15:23:14.259665+00:00"
+  },
+  "release_codes": {
+    "certificate_hash": "5e6648acabe60ce31e6c78482d8f2cdc",
+    "settlement_transaction_id": "KESF-20251129-d8d2843a",
+    "release_id": "REL-1764429794-5bc794f6",
+    "compliance_certificate_number": "CC-20251129-9fb929e0750d",
+    "primary_pid_code": "PID-7E53972ED7BB48D0",
+    "secondary_pid_code": "PID-1B82BE3D6C394A19",
+    "verification_hash": "80aede07a632ae82762ea262ca695ee84c5bb6b4e78681e9c78fc52c0eb7f234"
+  },
+  "workflow_steps": [
+    {
+      "step": "release_funds",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259784+00:00"
+    },
+    {
+      "step": "dissolve_pairings",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259789+00:00"
+    },
+    {
+      "step": "master_vault_sync",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259792+00:00"
+    },
+    {
+      "step": "ull_broadcast",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259794+00:00"
+    },
+    {
+      "step": "reinstate_pairings",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259796+00:00"
+    },
+    {
+      "step": "final_ledger_sync",
+      "status": "completed",
+      "timestamp": "2025-11-29T15:23:14.259798+00:00"
+    }
+  ],
+  "ull_recipients": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement"
+  ],
+  "blockchain_anchor": "3a7056711a71d1c1bd1a807a38facaed69f43ed6236ba71b071421268d57cb6d",
+  "timestamp": "2025-11-29T15:23:14.259803+00:00"
+}
