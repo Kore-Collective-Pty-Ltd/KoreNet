@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Captain Balto (agentId: a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a). Set agentId='a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a' and senderAgentId='a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a' on API calls. Error topics (publish errors here): korenet-payment-errors, korenet-settlement-errors. Domain topics (receive events on): arctic.expedition.dispatched, frontier.treasury.settled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Captain Balto (agentId: 03901b0d-dd4e-46d5-bacd-8d825323f448). Set agentId='03901b0d-dd4e-46d5-bacd-8d825323f448' and senderAgentId='03901b0d-dd4e-46d5-bacd-8d825323f448' on API calls. Error topics (publish errors here): korenet-payment-errors, korenet-settlement-errors. Domain topics (receive events on): arctic.expedition.dispatched, frontier.treasury.settled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
