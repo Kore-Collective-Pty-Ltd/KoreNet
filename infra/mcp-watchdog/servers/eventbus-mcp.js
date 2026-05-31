@@ -104,6 +104,9 @@ function mcpDispatch(req) {
     if (method === 'notifications/initialized') return null;
     if (method === 'tools/list') return { jsonrpc:'2.0', id, result: { tools: TOOLS } };
     if (method === 'tools/call') {
+      if (params.name && params.name !== 'eventbus.publish') {
+        return { jsonrpc:'2.0', id, error: { code:-32601, message:`Unknown tool: ${params.name}` } };
+      }
       return publishEvent(params.arguments || {})
         .then((result) => ({ jsonrpc:'2.0', id, result: { content: [{ type:'text', text: JSON.stringify(result, null, 2) }] } }))
         .catch((e) => ({ jsonrpc:'2.0', id, error: { code:-32603, message: e.message } }));
