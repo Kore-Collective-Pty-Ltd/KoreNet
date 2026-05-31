@@ -104,7 +104,7 @@ function mcpDispatch(req) {
     if (method === 'notifications/initialized') return null;
     if (method === 'tools/list') return { jsonrpc:'2.0', id, result: { tools: TOOLS } };
     if (method === 'tools/call') {
-      if (params.name && params.name !== 'eventbus.publish') {
+      if (params.name !== 'eventbus.publish') {
         return { jsonrpc:'2.0', id, error: { code:-32601, message:`Unknown tool: ${params.name}` } };
       }
       return publishEvent(params.arguments || {})
