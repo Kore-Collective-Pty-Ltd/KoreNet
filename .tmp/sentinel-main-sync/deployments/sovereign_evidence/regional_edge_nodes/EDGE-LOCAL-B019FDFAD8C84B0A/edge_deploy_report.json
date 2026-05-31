@@ -1,0 +1,598 @@
+{
+  "correlationId": "EDGE-LOCAL-B019FDFAD8C84B0A",
+  "timestamp": "2026-05-25T13:32:41.711174+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "phases": [
+    {
+      "phase": "sovereign_edge_deploy",
+      "passed": true,
+      "result": {
+        "correlationId": "EDGE-LOCAL-B019FDFAD8C84B0A",
+        "edgeNodes": [
+          {
+            "edgeId": "edge-usa-eastus",
+            "regionKey": "usa",
+            "displayName": "USA East Edge",
+            "azureRegion": "eastus",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-na-usa",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18080",
+            "productionEndpoint": "https://api.korenet.cloud",
+            "currency": "USD",
+            "rtgs": "Fedwire",
+            "routingPriority": 10,
+            "peerEdges": [
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "usa"
+            },
+            "deployedAt": "2026-05-25T13:32:45.772841+00:00"
+          },
+          {
+            "edgeId": "edge-canada-canadacentral",
+            "regionKey": "canada",
+            "displayName": "Canada Central Edge",
+            "azureRegion": "canadacentral",
+            "clusterName": "akskoreneet-canadacentral",
+            "meshId": "mesh-na-canada",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18081",
+            "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+            "currency": "CAD",
+            "rtgs": "Lynx",
+            "routingPriority": 20,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "canada"
+            },
+            "deployedAt": "2026-05-25T13:32:45.772862+00:00"
+          },
+          {
+            "edgeId": "edge-uae-uaenorth",
+            "regionKey": "uae",
+            "displayName": "UAE North Edge",
+            "azureRegion": "uaenorth",
+            "clusterName": "akskoreneet-uaenorth",
+            "meshId": "mesh-mena-uae",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18082",
+            "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+            "currency": "AED",
+            "rtgs": "UAE-RTGS",
+            "routingPriority": 30,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-standardbank-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "middle_east"
+            },
+            "deployedAt": "2026-05-25T13:32:45.772869+00:00"
+          },
+          {
+            "edgeId": "edge-standardbank-southafricanorth",
+            "regionKey": "south_africa",
+            "displayName": "Standard Bank South Africa Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet-southafricanorth",
+            "meshId": "mesh-af-za-standardbank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18083",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 40,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Standard Bank of South Africa",
+              "bic": "SBZAZAJJ",
+              "branchCode": "051001",
+              "sovereignAccountId": "SOV-SBZAZAJJ-421058796",
+              "exampleAccountNumber": "421058796"
+            },
+            "deployedAt": "2026-05-25T13:32:45.772876+00:00"
+          }
+        ],
+        "topology": {
+          "usa": {
+            "region": "USA",
+            "total_banks": 30,
+            "total_regulators": 8,
+            "deployed_nodes": 30,
+            "active_corridors": 435,
+            "rtgs": "Fedwire",
+            "currency": "USD",
+            "status": "LIVE"
+          },
+          "canada": {
+            "country": "Canada",
+            "central_bank": {
+              "name": "Bank of Canada",
+              "bic": "BKCHCAOT",
+              "currency": "CAD",
+              "rtgs": "Lynx",
+              "regulator": "OSFI",
+              "payments_org": "Payments Canada",
+              "aml_authority": "FINTRAC",
+              "deposit_insurance": "CDIC"
+            },
+            "total_banks": 8,
+            "total_corridors": 56,
+            "central_bank_vault_cad": 50000000000.0,
+            "total_bank_vaults_cad": 8000000000.0,
+            "total_ncd_usd": 800000000.0,
+            "banks": [
+              {
+                "bank_key": "rbc",
+                "bank_name": "Royal Bank of Canada",
+                "bic": "ROYCCAT2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774182+00:00"
+              },
+              {
+                "bank_key": "td",
+                "bank_name": "Toronto-Dominion Bank",
+                "bic": "TDOMCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774188+00:00"
+              },
+              {
+                "bank_key": "bmo",
+                "bank_name": "Bank of Montreal",
+                "bic": "BOFMCAM2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774192+00:00"
+              },
+              {
+                "bank_key": "scotiabank",
+                "bank_name": "Bank of Nova Scotia",
+                "bic": "NOSCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774195+00:00"
+              },
+              {
+                "bank_key": "cibc",
+                "bank_name": "Canadian Imperial Bank of Commerce",
+                "bic": "CIBCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774198+00:00"
+              },
+              {
+                "bank_key": "national_bank",
+                "bank_name": "National Bank of Canada",
+                "bic": "BNDCCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774201+00:00"
+              },
+              {
+                "bank_key": "desjardins",
+                "bank_name": "Desjardins Group",
+                "bic": "CCDQCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774204+00:00"
+              },
+              {
+                "bank_key": "hsbc_canada",
+                "bank_name": "HSBC Bank Canada",
+                "bic": "HKBCCATT",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:32:45.774206+00:00"
+              }
+            ],
+            "status": "LIVE",
+            "initialized_at": "2026-05-25T13:32:45.774168+00:00"
+          },
+          "middle_east": {
+            "region": "Middle East",
+            "total_banks": 15,
+            "total_regulators": 5,
+            "deployed_nodes": 15,
+            "active_corridors": 105,
+            "rtgs": "MultiRTGS",
+            "currency": "USD",
+            "status": "LIVE"
+          },
+          "south_africa": {
+            "country": "South Africa",
+            "country_code": "ZA",
+            "total_banks": 6,
+            "fully_deployed": 6,
+            "banks": [
+              {
+                "name": "Standard Bank",
+                "bic": "SBZAZAJJ",
+                "branch_code": "051001",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "FirstRand",
+                "bic": "FIRNZAJJ",
+                "branch_code": "250655",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Absa",
+                "bic": "ABSAZAJJ",
+                "branch_code": "632005",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Nedbank",
+                "bic": "NEDSZAJJ",
+                "branch_code": "198765",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Capitec",
+                "bic": "CPFCZAJJ",
+                "branch_code": "470010",
+                "rails": {
+                  "eft": true,
+                  "rtgs": false,
+                  "samos": false
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Investec",
+                "bic": "INVZZAJJ",
+                "branch_code": "580105",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              }
+            ],
+            "status_at": "2026-05-25T13:32:45.774865+00:00"
+          }
+        },
+        "routing": {
+          "routes": [
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-canada-canadacentral",
+              "corridor": "US-CA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-usa-eastus",
+              "corridor": "CA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-uae-uaenorth",
+              "corridor": "US-AE",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-usa-eastus",
+              "corridor": "AE-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-uae-uaenorth",
+              "corridor": "CA-AE",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-canada-canadacentral",
+              "corridor": "AE-CA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-uae-uaenorth",
+              "corridor": "ZA-AE",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "AE-ZA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-canada-canadacentral",
+              "corridor": "ZA-CA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "CA-ZA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            }
+          ],
+          "meshPeers": [
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            }
+          ],
+          "hubEdgeId": "edge-usa-eastus",
+          "status": "ROUTING_ACTIVE"
+        },
+        "topologySync": {
+          "total_nodes_synced": 222,
+          "total_regulators": 42,
+          "regions": 9,
+          "status": "SYNCED"
+        },
+        "overallStatus": "EDGE_DEPLOYED_AND_ROUTED",
+        "completedAt": "2026-05-25T13:32:45.775001+00:00",
+        "auditLog": [
+          {
+            "action": "TOPOLOGY_DEPLOY",
+            "regions": [
+              "usa",
+              "canada",
+              "middle_east",
+              "south_africa"
+            ],
+            "ts": "2026-05-25T13:32:45.774946+00:00"
+          },
+          {
+            "action": "ROUTING_IMPLEMENT",
+            "routeCount": 12,
+            "peerCount": 12,
+            "ts": "2026-05-25T13:32:45.774983+00:00"
+          }
+        ],
+        "routesConfigPath": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\edge-routing\\regional-edge-routes.json"
+      }
+    }
+  ],
+  "overallPassed": true
+}

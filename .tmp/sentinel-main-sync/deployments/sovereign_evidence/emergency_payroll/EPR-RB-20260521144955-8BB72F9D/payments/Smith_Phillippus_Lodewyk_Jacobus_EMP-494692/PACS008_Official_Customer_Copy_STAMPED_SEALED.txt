@@ -1,0 +1,20 @@
+==============================================================================
+PACS.008.001.08 - OFFICIAL CUSTOMER COPY - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : PACS008-F8FC7A62
+Message Type  : pacs.008.001.08
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-494692
+UETR          : 009764e8-7728-4003-99d2-dbf0c3255ef2
+From Account  : 62792142095
+To Account    : 9030028229428
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T14:51:49Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-77DCD9FB5C73
+API Seal      : SEAL-PACS008-F8FC7A62
+==============================================================================

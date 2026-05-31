@@ -1,0 +1,7 @@
+apiVersion: v2
+name: koretoggles
+description: Helm chart for KoreToggles service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies: []

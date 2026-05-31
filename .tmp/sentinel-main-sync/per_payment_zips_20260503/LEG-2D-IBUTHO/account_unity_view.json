@@ -1,0 +1,66 @@
+{
+  "documentType": "ACCOUNT_UNITY_VIEW",
+  "generatedBy": "KoreNet Sovereign Settlement Infrastructure",
+  "generatedAt": "2026-05-03T02:23:10.820245+00:00",
+  "koreId": "KORE-TXN-LEG-2D-IBUTHO-20260503_020843-A9320D7C",
+  "uetr": "d8f251dcb3ed4cb4a45595b9bcf863f7f5c8",
+  "trn": "FNB-LEG-2D-IBUTHO-20260503-A9320D7C",
+  "legId": "LEG-2D-IBUTHO",
+  "description": "NOMFC Foundation \u2192 Ibutho Defence",
+  "amount": "ZAR 100,000,000,000.00",
+  "amountRaw": 100000000000,
+  "currency": "ZAR",
+  "sourceAccount": {
+    "name": "First National Bank",
+    "account": "62841123456",
+    "swift": "FIRNZAJJ",
+    "branch": "250655"
+  },
+  "beneficiaryAccount": {
+    "name": "Ibutho Defence Technologies (Pty) Ltd",
+    "bank": "The Standard Bank of South Africa Limited",
+    "account": "051001234567",
+    "swift": "SBZAZAJJ",
+    "branch": "051001"
+  },
+  "paymentRail": "SARB-RTGS-SAMOS",
+  "settlementType": "T+0",
+  "apoPipeline": {
+    "currentState": "SPENDABLE",
+    "pipeline": [
+      "VISIBLE",
+      "DEPENDABLE",
+      "AVAILABLE",
+      "SPENDABLE"
+    ],
+    "visibleAt": "2026-05-03T02:23:10.820245+00:00",
+    "dependableAt": "2026-05-03T02:23:10.820245+00:00",
+    "availableAt": "2026-05-03T02:23:10.820245+00:00",
+    "spendableAt": "2026-05-03T02:23:10.820245+00:00"
+  },
+  "escrowStatus": "RELEASED",
+  "settlementStatus": "CONFIRMED",
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signedAt": "2026-05-03T02:23:10.820245+00:00"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "signedAt": "2026-05-03T02:23:10.820245+00:00"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "signedAt": "2026-05-03T02:23:10.820245+00:00"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "signedAt": "2026-05-03T02:23:10.820245+00:00"
+    }
+  ],
+  "complianceCertificateId": "CC-20260503022310-LEG-2D-IBUTHO"
+}

@@ -1,0 +1,55 @@
+===============================================================================
+              First National Bank
+              OFFICIAL DEPOSIT SLIP / CREDIT ADVICE
+              SWIFT: FIRNZAJJ
+===============================================================================
+
+Reference Number:    DS-20260525-6C7B
+Date:                25 May 2026
+Time:                19:10:30 UTC
+
+ACCOUNT CREDITED
+-------------------------------------------------------------------------------
+Account Holder:      BW MAIDEN
+Account Number:      63143136273
+Bank:                First National Bank
+Branch:              250655
+SWIFT/BIC:           FIRNZAJJ
+
+REMITTER (SENDER)
+-------------------------------------------------------------------------------
+Name:                KORE COLLECTIVE PTY LTD
+Bank:                FIRST NATIONAL BANK
+SWIFT/BIC:           FIRNZAJJ
+Country:             South Africa
+
+DEPOSIT DETAILS
+-------------------------------------------------------------------------------
+Amount Deposited:    R10,000.00
+Amount in Words:     TEN THOUSAND SOUTH AFRICAN RAND ONLY
+Currency:            ZAR
+Value Date:          2026-05-25
+Settlement:          T+0 RTC (PASA/BankservAfrica)
+
+TRACEABILITY (OPEN TO RECEIVER)
+-------------------------------------------------------------------------------
+UETR:                7c60ddfa-d227-4c20-8f99-318ebcd13b8c
+KoreID:              KORE-TXN-05252654/D460-6C7B
+TRN:                 RTC-202605251308542468
+UETR Visibility:     OPEN - VISIBLE - SEARCHABLE BY RECIPIENT
+Trace Via:           SWIFT gpi Tracker / Beneficiary Bank Portal
+
+STATUS
+-------------------------------------------------------------------------------
+Deposit Status:      CREDITED
+Funds Availability:  AVAILABLE FOR USE
+Spendable:           YES
+
+===============================================================================
+BANK CERTIFICATION: First National Bank (SWIFT: FIRNZAJJ)
+hereby confirms that R10,000.00 has been credited to
+account 63143136273 held by BW MAIDEN.
+Funds are available for immediate use.
+
+Generated: 2026-05-25 19:10:30 UTC
+===============================================================================

@@ -1,0 +1,26 @@
+{
+  "correlationId": "ORCH-PROBE-AF61071BB8CB",
+  "url": "https://api.korenet.cloud/api/v1/sovereign/stack/orchestrate-all",
+  "status_code": 200,
+  "ok": true,
+  "body": {
+    "success": true,
+    "failGated": true,
+    "correlationId": "ORCH-PROBE-AF61071BB8CB",
+    "phasesCompleted": 10,
+    "phases": {
+      "proofOfTruth": "ok",
+      "liveHandshake": "ok",
+      "dualApprovals": "ok",
+      "bicRouting": "ok",
+      "attestations": "ok",
+      "provision": "ok",
+      "reconcile": "ok",
+      "audit": "ok",
+      "report": "ok",
+      "broadcast": "ok"
+    },
+    "status": "RUN_ALL_COMPLETE",
+    "timestamp": "2026-05-21T09:56:44.5952787Z"
+  }
+}

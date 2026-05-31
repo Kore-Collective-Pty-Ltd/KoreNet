@@ -1,0 +1,18 @@
+==============================================================================
+TRANSFER SLIP - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : SLIP-4FB27537
+Message Type  : 
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-406077
+UETR          : 52b22aef-0c2d-4c34-8664-0d131f23872f
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T05:12:37Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-B0347BA57EA4
+API Seal      : SEAL-SLIP-4FB27537
+==============================================================================

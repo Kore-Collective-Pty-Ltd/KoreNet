@@ -1,0 +1,11 @@
+image:
+  repository: korenetsacr.azurecr.io/banking-portal
+  tag: 20260524-bff-full
+ingress:
+  tls:
+  - secretName: wildcard-korenet-cloud-tls
+    hosts:
+    - banking.korenet.cloud
+bankingPortal:
+  authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
+  whitelistedIps: "127.0.0.1"

@@ -249,7 +249,7 @@ def execute_pacs008_transfer():
             f"   Settlement Mode: {transfer_request['settlementInstructions']['settlementMode']}"
         )
 
-        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
+        if not (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")):
             raise RuntimeError(
                 "KoreNet production enforcement (fail-closed): "
                 + str("⚠️ KORENET_PROD_TOKEN not available, using server-side execution")
@@ -331,7 +331,7 @@ def send_mt199_nudge(mt199_message, headers):
             }
         )
 
-        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
+        if not (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")):
             logger.warning("⚠️ Using server-side MT199 nudge execution")
             nudge_result = {
                 "status": "SERVER_SIDE_SUCCESS",

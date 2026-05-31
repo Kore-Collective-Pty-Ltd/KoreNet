@@ -1,0 +1,32 @@
+{
+  "canonical_sha256": "391d7177ce161685ce9afc42aef1c477c1fc1f5cd17563fa4d5e8255003933e5",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "payroll-channel",
+    "payload": {
+      "approvals": [
+        {
+          "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+          "approved_at_utc": "2026-05-19T00:00:00Z",
+          "authority_ref": "Bryan Maiden CEO",
+          "justification": ""
+        },
+        {
+          "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+          "approved_at_utc": "2026-05-19T00:00:00Z",
+          "authority_ref": "Zaheer Sheikh CFO",
+          "justification": ""
+        }
+      ],
+      "approved": true,
+      "reason": "Quorum satisfied (CEO + CFO)"
+    },
+    "phase": "AUTHORISE",
+    "success": true,
+    "timestamp": "2026-05-19T13:31:44.763590+00:00",
+    "waypoint_id": "WP-AUTH"
+  },
+  "lick_signature_hex": "38e05e92f44c67fb3467a0d8c34ff80fccd0490c242b78f86b93232f926ff39b"
+}

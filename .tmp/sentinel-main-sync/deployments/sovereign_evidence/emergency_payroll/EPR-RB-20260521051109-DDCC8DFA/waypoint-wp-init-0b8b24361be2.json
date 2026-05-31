@@ -1,0 +1,26 @@
+{
+  "canonical_sha256": "0b8b24361be253eb1d108a096c3f9c0d420700fd2288c012b1cdd281140dc2fb",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "payroll-channel",
+    "payload": {
+      "batch_tag": "EMERGENCY",
+      "crm_payroll_total": 162,
+      "employee_count": 161,
+      "payroll_source_account": "62792142095",
+      "payroll_source_label": "The 4one7 Movement NPO",
+      "payroll_source_ssi": "KORE-FNB-TREASURY-ZAR-001",
+      "payroll_source_vault": "FNB_ZAR_NOMFC_PRIMARY",
+      "roster_hash": "1ff6df91cee566a15ea8ec53c5e56d92ee8986d70927d325211b6435b6e7b545",
+      "runbook_id": "EPR-RB-20260521051109-DDCC8DFA",
+      "total_zar": 97623472.43
+    },
+    "phase": "INITIATE",
+    "success": true,
+    "timestamp": "2026-05-21T05:11:10.304004+00:00",
+    "waypoint_id": "WP-INIT"
+  },
+  "lick_signature_hex": "47e5040028f5260c4b0bd11fcdd78fe6d143da439d4688ca4975b6c1f6ed1956"
+}

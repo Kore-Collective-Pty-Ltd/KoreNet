@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored C:\Code\KoreNet\KoreNet\KoreNet.Common\KoreNet.Common.csproj (in 304 ms).
+  Restored C:\Code\KoreNet\KoreNet\Common.Fabric\Common.Fabric.csproj (in 1,01 sec).
+  Restored C:\Code\KoreNet\KoreNet\CoreBanking.Connectors.Module\CoreBanking.Connectors.Module.csproj (in 1,16 sec).

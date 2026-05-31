@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D7DF7473",
+  "bankSide": "sender",
+  "uetr": "cfcad972-1681-45e5-ba57-d61d1d655c5a",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-236355",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "795454.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Rueben Martin",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:50Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D7DF7473",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "496c0372e8696831282a8c2404c033f79c0cbc3973f201e3eefc5c111c318681",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,21 @@
+==============================================================================
+SETTLEMENT_CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : SC-D2D085DD
+Message Type  : 
+Bank Side     : sender
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : 2F090672-357F-45D4-BCF6-6349256FC5EF
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : SETTLED
+Issued At     : 2026-05-19T15:45:59.0890905Z
+Entry Dir     : DEBIT
+Confirmation  : FINAL SETTLEMENT CONFIRMATION
+Settlement    : SWIFT TARGET2 / ISO 20022 PAIN-PACS
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-71BFEFD83AB2
+API Seal      : SEAL-20260519154559-1F5DCAAC
+==============================================================================

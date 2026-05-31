@@ -49,6 +49,7 @@ import json
 import logging
 import os
 import sys
+import tempfile
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -78,11 +79,42 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - [GODMODE] %(message)s",
     handlers=[
-        logging.FileHandler("/tmp/godmode_autonomous_orchestrator.log"),
+        logging.FileHandler(
+            os.path.join(tempfile.gettempdir(), "godmode_autonomous_orchestrator.log")
+        ),
         logging.StreamHandler(sys.stdout),
     ],
 )
 logger = logging.getLogger(__name__)
+
+
+def _console_supports_unicode() -> bool:
+    encoding = (getattr(sys.stdout, "encoding", None) or "").lower()
+    return encoding in {"utf-8", "utf8", "utf-16", "utf-16-le", "utf-16-be"}
+
+
+def _log_banner(lines: List[str]) -> None:
+    if _console_supports_unicode():
+        width = max(len(line) for line in lines)
+        logger.info("╔" + "═" * (width + 2) + "╗")
+        for line in lines:
+            logger.info(f"║ {line.ljust(width)} ║")
+        logger.info("╚" + "═" * (width + 2) + "╝")
+        return
+
+    width = max(len(line) for line in lines)
+    border = "+" + "-" * (width + 2) + "+"
+    logger.info(border)
+    for line in lines:
+        logger.info(f"| {line.ljust(width)} |")
+    logger.info(border)
+
+
+def _is_truthy(value: str | None) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+DRY_RUN_MODE = _is_truthy(os.getenv("KORENET_DRY_RUN"))
 
 # =============================================================================
 # ENUMS
@@ -841,6 +873,32 @@ def api_call(
 ) -> Dict[str, Any]:
     """Make authenticated API call to KoreNet production."""
     url = f"{API_BASE_URL}/{endpoint}" if not endpoint.startswith("http") else endpoint
+
+    if DRY_RUN_MODE:
+        ref_hint = ""
+        if "submit" in endpoint.lower() or "execute" in endpoint.lower():
+            ref_hint = f"MOCK-{uuid.uuid4().hex[:12].upper()}"
+
+        mock_data = {
+            "mock": True,
+            "method": method.upper(),
+            "endpoint": endpoint,
+            "url": url,
+            "description": description,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "railReference": ref_hint,
+            "status": "MOCKED_SUCCESS",
+        }
+
+        if isinstance(payload, dict):
+            if payload.get("koreId"):
+                mock_data["koreId"] = payload.get("koreId")
+            if payload.get("uetr"):
+                mock_data["uetr"] = payload.get("uetr")
+
+        logger.info(f"[API][DRY-RUN] {method.upper()} {url} -> 200 ({description})")
+        return {"success": True, "status": 200, "data": mock_data}
+
     headers = get_auth_headers(payload or {}, variant)
 
     if method.upper() == "POST":
@@ -2801,7 +2859,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
 
 def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
     """Generate comprehensive PDF documentation for the full orchestration."""
-    output_dir = "/tmp/godmode_orchestration"
+    output_dir = os.path.join(tempfile.gettempdir(), "godmode_orchestration")
     os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_path = f"{output_dir}/GODMODE_ORCHESTRATION_REPORT_{timestamp}.pdf"
@@ -2954,6 +3012,9 @@ def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
 
 def _validate_required_config() -> List[str]:
     """Validate that required environment variables are set. Returns list of errors."""
+    if DRY_RUN_MODE:
+        return []
+
     errors = []
     # swift_bic and branch_code are provided by presets; only account_number requires an env var
     required_source = [
@@ -3010,22 +3071,14 @@ def main():
 
     start_time = datetime.now(timezone.utc)
 
-    logger.info("╔" + "═" * 78 + "╗")
-    logger.info(
-        "║  KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION START" + " " * 20 + "║"
+    _log_banner(
+        [
+            "KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION START",
+            "GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE",
+            "EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE",
+            "SARB: Releasing Monday | Treasury: ON | Board: Aligned",
+        ]
     )
-    logger.info(
-        "║  GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE ║"
-    )
-    logger.info(
-        "║  EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE"
-        + " " * 17
-        + "║"
-    )
-    logger.info(
-        "║  SARB: Releasing Monday | Treasury: ON | Board: Aligned" + " " * 22 + "║"
-    )
-    logger.info("╚" + "═" * 78 + "╝")
 
     full_result = {
         "orchestrator": "GODMODE_AUTONOMOUS",
@@ -3284,21 +3337,26 @@ def main():
     full_result["duration_seconds"] = duration
 
     # Save full result to JSON
-    output_file = f"/tmp/godmode_orchestration/GODMODE_RESULT_{end_time.strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = os.path.join(
+        tempfile.gettempdir(),
+        "godmode_orchestration",
+        f"GODMODE_RESULT_{end_time.strftime('%Y%m%d_%H%M%S')}.json",
+    )
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
     with open(output_file, "w") as f:
         json.dump(full_result, f, indent=2, default=str)
 
-    logger.info("\n" + "╔" + "═" * 78 + "╗")
-    logger.info(
-        f"║  {'KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE':<76}║"
-    )
-    logger.info(f"║  {'Duration: ' + f'{duration:.1f}s':<76}║")
     phases_count = len(full_result["phases"])
-    logger.info(f"║  {'Phases Completed: ' + str(phases_count) + '/13':<76}║")
-    logger.info(f"║  {'GlobalAutonomyState: ACTIVE':<76}║")
-    logger.info(f"║  {'GODMODE: ACTIVE':<76}║")
-    logger.info("╚" + "═" * 78 + "╝")
+    logger.info("\n")
+    _log_banner(
+        [
+            "KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE",
+            f"Duration: {duration:.1f}s",
+            f"Phases Completed: {phases_count}/13",
+            "GlobalAutonomyState: ACTIVE",
+            "GODMODE: ACTIVE",
+        ]
+    )
 
     # Print payment summaries
     payments = full_result["phases"]["DUAL_PAYMENT_EXECUTION"]["payments"]

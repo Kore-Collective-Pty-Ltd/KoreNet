@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-34C73354",
+  "bankSide": "sender",
+  "uetr": "8950d1ab-751d-48e1-bea9-978a7d58c21c",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-776165",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL27RABO0353021660",
+  "beneficiaryAccountNumber": "NL27RABO0353021660",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52334.00",
+  "currency": "EUR",
+  "beneficiaryName": "Jan Willem de Boer",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-776165",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:10Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-34C73354",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "fd05a9312158709a0adc0c9f9af6df3d66e23e8eeaa20d337f38426b5ecca640",
+    "lickVersion": "V6"
+  }
+}

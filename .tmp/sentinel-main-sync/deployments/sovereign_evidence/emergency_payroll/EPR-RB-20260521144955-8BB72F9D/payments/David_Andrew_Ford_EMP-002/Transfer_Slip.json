@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-DFB8B8A4",
+  "bankSide": "sender",
+  "uetr": "66034c6e-1c0d-4dcb-bf0a-31158c95127a",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-002",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "80205397293",
+  "beneficiaryAccountNumber": "80205397293",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "5350770.00",
+  "currency": "ZAR",
+  "beneficiaryName": "David Andrew Ford",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-002",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-DFB8B8A4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "fce6be724162b392b532f4678a8c8903d92cb7e57776bcfd1276786c844cc052",
+    "lickVersion": "V6"
+  }
+}

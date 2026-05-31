@@ -17,7 +17,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert-fullchain
+  - secretName: wildcardcloudcert
     hosts:
     - cards.korenet.cloud
 resources:

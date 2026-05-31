@@ -1,0 +1,32 @@
+{
+  "correlationId": "SOV-HSBC-EIB-EMIRIBAD-AB8881A331A9",
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10,
+    "phasesTotal": 10
+  },
+  "allHumanSigned": true,
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "gatesSigned": 8,
+  "httpMatrix": {
+    "open_banking_before": 404,
+    "provision_global": 200,
+    "seed_shadow": 200,
+    "open_banking_sync": 200,
+    "bank_reg": 200,
+    "bank_pair": 200,
+    "signoff_batch": 200,
+    "open_banking_after": 404,
+    "bank_bridge": 200
+  },
+  "blockers": []
+}

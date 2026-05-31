@@ -60,7 +60,7 @@ retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 50
 
 def get_auth_token():
     """Retrieve production token for KoreNet API authentication"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.error("Missing KORENET_PROD_TOKEN environment variable - cannot proceed")
         raise ValueError(

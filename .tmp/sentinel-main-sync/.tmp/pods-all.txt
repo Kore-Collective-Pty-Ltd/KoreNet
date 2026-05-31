@@ -1,0 +1,585 @@
+﻿acquisition-bond-7b7b5f886b-7d82p                                 0/1   CrashLoopBackOff             14 (65s ago)     49m
+acquisition-bond-86f4d777df-5h6qp                                 0/1   ContainerCreating            0                17m
+bank-dashboard-64b7b787b5-p2k6g                                   1/1   Running                      0                17m
+bank-onboarding-666b5bc68-2j957                                   1/1   Running                      0                16m
+bank-onboarding-666b5bc68-8rfln                                   1/1   Running                      0                13m
+bank-onboarding-666b5bc68-b6kcb                                   1/1   Running                      0                14m
+bank-onboarding-666b5bc68-f8lvd                                   1/1   Running                      0                14m
+bank-onboarding-666b5bc68-k59rm                                   1/1   Running                      0                17m
+bank-onboarding-666b5bc68-m8n2b                                   1/1   Running                      0                15m
+bank-onboarding-666b5bc68-pf49m                                   1/1   Running                      0                13m
+bank-onboarding-666b5bc68-s8h8n                                   1/1   Running                      0                17m
+bank-onboarding-666b5bc68-sb46p                                   1/1   Running                      0                15m
+bank-onboarding-666b5bc68-zfwj7                                   1/1   Running                      0                14m
+bank-onboarding-enhanced-7bc79c79fd-vpnwt                         1/1   Running                      0                17m
+benjii-dashboard-6fb6d45478-26qz6                                 1/1   Running                      0                17m
+blockchain-monitor-65b694d487-j5gwz                               1/1   Running                      0                17m
+cardportal-664f669b8b-cn48w                                       1/1   Running                      0                17m
+cardportal-664f669b8b-jbj95                                       1/1   Running                      0                17m
+cardportal-664f669b8b-m4rvv                                       1/1   Running                      0                17m
+command-dashboard-777c78cff8-jz6rx                                1/1   Running                      0                17m
+command-dashboard-777c78cff8-mpfwl                                1/1   Running                      0                17m
+compliance-dashboard-b59b69db6-whsnb                              1/1   Running                      0                17m
+configmap-governance-6fd4bd9495-fvz6p                             0/1   CrashLoopBackOff             14 (58s ago)     48m
+configmap-governance-6fd4bd9495-wqwvt                             0/1   CrashLoopBackOff             14 (63s ago)     49m
+configmap-governance-85cd66668d-qk6gq                             0/1   Running                      7 (3m41s ago)    17m
+cqo-54595bff96-g96p7                                              1/1   Running                      8 (6m11s ago)    17m
+cqo-54595bff96-t4gqb                                              1/1   Running                      8 (5m55s ago)    17m
+cqo-blockchain-bridges-29621860-8sc7g                             0/1   Completed                    0                160m
+cqo-blockchain-bridges-29622010-nv9t8                             0/1   Completed                    0                10m
+cqo-blockchain-bridges-29622020-5d9x7                             0/1   Completed                    0                39s
+cqo-compliance-orchestration-29621835-rb26l                       0/1   Completed                    0                3h5m
+cqo-compliance-orchestration-29621850-94w4f                       0/1   Completed                    0                170m
+cqo-compliance-orchestration-29622015-pkwtb                       0/1   Completed                    5                5m39s
+cqo-cross-integration-sync-29622000-j2rd5                         0/1   Completed                    5                20m
+cqo-cross-integration-sync-29622010-ml99m                         0/1   Completed                    0                10m
+cqo-cross-integration-sync-29622020-lh6dh                         0/1   Completed                    2                39s
+cqo-dashboard-sync-29622000-4q8tl                                 0/1   Completed                    0                17m
+cqo-dashboard-sync-29622005-vk5qb                                 0/1   Completed                    0                15m
+cqo-dashboard-sync-29622010-8k9x6                                 0/1   Completed                    0                10m
+cqo-dashboard-sync-29622015-lgdw9                                 0/1   CrashLoopBackOff             5 (2m40s ago)    5m39s
+cqo-genesis-monitor-29622000-m5n6c                                0/1   Completed                    4                18m
+cqo-genesis-monitor-29622005-lfqbk                                0/1   Completed                    0                15m
+cqo-genesis-monitor-29622010-9skmh                                0/1   Completed                    0                10m
+cqo-genesis-monitor-29622015-95knd                                0/1   CrashLoopBackOff             5 (2m33s ago)    5m39s
+cqo-genesis-phase4-29620800-2pzmk                                 0/1   Completed                    1                20h
+cqo-genesis-phase4-29621160-z7q8f                                 0/1   Completed                    0                14h
+cqo-genesis-phase4-29621520-2r8lc                                 0/1   Completed                    0                8h
+cqo-genesis-phase5-29620800-qt9pt                                 0/1   Completed                    1                20h
+cqo-genesis-phase5-29621160-6zhfz                                 0/1   Completed                    0                14h
+cqo-genesis-phase5-29621520-tbr6b                                 0/1   Completed                    1                8h
+cqo-health-aggregation-29622006-5ftcn                             0/1   Completed                    0                14m
+cqo-health-aggregation-29622008-m2x24                             0/1   Completed                    0                12m
+cqo-health-aggregation-29622010-9vp5h                             0/1   Completed                    0                10m
+cqo-health-aggregation-29622012-rj4tz                             0/1   Completed                    2                8m39s
+cqo-health-aggregation-29622014-8pftt                             0/1   Completed                    0                6m39s
+cqo-health-aggregation-29622016-d9xs7                             0/1   CrashLoopBackOff             5 (102s ago)     4m39s
+cqo-krpt-retention-29620800-qcqnq                                 0/1   Completed                    0                20h
+cqo-krpt-retention-29621160-bchqw                                 0/1   Completed                    0                14h
+cqo-krpt-retention-29621520-6qgdp                                 0/1   Completed                    1                8h
+cqo-military-commands-29621280-6f8dc                              0/1   Completed                    0                12h
+cqo-military-commands-29621520-nqgg6                              0/1   Completed                    1                8h
+cqo-military-commands-29621760-p749j                              0/1   Completed                    1                4h20m
+cqo-military-health-29621855-mvf9d                                0/1   Completed                    0                165m
+cqo-military-health-29621860-r46pz                                0/1   Completed                    0                160m
+cqo-military-health-29622000-xg79r                                0/1   Completed                    0                16m
+cqo-military-health-29622005-9rzqg                                0/1   Completed                    0                15m
+cqo-military-health-29622010-8vglk                                0/1   Completed                    0                10m
+cqo-military-health-29622020-nt82m                                1/1   Running                      0                1s
+cqo-module-integration-29621860-5q2w4                             0/1   Completed                    0                160m
+cqo-module-integration-29622010-t9jzr                             0/1   Completed                    1                10m
+cqo-module-integration-29622020-6mr2d                             0/1   Completed                    0                39s
+cqo-portal-correlation-29622006-xm7q8                             0/1   Completed                    0                14m
+cqo-portal-correlation-29622009-hqn2f                             0/1   Completed                    0                11m
+cqo-portal-correlation-29622012-jbn49                             0/1   Completed                    2                8m39s
+cqo-portal-correlation-29622015-n5mvs                             0/1   CrashLoopBackOff             5 (2m45s ago)    5m39s
+cqo-portal-health-check-29622006-gkwfk                            0/1   Completed                    0                14m
+cqo-portal-health-check-29622008-lml7r                            0/1   Completed                    0                12m
+cqo-portal-health-check-29622010-q5rmg                            0/1   Completed                    0                10m
+cqo-portal-health-check-29622012-qdtvn                            0/1   Completed                    2                8m39s
+cqo-portal-health-check-29622014-bdscx                            0/1   Completed                    0                6m39s
+cqo-portal-health-check-29622016-7sp4m                            0/1   CrashLoopBackOff             5 (91s ago)      4m39s
+cqo-priority-health-29621850-s2n4b                                0/1   Completed                    0                170m
+cqo-priority-health-29621855-sfw2w                                0/1   Completed                    0                165m
+cqo-priority-health-29621860-6brcm                                0/1   Completed                    0                160m
+cqo-priority-health-29622005-7cdzb                                0/1   Completed                    0                14m
+cqo-priority-health-29622010-55bcn                                0/1   Completed                    0                10m
+cqo-priority-health-29622015-c5bdg                                0/1   CrashLoopBackOff             5 (2m44s ago)    5m39s
+cqo-priority-integrate-29621860-4wnhm                             0/1   Completed                    0                160m
+cqo-priority-integrate-29622010-xm2gd                             0/1   Completed                    0                10m
+cqo-priority-integrate-29622020-bsjgs                             0/1   Completed                    1                39s
+cqo-priority-status-29622008-84lmv                                0/1   Completed                    2                12m
+cqo-priority-status-29622009-hpbxk                                0/1   Completed                    0                11m
+cqo-priority-status-29622010-xktls                                0/1   Completed                    0                10m
+cqo-priority-status-29622011-6wwwr                                0/1   Completed                    4                9m39s
+cqo-priority-status-29622014-5k2gf                                0/1   Completed                    0                6m1s
+cqo-priority-status-29622015-6chmm                                0/1   CrashLoopBackOff             5 (2m41s ago)    5m39s
+cqo-priority-sync-29621820-mkc87                                  0/1   Completed                    0                3h20m
+cqo-priority-sync-29621835-q5v7c                                  0/1   Completed                    0                3h5m
+cqo-priority-sync-29621850-5dw4l                                  0/1   Completed                    0                170m
+cqo-priority-sync-29622015-8zlgd                                  0/1   CrashLoopBackOff             5 (2m27s ago)    5m39s
+cqo-proof-pack-emission-29621280-xn9h4                            0/1   Completed                    0                12h
+cqo-proof-pack-emission-29621520-ntsc4                            0/1   Completed                    2                8h
+cqo-proof-pack-emission-29621760-87gjt                            0/1   Completed                    0                4h20m
+cqo-unified-status-29622010-dlmbk                                 0/1   Completed                    0                10m
+cqo-unified-status-29622011-cthtg                                 0/1   Completed                    4                9m39s
+cqo-unified-status-29622012-ts77t                                 0/1   Completed                    2                8m12s
+cqo-unified-status-29622013-wxz4w                                 0/1   Completed                    0                7m39s
+cqo-unified-status-29622014-44vr7                                 0/1   Completed                    0                6m39s
+cqo-unified-status-29622015-8lnxs                                 0/1   Error                        5 (109s ago)     5m39s
+cryptohostservice-module-5764c98c69-mckrr                         1/1   Running                      0                17m
+dex-dashboard-cffb6f7dd-wwqn7                                     1/1   Running                      0                17m
+exchange-dashboard-7747ffb8d4-8ckwc                               1/1   Running                      0                17m
+frontend-server-6756ff449c-sfczn                                  0/1   CrashLoopBackOff             8 (39s ago)      17m
+gbcc-675858c65c-mtzbz                                             0/1   CrashLoopBackOff             7 (2m50s ago)    17m
+gbcc-78b888888b-bqdp8                                             0/1   CrashLoopBackOff             15 (87s ago)     48m
+gbcc-78b888888b-sj2fx                                             0/1   CrashLoopBackOff             15 (2m12s ago)   49m
+genesis-reconcile-7b564b7d6f-w9stg                                1/1   Running                      0                17m
+globalmesh-dashboard-5cc6c77bf6-hcddz                             0/1   Running                      15 (93s ago)     49m
+grandmaster-8566f7594f-dj6xb                                      1/1   Running                      11 (22m ago)     49m
+grandmaster-8566f7594f-prkr8                                      1/1   Running                      0                16m
+inspectorgadget-8559546b58-dwvbs                                  1/1   Running                      0                17m
+inspectorgadget-8559546b58-h2bzl                                  1/1   Running                      0                17m
+international-receptors-66d455f4bf-7rbjt                          1/1   Running                      0                17m
+itt-dashboard-6986dbc54c-xn8l6                                    0/1   CrashLoopBackOff             14 (92s ago)     49m
+itt-dashboard-d9dd98f64-x7p25                                     0/1   CrashLoopBackOff             8 (68s ago)      17m
+jpm-5858b6b77b-xrkwp                                              0/1   Running                      0                17m
+jpm-6fd6c9cf8f-p85vv                                              0/1   Running                      0                49m
+jpm-6fd6c9cf8f-sxcct                                              0/1   Running                      0                48m
+jpm-6fd6c9cf8f-zkqjh                                              0/1   Running                      0                48m
+jpm-primeval-source-5bb6685746-9474j                              1/1   Running                      0                17m
+jpm-primeval-source-5bb6685746-thqs7                              1/1   Running                      0                17m
+kma-6c874db974-gjln7                                              1/1   Running                      0                17m
+kma-6c874db974-s6fs8                                              1/1   Running                      0                17m
+kore-jpm-callback-unifier-77669dcf4c-4spgr                        1/1   Running                      0                16m
+kore-jpm-callback-unifier-77669dcf4c-bc54n                        1/1   Running                      0                17m
+kore-jpm-callback-unifier-77669dcf4c-vlbl9                        1/1   Running                      0                17m
+kore-jpm-gateway-v2-c9b845f58-bqrx4                               1/1   Running                      11 (22m ago)     48m
+kore-jpm-gateway-v2-c9b845f58-sx4hb                               1/1   Running                      11 (22m ago)     49m
+kore-jpm-gateway-v2-c9b845f58-xl5bw                               1/1   Running                      11 (22m ago)     48m
+kore-jpm-ledger-oracle-5f7dbbf58c-fc2cf                           1/1   Running                      0                17m
+kore-jpm-ledger-oracle-5f7dbbf58c-jvm74                           1/1   Running                      0                17m
+kore-jpm-ledger-oracle-5f7dbbf58c-kcxqj                           1/1   Running                      0                17m
+kore-jpm-liquidity-turbine-6f6784f68b-fqw8w                       1/1   Running                      0                17m
+kore-jpm-liquidity-turbine-6f6784f68b-rjlfg                       1/1   Running                      0                16m
+kore-jpm-liquidity-turbine-6f6784f68b-rs9c2                       1/1   Running                      0                17m
+kore-jpm-regulator-hologram-6665849f95-dd7mq                      1/1   Running                      0                16m
+kore-jpm-regulator-hologram-6665849f95-mbmb4                      1/1   Running                      0                17m
+kore-jpm-regulator-hologram-6665849f95-qhtb8                      1/1   Running                      0                17m
+kore-jpm-simulator-multiverse-84d8b5fd6b-2f59f                    1/1   Running                      0                16m
+kore-jpm-simulator-multiverse-84d8b5fd6b-bh2ps                    1/1   Running                      11 (22m ago)     49m
+kore-jpm-visibility-godmode-9bd6785f7-kjkjv                       1/1   Running                      0                16m
+kore-jpm-visibility-godmode-9bd6785f7-pxtt2                       1/1   Running                      0                17m
+kore-jpm-visibility-godmode-9bd6785f7-qb5sm                       1/1   Running                      0                17m
+korecard-7988c9bcb-bknjb                                          1/1   Running                      0                17m
+korecard-7988c9bcb-npgbr                                          1/1   Running                      0                16m
+korecard-7988c9bcb-zvxv8                                          1/1   Running                      0                17m
+korecardorchestrator-7cf9bcdff4-2kkzw                             1/1   Running                      0                17m
+korecardorchestrator-7cf9bcdff4-992sm                             1/1   Running                      0                17m
+korecardorchestrator-7cf9bcdff4-sfhqk                             1/1   Running                      0                17m
+korechain-besu-0                                                  1/1   Running                      0                2m
+korechain-validators-66cc777c99-76gdw                             1/1   Running                      0                49m
+koreiso20022-6d77dc6c8-4dm5c                                      1/1   Running                      0                17m
+korenet-5d95665c59-qf7dj                                          1/1   Running                      0                17m
+korenet-akskoreneet-accounts-orchestrator-8478d66696-jh5bk        0/1   ImagePullBackOff             0                49m
+korenet-akskoreneet-admin-portal-f75886cf5-gprfx                  1/1   Running                      0                17m
+korenet-akskoreneet-admin-portal-f75886cf5-lbw7n                  1/1   Running                      0                17m
+korenet-akskoreneet-afri-commodity-nexus-5877dcf559-2lh7g         1/1   Running                      0                17m
+korenet-akskoreneet-afri-token-85d9fd9cd5-j2k44                   1/1   Running                      0                17m
+korenet-akskoreneet-africa-dashboard-798cd5b556-rpl2k             1/1   Running                      0                17m
+korenet-akskoreneet-alie-54c5658798-chdbh                         1/1   Running                      0                17m
+korenet-akskoreneet-apikoremesh-5d96c79656-c8cf8                  1/1   Running                      0                17m
+korenet-akskoreneet-approvals-56654b457-b5dx6                     0/1   CrashLoopBackOff             16 (29s ago)     49m
+korenet-akskoreneet-approvals-56654b457-cdgj5                     0/1   Running                      16 (50s ago)     48m
+korenet-akskoreneet-atomic-settlement-76bd9f9d9-9gjhf             1/1   Running                      0                17m
+korenet-akskoreneet-atomic-settlement-service-c45fc9565-9wdj8     0/1   ImagePullBackOff             0                49m
+korenet-akskoreneet-auth-77b56f6594-892hh                         1/1   Running                      0                17m
+korenet-akskoreneet-autoheal-monitoring-57944ccd44-g6cp9          1/1   Running                      0                17m
+korenet-akskoreneet-azureaifoundry-85bc79d9b7-p2q4t               0/1   CrashLoopBackOff             14 (100s ago)    49m
+korenet-akskoreneet-azureeventgrid-integration-549f44df5b-7g6hw   1/1   Running                      0                17m
+korenet-akskoreneet-balkc-ledger-99bb499f-25p4v                   1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-banking-65f7f555-fq8xc                        1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-banks-76cf4c4444-2b449                        1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-bankserv-sa-597f75c99d-4g8p7                  0/1   CrashLoopBackOff             16 (34s ago)     49m
+korenet-akskoreneet-bankserv-sa-597f75c99d-w9zbs                  0/1   CrashLoopBackOff             16 (12s ago)     48m
+korenet-akskoreneet-benjii-allocation-75d7dcf768-qjwff            1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-benjii-commandcenter-7ddfc49869-tjf42         1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-benjii-frontend-57ff6796dd-7l6px              0/1   ImagePullBackOff             0                17m
+korenet-akskoreneet-benjii-frontend-7bff65cc5-w22mf               0/1   ImagePullBackOff             0                49m
+korenet-akskoreneet-binance-585b76698f-8dxdl                      1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-bitcoin-node-0                                0/1   CreateContainerConfigError   0                52s
+korenet-akskoreneet-bitcoinservice-68986f8d68-5tg94               1/1   Running                      0                17m
+korenet-akskoreneet-blockchainmonitor-78fc477794-c7vx5            1/1   Running                      0                17m
+korenet-akskoreneet-blockchainswiftbridge-6c86c46998-mgr8n        1/1   Running                      0                17m
+korenet-akskoreneet-bonds-8c8cf6b88-bc96k                         1/1   Running                      0                17m
+korenet-akskoreneet-bridge-bsc-polygon-795b7589fc-62wb7           1/1   Running                      0                17m
+korenet-akskoreneet-bridge-deployment-c469cb47-6lxbx              1/1   Running                      11 (21m ago)     49m
+korenet-akskoreneet-bridge-eth-btc-95f789fd7-58c47                1/1   Running                      0                17m
+korenet-akskoreneet-bridge-tron-eth-7d7f9df55-b4z8z               1/1   Running                      0                17m
+korenet-akskoreneet-bullion-backed-carbon-ccdcf89b4-22lvs         1/1   Running                      0                17m
+korenet-akskoreneet-carbon-credits-5fb959878d-k2sxk               1/1   Running                      0                17m
+korenet-akskoreneet-cardprocessor-695fcfcbfc-mww6f                1/1   Running                      0                17m
+korenet-akskoreneet-cardtokenvault-547b48d656-d57ms               1/1   Running                      0                17m
+korenet-akskoreneet-cases-5886ffdf6-cblm2                         0/1   Running                      15 (5m45s ago)   48m
+korenet-akskoreneet-cases-5886ffdf6-q5dc6                         0/1   Running                      15 (5m57s ago)   48m
+korenet-akskoreneet-central-orchestration-6575ff74fd-h4jgm        1/1   Running                      0                17m
+korenet-akskoreneet-certifications-7bc977d7fc-hgg46               1/1   Running                      0                17m
+korenet-akskoreneet-chain-deployment-559469cf8f-2fj8x             1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-channel-sa-5676669544-mkfdt                   0/1   Running                      15 (5m57s ago)   48m
+korenet-akskoreneet-channel-sa-5676669544-ngscd                   0/1   Running                      15 (5m53s ago)   48m
+korenet-akskoreneet-clearing-sa-79fbd477b-lhgxz                   0/1   Running                      15 (6m15s ago)   48m
+korenet-akskoreneet-clearing-sa-79fbd477b-sjlp4                   0/1   Running                      15 (5m26s ago)   48m
+korenet-akskoreneet-community-projects-tax-cc5dffc5b-x7klj        1/1   Running                      0                17m
+korenet-akskoreneet-compliance-policy-5b4856f699-lvfbx            1/1   Running                      0                17m
+korenet-akskoreneet-compliance-sa-cc5f7f9cd-78ftq                 0/1   CrashLoopBackOff             16 (15s ago)     48m
+korenet-akskoreneet-compliance-sa-cc5f7f9cd-7fmqt                 0/1   Running                      16 (52s ago)     48m
+korenet-akskoreneet-controlcenter-frontend-6d7f9fdf6d-p8pvb       0/1   Running                      16 (6m8s ago)    48m
+korenet-akskoreneet-controlcenter-frontend-7c496cb755-7v85d       0/1   Running                      9 (24s ago)      17m
+korenet-akskoreneet-corridor-management-65c89b4897-7qffm          1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-credential-lifecycle-78c8cb7965-vt2r4         1/1   Running                      0                17m
+korenet-akskoreneet-credit-reconciler-29622020-jt7wd              0/1   CrashLoopBackOff             2 (21s ago)      39s
+korenet-akskoreneet-credit-settlement-29622015-z685h              0/1   CrashLoopBackOff             5 (2m41s ago)    5m39s
+korenet-akskoreneet-crypto-f5ccb56d7-nwjrh                        1/1   Running                      0                17m
+korenet-akskoreneet-cryptohost-6688d96c49-lkzp8                   1/1   Running                      0                17m
+korenet-akskoreneet-cryptohost-6688d96c49-x6m75                   1/1   Running                      0                17m
+korenet-akskoreneet-cryptohostservice-6896d7d69b-rmjkp            1/1   Running                      0                17m
+korenet-akskoreneet-customer-portal-57bccd594d-57mlq              0/1   CrashLoopBackOff             15 (107s ago)    48m
+korenet-akskoreneet-customer-portal-57bccd594d-vnlxv              0/1   CrashLoopBackOff             15 (88s ago)     48m
+korenet-akskoreneet-customer-portal-7b9fcb5799-xtzfn              0/1   CrashLoopBackOff             7 (2m54s ago)    17m
+korenet-akskoreneet-dead-man-switch-6587d578b6-bk5cb              1/1   Running                      0                48m
+korenet-akskoreneet-dead-man-switch-6587d578b6-c49x9              1/1   Running                      0                48m
+korenet-akskoreneet-deploy-job-fcfd5dc77-5sckf                    1/1   Running                      0                17m
+korenet-akskoreneet-deployment-orchestrator-6c9dd77445-wvbpb      1/1   Running                      0                17m
+korenet-akskoreneet-devinai-integration-5fb89b6fbd-znxj9          1/1   Running                      0                17m
+korenet-akskoreneet-diamond-certification-6d46489465-jrs2c        1/1   Running                      0                17m
+korenet-akskoreneet-digitalbridge-548f67df9-gbqxr                 1/1   Running                      0                17m
+korenet-akskoreneet-elite-bank-599689fd6f-6csjf                   1/1   Running                      0                17m
+korenet-akskoreneet-elite-bank-599689fd6f-cf542                   1/1   Running                      0                17m
+korenet-akskoreneet-emirates-islamic-bank-module-55bb785679v5dx   0/1   CrashLoopBackOff             7 (2m55s ago)    17m
+korenet-akskoreneet-emirates-islamic-bank-module-64565f847xtqwm   0/1   CrashLoopBackOff             15 (2m6s ago)    48m
+korenet-akskoreneet-energy-credits-8db948475-xqnt6                1/1   Running                      0                17m
+korenet-akskoreneet-enterprise-orchestration-8697f975bd-9qnmg     1/1   Running                      0                17m
+korenet-akskoreneet-escrow-5859c4cd9c-8r7fx                       0/1   CrashLoopBackOff             17 (86s ago)     48m
+korenet-akskoreneet-escrow-778bff44cb-5fzqz                       0/1   Running                      8 (5m16s ago)    17m
+korenet-akskoreneet-ethereum-node-5ffdcff95b-mdv27                1/1   Running                      0                17m
+korenet-akskoreneet-extensions-7676744659-9vmzz                   1/1   Running                      0                17m
+korenet-akskoreneet-fabric-data-57d465c6d6-rqq44                  1/1   Running                      0                17m
+korenet-akskoreneet-fiatbridge-7bb8d879bc-9wt2k                   1/1   Running                      0                17m
+korenet-akskoreneet-financialdataproviders-975c65c7d-vrnww        1/1   Running                      0                48m
+korenet-akskoreneet-flashloan-service-5fb8d755b5-8tk6g            1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-flashmint-75966fd79f-p55j5                    0/1   CrashLoopBackOff             16 (35s ago)     48m
+korenet-akskoreneet-forensic-pack-55574f67f6-xjb2p                0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-forensic-pack-8c5b8b467-mldnl                 0/1   ImagePullBackOff             0                17m
+korenet-akskoreneet-form-43-101-764cd84dcf-mm9lg                  1/1   Running                      0                17m
+korenet-akskoreneet-frontliners-c6fc4974d-95tx2                   1/1   Running                      0                17m
+korenet-akskoreneet-fux-token-6cb446d9fb-p5drh                    1/1   Running                      0                17m
+korenet-akskoreneet-fx-865b5d6c5-6h8kz                            1/1   Running                      0                17m
+korenet-akskoreneet-gbcc-transactionflow-68b89ffbc7-hm5r9         1/1   Running                      0                17m
+korenet-akskoreneet-gfv-tokens-79dfd75579-mmjm5                   1/1   Running                      0                17m
+korenet-akskoreneet-glcontrol-sa-8589f6657c-6ztml                 0/1   Running                      15 (5m46s ago)   48m
+korenet-akskoreneet-glcontrol-sa-8589f6657c-qqsrc                 0/1   Running                      15 (5m23s ago)   48m
+korenet-akskoreneet-globalmesh-5b87668cdb-kc6xx                   1/1   Running                      0                17m
+korenet-akskoreneet-globalmesh-dashboard-5669466598-qvksf         0/1   CrashLoopBackOff             17 (75s ago)     48m
+korenet-akskoreneet-globalmesh-dashboard-69957b7965-4rzsm         0/1   Running                      8 (5m35s ago)    17m
+korenet-akskoreneet-globalpassport-54ddf5fc59-5tjsv               1/1   Running                      0                17m
+korenet-akskoreneet-gold-tourism-58f8c788c7-2896r                 1/1   Running                      0                17m
+korenet-akskoreneet-governance-595f5d56c6-z7qp8                   1/1   Running                      0                17m
+korenet-akskoreneet-governance-audit-7dbfb556bc-wsbhs             1/1   Running                      0                17m
+korenet-akskoreneet-governance-dashboard-845595b95-cqtr4          0/1   CrashLoopBackOff             13 (3m24s ago)   48m
+korenet-akskoreneet-governance-dashboard-97c949dc8-xlq2f          0/1   Running                      7 (3m32s ago)    17m
+korenet-akskoreneet-grafana-dashboard-6c5b56dc47-tb7jc            1/1   Running                      0                17m
+korenet-akskoreneet-green-bonds-649f9c4ccb-sz8d7                  1/1   Running                      0                17m
+korenet-akskoreneet-gssc-79f5fc7b6b-8b6x2                         0/1   CrashLoopBackOff             8 (62s ago)      17m
+korenet-akskoreneet-gssc-7b6994c999-lnqk5                         0/1   CrashLoopBackOff             14 (69s ago)     48m
+korenet-akskoreneet-help-token-6c454dd584-6htt9                   1/1   Running                      0                17m
+korenet-akskoreneet-hummingbird-7d467656c6-7vrkz                  1/1   Running                      0                17m
+korenet-akskoreneet-ifich-8cd74fd6b-25vxf                         1/1   Running                      0                48m
+korenet-akskoreneet-integrations-6f864bd9f8-8tsb9                 0/1   CrashLoopBackOff             14 (2m4s ago)    49m
+korenet-akskoreneet-integrations-796497c45f-2fc88                 0/1   CrashLoopBackOff             8 (98s ago)      17m
+korenet-akskoreneet-iot-rfid-tracking-647768b888-gb2gx            1/1   Running                      0                17m
+korenet-akskoreneet-itt-5f88ccc9fc-2kcs4                          1/1   Running                      0                17m
+korenet-akskoreneet-jpm-genesis-546894b5c9-r4gmt                  0/1   Running                      8 (3m28s ago)    49m
+korenet-akskoreneet-jpm-genesis-546894b5c9-sx8dh                  0/1   ContainerCreating            0                48m
+korenet-akskoreneet-jpm-genesis-546894b5c9-xrlnf                  0/1   ContainerCreating            0                48m
+korenet-akskoreneet-jpm-genesis-b958cb5db-xnx45                   0/1   ContainerCreating            0                17m
+korenet-akskoreneet-jurist-b86569d65-nzksb                        1/1   Running                      0                17m
+korenet-akskoreneet-kcsa-5bfd6cf7-6ljjk                           1/1   Running                      0                17m
+korenet-akskoreneet-kesf-59b86d5c99-f6mhn                         1/1   Running                      0                49m
+korenet-akskoreneet-keymanagement-b475fb874-4bshh                 1/1   Running                      0                17m
+korenet-akskoreneet-kip-5d8d49dfc4-q9zb7                          1/1   Running                      0                17m
+korenet-akskoreneet-kore-orch-7488997fd5-l8kz6                    0/1   CrashLoopBackOff             16 (47s ago)     48m
+korenet-akskoreneet-kore-orch-7488997fd5-m8dkf                    0/1   CrashLoopBackOff             7 (3m12s ago)    15m
+korenet-akskoreneet-kore-orch-7488997fd5-x57mn                    0/1   CrashLoopBackOff             16 (63s ago)     49m
+korenet-akskoreneet-kore-orch-c5f7d9486-96vtl                     0/1   Running                      8 (5m31s ago)    17m
+korenet-akskoreneet-kore-reconcile-bbb76bb76-6fkbd                1/1   Running                      0                49m
+korenet-akskoreneet-koreai-integration-854d4f8fd5-h6cn6           1/1   Running                      0                17m
+korenet-akskoreneet-koreaudit-6c5f7dfd68-4bqb5                    0/1   Running                      8 (5m41s ago)    17m
+korenet-akskoreneet-koreaudit-6c8c4db6dc-dz8zf                    0/1   CrashLoopBackOff             16 (49s ago)     48m
+korenet-akskoreneet-koreaudit-6c8c4db6dc-qdd62                    0/1   CrashLoopBackOff             16 (57s ago)     48m
+korenet-akskoreneet-korebridge-6567c8cb7f-wgz97                   1/1   Running                      0                17m
+korenet-akskoreneet-korebtc-node-0                                0/1   Running                      10 (7m19s ago)   48m
+korenet-akskoreneet-korechain-api-74f84d47dc-7k9zq                1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-korechain-blockscout-backend-6f4ffd56b5xft9   0/1   Running                      6 (6m1s ago)     49m
+korenet-akskoreneet-korechain-blockscout-frontend-67897cffl55pt   1/1   Running                      0                49m
+korenet-akskoreneet-korechain-listener-794bd595c4-gzprv           0/1   CrashLoopBackOff             16 (83s ago)     49m
+korenet-akskoreneet-korechain-orchestration-5f7cff5c5-jg8kl       1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-koredex-6744f94cb6-vnxvn                      1/1   Running                      0                17m
+korenet-akskoreneet-koredoctor-544b758dc5-6p5kv                   1/1   Running                      0                17m
+korenet-akskoreneet-koreexchange-8498d4964b-kvh6f                 1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-korefleet-7855b8b97f-6fdv4                    1/1   Running                      0                17m
+korenet-akskoreneet-koreglobal-8545b5bb5d-8bzsw                   1/1   Running                      0                16m
+korenet-akskoreneet-koreglobal-8545b5bb5d-khhsr                   1/1   Running                      0                17m
+korenet-akskoreneet-koreglobal-8545b5bb5d-m9txj                   1/1   Running                      0                17m
+korenet-akskoreneet-koreguard-7d5d69b787-b4224                    1/1   Running                      0                17m
+korenet-akskoreneet-koreid-9f7fc959d-2dqn6                        1/1   Running                      0                17m
+korenet-akskoreneet-koremesh-75c84546f5-l4p54                     1/1   Running                      0                17m
+korenet-akskoreneet-korenation-65bf84fd68-qs9pd                   1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-korenet-api-598564cbb-q7csf                   1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-korenet-api-apk-setup-p97dr                   0/1   ContainerCreating            0                48m
+korenet-akskoreneet-korenet-api-client-86b4867dcd-w6ldd           1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-korenet-msteams-6f866f79f7-rgjdq              1/1   Running                      0                49m
+korenet-akskoreneet-korenext-5fc6f9d957-b4kdn                     1/1   Running                      0                49m
+korenet-akskoreneet-koreone-card-issuance-54697d5f79-2d229        1/1   Running                      0                49m
+korenet-akskoreneet-koreops-756cbcd48c-kwm4c                      1/1   Running                      0                49m
+korenet-akskoreneet-koreoracle-694794c87d-qfsm6                   0/1   CrashLoopBackOff             17 (91s ago)     49m
+korenet-akskoreneet-koreoracle-7478d7d5d5-hq9tv                   0/1   Running                      8 (5m30s ago)    17m
+korenet-akskoreneet-koreorchestrator-5597dcc9bf-hcffx             1/1   Running                      0                16m
+korenet-akskoreneet-koreorchestrator-5597dcc9bf-twpl8             1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-koreorchestrator-5597dcc9bf-whkxt             1/1   Running                      0                17m
+korenet-akskoreneet-koreorchestrator-5597dcc9bf-wz4rr             1/1   Running                      0                16m
+korenet-akskoreneet-korepay-5977656784-8cdgt                      1/1   Running                      0                17m
+korenet-akskoreneet-korepaymentmirror-69bfcc5cf6-hgzsv            1/1   Running                      0                49m
+korenet-akskoreneet-korepayx-57758674c-9hx7h                      1/1   Running                      0                17m
+korenet-akskoreneet-korepulse-cd5cf977d-6tvc4                     1/1   Running                      0                17m
+korenet-akskoreneet-korequantum-77f565cd56-6hk7s                  0/1   CrashLoopBackOff             6 (35s ago)      9m5s
+korenet-akskoreneet-korequantum-77f565cd56-8mxtk                  0/1   CrashLoopBackOff             16 (60s ago)     49m
+korenet-akskoreneet-korequantum-77f565cd56-nxg2b                  0/1   CrashLoopBackOff             16 (77s ago)     48m
+korenet-akskoreneet-korequantum-77f565cd56-xfkr4                  0/1   CrashLoopBackOff             16 (57s ago)     48m
+korenet-akskoreneet-korequantum-7cfff577df-f868l                  0/1   CrashLoopBackOff             6 (45s ago)      9m5s
+korenet-akskoreneet-korequantum-7cfff577df-tglk8                  0/1   Running                      8 (5m30s ago)    17m
+korenet-akskoreneet-korequantum-7cfff577df-zlk6f                  0/1   CrashLoopBackOff             7 (3m1s ago)     15m
+korenet-akskoreneet-korerouter-84c7c455df-cbtqj                   0/1   Running                      8 (5m20s ago)    17m
+korenet-akskoreneet-korerouter-d4474896b-wtx52                    0/1   CrashLoopBackOff             17 (90s ago)     49m
+korenet-akskoreneet-kores2siban-7fd8885b4f-jq2wn                  1/1   Running                      0                17m
+korenet-akskoreneet-kores2siban-7fd8885b4f-m5gl8                  1/1   Running                      0                17m
+korenet-akskoreneet-koresettlement-7688778b7f-ttq4s               1/1   Running                      0                17m
+korenet-akskoreneet-koresshdelivery-8b4b49867-96cr2               1/1   Running                      0                17m
+korenet-akskoreneet-koretradex-7888d9879f-r8r88                   1/1   Running                      0                49m
+korenet-akskoreneet-koretunnel-6fd448f466-bflwt                   1/1   Running                      0                17m
+korenet-akskoreneet-korevalues-7b78fc5996-9xjbl                   1/1   Running                      0                17m
+korenet-akskoreneet-korevault-credit-reconciliation-75794f2s6pn   1/1   Running                      11 (21m ago)     49m
+korenet-akskoreneet-korevault-ledger-6976dd986b-qldj4             1/1   Running                      0                49m
+korenet-akskoreneet-korevaultdao-6b8bc746b8-kwrhm                 1/1   Running                      0                17m
+korenet-akskoreneet-kraken-679fbf5595-knlt4                       1/1   Running                      11 (22m ago)     49m
+korenet-akskoreneet-ledger-core-595ddd977b-8tb9z                  1/1   Running                      0                17m
+korenet-akskoreneet-ledger-core-595ddd977b-vtzwd                  1/1   Running                      0                17m
+korenet-akskoreneet-ledger-layers-5b689f55d5-n4rsm                0/1   CrashLoopBackOff             9 (3m46s ago)    48m
+korenet-akskoreneet-ledger-layers-5b689f55d5-pb5kt                0/1   CrashLoopBackOff             9 (4m ago)       49m
+korenet-akskoreneet-ledger-layers-5b689f55d5-x998v                0/1   CrashLoopBackOff             9 (3m47s ago)    48m
+korenet-akskoreneet-ledger-layers-6575dbc96b-cgd8f                0/1   Running                      4 (100s ago)     17m
+korenet-akskoreneet-ledger-monitor-29622000-6mtlp                 0/1   Completed                    0                20m
+korenet-akskoreneet-ledger-monitor-29622005-xkr6n                 0/1   Completed                    0                15m
+korenet-akskoreneet-ledger-monitor-29622010-t6dcd                 0/1   Completed                    0                10m
+korenet-akskoreneet-ledger-monitor-29622015-8sp77                 0/1   Completed                    0                5m39s
+korenet-akskoreneet-ledger-monitor-29622020-29jw7                 0/1   Completed                    0                39s
+korenet-akskoreneet-ledger-truth-5ccd7bc84-bn69b                  0/1   CrashLoopBackOff             15 (2m ago)      49m
+korenet-akskoreneet-ledger-truth-7d98d75999-rd8sf                 0/1   CrashLoopBackOff             7 (3m59s ago)    17m
+korenet-akskoreneet-lick-569f7fd6dd-m84bl                         1/1   Running                      0                17m
+korenet-akskoreneet-lick-autofix-29621925-tln2z                   0/1   Completed                    0                95m
+korenet-akskoreneet-lick-autofix-29621940-8gxr5                   0/1   Completed                    0                80m
+korenet-akskoreneet-lick-autofix-29621955-8tdx2                   0/1   Completed                    0                65m
+korenet-akskoreneet-liquiditycard-8558d88fcc-k7rvn                1/1   Running                      0                17m
+korenet-akskoreneet-messagingrail-adapters-68c5dcd458-78p27       1/1   Running                      0                49m
+korenet-akskoreneet-microsoftfabric-integration-55d9b5c5dbchzk8   1/1   Running                      0                17m
+korenet-akskoreneet-migration-runner-8575dc8b4f-k86jj             1/1   Running                      0                17m
+korenet-akskoreneet-mlg-anomaly-hunt-7ddfb5df86-jhrs2             0/1   ContainerCreating            0                17m
+korenet-akskoreneet-mlg-anomaly-hunt-85b9f87fbf-xvlwt             0/1   CrashLoopBackOff             14 (51s ago)     49m
+korenet-akskoreneet-monitoring-6bf6d8c557-6xmbq                   0/1   CrashLoopBackOff             8 (52s ago)      17m
+korenet-akskoreneet-monitoring-7cc59c7bf6-xb44g                   0/1   CrashLoopBackOff             14 (82s ago)     48m
+korenet-akskoreneet-morrison-7889c9b685-46pm9                     1/1   Running                      0                17m
+korenet-akskoreneet-network-token-service-5bb4c4d4c-vgpjh         0/1   CrashLoopBackOff             14 (102s ago)    49m
+korenet-akskoreneet-network-token-service-5bb4c4d4c-vtr47         0/1   CrashLoopBackOff             14 (84s ago)     48m
+korenet-akskoreneet-network-token-service-7b4c8b5c4b-s2g5v        0/1   CrashLoopBackOff             8 (81s ago)      17m
+korenet-akskoreneet-nft-56c8449bb9-pdtsf                          1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-node-management-64bd675d59-8cbrb              1/1   Running                      11 (21m ago)     49m
+korenet-akskoreneet-nomfc-community-58bdf754c8-plzff              1/1   Running                      0                17m
+korenet-akskoreneet-nostro-management-5bb4998876-pss52            1/1   Running                      11 (21m ago)     48m
+korenet-akskoreneet-nvidiaaifoundry-integration-675cbb64fb6gd9g   1/1   Running                      0                17m
+korenet-akskoreneet-okx-544f457fb9-wpbwm                          1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-omnibridge-7b955cd96-5n76d                    1/1   Running                      0                17m
+korenet-akskoreneet-omnifinal-mx-6c9c5ddfd8-n7rkp                 0/1   Running                      11 (21m ago)     49m
+korenet-akskoreneet-one-korenet-5bbbbbb8-7jd87                    1/1   Running                      0                17m
+korenet-akskoreneet-onofframp-769859c67f-glp7n                    1/1   Running                      0                17m
+korenet-akskoreneet-optimization-engine-67fc48b9b8-8p42p          0/1   CrashLoopBackOff             14 (47s ago)     48m
+korenet-akskoreneet-optimization-engine-864645df5c-j79rw          0/1   Running                      7 (3m37s ago)    17m
+korenet-akskoreneet-payblockx-7fc57b6d9f-bf2p2                    1/1   Running                      0                17m
+korenet-akskoreneet-paylocksx-75c7b6b948-lcrcl                    1/1   Running                      0                48m
+korenet-akskoreneet-payment-diagnostics-78fff7fbd4-x6vms          1/1   Running                      0                17m
+korenet-akskoreneet-paymentdiagnostics-8579464b64-kg88k           1/1   Running                      0                48m
+korenet-akskoreneet-paymentreconciliation-6ff4b5fc44-v2m94        1/1   Running                      0                17m
+korenet-akskoreneet-payments-7bfc7fb7f7-srfgv                     1/1   Running                      0                17m
+korenet-akskoreneet-payments-sa-54bd9ffbb9-xxvlk                  1/1   Running                      11 (21m ago)     48m
+korenet-akskoreneet-paystack-7bcc87ffd6-stxzz                     1/1   Running                      0                17m
+korenet-akskoreneet-physical-storage-network-b5cf5bb5c-9gwqh      1/1   Running                      0                17m
+korenet-akskoreneet-playbook-service-879f4877d-88mh8              1/1   Running                      0                17m
+korenet-akskoreneet-post-genesis-verification-f5c7b6ff7-6mwv6     0/1   CrashLoopBackOff             14 (93s ago)     48m
+korenet-akskoreneet-post-genesis-verification-f5c7b6ff7-zd65g     0/1   CrashLoopBackOff             14 (75s ago)     48m
+korenet-akskoreneet-pre-genesis-readiness-597679f457-2l42q        1/1   Running                      11 (21m ago)     48m
+korenet-akskoreneet-pre-genesis-readiness-597679f457-6v829        1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-prometheus-589cc96596-98p8l                   0/1   Running                      0                17m
+korenet-akskoreneet-prometheus-6585765f6c-jwnbc                   0/1   Running                      0                48m
+korenet-akskoreneet-quantum-handshake-7f64599b-whp6b              1/1   Running                      0                17m
+korenet-akskoreneet-quantumhandshake-59cbb976bd-hljl8             1/1   Running                      0                48m
+korenet-akskoreneet-quest-7995dfcdc4-gc72f                        1/1   Running                      0                17m
+korenet-akskoreneet-rails-55f844ddf8-pxrzw                        1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-reconciliation-cron-64f7c5876-tx8rg           0/1   CrashLoopBackOff             14 (72s ago)     48m
+korenet-akskoreneet-reconciliation-cron-9bf6689-v4rtc             0/1   Running                      8 (5m37s ago)    17m
+korenet-akskoreneet-reliability-service-58445777b-qr5k7           0/1   CrashLoopBackOff             13 (2m27s ago)   48m
+korenet-akskoreneet-reliability-service-6fd94d59cc-vlj9n          0/1   Running                      7 (3m35s ago)    17m
+korenet-akskoreneet-rememberme-76bc59c859-zskb4                   1/1   Running                      0                17m
+korenet-akskoreneet-revolut-867c49b677-2x4hb                      1/1   Running                      0                17m
+korenet-akskoreneet-risk-engine-6bdcf57c59-xq7j7                  1/1   Running                      0                17m
+korenet-akskoreneet-rrr-65c7648f6d-z4qcs                          1/1   Running                      0                17m
+korenet-akskoreneet-sa-payment-visibility-7cdd65bfc8-w5hjh        0/1   ImagePullBackOff             0                17m
+korenet-akskoreneet-sa-payment-visibility-8b7c74959-b6ltd         0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-sa-payment-visibility-8b7c74959-gkccn         0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-sahara-b9df8bd98-94lhm                        1/1   Running                      0                17m
+korenet-akskoreneet-satellite-feed-5957d8b88d-hlc9k               1/1   Running                      0                17m
+korenet-akskoreneet-satellite-feed-5957d8b88d-sdcfj               1/1   Running                      0                17m
+korenet-akskoreneet-satellite-verification-5758c998fc-kkslx       1/1   Running                      0                17m
+korenet-akskoreneet-satellitemesh-79bf795c77-nzt8g                1/1   Running                      0                48m
+korenet-akskoreneet-security-6485878b8f-2nk2q                     1/1   Running                      0                17m
+korenet-akskoreneet-security-enforcement-84ddd7f4c8-4sm4k         1/1   Running                      0                17m
+korenet-akskoreneet-sentinel-7c85f59dbc-7htq7                     1/1   Running                      0                17m
+korenet-akskoreneet-sentinel-enforce-5c647d97b9-jfwfx             0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-sentinel-forceclear-engine-5c8b85d947-f84tl   1/1   Running                      0                48m
+korenet-akskoreneet-sentinel-forceclear-service-5cdf555776mcwdg   0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-5kzhb      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-5wxlc      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-67wvm      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-7f8jf      1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-cp7dh      1/1   Running                      0                15m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-dnmct      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-qmshn      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-qwb5z      1/1   Running                      0                17m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-vtgdp      1/1   Running                      0                15m
+korenet-akskoreneet-sentinel-inbound-worker-78dffc65d6-zs4tq      1/1   Running                      0                16m
+korenet-akskoreneet-sentinel-ledger-finality-588cfc69b7-c5n5q     1/1   Running                      0                17m
+korenet-akskoreneet-sentinel-persona-79fd46dc89-tbc6w             0/1   ImagePullBackOff             0                48m
+korenet-akskoreneet-sentinel-persona-7d4f597fcb-grx5p             0/1   ImagePullBackOff             0                17m
+korenet-akskoreneet-sentinel-sa-5f86ff58b9-hzrr2                  1/1   Running                      0                48m
+korenet-akskoreneet-sentinel-sa-5f86ff58b9-l9fxv                  1/1   Running                      0                48m
+korenet-akskoreneet-sentinel-worker-655bbc7797-v77qx              0/1   CrashLoopBackOff             13 (2m54s ago)   48m
+korenet-akskoreneet-sentinel-worker-6bbfc96b56-k7dmg              0/1   Running                      7 (3m33s ago)    17m
+korenet-akskoreneet-settlement-5ddf7858d9-wx7ts                   1/1   Running                      0                17m
+korenet-akskoreneet-settlement-authority-69b49dfc-t75ll           1/1   Running                      0                17m
+korenet-akskoreneet-settlement-clearing-765b96cd44-d9nzb          1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-shadow-balancing-78f9d5fd97-shtlp             1/1   Running                      0                17m
+korenet-akskoreneet-signalr-integration-7b5496495-6lj9j           1/1   Running                      0                17m
+korenet-akskoreneet-skr-issuance-6bb7894c4b-ntppn                 1/1   Running                      0                17m
+korenet-akskoreneet-smart-contract-deployment-7b5bc54645-98fgz    1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-smartcity-854c767556-5r6cm                    1/1   Running                      0                17m
+korenet-akskoreneet-smartcontract-7545454b47-6bjwr                1/1   Running                      0                17m
+korenet-akskoreneet-smartcontracts-6d5d6fc695-fn9x9               0/1   CrashLoopBackOff             17 (55s ago)     48m
+korenet-akskoreneet-smartcontracts-6df555b9c6-l4g7c               0/1   Running                      8 (5m13s ago)    17m
+korenet-akskoreneet-sniffsniff-5c66c7bc57-ls9kg                   1/1   Running                      0                17m
+korenet-akskoreneet-sovereign-core-55b78d97cd-g2klh               0/1   Running                      4 (93s ago)      17m
+korenet-akskoreneet-sovereign-core-57555ff8f-ftz52                0/1   CrashLoopBackOff             9 (3m55s ago)    48m
+korenet-akskoreneet-sovereign-core-57555ff8f-tk68t                0/1   CrashLoopBackOff             9 (3m43s ago)    48m
+korenet-akskoreneet-sovereign-escrow-647fc7c786-tpfbt             1/1   Running                      12 (15m ago)     48m
+korenet-akskoreneet-sovereignbridge-5698cd6b7-jxqnt               1/1   Running                      0                17m
+korenet-akskoreneet-spot-commodity-exchange-7c484fbbc5-g86mj      1/1   Running                      0                17m
+korenet-akskoreneet-stablecoin-696cc47885-z6pjt                   1/1   Running                      0                17m
+korenet-akskoreneet-superadmin-dashboard-78bbc6b9c4-6cnpf         1/1   Running                      0                17m
+korenet-akskoreneet-superadmin-dashboard-78bbc6b9c4-ds6cw         1/1   Running                      0                16m
+korenet-akskoreneet-superadmin-dashboard-78bbc6b9c4-lk86p         1/1   Running                      0                17m
+korenet-akskoreneet-supersonic-8784bc99-57fzh                     1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-sustainable-gold-7d7b545885-sx982             1/1   Running                      0                17m
+korenet-akskoreneet-teams-integration-6675b7978d-l7pcx            1/1   Running                      0                17m
+korenet-akskoreneet-teams-integration-6675b7978d-vj52s            1/1   Running                      0                16m
+korenet-akskoreneet-threat-defense-85b597b7b6-vvzgf               1/1   Running                      0                17m
+korenet-akskoreneet-toggle-management-5d8f759575-c2nqq            1/1   Running                      11 (21m ago)     48m
+korenet-akskoreneet-togglemanagement-56bc7b76b-85cs5              1/1   Running                      0                48m
+korenet-akskoreneet-token-launch-7b5b984577-9dv6d                 1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-tokenization-84bf99b94c-dtbvv                 1/1   Running                      0                17m
+korenet-akskoreneet-topology-54dc8d7cbc-6hqh2                     0/1   Running                      7 (3m33s ago)    17m
+korenet-akskoreneet-topology-5f69f6c4f6-z8rwd                     0/1   CrashLoopBackOff             13 (3m21s ago)   48m
+korenet-akskoreneet-transaction-gate-67b57fd85-kh4s8              0/1   CrashLoopBackOff             13 (3m20s ago)   48m
+korenet-akskoreneet-transaction-gate-77dc77b6bd-cnz8b             0/1   Running                      7 (3m32s ago)    17m
+korenet-akskoreneet-treasury-assert-5fc65dcd87-9fvx4              0/1   CrashLoopBackOff             14 (2m8s ago)    48m
+korenet-akskoreneet-treasury-assert-6f446bcc54-tzzgd              0/1   Running                      0                17m
+korenet-akskoreneet-treasury-dashboard-build-cdf8847f4-jcdlv      1/1   Running                      0                17m
+korenet-akskoreneet-treasury-sa-7d775d45c-2b6nr                   0/1   Running                      15 (5m50s ago)   48m
+korenet-akskoreneet-treasury-sa-7d775d45c-m4vxj                   0/1   Running                      15 (5m38s ago)   48m
+korenet-akskoreneet-ual-59dd765b67-hcz8k                          0/1   CrashLoopBackOff             7 (5m2s ago)     17m
+korenet-akskoreneet-ual-69888bc8fb-4t6xl                          0/1   CrashLoopBackOff             17 (72s ago)     48m
+korenet-akskoreneet-ucc-578dc6fd66-9w9vt                          0/1   CrashLoopBackOff             7 (5m2s ago)     17m
+korenet-akskoreneet-ucc-77f8849d75-mxg5s                          0/1   CrashLoopBackOff             17 (71s ago)     48m
+korenet-akskoreneet-ufg-8465979bfc-rdqp9                          1/1   Running                      0                17m
+korenet-akskoreneet-ull-58f49b7c76-v7xft                          1/1   Running                      0                17m
+korenet-akskoreneet-uma-574f857dfb-fvkrc                          0/1   CrashLoopBackOff             14 (78s ago)     48m
+korenet-akskoreneet-uma-599cd66b45-bkk7z                          0/1   CrashLoopBackOff             8 (38s ago)      17m
+korenet-akskoreneet-unified-account-view-6f5649f5cc-zzpnq         1/1   Running                      11 (21m ago)     48m
+korenet-akskoreneet-unify-6fdc96b9b4-dkc5p                        0/1   CrashLoopBackOff             17 (42s ago)     48m
+korenet-akskoreneet-unify-7b747d5d69-7n5w8                        0/1   CrashLoopBackOff             7 (4m14s ago)    17m
+korenet-akskoreneet-usa-6776f869c7-ntptw                          1/1   Running                      11 (22m ago)     48m
+korenet-akskoreneet-uv-57bc595b77-5k6f4                           1/1   Running                      0                17m
+korenet-akskoreneet-vale-5996d5f974-2flnj                         0/1   CrashLoopBackOff             15 (103s ago)    48m
+korenet-akskoreneet-vale-6459b8686c-2d5qc                         0/1   CrashLoopBackOff             7 (2m53s ago)    17m
+korenet-akskoreneet-validation-67c6d8d7c6-72jvw                   0/1   CrashLoopBackOff             8 (47s ago)      17m
+korenet-akskoreneet-validation-7574fbc879-wvsnr                   0/1   CrashLoopBackOff             14 (118s ago)    48m
+korenet-akskoreneet-validation-gate-665f5d77b6-dlhfh              1/1   Running                      0                17m
+korenet-akskoreneet-verify-5b85468b8d-jccrn                       0/1   CrashLoopBackOff             14 (81s ago)     48m
+korenet-akskoreneet-verify-6b7f5df947-9pq6h                       0/1   CrashLoopBackOff             8 (47s ago)      17m
+korenet-akskoreneet-vip-portal-78d7554588-6sbnt                   0/1   CrashLoopBackOff             14 (97s ago)     48m
+korenet-akskoreneet-vip-portal-86678bf8bc-2r5fx                   0/1   CrashLoopBackOff             8 (52s ago)      17m
+korenet-akskoreneet-visibility-engine-sa-5c9dc88987-2kzvz         0/1   Running                      15 (5m20s ago)   48m
+korenet-akskoreneet-visibility-engine-sa-5c9dc88987-c8xqm         0/1   CrashLoopBackOff             14 (5m17s ago)   48m
+korenet-akskoreneet-watchdog-6fd56c4668-86m2f                     1/1   Running                      0                17m
+korenet-akskoreneet-wise-5f8f89b6d4-4h8mx                         1/1   Running                      0                17m
+korenet-akskoreneet-workflow-job-578469d98c-t7rkd                 1/1   Running                      0                17m
+korenet-data-549d4fdb4f-dlcjx                                     1/1   Running                      0                17m
+koreswiftnet-5987cf4478-jl9xs                                     1/1   Running                      0                17m
+koreswiftnet-5987cf4478-vxvgv                                     1/1   Running                      0                17m
+kors-golive-5f98c74c94-lpkx2                                      0/1   CrashLoopBackOff             15 (100s ago)    48m
+kors-golive-694db8d65c-l2g2w                                      0/1   CrashLoopBackOff             7 (2m41s ago)    17m
+ledger-dashboard-dd66c77d8-mq72d                                  1/1   Running                      0                17m
+lickcli-f646c9d6-982n7                                            1/1   Running                      0                17m
+licksovereign-77fd8944-jnkft                                      1/1   Running                      0                17m
+licksovereign-77fd8944-kxw2s                                      1/1   Running                      0                17m
+module-registry-8574b649b7-2bht2                                  1/1   Running                      0                17m
+module-registry-8574b649b7-hcq28                                  1/1   Running                      0                17m
+omegaomega-korenet-portal-58bb4fd46d-z2t9g                        0/1   CrashLoopBackOff             8 (69s ago)      17m
+omegaomega-korenet-portal-68f69995c7-47x84                        0/1   CrashLoopBackOff             14 (84s ago)     48m
+omniview-655f86c68b-7sj7h                                         1/1   Running                      0                17m
+omniview-655f86c68b-d7qhl                                         1/1   Running                      0                17m
+onboarding-portal-699695bf67-47scq                                1/1   Running                      0                15m
+onboarding-portal-699695bf67-8h279                                1/1   Running                      0                16m
+onboarding-portal-699695bf67-dtnth                                1/1   Running                      0                15m
+onboarding-portal-699695bf67-f5hq7                                1/1   Running                      0                17m
+onboarding-portal-699695bf67-f62zw                                1/1   Running                      0                15m
+onboarding-portal-699695bf67-g9wp7                                1/1   Running                      0                15m
+onboarding-portal-699695bf67-mcldd                                1/1   Running                      0                16m
+onboarding-portal-699695bf67-qb5h7                                1/1   Running                      0                15m
+onboarding-portal-699695bf67-s9p4s                                1/1   Running                      0                16m
+onboarding-portal-699695bf67-wmv9c                                1/1   Running                      0                16m
+one-dashboard-5599f55bc7-594b8                                    1/1   Running                      0                17m
+orchestration-5cf9f94d4b-d8gbh                                    0/1   Running                      8 (5m19s ago)    17m
+orchestration-8469dbcfc5-rqh2v                                    0/1   CrashLoopBackOff             14 (96s ago)     48m
+pay-recon-56cdc49b8c-5lrqm                                        0/1   Running                      8 (5m10s ago)    17m
+pay-recon-5d785dc464-ctd98                                        0/1   CrashLoopBackOff             17 (88s ago)     48m
+pay-recon-5d785dc464-t7qfp                                        0/1   CrashLoopBackOff             17 (70s ago)     48m
+pay-recon-reconciliation-29622015-r89bh                           0/1   CrashLoopBackOff             5 (2m52s ago)    5m41s
+paylockx-monitor-6557b6bd8f-5dspj                                 1/1   Running                      0                17m
+psql-blockscout-fix                                               0/1   Completed                    0                65m
+psql-fix                                                          1/1   Running                      0                72m
+psql-proof-f08b5074                                               0/1   Completed                    0                2d17h
+psql-run-migration                                                0/1   Completed                    0                146m
+rail-maturity-scoring-865c6fbf99-2h28h                            1/1   Running                      0                17m
+rail-maturity-scoring-865c6fbf99-6jchf                            1/1   Running                      0                17m
+rails-provisioning-846cf5978-9q294                                0/1   Running                      7 (3m32s ago)    17m
+rails-provisioning-86564cc5c7-5mhng                               0/1   CrashLoopBackOff             14 (50s ago)     48m
+rails-provisioning-86564cc5c7-7nhnl                               0/1   CrashLoopBackOff             14 (47s ago)     48m
+regulatory-gateway-858fdfdfff-nfd4b                               1/1   Running                      0                17m
+reporting-platform-7bc8b8dbc-27lts                                1/1   Running                      0                17m
+reporting-platform-7bc8b8dbc-77h55                                1/1   Running                      0                17m
+sentinel-chat-788bf5bb7d-p2vsc                                    1/1   Running                      0                17m
+sentinel-chat-788bf5bb7d-pt7t5                                    1/1   Running                      0                17m
+sentinel-dashboard-69566f5475-c7b98                               1/1   Running                      0                17m
+sentinel-krpt-api-7f5db66b79-hcc5l                                1/1   Running                      0                17m
+sentinel-krpt-api-7f5db66b79-z8xvs                                1/1   Running                      0                17m
+sentinel-live-monitor-6d469d678f-48v8s                            1/1   Running                      0                17m
+sentinel-live-monitor-6d469d678f-gzsp2                            1/1   Running                      0                16m
+sentinel-omniview-5f44685d76-5khjz                                1/1   Running                      0                17m
+sentinel-omniview-5f44685d76-clzhl                                1/1   Running                      0                17m
+sentinelcli-85b54d7b5f-9lgw2                                      1/1   Running                      0                17m
+settlements-dashboard-7ff664866f-z2qxb                            1/1   Running                      0                17m
+sre-monitoring-7c6bc885bb-hl98x                                   1/1   Running                      0                17m
+sre-monitoring-7c6bc885bb-q9mkn                                   1/1   Running                      0                16m
+tenant-identity-67465c5445-l8r5m                                  0/1   CrashLoopBackOff             13 (3m19s ago)   48m
+tenant-identity-67465c5445-mbg2p                                  0/1   CrashLoopBackOff             13 (3m20s ago)   48m
+tenant-identity-7cb9478d78-8tfl2                                  0/1   Running                      7 (3m30s ago)    17m
+tenant-provisioning-b8bb7689c-26hrw                               1/1   Running                      0                17m
+tenant-provisioning-b8bb7689c-dsntt                               1/1   Running                      0                17m
+universal-settlement-545fb95cf6-9chbz                             1/1   Running                      0                17m
+universal-settlement-545fb95cf6-tkj8x                             1/1   Running                      0                17m

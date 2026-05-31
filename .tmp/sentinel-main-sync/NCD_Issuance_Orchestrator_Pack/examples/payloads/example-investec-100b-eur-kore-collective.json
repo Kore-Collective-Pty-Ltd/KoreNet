@@ -1,0 +1,93 @@
+{
+  "ISSUING_BANK_LEGAL_NAME": "Investec Bank Limited",
+  "ISSUING_BANK_JURISDICTION": "the Republic of South Africa",
+  "ISSUING_BANK_RATING": "A (Fitch National Long-Term, ZA)",
+  "ISSUING_BANK_ADDRESS": "100 Grayston Drive, Sandown, Sandton 2196, South Africa",
+  "ISSUING_BANK_SWIFT_BIC": "INVLZAJJ",
+  "ISSUING_BANK_BRANCH_CODE": "580105",
+
+  "CLIENT_TREASURY_ENTITY_NAME": "Kore Collective (Pty) Ltd",
+  "CLIENT_TREASURY_REGISTRATION": "2020/118214/07",
+  "CLIENT_LOCAL_TREASURY_JURISDICTION": "ZA",
+  "CLIENT_LOCAL_TREASURY_ACCOUNT_NAME": "Kore Collective EUR Treasury",
+  "CLIENT_LOCAL_TREASURY_ACCOUNT_NUMBER": "EUR-TREAS-KORE-001",
+  "CLIENT_LOCAL_TREASURY_BANK_NAME": "Kore Collective Treasury (Client-Side)",
+
+  "ISSUING_BANK_TREASURY_RECEIVING_ACCOUNT_NAME": "Investec Treasury EUR Nostro",
+  "ISSUING_BANK_TREASURY_RECEIVING_ACCOUNT_NUMBER": "INVESTEC-EUR-NOSTRO-NCD-100B-KORE",
+  "ISSUING_BANK_TREASURY_BANK_NAME": "Investec Bank Limited",
+
+  "FUNDING_RAIL": "SWIFT_MT202_COV",
+  "FUNDING_REFERENCE": "KORE-NCD-INVESTEC-100B-EUR-FUND",
+
+  "TOTAL_PROGRAM_AMOUNT": 100000000000,
+  "FIRST_TRANCHE_AMOUNT": 100000000000,
+  "FIRST_TRANCHE_CURRENCY": "EUR",
+  "NUMBER_OF_ADDITIONAL_TRANCHES": 0,
+  "ADDITIONAL_TRANCHES": [],
+
+  "TENOR_DAYS": 1825,
+  "IMMEDIATE_CALLABLE_PERCENTAGE": 100,
+  "REMAINING_CALLABLE_RULE": "N/A",
+  "IMMEDIATELY_PUTTABLE": true,
+  "IMMEDIATELY_CALLABLE_BY_HOLDER": true,
+  "CALL_PUT_NOTE": "Holder of the NCD (Kore Collective) may, at any time and at its sole discretion, exercise an immediate call or put on the full outstanding principal plus accrued coupon.",
+
+  "SUSPENSIVE_CONDITIONS_ALLOWED": ["DELIVERY_CONFIRMED", "ISIN_ACTIVATED", "KYC_AML_ON_FILE_STANDARD_CLEARANCE_ONLY"],
+
+  "DELIVERY_METHOD": "EUROCLEAR",
+  "PRIMARY_BENEFICIARY_NAME": "Kore Collective (Pty) Ltd",
+  "PRIMARY_BENEFICIARY_ACCOUNT_OR_CUSTODY": "EUROCLEAR-KORE-NCD-100B-EUR",
+  "PRIMARY_BENEFICIARY_BANK_OR_CUSTODIAN": "Euroclear Bank SA/NV",
+  "PRIMARY_DELIVERY_DETAILS": "Euroclear settlement; custody participant account for Kore Collective to be confirmed by GBCC operator at activation",
+
+  "ISIN_MODE": "DEDICATED",
+  "COMMON_ISIN": null,
+  "TRANCHE_ALLOCATION_ID": null,
+
+  "ISSUING_CURRENCY": "EUR",
+  "UNDERWRITTEN_CURRENCY": "EUR",
+  "CALLABLE_CURRENCY": "EUR",
+  "FX_REFERENCE_RATE_SOURCE": "ECB_FIX",
+  "FX_FAILSAFE": "SETTLE_IN_ISSUING_CURRENCY_IF_NO_SAME_DAY_FX",
+
+  "SUPPLEMENTARY_CERT_COUNT": 1,
+  "SUPPLEMENTARY_CERT_PERCENT_OF_MAIN": 5,
+  "SUPPLEMENTARY_BASE": "TOTAL_PROGRAM",
+  "SUPPLEMENTARY_BENEFICIARIES": [
+    {
+      "NAME": "Bryan Wayne Maiden",
+      "ACCOUNT_OR_CUSTODY": "EUROCLEAR-BWM-SUPP-001",
+      "BANK_OR_CUSTODIAN": "Euroclear Bank SA/NV",
+      "DELIVERY_DETAILS": "Supplementary certificate via Euroclear"
+    }
+  ],
+
+  "CERTIFICATE_TYPE": "COUPON_BEARING",
+  "CERTIFICATE_HOLDER_NAME": "Kore Collective (Pty) Ltd",
+  "CERTIFICATE_NUMBER": "NCD-INVL-EUR-100B-KORE-001",
+  "ISSUE_DATE": "",
+  "MATURITY_DATE": "",
+  "INTEREST_RATE": 5,
+  "INTEREST_PAYMENT_FREQUENCY": "ANNUALLY",
+  "DAY_COUNT_CONVENTION": 365,
+  "GOVERNING_LAW_JURISDICTION": "the Republic of South Africa",
+  "DENOMINATION_MINIMUM": "EUR 100,000",
+  "PRINCIPAL_AMOUNT_FORMATTED": "EUR 100,000,000,000 (One Hundred Billion Euros)",
+  "ISSUER_SIGNATORIES": [
+    {
+      "NAME": "Investec Treasury Authorized Signatory 1",
+      "TITLE": "Treasury Officer"
+    },
+    {
+      "NAME": "Investec Treasury Authorized Signatory 2",
+      "TITLE": "Treasury Officer"
+    }
+  ],
+
+  "NOTES": [
+    "This payload is an INSTRUCTION PACK template only. No funds movement occurs until GBCC authorizes activation via the guarded orchestrator script.",
+    "ISSUE_DATE and MATURITY_DATE are intentionally left blank; the orchestrator fills them at activation time (MATURITY_DATE = ISSUE_DATE + TENOR_DAYS).",
+    "Call and put rights are held by Kore Collective as Holder; Investec as Issuer has no matching call right."
+  ]
+}

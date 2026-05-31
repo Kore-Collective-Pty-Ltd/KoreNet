@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-FB34E865",
+  "uetr": "1629c9b1-8078-4d77-bacd-15c6d5ed9112",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-003",
+  "slipNumber": "TRF-20260521-TS-FB34E865",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Zaheer Mohammed Sheikh",
+  "beneficiaryAccount": "GB05TRWI23147020245951",
+  "amount": "215500.00",
+  "currency": "GBP",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-003",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:48.8821425Z",
+  "service": "BankBridge"
+}

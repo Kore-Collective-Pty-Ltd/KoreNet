@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-4107ACE3
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-466482
+UETR          : e8619d8d-bb16-473c-87ca-63a45790b0a4
+To Account    : 10013507567
+Issued By     : Investec Bank Limited
+Bank Stamp    : Investec Bank Limited - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:49Z
+Entry Dir     : CREDIT
+Credit        : ZAR 822100.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-D0C471D7DE65
+API Seal      : SEAL-MT910-PAY-4107ACE3
+==============================================================================

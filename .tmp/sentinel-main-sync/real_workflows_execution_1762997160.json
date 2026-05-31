@@ -1,0 +1,466 @@
+{
+  "execution_timestamp": "2025-11-13T01:26:00.054580",
+  "execution_time_seconds": 7.99,
+  "total_payments": 2,
+  "successful_payments": 0,
+  "results": [
+    {
+      "payment": "Emirates 200M USD",
+      "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+      "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+      "timestamp": "2025-11-13T01:25:52.070023",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "escrow_settlement": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "release_workflow": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "kip_resync": {
+          "status_code": 422,
+          "success": false,
+          "data": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "transactionRef"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+                  "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+                  "trn": "PAY-20251029-CE2FF8F5",
+                  "forceRebuild": true,
+                  "missingStages": [
+                    "INITIATION",
+                    "COMPLIANCE",
+                    "VAULT_OPS",
+                    "DISPATCH",
+                    "SETTLEMENT",
+                    "POSTING",
+                    "PROTECTIONS"
+                  ],
+                  "generatePdf": true,
+                  "includeAllTraces": true
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              }
+            ]
+          },
+          "error": "HTTP 422"
+        },
+        "ull_broadcast": {
+          "status_code": 422,
+          "success": false,
+          "data": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "operation"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+                    "trn": "PAY-20251029-CE2FF8F5",
+                    "amount": 200000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "payment_data"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+                    "trn": "PAY-20251029-CE2FF8F5",
+                    "amount": 200000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "target_systems"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+                    "trn": "PAY-20251029-CE2FF8F5",
+                    "amount": 200000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "timestamp"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+                    "trn": "PAY-20251029-CE2FF8F5",
+                    "amount": 200000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              }
+            ]
+          },
+          "error": "HTTP 422"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "consolidated_pdf": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    },
+    {
+      "payment": "Wells Fargo 25M USD",
+      "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+      "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+      "timestamp": "2025-11-13T01:25:52.070759",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "escrow_settlement": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "release_workflow": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "kip_resync": {
+          "status_code": 422,
+          "success": false,
+          "data": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "transactionRef"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+                  "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+                  "trn": "PAY-20251112-EDF50A9B",
+                  "forceRebuild": true,
+                  "missingStages": [
+                    "INITIATION",
+                    "COMPLIANCE",
+                    "VAULT_OPS",
+                    "DISPATCH",
+                    "SETTLEMENT",
+                    "POSTING",
+                    "PROTECTIONS"
+                  ],
+                  "generatePdf": true,
+                  "includeAllTraces": true
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              }
+            ]
+          },
+          "error": "HTTP 422"
+        },
+        "ull_broadcast": {
+          "status_code": 422,
+          "success": false,
+          "data": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "operation"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+                    "trn": "PAY-20251112-EDF50A9B",
+                    "amount": 25000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "payment_data"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+                    "trn": "PAY-20251112-EDF50A9B",
+                    "amount": 25000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "target_systems"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+                    "trn": "PAY-20251112-EDF50A9B",
+                    "amount": 25000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "timestamp"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+                  "eventType": "SETTLEMENT_COMPLETE",
+                  "eventData": {
+                    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+                    "trn": "PAY-20251112-EDF50A9B",
+                    "amount": 25000000.0,
+                    "currency": "USD",
+                    "status": "SETTLED"
+                  },
+                  "targetSystems": [
+                    "KORENETWORK",
+                    "KOREPULSE",
+                    "KOREGUARD",
+                    "KOREROUTER",
+                    "KORESETTLEMENT",
+                    "MASTERVAULT",
+                    "ULL"
+                  ]
+                },
+                "url": "https://errors.pydantic.dev/2.5/v/missing"
+              }
+            ]
+          },
+          "error": "HTTP 422"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        },
+        "consolidated_pdf": {
+          "status_code": 404,
+          "success": false,
+          "data": {
+            "detail": "Not Found"
+          },
+          "error": "HTTP 404"
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:34.382508+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:34.382517+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:34.382520+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:34.382522+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

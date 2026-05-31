@@ -222,7 +222,7 @@ if not lick_key:
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             self.jwt_token = (
-                os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+                os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
                 or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 or ""
             )
@@ -259,7 +259,7 @@ if not lick_key:
 
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            return os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
     def generate_kore_id(self, payment: Dict[str, Any]) -> str:
         """Generate KoreID following specification format"""

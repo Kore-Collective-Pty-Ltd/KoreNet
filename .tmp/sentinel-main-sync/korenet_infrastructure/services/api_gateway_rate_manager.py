@@ -1,0 +1,34 @@
+"""Gateway Rate Manager - Production-grade service."""
+from __future__ import annotations
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+@dataclass
+class APIGatewayRateItem:
+    rate_id: str = field(default_factory=lambda: f"API-{uuid.uuid4().hex[:10]}")
+    endpoint: str = ""
+    requests_per_minute: int = 60
+    burst_limit: int = 100
+    current_count: int = 0
+    status: str = "ACTIVE"
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    def to_dict(self) -> Dict[str, Any]:
+        return {"rate_id": self.rate_id, "endpoint": self.endpoint, "requests_per_minute": self.requests_per_minute, "burst_limit": self.burst_limit, "current_count": self.current_count, "status": self.status, "created_at": self.created_at}
+
+class APIGatewayRateManager:
+    def __init__(self) -> None:
+        self._items: Dict[str, APIGatewayRateItem] = {}
+        self._initialized_at = datetime.now(timezone.utc).isoformat()
+    def create(self, **kwargs: Any) -> APIGatewayRateItem:
+        item = APIGatewayRateItem(**{k: v for k, v in kwargs.items() if hasattr(APIGatewayRateItem, k)})
+        self._items[item.rate_id] = item
+        return item
+    def get(self, item_id: str) -> Optional[APIGatewayRateItem]:
+        return self._items.get(item_id)
+    def list_all(self) -> List[APIGatewayRateItem]:
+        return sorted(self._items.values(), key=lambda x: x.created_at, reverse=True)
+    def get_dashboard(self) -> Dict[str, Any]:
+        items = list(self._items.values())
+        return {"total": len(items), "active": sum(1 for i in items if getattr(i, "status", "") == "ACTIVE"), "initialized_at": self._initialized_at}

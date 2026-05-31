@@ -1,0 +1,64 @@
+{
+  "network": "UnionPay International",
+  "bin_number": "625148",
+  "ica": "ICA-625148",
+  "licenses": [
+    {
+      "type": "ISSUER_MEMBER",
+      "name": "UnionPay Card Issuer Member License",
+      "authority": "UnionPay International Co., Ltd.",
+      "description": "Authorizes KoreOne to issue UnionPay-branded cards internationally",
+      "membership_level": "International Issuing Member",
+      "geographic_scope": "Global (excluding mainland China domestic)",
+      "card_types_authorized": [
+        "Credit",
+        "Debit",
+        "Prepaid"
+      ],
+      "services_authorized": [
+        "International card issuance",
+        "Cross-border transaction processing",
+        "UnionPay network access",
+        "Settlement participation",
+        "Token service"
+      ],
+      "regulatory_framework": "UnionPay International Business Rules, PCI DSS",
+      "compliance_requirements": [
+        "PCI DSS certification",
+        "UnionPay brand compliance",
+        "Cross-border regulations",
+        "Local regulatory compliance"
+      ],
+      "license_id": "LIC-UNIONPAY-ISSUER_MEMBER-2026-996C29FF",
+      "certificate_number": "CERT-1E9EFC809D5F",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "principal_contact": "compliance@koreone.global"
+      },
+      "bin_assignment": {
+        "bin_number": "625148",
+        "ica_number": "ICA-625148",
+        "bin_range": "6251480000-6251489999"
+      },
+      "issuance_date": "2026-03-27T14:00:42.625159+00:00",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "expiry_date": "2031-03-26T14:00:42.625159+00:00",
+      "renewal_terms": "Licensed in perpetuity subject to compliance and annual renewal fee",
+      "fees": {
+        "initial_fee": "USD $250,000",
+        "annual_fee": "USD $50,000",
+        "transaction_fees": "As per network fee schedule"
+      },
+      "status": "ACTIVE",
+      "compliance_status": "COMPLIANT",
+      "last_audit_date": "2026-03-15",
+      "next_audit_date": "2027-03-15"
+    }
+  ],
+  "issuance_timestamp": "2026-03-27T14:00:42.626182+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "UNIONPAY-LICENSE-93F8086D06372CD8F5DBF677D2C856AE"
+}

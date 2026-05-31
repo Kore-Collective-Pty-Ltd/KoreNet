@@ -1,0 +1,20 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain"
+  },
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "threshold": 1,
+  "configuredSigners": [
+    "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+  ],
+  "configuredRelayers": [
+    "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+  ],
+  "deployedAt": "2026-04-26T23:17:10.520Z",
+  "contracts": {
+    "WrappedKoreBTC": "0xd912B7483A165B2165C80197bCcaBf1D3d14aE4c",
+    "KoreBTCBridge": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "manifest_type": "ABC_NCD_BANK_ISSUED_CERTIFICATE",
+  "run_id": "ABC-NCD-CERT-20251206135446-4238AB72",
+  "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2025-12-06T13:54:46.700199+00:00",
+  "completed_at": "2025-12-06T13:54:46.731019+00:00",
+  "certificate_type": "BANK_ISSUED",
+  "ncd_summary": {
+    "principal": 1000000000.0,
+    "currency": "USD",
+    "interest_rate_percent": 5.25,
+    "term_years": 5,
+    "issue_date": "2025-12-06T13:54:46.700199+00:00",
+    "maturity_date": "2030-12-05T13:54:46.700199+00:00",
+    "semi_annual_interest": 26250000.0,
+    "total_interest": 262500000.0,
+    "maturity_value": 1262500000.0
+  },
+  "issuer": {
+    "bank_name": "African Banking Corporation",
+    "swift_code": "ABORKENX",
+    "regulator": "Central Bank of Kenya (CBK)"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "coreledger_sync": {
+    "sync_id": "CORELEDGER-ABC-NCD-E3FC5B028344",
+    "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+    "run_id": "ABC-NCD-CERT-20251206135446-4238AB72",
+    "treasury_account": "ABC-EABDADF9B6BD",
+    "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+    "coreledger_side": {
+      "ledger_entry_id": "CL-5EBE7A72BAF3",
+      "liability_account": "NCD_LIABILITIES_USD",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "entry_type": "NCD_ISSUANCE",
+      "status": "REGISTERED",
+      "posting_date": "2025-12-06T13:54:46.700199+00:00"
+    },
+    "koreledger_side": {
+      "manifest_reference": "ABC-NCD-ISSUANCE-20251206134246-6A29535E",
+      "apo_state": "HELD_IN_NCD",
+      "visibility": "FULL_VISIBILITY",
+      "ull_registered": true
+    },
+    "balance_reconciliation": {
+      "pre_balance": 1750000000.0,
+      "ncd_amount": 1000000000.0,
+      "post_balance": 750000000.0,
+      "reconciled": true
+    },
+    "lick_signature": {
+      "operation": "NCD_CORELEDGER_SYNC",
+      "nonce": "975bdfb9c2864c3ea30c52bc5bf885e9",
+      "signer_id": "korenet-abc-ncd-cert-ncd-coreledger-sync"
+    },
+    "uv_event": {
+      "event_id": "UV-NCD-CERT-196D6769ECAE4602",
+      "event_type": "NCD_CORELEDGER_SYNC"
+    },
+    "sync_timestamp": "2025-12-06T13:54:46.700199+00:00",
+    "sync_status": "COMPLETED"
+  },
+  "lick_signatures_summary": {
+    "total": 2,
+    "operations": [
+      "NCD_CORELEDGER_SYNC",
+      "NCD_CERTIFICATE_GENERATION"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 2,
+    "event_ids": [
+      "UV-NCD-CERT-196D6769ECAE4602",
+      "UV-NCD-CERT-26495DD1FDF144E5"
+    ],
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC"
+    ]
+  },
+  "signatories": [
+    "BW Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "blockchain_anchor": "beb65974ade11557986a3f702cbb01a04fa55db5710cf5c7c6c7712764bbb35a",
+  "status": "CERTIFICATE_ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.921809+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.615653+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

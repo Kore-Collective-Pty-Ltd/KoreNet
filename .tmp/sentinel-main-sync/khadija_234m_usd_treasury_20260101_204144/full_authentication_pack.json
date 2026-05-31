@@ -1,0 +1,212 @@
+{
+  "execution_id": "T2T-234M-20260101_204144-6295F93D",
+  "timestamp": "2026-01-01T20:41:44.702721Z",
+  "transaction": {
+    "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+    "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+    "trn": "T2T-234M-20260101204144-456E2383",
+    "amount": "234000000.00",
+    "currency": "USD",
+    "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "beneficiary_account": "AE100340003708501517102",
+    "beneficiary_bank": "EMIRATES ISLAMIC BANK PJSC",
+    "beneficiary_bic": "MEBLAEADXXX",
+    "originator_name": "KORE COLLECTIVE PTY LTD",
+    "originator_account": "AE890260001015432567890",
+    "originator_bank": "EMIRATES ISLAMIC BANK PJSC",
+    "originator_bic": "MEBLAEADXXX",
+    "value_date": "2026-01-01",
+    "settlement_type": "T+0",
+    "transfer_type": "TREASURY_TO_TREASURY"
+  },
+  "lick_signatures": {
+    "LICK_STANDARD": {
+      "signature": "5990759260d69da81bbbe00c068475776b42586d8b583e570c9672a472e58dd9",
+      "timestamp": "2026-01-01T20:41:44.701487Z",
+      "status": "VERIFIED"
+    },
+    "LICK_ENHANCED": {
+      "signature": "121614ab4a3c84b59fb25efd0c3e515f611b02930914b863eb3ec19a055cf226",
+      "timestamp": "2026-01-01T20:41:44.701522Z",
+      "status": "VERIFIED"
+    },
+    "LICK_SOVEREIGN": {
+      "signature": "47a5bdaf73f7c8072fcd25efe43f7343e2c311e9819b39dd402b1df0ec941edc",
+      "timestamp": "2026-01-01T20:41:44.701572Z",
+      "status": "VERIFIED"
+    },
+    "LICK_UNIVERSAL": {
+      "signature": "2684b409210302b06d0f587ba9267c28bd7c4f7d330f402f7cf2c94ae6a3fc2c",
+      "timestamp": "2026-01-01T20:41:44.701593Z",
+      "status": "VERIFIED"
+    },
+    "LICK_GENESIS": {
+      "signature": "08b9d11f611e2012ac50431fe5a02011014fc464475772a017f6ffbe174b6322",
+      "timestamp": "2026-01-01T20:41:44.701615Z",
+      "status": "VERIFIED"
+    },
+    "LICK_PRIMEVAL": {
+      "signature": "f634f830f0f154f81a57543d69d95c3f3db22d4b2e94413ac9107b809a346c06",
+      "timestamp": "2026-01-01T20:41:44.701633Z",
+      "status": "VERIFIED"
+    },
+    "LICK_GRANDMASTER": {
+      "signature": "69c4616ec807df64b4c8a6852a149171d521a658c37b469a7ab3fb9f435b48c6",
+      "timestamp": "2026-01-01T20:41:44.701675Z",
+      "status": "VERIFIED"
+    },
+    "LICK_OMNISCIENT": {
+      "signature": "f97630f2bc5d1eab20455c57faf1e8e7a77ff346ac53cf191b10a80fb372296d",
+      "timestamp": "2026-01-01T20:41:44.701694Z",
+      "status": "VERIFIED"
+    },
+    "LICK_TRANSCENDENT": {
+      "signature": "57706c612df6497fd8f5b23407ca57bc70073a262af34f11a7bf8cf61fededca",
+      "timestamp": "2026-01-01T20:41:44.701728Z",
+      "status": "VERIFIED"
+    },
+    "LICK_ABSOLUTE": {
+      "signature": "d0762397d73726227ae9d8a4e7655a81265aaa5fe04016b1469c6e6206c25268",
+      "timestamp": "2026-01-01T20:41:44.701764Z",
+      "status": "VERIFIED"
+    },
+    "LICK_INFINITE": {
+      "signature": "64607911b78ca5546417264ba30c30752b9fb863ccc19981fb694ab3b5a9fb8e",
+      "timestamp": "2026-01-01T20:41:44.701798Z",
+      "status": "VERIFIED"
+    }
+  },
+  "uv_acknowledgments": {
+    "UV_STANDARD": {
+      "variant": "UV_STANDARD",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-B8666B23",
+      "signature": "b6d0538156f2ea2ee63ad06aa9de9cf9d1fe4f9227d1b692c3e4fe86825e61d4",
+      "timestamp": "2026-01-01T20:41:44.701909Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_ENHANCED": {
+      "variant": "UV_ENHANCED",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-51469EA3",
+      "signature": "9f1969e943d61a4cf34db6ccf18609fcc9ea02e5bccdc8c6073c80ce93dd3f27",
+      "timestamp": "2026-01-01T20:41:44.701941Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_SOVEREIGN": {
+      "variant": "UV_SOVEREIGN",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-C4979B82",
+      "signature": "79623bc3013d853d8854040c188f1563d33efaa62189fcfcdf6631b567d953f6",
+      "timestamp": "2026-01-01T20:41:44.701982Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_UNIVERSAL": {
+      "variant": "UV_UNIVERSAL",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-8588C0F3",
+      "signature": "8db84a98c69de2f54a20700427af52983710994145a53407fc8a099a16303635",
+      "timestamp": "2026-01-01T20:41:44.702021Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_GENESIS": {
+      "variant": "UV_GENESIS",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-80BDDCDC",
+      "signature": "d0d9a5572abb58813c7704edba8551cf84e009714cd65f477bbd5411f7b6ac2b",
+      "timestamp": "2026-01-01T20:41:44.702052Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_PRIMEVAL": {
+      "variant": "UV_PRIMEVAL",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-17F85908",
+      "signature": "1e1b24ecf7f9809faecb4baf685eb6594921071e5550a46a7b821860824ff505",
+      "timestamp": "2026-01-01T20:41:44.702070Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_OMNISCIENT": {
+      "variant": "UV_OMNISCIENT",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-4B641CA6",
+      "signature": "675f492aeb5ee923028d78d8f053c2b2b1c1851963260d000a7b9d4e8e1bada9",
+      "timestamp": "2026-01-01T20:41:44.702085Z",
+      "status": "ACKNOWLEDGED"
+    },
+    "UV_TRANSCENDENT": {
+      "variant": "UV_TRANSCENDENT",
+      "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+      "acknowledgment_id": "UV-ACK-30BB066C",
+      "signature": "baba2c837e9b6688d0d1f3a5ffcbe2e4065349b4660b0eb58263e1c59b92c7ba",
+      "timestamp": "2026-01-01T20:41:44.702122Z",
+      "status": "ACKNOWLEDGED"
+    }
+  },
+  "primeval_grandmaster_authorizations": {
+    "PRIMEVAL_GRANDMASTER_ALPHA": {
+      "variant": "PRIMEVAL_GRANDMASTER_ALPHA",
+      "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+      "authorization_id": "PGM-AUTH-55DE9D52",
+      "signature": "3d6c06b7980e1dc90348667ab191d06213e84c1a7e0ab9f4c843bb519b1f3e56",
+      "timestamp": "2026-01-01T20:41:44.702275Z",
+      "level": "PRIMEVAL_GRANDMASTER",
+      "status": "AUTHORIZED"
+    },
+    "PRIMEVAL_GRANDMASTER_OMEGA": {
+      "variant": "PRIMEVAL_GRANDMASTER_OMEGA",
+      "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+      "authorization_id": "PGM-AUTH-E89F89B6",
+      "signature": "5f6a9eec0fe6fa69966178a632c093a331fe5b898db6219e3a371b6e7025cacd",
+      "timestamp": "2026-01-01T20:41:44.702321Z",
+      "level": "PRIMEVAL_GRANDMASTER",
+      "status": "AUTHORIZED"
+    },
+    "PRIMEVAL_GRANDMASTER_GENESIS": {
+      "variant": "PRIMEVAL_GRANDMASTER_GENESIS",
+      "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+      "authorization_id": "PGM-AUTH-FD0F25BD",
+      "signature": "9111dbf052a8a8ef6d66f3e8a52bc4d851de31b58ef043bf286b7dea5a87ac39",
+      "timestamp": "2026-01-01T20:41:44.702354Z",
+      "level": "PRIMEVAL_GRANDMASTER",
+      "status": "AUTHORIZED"
+    },
+    "PRIMEVAL_GRANDMASTER_SOVEREIGN": {
+      "variant": "PRIMEVAL_GRANDMASTER_SOVEREIGN",
+      "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+      "authorization_id": "PGM-AUTH-3206920B",
+      "signature": "4417420e1f267250f44a757766d9b7434a0a6534038a0b53907ca680d310b0be",
+      "timestamp": "2026-01-01T20:41:44.702373Z",
+      "level": "PRIMEVAL_GRANDMASTER",
+      "status": "AUTHORIZED"
+    },
+    "PRIMEVAL_GRANDMASTER_ABSOLUTE": {
+      "variant": "PRIMEVAL_GRANDMASTER_ABSOLUTE",
+      "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+      "authorization_id": "PGM-AUTH-1A217E7F",
+      "signature": "24ba47d84d59ecdb8e8c04bf8f5bbdeb6c7ebddd6961edf83a8c2d719b663324",
+      "timestamp": "2026-01-01T20:41:44.702387Z",
+      "level": "PRIMEVAL_GRANDMASTER",
+      "status": "AUTHORIZED"
+    }
+  },
+  "omnivision": {
+    "status": "ACTIVE",
+    "tracking_id": "OMNI-9D07B96A",
+    "visibility": "FULL_SPECTRUM",
+    "layers": [
+      "SWIFT",
+      "RTGS",
+      "CORE_BANKING",
+      "LEDGER",
+      "VAULT"
+    ],
+    "timestamp": "2026-01-01T20:41:44.702464Z"
+  },
+  "genesis": {
+    "status": "AUTHORIZED",
+    "authorization_id": "GEN-AUTH-C4DDE534",
+    "level": "PRIMORDIAL",
+    "scope": "UNIVERSAL_SETTLEMENT",
+    "timestamp": "2026-01-01T20:41:44.702540Z"
+  }
+}

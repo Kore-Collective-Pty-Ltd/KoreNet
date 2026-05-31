@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-48B6D657",
+  "bankSide": "sender",
+  "uetr": "9298f4eb-ef37-45e7-a551-cc42fb2cdd92",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-671624",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Victor Mudau",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-48B6D657",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a3c70f851f875a18602b5f9e14f6bcb56a840c86df07f7687c6c36363f44b7e2",
+    "lickVersion": "V6"
+  }
+}

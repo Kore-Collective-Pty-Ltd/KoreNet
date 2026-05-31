@@ -1,0 +1,568 @@
+{
+  "batchCorrelationId": "SOV-EMEA-CORR-SCHEMA-20260525181426",
+  "timestamp": "2026-05-25T18:14:26.526537+00:00",
+  "hubVaultId": "CITIUS33_USD_CORRIDOR",
+  "banks": [
+    {
+      "bank": "Barclays UK",
+      "key": "barclays",
+      "bic": "BARCGB22",
+      "correlationId": "SOV-BARCLAYS-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_barclays.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/barclays-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-barclays-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-barclays.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-barclays/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/barclays.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "HSBC UK",
+      "key": "hsbc-uk",
+      "bic": "HBUKGB4B",
+      "correlationId": "SOV-HSBCUK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_hsbc-uk.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/hsbc-uk-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-hsbc-uk-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-hsbc-uk.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-hsbc-uk/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/hsbc-uk.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": true,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "Lloyds UK",
+      "key": "lloyds",
+      "bic": "LOYDGB2L",
+      "correlationId": "SOV-LLOYDS-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_lloyds.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/lloyds-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-lloyds-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-lloyds.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-lloyds/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/lloyds.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "ABN AMRO",
+      "key": "abn-amro",
+      "bic": "ABNANL2A",
+      "correlationId": "SOV-ABNAMRO-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_abn-amro.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/abn-amro-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-abn-amro-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-abn-amro.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-abn-amro/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/abn-amro.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "Rabobank",
+      "key": "rabobank",
+      "bic": "RABONL2U",
+      "correlationId": "SOV-RABOBANK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_rabobank.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/rabobank-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-rabobank-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-rabobank.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-rabobank/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/rabobank.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": true,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "ING",
+      "key": "ing",
+      "bic": "INGBNL2A",
+      "correlationId": "SOV-ING-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_ing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/ing-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-ing-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-ing.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-ing/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/ing.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "Deutsche Bank",
+      "key": "deutsche-bank",
+      "bic": "DEUTDEFF",
+      "correlationId": "SOV-DEUTSCHEBANK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_deutsche-bank.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/deutsche-bank-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-deutsche-bank-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-deutsche-bank.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-deutsche-bank/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/deutsche-bank.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "UBS",
+      "key": "ubs",
+      "bic": "UBSWCHZH",
+      "correlationId": "SOV-UBS-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_ubs.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/ubs-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-ubs-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-ubs.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-ubs/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/ubs.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": false,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    },
+    {
+      "bank": "Zurich Cantonal Bank",
+      "key": "zurich-kantonalbank",
+      "bic": "ZKBKCHZZ",
+      "correlationId": "SOV-ZURICHKANTONALBANK-SCHEMA-20260525",
+      "configApplied": true,
+      "inventory": [
+        {
+          "artifact": "Account profile MS-parity",
+          "path": "config/accounts/_bank_accounts_zurich-kantonalbank.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Vault pairing",
+          "path": "config/vaults/zurich-kantonalbank-treasury-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Activated corridors",
+          "path": "config/vaults/sovereign-activated-corridor-vault-pairing.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge routes",
+          "path": "config/edge-routing/regional-edge-routes.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Edge nginx",
+          "path": "config/edge-routing/nginx-edge-zurich-kantonalbank-emea.conf",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Deployment config",
+          "path": "deployments/sovereign_configs/sov-zurich-kantonalbank.json",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "K8s ConfigMap",
+          "path": "deployments/k8s/sov-zurich-kantonalbank/configmap-deployment-config.yaml",
+          "present": true,
+          "status": "present"
+        },
+        {
+          "artifact": "Legacy account profile",
+          "path": "config/accounts/zurich-kantonalbank.yaml",
+          "present": true,
+          "status": "present"
+        }
+      ],
+      "treasuryStub": true,
+      "apiGates": {
+        "skipped": true
+      },
+      "apiOk": null
+    }
+  ],
+  "blockers": [],
+  "fullSovereign": false,
+  "overallOk": true
+}

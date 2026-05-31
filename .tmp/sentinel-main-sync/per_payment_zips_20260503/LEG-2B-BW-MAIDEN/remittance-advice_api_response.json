@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "documentId": "RA-20260503022307-CE199D",
+  "documentType": "REMITTANCE_ADVICE",
+  "branding": "KORE_COLLECTIVE",
+  "registrationNumber": "2020/118214/07",
+  "letterhead": "Kore Collective (Pty) Ltd",
+  "transactionId": "FNB-LEG-2B-BW-MAIDEN-20260503-8DB730E6",
+  "amount": 25000000000,
+  "currency": "ZAR",
+  "beneficiary": "BW Maiden",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:07.1078788Z"
+}

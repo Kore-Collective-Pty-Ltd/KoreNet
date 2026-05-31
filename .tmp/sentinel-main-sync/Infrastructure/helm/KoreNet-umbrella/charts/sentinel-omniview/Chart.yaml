@@ -1,0 +1,23 @@
+apiVersion: v2
+name: sentinel-omniview
+description: Sentinel Omni-View Operator Console - Blazor Server dashboard for OmniView visibility layer
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - sentinel
+  - omniview
+  - console
+  - dashboard
+  - visibility
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: Kore Collective
+    email: devops@korenet.cloud
+    url: https://korenet.cloud
+annotations:
+  category: Observability
+  licenses: Proprietary

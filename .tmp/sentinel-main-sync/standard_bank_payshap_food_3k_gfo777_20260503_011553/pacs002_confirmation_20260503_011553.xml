@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
+<FIToFIPmtStsRpt>
+  <GrpHdr>
+    <MsgId>PACS002-PS-20260503-C9F30E95</MsgId>
+    <CreDtTm>2026-05-03T01:15:53.232009+00:00</CreDtTm>
+  </GrpHdr>
+  <OrgnlGrpInfAndSts>
+    <OrgnlMsgId>PACS008-PS-20260503</OrgnlMsgId>
+    <OrgnlMsgNmId>pacs.008.001.08</OrgnlMsgNmId>
+    <GrpSts>ACSP</GrpSts>
+  </OrgnlGrpInfAndSts>
+  <TxInfAndSts>
+    <OrgnlEndToEndId>51834a62-01f2-49ac-868f-b16366aa12d1</OrgnlEndToEndId>
+    <TxSts>ACSP</TxSts>
+    <StsRsnInf>
+      <Rsn><Cd>AB06</Cd></Rsn>
+      <AddtlInf>PayShap instant settlement completed — T+0</AddtlInf>
+    </StsRsnInf>
+    <AccptncDtTm>2026-05-03T01:15:53.232009+00:00</AccptncDtTm>
+    <ClrSysRef>PSHP-20260503011553-09A09B</ClrSysRef>
+    <OrgnlTxRef>
+      <IntrBkSttlmAmt Ccy="ZAR">3000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-05-03</IntrBkSttlmDt>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Prtry>PAYSHAP</Prtry></LclInstrm>
+      </PmtTpInf>
+      <DbtrAgt>
+        <FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId>
+      </CdtrAgt>
+    </OrgnlTxRef>
+  </TxInfAndSts>
+</FIToFIPmtStsRpt>
+</Document>

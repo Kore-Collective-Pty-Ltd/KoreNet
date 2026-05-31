@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "documentType": "MT950_STATEMENT",
+  "documentId": "MT950-RECEIVER-4E413543",
+  "bankSide": "receiver",
+  "uetr": "036334D8-F7AE-4796-B65A-DE1EA521F958",
+  "koreId": "KORE-TXN-190526/45362728-8B8A",
+  "messageType": "MT950",
+  "issuedBy": "Lloyds Banking Group",
+  "bankStamp": "LLOYDS BANKING GROUP PLC - AUTHORIZED",
+  "bankConnector": "LLOYDS-UK-EU",
+  "accountNumber": "KORE-LLOYDS-NOSTRO-EUR-001",
+  "accountName": "Lloyds Beneficiary Corridor",
+  "currency": "EUR",
+  "swiftFinBlock": ":20:MT950-036334D8-RECEIVER\r\n:25:KORE-LLOYDS-NOSTRO-EUR-001\r\n:28C:00001/001\r\n:60F:CEUR0,00\r\n:61:20260519C70000000,00NTRFNONREF//4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A\r\n:62F:CEUR70000000,00",
+  "status": "STATEMENT_ISSUED",
+  "issuedAt": "2026-05-19T15:27:22Z",
+  "service": "BankBridge",
+  "sovereignSeal": {
+    "sealId": "SEAL-20260519152722-D7F65D44",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "77cd5ae42ae72e6bd1380bbe315101dfcd96a4b86f8e0f3b12975f571f3491fa",
+    "lickVersion": "V6",
+    "quantumHandshake": "QU.E.S.T-v1.0.0",
+    "sealedAt": "2026-05-19T15:27:22Z"
+  }
+}

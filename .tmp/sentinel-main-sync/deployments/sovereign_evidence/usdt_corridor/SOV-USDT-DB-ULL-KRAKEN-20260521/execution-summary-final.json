@@ -1,0 +1,75 @@
+{
+  "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "paymentId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001-SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "koreId": "KORE-TXN-SOVUSDTDBULLKRAK",
+  "executedAt": "2026-05-21T04:48:54.411388+00:00",
+  "phases": {
+    "kraken_before": {
+      "path": "/api/v1/exchange/kraken/balance",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "balances": {},
+        "exchange": "kraken",
+        "timestamp": "2026-05-21T04:48:45.1750921Z"
+      }
+    },
+    "vault_balance": {
+      "path": "/api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/aggregated-balance",
+      "method": "GET",
+      "status": 400,
+      "body": {
+        "error": "Status(StatusCode=\"Unavailable\", Detail=\"Error connecting to subchannel.\", DebugException=\"System.Net.Sockets.SocketException: Connection refused\")"
+      }
+    },
+    "seed_shadow": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/seed-shadow",
+      "method": "POST",
+      "status": 200,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "created": true,
+        "entryId": "ULB-967ec4798061aeed6dc61126",
+        "koreId": "KORE-TXN-SOVUSDTDBULLKRAK",
+        "timestamp": "2026-05-21T04:48:46.9945997Z"
+      }
+    },
+    "ull_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status": 502,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-21T04:48:49.8249307Z"
+      }
+    },
+    "liquidity_bridge": {
+      "path": "/api/transfer/liquidity-bridge-crypto-transfer",
+      "method": "POST",
+      "status": 500,
+      "body": ""
+    },
+    "kraken_after": {
+      "path": "/api/v1/exchange/kraken/balance",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "success": true,
+        "balances": {},
+        "exchange": "kraken",
+        "timestamp": "2026-05-21T04:48:54.4003418Z"
+      }
+    }
+  },
+  "priorVaultTransfers": [
+    "TX-202605210445242278",
+    "TX-202605210446005152"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-GRINZAJJ-20260521-E40896B9",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "GRINZAJJ",
+  "bankName": "GRINZAJJ",
+  "bankSlug": "grinzajj",
+  "corridor": "GRINZAJJ_CORRIDOR",
+  "country": "",
+  "currency": "",
+  "issuedAtUtc": "2026-05-21T18:48:13.587260+00:00",
+  "expiresAtUtc": "2027-05-21T18:48:13.587260+00:00",
+  "correlationId": "SOV-FLEET-GRINZAJJ-F70FC03BA8F8",
+  "certificateHash": "sha256:afc05a10d06d473adf935e20d6874bcb722c87c060d9d3323d0a8ff74813c794",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-5B4FBFBE4B23",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2985729Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-CFA064BB84F4",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2990995Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-73DD8DE1DAF9",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2996713Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-9D03884D768B",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2919584Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-2EF1D5BF4ABD",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2962661Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-1C94BBE2B075",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2969149Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-DCAA66DAA967",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2974608Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-FCB0EEA3E140",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:18:30.2980301Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-GRINZAJJ-F70FC03BA8F8"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/GRINZAJJ",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/GRINZAJJ/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/GRINZAJJ/certificate/issue",
+    "get": "/api/v1/sovereign/integration/GRINZAJJ/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/GRINZAJJ",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/GRINZAJJ/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:48:15.005045+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

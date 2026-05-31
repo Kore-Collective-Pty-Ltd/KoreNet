@@ -1,0 +1,147 @@
+{
+  "batchCorrelationId": "SOV-SA-BANKS-FULL-20260521",
+  "generatedAt": "2026-05-25T18:14:14.556498+00:00",
+  "matrix": [
+    {
+      "bank": "FNB",
+      "key": "fnb",
+      "bic": "FIRNZAJJ",
+      "correlationId": "SOV-FNB-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\fnb_full_sovereign_SOV-FNB-FULL-20260521"
+    },
+    {
+      "bank": "Standard Bank",
+      "key": "standard-bank",
+      "bic": "SBZAZAJJ",
+      "correlationId": "SOV-STANDARDBANK-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\standard-bank_full_sovereign_SOV-STANDARDBANK-FULL-20260521"
+    },
+    {
+      "bank": "Nedbank",
+      "key": "nedbank",
+      "bic": "NEDSZAJJ",
+      "correlationId": "SOV-NEDBANK-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\nedbank_full_sovereign_SOV-NEDBANK-FULL-20260521"
+    },
+    {
+      "bank": "ABSA",
+      "key": "absa",
+      "bic": "ABSAZAJJ",
+      "correlationId": "SOV-ABSA-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\absa_full_sovereign_SOV-ABSA-FULL-20260521"
+    },
+    {
+      "bank": "Capitec Business",
+      "key": "capitec-business",
+      "bic": "CABLZAJJ",
+      "correlationId": "SOV-CAPITECBUSINESS-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\capitec-business_full_sovereign_SOV-CAPITECBUSINESS-FULL-20260521"
+    },
+    {
+      "bank": "Capitec",
+      "key": "capitec",
+      "bic": "CABLZAJJ",
+      "correlationId": "SOV-CAPITEC-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [
+        "Retail corridor shares CABLZAJJ host; treasury ref from CABLZAJJ_CORRIDOR"
+      ],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\capitec_full_sovereign_SOV-CAPITEC-FULL-20260521"
+    },
+    {
+      "bank": "RMB",
+      "key": "rmb",
+      "bic": "FIRNZAJJ",
+      "correlationId": "SOV-RMB-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [
+        "RMB routes via FIRNZAJJ per regional-edge-routes; dedicated logical corridor"
+      ],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\rmb_full_sovereign_SOV-RMB-FULL-20260521"
+    },
+    {
+      "bank": "Investec",
+      "key": "investec",
+      "bic": "IVESZAJJ",
+      "correlationId": "SOV-INVESTEC-FULL-20260521",
+      "configApplied": true,
+      "apiGates": {
+        "deployConfig": true,
+        "vaultPairing": true,
+        "kipVerify": true,
+        "signoff": true
+      },
+      "fullSovereign": true,
+      "blockers": [],
+      "notes": [],
+      "evidence": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\investec_full_sovereign_SOV-INVESTEC-FULL-20260521"
+    }
+  ],
+  "sealedCount": 8
+}

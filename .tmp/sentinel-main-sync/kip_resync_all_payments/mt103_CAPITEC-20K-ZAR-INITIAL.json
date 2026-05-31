@@ -1,0 +1,29 @@
+{
+  "message_type": "MT103",
+  "sender_bic": "KORENETZ",
+  "receiver_bic": "CABLZAJJ",
+  "transaction_reference": "CAP250925NITIAL",
+  "bank_operation_code": "CRED",
+  "instructed_amount": {
+    "currency": "ZAR",
+    "amount": "20000.00"
+  },
+  "sender_correspondent": {
+    "account": "/D/KORENET-VAULT-MAIN",
+    "name": "KORENET ENTERPRISE"
+  },
+  "receiver_correspondent": {
+    "account": "/D/1560706447",
+    "name": "BW Maiden"
+  },
+  "beneficiary_bank": {
+    "bic": "CABLZAJJ",
+    "name": "Capitec Bank",
+    "country": "ZA"
+  },
+  "remittance_information": "KIP RESYNC - VAULT_TRANSFER",
+  "regulatory_reporting": "SARB_COMPLIANT",
+  "charges": "OUR",
+  "generated_at": "2025-09-25T13:52:10.368632+00:00",
+  "kip_protocol_version": "2.1"
+}

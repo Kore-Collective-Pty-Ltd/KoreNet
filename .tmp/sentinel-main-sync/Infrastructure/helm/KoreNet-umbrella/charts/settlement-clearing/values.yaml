@@ -1,0 +1,106 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-api
+  pullPolicy: Always
+  tag: 20260429-live1
+nameOverride: ""
+fullnameOverride: ""
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+  - host: settlement-clearing.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - settlement-clearing.korenet.cloud
+resources:
+  limits:
+    cpu: 500m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+imagePullSecrets:
+  - name: acr-secret
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: SETTLEMENT_CLEARING_ENABLED
+    value: "true"
+  - name: FABRIC_DATA_API_ENDPOINT
+    value: "https://fabric.korenet.cloud/api/v1"
+  - name: KORECHAIN_API_ENDPOINT
+    value: "https://api.korenet.cloud/api/v1/korechain"
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
+  - name: GRPC_PORT
+    value: "50051"
+  - name: FABRIC_GRPC_ENDPOINT
+    value: https://fabric.korenet.cloud:443
+  - name: LICK_ENDPOINT
+    value: http://lick.korenet.svc:80
+  - name: UV_ENDPOINT
+    value: http://uv.korenet.svc:80
+  - name: SENTINEL_ENDPOINT
+    value: http://sentinel.korenet.svc:80
+  - name: KORECHAIN_ENDPOINT
+    value: http://korechain-api.korenet.svc:80
+  - name: TREASURY_ENDPOINT
+    value: http://treasury.korenet.svc:80
+  - name: ESCROW_ENDPOINT
+    value: http://escrow.korenet.svc:80
+  - name: ULL_ENDPOINT
+    value: http://ull.korenet.svc:80
+  - name: COMPLIANCE_ENDPOINT
+    value: http://compliance.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+livenessProbe: {}
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

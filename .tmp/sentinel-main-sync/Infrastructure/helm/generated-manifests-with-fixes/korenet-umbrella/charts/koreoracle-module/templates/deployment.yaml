@@ -1,0 +1,144 @@
+---
+
+# Source: korenet-umbrella/charts/koreoracle/templates/deployment.yaml
+
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+
+  name: korenet-koreoracle
+
+  labels:
+
+    helm.sh/chart: koreoracle-1.0.0
+
+    app.kubernetes.io/name: koreoracle
+
+    app.kubernetes.io/instance: korenet
+
+    app.kubernetes.io/version: "1.0.0"
+
+    app.kubernetes.io/managed-by: Helm
+
+spec:
+
+  selector:
+
+    matchLabels:
+
+      app.kubernetes.io/name: koreoracle
+
+      app.kubernetes.io/instance: korenet
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app.kubernetes.io/name: koreoracle
+
+        app.kubernetes.io/instance: korenet
+
+    spec:
+
+      serviceAccountName: korenet-koreoracle
+
+      securityContext:
+
+        fsGroup: 2000
+
+      containers:
+
+        - name: koreoracle
+
+          securityContext:
+
+            allowPrivilegeEscalation: false
+
+            capabilities:
+
+              drop:
+
+              - ALL
+
+            readOnlyRootFilesystem: true
+
+            runAsNonRoot: true
+
+            runAsUser: 1000
+
+            seccompProfile:
+
+              type: RuntimeDefault
+
+          image: "korenetsacr.azurecr.io/korenet/api:7.7.7"
+
+          imagePullPolicy: Always
+
+          ports:
+
+            - name: http
+
+              containerPort: 5008
+
+              protocol: TCP
+
+          livenessProbe:
+
+            httpGet:
+
+              path: /health
+
+              port: http
+
+            initialDelaySeconds: 30
+
+            periodSeconds: 10
+
+          readinessProbe:
+
+            httpGet:
+
+              path: /health
+
+              port: http
+
+            initialDelaySeconds: 5
+
+            periodSeconds: 5
+
+          env:
+
+            - name: ASPNETCORE_ENVIRONMENT
+
+              value: Production
+
+            - name: ASPNETCORE_URLS
+
+              value: http://+:5009
+
+            - name: ORACLE_MODE
+
+              value: production
+
+            - name: BLOCKCHAIN_MODE
+
+              value: PRODUCTION
+
+          resources:
+
+            limits:
+
+              cpu: 500m
+
+              memory: 1Gi
+
+            requests:
+
+              cpu: 100m
+
+              memory: 512Mi
+

@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-AAMNAU21-E714764B",
+  "swiftCode": "AAMNAU21",
+  "institutionName": "ADVANCE ASSET MANAGEMENT LIMITED",
+  "generatedAt": "2026-05-21T19:51:07.909189+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-AAMNAU21-A2D922A1C055",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

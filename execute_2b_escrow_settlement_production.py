@@ -296,7 +296,7 @@ class ProductionEscrowSettlement:
         print("-" * 80)
 
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
         headers = {
             "Authorization": f"Bearer {token}",

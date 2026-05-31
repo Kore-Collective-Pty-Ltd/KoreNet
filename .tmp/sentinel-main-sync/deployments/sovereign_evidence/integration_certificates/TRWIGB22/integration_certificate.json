@@ -1,0 +1,117 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-TRWIGB22-20260521-59835329",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "TRWIGB22",
+  "bankName": "Wise Payments Limited",
+  "bankSlug": "wise",
+  "corridor": "TRWIGB22_CORRIDOR",
+  "country": "GB",
+  "currency": "GBP",
+  "issuedAtUtc": "2026-05-21T18:48:44.171237+00:00",
+  "expiresAtUtc": "2027-05-21T18:48:44.171237+00:00",
+  "correlationId": "SOV-WISE-REVO-TRWIGB22-12488B4EADC2",
+  "certificateHash": "sha256:0f979d4d6e7e918826effd853cbcc5ee37f756023a603712e7d47497dbed829e",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-412C09FFB0AD",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5369507Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-B3E6E2397B19",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5374015Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-81D20A2B9042",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5378378Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-8ED29420AFCB",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5341953Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-05A48578B69A",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5348285Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-1F563FA46A5E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5353199Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-6AF8BC571576",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5357731Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-47E4CC268F3E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:46:40.5364375Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": 200,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-WISE-REVO-TRWIGB22-12488B4EADC2"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/TRWIGB22",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/TRWIGB22/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/TRWIGB22/certificate/issue",
+    "get": "/api/v1/sovereign/integration/TRWIGB22/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/TRWIGB22",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:48:45.780224+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

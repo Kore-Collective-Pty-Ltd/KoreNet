@@ -1,0 +1,19 @@
+apiVersion: v2
+name: celestial-quantum-orchestrator
+description: Celestial Quantum Orchestrator - Genesis State Integration Spine with Parallel 20 Concurrency
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - orchestration
+  - genesis
+  - celestial
+  - quantum
+  - parallel-20
+  - service-registry
+  - health-aggregation
+  - koreid-correlation
+maintainers:
+  - name: KoreNet Team
+    email: acbops@korenet.cloud

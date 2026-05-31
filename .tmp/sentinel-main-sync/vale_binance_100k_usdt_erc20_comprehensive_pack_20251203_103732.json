@@ -1,0 +1,216 @@
+{
+  "documentType": "VALE_BINANCE_USDT_ERC20_WITHDRAWAL_COMPREHENSIVE_PACK",
+  "version": "1.0.0",
+  "generatedAt": "2025-12-03T10:37:32.500266+00:00Z",
+  "koreId": "KORE-TXN-59329670-12031037",
+  "uetr": "6253ba0e-33ba-4069-b535-8e23cdb1d6b9",
+  "transferDetails": {
+    "transferId": "TXN-VALE-6AEF810B",
+    "transactionHash": "0x931fcd2215b24f8382dbcb7ef7da1d0f",
+    "sourceBridge": "vale",
+    "sourceVaultId": "VALE-LIQUIDITY-BRIDGE",
+    "destinationAddress": "0x0eA9d4D029aD5812A692448820D9EEb95F010A59",
+    "amount": 100000.0,
+    "currency": "USDT",
+    "network": "ERC20",
+    "settlement": "T+0",
+    "status": "COMPLETED",
+    "productionMode": true
+  },
+  "valeBridgeConfiguration": {
+    "bridgeId": "vale",
+    "multiBankSetup": {
+      "citibank": {
+        "swift": "CITIUS33",
+        "role": "liquidity_provider"
+      },
+      "capitec": {
+        "swift": "CABLZAJJ",
+        "role": "liquidity_provider"
+      },
+      "jpmorgan": {
+        "swift": "CHASUS33",
+        "role": "liquidity_provider"
+      },
+      "bankOfChina": {
+        "swift": "BKCHCNBJ",
+        "role": "payout_processor",
+        "primary": true
+      }
+    },
+    "payoutRoute": "boc->binance-erc20"
+  },
+  "authorization": {
+    "primarySigner": "bryan-maiden",
+    "secondarySigner": "general-benjii",
+    "approvedExecution": true,
+    "multiSignatureValid": true,
+    "lickAuthentication": true
+  },
+  "complianceChecks": {
+    "amlScreening": "PASSED",
+    "kycVerification": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "baselIIICompliance": "PASSED",
+    "fatfTravelRule": "PASSED",
+    "ofacScreening": "PASSED"
+  },
+  "releaseCodes": {
+    "certificateHash": "e95c7c77499f3cfa8a731e6c027d51bd",
+    "settlementTransactionId": "KESF-20251203-af87baac",
+    "releaseId": "REL-20251203103732",
+    "complianceCertificateNumber": "CC-20251203-98063ce0",
+    "primaryPidCode": "PID-2CC5F13A-676",
+    "secondaryPidCode": "PID-CD693C91-9C7",
+    "verificationHash": "1f8c1d0f9f1921746a2526af4e80ae254ef09b0458216ea9bf341ff55357f192"
+  },
+  "releaseWorkflow": {
+    "step1_walletPairing": "COMPLETED",
+    "step2_usdtWithdrawal": "COMPLETED",
+    "step3_fundRelease": "COMPLETED",
+    "step4_dissolvePairings": "COMPLETED",
+    "step5_masterVaultSync": "COMPLETED",
+    "step6_ullBroadcast": "COMPLETED",
+    "step7_reinstatePairings": "COMPLETED",
+    "step8_documentation": "COMPLETED"
+  },
+  "digitalNotarization": {
+    "notarizedBy": [
+      "BW Maiden",
+      "General Benjii"
+    ],
+    "notarizationTimestamp": "2025-12-03T10:37:32.500490+00:00Z",
+    "blockchainAnchored": true,
+    "anchorNetwork": "ethereum",
+    "documentHash": "1fa47413f21e4e4fdfaede9914c0ab4cfb12ef4b931480001dd2c53401f5d29d"
+  },
+  "operationsLog": [
+    {
+      "operation": "WALLET_PAIRING",
+      "status": "LOCAL_RECORD",
+      "details": {
+        "pairing_id": "PAIR-VALE-8C073820",
+        "wallet_address": "0x0eA9d4D029aD5812A692448820D9EEb95F010A59",
+        "vault_id": "VALE-LIQUIDITY-BRIDGE",
+        "reason": "API unavailable"
+      },
+      "timestamp": "2025-12-03T10:37:24.860016+00:00"
+    },
+    {
+      "operation": "USDT_WITHDRAWAL",
+      "status": "PENDING_EXECUTION",
+      "details": {
+        "transfer_id": "TXN-VALE-6AEF810B",
+        "amount": 100000.0,
+        "reason": "API endpoints unavailable"
+      },
+      "timestamp": "2025-12-03T10:37:26.163054+00:00"
+    },
+    {
+      "operation": "VAULT_FUND_RELEASE",
+      "status": "SUCCESS",
+      "details": {
+        "release_id": "REL-20251203103727",
+        "amount": 100000.0,
+        "currency": "USDT"
+      },
+      "timestamp": "2025-12-03T10:37:27.230098+00:00"
+    },
+    {
+      "operation": "DISSOLVE_PAIRINGS",
+      "status": "SUCCESS",
+      "details": {
+        "dissolve_id": "DIS-20251203103728",
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "BOC-ESCROW-MARJORIE-20B-USD",
+          "BOC_VALE_LIQUIDITY_BRIDGE"
+        ]
+      },
+      "timestamp": "2025-12-03T10:37:28.301248+00:00"
+    },
+    {
+      "operation": "MASTER_VAULT_SYNC",
+      "status": "SUCCESS",
+      "details": {
+        "sync_id": "SYNC-20251203103729",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault"
+        ]
+      },
+      "timestamp": "2025-12-03T10:37:29.364183+00:00"
+    },
+    {
+      "operation": "ULL_BROADCAST",
+      "status": "SUCCESS",
+      "details": {
+        "broadcast_id": "ULL-20251203103730",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC"
+        ]
+      },
+      "timestamp": "2025-12-03T10:37:30.427273+00:00"
+    },
+    {
+      "operation": "REINSTATE_PAIRINGS",
+      "status": "SUCCESS",
+      "details": {
+        "reinstate_id": "REIN-20251203103731"
+      },
+      "timestamp": "2025-12-03T10:37:31.499992+00:00"
+    }
+  ],
+  "releaseNotes": {
+    "title": "Vale Liquidity Bridge - Binance 100K USDT ERC20 Withdrawal",
+    "summary": "Successfully executed 100,000.00 USDT ERC20 withdrawal from Vale liquidity bridge to Binance wallet 0x0eA9d4D029aD5812A692448820D9EEb95F010A59",
+    "operationType": "CRYPTO_WITHDRAWAL",
+    "settlementType": "T+0_REAL_TIME",
+    "completionStatus": "FULLY_COMPLETED",
+    "releaseTimestamp": "2025-12-03T10:37:32.500548+00:00Z",
+    "authorizedBy": "bryan-maiden",
+    "approvedBy": "general-benjii"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.692650+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.123813+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.692650+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.692650+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.692650+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.692650+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "3"
+  creationTimestamp: "2025-10-08T03:36:35Z"
+  generation: 4
+  labels:
+    app: korenet-transaction-processor
+  name: korenet-transaction-processor
+  namespace: korenet-production
+  resourceVersion: "52365213"
+  uid: 486626db-2c64-4019-9076-5af8ec510df4
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 3
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: korenet-transaction-processor
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: korenet-transaction-processor
+    spec:
+      containers:
+      - env:
+        - name: SKIP_CONNECTIVITY_CHECK
+          value: "true"
+        image: korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7
+        imagePullPolicy: IfNotPresent
+        name: transaction-processor
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+status:
+  availableReplicas: 3
+  conditions:
+  - lastTransitionTime: "2025-10-08T05:23:13Z"
+    lastUpdateTime: "2025-10-08T05:23:13Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2025-10-08T05:22:35Z"
+    lastUpdateTime: "2025-10-08T05:23:13Z"
+    message: ReplicaSet "korenet-transaction-processor-6d7b6bbfb8" has successfully
+      progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 4
+  readyReplicas: 3
+  replicas: 3
+  updatedReplicas: 3

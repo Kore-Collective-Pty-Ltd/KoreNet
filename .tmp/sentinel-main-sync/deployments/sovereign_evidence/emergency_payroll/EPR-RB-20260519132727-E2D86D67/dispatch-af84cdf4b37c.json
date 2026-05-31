@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "af84cdf4b37c4fb95878beb7eda1f62728d4f5afb8d5f321b78fb1b2203b5ad9",
+  "evidence": {
+    "batch_ref": "EFT-BATCH-EPR-RB-20260519132727-E2D86D67",
+    "corridor_ssi": "KORE-STD-SETTLEMENT-ZAR-001",
+    "corridor_vault": "STANDBANK_ZAR_CORRIDOR",
+    "funding_vault": "FNB_ZAR_NOMFC_PRIMARY",
+    "payments": [
+      {
+        "bank_ack": true,
+        "beneficiary_id": "EMP-ZA-001",
+        "detail": "AUTOMATED_SOVEREIGN_DISPATCH",
+        "eft_reference": "EFT-BATCH-EPR-RB-20260519132727-E2D86D67-EMP-ZA-001",
+        "success": true
+      }
+    ]
+  },
+  "lick_signature_hex": "50a3535042f66c797d8b4609a38020ce74e1aa60346316f9c74a4f4b34444de3"
+}
