@@ -1,7 +1,7 @@
 ﻿# KoreNet Prime  -  KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.16
-**Bot ID / App ID**: `e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b`
+**Bot ID / App ID**: `6479bf13-bfc5-4524-ac92-229400f56156`
 **Folder**: `copilot-prime`
 **Generated**: 20260526_175948
 
