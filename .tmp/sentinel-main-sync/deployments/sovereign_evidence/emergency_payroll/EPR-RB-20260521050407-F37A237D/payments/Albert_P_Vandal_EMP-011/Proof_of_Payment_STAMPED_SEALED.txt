@@ -1,0 +1,18 @@
+==============================================================================
+PROOF OF PAYMENT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : POP-9E5B35CD
+Message Type  : 
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521050407-F37A237D-EMP-011
+UETR          : 9ebaef66-6e93-4ec9-976a-d65f1d46aca5
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-05-21T05:04:44Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-F3DB131A4D9E
+API Seal      : SEAL-POP-9E5B35CD
+==============================================================================

@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"koreai-integration","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

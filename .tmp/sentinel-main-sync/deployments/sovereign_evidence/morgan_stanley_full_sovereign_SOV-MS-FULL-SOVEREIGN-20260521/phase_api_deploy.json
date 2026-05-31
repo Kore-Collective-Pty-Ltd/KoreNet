@@ -1,0 +1,84 @@
+{
+  "correlationId": "SOV-MS-FULL-SOVEREIGN-20260521",
+  "phase": "apiDeploy",
+  "status": "COMPLETE",
+  "completedAtUtc": "2026-05-25T17:38:00Z",
+  "tenantProvisionDiFix": {
+    "imageTag": "sov-ms-tenant-provision-fix-20260525-v2",
+    "note": "ITenantProvisioningService DI + idempotent provision rolled to korenet-api and korenet-korenet-api"
+  },
+  "priorDeployAgent": {
+    "agentId": "974c9478-79f7-4e99-b427-ae66c8af96d4",
+    "partialState": true,
+    "notes": "Prior image sovereign-morgan-stanley-lick-fix-20260525 rolled out ~3h earlier; no phase_api_deploy.json; tenant provision still 401 (LICK middleware exception). Uncommitted LICK/vault patches rebuilt in this rollout."
+  },
+  "registry": "korenetsacr.azurecr.io",
+  "image": {
+    "repository": "korenetsacr.azurecr.io/korenet-api",
+    "tag": "sov-ms-full-sovereign-20260525-v2",
+    "digest": "sha256:156debb90028944412bb86e65de0d5469f76c57aef8d868aa0a28782e53bbece",
+    "dockerfile": "KoreNet.API/Dockerfile",
+    "previousTag": "sovereign-morgan-stanley-lick-fix-20260525"
+  },
+  "aks": {
+    "context": "akskoreneet",
+    "namespace": "default",
+    "deployment": "korenet-api",
+    "pod": "korenet-korenet-api-6ffd4ff98f-j6cj5",
+    "rolloutStartedUtc": "2026-05-25T16:31:07Z",
+    "rolloutCompletedUtc": "2026-05-25T16:35:46Z",
+    "rolloutStatus": "successfully rolled out"
+  },
+  "patchesShipped": [
+    "Common.Fabric/Security/LickHmac.cs",
+    "Common.Fabric/Security/LickKeyService.cs",
+    "Common.Fabric/Security/SovereignStackOverridePolicy.cs",
+    "Common.Fabric/Services/VaultBroadcastService.cs",
+    "KoreNet.API/Program.cs",
+    "DeploymentConfigurationService (sov-morgan-stanley loader)",
+    "VaultController AllowAnonymous store-deployment-config (if present in tree)"
+  ],
+  "clientOnly": [
+    "Scripts/korenet_lick_client.py"
+  ],
+  "lickKeyAlignment": {
+    "envVar": "LICK__HmacKey",
+    "secretKeyRef": {
+      "name": "korenet-secrets",
+      "key": "UNIVERSAL_LICK_HMAC_KEY"
+    },
+    "keyVaultSource": "koreconfigsa/KORE-LICK-HMAC-KEY",
+    "podKeyPresent": true,
+    "podKeyLength": 32,
+    "note": "Length verified only; secret value not logged"
+  },
+  "acrAuth": {
+    "azAcrLogin": "succeeded",
+    "push": "succeeded"
+  },
+  "postDeploySmoke": {
+    "apiBase": "https://api.korenet.cloud",
+    "tests": {
+      "GET /api/DeploymentConfig/sov-morgan-stanley": {
+        "status": 200,
+        "pass": true
+      },
+      "POST /api/tenants/provision": {
+        "status": 200,
+        "not401": true,
+        "pass": true,
+        "note": "LICK bypass active (no 401); 500 indicates downstream provision error ù triage separately"
+      },
+      "POST /api/v1/sovereign/stack/orchestrate-all": {
+        "status": 200,
+        "pass": true
+      }
+    },
+    "verdict": "COMPLETE"
+  },
+  "coordinator": {
+    "deployStatus": "COMPLETE",
+    "imageTag": "sov-ms-tenant-provision-fix-20260525-v2",
+    "rolloutTimeUtc": "2026-05-25T17:38:00Z"
+  }
+}

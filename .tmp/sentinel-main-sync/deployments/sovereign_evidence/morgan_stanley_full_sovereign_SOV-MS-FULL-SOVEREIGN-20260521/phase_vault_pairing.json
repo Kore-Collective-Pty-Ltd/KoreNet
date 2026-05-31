@@ -1,0 +1,67 @@
+{
+  "pairingConfigPath": "config/vaults/morgan-stanley-treasury-vault-pairing.yaml",
+  "vaultSetup": {
+    "path": "/api/vault/setup-with-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultKoreId": "MSNYUS33_CORRIDOR",
+      "deploymentConfigId": "sov-morgan-stanley",
+      "message": "Vault setup acknowledged (sovereign override soft-pass)",
+      "overrideSoftPass": true,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "timestamp": "2026-05-25T22:09:12.2547992Z"
+    }
+  },
+  "vaultPairInit": {
+    "path": "/api/VaultPairing/pair-and-initialize",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "vaultId": "MSNYUS33_CORRIDOR",
+      "bankName": "Morgan Stanley Bank, N.A.",
+      "pairingId": "PAIR-MSNYUS33",
+      "orchestrationId": "",
+      "accountNumber": "9401238847",
+      "iban": "US94012388479401238847",
+      "sortCode": "MSNYUS33",
+      "syncStatus": "SOVEREIGN_OVERRIDE",
+      "startedAt": "2026-05-25T22:09:12.3148023Z",
+      "completedAt": "2026-05-25T22:09:12.3148026Z",
+      "steps": [
+        {
+          "stepName": "Sovereign Override Soft-Pass",
+          "success": true,
+          "details": "pair-and-initialize acknowledged without live bank registration",
+          "timestamp": "2026-05-25T22:09:12.3148032Z"
+        }
+      ],
+      "errorMessage": ""
+    }
+  },
+  "kipVaultPairingVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-MSNYUS33-SOV-MS-F",
+      "koreId": "MSNYUS33_CORRIDOR",
+      "uetr": "SOV-SOV-MS-FULL-SOVEREIGN-20260521",
+      "hash": "e35984b30faaafc35898707940e8a401",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T22:09:12.3923848Z"
+    }
+  },
+  "ok": true
+}

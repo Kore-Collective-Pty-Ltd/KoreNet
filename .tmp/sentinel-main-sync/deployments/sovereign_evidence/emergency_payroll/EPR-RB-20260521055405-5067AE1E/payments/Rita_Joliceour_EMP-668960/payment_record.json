@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-668960",
+  "beneficiaryName": "Rita Joliceour",
+  "amount": 57000.0,
+  "currency": "CAD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-668960",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-668960",
+  "runbookId": "EPR-RB-20260521055405-5067AE1E",
+  "korechainAnchor": "KORECHAIN-EPR-BF9FE41B42D1C10BB39B29019EBCB28C85AA2577",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-668960",
+    "uetr": "5a3ac54a-ca09-4f6a-bd8b-e70fee04aa1a",
+    "amount": 57000.0,
+    "currency": "CAD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "ROYCCAT2",
+    "beneficiaryName": "Rita Joliceour",
+    "beneficiaryAccount": "5048764",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521055405-5067AE1E",
+    "ownReference": "EPR-RB-20260521055405-5067AE1E",
+    "recipientReference": "PAYROLL-SWIFT-EMP-668960"
+  }
+}

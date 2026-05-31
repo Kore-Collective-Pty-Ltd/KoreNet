@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-94B7AE3A",
+  "bankSide": "sender",
+  "uetr": "788a2e73-8244-4f19-ad1d-be98afeb1cd0",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-868882",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "1240900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Corn\u00e9 Kotze",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-94B7AE3A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a235022220dad1f06a2d3699727e8f4cb1eb602563bab8f073695a034dc7a087",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

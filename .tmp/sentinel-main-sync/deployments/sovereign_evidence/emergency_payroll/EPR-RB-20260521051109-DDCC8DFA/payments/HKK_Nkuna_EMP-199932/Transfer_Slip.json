@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-94925086",
+  "bankSide": "sender",
+  "uetr": "46d2ac2f-eacb-4459-9b6d-c479c3c75bbc",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-199932",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "832098.00",
+  "currency": "ZAR",
+  "beneficiaryName": "HKK Nkuna",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-199932",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:28Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-94925086",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f30fe39e343cca81eb3c98cb71185ad869dec229a8a31357d44160669eb5a3be",
+    "lickVersion": "V6"
+  }
+}

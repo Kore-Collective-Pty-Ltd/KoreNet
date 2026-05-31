@@ -1,0 +1,21 @@
+{
+  "version": "7.7.7",
+  "folderName": "Asindile_E_Sipungu_EMP-638081",
+  "beneficiaryId": "EMP-638081",
+  "beneficiaryName": "Asindile E Sipungu",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:59Z",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  }
+}

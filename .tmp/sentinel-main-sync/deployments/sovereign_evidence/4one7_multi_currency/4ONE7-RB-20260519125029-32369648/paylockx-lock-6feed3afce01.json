@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "6feed3afce0122537478432fb4da03c901ef9dac29a679413f49aee1657d601d",
+  "evidence": {
+    "amount_eur": 70000000.0,
+    "eur_lock_id": "VLCK-A72DF1F783C4",
+    "eur_vault": "FNB_EUR_PRIMARY",
+    "lock_state": "HARD_LOCKED",
+    "zar_lock_id": "VLCK-263AFDF06C08",
+    "zar_vault": "FNB_ZAR_NOMFC_PRIMARY"
+  },
+  "lick_signature_hex": "8a77319d60d472ad453bd9ffa799fb37dcbc7c1582071c5e4ffdd2ce6e76ee8a"
+}

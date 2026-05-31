@@ -1,0 +1,98 @@
+
+================================================================================
+                        INVESTEC BANK ACCOUNT CONFIRMATION
+                              WELCOME LETTER
+================================================================================
+
+Date: 18 November 2025
+
+Dear Luke Anthony Maiden,
+
+Welcome to Investec Bank N.V.!
+
+We are pleased to confirm that your account has been successfully opened and 
+activated. Below are your account details and access information.
+
+================================================================================
+ACCOUNT DETAILS
+================================================================================
+
+Account Holder:     Luke Anthony Maiden
+Account Number:     1060598878
+KoreID:             KORE-ENT-035B7968-24F3
+Region:             NL
+
+Bank Name:          Investec Bank N.V.
+SWIFT Code:         INVESTNL
+IBAN:               NL05INVE1060598878
+Jurisdiction:       NETHERLANDS
+Country:            Netherlands
+
+================================================================================
+VAULT PAIRING INFORMATION
+================================================================================
+
+Your account has been paired with a secure KoreNet vault for enhanced security
+and multi-currency capabilities.
+
+Vault ID:           KORE-VLT-04C0D827-262F
+Pairing ID:         PAIR-173BA510C7A4611F
+Authorized Signers: luke-maiden
+
+================================================================================
+ONLINE BANKING ACCESS
+================================================================================
+
+You can access your account online 24/7 through our secure banking portal.
+
+Online Banking URL: https://online.investec.nl
+Username:           luke.anthony.maiden@korenet.cloud
+Initial Password:   ChangeMe123!@#
+PIN:                1234
+
+IMPORTANT: Please change your password immediately upon first login.
+
+================================================================================
+SUPPORT CONTACT INFORMATION
+================================================================================
+
+If you need assistance, our support team is available to help:
+
+Email:              support@investec.nl
+Phone:              +31 20 521 5555
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Visit https://online.investec.nl to activate your online banking
+2. Change your initial password to a secure password
+3. Set up two-factor authentication (2FA) for enhanced security
+4. Review your account limits and settings
+5. Download the Investec mobile banking app (if available in your region)
+
+================================================================================
+IMPORTANT SECURITY INFORMATION
+================================================================================
+
+- Never share your password or PIN with anyone
+- Always verify you are on the official Investec website before logging in
+- Enable all available security features including 2FA
+- Monitor your account regularly for unauthorized transactions
+- Contact us immediately if you suspect any unauthorized access
+
+================================================================================
+
+Thank you for choosing Investec Bank N.V..
+
+We look forward to serving your banking needs.
+
+Sincerely,
+
+Investec Bank N.V.
+Member of the Investec Group
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:36.089127
+================================================================================

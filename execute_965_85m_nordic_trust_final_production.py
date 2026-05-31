@@ -19,7 +19,7 @@ from typing import Any, Dict, Optional
 import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 if not PRODUCTION_JWT:
     raise RuntimeError(
         "KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token."

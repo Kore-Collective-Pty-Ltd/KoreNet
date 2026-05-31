@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-AC4FE150",
+  "bankSide": "sender",
+  "uetr": "ff2cbd90-7cc9-4e60-8038-609fc04d69dd",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-600634",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "45116.00",
+  "currency": "CAD",
+  "beneficiaryName": "Phillip Vandal",
+  "transactionRef": "UETR-AUTO-EMP-600634",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-AC4FE150",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "15a6e666c46c5b50bd86de8e267eb03535715f0868061a0260eb963fa884a53c",
+    "lickVersion": "V6"
+  }
+}

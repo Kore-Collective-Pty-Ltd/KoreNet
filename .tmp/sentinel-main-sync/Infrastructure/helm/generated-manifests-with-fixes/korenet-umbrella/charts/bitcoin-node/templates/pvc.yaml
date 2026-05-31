@@ -1,0 +1,19 @@
+---
+# Source: korenet-umbrella/charts/bitcoin-node/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-bitcoin-node-data
+  labels:
+    helm.sh/chart: bitcoin-node-1.0.0
+    app.kubernetes.io/name: bitcoin-node
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "27.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 4096Gi
+  storageClassName: managed-csi-premium

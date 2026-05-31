@@ -1,0 +1,157 @@
+using GenesisBlock07.Module.Services;
+using Common.Fabric;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC services
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddHealthChecks();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
+// Add GenesisBlock07 module services
+builder.Services.AddScoped<IGenesisBlock07Service, GenesisBlock07Service>();
+builder.Services.AddScoped<GenesisBlock07GrpcService>();
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(8080, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+    });
+
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
+
+var app = builder.Build();
+
+// Configure HTTP pipeline
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+
+// Map gRPC services
+app.MapGrpcReflectionService();
+app.MapGrpcService<GenesisBlock07GrpcService>();
+
+app.MapGet("/", () => new
+{
+    service = "GenesisBlock07",
+    version = "7.7.7",
+    description = "Sovereign Genesis Block 07 - Day Zero anchor for unified global ledger",
+    features = new[]
+    {
+        "Genesis Block Creation", "Epoch Sealing", "3-of-3 Multi-Sig Signatory Chain",
+        "Ledger Anchoring (M0-M4)", "Money Supply Layer Initialization",
+        "LICK-Signed Operations", "KoreChain Tamper-Proof Anchoring"
+    },
+    roles = new[] { "Commander", "Operator", "Treasurer" },
+    moneySupplyLayers = new[] { "M0", "M1", "M2", "M3", "M4" },
+    grpcEnabled = true,
+    productionReady = true
+});
+
+// Health Endpoints
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
+    module = "GenesisBlock07",
+    version = "7.7.7",
+    state = "sovereign-operational"
+}));
+app.MapGet("/health/ready", () => Results.Ok(new
+{
+    status = "ready",
+    module = "GenesisBlock07",
+    version = "7.7.7",
+    signatoryChain = "active"
+}));
+app.MapGet("/health/live", () => Results.Ok(new
+{
+    status = "live",
+    module = "GenesisBlock07",
+    version = "7.7.7",
+    genesisMode = true
+}));
+
+// LICK Authentication Endpoint
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) =>
+{
+    var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+    var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+    var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
+
+    context.Response.Headers["x-sentinel-trace"] = traceId;
+
+    var isAuthenticated = false;
+    var authMessage = "LICK authentication required";
+
+    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
+    {
+        if (long.TryParse(timestamp, out var ts))
+        {
+            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
+            authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
+
+            if (auditTrail != null)
+            {
+                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
+                {
+                    module = "GenesisBlock07",
+                    traceId,
+                    lickVariant,
+                    timestamp = ts
+                });
+            }
+        }
+        else
+        {
+            authMessage = "Invalid timestamp format";
+        }
+    }
+
+    return Results.Ok(new
+    {
+        status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
+        authenticated = isAuthenticated,
+        authMessage,
+        traceId,
+        module = "GenesisBlock07",
+        version = "7.7.7",
+        lickVariant
+    });
+});
+
+app.Run();

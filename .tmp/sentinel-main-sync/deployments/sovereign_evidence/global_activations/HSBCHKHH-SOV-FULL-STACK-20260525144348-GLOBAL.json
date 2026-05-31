@@ -1,0 +1,1502 @@
+{
+  "swift": "HSBCHKHH",
+  "bank": "HSBC Hong Kong",
+  "currency": "HKD",
+  "account": "124410986388",
+  "correlationId": "SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+  "orchestrateAllHttp": 200,
+  "corridorOk": true,
+  "phaseSummary": {
+    "orchestrate_all": "ok",
+    "proof_of_truth": "ok",
+    "live_handshake": "ok",
+    "provision_global": "ok",
+    "quantum_handshake": "ok",
+    "ob_sync": "ok",
+    "ob_institution": "ok",
+    "bank_bridge": "warning",
+    "pool_register": "warning",
+    "pool_snapshot": "warning",
+    "credit_allocate": "warning",
+    "od_activate": "ok",
+    "credit_line_activate": "warning",
+    "unify_sync": "warning",
+    "unify_orchestrate": "warning",
+    "unify_validation_gate": "warning",
+    "sovereign_ledger_sync": "warning",
+    "bank_reg": "ok",
+    "bank_pair": "ok",
+    "ul_bridge_health": "ok",
+    "ul_bridge_anchor": "ok",
+    "ul_bridge_sync": "ok",
+    "ul_bridge_run_all": "fail",
+    "sov_pipeline": "ok",
+    "bank_bridge_retrieve": "ok"
+  },
+  "phaseStats": {
+    "ok": 15,
+    "warning": 9,
+    "fail": 1
+  },
+  "phases": {
+    "orchestrate_all": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "phasesCompleted": 10,
+        "phases": {
+          "proofOfTruth": "ok",
+          "liveHandshake": "ok",
+          "dualApprovals": "ok",
+          "bicRouting": "ok",
+          "attestations": "ok",
+          "provision": "ok",
+          "reconcile": "ok",
+          "audit": "ok",
+          "report": "ok",
+          "broadcast": "ok"
+        },
+        "signoffGapDetails": {
+          "subjectId": "HSBCHKHH",
+          "totalGates": 8,
+          "satisfiedGates": 8,
+          "pendingGates": 0,
+          "allHumanSigned": true,
+          "allIntegrationGatesSigned": true,
+          "gates": [
+            {
+              "gateType": "ceo_cfo_quorum",
+              "description": "CEO + CFO quorum (treasury / emergency payroll)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-C55EA1A1759F",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/ceo_cfo_quorum.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9829241Z"
+            },
+            {
+              "gateType": "four_signatory",
+              "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5395F95A423E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/four_signatory.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9839046Z"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "description": "2-of-N bank officers (welcome-pack templates)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-8F3B770F9C21",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_officers_2ofn.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9848474Z"
+            },
+            {
+              "gateType": "admin_approval",
+              "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-DAEB92EF7023",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/admin_approval.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9769509Z"
+            },
+            {
+              "gateType": "bank_operations",
+              "description": "Bank Operations human integration signoff",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-14EF83B58AE0",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_operations.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9790211Z"
+            },
+            {
+              "gateType": "bank_signatories",
+              "description": "Bank Signatories mandate countersignature",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-FFA67250A1F4",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_signatories.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9799460Z"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "description": "Regulatory (SARB) filing confirmation",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-3322AF286E8C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/regulatory_sarb.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9808540Z"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F3C5476018F5",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/korenet_treasury_process_ack.json",
+              "attestedAtUtc": "2026-05-25T14:45:33.9818670Z"
+            }
+          ],
+          "humanGaps": [
+            {
+              "party": "Bank Operations",
+              "gateType": "bank_operations",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_operations.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_operations.json"
+            },
+            {
+              "party": "Bank Signatories",
+              "gateType": "bank_signatories",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_signatories.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_signatories.json"
+            },
+            {
+              "party": "Regulatory (SARB)",
+              "gateType": "regulatory_sarb",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/regulatory_sarb.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/regulatory_sarb.json"
+            },
+            {
+              "party": "KoreNet Treasury (Guy Vandal process_ack)",
+              "gateType": "korenet_treasury_process_ack",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/korenet_treasury_process_ack.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/korenet_treasury_process_ack.json"
+            }
+          ]
+        },
+        "signoffRecording": {
+          "subjectId": "HSBCHKHH",
+          "recorded": 8,
+          "failed": 0,
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-DAEB92EF7023",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-14EF83B58AE0",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-FFA67250A1F4",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-3322AF286E8C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-F3C5476018F5",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-C55EA1A1759F",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5395F95A423E",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-8F3B770F9C21",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/bank_officers_2ofn.json"
+            }
+          ]
+        },
+        "status": "RUN_ALL_COMPLETE",
+        "timestamp": "2026-05-25T14:45:33.9852418Z"
+      }
+    },
+    "proof_of_truth": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "entityId": "HSBCHKHH_CORRIDOR",
+        "koreId": "HSBCHKHH_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "kipStepsCompleted": 5,
+        "unifiedViewServicesSynced": 5,
+        "overrideSoftPass": false,
+        "warnings": [],
+        "status": "PROOF_OF_TRUTH_VERIFIED",
+        "timestamp": "2026-05-25T14:45:34.5740463Z"
+      }
+    },
+    "live_handshake": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "handshakeId": "QH-20260525144535-7780b688d1a14a4e9c43fb01e285dc77",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "entityId": "HSBCHKHH_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "2ad59d2fe429175de8e701905324d52e5dc492b546fc53ca6a9c8a975e182f7c",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "status": "LIVE_HANDSHAKE_COMPLETE",
+        "timestamp": "2026-05-25T14:45:35.0243806Z"
+      }
+    },
+    "provision_global": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-65B1FA1C-65CD",
+            "primaryDomain": "bank-onboard-hsbchkhh.kore.cloud",
+            "adminDomain": "admin.bank-onboard-hsbchkhh.kore.cloud",
+            "message": "Entity already provisioned"
+          },
+          "bankCrossIntegration": {
+            "allSucceeded": true,
+            "results": [
+              {
+                "targetService": "SecurityEnforcement",
+                "operation": "zero_trust_policy_check",
+                "success": true,
+                "status": "completed",
+                "details": "SecurityEnforcement integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.6106497Z"
+              },
+              {
+                "targetService": "RiskEngine",
+                "operation": "risk_assessment",
+                "success": true,
+                "status": "completed",
+                "details": "RiskEngine integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.6704068Z"
+              },
+              {
+                "targetService": "CompliancePolicy",
+                "operation": "framework_compliance_check",
+                "success": true,
+                "status": "completed",
+                "details": "CompliancePolicy integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.71713Z"
+              },
+              {
+                "targetService": "GovernanceAudit",
+                "operation": "audit_trail_registration",
+                "success": true,
+                "status": "completed",
+                "details": "GovernanceAudit integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.7570214Z"
+              },
+              {
+                "targetService": "CredentialLifecycle",
+                "operation": "credential_preparation",
+                "success": true,
+                "status": "completed",
+                "details": "CredentialLifecycle integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.8049475Z"
+              },
+              {
+                "targetService": "ThreatDefense",
+                "operation": "threat_posture_check",
+                "success": true,
+                "status": "completed",
+                "details": "ThreatDefense integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.8478189Z"
+              },
+              {
+                "targetService": "Orchestration",
+                "operation": "workflow_registration",
+                "success": true,
+                "status": "completed",
+                "details": "Orchestration integration completed successfully",
+                "completedAt": "2026-05-25T14:45:35.8882626Z"
+              }
+            ],
+            "totalIntegrations": 7,
+            "succeededCount": 7,
+            "failedCount": 0,
+            "completedAt": "2026-05-25T14:45:35.8882691Z"
+          },
+          "credentialProvisioning": {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "Step credential_provisioning completed successfully",
+            "startedAt": "2026-05-25T14:45:35.9271214Z",
+            "completedAt": "2026-05-25T14:45:35.9461198Z"
+          },
+          "activation": {
+            "stepName": "activation",
+            "stepOrder": 13,
+            "status": "completed",
+            "details": "Step activation completed successfully",
+            "startedAt": "2026-05-25T14:45:36.003413Z",
+            "completedAt": "2026-05-25T14:45:36.0266254Z"
+          },
+          "validationGate": {
+            "applicationId": "BANK-ONBOARD-HSBCHKHH",
+            "passed": false,
+            "overallResult": "fail",
+            "checks": [
+              {
+                "checkName": "uv_checks_complete",
+                "passed": true,
+                "details": "45/150 UV checks passed"
+              },
+              {
+                "checkName": "lick_signatures_active",
+                "passed": false,
+                "details": "0 active LICK signatures"
+              },
+              {
+                "checkName": "cross_integrations_complete",
+                "passed": true,
+                "details": "805/805 integrations completed"
+              },
+              {
+                "checkName": "risk_score_acceptable",
+                "passed": true,
+                "details": "Risk score: 0.00"
+              },
+              {
+                "checkName": "monitoring_active",
+                "passed": true,
+                "details": "Monitoring pipeline active and operational"
+              },
+              {
+                "checkName": "audit_trail_intact",
+                "passed": true,
+                "details": "Immutable audit trail verified with SHA-256 integrity chain"
+              }
+            ],
+            "totalChecks": 6,
+            "passedChecks": 5,
+            "failedChecks": 1,
+            "executedAt": "2026-05-25T14:45:36.0634519Z"
+          }
+        },
+        "status": "PROVISIONED",
+        "timestamp": "2026-05-25T14:45:36.1643047Z"
+      }
+    },
+    "quantum_handshake": {
+      "path": "/api/v1/quantum/handshake",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "sessionId": "QH-HSBCHKHH",
+        "handshakeId": "QH-20260525144536-4249862eb4dc4aa0a5958f20a36aca5b",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-HSBCHKHH",
+        "algorithm": "Kyber-1024",
+        "quantumResistant": true,
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "9d60fdb1fb21ee668c3f24460d9588215f6232d1a568160c1e22de51fc035da8",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "handshakeComplete": true,
+        "establishedAt": "2026-05-25T14:45:36.6875783Z"
+      }
+    },
+    "ob_sync": {
+      "path": "/api/open-banking/sync/accounts",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "bank_swift": "HSBCHKHH",
+        "accounts": [
+          {
+            "account": "124410986388",
+            "currency": "HKD",
+            "type": "NOSTRO",
+            "relationship_manager": "David Wong",
+            "bank_officer": "Emily Tan"
+          }
+        ],
+        "sync_timestamp": "2026-05-25T14:45:37.1987736Z",
+        "lick_validated": true
+      }
+    },
+    "ob_institution": {
+      "path": "/api/v1/open-banking/institution/HSBCHKHH/accounts",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "source": "OpenBanking",
+        "dataSources": [
+          "CoreLedger",
+          "Vault"
+        ],
+        "version": "v1",
+        "swiftCode": "HSBCHKHH",
+        "authentication": "SOVEREIGN_OVERRIDE",
+        "authMetadata": {
+          "lickVariant": "standard",
+          "uvMode": "full",
+          "quantumHandshake": false,
+          "omnivision": false,
+          "availableVariants": 34,
+          "availableUvModes": 18
+        },
+        "timestamp": "2026-05-25T14:45:37.8590754Z",
+        "totalAccounts": 5,
+        "accounts": [
+          {
+            "accountId": "KORE-OPS-1-HSBC-HK",
+            "accountNumber": "124410986389",
+            "accountName": "Kore Operations 1",
+            "accountType": "TRANSACTIONAL",
+            "balance": 0,
+            "currency": "HKD",
+            "status": "ACTIVE",
+            "owner": "Kore Operations 1",
+            "dateOpened": "2026-05-25T14:45:37.8034057Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "HSBCHKHH",
+            "bank": "HSBC Hong Kong"
+          },
+          {
+            "accountId": "SOV-HSBCHKHH-124410986388",
+            "accountNumber": "124410986388",
+            "accountName": "Kore Collective \u2014 HSBC HK Sovereign Corridor",
+            "accountType": "NOSTRO",
+            "balance": 0,
+            "currency": "HKD",
+            "status": "ACTIVE",
+            "owner": "Kore Collective \u2014 HSBC HK Sovereign Corridor",
+            "dateOpened": "2026-05-25T14:45:37.8034058Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "HSBCHKHH",
+            "bank": "HSBC Hong Kong"
+          },
+          {
+            "accountId": "HSBC-HK-NOSTRO-SOVEREIGN-20260521",
+            "accountNumber": "HSBC-HK-NOSTRO-SOVEREIGN-20260521",
+            "accountName": "HSBC HK Sovereign Nostro Pool",
+            "accountType": "NOSTRO",
+            "balance": 0,
+            "currency": "HKD",
+            "status": "ACTIVE",
+            "owner": "HSBC HK Sovereign Nostro Pool",
+            "dateOpened": "2026-05-25T14:45:37.8034059Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "HSBCHKHH",
+            "bank": "HSBC Hong Kong"
+          },
+          {
+            "accountId": "SOV-HSBCHKHH-VOSTRO",
+            "accountNumber": "HSBCHKHH-VOSTRO-001",
+            "accountName": "Kore Collective \u2014 HSBC HK Vostro",
+            "accountType": "VOSTRO",
+            "balance": 0,
+            "currency": "HKD",
+            "status": "ACTIVE",
+            "owner": "Kore Collective \u2014 HSBC HK Vostro",
+            "dateOpened": "2026-05-25T14:45:37.8034061Z",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": "HSBCHKHH",
+            "bank": "HSBC Hong Kong"
+          },
+          {
+            "accountId": "KORE-VLT-BED8B0CA-DD02",
+            "accountNumber": "KORE-VLT-BED8B0CA-DD02",
+            "accountName": "HSBC Hong Kong Treasury",
+            "accountType": "TREASURY",
+            "balance": 1000000000,
+            "currency": "HKD",
+            "status": "ACTIVE",
+            "owner": "system",
+            "dateOpened": "2025-12-07T00:12:29+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          }
+        ]
+      }
+    },
+    "bank_bridge": {
+      "path": "/api/v1/BankBridge/accounts/124410986388/details",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_register": {
+      "path": "/api/v1/credit/pools",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_snapshot": {
+      "path": "/api/v1/credit/pools/POOL-HSBCHKHH/snapshot",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "credit_allocate": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "success": false,
+        "error": "Insufficient liquidity pool capacity. Available: 0.00 HKD, Requested: 25,000,000.00 HKD",
+        "allocationId": "ALLOC-HSBCHKHH-986388",
+        "status": "INSUFFICIENT_CAPACITY",
+        "liquidityPoolId": "POOL-HSBCHKHH",
+        "liquidityPoolName": "HSBC Holdings plc Sovereign Pool",
+        "poolAvailableCapacity": 0.0
+      }
+    },
+    "od_activate": {
+      "path": "/api/v1/bank-proxy/overdraft/activate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "overdraftId": "KORE-OD-HSBCHKHH-9179ADCB0776",
+        "reference": "KORE-OD-HSBCHKHH-9179ADCB0776",
+        "status": "ACTIVATED",
+        "bank_side_status": "ACTIVATED",
+        "bank_channel_status": "ACTIVE",
+        "account_number": "124410986388",
+        "swift_code": "HSBCHKHH",
+        "overdraft_limit": 25000000,
+        "currency": "HKD",
+        "channel": "KORENET_BANK_PROXY",
+        "sovereign_override": true,
+        "activated_at": "2026-05-25T14:45:40.3627633Z",
+        "message": "Overdraft activation processed via KoreNet bank proxy for HSBCHKHH"
+      }
+    },
+    "credit_line_activate": {
+      "path": "/api/CreditLineActivation/activate",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_sync": {
+      "path": "/api/Unify/cross-integration/sync",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_orchestrate": {
+      "path": "/api/Unify/orchestrate-integrate-all",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_validation_gate": {
+      "path": "/api/Unify/validation-gate/HSBCHKHH_CORRIDOR",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "sovereign_ledger_sync": {
+      "path": "/api/v1/sovereign/ledger/sync",
+      "method": "POST",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "bank_reg": {
+      "path": "/api/v1/sovereign/stack/bank-registration/register",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-REG-HSBCHKHH-9DE0DCB7",
+        "vaultId": "HSBCHKHH_CORRIDOR",
+        "swiftCode": "HSBCHKHH",
+        "bankName": "HSBC Hong Kong",
+        "accountNumber": "124410986388",
+        "jurisdiction": "HongKong",
+        "status": "REGISTERED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:45:43.4123260Z"
+      }
+    },
+    "bank_pair": {
+      "path": "/api/v1/sovereign/stack/bank-registration/pair",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-HSBCHKHH-FAB36C9D",
+        "vaultId": "HSBCHKHH_CORRIDOR",
+        "swiftCode": "HSBCHKHH",
+        "bankName": "HSBC Hong Kong",
+        "accountNumber": "124410986388",
+        "status": "PAIRED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:45:43.8889110Z"
+      }
+    },
+    "ul_bridge_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": false,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-25T14:45:44.3671090Z"
+      }
+    },
+    "ul_bridge_anchor": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "anchorHash": "0x1fe7a1333c66da4382ff7c3c57cb8c5467d4f2d9943f05a958b5f1405c05d014",
+        "txId": "0xd7aa433e48f277ce60cd0f958d640a7c9c3d2e04083bc4683ae787700539540e",
+        "network": "korechain-mainnet",
+        "entryId": "ULB-c675d00e8a64cbeea5dbf3e7",
+        "koreId": "HSBCHKHH_CORRIDOR",
+        "timestamp": "2026-05-25T14:45:44.9462600Z"
+      }
+    },
+    "ul_bridge_sync": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "ledgerId": "LEDGER-SETTLEMENTS",
+        "recordsSynced": 1000,
+        "timestamp": "2026-05-25T14:45:45.4130706Z"
+      }
+    },
+    "ul_bridge_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-25T14:45:53.1605507Z"
+      }
+    },
+    "sov_pipeline": {
+      "path": "/api/v1/sovereign/pipeline/account-orchestrator",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "ORCHESTRATED",
+        "run_id": "SAO-FB1DD81C56DB",
+        "accounts_synced": 72,
+        "types_processed": [
+          "sender",
+          "beneficiary",
+          "pool",
+          "nostro",
+          "vostro"
+        ],
+        "all_balanced": true,
+        "discrepancies": 0,
+        "service": "SovereignPipeline",
+        "timestamp": "2026-05-25T14:45:53.6178112Z"
+      }
+    },
+    "bank_bridge_retrieve": {
+      "path": "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "documentType": "SOVEREIGN_STACK_FULL_BILATERAL_PACK",
+        "unifiedPackId": "UNI-STACK-F3DF0E72",
+        "corePackId": "UNI-STACK-F3DF0E72",
+        "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+        "koreId": "HSBCHKHH_CORRIDOR",
+        "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+        "senderCoreDocumentTypes": [
+          "mt900Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "statementExtract"
+        ],
+        "receiverCoreDocumentTypes": [
+          "mt910Confirmation",
+          "mt950Statement",
+          "inboundSettlementConfirmation",
+          "statementExtract"
+        ],
+        "roleCorrectDocumentTypes": [
+          "proofOfPayment",
+          "mt103Confirmation",
+          "mt900Confirmation",
+          "mt910Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "inboundSettlementConfirmation",
+          "statementExtract",
+          "ackReply",
+          "pain001Initiation",
+          "pain002Status",
+          "pacs008Instruction",
+          "pacs002Status"
+        ],
+        "sovereignStackExecution": {
+          "lick": {
+            "authenticated": true,
+            "variants": 35,
+            "signature": "a5ea238568dfa6980fc634dcc937285f3a5ccf574fe7e3f93b1162c692e641eb",
+            "signerId": "BankBridge-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "keyRotated": false,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:45:54.069514Z"
+          },
+          "uv": {
+            "visible": true,
+            "modes": 20,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "systemHealth": "HEALTHY",
+            "activeAlerts": 1,
+            "escrowsActive": 12,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:45:54.3155148Z"
+          },
+          "crossIntegration": {
+            "synced": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "ULL",
+              "MasterVault"
+            ],
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:45:54.3157296Z"
+          },
+          "orchestrator": {
+            "executed": true,
+            "workflow": "complete",
+            "escrowContract": true,
+            "koreRouter": true,
+            "lick_signature": "d01f505589d1a21c73f3f3e088486178b329e63676a4e7d12ece8045ff25cd43",
+            "signerId": "BankBridge-orchestrator",
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:45:54.3160616Z"
+          },
+          "degradedSteps": []
+        },
+        "sovereignStack": {
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED"
+        },
+        "senderBank": {
+          "bankSide": "sender",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "proofOfPayment": {
+              "success": true,
+              "documentType": "PROOF_OF_PAYMENT",
+              "documentId": "POP-A355EEA3",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "branch": "FNB South Africa - Core Banking",
+              "bankOfficer": "KORENET OPERATIONS",
+              "transactionRef": "HSBCHKHH_CORRIDOR",
+              "amount": "0",
+              "currency": "HKD",
+              "amountInWords": "HKD 0",
+              "valueDate": "2026-05-25",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "reference": "HSBCHKHH_CORRIDOR",
+              "settlementType": "DOMESTIC EFT / LEDGER CREDIT",
+              "status": "PAYMENT CONFIRMED AND APPLIED",
+              "certifiedBy": "KORENET OPERATIONS",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3163398Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-235F665C",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "1b3ac6fada7293f7b7d202541d6f3e632671311f3dc62c7ed9422f171c4d6043",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3163927Z"
+              }
+            },
+            "mt103Confirmation": {
+              "success": true,
+              "documentType": "MT103_CONFIRMATION",
+              "documentId": "MT103-F5787D92",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "MT103",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "remittanceInfo": "HSBCHKHH_CORRIDOR",
+              "status": "CONFIRMED",
+              "swiftReference": "SWIFT-20260525-MT103-F5787D92",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3166017Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-96BE0DCE",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "5ce81e250c887193e784fdd60a95e208352ec36372af174b33105c3b92899ecc",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3166378Z"
+              }
+            },
+            "mt900Confirmation": {
+              "success": true,
+              "documentType": "MT900_CONFIRMATION_OF_DEBIT",
+              "documentId": "MT900-B3F19D5C",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "MT900",
+              "documentRole": "ORDERING_DEBIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "creditAmount": "0.00",
+              "debitAmount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "HSBCHKHH_CORRIDOR",
+              "relatedReference": "HSBCHKHH_CORRIDOR",
+              "status": "DEBIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3167096Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-3F01E50E",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "58845d175205f364250c75112fc596d4d442e96eed983b85a06b0bae8bb2ec98",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3167522Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-92FDFBA5",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "currency": "HKD",
+              "entryDirection": "DEBIT",
+              "statementNumber": "STM950-20260525-SENDER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-SENDER\r\n:25:\r\n:28C:00001/001\r\n:60F:CHKD0,00\r\n:61:20260525D0NTRFNONREF//HSBCHKHH_CORRIDOR\r\n:62F:CHKD0\r\n",
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3168427Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-9356516A",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "5e8366677b403dca3205489e3d1afae45f92de339cd792460221318cd29f236f",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3168696Z"
+              }
+            },
+            "outboundPaymentConfirmation": {
+              "success": true,
+              "documentType": "OUTBOUND_PAYMENT_CONFIRMATION",
+              "documentId": "SC-75591738",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "OUTBOUND PAYMENT CONFIRMATION",
+              "documentRole": "ORDERING_DEBIT_DISPATCH",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "settlementDate": "",
+              "clearingSystem": "FNB INTERNATIONAL CLEARING",
+              "reference": "HSBCHKHH_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "DEBIT_DISPATCHED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3170612Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-79F01F82",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "9e44d61b8005174d142577908265b31814b957dd9e96e7b7e0e18c25fefbb273",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3170975Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-395DE941",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "statementNumber": "STM-20260525-SENDER",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "DEBIT HSBCHKHH_CORRIDOR",
+              "entryDirection": "DEBIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "HKD",
+              "entryCount": 1,
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:45:54.3171481Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-79F375D6",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "50b5fd8c26847cb5666594f43902d557003206196cd5576243ae58cb0a814b7f",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3171865Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-B10A6E17",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144554",
+              "ackTimestamp": "2026-05-25T14:45:54.3172629Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:45:54.3172632Z",
+              "service": "BankBridge"
+            },
+            "pain001Initiation": {
+              "success": true,
+              "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+              "documentId": "PAIN001-920C5E69",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "pain.001.001.09",
+              "documentRole": "ORDERING_INITIATION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "HSBCHKHH_CORRIDOR",
+              "groupStatus": "ACTC",
+              "transactionStatus": "ACTC",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_PREPARED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>HSBCHKHH_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:45:54.3173104Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>0</CtrlSum>\r\n      <InitgPty><Nm>KORE COLLECTIVE (PTY) LTD</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>HSBCHKHH_CORRIDOR-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-25</ReqdExctnDt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN></IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>HSBCHKHH_CORRIDOR</EndToEndId><UETR>RETRIEVE-HSBCHKHH-124410986388</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"HKD\">0</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm></Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN></IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3173140Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-EC3CCEEA",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "94a4e4899b7ea603f3aa94fea2ab3a2b260ca822df306009f5c9f0b79ac71439",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3173747Z"
+              }
+            },
+            "pain002Status": {
+              "success": true,
+              "documentType": "PAIN002_CUSTOMER_PAYMENT_STATUS",
+              "documentId": "PAIN002-2150F588",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "pain.002.001.10",
+              "documentRole": "ORDERING_INITIATION_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "HSBCHKHH_CORRIDOR",
+              "groupStatus": "ACCP",
+              "transactionStatus": "ACTC",
+              "statusReason": "AcceptedCustomerProfile",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3174239Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-564DC918",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "65dba64216948a94cd5d53ac8eceafcfae7dbd089563256b1fec1568fc4b4e64",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3174577Z"
+              }
+            },
+            "pacs008Instruction": {
+              "success": true,
+              "documentType": "PACS008_FI_CREDIT_TRANSFER",
+              "documentId": "PACS008-D308BA24",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "pacs.008.001.08",
+              "documentRole": "ORDERING_SETTLEMENT_INSTRUCTION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "HSBCHKHH_CORRIDOR",
+              "groupStatus": "ACSP",
+              "transactionStatus": "ACSP",
+              "settlementMethod": "CLRG",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_INSTRUCTION_ISSUED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\r\n  <FIToFICstmrCdtTrf>\r\n    <GrpHdr>\r\n      <MsgId>PACS008-HSBCHKHH_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:45:54.3175375Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\r\n    </GrpHdr>\r\n    <CdtTrfTxInf>\r\n      <PmtId><EndToEndId>HSBCHKHH_CORRIDOR</EndToEndId><UETR>RETRIEVE-HSBCHKHH-124410986388</UETR></PmtId>\r\n      <IntrBkSttlmAmt Ccy=\"HKD\">0</IntrBkSttlmAmt>\r\n      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>\r\n      <InstdAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstdAgt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <Cdtr><Nm></Nm></Cdtr>\r\n    </CdtTrfTxInf>\r\n  </FIToFICstmrCdtTrf>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3175397Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-01AB10FD",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "abf20d76f218d93d4a8d9e855b26e87cd3e499c0a27a9df2a2269db91510e66a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3175749Z"
+              }
+            }
+          }
+        },
+        "receiverBank": {
+          "bankSide": "receiver",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "mt910Confirmation": {
+              "success": true,
+              "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+              "documentId": "MT910-D4C847B7",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "MT910",
+              "documentRole": "BENEFICIARY_CREDIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "",
+              "entryDirection": "CREDIT",
+              "creditAmount": "0",
+              "debitAmount": "0.00",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "HSBCHKHH_CORRIDOR",
+              "relatedReference": "HSBCHKHH_CORRIDOR",
+              "status": "CREDIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3176385Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-69A7C324",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "2326571b5a4af816879a3b377a78cd348df861a918aa22dd9b331ed5409e6870",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3176707Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-8B63989A",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "currency": "HKD",
+              "entryDirection": "CREDIT",
+              "statementNumber": "STM950-20260525-RECEIVER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-RECEIVER\r\n:25:\r\n:28C:00001/001\r\n:60F:CHKD0,00\r\n:61:20260525C0NTRFNONREF//HSBCHKHH_CORRIDOR\r\n:62F:CHKD0\r\n",
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3178216Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-D9F57C89",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "0b3711d7ea65e656bc1d27e93bba8a0fc34a0bd1a38b94fd1a7a126e2ebc10bd",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3178464Z"
+              }
+            },
+            "inboundSettlementConfirmation": {
+              "success": true,
+              "documentType": "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION",
+              "documentId": "SC-2C67A8F3",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "INBOUND CREDIT SETTLEMENT CONFIRMATION",
+              "documentRole": "BENEFICIARY_CREDIT_SETTLEMENT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "",
+              "entryDirection": "CREDIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "settlementDate": "2026-05-25",
+              "clearingSystem": "TARGET2 / SWIFT",
+              "reference": "HSBCHKHH_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "SETTLED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3180743Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-24F6A9F1",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "881fc11907bfa7ddc78de37159a10164d7ecfd4397678ac89196163aed41f86c",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3181093Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-D9A1CB4F",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "statementNumber": "STM-20260525-RECEIVER",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "HSBCHKHH_CORRIDOR",
+              "entryDirection": "CREDIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "HKD",
+              "entryCount": 1,
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:45:54.3183147Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-90AD0C58",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "03ec9fa8576caaf1fd9eed31fb47146878a06ed4700556055208ea0fb6efd891",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3183414Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-416BF851",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144554",
+              "ackTimestamp": "2026-05-25T14:45:54.3185490Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:45:54.3185495Z",
+              "service": "BankBridge"
+            },
+            "pacs002Status": {
+              "success": true,
+              "documentType": "PACS002_FI_PAYMENT_STATUS",
+              "documentId": "PACS002-12ADE75D",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-HSBCHKHH-124410986388",
+              "koreId": "HSBCHKHH_CORRIDOR",
+              "messageType": "pacs.002.001.10",
+              "documentRole": "BENEFICIARY_SETTLEMENT_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "HSBCHKHH_CORRIDOR",
+              "groupStatus": "ACCC",
+              "transactionStatus": "ACCC",
+              "statusReason": "SettlementCompleted",
+              "amount": "0",
+              "currency": "HKD",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:45:54.3188041Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144554-2E13036E",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "bcbc5701bf05cc3cc15a9a93fbddca54b52efaa83d95f389ced69798419ba55a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:45:54.3188349Z"
+              }
+            }
+          }
+        },
+        "issuedAt": "2026-05-25T14:45:54.3190810Z",
+        "service": "BankBridge",
+        "unifiedSovereignSeal": {
+          "sealId": "SEAL-20260525144554-4CCC84D3",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "bcf295d5654d77de9d8853c8556c01e434fdffc3844fb4d1770f2595adc33618",
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "sealedAt": "2026-05-25T14:45:54.3190790Z"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-05-25T14:45:54.327973+00:00"
+}

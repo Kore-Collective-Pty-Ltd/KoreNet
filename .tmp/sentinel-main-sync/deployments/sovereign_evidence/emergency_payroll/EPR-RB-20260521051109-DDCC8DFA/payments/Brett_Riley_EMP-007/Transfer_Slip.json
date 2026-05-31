@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-4758C51D",
+  "bankSide": "sender",
+  "uetr": "08a4a466-ae44-4878-85ca-c91355744de6",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-007",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "3566734.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Brett Riley",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-007",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:21Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-4758C51D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e43719e59981ac21ce2e728203c72c50907c850ad90d4c60694ec36517957c4d",
+    "lickVersion": "V6"
+  }
+}

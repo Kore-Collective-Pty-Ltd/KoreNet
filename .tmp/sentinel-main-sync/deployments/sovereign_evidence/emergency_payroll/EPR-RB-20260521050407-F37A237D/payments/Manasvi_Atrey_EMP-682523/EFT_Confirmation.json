@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-DC5A34CA",
+  "bankSide": "sender",
+  "uetr": "2c3a7841-ab1a-42e6-9146-da7ed5e11c02",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-682523",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51600.00",
+  "currency": "USD",
+  "beneficiaryName": "Manasvi Atrey",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:07Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-DC5A34CA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9cbc22f7f8dc94f7beb4f70ac6b481279cc141a7eb1a9ac8d4a4e24b78235044",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

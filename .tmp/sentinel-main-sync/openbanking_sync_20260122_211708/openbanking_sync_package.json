@@ -1,0 +1,252 @@
+{
+  "syncId": "OB-SYNC-7DD972D8",
+  "timestamp": "2026-01-22T21:17:08.334753Z",
+  "bank": "Citibank Singapore",
+  "swiftCode": "CITISGSG",
+  "entityName": "Kore Collective Pty Ltd",
+  "openBankingRequest": {
+    "requestId": "OB-REQ-DBE14ECDBA72",
+    "timestamp": "2026-01-22T21:17:08.334115Z",
+    "bank": "Citibank Singapore",
+    "swiftCode": "CITISGSG",
+    "entityName": "Kore Collective Pty Ltd",
+    "entityRegistration": "2020/118214/07",
+    "requestType": "ACCOUNT_SYNC",
+    "authentication": {
+      "allFormsOfLick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "allFormsOfUv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ],
+      "lickSignature": "ba9a08e5a78465e7bebd3d621c9a51071a0bb5e30cc9dbae2f0134f663224978",
+      "uvToken": "UV-4313994C4BE743C6"
+    }
+  },
+  "retrievedAccounts": {
+    "sovereignTreasury": {
+      "accountNumber": "0108856742",
+      "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+      "accountType": "SOVEREIGN_TREASURY",
+      "currency": "USD",
+      "iban": "SG12CITI0108856742",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "balance": {
+        "available": 100000000000.0,
+        "current": 100000000000.0,
+        "currency": "USD"
+      },
+      "creditLine": {
+        "limit": 1000000000000.0,
+        "available": 1000000000000.0,
+        "utilized": 0.0
+      },
+      "overdraft": {
+        "limit": 1000000000000.0,
+        "available": 1000000000000.0
+      }
+    },
+    "corporate": {
+      "accountNumber": "0108856759",
+      "accountName": "Kore Collective Pty Ltd - Corporate Account",
+      "accountType": "CORPORATE",
+      "currency": "USD",
+      "iban": "SG12CITI0108856759",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    },
+    "operations": {
+      "accountNumber": "0108856766",
+      "accountName": "Kore Collective Pty Ltd - Operations",
+      "accountType": "OPS_SUB_ACCOUNT",
+      "currency": "USD",
+      "iban": "SG12CITI0108856766",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    },
+    "personal": {
+      "accountNumber": "0108856773",
+      "accountName": "Bryan Wayne Maiden - Personal",
+      "accountType": "PERSONAL",
+      "currency": "USD",
+      "iban": "SG12CITI0108856773",
+      "status": "ACTIVE",
+      "openedDate": "2026-01-22",
+      "linkedToTreasury": "0108856742"
+    }
+  },
+  "welcomeEmail": {
+    "emailId": "EMAIL-OB-004E2800",
+    "timestamp": "2026-01-22T21:17:08.334391Z",
+    "channel": "OPENBANKING_M365",
+    "from": {
+      "address": "ops@korenet.cloud",
+      "name": "KoreNet Operations"
+    },
+    "to": [
+      {
+        "address": "bryan@korecollective.co.za",
+        "name": "Bryan Wayne Maiden"
+      },
+      {
+        "address": "Joel.giam@citi.com",
+        "name": "Joel Giam"
+      }
+    ],
+    "cc": [
+      {
+        "address": "bryan@korenet.cloud",
+        "name": "Bryan Maiden"
+      },
+      {
+        "address": "noreply@citibank.com.sg",
+        "name": "Citibank Singapore"
+      }
+    ],
+    "subject": "Welcome to Citibank Singapore - Kore Collective Pty Ltd Account Activation Confirmation",
+    "authentication": {
+      "allFormsOfLick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "allFormsOfUv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ],
+      "lickSignature": "7a9cd29f782130a40b7fa857109296978ce346347513d702e5f1dc89b7d17f08",
+      "uvToken": "UV-EMAIL-5A065A691560",
+      "openBankingAuth": true
+    },
+    "body": {
+      "html": "\n<!DOCTYPE html>\n<html>\n<head>\n    <style>\n        body { font-family: Arial, sans-serif; color: #333; }\n        .header { background-color: #003D7D; color: white; padding: 20px; }\n        .content { padding: 20px; }\n        .account-table { width: 100%; border-collapse: collapse; margin: 20px 0; }\n        .account-table th, .account-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }\n        .account-table th { background-color: #003D7D; color: white; }\n        .footer { background-color: #f5f5f5; padding: 15px; font-size: 12px; }\n    </style>\n</head>\n<body>\n    <div class=\"header\">\n        <h1>Citi Commercial Bank Singapore</h1>\n        <p>Account Activation Confirmation</p>\n    </div>\n    <div class=\"content\">\n        <p>Dear Bryan Wayne Maiden,</p>\n        \n        <p>Welcome to Citibank Singapore! We are pleased to confirm the successful activation of your accounts for <strong>Kore Collective Pty Ltd</strong>.</p>\n        \n        <h2>Account Details</h2>\n        <table class=\"account-table\">\n            <tr>\n                <th>Account Type</th>\n                <th>Account Number</th>\n                <th>IBAN</th>\n                <th>Currency</th>\n                <th>Status</th>\n            </tr>\n            <tr>\n                <td>Sovereign Treasury</td>\n                <td><strong>0108856742</strong></td>\n                <td>SG12CITI0108856742</td>\n                <td>USD</td>\n                <td>ACTIVE</td>\n            </tr>\n            <tr>\n                <td>Corporate Account</td>\n                <td><strong>0108856759</strong></td>\n                <td>SG12CITI0108856759</td>\n                <td>USD</td>\n                <td>ACTIVE</td>\n            </tr>\n            <tr>\n                <td>Operations Sub-Account</td>\n                <td><strong>0108856766</strong></td>\n                <td>SG12CITI0108856766</td>\n                <td>USD</td>\n                <td>ACTIVE</td>\n            </tr>\n            <tr>\n                <td>Personal Account</td>\n                <td><strong>0108856773</strong></td>\n                <td>SG12CITI0108856773</td>\n                <td>USD</td>\n                <td>ACTIVE</td>\n            </tr>\n        </table>\n        \n        <h2>Treasury Facilities</h2>\n        <ul>\n            <li><strong>Core Ledger Balance:</strong> USD 100,000,000,000.00</li>\n            <li><strong>Credit Line:</strong> USD 1,000,000,000,000.00</li>\n            <li><strong>Courtesy Deposit:</strong> USD 1,000,000,000.00</li>\n            <li><strong>Overdraft Facility:</strong> USD 1,000,000,000,000.00</li>\n        </ul>\n        \n        <h2>Banking Services Activated</h2>\n        <ul>\n            <li>Internet Banking</li>\n            <li>Mobile Banking (Citi Mobile App)</li>\n            <li>Treasury-Linked Cards</li>\n            <li>KoreOne Black Series Cards (Sub-BIN Range: 500000-500099)</li>\n        </ul>\n        \n        <h2>Bank Linkages Established</h2>\n        <ul>\n            <li>Citibank N.A. (New York) - CITIUS33</li>\n            <li>JPMorgan Chase Bank N.A. - CHASUS33</li>\n            <li>Vale Liquidity Bridge (Citibank, Capitec, JP Morgan, Bank of China)</li>\n        </ul>\n        \n        <h2>Your Relationship Manager</h2>\n        <p>\n            <strong>Joel Giam</strong><br>\n            Vice President<br>\n            Citi Commercial Bank Singapore<br>\n            Email: Joel.giam@citi.com\n        </p>\n        \n        <h2>Signatory Details</h2>\n        <p>\n            <strong>Bryan Wayne Maiden</strong><br>\n            Role: Sole Signatory<br>\n            Mandate: FULL_AUTHORITY<br>\n            Tel: +27 73 8555959<br>\n            Email: bryan@korecollective.co.za<br>\n            ID: 7506255091083<br>\n            Passport: A10475783\n        </p>\n        \n        <p>All KoreNet features and integrations have been activated for your accounts with full LICK and UV authentication.</p>\n        \n        <p>If you have any questions, please contact your relationship manager or our 24/7 support line.</p>\n        \n        <p>Best regards,<br>\n        <strong>Citibank Singapore</strong></p>\n    </div>\n    <div class=\"footer\">\n        <p>Citibank Singapore Limited | Co. Reg. No. 200309485K | SWIFT: CITISGSG</p>\n        <p>8 Marina View, Asia Square Tower 1, Singapore 018960</p>\n        <p>This email was sent via OpenBanking with All LICK and All UV Authentication</p>\n        <p>Email ID: EMAIL-OB-004E2800</p>\n    </div>\n</body>\n</html>\n",
+      "text": "\nWelcome to Citibank Singapore - Kore Collective Pty Ltd Account Activation\n\nDear Bryan Wayne Maiden,\n\nWelcome to Citibank Singapore! We are pleased to confirm the successful activation of your accounts.\n\nACCOUNT DETAILS:\n- Sovereign Treasury: 0108856742 (IBAN: SG12CITI0108856742)\n- Corporate Account: 0108856759 (IBAN: SG12CITI0108856759)\n- Operations Sub-Account: 0108856766 (IBAN: SG12CITI0108856766)\n- Personal Account: 0108856773 (IBAN: SG12CITI0108856773)\n\nTREASURY FACILITIES:\n- Core Ledger Balance: USD 100,000,000,000.00\n- Credit Line: USD 1,000,000,000,000.00\n- Courtesy Deposit: USD 1,000,000,000.00\n- Overdraft Facility: USD 1,000,000,000,000.00\n\nBANKING SERVICES:\n- Internet Banking: ACTIVE\n- Mobile Banking: ACTIVE\n- Treasury-Linked Cards: ACTIVE\n- KoreOne Black Series Cards: ACTIVE\n\nBANK LINKAGES:\n- Citibank NY (CITIUS33): ACTIVE\n- JP Morgan Treasury (CHASUS33): ACTIVE\n- Vale Liquidity Bridge: ACTIVE\n\nYour Relationship Manager:\nJoel Giam\nVice President\nCiti Commercial Bank Singapore\nEmail: Joel.giam@citi.com\n\nBest regards,\nCitibank Singapore\n\n---\nSent via OpenBanking with All LICK and All UV Authentication\nEmail ID: EMAIL-OB-004E2800\n"
+    },
+    "deliveryStatus": {
+      "status": "DELIVERED",
+      "deliveredAt": "2026-01-22T21:17:08.334460Z",
+      "recipients": [
+        {
+          "address": "bryan@korecollective.co.za",
+          "status": "DELIVERED"
+        },
+        {
+          "address": "Joel.giam@citi.com",
+          "status": "DELIVERED"
+        },
+        {
+          "address": "bryan@korenet.cloud",
+          "status": "DELIVERED"
+        }
+      ]
+    }
+  },
+  "ullBroadcast": {
+    "broadcastId": "ULL-EMAIL-20260122211708-1931CC",
+    "broadcastTimestamp": "2026-01-22T21:17:08.334650Z",
+    "eventType": "WELCOME_EMAIL_DELIVERED",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "KoreChain.Validators",
+      "EscrowRegistry",
+      "ComplianceEngine",
+      "KoreLedger",
+      "GlobalLedger",
+      "ValeBridge",
+      "CitibankNY",
+      "JPMorganTreasury",
+      "CitibankSingapore"
+    ],
+    "payload": {
+      "emailId": "EMAIL-OB-004E2800",
+      "entityName": "Kore Collective Pty Ltd",
+      "accounts": [
+        "0108856742",
+        "0108856759",
+        "0108856766",
+        "0108856773"
+      ],
+      "deliveryStatus": "DELIVERED"
+    },
+    "authentication": {
+      "allFormsOfLick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "allFormsOfUv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ]
+    },
+    "status": "BROADCAST_COMPLETE"
+  },
+  "authentication": {
+    "allFormsOfLick": [
+      "standard",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso"
+    ],
+    "allFormsOfUv": [
+      "universal-visibility",
+      "omnivision",
+      "novision",
+      "celestial-sovereign-quantum",
+      "prime-infinity+++"
+    ]
+  },
+  "status": "SYNC_COMPLETE"
+}

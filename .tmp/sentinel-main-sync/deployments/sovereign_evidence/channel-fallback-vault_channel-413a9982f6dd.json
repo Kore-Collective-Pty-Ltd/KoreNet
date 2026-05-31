@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "413a9982f6ddd71d7784dacbebadb385cd466de5d4ae63643f3a4ad360a3ba28",
+  "evidence": {
+    "channel": "vault-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "KIP.Agent",
+      "detail": "No API handler for kip-onboarding",
+      "event": "emergency_payroll.kip_onboarding",
+      "runbook_id": "EPR-RB-20260519141040-49FC77BF",
+      "success": true,
+      "waypoint_id": "WP-KIP"
+    }
+  },
+  "lick_signature_hex": "cc81248a1d3d3a43237297f7748b3d483ade4472324538b537914b6da1e9d818"
+}

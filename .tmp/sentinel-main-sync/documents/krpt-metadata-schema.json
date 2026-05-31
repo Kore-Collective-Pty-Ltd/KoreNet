@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KRPT Metadata Schema",
+  "description": "Cryptographic Receipt Token (KRPT) metadata schema for LICK vault operations",
+  "type": "object",
+  "properties": {
+    "krpt_header": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "default": "v1.0.0",
+          "description": "KRPT schema version"
+        },
+        "krpt_id": {
+          "type": "string",
+          "pattern": "^KRPT-[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12}$",
+          "description": "Unique KRPT identifier"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "KRPT creation timestamp"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "KRPT expiration timestamp"
+        },
+        "issuer": {
+          "type": "string",
+          "enum": ["LICK_ENGINE", "KORENET_API", "VAULT_SERVICE"],
+          "description": "KRPT issuing service"
+        }
+      },
+      "required": ["version", "krpt_id", "created_at", "issuer"]
+    },
+    "vault_operation": {
+      "type": "object",
+      "properties": {
+        "vault_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f-]{36}$",
+          "description": "Source vault UUID"
+        },
+        "instruction_type": {
+          "type": "string",
+          "enum": ["transfer", "mint", "burn", "dissolve", "create"],
+          "description": "Type of vault operation"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d{4}$",
+          "description": "Operation amount with 4 decimal precision"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "default": "EUR",
+          "description": "ISO 4217 currency code"
+        },
+        "target_vault_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f-]{36}$",
+          "description": "Target vault UUID (for transfers)"
+        },
+        "operation_reference": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Human-readable operation reference"
+        }
+      },
+      "required": ["vault_id", "instruction_type", "amount", "currency"]
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "description": "List of authorized signers"
+        },
+        "signature_threshold": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Required number of signatures"
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "signer": {
+                "type": "string",
+                "description": "Signer identifier"
+              },
+              "signature": {
+                "type": "string",
+                "pattern": "^0x[a-fA-F0-9]{128,256}$",
+                "description": "Cryptographic signature"
+              },
+              "public_key": {
+                "type": "string",
+                "pattern": "^0x[a-fA-F0-9]{128}$",
+                "description": "Signer's public key"
+              },
+              "algorithm": {
+                "type": "string",
+                "enum": ["RSA-4096", "ECDSA-P256", "Falcon-512"],
+                "default": "RSA-4096"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Signature timestamp"
+              }
+            },
+            "required": ["signer", "signature", "public_key", "algorithm", "timestamp"]
+          }
+        },
+        "authorization_status": {
+          "type": "string",
+          "enum": ["pending", "partial", "complete", "rejected"],
+          "description": "Current authorization status"
+        }
+      },
+      "required": ["signers", "signature_threshold", "authorization_status"]
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "schema_validation": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["passed", "failed", "pending"]
+            },
+            "validator": {
+              "type": "string",
+              "default": "Draft202012Validator"
+            },
+            "validation_timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": ["status", "validator", "validation_timestamp"]
+        },
+        "business_rules": {
+          "type": "object",
+          "properties": {
+            "high_value_check": {
+              "type": "boolean",
+              "description": "Whether high-value validation was required"
+            },
+            "compliance_check": {
+              "type": "boolean",
+              "description": "Whether compliance validation passed"
+            },
+            "risk_assessment": {
+              "type": "string",
+              "enum": ["low", "medium", "high", "prohibited"]
+            }
+          }
+        }
+      },
+      "required": ["schema_validation"]
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "execution_status": {
+          "type": "string",
+          "enum": ["pending", "executing", "completed", "failed", "cancelled"]
+        },
+        "execution_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completion_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transaction_hash": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$",
+          "description": "Blockchain transaction hash"
+        },
+        "block_number": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Block number containing the transaction"
+        },
+        "gas_used": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Gas consumed for blockchain transaction"
+        },
+        "error_message": {
+          "type": "string",
+          "description": "Error message if execution failed"
+        }
+      },
+      "required": ["execution_status"]
+    },
+    "audit_metadata": {
+      "type": "object",
+      "properties": {
+        "audit_id": {
+          "type": "string",
+          "pattern": "^AUD-[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}$",
+          "description": "Unique audit trail identifier"
+        },
+        "compliance_framework": {
+          "type": "string",
+          "default": "LICK_ENGINE_v1.0"
+        },
+        "regulatory_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["AML", "KYC", "SANCTIONS", "PEP", "HIGH_VALUE", "CROSS_BORDER"]
+          }
+        },
+        "retention_period": {
+          "type": "string",
+          "pattern": "^P\\d+Y$",
+          "default": "P7Y",
+          "description": "ISO 8601 duration for record retention"
+        },
+        "encryption_status": {
+          "type": "string",
+          "enum": ["encrypted", "plaintext", "redacted"],
+          "default": "encrypted"
+        }
+      },
+      "required": ["audit_id", "compliance_framework", "encryption_status"]
+    }
+  },
+  "required": ["krpt_header", "vault_operation", "authorization", "validation", "execution", "audit_metadata"],
+  "additionalProperties": false
+}

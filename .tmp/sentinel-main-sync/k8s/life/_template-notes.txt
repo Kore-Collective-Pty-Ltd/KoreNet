@@ -1,0 +1,10 @@
+{{- /*
+  L.I.F.E Platform — Shared Kubernetes Deployment + Service
+  Apply via: kubectl apply -f <module>-deployment.yaml
+  Each module file sets MODULE_NAME, ACR_IMAGE, LAYER.
+  ─────────────────────────────────────────────────────────────
+  Required env substitutions before apply:
+    MODULE_NAME   e.g. acb-module
+    ACR_IMAGE     e.g. korenetprodacr.azurecr.io/acb-module:77.7.1
+    LAYER         e.g. L4-settlement or L3-connectivity
+*/ -}}

@@ -1,0 +1,32 @@
+{
+  "correlationId": "SOV-MS-TB-SURETY-20260521",
+  "generated_at_utc": "2026-05-21T18:20:46Z",
+  "final_output_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\morgan_stanley_final_instruments_20260521_182022",
+  "instruments": [
+    {
+      "type": "TREASURY_BILL",
+      "label": "10B Treasury Bill (1Y 4.25% MS NAM)",
+      "ncd_id": "MSNY-TREA-USD-20260521-4AE866F7",
+      "isin": "NA1165692046",
+      "cusip": "MSNYUS929",
+      "amount_usd": 10000000000,
+      "term_years": 1,
+      "coupon_pct": 4.25,
+      "full_pack_pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\morgan_stanley_final_instruments_20260521_182022\\03_TBILL_Kore_Nation_Final_NCD_Pack_MSNY-TREA-USD-20260521-4AE866F7_Full_Pack.pdf",
+      "evidence_pack_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-TB-SURETY-20260521\\tbill_10b\\pack"
+    },
+    {
+      "type": "SOVEREIGN_SURETY",
+      "label": "2B Sovereign surety (callable, Lloyds 200% wrap)",
+      "ncd_id": "MSNY-SOVE-USD-20260521-970EB0D9",
+      "isin": "NA7700688407",
+      "cusip": "MSNYUS929",
+      "amount_usd": 2000000000,
+      "term_years": 5,
+      "coupon_pct": 5.0,
+      "credit_wrap": "Lloyds Banking Group plc (LOYDGB2LXXX) 200%",
+      "full_pack_pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\morgan_stanley_final_instruments_20260521_182022\\03_SURETY_Kore_Nation_Final_NCD_Pack_MSNY-SOVE-USD-20260521-970EB0D9_Full_Pack.pdf",
+      "evidence_pack_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\morgan_stanley_instruments\\SOV-MS-TB-SURETY-20260521\\sovereign_surety_2b\\pack"
+    }
+  ]
+}

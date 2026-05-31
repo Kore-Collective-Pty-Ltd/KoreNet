@@ -1,0 +1,97 @@
+"""Wells Fargo Bank, N.A. account data for statement generation."""
+
+BANK_CONFIG = {
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "bank_legal_name": "Wells Fargo Bank, National Association",
+    "registration": "OCC-Charter-1",
+    "swift_code": "WFBIUS6S",
+    "branch_code": "121000248",
+    "branch_name": "Wells Fargo Corporate Treasury",
+    "branch_address": "420 Montgomery Street, San Francisco, CA 94104, United States",
+    "fsp_number": "N/A",
+    "regulatory_body": "Office of the Comptroller of the Currency (OCC)",
+    "phone": "+1 800 869 3557",
+    "fax": "+1 415 396 7152",
+    "brand_color": "#BB0000",
+}
+
+TREASURY_ACCOUNTS = [
+    {
+        "account_id": "WF-TREASURY-USD-MAIN",
+        "account_number": "WF-SPV-40B-USD-001",
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_type": "Sovereign Treasury Account",
+        "category": "TREASURY",
+        "currency": "USD",
+        "balance": "40000000000.00",
+        "credit_line": "120000000000.00",
+        "credit_line_type": "Sovereign Treasury Credit Facility",
+        "liquidity_pool": "WF-USD-POOL",
+        "liquidity_pool_capacity": "150000000000.00",
+        "vault_id": "WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Michael Galligan",
+        "bank_officer": "Sarah Thompson",
+        "apo_state": "SPENDABLE",
+    },
+    {
+        "account_id": "WF-TREASURY-EUR-RESERVE",
+        "account_number": "WF-EUR-NOSTRO-001",
+        "account_holder": "Kore Collective Pty Ltd - EUR Nostro",
+        "account_type": "Nostro (EUR Correspondent)",
+        "category": "TREASURY",
+        "currency": "EUR",
+        "balance": "5000000000.00",
+        "credit_line": "15000000000.00",
+        "credit_line_type": "Nostro Correspondent Facility",
+        "liquidity_pool": "WF-EUR-POOL",
+        "liquidity_pool_capacity": "30000000000.00",
+        "vault_id": "WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Michael Galligan",
+        "bank_officer": "Sarah Thompson",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+OPERATIONAL_ACCOUNTS = [
+    {
+        "account_id": "WF-OPS-ESCROW-001",
+        "account_number": "ESC-WF-001-20260418",
+        "account_holder": "Kore Collective Pty Ltd - Sovereign Escrow",
+        "account_type": "Escrow Facility",
+        "category": "OPERATIONAL",
+        "currency": "USD",
+        "balance": "40000000000.00",
+        "credit_line": "40000000000.00",
+        "credit_line_type": "Escrow Facility",
+        "liquidity_pool": "WF-USD-POOL",
+        "liquidity_pool_capacity": "150000000000.00",
+        "vault_id": "WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Michael Galligan",
+        "bank_officer": "Sarah Thompson",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+VAULT_ACCOUNTS = [
+    {
+        "vault_id": "WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203",
+        "vault_name": "Wells Fargo Sovereign Perpetual Vault",
+        "vault_type": "Perpetual Sovereign",
+        "vault_custodian": "kcsa-sovereign-custodian@korenet.vip",
+        "bond_type": "Notarised Sovereign",
+        "insurance_type": "Sovereign Surety",
+        "currency": "USD",
+        "total_value": "90000000000.00",
+        "status": "ACTIVE",
+        "authorized_signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "multi_sig_threshold": 2,
+        "linked_accounts": [
+            "WF-SPV-40B-USD-001",
+            "WF-EUR-NOSTRO-001",
+            "ESC-WF-001-20260418",
+        ],
+    },
+]

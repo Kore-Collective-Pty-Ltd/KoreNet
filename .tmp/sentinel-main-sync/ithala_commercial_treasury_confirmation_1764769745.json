@@ -1,0 +1,190 @@
+{
+  "confirmation_id": "CONF-ITHALA-1764769745",
+  "timestamp": "2025-12-03T13:49:06.419900+00:00",
+  "bank": {
+    "name": "Ithala SOC Limited",
+    "swift_code": "ITHLZAJJ",
+    "branch_code": "754000"
+  },
+  "account": {
+    "vault_id": "VAULT-ITHALA-COMMERCIAL-TREASURY-1764769745",
+    "account_number": "7540001203134905",
+    "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dae0bb3c",
+    "uetr": "00bdddad-b71a-4f8d-99e7-f7a78dad63dc",
+    "type": "Commercial Treasury",
+    "status": "ACTIVE"
+  },
+  "owner": {
+    "name": "Strategic Five Energy Pty Ltd",
+    "registration": "2014/169812/07",
+    "custodial_capacity": "Custodian on behalf of Kore Collective Pty Ltd",
+    "signatory": "Jonathan Gumbi"
+  },
+  "financial": {
+    "initial_deposit": "20,000,000,000 ZAR",
+    "credit_line": "20,000,000,000 ZAR",
+    "limits": "UNLIMITED"
+  },
+  "currencies": [
+    "EUR",
+    "USD",
+    "ZAR",
+    "USDT",
+    "USDC",
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL"
+  ],
+  "features": {
+    "omnivision": true,
+    "universal_visibility": true,
+    "sovereign_lick": true,
+    "universal_lick": true,
+    "kore_orchestrator": true,
+    "escrow_smart_contracts": true,
+    "kore_router": true,
+    "internet_banking": true,
+    "mobile_banking": true,
+    "multicurrency": true
+  },
+  "internet_banking": {
+    "profile": "jonathangumbi",
+    "enabled": true
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-03T13:49:05.989380+00:00",
+      "bank": "Ithala",
+      "operation": "Create Vault",
+      "status": "SUCCESS",
+      "details": {
+        "vault_id": "VAULT-ITHALA-COMMERCIAL-TREASURY-1764769745",
+        "mode": "LOCAL"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.417755+00:00",
+      "bank": "Ithala",
+      "operation": "Register Bank Account",
+      "status": "SUCCESS",
+      "details": {
+        "account": "7540001203134905",
+        "mode": "LOCAL"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.418868+00:00",
+      "bank": "Ithala",
+      "operation": "Initial Deposit",
+      "status": "SUCCESS",
+      "details": {
+        "amount": "20,000,000,000 ZAR"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419276+00:00",
+      "bank": "Ithala",
+      "operation": "Activate Credit Line",
+      "status": "SUCCESS",
+      "details": {
+        "amount": "20,000,000,000 ZAR"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419395+00:00",
+      "bank": "Ithala",
+      "operation": "Configure Multicurrency",
+      "status": "SUCCESS",
+      "details": {
+        "currencies": [
+          "EUR",
+          "USD",
+          "ZAR",
+          "USDT",
+          "USDC",
+          "BTC",
+          "ETH",
+          "BNB",
+          "SOL"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419513+00:00",
+      "bank": "Ithala",
+      "operation": "Register Internet Banking",
+      "status": "SUCCESS",
+      "details": {
+        "profile": "jonathangumbi"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419615+00:00",
+      "bank": "Ithala",
+      "operation": "Configure Kore Orchestrator",
+      "status": "SUCCESS",
+      "details": {
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419692+00:00",
+      "bank": "Ithala",
+      "operation": "Apply LICK Authentication",
+      "status": "SUCCESS",
+      "details": {
+        "level": "SOVEREIGN"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T13:49:06.419785+00:00",
+      "bank": "Ithala",
+      "operation": "Broadcast to ULL",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 6
+      }
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.797119+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.797129+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.797133+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.797135+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

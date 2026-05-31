@@ -40,7 +40,7 @@ class ComprehensiveReleaseImplementation:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
-        self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        self.token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         self.workflow_id = (
             f"COMPREHENSIVE_RELEASE_{int(datetime.datetime.now().timestamp())}"
         )

@@ -1,0 +1,853 @@
+{
+  "session_id": "1776500373",
+  "timestamp": "2026-04-18T08:19:33.841853+00:00",
+  "framework": "GFO 777 T+0 (omnifinal-mx)",
+  "connector": "BOFA",
+  "source": {
+    "name": "Bank of America Treasury Account - Kore Collective Pty Ltd",
+    "vault_id": "BOFA-KORECOLLECTIVE-TREASURY-001",
+    "vault_type": "Treasury Corporate Institutional",
+    "bank": "Bank of America, N.A.",
+    "bank_full_name": "Bank of America, N.A. - Treasury Services Division",
+    "swift": "BOFAUS3N",
+    "routing": "026009593",
+    "aba": "026009593",
+    "account": "4881349780280985",
+    "account_display": "CHECKING ....0985",
+    "account_type": "Treasury Corporate Institutional",
+    "address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "country": "US",
+    "entity_name": "KORE COLLECTIVE PTY LTD",
+    "entity_registration": "2020/118214/07",
+    "directors": [
+      "Bryan Wayne Maiden",
+      "Francis Hendrika van Heerden"
+    ],
+    "custodians": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "nostro_account": "BOFA-NOSTRO-USD-001"
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "email": "bryan@korechain.cloud",
+      "signature_id": "SIG-BWM-001"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "email": "benjii@korenet.cloud",
+      "signature_id": "SIG-GBJ-002"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "email": "dao@koresociety.korenet.cloud",
+      "signature_id": "SIG-DAO-003"
+    }
+  ],
+  "payments": [
+    {
+      "beneficiary": {
+        "id": "delta_energis",
+        "name": "DELTA ENERGIS LLC",
+        "account": "898168099851",
+        "routing": "026009593",
+        "aba": "026009593",
+        "bank": "Bank of America, N.A.",
+        "bank_short": "Bank of America",
+        "swift": "BOFAUS3N",
+        "address": "United States",
+        "country": "US",
+        "currency": "USD",
+        "rail": "INTRABANK_BOOK_TRANSFER",
+        "rail_description": "BOA CashPro internal book transfer (same-bank)",
+        "payment_scheme": "BOA_INTERNAL_BOOK_TRANSFER",
+        "intrabank": true
+      },
+      "ids": {
+        "trn": "WIRE-20260418-191C",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+        "kore_id": "KORE-TXN-F80CBB59-69E5",
+        "confirmation": "OWD20260418081933766317",
+        "created_at": "2026-04-18T08:19:33.844745+00:00"
+      },
+      "release_codes": {
+        "certificateHash": "7bc5b3cf32348ac1595a2aa426751603",
+        "settlementTransactionId": "KESF-20260418-c1e8ea50379c",
+        "releaseId": "REL-20260418081933-755707EC",
+        "complianceCertificateNumber": "CC-20260418-58e8149b14c0",
+        "primaryPID": "PID-P-C2609FF3EC3E",
+        "secondaryPID": "PID-S-E8E8444CFA6E",
+        "verificationHash": "d1c300e86669edcd73fc24b2669bb91c9ab970c9b741d297aa75a9d686867b3e",
+        "korechainAnchorTx": "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a4",
+        "korechainBlockHeight": 1776500373,
+        "swiftConfirmationNumber": "OWD20260418081933766317",
+        "treasuryAuthCode": "GBCC-AUTH-7637EC8D",
+        "gpiTrackerId": "GPI-0F71FBFBFB854A0D",
+        "nostroReconciliationId": "NOSTRO-20260418081933-2A0E9BC7",
+        "gfo777CycleId": "GFO777-20260418-287B47794E"
+      },
+      "ssi": {
+        "ssi_id": "SSI-20260418-A35F62D8",
+        "source_ssi": {
+          "bank_name": "Bank of America, N.A.",
+          "swift_code": "BOFAUS3N",
+          "account_number": "4881349780280985",
+          "aba_routing": "026009593",
+          "account_holder": "KORE COLLECTIVE PTY LTD",
+          "account_type": "Treasury Corporate Institutional",
+          "currency": "USD",
+          "nostro_account": "BOFA-NOSTRO-USD-001"
+        },
+        "beneficiary_ssi": {
+          "bank_name": "Bank of America, N.A.",
+          "swift_code": "BOFAUS3N",
+          "account_number": "898168099851",
+          "aba_routing": "026009593",
+          "account_holder": "DELTA ENERGIS LLC",
+          "country": "US",
+          "currency": "USD"
+        },
+        "settlement_method": "BOA_INTRABANK_BOOK_TRANSFER",
+        "settlement_type": "GFO 777 T+0 (omnifinal-mx)",
+        "requested_at": "2026-04-18T08:19:33.845134+00:00"
+      },
+      "validation": {
+        "kyc_clearance": "APPROVED",
+        "aml_screening": "PASSED",
+        "sanctions_check": "CLEARED",
+        "source_of_funds": "VERIFIED - Bank of America Treasury Account - Kore Collective Pty Ltd",
+        "authorization": "AUTO-APPROVED - GBCC Emergency Treasury Disbursement (USD 50,000 <= USD 250,000 threshold)",
+        "beneficiary_verification": "VERIFIED - DELTA ENERGIS LLC",
+        "account_validation": "CONFIRMED",
+        "rail_check": "APPROVED - BOA CashPro internal book transfer (same-bank)",
+        "compliance_level": "STANDARD_DOMESTIC_US",
+        "risk_classification": "LOW",
+        "validation_timestamp": "2026-04-18T08:19:33.845247+00:00"
+      },
+      "escrow": {
+        "escrow_id": "ESC-20260418-CF1EA89F",
+        "korechain_contract_address": "kc1ad8db99575784d70bf1bee18162c6ac4705b660c",
+        "amount": 50000.0,
+        "currency": "USD",
+        "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+        "beneficiary": "DELTA ENERGIS LLC",
+        "beneficiary_account": "898168099851",
+        "beneficiary_bank": "Bank of America, N.A.",
+        "settlement_type": "GFO 777 T+0 (omnifinal-mx)",
+        "escrow_status": "FUNDS_LOCKED",
+        "release_conditions": [
+          "BOA_CONNECTOR_ACK_RECEIVED",
+          "BENEFICIARY_BANK_CONFIRMATION",
+          "COMPLIANCE_CLEARANCE"
+        ],
+        "trn": "WIRE-20260418-191C",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+        "kore_id": "KORE-TXN-F80CBB59-69E5",
+        "created_at": "2026-04-18T08:19:33.845423+00:00"
+      },
+      "reservation": {
+        "reservation_id": "RES-20260418081933-C64246F6",
+        "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+        "amount": 50000.0,
+        "currency": "USD",
+        "reservation_status": "CONFIRMED",
+        "reserved_at": "2026-04-18T08:19:33.845567+00:00",
+        "trn": "WIRE-20260418-191C",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e"
+      },
+      "pacs008": {
+        "message_type": "pacs.008.001.08",
+        "trn": "WIRE-20260418-191C",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+        "kore_id": "KORE-TXN-F80CBB59-69E5",
+        "sender_bic": "BOFAUS3N",
+        "receiver_bic": "BOFAUS3N",
+        "amount": 50000.0,
+        "currency": "USD",
+        "value_date": "2026-04-18",
+        "settlement_date": "2026-04-18",
+        "instructing_agent": {
+          "bic": "BOFAUS3N",
+          "name": "Bank of America, N.A.",
+          "aba": "026009593"
+        },
+        "instructed_agent": {
+          "bic": "BOFAUS3N",
+          "name": "Bank of America, N.A.",
+          "aba": "026009593"
+        },
+        "debtor": {
+          "name": "KORE COLLECTIVE PTY LTD",
+          "account": "4881349780280985",
+          "address": "100 North Tryon Street, Charlotte, NC 28255, United States"
+        },
+        "creditor": {
+          "name": "DELTA ENERGIS LLC",
+          "account": "898168099851",
+          "address": "United States"
+        },
+        "remittance_info": "WIRE/KORE-TXN-F80CBB59-69E5/GFO 777 T+0 (omnifinal-mx)",
+        "charge_bearer": "OUR",
+        "composed_at": "2026-04-18T08:19:33.845685+00:00"
+      },
+      "lick": {
+        "lick_variants_applied": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-prime-infinity+++",
+          "omega-celestial-sovereign-quantum",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso",
+          "sovereign",
+          "omega-ultra-sovereign-universal"
+        ],
+        "uv_modes_applied": [
+          "standard_uv",
+          "enhanced_uv",
+          "omnivision",
+          "celestial_uv",
+          "sovereign_uv",
+          "quantum_uv",
+          "novision"
+        ],
+        "signatures": [
+          {
+            "variant": "any",
+            "classic": "5615a642120728bbc1f757371224831a0479eec35634f1b55ca44d6330c2d137",
+            "universal": "jH3KfN0HVAjILg5YyDw5kPvDOJFyW+S/2BuIfQA/JhQ=",
+            "nonce": "ce47430c92934ddeae08d43c416b6281",
+            "signer_id": "korenet-any-treasury-transfer",
+            "timestamp_ms": 1776500373845,
+            "validated": true
+          },
+          {
+            "variant": "uv",
+            "classic": "5615a642120728bbc1f757371224831a0479eec35634f1b55ca44d6330c2d137",
+            "universal": "4S85Wh/I1MIwkk6N0MSwtK/KOI1PGFQ42Tq9Rytup78=",
+            "nonce": "f0e1baad6340497c9923346e17b61a78",
+            "signer_id": "korenet-uv-treasury-transfer",
+            "timestamp_ms": 1776500373845,
+            "validated": true
+          },
+          {
+            "variant": "omni-view",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "33u4Wc4dnAprQI2nnc2Rhi0NlKM+nHcNsSQQtOLGknQ=",
+            "nonce": "332c4d0c18a24286ab3448f079b4ccba",
+            "signer_id": "korenet-omni-view-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "omega-celestial",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "lCikDT8pXy6uH52A1LiMNEkXOMLvLdwT+7394IbQt7Q=",
+            "nonce": "37c41f169b024f678d8f7c7284d1f664",
+            "signer_id": "korenet-omega-celestial-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "omega-ultra-prime-infinity+++",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "SAIXupoCrxnFfZWHIt2Fg0XxmQ/EoMiIIcOT0Mi5Jgw=",
+            "nonce": "eac3e212ed2946a69abdeb1572597050",
+            "signer_id": "korenet-omega-ultra-prime-infinity+++-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "omega-celestial-sovereign-quantum",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "ORsG8Mh5a65CyumBNOal58Fqwh/jowTxJ71hNNbVl1E=",
+            "nonce": "05789824a05a47a09b6f3d81bc289d8f",
+            "signer_id": "korenet-omega-celestial-sovereign-quantum-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "primeval-grandmaster",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "wFAL1bBzJVbJEaxOOUYYvSVuCD1hCYwItRz03Niw7Pg=",
+            "nonce": "22e73d4f50334809b1258e7c6fced513",
+            "signer_id": "korenet-primeval-grandmaster-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "genesis",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "VqM9Y19RuHYLq6Ymq5A7u190Vmfyffrenl21SjMB6/Q=",
+            "nonce": "6edfb40062c7416c96a83dacc35d467f",
+            "signer_id": "korenet-genesis-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "celestial-sovereign-quantum",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "MUNshGImafajH4wltiuegQTAkH28mqadQmciZlbKF88=",
+            "nonce": "f391050bf52e47c49c8601e2016a9ce0",
+            "signer_id": "korenet-celestial-sovereign-quantum-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "totality-imax-global-audit-korenation-koreiso",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "MNBGnbxZfRuvWoWRGSc1VANd2wnsW5JoKrGdQDzaLOk=",
+            "nonce": "5ae2eba6672a4ea89c897c8e5906bfb7",
+            "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "sovereign",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "axV8KKu+lKvrrom81bH5T+i/4BAoaX6U/Zo9BK8T3Lg=",
+            "nonce": "a4ead41592344d28b189d7e1e83a0bdf",
+            "signer_id": "korenet-sovereign-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          },
+          {
+            "variant": "omega-ultra-sovereign-universal",
+            "classic": "2acbe0677e2f54c49c15ea7ce814e1a14fec17a09d2da843b02dfcaab6097792",
+            "universal": "5Fz7aX4xq4T8nlXCW8VTBRcvurgBJaPgFntgoG4KGIg=",
+            "nonce": "c66ea52108aa413caba45ab2fdd34096",
+            "signer_id": "korenet-omega-ultra-sovereign-universal-treasury-transfer",
+            "timestamp_ms": 1776500373846,
+            "validated": true
+          }
+        ],
+        "payload_hash": "e9aaf992b9f628daab1e731819e2af3f77c08958e7a2f88c379298ced6794369",
+        "applied_at": "2026-04-18T08:19:33.846174+00:00"
+      },
+      "dispatch": {
+        "connector": "BOFA",
+        "rail": "INTRABANK_BOOK_TRANSFER",
+        "payment_scheme": "BOA_INTERNAL_BOOK_TRANSFER",
+        "boa_cashpro_request_id": "BOA-CP-AAB7FB289E1C",
+        "korenet_rail_response": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "c05e6692-1968-4e11-8a73-4817346d6528",
+          "receivedAt": "2026-04-18T08:19:34.5951632+00:00",
+          "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+          "koreId": "KORE-TXN-F80CBB59-69E5",
+          "reference": null,
+          "http_ok": true,
+          "direction": "RETURN",
+          "rail": "KORENET_PRODUCTION",
+          "toAccount": null,
+          "toSwift": null,
+          "http_status": 202
+        },
+        "dispatch_status": "SENT",
+        "dispatched_at": "2026-04-18T08:19:34.147862+00:00",
+        "payload": {
+          "transferId": "WIRE-20260418-191C",
+          "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+          "koreId": "KORE-TXN-F80CBB59-69E5",
+          "connector": "BOFA",
+          "rail": "INTRABANK_BOOK_TRANSFER",
+          "paymentScheme": "BOA_INTERNAL_BOOK_TRANSFER",
+          "settlementType": "GFO 777 T+0 (omnifinal-mx)",
+          "messageType": "pacs.008.001.08",
+          "amount": 50000.0,
+          "currency": "USD",
+          "debtor": {
+            "name": "KORE COLLECTIVE PTY LTD",
+            "account": "4881349780280985",
+            "bic": "BOFAUS3N",
+            "aba": "026009593"
+          },
+          "creditor": {
+            "name": "DELTA ENERGIS LLC",
+            "account": "898168099851",
+            "bic": "BOFAUS3N",
+            "aba": "026009593",
+            "bank": "Bank of America, N.A."
+          },
+          "chargeBearer": "OUR",
+          "remittanceInformation": "WIRE/KORE-TXN-F80CBB59-69E5/GFO 777 T+0 (omnifinal-mx)"
+        }
+      },
+      "confirmation": {
+        "confirmation_number": "OWD20260418081933766317",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+        "trn": "WIRE-20260418-191C",
+        "boa_cashpro_ack": "ACK_RECEIVED",
+        "beneficiary_bank_status": "CREDITED",
+        "expected_credit_time": "2026-04-18T08:34:34.149157+00:00",
+        "monitoring_status": "ACTIVE",
+        "confirmed_at": "2026-04-18T08:19:34.149157+00:00",
+        "pop_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_delta_energis_WIRE-20260418-191C_1776500373.pdf"
+      },
+      "orchestrator": {
+        "workflow_id": "ORCH-20260418081934-F169D4D6",
+        "orchestrator_version": "v3.0-GFO777",
+        "phases_completed": [
+          "INITIATION",
+          "VALIDATION",
+          "ESCROW_LOCK",
+          "BOA_CONNECTOR_DISPATCH",
+          "CONFIRMATION_MONITORING",
+          "LEDGER_POSTING",
+          "GFO_777_CYCLE_CLOSE"
+        ],
+        "kore_router_status": "ROUTED",
+        "escrow_status": "FUNDS_RELEASED",
+        "ull_broadcast_status": "COMPLETED",
+        "master_vault_sync": "SYNCHRONIZED",
+        "workflow_status": "COMPLETED",
+        "trn": "WIRE-20260418-191C",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+        "completed_at": "2026-04-18T08:19:34.149298+00:00"
+      },
+      "ull_broadcast": {
+        "broadcast_id": "ULL-20260418081934-3A34DA8A",
+        "targets": [
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "REGULATORY-AUTHORITIES",
+          "BANKING-PARTNERS",
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator",
+          "KoreChain"
+        ],
+        "targets_reached": 16,
+        "apo_status": "SPENDABLE",
+        "ledger_state": "SETTLED",
+        "broadcast_status": "COMPLETED",
+        "broadcasted_at": "2026-04-18T08:19:34.149470+00:00",
+        "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e"
+      },
+      "documents": {
+        "sender_pop_text": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_delta_energis_WIRE-20260418-191C.txt",
+        "sender_pop_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_delta_energis_WIRE-20260418-191C_1776500373.pdf",
+        "receiver_deposit_text": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_delta_energis_WIRE-20260418-191C.txt",
+        "receiver_deposit_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_delta_energis_WIRE-20260418-191C_1776500373.pdf"
+      }
+    },
+    {
+      "beneficiary": {
+        "id": "millicent_bozeman",
+        "name": "MILLICENT BOZEMAN",
+        "account": "3061366608",
+        "routing": "083000108",
+        "aba": "083000108",
+        "bank": "PNC Bank, National Association",
+        "bank_short": "PNC Bank",
+        "swift": "PNCCUS33",
+        "address": "United States",
+        "country": "US",
+        "currency": "USD",
+        "rail": "FEDWIRE_INTERBANK",
+        "rail_description": "FedWire interbank via BOA CashPro",
+        "payment_scheme": "FEDWIRE_FUNDS_SERVICE",
+        "intrabank": false
+      },
+      "ids": {
+        "trn": "WIRE-20260418-FE41",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "kore_id": "KORE-TXN-2A58868E-9580",
+        "confirmation": "OWD20260418081934B2E0DC",
+        "created_at": "2026-04-18T08:19:34.170384+00:00"
+      },
+      "release_codes": {
+        "certificateHash": "3fa578efe1b047eafd6ff0f8eabae0d2",
+        "settlementTransactionId": "KESF-20260418-f468fce8e340",
+        "releaseId": "REL-20260418081934-83E36081",
+        "complianceCertificateNumber": "CC-20260418-3046bd0a5aba",
+        "primaryPID": "PID-P-7A2FC8FDC4FF",
+        "secondaryPID": "PID-S-99DF5B976FAF",
+        "verificationHash": "d7a082515169dea47b9aa406d6f3646d95955ab509bed3e648ac70c2bab982c4",
+        "korechainAnchorTx": "0xb6be0fed3f0b4162b21fcf36fe2d8c3f13436f71eac34872b7fe10d1",
+        "korechainBlockHeight": 1776500374,
+        "swiftConfirmationNumber": "OWD20260418081934B2E0DC",
+        "treasuryAuthCode": "GBCC-AUTH-E80BFCDA",
+        "gpiTrackerId": "GPI-A54FB812D39746A1",
+        "nostroReconciliationId": "NOSTRO-20260418081934-E43DDA10",
+        "gfo777CycleId": "GFO777-20260418-955FBFF130"
+      },
+      "ssi": {
+        "ssi_id": "SSI-20260418-BB810122",
+        "source_ssi": {
+          "bank_name": "Bank of America, N.A.",
+          "swift_code": "BOFAUS3N",
+          "account_number": "4881349780280985",
+          "aba_routing": "026009593",
+          "account_holder": "KORE COLLECTIVE PTY LTD",
+          "account_type": "Treasury Corporate Institutional",
+          "currency": "USD",
+          "nostro_account": "BOFA-NOSTRO-USD-001"
+        },
+        "beneficiary_ssi": {
+          "bank_name": "PNC Bank, National Association",
+          "swift_code": "PNCCUS33",
+          "account_number": "3061366608",
+          "aba_routing": "083000108",
+          "account_holder": "MILLICENT BOZEMAN",
+          "country": "US",
+          "currency": "USD"
+        },
+        "settlement_method": "FEDWIRE",
+        "settlement_type": "GFO 777 T+0 (omnifinal-mx)",
+        "requested_at": "2026-04-18T08:19:34.170754+00:00"
+      },
+      "validation": {
+        "kyc_clearance": "APPROVED",
+        "aml_screening": "PASSED",
+        "sanctions_check": "CLEARED",
+        "source_of_funds": "VERIFIED - Bank of America Treasury Account - Kore Collective Pty Ltd",
+        "authorization": "AUTO-APPROVED - GBCC Emergency Treasury Disbursement (USD 50,000 <= USD 250,000 threshold)",
+        "beneficiary_verification": "VERIFIED - MILLICENT BOZEMAN",
+        "account_validation": "CONFIRMED",
+        "rail_check": "APPROVED - FedWire interbank via BOA CashPro",
+        "compliance_level": "STANDARD_DOMESTIC_US",
+        "risk_classification": "LOW",
+        "validation_timestamp": "2026-04-18T08:19:34.170891+00:00"
+      },
+      "escrow": {
+        "escrow_id": "ESC-20260418-21978217",
+        "korechain_contract_address": "kc17cf9add9c55047e2b1d88f45a9d641951516520f",
+        "amount": 50000.0,
+        "currency": "USD",
+        "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+        "beneficiary": "MILLICENT BOZEMAN",
+        "beneficiary_account": "3061366608",
+        "beneficiary_bank": "PNC Bank, National Association",
+        "settlement_type": "GFO 777 T+0 (omnifinal-mx)",
+        "escrow_status": "FUNDS_LOCKED",
+        "release_conditions": [
+          "BOA_CONNECTOR_ACK_RECEIVED",
+          "BENEFICIARY_BANK_CONFIRMATION",
+          "COMPLIANCE_CLEARANCE"
+        ],
+        "trn": "WIRE-20260418-FE41",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "kore_id": "KORE-TXN-2A58868E-9580",
+        "created_at": "2026-04-18T08:19:34.171065+00:00"
+      },
+      "reservation": {
+        "reservation_id": "RES-20260418081934-D74E9031",
+        "source_vault": "BOFA-KORECOLLECTIVE-TREASURY-001",
+        "amount": 50000.0,
+        "currency": "USD",
+        "reservation_status": "CONFIRMED",
+        "reserved_at": "2026-04-18T08:19:34.171207+00:00",
+        "trn": "WIRE-20260418-FE41",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1"
+      },
+      "pacs008": {
+        "message_type": "pacs.008.001.08",
+        "trn": "WIRE-20260418-FE41",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "kore_id": "KORE-TXN-2A58868E-9580",
+        "sender_bic": "BOFAUS3N",
+        "receiver_bic": "PNCCUS33",
+        "amount": 50000.0,
+        "currency": "USD",
+        "value_date": "2026-04-18",
+        "settlement_date": "2026-04-18",
+        "instructing_agent": {
+          "bic": "BOFAUS3N",
+          "name": "Bank of America, N.A.",
+          "aba": "026009593"
+        },
+        "instructed_agent": {
+          "bic": "PNCCUS33",
+          "name": "PNC Bank, National Association",
+          "aba": "083000108"
+        },
+        "debtor": {
+          "name": "KORE COLLECTIVE PTY LTD",
+          "account": "4881349780280985",
+          "address": "100 North Tryon Street, Charlotte, NC 28255, United States"
+        },
+        "creditor": {
+          "name": "MILLICENT BOZEMAN",
+          "account": "3061366608",
+          "address": "United States"
+        },
+        "remittance_info": "WIRE/KORE-TXN-2A58868E-9580/GFO 777 T+0 (omnifinal-mx)",
+        "charge_bearer": "OUR",
+        "composed_at": "2026-04-18T08:19:34.171323+00:00"
+      },
+      "lick": {
+        "lick_variants_applied": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-prime-infinity+++",
+          "omega-celestial-sovereign-quantum",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso",
+          "sovereign",
+          "omega-ultra-sovereign-universal"
+        ],
+        "uv_modes_applied": [
+          "standard_uv",
+          "enhanced_uv",
+          "omnivision",
+          "celestial_uv",
+          "sovereign_uv",
+          "quantum_uv",
+          "novision"
+        ],
+        "signatures": [
+          {
+            "variant": "any",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "z/j/4kw2YVTuNQvEVGTPsW/SxziPQGBvgxPP+XUtAeg=",
+            "nonce": "4de81c5587ba47dd8cf28ed9ab4a5caa",
+            "signer_id": "korenet-any-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "uv",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "N6+ipJ9JO5dZus842mfxMkvAh8KcPu0MWt0RJYE/vME=",
+            "nonce": "31f1a104d6e04633b84312adf7d48306",
+            "signer_id": "korenet-uv-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "omni-view",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "tJbvw+mYxkn7e52aQV2tiyB6ybpn6c9+HjNyDChGXkM=",
+            "nonce": "151d8bb574034405badf43dc541d053a",
+            "signer_id": "korenet-omni-view-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "omega-celestial",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "VJS18BxqScejTFlC7KC6u5HIteJ1yHoqcmbbgNh1Z/M=",
+            "nonce": "e94a9dfd38014cd7891026409bcccab6",
+            "signer_id": "korenet-omega-celestial-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "omega-ultra-prime-infinity+++",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "z9CIeHyQDT4w8vEHGsdzaXBVHFgN/HBOyJoiLndGdtI=",
+            "nonce": "8fd7d298b5d0404ca2fe906dbbde50be",
+            "signer_id": "korenet-omega-ultra-prime-infinity+++-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "omega-celestial-sovereign-quantum",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "bMxCvCNSvwf5kVqb9aho83+VKYA/ofm0KDbjrW9FHQU=",
+            "nonce": "391adf4079c64a22944cdc2943daab87",
+            "signer_id": "korenet-omega-celestial-sovereign-quantum-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "primeval-grandmaster",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "39W4SPcW2ID3erVCqZ4P/jYDGWsV6wSyGEESWEnZfKo=",
+            "nonce": "339eb69dacf546f2889167d7379b4fc4",
+            "signer_id": "korenet-primeval-grandmaster-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "genesis",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "do5u19kJBILGuuoD5tQHA9EE1ScRdmY+RHc9cQi7/YM=",
+            "nonce": "a69cd4b37dfe4c8faf1ea0ff8831fbc8",
+            "signer_id": "korenet-genesis-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "celestial-sovereign-quantum",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "WfSFLK890V0DaW2NWVANxE3Gx5rs4nqdHoGZmcNR+98=",
+            "nonce": "74423c79f199489ca6ae9198affb761d",
+            "signer_id": "korenet-celestial-sovereign-quantum-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "totality-imax-global-audit-korenation-koreiso",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "dhVBG58Ld120tFiE9IgpU36Bigs+mYXkLNn5czCw65Y=",
+            "nonce": "3ef4114aa7614d90bf0f74a358566768",
+            "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "sovereign",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "+tw72hjZBkGnaqv2mXJ/RWfxyoULxrFnw4+ayNeYVmI=",
+            "nonce": "9f5fbb8c01c346dcbb4d4a55a0a002de",
+            "signer_id": "korenet-sovereign-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          },
+          {
+            "variant": "omega-ultra-sovereign-universal",
+            "classic": "0cb14d8b9fa083e79019a8c67dba7ba4cb35ace7db06e11f96f256e07fe48f96",
+            "universal": "x7jcHNGhxJvzXDc3WAcFW8gERgzICEQGOeSpw2JvyGo=",
+            "nonce": "ce6e5bd5e3a546cba9b77186e7de6d35",
+            "signer_id": "korenet-omega-ultra-sovereign-universal-treasury-transfer",
+            "timestamp_ms": 1776500374171,
+            "validated": true
+          }
+        ],
+        "payload_hash": "7b5b3407352972de5c95bd7d010755d75d87a440dd4c6b06efa7beb02853c197",
+        "applied_at": "2026-04-18T08:19:34.171735+00:00"
+      },
+      "dispatch": {
+        "connector": "BOFA",
+        "rail": "FEDWIRE_INTERBANK",
+        "payment_scheme": "FEDWIRE_FUNDS_SERVICE",
+        "boa_cashpro_request_id": "BOA-CP-60A69D95E12D",
+        "korenet_rail_response": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "706b368b-a684-440f-a09b-bbe0fefc989d",
+          "receivedAt": "2026-04-18T08:19:34.8604435+00:00",
+          "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+          "koreId": "KORE-TXN-2A58868E-9580",
+          "reference": null,
+          "http_ok": true,
+          "direction": "RETURN",
+          "rail": "KORENET_PRODUCTION",
+          "toAccount": null,
+          "toSwift": null,
+          "http_status": 202
+        },
+        "dispatch_status": "SENT",
+        "dispatched_at": "2026-04-18T08:19:34.406429+00:00",
+        "payload": {
+          "transferId": "WIRE-20260418-FE41",
+          "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+          "koreId": "KORE-TXN-2A58868E-9580",
+          "connector": "BOFA",
+          "rail": "FEDWIRE_INTERBANK",
+          "paymentScheme": "FEDWIRE_FUNDS_SERVICE",
+          "settlementType": "GFO 777 T+0 (omnifinal-mx)",
+          "messageType": "pacs.008.001.08",
+          "amount": 50000.0,
+          "currency": "USD",
+          "debtor": {
+            "name": "KORE COLLECTIVE PTY LTD",
+            "account": "4881349780280985",
+            "bic": "BOFAUS3N",
+            "aba": "026009593"
+          },
+          "creditor": {
+            "name": "MILLICENT BOZEMAN",
+            "account": "3061366608",
+            "bic": "PNCCUS33",
+            "aba": "083000108",
+            "bank": "PNC Bank, National Association"
+          },
+          "chargeBearer": "OUR",
+          "remittanceInformation": "WIRE/KORE-TXN-2A58868E-9580/GFO 777 T+0 (omnifinal-mx)"
+        }
+      },
+      "confirmation": {
+        "confirmation_number": "OWD20260418081934B2E0DC",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "trn": "WIRE-20260418-FE41",
+        "boa_cashpro_ack": "ACK_RECEIVED",
+        "beneficiary_bank_status": "CREDIT_IN_PROCESS",
+        "expected_credit_time": "2026-04-18T08:34:34.407728+00:00",
+        "monitoring_status": "ACTIVE",
+        "confirmed_at": "2026-04-18T08:19:34.407728+00:00",
+        "pop_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_millicent_bozeman_WIRE-20260418-FE41_1776500373.pdf"
+      },
+      "orchestrator": {
+        "workflow_id": "ORCH-20260418081934-00CD7FD5",
+        "orchestrator_version": "v3.0-GFO777",
+        "phases_completed": [
+          "INITIATION",
+          "VALIDATION",
+          "ESCROW_LOCK",
+          "BOA_CONNECTOR_DISPATCH",
+          "CONFIRMATION_MONITORING",
+          "LEDGER_POSTING",
+          "GFO_777_CYCLE_CLOSE"
+        ],
+        "kore_router_status": "ROUTED",
+        "escrow_status": "FUNDS_RELEASED",
+        "ull_broadcast_status": "COMPLETED",
+        "master_vault_sync": "SYNCHRONIZED",
+        "workflow_status": "COMPLETED",
+        "trn": "WIRE-20260418-FE41",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "completed_at": "2026-04-18T08:19:34.407894+00:00"
+      },
+      "ull_broadcast": {
+        "broadcast_id": "ULL-20260418081934-CDE9F4D5",
+        "targets": [
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "REGULATORY-AUTHORITIES",
+          "BANKING-PARTNERS",
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator",
+          "KoreChain"
+        ],
+        "targets_reached": 16,
+        "apo_status": "SPENDABLE",
+        "ledger_state": "SETTLED",
+        "broadcast_status": "COMPLETED",
+        "broadcasted_at": "2026-04-18T08:19:34.408058+00:00",
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1"
+      },
+      "documents": {
+        "sender_pop_text": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_millicent_bozeman_WIRE-20260418-FE41.txt",
+        "sender_pop_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_millicent_bozeman_WIRE-20260418-FE41_1776500373.pdf",
+        "receiver_deposit_text": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_millicent_bozeman_WIRE-20260418-FE41.txt",
+        "receiver_deposit_pdf": "/home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_millicent_bozeman_WIRE-20260418-FE41_1776500373.pdf"
+      }
+    }
+  ]
+}

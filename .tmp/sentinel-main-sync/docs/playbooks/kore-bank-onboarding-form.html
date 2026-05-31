@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KoreNet Bank Onboarding Application Form</title>
+<style>
+@media print {
+  body { margin: 0; padding: 20px; }
+  .no-print { display: none; }
+  .page-break { page-break-before: always; }
+}
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px;
+  color: #1a1a2e;
+  line-height: 1.4;
+  font-size: 11pt;
+}
+h1 {
+  text-align: center;
+  font-size: 18pt;
+  border-bottom: 3px solid #0f3460;
+  padding-bottom: 10px;
+  margin-bottom: 5px;
+}
+.subtitle {
+  text-align: center;
+  color: #555;
+  margin-bottom: 20px;
+  font-size: 10pt;
+}
+h2 {
+  background: #0f3460;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 12pt;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+.form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 8px;
+}
+.form-group {
+  flex: 1;
+  margin-bottom: 8px;
+}
+.form-group.full { flex: 0 0 100%; }
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 9pt;
+  margin-bottom: 2px;
+  color: #333;
+}
+.field {
+  border-bottom: 1px solid #999;
+  min-height: 20px;
+  padding: 2px 4px;
+  font-size: 10pt;
+}
+.field.tall { min-height: 60px; border: 1px solid #999; }
+.checkbox-group { margin: 6px 0; }
+.checkbox-group label {
+  font-weight: normal;
+  display: inline-block;
+  margin-right: 15px;
+  font-size: 10pt;
+}
+.checkbox-group input[type="checkbox"] { margin-right: 4px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 10pt;
+}
+table th, table td {
+  border: 1px solid #999;
+  padding: 4px 8px;
+  text-align: left;
+}
+table th { background: #e8e8e8; font-size: 9pt; }
+.sig-block {
+  display: flex;
+  gap: 40px;
+  margin-top: 20px;
+}
+.sig-line {
+  flex: 1;
+  border-top: 1px solid #333;
+  padding-top: 4px;
+  font-size: 9pt;
+  color: #555;
+  margin-top: 40px;
+}
+.print-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 12px 40px;
+  background: #0f3460;
+  color: #fff;
+  border: none;
+  font-size: 14pt;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.print-btn:hover { background: #16213e; }
+.header-logo {
+  text-align: center;
+  font-size: 24pt;
+  font-weight: bold;
+  color: #0f3460;
+  letter-spacing: 2px;
+}
+.version-tag {
+  text-align: right;
+  font-size: 8pt;
+  color: #888;
+}
+.notice {
+  background: #f5f5f5;
+  border-left: 3px solid #0f3460;
+  padding: 8px 12px;
+  font-size: 9pt;
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">Print This Form</button>
+
+<div class="version-tag">Form Version 7.7.7 | KoreNet Platform</div>
+<div class="header-logo">KORENET</div>
+<h1>Bank Onboarding Application Form</h1>
+<p class="subtitle">Submit to: bank.korenet.cloud | Contact: bryan@korechain.cloud</p>
+
+<div class="notice">
+This form collects institution metadata required for onboarding to the KoreNet platform.
+All fields marked with an asterisk (*) are mandatory. Submit electronically via POST /api/onboard
+or physically to Kore Collective compliance team.
+</div>
+
+<h2>Section A: Institution Details</h2>
+<div class="form-row">
+  <div class="form-group"><label>Institution Legal Name *</label><div class="field"></div></div>
+  <div class="form-group"><label>Trading Name</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Institution Type *</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> Bank</label>
+      <label><input type="checkbox"> Fintech</label>
+      <label><input type="checkbox"> Neobank</label>
+      <label><input type="checkbox"> Payment Provider</label>
+    </div>
+  </div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Country of Incorporation *</label><div class="field"></div></div>
+  <div class="form-group"><label>Country Code (ISO 3166-1) *</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Regulatory Body *</label><div class="field"></div></div>
+  <div class="form-group"><label>License Number</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>SWIFT / BIC Code *</label><div class="field"></div></div>
+  <div class="form-group"><label>LEI Code *</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Registered Address *</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Website URL *</label><div class="field"></div></div>
+  <div class="form-group"><label>Primary Domain *</label><div class="field"></div></div>
+</div>
+
+<h2>Section B: Contact Matrix</h2>
+<table>
+  <tr>
+    <th>Role</th><th>Full Name</th><th>Email</th><th>Phone</th>
+  </tr>
+  <tr>
+    <td>Primary Contact *</td><td><div class="field"></div></td><td><div class="field"></div></td><td><div class="field"></div></td>
+  </tr>
+  <tr>
+    <td>Technical Contact *</td><td><div class="field"></div></td><td><div class="field"></div></td><td><div class="field"></div></td>
+  </tr>
+  <tr>
+    <td>Compliance Officer *</td><td><div class="field"></div></td><td><div class="field"></div></td><td><div class="field"></div></td>
+  </tr>
+  <tr>
+    <td>Treasury Contact</td><td><div class="field"></div></td><td><div class="field"></div></td><td><div class="field"></div></td>
+  </tr>
+  <tr>
+    <td>Executive Sponsor</td><td><div class="field"></div></td><td><div class="field"></div></td><td><div class="field"></div></td>
+  </tr>
+</table>
+
+<h2>Section C: Rails Capabilities Requested</h2>
+<div class="checkbox-group">
+  <label><input type="checkbox"> API Rails (REST/gRPC real-time)</label>
+  <label><input type="checkbox"> MQ Rails (Azure Service Bus async)</label>
+  <label><input type="checkbox"> File Rails (SFTP/Azure Blob batch)</label>
+  <label><input type="checkbox"> Host-to-Host Rails (mTLS TCP direct)</label>
+</div>
+
+<table>
+  <tr><th>Capability</th><th>Required</th><th>Notes</th></tr>
+  <tr><td>UIP Propagation</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>UETR Propagation</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>Universal Ledger Mapping</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>Real-time Sync</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>Backfill Sync</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>Reconciliation</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+  <tr><td>Drift Detection</td><td><div class="field"></div></td><td><div class="field"></div></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>Section D: Modules Requested</h2>
+<div class="checkbox-group">
+  <label><input type="checkbox"> Liquidity Sentinel</label>
+  <label><input type="checkbox"> Treasury Orchestration</label>
+  <label><input type="checkbox"> Fraud Monitoring</label>
+  <label><input type="checkbox"> Reconciliation Engine</label>
+  <label><input type="checkbox"> Risk Monitoring</label>
+</div>
+
+<h2>Section E: Compliance Stack</h2>
+<div class="checkbox-group">
+  <label><input type="checkbox"> Basel III</label>
+  <label><input type="checkbox"> FATF Travel Rule</label>
+  <label><input type="checkbox"> OFAC Screening</label>
+  <label><input type="checkbox"> KYC/AML</label>
+  <label><input type="checkbox"> SARB (South Africa)</label>
+  <label><input type="checkbox"> MAS (Singapore)</label>
+  <label><input type="checkbox"> FCA (UK)</label>
+  <label><input type="checkbox"> Other: _______________</label>
+</div>
+
+<h2>Section F: Network & Security</h2>
+<div class="form-group">
+  <label>IP Ranges (CIDR notation, one per line) *</label>
+  <div class="field tall"></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Preferred Authentication</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> JWT</label>
+      <label><input type="checkbox"> mTLS</label>
+      <label><input type="checkbox"> LICK Signature</label>
+    </div>
+  </div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>MFA Requirement</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> TOTP</label>
+      <label><input type="checkbox"> FIDO2/WebAuthn</label>
+      <label><input type="checkbox"> SMS (not recommended)</label>
+    </div>
+  </div>
+</div>
+
+<h2>Section G: Settlement Preferences</h2>
+<div class="form-row">
+  <div class="form-group"><label>Default Settlement Currency *</label><div class="field"></div></div>
+  <div class="form-group"><label>Settlement Mode *</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> Real-time</label>
+      <label><input type="checkbox"> Batch</label>
+      <label><input type="checkbox"> Hybrid</label>
+    </div>
+  </div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Supported Currencies (comma-separated)</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Settlement Window (open time UTC)</label><div class="field"></div></div>
+  <div class="form-group"><label>Settlement Window (close time UTC)</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Cutoff Time (UTC)</label><div class="field"></div></div>
+  <div class="form-group"><label>Timezone</label><div class="field"></div></div>
+</div>
+
+<h2>Section H: Document Checklist</h2>
+<table>
+  <tr><th>Document</th><th>Submitted</th><th>Reference</th></tr>
+  <tr><td>Certificate of Incorporation</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>Banking License</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>AML Policy Document</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>KYC Procedures Document</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>IT Security Policy</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>mTLS Client Certificate (PEM/PFX)</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>Business Continuity Plan</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+  <tr><td>Data Protection Impact Assessment</td><td><input type="checkbox"></td><td><div class="field"></div></td></tr>
+</table>
+
+<h2>Section I: Declaration</h2>
+<div class="notice">
+I hereby declare that the information provided in this application is true and accurate to the best of my knowledge.
+I understand that KoreNet will conduct validation checks including DNS domain ownership verification,
+sanctions screening, registry lookup, and IP reputation analysis as part of the onboarding process.
+I authorize Kore Collective to process this application in accordance with the KoreNet platform terms of service.
+</div>
+
+<div class="sig-block">
+  <div class="sig-line">Authorized Signatory Name</div>
+  <div class="sig-line">Signature</div>
+  <div class="sig-line">Date</div>
+</div>
+<br>
+<div class="sig-block">
+  <div class="sig-line">Compliance Officer Name</div>
+  <div class="sig-line">Signature</div>
+  <div class="sig-line">Date</div>
+</div>
+
+<h2>For Internal Use Only</h2>
+<div class="form-row">
+  <div class="form-group"><label>Application ID</label><div class="field"></div></div>
+  <div class="form-group"><label>Received Date</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Risk Score</label><div class="field"></div></div>
+  <div class="form-group"><label>Validation Status</label><div class="field"></div></div>
+</div>
+<div class="form-row">
+  <div class="form-group"><label>Reviewed By</label><div class="field"></div></div>
+  <div class="form-group"><label>Approval Date</label><div class="field"></div></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "7a52f802fef9a37fc69cb5dce9c79d3f9b92c6529c6067bb8a2d5b46295260d2",
+  "evidence": {
+    "error": "[Errno 2] No such file or directory: 'C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\4one7_multi_currency\\\\4ONE7-RB-20260519164642-1A1E7A7E\\\\bank_documents\\\\SOVEREIGN_STACK_EXECUTION_20260519_164649.json'",
+    "kore_id": "KORE-TXN-190526/45362728-8B8A",
+    "uetr": "1DE5EAD7CBFF452996D31E6FBFD5C3DD"
+  },
+  "lick_signature_hex": "cefeb03512d24c6f70f61ed68a0a64a7fcc9434654b9ce5f89d702662f6da1bd"
+}

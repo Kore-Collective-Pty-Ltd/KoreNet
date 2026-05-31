@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-6754E7CF
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-829087
+UETR          : 34b052ef-44f2-471b-bbca-5743550de266
+To Account    : 01288820050776
+Issued By     : Bank of China(Hongkong) Limited
+Bank Stamp    : Bank of China(Hongkong) Limited - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:19Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-34B052EF-RCVR
+:25:01288820050776
+:28C:00001/001
+:60F:CUSD0,00
+:61:260521C49987,00NTRFNONREF//UETR-AUTO-EMP-829087
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-829087
+     /T0SETTL/CONFIRMED
+:62F:CUSD49987,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-8136A849271E
+API Seal      : SEAL-MT950-PAY-6754E7CF
+==============================================================================

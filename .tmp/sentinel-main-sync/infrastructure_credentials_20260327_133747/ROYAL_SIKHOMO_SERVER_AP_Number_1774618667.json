@@ -1,0 +1,19 @@
+{
+  "asn": 400006,
+  "entity_id": "ROYAL_SIKHOMO_SERVER",
+  "entity_name": "Royal Sikhomo Bank Server",
+  "entity_legal_name": "Royal Sikhomo Bank of Africa Banking Infrastructure",
+  "entity_type": "SOVEREIGN_BANK_SERVER",
+  "location": "Sandton, Gauteng, South Africa",
+  "country_code": "ZA",
+  "ipv4_range": "196.44.128.0/17",
+  "ipv6_range": "2001:43f8:4::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-30515630B593A34D485F08E31D358099D3A0B449793F4D89148E170E38AB7BAC",
+  "iana_reference": "IANA/ASN/2026/2E31C7C16EC5",
+  "afrinic_reference": "AFRINIC/ASN/2026/CC9E8E6B8D14"
+}

@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-589457",
+  "beneficiaryName": "Katrina Giebelhaus",
+  "amount": 68535.35,
+  "currency": "CAD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-589457",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-589457",
+  "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+  "korechainAnchor": "KORECHAIN-EPR-07321B36848DCD8C3409D2812BBB62EACB77A80A",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-589457",
+    "uetr": "557ed6bd-562b-4e6a-b5d9-7c785d135966",
+    "amount": 68535.35,
+    "currency": "CAD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "BOFMCAM2",
+    "beneficiaryName": "Katrina Giebelhaus",
+    "beneficiaryAccount": "3998244",
+    "beneficiaryAccountNumber": "3998244",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521144955-8BB72F9D",
+    "ownReference": "EPR-RB-20260521144955-8BB72F9D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-589457"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

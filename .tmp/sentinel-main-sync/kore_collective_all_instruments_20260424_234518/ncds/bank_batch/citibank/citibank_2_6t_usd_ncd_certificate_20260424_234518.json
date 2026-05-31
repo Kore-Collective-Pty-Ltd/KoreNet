@@ -1,0 +1,34 @@
+{
+  "artefact_type": "NCD_CERTIFICATE",
+  "ncd_id": "CITI-NCD-20260424-415D490D",
+  "kore_id": "KORE-NCD-0F7F6BC6-9C2A",
+  "uetr": "3673cfc4-c5f0-483a-9754-a783759bcde6",
+  "isin": "8098077005D6",
+  "coreledger_isin": "CLBK202604247DB183",
+  "issuer": {
+    "bank_name": "Citibank, N.A.",
+    "swift": "CITIUS33",
+    "address": "388 Greenwich Street, New York, NY 10013, United States",
+    "jurisdiction": "United States of America"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "instrument": {
+    "principal": 2600000000000,
+    "currency": "USD",
+    "rate": "4.25% per annum",
+    "term": "7 Years",
+    "issue_date": "2026-04-24",
+    "maturity_date": "2033-04-22",
+    "status": "ISSUED | ACTIVE | ANCHORED"
+  },
+  "hashes": {
+    "cert_hash": "cd620f48c039158e023a8e5830841abef934df7b196cfd829798d8b744373873",
+    "anchor": "d8eb9c8147ffd7cf035469ae72cf12928e626dd5db6f982cb688c8e5a4fe0484",
+    "lick_sig": "2e0bacf4367766f0cc0845a537cd7f3fec14efdb9c8907b714ff46ab303f5018"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

@@ -48,7 +48,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
     "LICK_HMAC_SECRET"
 )

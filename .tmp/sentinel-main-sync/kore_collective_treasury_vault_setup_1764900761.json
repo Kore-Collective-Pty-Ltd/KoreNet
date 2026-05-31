@@ -1,0 +1,348 @@
+{
+  "workflowId": "KORE-COLLECTIVE-1764900745",
+  "entityName": "Kore Collective Pty Ltd",
+  "executionTimestamp": "2025-12-05T02:12:25.932505Z",
+  "treasuryAccount": {
+    "status": "CREATED",
+    "treasuryId": "TREASURY-KORE-COLLECTIVE-PTY-LTD-1764900749",
+    "koreId": "05122508/BBAF09AE-52C0-49A6-8EC4-3",
+    "entityName": "Kore Collective Pty Ltd",
+    "signatories": [
+      "Philip Smith",
+      "Bryan Wayne Maiden"
+    ],
+    "authorizationType": "individual",
+    "jurisdiction": "South Africa",
+    "complianceLevel": "institutional",
+    "createdAt": "2025-12-05T02:12:29.446252Z"
+  },
+  "sovereignVault": {
+    "status": "CREATED",
+    "vaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD-1764900750",
+    "koreId": "05122501/D858986A-C98A-4D03-9BCD-3",
+    "vaultType": "sovereign_perpetual",
+    "balances": {
+      "USD": 30000000000.0,
+      "USDT_ERC20": 100000000.0,
+      "BTC": 100.0
+    },
+    "authorizedSigners": [
+      "Philip Smith",
+      "Bryan Wayne Maiden"
+    ],
+    "perpetualMode": true,
+    "infinityFeatures": true,
+    "createdAt": "2025-12-05T02:12:30.222428Z"
+  },
+  "vaultAccountPairing": {
+    "status": "PAIRED",
+    "pairingId": "PAIR-VAULT-SO-TREASURY-1764900751",
+    "vaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD-1764900750",
+    "treasuryId": "TREASURY-KORE-COLLECTIVE-PTY-LTD-1764900749",
+    "pairingType": "PRIMARY_FUNDING_SOURCE",
+    "syncMode": "BIDIRECTIONAL",
+    "lickSignature": "a7538ec88735daa795f75fbbd40f262fa8041e69b3809cf3d8b95cbe2d2d178c",
+    "createdAt": "2025-12-05T02:12:31.004944Z"
+  },
+  "bankRegistration": {
+    "status": "REGISTERED",
+    "accountNumber": "1064900751",
+    "bankName": "Stanbic Bank Uganda",
+    "swiftCode": "SBICUGKX",
+    "branchCode": "KAMPALA-MAIN",
+    "intermediaryBank": "Citibank N.A.",
+    "intermediarySwift": "CITIUS33XXX",
+    "accountHolder": "Kore Collective Pty Ltd",
+    "creditLine": 10000000000.0,
+    "initialFunding": 500000000.0,
+    "bankOfficer": {
+      "name": "Pending Bank Sync",
+      "title": "Relationship Manager",
+      "contact": "Pending"
+    },
+    "registrationStatus": "PENDING_BANK_SYNC",
+    "createdAt": "2025-12-05T02:12:31.809700Z"
+  },
+  "creditLine": {
+    "status": "ACTIVE",
+    "creditLineId": "CL-1064900751-1764900752",
+    "accountNumber": "1064900751",
+    "vaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD-1764900750",
+    "creditLineAmount": 10000000000.0,
+    "availableCredit": 10000000000.0,
+    "usedCredit": 0,
+    "creditLineType": "REVOLVING",
+    "perpetual": true,
+    "createdAt": "2025-12-05T02:12:32.591652Z"
+  },
+  "accountFunding": {
+    "status": "COMPLETED",
+    "transferId": "TXN-FUND-1764900753",
+    "uetr": "77884a9d-feea-48d7-aaea-e133c02a1e20",
+    "fromVaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD-1764900750",
+    "toAccountNumber": "1064900751",
+    "amount": 500000000.0,
+    "currency": "USD",
+    "settlementMode": "T+0",
+    "settlementStatus": "SETTLED",
+    "createdAt": "2025-12-05T02:12:33.353527Z"
+  },
+  "crossModuleIntegration": {
+    "status": "COMPLETED",
+    "modulesIntegrated": 16,
+    "totalModules": 16,
+    "results": {
+      "KoreNow": {
+        "module": "KoreNow",
+        "status": "INTEGRATED",
+        "integrationId": "INT-KoreNow-1764900754",
+        "timestamp": "2025-12-05T02:12:34.301061Z"
+      },
+      "Omniversal": {
+        "module": "Omniversal",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Omniversal-1764900754",
+        "timestamp": "2025-12-05T02:12:34.327078Z"
+      },
+      "Ledger": {
+        "module": "Ledger",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Ledger-1764900754",
+        "timestamp": "2025-12-05T02:12:34.409017Z"
+      },
+      "KoreLedger": {
+        "module": "KoreLedger",
+        "status": "INTEGRATED",
+        "integrationId": "INT-KoreLedger-1764900754",
+        "timestamp": "2025-12-05T02:12:34.464072Z"
+      },
+      "ULL": {
+        "module": "ULL",
+        "status": "INTEGRATED",
+        "integrationId": "INT-ULL-1764900754",
+        "timestamp": "2025-12-05T02:12:34.496117Z"
+      },
+      "KoreID": {
+        "module": "KoreID",
+        "status": "INTEGRATED",
+        "integrationId": "INT-KoreID-1764900754",
+        "timestamp": "2025-12-05T02:12:34.535511Z"
+      },
+      "KoreRouter": {
+        "module": "KoreRouter",
+        "status": "INTEGRATED",
+        "integrationId": "INT-KoreRouter-1764900754",
+        "timestamp": "2025-12-05T02:12:34.588495Z"
+      },
+      "Router": {
+        "module": "Router",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Router-1764900754",
+        "timestamp": "2025-12-05T02:12:34.595545Z"
+      },
+      "KoreOrchestrator": {
+        "module": "KoreOrchestrator",
+        "status": "INTEGRATED",
+        "integrationId": "INT-KoreOrchestrator-1764900754",
+        "timestamp": "2025-12-05T02:12:34.602336Z"
+      },
+      "OmniVision": {
+        "module": "OmniVision",
+        "status": "INTEGRATED",
+        "integrationId": "INT-OmniVision-1764900754",
+        "timestamp": "2025-12-05T02:12:34.604841Z"
+      },
+      "Symbolic": {
+        "module": "Symbolic",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Symbolic-1764900755",
+        "timestamp": "2025-12-05T02:12:35.102451Z"
+      },
+      "Passport": {
+        "module": "Passport",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Passport-1764900755",
+        "timestamp": "2025-12-05T02:12:35.140082Z"
+      },
+      "Military": {
+        "module": "Military",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Military-1764900755",
+        "timestamp": "2025-12-05T02:12:35.212670Z"
+      },
+      "Quantum": {
+        "module": "Quantum",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Quantum-1764900755",
+        "timestamp": "2025-12-05T02:12:35.265288Z"
+      },
+      "Global": {
+        "module": "Global",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Global-1764900755",
+        "timestamp": "2025-12-05T02:12:35.286705Z"
+      },
+      "Audit": {
+        "module": "Audit",
+        "status": "INTEGRATED",
+        "integrationId": "INT-Audit-1764900755",
+        "timestamp": "2025-12-05T02:12:35.327819Z"
+      }
+    }
+  },
+  "ullBroadcast": {
+    "status": "BROADCAST_COMPLETE",
+    "broadcastId": "ULL-BROADCAST-1764900759",
+    "systemsCount": 6,
+    "acknowledgments": {
+      "KoreNetwork": "ACKNOWLEDGED",
+      "KorePulse": "ACKNOWLEDGED",
+      "KoreGuard": "ACKNOWLEDGED",
+      "KoreRouter": "ACKNOWLEDGED",
+      "KoreSettlement": "ACKNOWLEDGED",
+      "BALKC": "ACKNOWLEDGED"
+    },
+    "lickSignature": "9f22c1d487898eed780e665360b151626a0e1aece68ef828e0fba797c12ea3b3",
+    "timestamp": "2025-12-05T02:12:39.098766Z"
+  },
+  "masterVaultSync": {
+    "status": "SYNCED",
+    "syncId": "SYNC-MASTER-1764900759",
+    "vaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD-1764900750",
+    "masterVaultStatus": "SYNCHRONIZED",
+    "ledgerReconciliation": "BALANCED",
+    "timestamp": "2025-12-05T02:12:39.888123Z"
+  },
+  "productionDeployment": {
+    "status": "DEPLOYED",
+    "deploymentId": "DEPLOY-PROD-1764900760",
+    "environment": "PRODUCTION",
+    "blockchainMode": "PRODUCTION",
+    "bankSyncStatus": "PENDING_BANK_RESPONSE",
+    "accountNumberStatus": "AWAITING_BANK_CONFIRMATION",
+    "bankOfficerStatus": "AWAITING_ASSIGNMENT",
+    "timestamp": "2025-12-05T02:12:40.663124Z"
+  },
+  "digitalSignatures": {
+    "status": "SIGNED",
+    "signatureCount": 4,
+    "signatures": {
+      "bw_maiden_governor": "SIG-E2EF8289398FC6EC",
+      "kore_society_sovereign_dao_cooperative": "SIG-28A55BB257E0F008",
+      "general_benjii": "SIG-EBD5E6AA5A0C0951",
+      "notary_public": "SIG-54170B659A70A44B"
+    },
+    "verificationStatus": "ALL_VERIFIED",
+    "timestamp": "2025-12-05T02:12:41.464903Z"
+  },
+  "documentation": {
+    "documentType": "KORE_COLLECTIVE_TREASURY_VAULT_SETUP",
+    "workflowId": "KORE-COLLECTIVE-1764900745",
+    "entityDetails": {
+      "name": "Kore Collective Pty Ltd",
+      "type": "PTY_LTD",
+      "jurisdiction": "South Africa",
+      "signatories": [
+        "Philip Smith",
+        "Bryan Wayne Maiden"
+      ],
+      "authorizationType": "individual"
+    },
+    "treasuryAccount": {
+      "koreId": "05122508/BBAF09AE-52C0-49A6-8EC4-3",
+      "status": "ACTIVE"
+    },
+    "sovereignVault": {
+      "koreId": "05122501/D858986A-C98A-4D03-9BCD-3",
+      "type": "sovereign_perpetual",
+      "balances": {
+        "USD": 30000000000.0,
+        "USDT_ERC20": 100000000.0,
+        "BTC": 100.0
+      }
+    },
+    "accountDetails": {
+      "koreId": "05122509/E79F7EC6-C2C8-4905-BCC0-0",
+      "initialFunding": 500000000.0,
+      "creditLine": 10000000000.0
+    },
+    "moduleIntegrations": [
+      "ULL",
+      "Router",
+      "Ledger",
+      "OmniVision",
+      "KoreOrchestrator",
+      "KoreRouter",
+      "KoreNow",
+      "KoreID",
+      "KoreLedger",
+      "Omniversal",
+      "Symbolic",
+      "Passport",
+      "Military",
+      "Quantum",
+      "Global",
+      "Audit"
+    ],
+    "ullBroadcast": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC"
+    ],
+    "complianceStatus": {
+      "baselIII": "COMPLIANT",
+      "fatf": "COMPLIANT",
+      "ofac": "CLEARED",
+      "aml": "PASSED",
+      "kyc": "VERIFIED"
+    },
+    "blockchainMode": "PRODUCTION",
+    "productionStatus": "DEPLOYED",
+    "generatedAt": "2025-12-05T02:12:41.464968Z"
+  },
+  "workflowStatus": "COMPLETED",
+  "completionTimestamp": "2025-12-05T02:12:41.465066Z",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.962899+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.962906+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.962909+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.962911+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

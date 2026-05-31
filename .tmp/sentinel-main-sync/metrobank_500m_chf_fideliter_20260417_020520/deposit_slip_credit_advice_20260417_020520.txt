@@ -1,0 +1,54 @@
+==============================================================================
+DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank and Trust Company
+BRANCH: MetroBank Makati
+DATE: 17/04/2026  TIME: 02:05:20 UTC
+
+CREDIT ADVICE
+------------------------------------------------------------------------------
+We confirm that the following amount has been credited to the account below:
+
+Beneficiary Name     : First Fideliter Holdings Inc
+Account Number       : 292-2-9200896-6
+Branch Code          : 292
+Account Type         : Corporate
+
+Amount Credited      : CHF 500,000,000.00
+Value Date           : 2026-04-17
+Credit Status        : POSTED AND AVAILABLE
+
+ORIGINATOR
+------------------------------------------------------------------------------
+Originator Name      : Kore Collective Pty Ltd
+Originator Account   : METROBANK-TREASURY-OPS-CHF
+Originator Bank      : Metropolitan Bank and Trust Company
+Originator SWIFT     : MBTCPHMMXXX
+
+REFERENCES
+------------------------------------------------------------------------------
+Transaction Ref      : KC-METROBANK-CHF-2026-04-17-9194FA
+UETR                 : 561ed0f713c247ad89a0f0f2fa02cf88
+KoreID               : KORE-TXN-17042601/6F7571EA-ED6F
+Purpose              : Payment for purchase of securities
+
+INSTRUCTIONS (Field 72)
+------------------------------------------------------------------------------
+INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
+PLEASE RECEIVE AND APPLY FUNDS IN CHF.
+NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
+FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
+
+IMPORTANT NOTICE:
+Funds have been received in CHF via INTRABANK BOOK TRANSFER.
+No foreign exchange conversion has been applied.
+Funds will remain in CHF until beneficiary confirmation is obtained.
+Contact Bank Officer for disposition instructions.
+
+Bank Officer: CHESKA BUAN
+Department: Corporate Banking
+Branch: MetroBank - Makati City
+==============================================================================

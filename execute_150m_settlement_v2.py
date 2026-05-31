@@ -25,7 +25,7 @@ KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 
-MOCK_JWT = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+MOCK_JWT = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 if not MOCK_JWT:
     MOCK_JWT = os.getenv("JWT_BEARER", "")
 

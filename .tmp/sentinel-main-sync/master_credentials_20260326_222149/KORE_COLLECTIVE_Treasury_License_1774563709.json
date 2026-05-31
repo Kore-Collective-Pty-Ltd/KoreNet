@@ -1,0 +1,29 @@
+{
+  "license_id": "USTREAS-KORE_COLLECTIVE-2026-215CC576",
+  "entity_id": "KORE_COLLECTIVE",
+  "entity_name": "Kore Collective Universal Banking Institution",
+  "license_type": "TREASURY_OPERATIONS_LICENSE",
+  "authorized_activities": [
+    "Government securities trading",
+    "Treasury bond issuance and management",
+    "Foreign exchange operations",
+    "Monetary policy implementation",
+    "Reserve management",
+    "Payment system operations",
+    "Cash management services",
+    "Liquidity management",
+    "Interest rate derivatives",
+    "Currency swaps",
+    "Repo and reverse repo operations",
+    "Treasury bill auctions",
+    "Central bank operations support",
+    "Sovereign debt management",
+    "International treasury operations"
+  ],
+  "issuing_authority": "United States Department of Treasury",
+  "regulatory_framework": "31 CFR Part 357 - Government Securities",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "TREASURY-HMAC-9ECD30E244CD48B9F10A33D5E42C77C27B3EDDE4C6A69BCD070640D328041824",
+  "reference": "USTREAS/LIC/2026/B5549F7E8012"
+}

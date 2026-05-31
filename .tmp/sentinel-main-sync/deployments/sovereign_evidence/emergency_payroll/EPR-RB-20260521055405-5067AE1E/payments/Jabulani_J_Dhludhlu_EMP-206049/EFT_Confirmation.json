@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-ED034CE6",
+  "bankSide": "sender",
+  "uetr": "b7c8eb71-eecb-4409-b444-8c75278276d2",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-206049",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "833250.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jabulani J Dhludhlu",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-206049",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:02Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-ED034CE6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "43e862213a9b408ef28385f4d1560e8782c46451bbe973bd74a2cdeef68bf545",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}
