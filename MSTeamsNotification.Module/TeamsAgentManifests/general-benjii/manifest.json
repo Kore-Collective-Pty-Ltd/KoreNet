@@ -268,7 +268,7 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+        "id": "da-4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
         "file": "declarative-agent-manifest.json"
       }
     ]
