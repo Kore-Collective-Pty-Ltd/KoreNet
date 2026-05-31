@@ -21,7 +21,7 @@ const SERVER_VERSION = '1.1.0';
 
 // No canned fallback: the API base URL must be configured or tools fail closed.
 const KORENET_API_BASE_URL =
-  process.env.KORENET_API_BASE_URL || process.env.KORENET_API_URL || '';
+  (process.env.KORENET_API_BASE_URL || process.env.KORENET_API_URL || '').replace(/\/+$/, '');
 const KORENET_API_TOKEN =
   process.env.KORENET_API_TOKEN || process.env.KORENET_BEARER_TOKEN || '';
 const KORENET_API_TIMEOUT_MS = Number(process.env.KORENET_API_TIMEOUT_MS || 15000);
