@@ -1,0 +1,627 @@
+{
+  "config": {
+    "transfer_id": "BMO-20260107-76A0",
+    "kore_id": "KORE-TXN-FA86DECD-26010711",
+    "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+    "trn": "TRN-20260107-12D452",
+    "session_id": 1767784979,
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "amount": 50000000.0,
+    "currency": "USD",
+    "settlement_type": "T+0 Flash Settlement",
+    "routing_method": "SWIFT TREASURY TRANSFER",
+    "reference": "TREASURY TRANSFER TO ROBERT BRIAN MILLER",
+    "purpose": "Treasury Transfer - USD Funds Account",
+    "status": "COMPLETED",
+    "ledger_status": "SETTLED",
+    "verification_status": "VERIFIED",
+    "risk_classification": "INTERNATIONAL",
+    "source_account": {
+      "name": "BMO Treasury Account",
+      "vault_id": "bmo-treasury-sovereign-perpetual",
+      "vault_type": "Treasury Sovereign Perpetual Vault",
+      "bank": "Bank of Montreal",
+      "swift": "BOFMCAM2",
+      "bank_number": "001",
+      "address": "7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9",
+      "country": "Canada",
+      "phone": "905-357-2300",
+      "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ]
+    },
+    "beneficiary_bank": {
+      "name": "Bank of Montreal",
+      "swift": "BOFMCAM2",
+      "bank_number": "001",
+      "transit_number": "03152",
+      "address": "7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9",
+      "former_address": "61 Jarvis Street Fort Erie, ON L2A 5M6",
+      "phone": "905-357-2300"
+    },
+    "beneficiary": {
+      "name": "Robert Brian Miller",
+      "account": "4710-198",
+      "transit_no": "03152",
+      "bank_number": "001",
+      "account_type": "US Funds Account",
+      "address": "1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9",
+      "country": "Canada",
+      "note": "Not IN TRUST nor to DBM"
+    }
+  },
+  "release_codes": {
+    "certificateHash": "38a423bea33449fe457f882ce49518af",
+    "settlementTransactionId": "KESF-20260107-278ab962",
+    "releaseId": "REL-1767784979-9443EE",
+    "complianceCertificateNumber": "CC-20260107-717dfaa1fbfc",
+    "primaryPID": "PID-9234F7C1",
+    "secondaryPID": "PID-1488ACCD",
+    "verificationHash": "f62e23d19bb37e79491313a6c5ba19bfeaac398673ad7fb6c9251c0f3e146918",
+    "escrowContractAddress": "0x0da3e151a8ca484c8dda926cfbfc8f02",
+    "blockchainAnchorHash": "422dfbb5b4eeef9234ffc84431d7e32e0793dfb5f0b570be9075f75fbd131d7b",
+    "swiftConfirmationNumber": "SW17677849790FB98B",
+    "treasuryAuthCode": "TAUTH-74E4815C",
+    "gbccAuthCode": "GBCC-AUTH-C9DFA590"
+  },
+  "lick_signature": "45837c3f5ee54c65298fda40b2297f88adda34058abb51d9451bbb1d3199f429",
+  "mt103": "{1:F01BOFMCAM2XXXX0000000000}\n{2:O1031122260107BOFMCAM2XXXX000000000000002601071122N}\n{3:{108:882FC162-DF81-42AC-A616-64942385B1F8}}\n{4:\n:20:BMO-20260107-76A0\n:23B:CRED\n:32A:260107USD50,000,000.00\n:33B:USD50,000,000.00\n:50K:/bmo-treasury-sovereign-perpetual\nBMO Treasury Account\nTreasury Sovereign Perpetual Vault\n7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9\n:52A:BOFMCAM2\nBank of Montreal\n:53A:BOFMCAM2\n:57A:BOFMCAM2\nBank of Montreal\nTransit: 03152\nBank No: 001\n:59:/4710-198\nRobert Brian Miller\n1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9\n:70:TREASURY TRANSFER TO ROBERT BRIAN MILLER\nKORE-TXN-FA86DECD-26010711\nUS FUNDS ACCOUNT\n:71A:OUR\n:72:/ACC/US FUNDS ACCOUNT\n/REC/Robert Brian Miller\n/ACK/REQUEST ACKNOWLEDGMENT\n/TRF/TREASURY TRANSFER T+0\n/NOTE/Not IN TRUST nor to DBM\n-}\n{5:{MAC:00000000}{CHK:02B5CA520B41}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>BMO-20260107-76A0</MsgId>\n      <CreDtTm>2026-01-07T11:22:59.400604+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>BMO-20260107-76A0</InstrId>\n        <EndToEndId>KORE-TXN-FA86DECD-26010711</EndToEndId>\n        <UETR>882FC162-DF81-42AC-A616-64942385B1F8</UETR>\n        <TxId>TRN-20260107-12D452</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl><Cd>URGP</Cd></SvcLvl>\n        <LclInstrm><Cd>TRSY</Cd></LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">50000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-07</IntrBkSttlmDt>\n      <InstdAmt Ccy=\"USD\">50000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>BOFMCAM2</BICFI>\n          <Nm>Bank of Montreal</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>BOFMCAM2</BICFI>\n          <Nm>Bank of Montreal</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>BMO Treasury Account</Nm>\n        <PstlAdr>\n          <AdrLine>7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9</AdrLine>\n          <Ctry>Canada</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id><Othr><Id>bmo-treasury-sovereign-perpetual</Id></Othr></Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>BOFMCAM2</BICFI>\n          <Nm>Bank of Montreal</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>BOFMCAM2</BICFI>\n          <Nm>Bank of Montreal</Nm>\n          <PstlAdr>\n            <AdrLine>7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9</AdrLine>\n          </PstlAdr>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Robert Brian Miller</Nm>\n        <PstlAdr>\n          <AdrLine>1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9</AdrLine>\n          <Ctry>Canada</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id><Othr><Id>4710-198</Id></Othr></Id>\n      </CdtrAcct>\n      <Purp><Cd>TRSY</Cd></Purp>\n      <RmtInf>\n        <Ustrd>TREASURY TRANSFER TO ROBERT BRIAN MILLER</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-FA86DECD-26010711</Ustrd>\n        <Ustrd>US Funds Account - Treasury Transfer</Ustrd>\n        <Ustrd>Treasury Transfer - USD Funds Account</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "mt199_ack": "{1:F01BOFMCAM2XXXX0000000000}\n{2:O1991122260107BOFMCAM2XXXX000000000000002601071122N}\n{3:{108:882FC162-DF81-42AC-A616-64942385B1F8}}\n{4:\n:20:BMO-20260107-76A0\n:21:KORE-TXN-FA86DECD-26010711\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: 882FC162-DF81-42AC-A616-64942385B1F8\nTRN: TRN-20260107-12D452\nTRANSFER ID: BMO-20260107-76A0\nAMOUNT: USD 50,000,000.00\nBENEFICIARY: Robert Brian Miller\nACCOUNT: 4710-198\nTRANSIT: 03152\nBANK: Bank of Montreal\nSTATUS: AWAITING ACK\n-}",
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DLT-L3-AB56411E",
+      "level": 3,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+      "trn": "TRN-20260107-12D452",
+      "source": {
+        "account": "bmo-treasury-sovereign-perpetual",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2"
+      },
+      "destination": {
+        "account_name": "Robert Brian Miller",
+        "account_number": "4710-198",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2",
+        "transit_no": "03152"
+      },
+      "amount": 50000000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "422dfbb5b4eeef9234ffc84431d7e32e0793dfb5f0b570be9075f75fbd131d7b",
+      "fund_location": {
+        "current_holder": "Bank of Montreal",
+        "account": "4710-198",
+        "status": "AVAILABLE",
+        "viewable_in": "BMO Online Banking"
+      }
+    },
+    "level_4": {
+      "trace_id": "DLT-L4-09030467",
+      "level": 4,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+      "trn": "TRN-20260107-12D452",
+      "source": {
+        "account": "bmo-treasury-sovereign-perpetual",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2"
+      },
+      "destination": {
+        "account_name": "Robert Brian Miller",
+        "account_number": "4710-198",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2",
+        "transit_no": "03152"
+      },
+      "amount": 50000000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "422dfbb5b4eeef9234ffc84431d7e32e0793dfb5f0b570be9075f75fbd131d7b",
+      "fund_location": {
+        "current_holder": "Bank of Montreal",
+        "account": "4710-198",
+        "status": "AVAILABLE",
+        "viewable_in": "BMO Online Banking"
+      }
+    },
+    "level_5": {
+      "trace_id": "DLT-L5-B6FA51A4",
+      "level": 5,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+      "trn": "TRN-20260107-12D452",
+      "source": {
+        "account": "bmo-treasury-sovereign-perpetual",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2"
+      },
+      "destination": {
+        "account_name": "Robert Brian Miller",
+        "account_number": "4710-198",
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2",
+        "transit_no": "03152"
+      },
+      "amount": 50000000.0,
+      "currency": "USD",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Bank of Montreal",
+          "swift": "BOFMCAM2",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:22:59.400604+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "422dfbb5b4eeef9234ffc84431d7e32e0793dfb5f0b570be9075f75fbd131d7b",
+      "fund_location": {
+        "current_holder": "Bank of Montreal",
+        "account": "4710-198",
+        "status": "AVAILABLE",
+        "viewable_in": "BMO Online Banking"
+      }
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HBT-L1-1119F230",
+      "level": 1,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "068604d592cefdb020d1755f710e57a4",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_2": {
+      "trace_id": "HBT-L2-192F65E7",
+      "level": 2,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "276127db12d92b730abd53b70e342428",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_3": {
+      "trace_id": "HBT-L3-87F445D8",
+      "level": 3,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "7c28be95fe9b9b4f145df23cf26dba6f",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_4": {
+      "trace_id": "HBT-L4-5128C6B1",
+      "level": 4,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "fcb4294a3071a9194956fbec19e0725a",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_5": {
+      "trace_id": "HBT-L5-9A5B85D4",
+      "level": 5,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "f42d18d336225522468dddc053c78558",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_6": {
+      "trace_id": "HBT-L6-AE76E271",
+      "level": 6,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "cea8875edba793105c91852bc5931469",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SST-L1-FCEA3FC1",
+      "level": 1,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "fc27786f47c9d872d133b2ff5df87b3d87da4d8a3940565c3326ee5b30010815"
+    },
+    "level_2": {
+      "trace_id": "SST-L2-A0089876",
+      "level": 2,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "d824e065509741c1a2da64dfb5ecd4565dfc1522c3c63c4f280c5daec9f6d161"
+    },
+    "level_3": {
+      "trace_id": "SST-L3-1C702B5F",
+      "level": 3,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "1685604993ba046ddc6ac37046bc9021dcc7ca1487246fa72fc4f0c53b81de28"
+    },
+    "level_4": {
+      "trace_id": "SST-L4-684B209E",
+      "level": 4,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "63e030d2252544eb7d2308eef8943f9a7c2d0ffe685940f6d4c539b1c90cc51f"
+    },
+    "level_5": {
+      "trace_id": "SST-L5-1F9F3B76",
+      "level": 5,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "3922d387aed4a5389d3d1e6bbd994eb115db53c6410e80d8e516574289b6a1ba"
+    },
+    "level_6": {
+      "trace_id": "SST-L6-97528158",
+      "level": 6,
+      "timestamp": "2026-01-07T11:22:59.400604+00:00",
+      "transfer_id": "BMO-20260107-76A0",
+      "kore_id": "KORE-TXN-FA86DECD-26010711",
+      "ledger_analysis": {
+        "source_ledger": "BMO_TREASURY_LEDGER",
+        "destination_ledger": "BMO_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "swift_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "05faee2475c1273f7293be11e2117b35151a741b4a6ab07db1575f8039fc2d9e"
+    }
+  },
+  "sender_ledger": {
+    "ledger_id": "SL-6E55BF02",
+    "ledger_type": "SENDER_LEDGER",
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "account": "bmo-treasury-sovereign-perpetual",
+    "bank": "Bank of Montreal",
+    "swift": "BOFMCAM2",
+    "entries": [
+      {
+        "entry_id": "ENT-A99DCC68",
+        "type": "DEBIT",
+        "amount": 50000000.0,
+        "currency": "USD",
+        "description": "Treasury Transfer to Robert Brian Miller",
+        "reference": "BMO-20260107-76A0",
+        "kore_id": "KORE-TXN-FA86DECD-26010711",
+        "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+        "timestamp": "2026-01-07T11:22:59.400604+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "debit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "94631ff0ebcb5d837f696d04d7393829fca960e4da6b46fc936664068af94fdf"
+    }
+  },
+  "receiver_ledger": {
+    "ledger_id": "RL-4859475F",
+    "ledger_type": "RECEIVER_LEDGER",
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "account": "4710-198",
+    "account_name": "Robert Brian Miller",
+    "bank": "Bank of Montreal",
+    "swift": "BOFMCAM2",
+    "entries": [
+      {
+        "entry_id": "ENT-6853DB16",
+        "type": "CREDIT",
+        "amount": 50000000.0,
+        "currency": "USD",
+        "description": "Treasury Transfer from BMO Treasury Account",
+        "reference": "BMO-20260107-76A0",
+        "kore_id": "KORE-TXN-FA86DECD-26010711",
+        "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+        "timestamp": "2026-01-07T11:22:59.400604+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "credit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "55ff933f61476f011e49eb7dc7da1364fce60f4384988c6fb5fb9201bfa80ec1"
+    }
+  },
+  "bank_acknowledgments": {
+    "acknowledgment_id": "ACK-405172B0",
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "transfer_id": "BMO-20260107-76A0",
+    "acknowledgments": [
+      {
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2",
+        "type": "SENDING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:22:59.400604+00:00",
+        "reference": "SW17677849790FB98B"
+      },
+      {
+        "bank": "Bank of Montreal",
+        "swift": "BOFMCAM2",
+        "type": "RECEIVING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:22:59.400604+00:00",
+        "reference": "BMO-133A5E3E"
+      }
+    ]
+  },
+  "compliance_certificate": {
+    "certificate_id": "CC-20260107-717dfaa1fbfc",
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "transfer_id": "BMO-20260107-76A0",
+    "kore_id": "KORE-TXN-FA86DECD-26010711",
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_date": "2026-01-07",
+      "provider": "KoreNet AML Engine",
+      "risk_score": 0.08,
+      "alerts": []
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "verification_date": "2026-01-07",
+      "beneficiary_verified": true,
+      "source_verified": true
+    },
+    "sanctions_check": {
+      "status": "CLEAR",
+      "lists_checked": [
+        "OFAC",
+        "UN",
+        "EU",
+        "UK HMT",
+        "OSFI"
+      ],
+      "matches": []
+    },
+    "pep_screening": {
+      "status": "CLEAR",
+      "matches": []
+    },
+    "regulatory_compliance": {
+      "fatf_compliant": true,
+      "fintrac_compliant": true,
+      "swift_gpi_compliant": true
+    },
+    "certifications": [
+      "AML/CFT Compliance Certified",
+      "KYC Verification Complete",
+      "Sanctions Screening Clear",
+      "PEP Screening Clear",
+      "Treasury Transfer Authorized"
+    ]
+  },
+  "proof_of_payment": {
+    "pop_id": "POP-24422997",
+    "timestamp": "2026-01-07T11:22:59.400604+00:00",
+    "transfer_id": "BMO-20260107-76A0",
+    "kore_id": "KORE-TXN-FA86DECD-26010711",
+    "uetr": "882FC162-DF81-42AC-A616-64942385B1F8",
+    "trn": "TRN-20260107-12D452",
+    "amount": 50000000.0,
+    "currency": "USD",
+    "source": {
+      "name": "BMO Treasury Account",
+      "bank": "Bank of Montreal",
+      "swift": "BOFMCAM2"
+    },
+    "beneficiary": {
+      "name": "Robert Brian Miller",
+      "account": "4710-198",
+      "bank": "Bank of Montreal",
+      "swift": "BOFMCAM2"
+    },
+    "payment_status": "COMPLETED",
+    "settlement_status": "SETTLED",
+    "value_date": "2026-01-07",
+    "release_codes": {
+      "certificateHash": "38a423bea33449fe457f882ce49518af",
+      "settlementTransactionId": "KESF-20260107-278ab962",
+      "releaseId": "REL-1767784979-9443EE",
+      "complianceCertificateNumber": "CC-20260107-717dfaa1fbfc",
+      "primaryPID": "PID-9234F7C1",
+      "secondaryPID": "PID-1488ACCD",
+      "verificationHash": "f62e23d19bb37e79491313a6c5ba19bfeaac398673ad7fb6c9251c0f3e146918",
+      "escrowContractAddress": "0x0da3e151a8ca484c8dda926cfbfc8f02",
+      "blockchainAnchorHash": "422dfbb5b4eeef9234ffc84431d7e32e0793dfb5f0b570be9075f75fbd131d7b",
+      "swiftConfirmationNumber": "SW17677849790FB98B",
+      "treasuryAuthCode": "TAUTH-74E4815C",
+      "gbccAuthCode": "GBCC-AUTH-C9DFA590"
+    }
+  },
+  "payment_slip": "\n================================================================================\n                         PAYMENT SLIP / REMITTANCE ADVICE\n================================================================================\n                              KORE COLLECTIVE PTY LTD\n                    70 Kruger Street, President Park AH, Midrand\n                              Gauteng, 1685, South Africa\n                          Registration: 2020/118214/07\n================================================================================\n\nPAYMENT REFERENCE: BMO-20260107-76A0\nKOREID: KORE-TXN-FA86DECD-26010711\nUETR: 882FC162-DF81-42AC-A616-64942385B1F8\nTRN: TRN-20260107-12D452\nDATE: 2026-01-07 11:22:59 UTC\n\n--------------------------------------------------------------------------------\n                              PAYMENT DETAILS\n--------------------------------------------------------------------------------\n\nAmount:                     USD 50,000,000.00\nSettlement Type:            T+0 Flash Settlement\nRouting Method:             SWIFT TREASURY TRANSFER\nRisk Classification:        INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                              SENDER DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               BMO Treasury Account\nBank:                       Bank of Montreal\nSWIFT:                      BOFMCAM2\nBank Number:                001\nAddress:                    7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9\n\n--------------------------------------------------------------------------------\n                           BENEFICIARY DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               Robert Brian Miller\nAccount Number:             4710-198\nTransit No:                 03152\nBank Number:                001\nBank:                       Bank of Montreal\nSWIFT:                      BOFMCAM2\nBank Address:               7555 Montrose Road, Niagara Falls, Ontario, Canada L2H 2E9\nBeneficiary Address:        1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9\nCountry:                    Canada\nNote:                       Not IN TRUST nor to DBM\n\n--------------------------------------------------------------------------------\n                              RELEASE CODES\n--------------------------------------------------------------------------------\n\nCertificate Hash:           38a423bea33449fe457f882ce49518af\nSettlement Transaction ID:  KESF-20260107-278ab962\nRelease ID:                 REL-1767784979-9443EE\nCompliance Certificate:     CC-20260107-717dfaa1fbfc\nPrimary PID:                PID-9234F7C1\nSecondary PID:              PID-1488ACCD\nSWIFT Confirmation:         SW17677849790FB98B\nTreasury Auth Code:         TAUTH-74E4815C\nGBCC Auth Code:             GBCC-AUTH-C9DFA590\nBlockchain Anchor:          422dfbb5b4eeef9234ffc84431d7e32e...\n\n--------------------------------------------------------------------------------\n                              STATUS\n--------------------------------------------------------------------------------\n\nPayment Status:             COMPLETED\nSettlement Status:          SETTLED\nLedger Status:              POSTED\nVerification Status:        VERIFIED\nCompliance Status:          PASSED\n\n--------------------------------------------------------------------------------\n                           DIGITAL SIGNATURES\n--------------------------------------------------------------------------------\n\nBW Maiden Governor:         6186be90ef672d1fe3e7ee4fed38618f\nKore Society DAO:           73ec967fa02ac4903b167a52cb27254e\nGeneral Benjii:             d1c8b37bc589fdefde832d77c478ba70\nNotary Public:              5cbb2a73210a0de42f6a29df628bc62d\n\n================================================================================\n                    THIS IS AN OFFICIAL PAYMENT CONFIRMATION\n                         KORE COLLECTIVE PTY LTD\n================================================================================\n",
+  "blackscreen": "\n================================================================================\n                         BANK OF MONTREAL\n              TREASURY TERMINAL - BLACKSCREEN VERIFICATION\n================================================================================\n\nSCREEN CAPTURE TIMESTAMP: 2026-01-07 11:22:59 UTC\nSYSTEM: BMO Treasury Management System v8.2.1\nSESSION: TREASURY_TERMINAL_001\nOPERATOR: SYSTEM_ADMINISTRATOR\nSECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS\n\n================================================================================\n                         TRANSFER SUMMARY SCREEN\n================================================================================\n\nTRANSFER ID:             BMO-20260107-76A0\nKOREID:                  KORE-TXN-FA86DECD-26010711\nUETR:                    882FC162-DF81-42AC-A616-64942385B1F8\nTRN:                     TRN-20260107-12D452\n\n--------------------------------------------------------------------------------\n                         AMOUNT INFORMATION\n--------------------------------------------------------------------------------\n\nTRANSFER AMOUNT:         USD 50,000,000.00\nSETTLEMENT TYPE:         T+0 Flash Settlement\nROUTING METHOD:          SWIFT TREASURY TRANSFER\nRISK CLASSIFICATION:     INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                         SOURCE ACCOUNT\n--------------------------------------------------------------------------------\n\nACCOUNT:                 bmo-treasury-sovereign-perpetual\nACCOUNT NAME:            BMO Treasury Account\nBANK:                    Bank of Montreal\nSWIFT:                   BOFMCAM2\nBANK NUMBER:             001\n\n--------------------------------------------------------------------------------\n                         BENEFICIARY\n--------------------------------------------------------------------------------\n\nACCOUNT NAME:            Robert Brian Miller\nACCOUNT NUMBER:          4710-198\nTRANSIT NO:              03152\nBANK NUMBER:             001\nBANK:                    Bank of Montreal\nSWIFT:                   BOFMCAM2\nADDRESS:                 1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9\nCOUNTRY:                 Canada\nNOTE:                    Not IN TRUST nor to DBM\n\n--------------------------------------------------------------------------------\n                         TRANSFER STATUS\n--------------------------------------------------------------------------------\n\nPAYMENT STATUS:          COMPLETED\nSETTLEMENT STATUS:       SETTLED\nLEDGER STATUS:           POSTED\nVERIFICATION STATUS:     VERIFIED\nCOMPLIANCE STATUS:       PASSED\n\n--------------------------------------------------------------------------------\n                         RELEASE CODES\n--------------------------------------------------------------------------------\n\nSWIFT CONFIRMATION:      SW17677849790FB98B\nSETTLEMENT TXN ID:       KESF-20260107-278ab962\nRELEASE ID:              REL-1767784979-9443EE\nCOMPLIANCE CERT:         CC-20260107-717dfaa1fbfc\nPRIMARY PID:             PID-9234F7C1\nSECONDARY PID:           PID-1488ACCD\n\n================================================================================\n                         CERTIFICATION STATEMENT\n================================================================================\n\nThis blackscreen verification certifies that as of 2026-01-07 11:22:59 UTC,\nthe transfer BMO-20260107-76A0 for USD 50,000,000.00 to\nRobert Brian Miller at Bank of Montreal\nhas been successfully executed and settled via SWIFT Treasury Transfer.\n\n================================================================================\n\nSYSTEM OPERATOR: TREASURY_ADMIN\nTERMINAL: TREASURY_TERMINAL_001\nLOCATION: 7555 Montrose Road, Niagara Falls, Ontario, Canada\nTIMESTAMP: 2026-01-07 11:22:59 UTC\n\n================================================================================\n\n[F1] Help  [F2] Refresh  [F3] Print  [F4] Export  [F5] Audit  [F12] Exit\n\n================================================================================\n                         BANK OF MONTREAL\n              CONFIDENTIAL - FOR AUTHORIZED USE ONLY\n================================================================================\n"
+}

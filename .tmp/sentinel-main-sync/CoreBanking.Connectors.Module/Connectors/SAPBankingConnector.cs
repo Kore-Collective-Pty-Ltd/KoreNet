@@ -1,0 +1,197 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using CoreBanking.Connectors.Module.Abstractions;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
+
+namespace CoreBanking.Connectors.Module.Connectors;
+
+/// <summary>
+/// SAP Banking Services connector.
+/// Communicates via SAP Banking Services Gateway APIs for account discovery,
+/// ledger queries, transaction retrieval, posting, and artifact extraction.
+/// </summary>
+public class SAPBankingConnector : CoreBankingConnectorBase
+{
+    public override string ConnectorId => "SAP_BANKING";
+    public override string SystemName => "SAP Banking Services";
+
+    private readonly string _gatewayUrl;
+
+    public SAPBankingConnector(
+        ILogger<SAPBankingConnector> logger,
+        IAuditTrail auditTrail,
+        ILickSigner lickSigner,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
+        : base(logger, auditTrail, lickSigner, httpClient)
+    {
+        _gatewayUrl = config["CoreBanking:SAPBanking:GatewayUrl"]
+            ?? Environment.GetEnvironmentVariable("SAP_BANKING_GATEWAY_URL")
+            ?? throw new InvalidOperationException("SAP_BANKING_GATEWAY_URL not configured");
+    }
+
+    protected override async Task<ConnectorHealthResult> CheckHealthCoreAsync(CancellationToken ct)
+    {
+        var response = await _httpClient.GetAsync($"{_gatewayUrl}/health", ct);
+        return new ConnectorHealthResult(
+            response.IsSuccessStatusCode,
+            ConnectorId, SystemName, Version, DateTime.UtcNow,
+            response.IsSuccessStatusCode ? null : $"HTTP {response.StatusCode}",
+            new Dictionary<string, object>
+            {
+                ["endpoint"] = _gatewayUrl,
+                ["statusCode"] = (int)response.StatusCode
+            });
+    }
+
+    protected override async Task<AccountDiscoveryResult> DiscoverAccountsCoreAsync(
+        AccountDiscoveryRequest request, CancellationToken ct)
+    {
+        var queryParams = $"?institutionId={Uri.EscapeDataString(request.InstitutionId)}";
+        if (!string.IsNullOrEmpty(request.BranchCode)) queryParams += $"&branchCode={Uri.EscapeDataString(request.BranchCode)}";
+        if (!string.IsNullOrEmpty(request.AccountType)) queryParams += $"&accountType={Uri.EscapeDataString(request.AccountType)}";
+        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={Uri.EscapeDataString(request.Currency)}";
+        queryParams += $"&maxResults={request.MaxResults}";
+
+        var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/accounts/discover{queryParams}", ct);
+        if (!response.IsSuccessStatusCode)
+            return new AccountDiscoveryResult(false, new List<DiscoveredAccount>(), 0,
+                ErrorMessage: $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var accounts = JsonSerializer.Deserialize<List<DiscoveredAccount>>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<DiscoveredAccount>();
+        return new AccountDiscoveryResult(true, accounts, accounts.Count);
+    }
+
+    protected override async Task<LedgerStateResult> QueryLedgerStateCoreAsync(
+        LedgerStateRequest request, CancellationToken ct)
+    {
+        var asOf = request.AsOfDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var response = await _httpClient.GetAsync(
+            $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/balance?asOfDate={asOf}", ct);
+
+        if (!response.IsSuccessStatusCode)
+            return new LedgerStateResult(false, request.AccountId, 0, 0, null, null,
+                request.Currency ?? "USD", DateTime.UtcNow, DateTime.UtcNow,
+                $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var result = JsonSerializer.Deserialize<LedgerStateResult>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return result ?? new LedgerStateResult(false, request.AccountId, 0, 0, null, null,
+            request.Currency ?? "USD", DateTime.UtcNow, DateTime.UtcNow, "Failed to parse response");
+    }
+
+    protected override async Task<TransactionRetrievalResult> RetrieveTransactionsCoreAsync(
+        TransactionRetrievalRequest request, CancellationToken ct)
+    {
+        var queryParams = $"?fromDate={request.FromDate:yyyy-MM-dd}&toDate={request.ToDate:yyyy-MM-dd}";
+        if (!string.IsNullOrEmpty(request.Currency)) queryParams += $"&currency={Uri.EscapeDataString(request.Currency)}";
+        if (request.MinAmount.HasValue) queryParams += $"&minAmount={request.MinAmount}";
+        if (request.MaxAmount.HasValue) queryParams += $"&maxAmount={request.MaxAmount}";
+        if (!string.IsNullOrEmpty(request.Reference)) queryParams += $"&reference={Uri.EscapeDataString(request.Reference)}";
+        queryParams += $"&maxResults={request.MaxResults}";
+
+        var response = await _httpClient.GetAsync(
+            $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/transactions{queryParams}", ct);
+
+        if (!response.IsSuccessStatusCode)
+            return new TransactionRetrievalResult(false, new List<CoreBankingTransaction>(), 0,
+                ErrorMessage: $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var txns = JsonSerializer.Deserialize<List<CoreBankingTransaction>>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<CoreBankingTransaction>();
+        return new TransactionRetrievalResult(true, txns, txns.Count);
+    }
+
+    protected override async Task<PostingStatusResult> QueryPostingStatusCoreAsync(
+        PostingStatusRequest request, CancellationToken ct)
+    {
+        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{Uri.EscapeDataString(request.TransactionId)}/status";
+        if (!string.IsNullOrEmpty(request.Uetr)) endpoint += $"?uetr={Uri.EscapeDataString(request.Uetr)}";
+
+        var response = await _httpClient.GetAsync(endpoint, ct);
+        if (!response.IsSuccessStatusCode)
+            return new PostingStatusResult(false, request.TransactionId, PostingStates.UNKNOWN,
+                null, null, null, null, null, $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var result = JsonSerializer.Deserialize<PostingStatusResult>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return result ?? new PostingStatusResult(false, request.TransactionId, PostingStates.UNKNOWN,
+            null, null, null, null, null, "Failed to parse response");
+    }
+
+    protected override async Task<ArtifactRetrievalResult> RetrieveArtifactsCoreAsync(
+        ArtifactRetrievalRequest request, CancellationToken ct)
+    {
+        var endpoint = $"{_gatewayUrl}/api/v1/transactions/{Uri.EscapeDataString(request.TransactionId)}/artifacts";
+        if (!string.IsNullOrEmpty(request.ArtifactType)) endpoint += $"?type={Uri.EscapeDataString(request.ArtifactType)}";
+
+        var response = await _httpClient.GetAsync(endpoint, ct);
+        if (!response.IsSuccessStatusCode)
+            return new ArtifactRetrievalResult(false, new List<BankingArtifact>(),
+                $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var artifacts = JsonSerializer.Deserialize<List<BankingArtifact>>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<BankingArtifact>();
+        return new ArtifactRetrievalResult(true, artifacts);
+    }
+
+    protected override async Task<PostingExecutionResult> ExecutePostingCoreAsync(
+        PostingExecutionRequest request, CancellationToken ct)
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            accountId = request.AccountId,
+            amount = request.Amount,
+            currency = request.Currency,
+            postingType = request.PostingType,
+            valueDate = request.ValueDate.ToString("yyyy-MM-dd"),
+            reference = request.Reference,
+            counterpartyAccount = request.CounterpartyAccount,
+            counterpartyName = request.CounterpartyName,
+            remittanceInfo = request.RemittanceInfo,
+            bookingInstructionId = request.BookingInstructionId,
+            uetr = request.Uetr,
+            authorizedBy = request.AuthorizedBy
+        });
+
+        var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+        var response = await _httpClient.PostAsync($"{_gatewayUrl}/api/v1/postings/execute", content, ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync(ct);
+            return new PostingExecutionResult(false, null, PostingStates.REJECTED, null,
+                $"SAPBanking returned HTTP {response.StatusCode}", errorBody);
+        }
+
+        var resultContent = await response.Content.ReadAsStringAsync(ct);
+        var result = JsonSerializer.Deserialize<PostingExecutionResult>(resultContent,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return result ?? new PostingExecutionResult(false, null, PostingStates.UNKNOWN, null, "Failed to parse response");
+    }
+
+    protected override async Task<NostroQueryResult> QueryNostroCoreAsync(
+        NostroQueryRequest request, CancellationToken ct)
+    {
+        var asOf = request.AsOfDate?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var response = await _httpClient.GetAsync(
+            $"{_gatewayUrl}/api/v1/nostro/{Uri.EscapeDataString(request.NostroAccountId)}?asOfDate={asOf}", ct);
+
+        if (!response.IsSuccessStatusCode)
+            return new NostroQueryResult(false, request.NostroAccountId, 0, 0, null, null,
+                request.Currency ?? "USD", DateTime.UtcNow, ErrorMessage: $"SAPBanking returned HTTP {response.StatusCode}");
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var result = JsonSerializer.Deserialize<NostroQueryResult>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return result ?? new NostroQueryResult(false, request.NostroAccountId, 0, 0, null, null,
+            request.Currency ?? "USD", DateTime.UtcNow, ErrorMessage: "Failed to parse response");
+    }
+}

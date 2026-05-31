@@ -1,0 +1,21 @@
+{
+  "version": "7.7.7",
+  "folderName": "Johannes_P_Jordaan_EMP-457485",
+  "beneficiaryId": "EMP-457485",
+  "beneficiaryName": "Johannes P Jordaan",
+  "runbookId": "EPR-RB-20260525115928-F30766E6",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kore_Collective_Payslip.pdf",
+  "generatedAtUtc": "2026-05-25T17:10:57Z",
+  "welcomeLetter": {
+    "welcomeLetterTxt": "Welcome_Letter.txt",
+    "welcomeLetterHtml": "Welcome_Letter.html",
+    "cardDetailsJson": "KoreOne_Card_Details.json",
+    "welcomeLetterPdf": "Welcome_Letter.pdf"
+  }
+}

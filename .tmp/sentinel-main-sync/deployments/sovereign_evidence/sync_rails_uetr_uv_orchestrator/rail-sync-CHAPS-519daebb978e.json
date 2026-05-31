@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "519daebb978e5ed93a9c303bb1df0c92812fc557882d37cc13b0242b6dc9ef07",
+  "evidence": {
+    "rail": "CHAPS",
+    "status": "SYNCED",
+    "synced_at": "2026-05-26T13:47:08.091053+00:00"
+  },
+  "lick_signature_hex": "d51981f7ac7c46b39a61b6ddd1224a64baffd8cb324bbea8d073a963dd9c1cd1"
+}

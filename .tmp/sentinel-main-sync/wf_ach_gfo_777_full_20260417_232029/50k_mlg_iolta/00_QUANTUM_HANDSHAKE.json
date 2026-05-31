@@ -1,0 +1,23 @@
+{
+  "request_url": "https://api.korenet.cloud/api/quantumhandshake/initiate",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 23:21:29 GMT",
+    "Content-Type": "application/json; charset=utf-8"
+  },
+  "response_body": {
+    "success": true,
+    "handshakeId": "QH-72100EDC",
+    "initiator": "KoreNet.Superadmin",
+    "responder": "WellsFargo.ACHGateway",
+    "protocol": "QKD-BB84",
+    "nonce": "1B06B47F982AAC8D03AE2105068987BD81E85D76E0C88936DA61C6F524257C88",
+    "quantumKeyLength": 256,
+    "status": "INITIATED",
+    "timestamp": "2026-04-17T23:21:29.6910896Z"
+  },
+  "elapsed_ms": 77,
+  "timestamp_utc": "2026-04-17T23:21:29Z",
+  "mtls_used": false,
+  "quantum_handshake_id": "QH-72100EDC"
+}

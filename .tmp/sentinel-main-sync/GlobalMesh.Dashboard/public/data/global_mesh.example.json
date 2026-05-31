@@ -1,0 +1,78 @@
+{
+  "branding": "#NotOnMyContinent (#NOMFC)",
+  "registeredName": "The 4one7 Movement NPO",
+  "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+  "hub": {
+    "name": "Investec Sovereign Hub",
+    "role": "SovereignInfinity",
+    "bankName": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "sovereignAccountNumber": "77762534AM-519",
+    "enableInfinityFeatures": true
+  },
+  "partners": [
+    { "name": "OVEX", "type": "Exchange", "enabled": true },
+    { "name": "Bybit", "type": "Exchange", "enabled": true },
+    { "name": "VALR", "type": "Exchange", "enabled": true },
+    { "name": "Upstream", "type": "Exchange", "enabled": true }
+  ],
+  "valeBridge": { "name": "Vale", "endpoint": "https://vale.korenet.cloud", "enabled": true },
+  "mirrors": { "alphaOmegaEnabled": true, "timelineEnabled": true },
+  "regions": [
+    {
+      "name": "Africa",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        { "name": "Investec Sovereign Hub", "role": "SovereignInfinity", "bankName": "Investec Bank Limited", "swiftBic": "IVESZAJJ" },
+        { "name": "Capitec Operational", "role": "Operational", "bankName": "Capitec", "swiftBic": "CABLZAJJ" },
+        { "name": "Capitec Treasury", "role": "Treasury", "bankName": "Capitec Business", "swiftBic": "CABLZAJJ" },
+        { "name": "FNB Collateral", "role": "Collateral", "bankName": "First National Bank", "swiftBic": "FIRNZAJJ" }
+      ],
+      "pairings": [
+        { "from": "Capitec Operational", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true },
+        { "from": "Capitec Treasury", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true },
+        { "from": "FNB Collateral", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "OVEX", "type": "Exchange", "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "Bybit", "type": "Exchange", "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "VALR", "type": "Exchange", "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "Upstream", "type": "Exchange", "enabled": true }
+      ],
+      "recommendedPartners": ["Binance", "Kraken", "OKX", "Luno", "Bitstamp", "Coinbase"]
+    },
+    {
+      "name": "Europe",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        { "name": "Europe Compliance", "role": "Compliance", "bankName": "TBD", "swiftBic": "TBD" }
+      ],
+      "pairings": [
+        { "from": "Europe Compliance", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true }
+      ],
+      "recommendedPartners": ["Binance", "Kraken", "Bitstamp", "Coinbase"]
+    },
+    {
+      "name": "Asia",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        { "name": "Bank Negara Malaysia Node", "role": "Operational", "bankName": "Bank Negara Malaysia", "swiftBic": "TBD" },
+        { "name": "OCBC Node", "role": "Operational", "bankName": "OCBC", "swiftBic": "TBD" },
+        { "name": "Bank of China Node", "role": "Operational", "bankName": "Bank of China", "swiftBic": "BKCHCNBJ" }
+      ],
+      "pairings": [
+        { "from": "Bank of China Node", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true }
+      ],
+      "recommendedPartners": ["OKX", "Binance"]
+    },
+    {
+      "name": "Americas",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        { "name": "Americas Treasury", "role": "Treasury", "bankName": "TBD", "swiftBic": "TBD" }
+      ],
+      "pairings": [
+        { "from": "Americas Treasury", "to": "Investec Sovereign Hub", "type": "HubLink", "enabled": true }
+      ],
+      "recommendedPartners": ["Coinbase", "Kraken", "Bitstamp"]
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "operation_id": "GLOBAL-RELEASE-LIFT-1774300353",
+  "kore_id": "23032612/282123A9-2248-4754-83EC-D603",
+  "uetr": "d30ee460-3fd3-48fb-b775-077b7ab13fc5",
+  "timestamp": "2026-03-23T21:12:33.663563+00:00",
+  "entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "email": "bryan@korecollective.co.za",
+    "phone": "+27 73 8555959"
+  },
+  "lick_variants": [
+    "any",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum"
+  ],
+  "phases": {
+    "discovery": {
+      "total_vaults": 0,
+      "preserved_accounts": 6,
+      "excluded_banks": 0
+    },
+    "ull_broadcast": {
+      "phase": "ULL_BROADCAST",
+      "uv_event": {
+        "event_id": "UV-CE02349D602D4663",
+        "event_type": "GLOBAL_RELEASE_LIFT_BLANKET_COMPLETE",
+        "operation_id": "GLOBAL-RELEASE-LIFT-1774300353",
+        "vault_id": "GLOBAL",
+        "visibility_state": "VISIBLE",
+        "apo_state": "SPENDABLE",
+        "emitted_at": "2026-03-23T21:13:31.117900+00:00",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "status": "EMITTED",
+        "details": {
+          "event_type": "GLOBAL_RELEASE_LIFT_BLANKET_COMPLETE",
+          "operation_id": "GLOBAL-RELEASE-LIFT-1774300353",
+          "kore_id": "23032612/282123A9-2248-4754-83EC-D603",
+          "uetr": "d30ee460-3fd3-48fb-b775-077b7ab13fc5",
+          "vault_releases": 0,
+          "blanket_lifts": 0,
+          "timestamp": "2026-03-23T21:13:31.117900+00:00"
+        }
+      },
+      "ull_results": {
+        "KoreNetwork": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KorePulse": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreGuard": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreRouter": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreSettlement": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "MasterVault": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "BALKC": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreLedger": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreOracle": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreOrchestrator": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        }
+      }
+    },
+    "omega_audit": {
+      "audit_id": "OCSQ-AUDIT-1774300455",
+      "audit_type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
+      "status": "SUBMITTED",
+      "lick_signatures": {
+        "signatures": {
+          "any": {
+            "signature": "efa7ba01e83cabbc9e08816c81094ee8acce495e461bbda1d14de64a52183e88",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "ANY-LICK",
+            "validated": true
+          },
+          "uv": {
+            "signature": "5XwnN2HsuEc48oHhpsxVcUNFScdrfKjtylTFfJWXoQs=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "UV-LICK",
+            "validated": true
+          },
+          "omni-view": {
+            "signature": "zOkVJJb4pXDj31zhH1dw8Dm+OH7cGhlPUlScSKCq1ek=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMNI-VIEW-LICK",
+            "validated": true
+          },
+          "sovereign": {
+            "signature": "dVlTdSco9cZPkbuKA09TbbXj1O1emF6tbmOBrpyrXF0=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "SOVEREIGN-LICK",
+            "validated": true
+          },
+          "omega": {
+            "signature": "bZK0ZfmrAaKabn+9O/xAoObjnFd0d1EOuXp15aOzXU4=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-LICK",
+            "validated": true
+          },
+          "omega-ultra": {
+            "signature": "bh5ME6V94xXTzXRQP4gq+QU+8hzbhjvs1bQiJ/Lt5Ps=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-ULTRA-LICK",
+            "validated": true
+          },
+          "omega-celestial": {
+            "signature": "2zjSr7i9waO7/KrDBmbOaUFIF5c44FhHArSzgbMPfOQ=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-LICK",
+            "validated": true
+          },
+          "omega-celestial-sovereign": {
+            "signature": "KTWej4EEFZ5Oq8QFAZi3rnHa8v9VM15rkSZlOe6Du+w=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+            "validated": true
+          },
+          "omega-celestial-sovereign-quantum": {
+            "signature": "c2gad9Gb/WZZaxNNhnBgYrQhMpAzlX5opQrAlFQfJGM=",
+            "timestamp": 1774300518,
+            "nonce": "7787830c8d3a47979381377eb583879f",
+            "signer_id": "korenet-global-release-lift-blanket",
+            "vault_id": "GLOBAL",
+            "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+            "validated": true
+          }
+        },
+        "generated_at": "2026-03-23T21:15:18.675119+00:00",
+        "all_variants_validated": true
+      },
+      "uv_event": {
+        "event_id": "UV-68BCC8BDCD8848C5",
+        "event_type": "OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_AUDIT",
+        "operation_id": "GLOBAL-RELEASE-LIFT-1774300353",
+        "vault_id": "GLOBAL",
+        "visibility_state": "VISIBLE",
+        "apo_state": "SPENDABLE",
+        "emitted_at": "2026-03-23T21:15:20.096674+00:00",
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "status": "EMITTED",
+        "details": {
+          "audit_id": "OCSQ-AUDIT-1774300455",
+          "status": "SUBMITTED"
+        }
+      },
+      "ull_broadcast": {
+        "KoreNetwork": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KorePulse": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreGuard": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreRouter": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreSettlement": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "MasterVault": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "BALKC": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreLedger": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreOracle": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        },
+        "KoreOrchestrator": {
+          "status": "ATTEMPTED",
+          "status_code": 502
+        }
+      },
+      "verification_hash": "cf7006057213c0889ea1cc484dc8065c966de8354867cfb33fed12208aebd94e",
+      "quantum_entropy": "8e3e8909109764266886c2a52579ff55",
+      "timestamp": "2026-03-23T21:16:10.670475+00:00"
+    }
+  },
+  "lick_signatures": {
+    "signatures": {
+      "any": {
+        "signature": "1addcec22df01ec1343c66b78b04955dee68c48b91d97d7444748bbede29ae33",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "ANY-LICK",
+        "validated": true
+      },
+      "uv": {
+        "signature": "IGBrA83UVDz/oHrEFZSr2xl8M1JgTq/vsocRrKqNzIA=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "UV-LICK",
+        "validated": true
+      },
+      "omni-view": {
+        "signature": "QvLK0ztuyIDfj0+uMWQZgBB5lzaV/NVLCCTVh0Sw3Uc=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMNI-VIEW-LICK",
+        "validated": true
+      },
+      "sovereign": {
+        "signature": "Bi7ft0QtBFTGBDqzo0/wzb2UtzBuBZyZzp/UmkrqC1k=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "SOVEREIGN-LICK",
+        "validated": true
+      },
+      "omega": {
+        "signature": "lkWW26ZUisvnVIqZ/vYOJ6Vbsoi5HB+fkHRg1zVU8gI=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-LICK",
+        "validated": true
+      },
+      "omega-ultra": {
+        "signature": "j4fOIZvvlXQjryhvYmyPN/qq2/V/CloD6q8Hwfn17x4=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-ULTRA-LICK",
+        "validated": true
+      },
+      "omega-celestial": {
+        "signature": "ViXIRrBBL3+MSShudaGexDJKVBxHZC5wKOHZVZ3D044=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-LICK",
+        "validated": true
+      },
+      "omega-celestial-sovereign": {
+        "signature": "UsN5ucXmHtZ8f9cpi30Ez2p45RefC24p3PgXe8f9UTo=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+        "validated": true
+      },
+      "omega-celestial-sovereign-quantum": {
+        "signature": "MBbFd4SopaRy+BMT/bmKhbbMa2N5rTbr+8pDa6pI8Gg=",
+        "timestamp": 1774300585,
+        "nonce": "ef1ef2e81df94c5cb6df82d46ee1d779",
+        "signer_id": "korenet-global-release-lift-blanket",
+        "vault_id": "GLOBAL",
+        "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+        "validated": true
+      }
+    },
+    "generated_at": "2026-03-23T21:16:25.667576+00:00",
+    "all_variants_validated": true
+  },
+  "summary": {
+    "vaults_discovered": 0,
+    "vaults_released": 0,
+    "blankets_lifted": 0,
+    "audit_completed": true,
+    "all_lick_variants_validated": true,
+    "uv_events_emitted": true,
+    "omnivision_enabled": true,
+    "omega_celestial_sovereign_quantum_audit": true,
+    "status": "COMPLETED"
+  },
+  "pdf_documentation": "c:\\Code\\KoreNet\\KoreNet\\docs\\global_release_lift_blanket\\Global_Release_Lift_Blanket_Omega_Audit_20260323_231625.pdf"
+}

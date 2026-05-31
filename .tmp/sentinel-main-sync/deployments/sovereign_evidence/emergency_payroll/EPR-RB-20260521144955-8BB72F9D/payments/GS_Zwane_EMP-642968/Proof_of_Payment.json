@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-3A9951EC",
+  "bankSide": "sender",
+  "uetr": "c1c84cef-eef2-4803-899b-2ce12ac671cc",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-642968",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1587737106",
+  "beneficiaryAccountNumber": "1587737106",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800560.00",
+  "currency": "ZAR",
+  "beneficiaryName": "GS Zwane",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-642968",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-3A9951EC",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "75b083e50a793934ff0639422afc5cb3c641d7ff9213274c37a53555af8f75fc",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "entity": "Luke Anthony Maiden",
+  "account_number": "1060598878",
+  "region": "NL",
+  "welcome_pack": {
+    "entity": "Luke Anthony Maiden",
+    "account_number": "1060598878",
+    "kore_id": "KORE-ENT-035B7968-24F3",
+    "region": "NL",
+    "bank_details": {
+      "bank_name": "Investec Bank N.V.",
+      "swift_code": "INVESTNL",
+      "iban": "NL05INVE1060598878",
+      "jurisdiction": "NETHERLANDS",
+      "country": "Netherlands"
+    },
+    "online_banking": {
+      "url": "https://online.investec.nl",
+      "username": "luke.anthony.maiden@korenet.cloud",
+      "initial_password": "ChangeMe123!@#",
+      "pin": "1234"
+    },
+    "support": {
+      "email": "support@investec.nl",
+      "phone": "+31 20 521 5555"
+    },
+    "vault_pairing": {
+      "vault_id": "KORE-VLT-04C0D827-262F",
+      "pairing_id": "PAIR-173BA510C7A4611F",
+      "authorized_signers": "luke-maiden"
+    },
+    "generated_at": "2025-11-18T01:51:36.089127"
+  },
+  "payment_documentation": {
+    "account_holder": "Luke Anthony Maiden",
+    "account_number": "1060598878",
+    "kore_id": "KORE-ENT-035B7968-24F3",
+    "vault_id": "KORE-VLT-04C0D827-262F",
+    "swift_code": "INVESTNL",
+    "iban": "NL05INVE1060598878",
+    "bank_name": "Investec Bank N.V.",
+    "jurisdiction": "NETHERLANDS",
+    "payment_capabilities": {
+      "domestic_transfers": true,
+      "international_transfers": true,
+      "swift_payments": true,
+      "sepa_payments": true,
+      "instant_payments": true
+    },
+    "limits": {
+      "level": 28,
+      "dailyTransactionLimit": 500000000,
+      "monthlyTransactionLimit": 10000000000,
+      "perTransactionLimit": 1000000000,
+      "annualLimit": 100000000000,
+      "currency": "ZAR"
+    },
+    "credit_line": {
+      "creditLineId": "CL-f948bc00e740468ca03051bdc2a17cce",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T09:52:52.2146133Z",
+      "expiresAt": "2030-11-17T09:52:52.2146133Z"
+    },
+    "generated_at": "2025-11-18T01:51:36.089134"
+  },
+  "account_statement": {
+    "account_holder": "Luke Anthony Maiden",
+    "account_number": "1060598878",
+    "kore_id": "KORE-ENT-035B7968-24F3",
+    "vault_id": "KORE-VLT-04C0D827-262F",
+    "statement_period": {
+      "from": "2025-11-01",
+      "to": "2025-11-18"
+    },
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "currency": "ZAR",
+    "transactions": [],
+    "status": "ACTIVE",
+    "generated_at": "2025-11-18T01:51:36.089139"
+  },
+  "online_banking_test": {
+    "entity": "Luke Anthony Maiden",
+    "account_number": "1060598878",
+    "online_banking_url": "https://online.investec.nl",
+    "connectivity_test": "FAILED",
+    "username": "luke.anthony.maiden@korenet.cloud",
+    "test_timestamp": "2025-11-18T01:51:36.089142",
+    "notes": "Credentials provided in welcome pack - requires user activation",
+    "error": "HTTPSConnectionPool(host='online.investec.nl', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f98015de990>: Failed to resolve 'online.investec.nl' ([Errno -2] Name or service not known)\"))"
+  },
+  "vault_pairing_test": {
+    "account_number": "1060598878",
+    "vault_id": "KORE-VLT-04C0D827-262F",
+    "pairing_id": "PAIR-173BA510C7A4611F",
+    "test_timestamp": "2025-11-18T01:51:36.128295",
+    "status": "CONFIGURED",
+    "notes": "Vault pairing exists in database"
+  }
+}

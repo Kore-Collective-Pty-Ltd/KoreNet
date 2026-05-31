@@ -230,7 +230,7 @@ def generate_korenet_auth_token():
     """Get KoreNet production authentication token"""
     import os
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token:
         logger.info("✅ Using production KORENET_PROD_TOKEN")
         return prod_token

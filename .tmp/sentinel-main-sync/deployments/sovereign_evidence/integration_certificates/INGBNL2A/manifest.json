@@ -1,0 +1,10 @@
+{
+  "swift": "INGBNL2A",
+  "certificateId": "INTCERT-INGBNL2A-20260525-6886A761",
+  "json": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/integration_certificate.json",
+  "html": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/integration_certificate.html",
+  "signoffOk8of8": true,
+  "generatedAtUtc": "2026-05-25T20:06:53.568917+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/topology_ingbnl2a.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
+}

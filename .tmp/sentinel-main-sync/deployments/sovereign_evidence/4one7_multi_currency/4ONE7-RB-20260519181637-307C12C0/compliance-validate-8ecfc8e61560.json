@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "8ecfc8e61560d9998440aff2bfc5f6f39211e9d26d93ccf523834fdcafe7ee6a",
+  "evidence": {
+    "aml": "CLEAR",
+    "kyc": "CLEAR",
+    "sanctions": "CLEAR",
+    "status": "CLEAR"
+  },
+  "lick_signature_hex": "13f808ed9788cbed9b3577d0c966a306b36d6d97a379b7a40d5746612864cb28"
+}

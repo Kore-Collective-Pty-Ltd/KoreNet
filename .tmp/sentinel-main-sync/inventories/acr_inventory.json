@@ -1,0 +1,22 @@
+{
+  "repositories": {
+    "korenet/api": {
+      "repository": "korenet/api"
+    },
+    "umbrella/api": {
+      "repository": "umbrella/api"
+    },
+    "umbrella/dashboard": {
+      "repository": "umbrella/dashboard"
+    },
+    "umbrella/evidence-worker": {
+      "repository": "umbrella/evidence-worker"
+    },
+    "umbrella/pdf-renderer": {
+      "repository": "umbrella/pdf-renderer"
+    },
+    "umbrella/snapshotter": {
+      "repository": "umbrella/snapshotter"
+    }
+  }
+}

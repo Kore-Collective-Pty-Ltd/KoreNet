@@ -1,0 +1,44 @@
+ESCROW RELEASE CERTIFICATE
+============================================================
+Escrow ID: ESC-20260430-354A7F985EF5
+Release ID: REL-20260430_105450-F17671EF
+Anchoring Service: KoreChain
+Amount: ZAR 1,000,000,000.00
+Depositor: KORE COLLECTIVE PTY LTD
+Beneficiary: Bank Windhoek Limited
+Purpose Code: SOVEREIGN_GRANT
+Reference: Kore Collective
+Conditions Met: PARTIAL
+  - COMPLIANCE_VERIFIED
+  - MULTI_SIG_APPROVED (2/2)
+  - QUANTUM_HANDSHAKE: FAILED
+  - MTLS_UNIVERSAL: FAILED
+  - OMNIFINAL_STATE: FAILED (OmniFinal API 401)
+  - GFO_35_36: 0/36 — FAILED (GFO 35/36 401)
+  - SETTLEMENT: DISPATCHED
+  - LICK_ALL_VARIANTS_SIGNED (84)
+  - UV_ALL_VARIANTS_BROADCAST (31)
+Release Status: HELD
+Release Timestamp: 2026-04-30T10:54:55.896981+00:00
+GFO Stage 36 Audit Seal: FAILED
+KoreChain Anchor: af37c05e0915080ecb634a3b6fc9e271
+
+SMART CONTRACT CONCLUSION
+----------------------------------------
+Contract Status: PARTIAL
+Release Mode: HELD
+Tamper Lock: ccc4f096e7b5d8c4b29aa1934914c3b8
+LICK Seal: ac04252831c8214bc5a46926f20376f2
+KoreChain SC Anchor: f117a859e961528880e2caf56ce869d4
+
+ATOMIC SETTLEMENT
+----------------------------------------
+Atomic Status: PARTIAL_SETTLEMENT
+Rollback Policy: ROLLBACK_ELIGIBLE
+Verification Hash: 3c8188e54d73d8b8a2a0d84dc7af05d3
+
+Authorized Signatories:
+  - BW Maiden, Governor
+  - Kore Society Sovereign DAO Cooperative
+  - General Benjii, COO
+  - Notary Public (Independent)

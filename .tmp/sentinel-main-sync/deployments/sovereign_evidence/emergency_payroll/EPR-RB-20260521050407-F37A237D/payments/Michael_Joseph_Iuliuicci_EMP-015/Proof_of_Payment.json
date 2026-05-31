@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-80CEDF72",
+  "bankSide": "sender",
+  "uetr": "149472eb-6aa2-4319-83d4-84f455cba034",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-015",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "75543.00",
+  "currency": "USD",
+  "beneficiaryName": "Michael Joseph Iuliuicci",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-80CEDF72",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "2878b61c403b033dc164281e72011c42f67b8a0dc1e480e5f1ea4e331611c001",
+    "lickVersion": "V6"
+  }
+}

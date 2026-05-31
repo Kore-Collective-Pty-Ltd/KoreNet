@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABDIIQBA-6B83EF07",
+  "swiftCode": "ABDIIQBA",
+  "institutionName": "ABU DHABI ISLAMIC BANK",
+  "generatedAt": "2026-05-21T19:51:38.889966+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABDIIQBA-9E0C3733B4A5",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "documentId": "WC-20260503022304-2596B1",
+  "documentType": "WIRE_CONFIRMATION",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2A-DIXON-20260503-9B98E8C2",
+  "wireReference": "WIRE-E7BCA63C",
+  "amount": 100000000000,
+  "currency": "ZAR",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:04.6114510Z"
+}

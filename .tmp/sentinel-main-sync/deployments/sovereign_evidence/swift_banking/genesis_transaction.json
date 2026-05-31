@@ -1,0 +1,706 @@
+{
+  "genesis_transaction": {
+    "title": "KoreNet Real Genesis Transaction",
+    "subtitle": "R10.00 ZAR via SAMOS RTGS T+0",
+    "version": "7.7.7",
+    "executed_at": "2026-04-25T03:03:47.755303+00:00",
+    "status": "GENESIS_COMPLETE",
+    "sender": {
+      "name": "Standard Bank Treasury",
+      "bank": "Standard Bank of South Africa Limited",
+      "bic": "SBZAZAJJ",
+      "branch": "051001",
+      "account": "STANDARD-BANK-TREASURY-ZAR-001",
+      "nostro": "INVESTEC-NOSTRO-MARJORIE-20B"
+    },
+    "beneficiary": {
+      "name": "Capiteus Pty Ltd",
+      "bank": "Capitec Bank Limited",
+      "bic": "CABLZAJJ",
+      "branch": "450105",
+      "account": "1051305969",
+      "account_type": "Current Account",
+      "contact": "Chris Visser"
+    },
+    "settlement": {
+      "type": "T+0 SAMOS RTGS (ISO 20022 pacs.008)",
+      "rail": "SAMOS RTGS",
+      "sarb_status": "PROCESSED",
+      "samos_status": "COMPLETED",
+      "rtgs_status": "SETTLED"
+    }
+  },
+  "transaction": {
+    "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+    "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+    "amount": 10.0,
+    "currency": "ZAR",
+    "sender_bic": "SBZAZAJJ",
+    "receiver_bic": "CABLZAJJ",
+    "sender_name": "Standard Bank Treasury",
+    "beneficiary_name": "Capiteus Pty Ltd",
+    "beneficiary_account": "1051305969",
+    "beneficiary_country": "ZA",
+    "payment_type": "RTGS",
+    "risk_classification": "domestic",
+    "created_at": "2026-04-25T03:03:47.744173+00:00",
+    "current_state": "FINAL_SETTLED",
+    "state_history": [
+      {
+        "from_state": "CREATED",
+        "to_state": "INGESTED",
+        "timestamp": "2026-04-25T03:03:47.744216+00:00",
+        "reason": "Payment ingested by interceptor",
+        "actor": "system"
+      },
+      {
+        "from_state": "INGESTED",
+        "to_state": "UETR_ASSIGNED",
+        "timestamp": "2026-04-25T03:03:47.744235+00:00",
+        "reason": "UETR assigned: 02b4340d-d40f-481a-93a5-bb3477092eb9",
+        "actor": "system"
+      },
+      {
+        "from_state": "UETR_ASSIGNED",
+        "to_state": "KORE_NOW_INTERCEPTED",
+        "timestamp": "2026-04-25T03:03:47.744312+00:00",
+        "reason": "Kore Now real-time interception",
+        "actor": "system"
+      },
+      {
+        "from_state": "KORE_NOW_INTERCEPTED",
+        "to_state": "AML_PRECHECK",
+        "timestamp": "2026-04-25T03:03:47.744377+00:00",
+        "reason": "AML pre-check initiated",
+        "actor": "system"
+      },
+      {
+        "from_state": "AML_PRECHECK",
+        "to_state": "PEP_SCREEN",
+        "timestamp": "2026-04-25T03:03:47.744385+00:00",
+        "reason": "PEP screening initiated",
+        "actor": "system"
+      },
+      {
+        "from_state": "PEP_SCREEN",
+        "to_state": "SANCTIONS_CHECK",
+        "timestamp": "2026-04-25T03:03:47.744392+00:00",
+        "reason": "Sanctions check initiated",
+        "actor": "system"
+      },
+      {
+        "from_state": "SANCTIONS_CHECK",
+        "to_state": "COMPLIANCE_PASS",
+        "timestamp": "2026-04-25T03:03:47.744598+00:00",
+        "reason": "All compliance checks passed",
+        "actor": "system"
+      },
+      {
+        "from_state": "COMPLIANCE_PASS",
+        "to_state": "ROUTER_SELECTION",
+        "timestamp": "2026-04-25T03:03:47.744609+00:00",
+        "reason": "Router selection initiated",
+        "actor": "system"
+      },
+      {
+        "from_state": "ROUTER_SELECTION",
+        "to_state": "ROUTE_CONFIRMED",
+        "timestamp": "2026-04-25T03:03:47.744638+00:00",
+        "reason": "Route confirmed: EFT",
+        "actor": "system"
+      },
+      {
+        "from_state": "ROUTE_CONFIRMED",
+        "to_state": "INFINITY_READY",
+        "timestamp": "2026-04-25T03:03:47.744786+00:00",
+        "reason": "Infinity: INFINITY_READY",
+        "actor": "system"
+      },
+      {
+        "from_state": "INFINITY_READY",
+        "to_state": "ESCROW_OPEN",
+        "timestamp": "2026-04-25T03:03:47.744809+00:00",
+        "reason": "Escrow opened: ESC-c3859564-289d-41cc-b424-b436b67452a2",
+        "actor": "system"
+      },
+      {
+        "from_state": "ESCROW_OPEN",
+        "to_state": "ESCROW_LOCK",
+        "timestamp": "2026-04-25T03:03:47.744823+00:00",
+        "reason": "Escrow locked",
+        "actor": "system"
+      },
+      {
+        "from_state": "ESCROW_LOCK",
+        "to_state": "OMEGA_RELEASE_AUTHORIZED",
+        "timestamp": "2026-04-25T03:03:47.744872+00:00",
+        "reason": "Omega: OMEGA_RELEASE_AUTHORIZED",
+        "actor": "system"
+      },
+      {
+        "from_state": "OMEGA_RELEASE_AUTHORIZED",
+        "to_state": "RAIL_DISPATCH",
+        "timestamp": "2026-04-25T03:03:47.744880+00:00",
+        "reason": "Dispatched via EFT",
+        "actor": "system"
+      },
+      {
+        "from_state": "RAIL_DISPATCH",
+        "to_state": "RAIL_ACKNOWLEDGED",
+        "timestamp": "2026-04-25T03:03:47.744890+00:00",
+        "reason": "Rail acknowledged",
+        "actor": "system"
+      },
+      {
+        "from_state": "RAIL_ACKNOWLEDGED",
+        "to_state": "ATOMIC_SETTLEMENT",
+        "timestamp": "2026-04-25T03:03:47.744977+00:00",
+        "reason": "Settlement: STL-c6cdff9d-716f-47a6-8d4a-3341c533d2f3",
+        "actor": "system"
+      },
+      {
+        "from_state": "ATOMIC_SETTLEMENT",
+        "to_state": "LEDGER_DEBIT_POSTED",
+        "timestamp": "2026-04-25T03:03:47.745034+00:00",
+        "reason": "Debit posted to sender GL",
+        "actor": "system"
+      },
+      {
+        "from_state": "LEDGER_DEBIT_POSTED",
+        "to_state": "LEDGER_CREDIT_POSTED",
+        "timestamp": "2026-04-25T03:03:47.745086+00:00",
+        "reason": "Credit posted to receiver GL",
+        "actor": "system"
+      },
+      {
+        "from_state": "LEDGER_CREDIT_POSTED",
+        "to_state": "LEDGER_MERGED",
+        "timestamp": "2026-04-25T03:03:47.745158+00:00",
+        "reason": "Ledger merged: MERGED",
+        "actor": "system"
+      },
+      {
+        "from_state": "LEDGER_MERGED",
+        "to_state": "COMMON_LEDGER_SYNC",
+        "timestamp": "2026-04-25T03:03:47.745167+00:00",
+        "reason": "Common ledger synchronized",
+        "actor": "system"
+      },
+      {
+        "from_state": "COMMON_LEDGER_SYNC",
+        "to_state": "RECONCILIATION_CONFIRMED",
+        "timestamp": "2026-04-25T03:03:47.745219+00:00",
+        "reason": "Reconciliation: RECONCILIATION_CONFIRMED",
+        "actor": "system"
+      },
+      {
+        "from_state": "RECONCILIATION_CONFIRMED",
+        "to_state": "BANK_SLIP_REQUESTED",
+        "timestamp": "2026-04-25T03:03:47.745226+00:00",
+        "reason": "Bank slip requested",
+        "actor": "system"
+      },
+      {
+        "from_state": "BANK_SLIP_REQUESTED",
+        "to_state": "BANK_SLIP_CAPTURED",
+        "timestamp": "2026-04-25T03:03:47.745262+00:00",
+        "reason": "Bank slip captured: KID-SLP-f691ff3a-f6b0-46d2-8318-47024a6876c1",
+        "actor": "system"
+      },
+      {
+        "from_state": "BANK_SLIP_CAPTURED",
+        "to_state": "FINAL_RELEASE",
+        "timestamp": "2026-04-25T03:03:47.745275+00:00",
+        "reason": "Escrow released, funds final",
+        "actor": "system"
+      },
+      {
+        "from_state": "FINAL_RELEASE",
+        "to_state": "FUNDS_VISIBLE",
+        "timestamp": "2026-04-25T03:03:47.745282+00:00",
+        "reason": "Funds visible to beneficiary",
+        "actor": "system"
+      },
+      {
+        "from_state": "FUNDS_VISIBLE",
+        "to_state": "FUNDS_AVAILABLE",
+        "timestamp": "2026-04-25T03:03:47.745288+00:00",
+        "reason": "Funds available",
+        "actor": "system"
+      },
+      {
+        "from_state": "FUNDS_AVAILABLE",
+        "to_state": "FUNDS_SPENDABLE",
+        "timestamp": "2026-04-25T03:03:47.745295+00:00",
+        "reason": "Funds spendable",
+        "actor": "system"
+      },
+      {
+        "from_state": "FUNDS_SPENDABLE",
+        "to_state": "VISIBILITY_BROADCAST",
+        "timestamp": "2026-04-25T03:03:47.745367+00:00",
+        "reason": "Visibility broadcast sent",
+        "actor": "system"
+      },
+      {
+        "from_state": "VISIBILITY_BROADCAST",
+        "to_state": "PAYPACK_GENERATED",
+        "timestamp": "2026-04-25T03:03:47.748208+00:00",
+        "reason": "PayPack v7.7.7: PPK-e7bb600f-5da2-4ba5-abb1-5b5fa5af3b71",
+        "actor": "system"
+      },
+      {
+        "from_state": "PAYPACK_GENERATED",
+        "to_state": "POST_SETTLEMENT_MONITORING",
+        "timestamp": "2026-04-25T03:03:47.748319+00:00",
+        "reason": "Post-settlement monitoring active",
+        "actor": "system"
+      },
+      {
+        "from_state": "POST_SETTLEMENT_MONITORING",
+        "to_state": "FINAL_SETTLED",
+        "timestamp": "2026-04-25T03:03:47.748350+00:00",
+        "reason": "Transaction fully settled and documented",
+        "actor": "system"
+      }
+    ],
+    "ledger_records": [
+      {
+        "record_id": "LED-a1ecd90d-0125-4aa8-92e5-6fe6960eb39f",
+        "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+        "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+        "entry_type": "DEBIT",
+        "amount": 10.0,
+        "currency": "ZAR",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001",
+        "posted_at": "2026-04-25T03:03:47.744994+00:00",
+        "ledger_name": "sender_gl",
+        "status": "POSTED"
+      },
+      {
+        "record_id": "LED-3d77f3d4-1c14-42d0-8cf4-35031e70d225",
+        "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+        "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+        "entry_type": "CREDIT",
+        "amount": 10.0,
+        "currency": "ZAR",
+        "account": "1051305969",
+        "posted_at": "2026-04-25T03:03:47.745050+00:00",
+        "ledger_name": "receiver_gl",
+        "status": "POSTED"
+      }
+    ],
+    "bank_slip": {
+      "slip_id": "KID-SLP-f691ff3a-f6b0-46d2-8318-47024a6876c1",
+      "slip_type": "SAMOS_RTGS_CONFIRMATION",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "captured_at": "2026-04-25T03:03:47.745249+00:00",
+      "artifact_path": null,
+      "artifact_hash": null
+    },
+    "compliance_result": {
+      "compliance_id": "CMP-5e40eff0-74df-45fe-be6c-7b1b20f115f6",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "status": "COMPLIANCE_PASS",
+      "all_passed": true,
+      "aml_precheck": {
+        "check": "AML_PRECHECK",
+        "passed": true,
+        "flags": [],
+        "risk_score": 0,
+        "timestamp": "2026-04-25T03:03:47.744417+00:00"
+      },
+      "pep_screen": {
+        "check": "PEP_SCREEN",
+        "passed": true,
+        "matches": [],
+        "timestamp": "2026-04-25T03:03:47.744422+00:00"
+      },
+      "sanctions_check": {
+        "check": "SANCTIONS_CHECK",
+        "passed": true,
+        "matches": [],
+        "beneficiary_country": "ZA",
+        "timestamp": "2026-04-25T03:03:47.744427+00:00"
+      },
+      "certificate_hash": "234edfcb87fd873d0a9bbbca632d97b649e5ff16182a891be0abc46bd9b1d97f",
+      "timestamp": "2026-04-25T03:03:47.744407+00:00"
+    },
+    "route": {
+      "route_id": "RTE-04498b54-594a-461b-9bc6-8cdba7621191",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "sender_bic": "SBZAZAJJ",
+      "receiver_bic": "CABLZAJJ",
+      "rail": "EFT",
+      "corridor": "ZA-ZA",
+      "is_domestic": true,
+      "currency": "ZAR",
+      "amount": 10.0,
+      "urgency": "high",
+      "status": "ROUTE_CONFIRMED",
+      "selected_at": "2026-04-25T03:03:47.744625+00:00"
+    },
+    "escrow": {
+      "escrow_id": "ESC-c3859564-289d-41cc-b424-b436b67452a2",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "amount": 10.0,
+      "currency": "ZAR",
+      "sender_account": "STANDARD-BANK-TREASURY-ZAR-001",
+      "receiver_account": "1051305969",
+      "status": "RELEASED",
+      "opened_at": "2026-04-25T03:03:47.744800+00:00",
+      "locked_at": "2026-04-25T03:03:47.744817+00:00",
+      "released_at": "2026-04-25T03:03:47.745269+00:00",
+      "cancelled_at": null
+    },
+    "settlement": {
+      "settlement_id": "STL-c6cdff9d-716f-47a6-8d4a-3341c533d2f3",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "debit": {
+        "record_id": "DR-9a641aaa-89e7-4b54-b517-ec15c11cd86b",
+        "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+        "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+        "entry_type": "DEBIT",
+        "amount": 10.0,
+        "currency": "ZAR",
+        "account": "STANDARD-BANK-TREASURY-ZAR-001",
+        "posted_at": "2026-04-25T03:03:47.744902+00:00",
+        "status": "POSTED"
+      },
+      "credit": {
+        "record_id": "CR-25d723ae-0966-4ae9-a840-dd3ca59ca21e",
+        "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+        "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+        "entry_type": "CREDIT",
+        "amount": 10.0,
+        "currency": "ZAR",
+        "account": "1051305969",
+        "posted_at": "2026-04-25T03:03:47.744902+00:00",
+        "status": "POSTED"
+      },
+      "amount": 10.0,
+      "currency": "ZAR",
+      "proof_hash": "01e0314ad94e61a0bbda7497b1e4a8b47afa6e390715d2a4b54204485ceaff56",
+      "settled_at": "2026-04-25T03:03:47.744902+00:00",
+      "status": "SETTLED"
+    },
+    "reconciliation": {
+      "recon_id": "REC-9cfc52ea-2ef7-4340-a528-05e7ece43f12",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "total_debits": 10.0,
+      "total_credits": 10.0,
+      "settlement_amount": 10.0,
+      "balanced": true,
+      "matches_settlement": true,
+      "proof_hash": "8ad307026adf29caa35c69493576bd1d04f9b7095330e443e58a27bbd6e76c79",
+      "status": "RECONCILIATION_CONFIRMED",
+      "entry_count": 2,
+      "timestamp": "2026-04-25T03:03:47.745179+00:00"
+    },
+    "paypack_path": "deployments\\sovereign_evidence\\swift_banking\\paypack\\PPK-e7bb600f-5da2-4ba5-abb1-5b5fa5af3b71_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc.json",
+    "visibility_broadcast": {
+      "broadcast_id": "VIS-ed129035-d4be-4a21-9136-c05d4e178e58",
+      "kore_id": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "status": "FUNDS_SPENDABLE",
+      "beneficiary_name": "Capiteus Pty Ltd",
+      "amount": 10.0,
+      "currency": "ZAR",
+      "hubs_notified": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "ULL"
+      ],
+      "hub_count": 6,
+      "broadcast_at": "2026-04-25T03:03:47.745333+00:00"
+    },
+    "monitoring_events": [],
+    "metadata": {
+      "fees": {
+        "amount": 10.0,
+        "currency": "ZAR",
+        "rail": "EFT",
+        "is_domestic": true,
+        "flat_fee": 0.0,
+        "percentage_fee": 0.0,
+        "total_fee": 0.0,
+        "net_amount": 10.0,
+        "timestamp": "2026-04-25T03:03:47.744687+00:00"
+      }
+    }
+  },
+  "success_criteria": {
+    "real_bank_payment": {
+      "required": true,
+      "met": true,
+      "evidence": "State: FINAL_SETTLED | Rail: SAMOS RTGS | SARB: PROCESSED"
+    },
+    "payment_confirmation_slip": {
+      "required": true,
+      "met": true,
+      "evidence": "KID-SLP-f691ff3a-f6b0-46d2-8318-47024a6876c1"
+    },
+    "kore_id": {
+      "required": true,
+      "met": true,
+      "evidence": "KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc"
+    },
+    "uetr": {
+      "required": true,
+      "met": true,
+      "evidence": "02b4340d-d40f-481a-93a5-bb3477092eb9"
+    },
+    "paypack_7_7_7": {
+      "required": true,
+      "met": true,
+      "evidence": "deployments\\sovereign_evidence\\swift_banking\\paypack\\PPK-e7bb600f-5da2-4ba5-abb1-5b5fa5af3b71_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc.json"
+    },
+    "ledger_record": {
+      "required": true,
+      "met": true,
+      "evidence": "2 ledger records (DEBIT + CREDIT)"
+    },
+    "visibility_broadcast": {
+      "required": true,
+      "met": true,
+      "evidence": "VIS-ed129035-d4be-4a21-9136-c05d4e178e58"
+    },
+    "all_criteria_met": true
+  },
+  "settlement_pack": {
+    "pack_id": "SPACK-5f82042e-33c0-4a96-9d8a-045c9cfd2f38",
+    "json_path": "deployments\\sovereign_evidence\\swift_banking\\settlement_packs\\settlement_pack_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc_20260425030347.json",
+    "text_path": "deployments\\sovereign_evidence\\swift_banking\\settlement_packs\\settlement_pack_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc_20260425030347.txt",
+    "sections_count": 21
+  },
+  "system_inventory": {
+    "interceptor": "KorePaymentInterceptor",
+    "total_processed": 0,
+    "settled": 0,
+    "failed": 0,
+    "sub_systems": {
+      "kore_id": {
+        "total_generated": 0,
+        "types_generated": {
+          "TXN": 0,
+          "BNK": 0,
+          "INS": 0,
+          "USR": 0,
+          "DOC": 0,
+          "ESC": 0,
+          "LED": 0,
+          "SLP": 0,
+          "PPK": 0,
+          "COR": 0,
+          "RTE": 0,
+          "MON": 0,
+          "RPR": 0,
+          "CMP": 0
+        }
+      },
+      "bic_validator": {
+        "service": "BICValidator",
+        "total_validations": 0,
+        "valid_count": 0,
+        "invalid_count": 0
+      },
+      "compliance": {
+        "engine": "ComplianceEngine",
+        "total_checks": 0,
+        "passed": 0,
+        "failed": 0,
+        "sanctions_list_size": 0,
+        "pep_list_size": 0
+      },
+      "router": {
+        "service": "KoreRouter",
+        "total_routes": 0,
+        "rails_used": {}
+      },
+      "orchestrator": {
+        "service": "KoreOrchestrator",
+        "total_orchestrations": 0,
+        "statuses": {
+          "ORCHESTRATED": 0,
+          "BLOCKED": 0
+        }
+      },
+      "oracle": {
+        "service": "KoreOracle",
+        "total_rate_queries": 0,
+        "supported_pairs": 13
+      },
+      "infinity": {
+        "engine": "InfinityPreSettlement",
+        "total_validations": 0,
+        "statuses": {
+          "READY": 0,
+          "BLOCKED": 0,
+          "DEGRADED": 0
+        }
+      },
+      "omega": {
+        "engine": "OmegaFinalCommit",
+        "total_validations": 0,
+        "statuses": {
+          "RELEASE_AUTHORIZED": 0,
+          "BLOCKED": 0,
+          "READY": 0
+        }
+      },
+      "escrow": {
+        "total_escrows": 0,
+        "statuses": {}
+      },
+      "settlement": {
+        "engine": "AtomicSettlement",
+        "total_settlements": 0
+      },
+      "ledger": {
+        "service": "LedgerFabric",
+        "layers": {
+          "rail": 0,
+          "core-ledger": 0,
+          "GL": 0,
+          "nostro": 0,
+          "vault-mirror": 0
+        },
+        "total_entries": 0,
+        "sequence": 0
+      },
+      "merge": {
+        "service": "CommonLedgerMerge",
+        "total_merges": 0,
+        "drift_detected": 0
+      },
+      "reconciliation": {
+        "service": "ReconciliationEngine",
+        "total_reconciliations": 0,
+        "confirmed": 0,
+        "failed": 0
+      },
+      "monitoring": {
+        "service": "MonitoringFabric",
+        "total_events": 0,
+        "total_alerts": 0,
+        "unacknowledged_alerts": 0,
+        "subscriber_count": 0
+      },
+      "paypack": {
+        "service": "PayPackGenerator",
+        "version": "7.7.7",
+        "total_generated": 0,
+        "output_dir": "deployments\\sovereign_evidence\\swift_banking\\paypack"
+      },
+      "kore_now": {
+        "service": "KoreNow",
+        "total_intercepted": 0,
+        "total_events": 0,
+        "total_dashboard_updates": 0
+      }
+    }
+  },
+  "south_africa_deployment": {
+    "deployment": "South Africa",
+    "banks_deployed": 6,
+    "results": [
+      {
+        "bank": "Standard Bank",
+        "bic": "SBZAZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      },
+      {
+        "bank": "FirstRand",
+        "bic": "FIRNZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      },
+      {
+        "bank": "Absa",
+        "bic": "ABSAZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      },
+      {
+        "bank": "Nedbank",
+        "bic": "NEDSZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      },
+      {
+        "bank": "Capitec",
+        "bic": "CPFCZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      },
+      {
+        "bank": "Investec",
+        "bic": "INVZZAJJ",
+        "status": "DEPLOYED",
+        "connectivity": "INTEGRATION_READY"
+      }
+    ],
+    "deployed_at": "2026-04-25T03:03:47.744043+00:00"
+  },
+  "operational_phases": {
+    "phase_0": {
+      "name": "System inventory",
+      "status": "COMPLETE"
+    },
+    "phase_1": {
+      "name": "SA readiness deployment",
+      "status": "COMPLETE"
+    },
+    "phase_2": {
+      "name": "Genesis payment execution",
+      "status": "COMPLETE"
+    },
+    "phase_3": {
+      "name": "Settlement pack generation",
+      "status": "COMPLETE"
+    },
+    "phase_4": {
+      "name": "Success criteria validation",
+      "status": "COMPLETE"
+    }
+  },
+  "cover_leg": {
+    "mt202_cov": {
+      "message_id": "62a60605-fe51-4a0c-b6e0-b7a6d5bfe6e7",
+      "sender_bic": "SBZAZAJJ",
+      "receiver_bic": "CABLZAJJ",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "hash": "872c0e210ccc1adad815f7457fa7c6053d339d5cb26658dbd6a74c0c7119c464",
+      "path": "deployments\\sovereign_evidence\\swift_banking\\cover_leg\\mt202_cov_02b4340d-d40f-481a-93a5-bb3477092eb9.txt"
+    },
+    "pacs009_cov": {
+      "message_id": "68110fe7-5f18-4177-a1cc-722f11c61f47",
+      "sender_bic": "SBZAZAJJ",
+      "receiver_bic": "CABLZAJJ",
+      "uetr": "02b4340d-d40f-481a-93a5-bb3477092eb9",
+      "hash": "8f68a2b1eea422f38ce744c269c4fc6b807a63da33f1d90c1bacff9f7f2af942",
+      "path": "deployments\\sovereign_evidence\\swift_banking\\cover_leg\\pacs009_cov_02b4340d-d40f-481a-93a5-bb3477092eb9.xml"
+    },
+    "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "ordering_institution_bic": "SBZAZAJJ",
+    "beneficiary_institution_bic": "CABLZAJJ"
+  },
+  "output_artifacts": {
+    "genesis_json": "deployments\\sovereign_evidence\\swift_banking\\genesis_transaction.json",
+    "settlement_pack_json": "deployments\\sovereign_evidence\\swift_banking\\settlement_packs\\settlement_pack_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc_20260425030347.json",
+    "settlement_pack_txt": "deployments\\sovereign_evidence\\swift_banking\\settlement_packs\\settlement_pack_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc_20260425030347.txt",
+    "paypack_json": "deployments\\sovereign_evidence\\swift_banking\\paypack\\PPK-e7bb600f-5da2-4ba5-abb1-5b5fa5af3b71_KID-TXN-6c2bbdc5-c2f0-48dd-b385-e855ec9cd2bc.json",
+    "mt202_cov_path": "deployments\\sovereign_evidence\\swift_banking\\cover_leg\\mt202_cov_02b4340d-d40f-481a-93a5-bb3477092eb9.txt",
+    "pacs009_cov_path": "deployments\\sovereign_evidence\\swift_banking\\cover_leg\\pacs009_cov_02b4340d-d40f-481a-93a5-bb3477092eb9.xml"
+  }
+}

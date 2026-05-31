@@ -1,0 +1,19 @@
+{
+  "asn": 400005,
+  "entity_id": "MORRISON_BANK_SERVER",
+  "entity_name": "Morrison Bank Server",
+  "entity_legal_name": "Morrison Bank Banking Infrastructure",
+  "entity_type": "COMMERCIAL_BANK_SERVER",
+  "location": "Pretoria, Gauteng, South Africa",
+  "country_code": "ZA",
+  "ipv4_range": "196.44.0.0/17",
+  "ipv6_range": "2001:43f8:3::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-CF8CDF0FA88C4714E309C2C2492CE3573AFD1EFB6D3D91068E58DDA42BA691D7",
+  "iana_reference": "IANA/ASN/2026/F5C45E92FA8A",
+  "afrinic_reference": "AFRINIC/ASN/2026/82B67AA448D3"
+}

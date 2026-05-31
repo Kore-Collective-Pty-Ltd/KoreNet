@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-E97C1AEB
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-811549
+UETR          : 428a4813-07e5-4ed6-b079-b63c801cbc80
+To Account    : 10012872214
+Issued By     : Investec Bank Limited
+Bank Stamp    : Investec Bank Limited - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:17Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-428A4813-RCVR
+:25:10012872214
+:28C:00001/001
+:60F:CZAR0,00
+:61:260521C776900,00NTRFNONREF//RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-811549
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-811549
+     /T0SETTL/CONFIRMED
+:62F:CZAR776900,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-05FE280B91D0
+API Seal      : SEAL-MT950-PAY-E97C1AEB
+==============================================================================

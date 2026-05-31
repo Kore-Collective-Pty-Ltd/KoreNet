@@ -25,7 +25,7 @@ LICK_HMAC_KEY = _lick_shim()
 if not LICK_HMAC_KEY:
     raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
-SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 
 def generate_lick_signature(body_json, timestamp_ms):

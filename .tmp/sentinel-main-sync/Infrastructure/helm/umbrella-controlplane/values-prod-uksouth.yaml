@@ -1,0 +1,6 @@
+# values-prod-uksouth.yaml — UK South cluster overrides for Umbrella Control Plane
+# Cluster: akskorenet-uksouth
+# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-uksouth.yaml
+
+workloadIdentity:
+  userAssignedIdentityID: "1b9ad9f5-4124-484d-84ba-4d4e682d35e7"

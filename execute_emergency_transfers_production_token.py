@@ -21,7 +21,7 @@ def execute_emergency_transfers_production_token():
     print("Method: KORENET_PROD_TOKEN environment variable authentication")
     print("=" * 70)
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     jwt_bearer = os.getenv("JWT_BEARER", "")
     jwt_secret = os.environ["JWT_SECRET"]
 

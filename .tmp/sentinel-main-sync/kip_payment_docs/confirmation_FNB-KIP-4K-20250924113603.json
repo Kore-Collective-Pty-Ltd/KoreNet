@@ -1,0 +1,71 @@
+{
+  "confirmation_id": "CONF-FNB-KIP-4K-20250924113603",
+  "payment_context": {
+    "payment_id": "FNB-KIP-4K-20250924113603",
+    "timestamp": "2025-09-24T09:36:18.667888+00:00",
+    "amount": 4000.0,
+    "currency": "ZAR",
+    "beneficiary_name": "Account Holder",
+    "beneficiary_account": "63046711809",
+    "beneficiary_bank": "FNB",
+    "beneficiary_swift": "FIRNZAJJ",
+    "beneficiary_branch": "250655",
+    "payment_reference": "KIP-FNB-4K-ZAR-20250924",
+    "ordering_institution": "KoreNet Enterprise",
+    "vault_id": "KORE-FNB-VAULT-MAIN",
+    "settlement_mode": "T+0",
+    "compliance_level": "INSTITUTIONAL_GRADE",
+    "authorized_signers": [
+      "Bryan Maiden"
+    ],
+    "multi_sig_threshold": 1,
+    "kip_protocol_version": "2.1",
+    "regulatory_reporting": "SARB_COMPLIANT",
+    "purpose_code": "SUPP",
+    "charges_type": "OUR"
+  },
+  "execution_result": {
+    "status": "EXECUTED_SIMULATION",
+    "payment_id": "FNB-KIP-4K-20250924113603",
+    "amount": 4000.0,
+    "currency": "ZAR",
+    "beneficiary_account": "63046711809",
+    "bank": "FNB",
+    "swift_code": "FIRNZAJJ",
+    "execution_time": "2025-09-24T09:36:18.644737+00:00",
+    "simulation": true,
+    "reason": "API_CONNECTION_FAILURE"
+  },
+  "generated_at": "2025-09-24T09:36:18.670543+00:00",
+  "mt103_message": {
+    "message_type": "MT103",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "FIRNZAJJ",
+    "transaction_reference": "FNB4K250924113603",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "ZAR",
+      "amount": "4000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-FNB-MAIN",
+      "name": "KORENET ENTERPRISE"
+    },
+    "receiver_correspondent": {
+      "account": "/D/63046711809",
+      "name": "Account Holder"
+    },
+    "beneficiary_bank": {
+      "bic": "FIRNZAJJ",
+      "name": "FIRST NATIONAL BANK",
+      "address": "JOHANNESBURG, SOUTH AFRICA"
+    },
+    "remittance_information": "KIP-FNB-4K-ZAR-20250924",
+    "regulatory_reporting": "SARB_COMPLIANT",
+    "charges": "OUR",
+    "generated_at": "2025-09-24T09:36:18.670482+00:00",
+    "kip_protocol_version": "2.1"
+  },
+  "compliance_status": "SARB_COMPLIANT",
+  "kip_version": "2.1"
+}

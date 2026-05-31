@@ -113,7 +113,7 @@ def get_auth_headers():
         }
     except Exception as e:
         print(f"⚠️  Failed to generate JWT token: {e}")
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if token:
             return {
                 "Authorization": f"Bearer {token}",

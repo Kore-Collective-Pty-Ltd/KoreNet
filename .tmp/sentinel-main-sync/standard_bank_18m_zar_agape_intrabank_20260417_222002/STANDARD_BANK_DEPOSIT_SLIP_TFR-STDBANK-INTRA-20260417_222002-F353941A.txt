@@ -1,0 +1,38 @@
+==============================================================================
+DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+BRANCH: Standard Bank Johannesburg
+DATE: 17/04/2026  TIME: 22:20:02 UTC
+RAIL: INTRABANK
+
+CREDIT ADVICE
+------------------------------------------------------------------------------
+We confirm that the following amount has been credited to the account below:
+
+Beneficiary Name     : AGAPE
+Account Number       : 070319634
+Branch Code          : 051001
+Account Type         : Corporate
+
+Amount Credited      : ZAR 18,000,000.00
+Value Date           : 2026-04-17
+Credit Status        : POSTED AND AVAILABLE
+Transfer Method      : INTRABANK BOOK TRANSFER
+
+ORIGINATOR
+------------------------------------------------------------------------------
+Originator Name      : Kore Collective Pty Ltd
+Originator Account   : 05100727463
+Originator Bank      : Standard Bank of South Africa Limited
+Originator SWIFT     : SBZAZAJJXXX
+
+REFERENCES
+------------------------------------------------------------------------------
+Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-45A8B8
+UETR                 : c8f44279-c1ac-449a-a418-a50d4b44fde5
+KoreID               : KORE-TXN-17042601/98DCE29A-6AE9
+Purpose              : Intrabank treasury transfer to AGAPE
+
+==============================================================================

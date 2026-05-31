@@ -94,7 +94,7 @@ ULL_BROADCAST_TARGETS = [
 
 def get_production_jwt_token() -> str:
     """Get production JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if token:
         return token
 

@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"umbrella-evidence-worker","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

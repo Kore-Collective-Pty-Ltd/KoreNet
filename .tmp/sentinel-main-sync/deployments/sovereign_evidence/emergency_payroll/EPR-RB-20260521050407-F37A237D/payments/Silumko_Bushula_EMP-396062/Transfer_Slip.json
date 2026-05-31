@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-0A5F1184",
+  "bankSide": "sender",
+  "uetr": "f25977ff-1b13-4a56-9b0d-d4e3ccb315e7",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-396062",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "79871.00",
+  "currency": "USD",
+  "beneficiaryName": "Silumko Bushula",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-0A5F1184",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "59be3157fde47af7997292a3827a867b727fc58cfc1dfbf4463e4951224d29ef",
+    "lickVersion": "V6"
+  }
+}

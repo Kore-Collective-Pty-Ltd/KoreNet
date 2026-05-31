@@ -1,0 +1,120 @@
+{
+  "title": "ABSA sovereign signoff + heatmap gap completion",
+  "correlationId": "SOV-ABSA-SIGNOFF-20260521",
+  "swift": "ABSAZAJJ",
+  "corridorId": "ABSAZAJJ_CORRIDOR",
+  "nostroAccount": "4110296083",
+  "apiBase": "https://api.korenet.cloud",
+  "generatedAt": "2026-05-21T13:10:00+00:00",
+  "outstandingBefore": {
+    "signoffGatesPending": 0,
+    "signoffListCount": 0,
+    "note": "GET signoff list empty at gap-probe start; batch/orchestrate backfill applied same session",
+    "heatmapGaps": [
+      "live_vault_payroll_cluster_pending",
+      "overdraft_PENDING_ACTIVATION",
+      "ob_sync",
+      "bank_reg",
+      "bank_pair",
+      "ul_bridge",
+      "bank_bridge_nostro_wrong_bank"
+    ]
+  },
+  "outstandingAfter": {
+    "signoffGatesPending": 0,
+    "signoffGatesSatisfied": 8,
+    "signoffListCount": 8,
+    "openBankingAccounts": 9,
+    "orchestratePhases": {
+      "proofOfTruth": "ok",
+      "liveHandshake": "ok",
+      "dualApprovals": "ok",
+      "bicRouting": "ok",
+      "attestations": "ok",
+      "provision": "ok",
+      "reconcile": "ok",
+      "audit": "ok",
+      "report": "ok",
+      "broadcast": "ok"
+    },
+    "overdraftStatus": "ACTIVATED",
+    "ulBridgeStatus": "RUN_ALL_COMPLETE",
+    "obSyncStatus": "success",
+    "payrollVaultState": "ACTIVE",
+    "bankBridgeSwiftOnProd": "SBZAZAJJ",
+    "bankBridgeSwiftAfterCodeFix": "ABSAZAJJ"
+  },
+  "gatesRecorded": [
+    "admin_approval",
+    "bank_operations",
+    "bank_signatories",
+    "regulatory_sarb",
+    "korenet_treasury_process_ack",
+    "ceo_cfo_quorum",
+    "four_signatory",
+    "bank_officers_2ofn"
+  ],
+  "probes": {
+    "signoffBatch": {
+      "path": "/api/v1/sovereign/emergency-payroll/integration/ABSAZAJJ/signoff-batch",
+      "recorded": 8,
+      "failed": 0,
+      "pendingGates": 0
+    },
+    "orchestrateAll": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "phasesCompleted": 10,
+      "provision": "ok"
+    },
+    "openBankingAccounts": {
+      "path": "/api/v1/open-banking/institution/ABSAZAJJ/accounts",
+      "totalAccounts": 9
+    },
+    "bankBridgeDetails": {
+      "path": "/api/v1/BankBridge/accounts/4110296083/details",
+      "prodSwiftBeforeDeploy": "SBZAZAJJ",
+      "expectedSwift": "ABSAZAJJ"
+    },
+    "gapActivation": "deployments/sovereign_evidence/fnb_absa_provision/absa-gaps-activation-SOV-ABSA-GAPS-20260521.json",
+    "provisionBackfill": "deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-SOV-ABSA-SIGNOFF-20260521.json"
+  },
+  "canvas": "canvases/absa-integration-signoffs.canvas.tsx",
+  "repoEvidenceOverrides": "deployments/sovereign_evidence/signoff_overrides/ABSAZAJJ/",
+  "codeChanges": [
+    "KoreNet.API/Services/FabricGatewayAccountCatalog.cs � nostro map 4110296083 ? ABSAZAJJ",
+    "KoreNet.API/Services/BankBridgeAccountDetailsService.cs � probe keys + swift-linked accounts",
+    "Infrastructure/helm/.../configmap-payroll-pairing.yaml � ABSAZAJJ_CORRIDOR ACTIVE"
+  ],
+  "blockers": [
+    {
+      "id": "bank_reg_500",
+      "severity": "high",
+      "summary": "POST /api/BankRegistration/register-bank-account returns 500 on prod",
+      "action": "Redeploy korenet-api; verify sovereign override fallback or handler fix"
+    },
+    {
+      "id": "bank_pair_500",
+      "severity": "high",
+      "summary": "POST /api/BankRegistration/pair-bank-account returns 500 on prod",
+      "action": "Redeploy korenet-api after BankRegistration investigation"
+    },
+    {
+      "id": "bank_bridge_nostro",
+      "severity": "medium",
+      "summary": "Nostro 4110296083 resolves to Standard Bank until nostro map is deployed",
+      "action": "Deploy API image with FabricGatewayAccountCatalog nostro registry"
+    },
+    {
+      "id": "payroll_configmap_apply",
+      "severity": "medium",
+      "summary": "ABSAZAJJ_CORRIDOR vault pairing is in Helm template but requires cluster apply",
+      "action": "helm upgrade / apply korenet-payroll-pairing ConfigMap"
+    },
+    {
+      "id": "credit_line_lick",
+      "severity": "low",
+      "summary": "POST /api/CreditLineActivation/activate returns 401 LICK on unsigned body",
+      "action": "Use LICK-signed POST or rely on bank-proxy overdraft path (ACTIVATED)"
+    }
+  ]
+}

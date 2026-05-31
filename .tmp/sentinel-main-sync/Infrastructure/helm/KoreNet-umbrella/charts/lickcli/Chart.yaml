@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lickcli
+description: KoreNet lickcli service
+version: 7.7.7
+appVersion: "7.7.7"

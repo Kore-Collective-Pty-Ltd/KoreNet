@@ -1,0 +1,209 @@
+---
+# Local / dev cluster edge gateways for USA, Canada, UAE
+# SA banks (18): k8s-deploy/local-edge-nodes-southafrica-banks.yaml on akskoreneet
+# kubectl apply -f k8s-deploy/local-edge-nodes-usa-canada-uae.yaml -n korenet
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routing
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+data:
+  routes.json: |
+    {"hubEdgeId":"edge-usa-eastus","regions":["usa","canada","uae","south_africa"]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-usa-eastus
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: usa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: usa
+        edge-id: edge-usa-eastus
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-usa-eastus
+            - name: KORENET_EDGE_REGION
+              value: usa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api.korenet.cloud
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-usa-eastus
+  namespace: korenet
+spec:
+  selector:
+    app: regional-edge
+    region: usa
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-canada-canadacentral
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: canada
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: canada
+        edge-id: edge-canada-canadacentral
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-canada-canadacentral
+            - name: KORENET_EDGE_REGION
+              value: canada
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-canadacentral.korenet.cloud
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-canada-canadacentral
+  namespace: korenet
+spec:
+  selector:
+    app: regional-edge
+    region: canada
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-uae-uaenorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: uae
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: uae
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: uae
+        edge-id: edge-uae-uaenorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-uae-uaenorth
+            - name: KORENET_EDGE_REGION
+              value: uae
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-uaenorth.korenet.cloud
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-uae-uaenorth
+  namespace: korenet
+spec:
+  selector:
+    app: regional-edge
+    region: uae
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

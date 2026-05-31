@@ -1,0 +1,176 @@
+{
+  "global_searchability_manifest": {
+    "isin": "ZAKN3TBILL64",
+    "cusip": "KN3TBILL6",
+    "cins": "SKN3TBIL5",
+    "batch_id": "KORE-TBILL-RBC-20260325-5B",
+    "total_databases": 22,
+    "all_registered": true,
+    "all_searchable": true,
+    "all_claimable": true,
+    "all_transferable": true,
+    "all_visible": true,
+    "lexisnexis_registered": true,
+    "lexisnexis_searchable": true
+  },
+  "databases": [
+    {
+      "name": "Bloomberg Terminal",
+      "provider": "Bloomberg L.P.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN",
+      "url_pattern": "bloomberg://securities/ZAKN3TBILL64"
+    },
+    {
+      "name": "Reuters/Refinitiv Eikon",
+      "provider": "London Stock Exchange Group",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN",
+      "ric": "KORETBILLRBC.JO"
+    },
+    {
+      "name": "Clearstream Xact",
+      "provider": "Clearstream Banking S.A.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Euroclear Bank",
+      "provider": "Euroclear Bank SA/NV",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Binance Custody (Ceffu)",
+      "provider": "Binance Holdings Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "DTCC Global Trade Repository",
+      "provider": "DTCC",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "USI"
+    },
+    {
+      "name": "ANNA DSB",
+      "provider": "ANNA/DSB",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "LSE Market Data",
+      "provider": "London Stock Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "ICE Data Services",
+      "provider": "Intercontinental Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Morningstar",
+      "provider": "Morningstar Inc.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Fitch Connect",
+      "provider": "Fitch Ratings",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "S&P Capital IQ",
+      "provider": "S&P Global",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "SWIFT GPI",
+      "provider": "SWIFT",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "UETR"
+    },
+    {
+      "name": "LexisNexis",
+      "provider": "RELX Group",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN",
+      "lexisnexis_id": "LN-TBILL-KN3TBILL6"
+    },
+    {
+      "name": "KoreNet ISIN Registry",
+      "provider": "Kore Collective Pty Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "CoreLedger Bank AG",
+      "provider": "CoreLedger AG",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "CORELEDGER_ISIN"
+    },
+    {
+      "name": "STRATE",
+      "provider": "STRATE (Pty) Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "JSE Securities Exchange",
+      "provider": "Johannesburg Stock Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Bank of England Securities Database",
+      "provider": "Bank of England",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "FCA Register",
+      "provider": "Financial Conduct Authority",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "OpenFIGI",
+      "provider": "Bloomberg/FIGI",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "FIGI"
+    },
+    {
+      "name": "S&P CINS Master File",
+      "provider": "Standard & Poor's CUSIP Service Bureau",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "CINS",
+      "cins_id": "SKN3TBIL5"
+    }
+  ]
+}

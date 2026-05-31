@@ -15,7 +15,7 @@ import requests
 
 API_BASE_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 LICK_HMAC_KEY = "69e9e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 
 def camel_case_keys(obj):

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-EC83D39D",
+  "bankSide": "sender",
+  "uetr": "38cacf84-9a66-4cfd-9136-4c788c905e36",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-660964",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "806921.48",
+  "currency": "ZAR",
+  "beneficiaryName": "Grant Hudson Veale",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-660964",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:33Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-EC83D39D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c485fe7a9612d3b0141b1e8ffa1702112eb27a24225b966337a17b69cec93709",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

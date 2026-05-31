@@ -1,0 +1,447 @@
+
+version: "7.7.7"
+name: "korenet-omniversal-ecosystem"
+
+koreid:
+  enabled: true
+  service: "koreid-service"
+  endpoint: "http://koreid:8100"
+  format: "KORE-{TYPE}-{TIMESTAMP}-{UUID}"
+  types:
+    - transaction: "TXN"
+    - vault: "VLT"
+    - wallet: "WLT"
+    - identity: "IDT"
+    - governance: "GOV"
+    - compliance: "CMP"
+    - message: "MSG"
+    - value: "VAL"
+  validation:
+    enabled: true
+    service: "sentinel"
+    pdf_spec: "/etc/koreid/koreid-format-spec.pdf"
+  anchoring:
+    blockchain: true
+    chains: ["ethereum", "bitcoin", "korechain"]
+    immutable: true
+    quantum_resistant: true
+
+korerouter:
+  enabled: true
+  service: "korerouter-service"
+  endpoint: "http://korerouter:8087"
+  capabilities:
+    - route_transactions: true
+    - optimize_paths: true
+    - load_balance: true
+    - failover: true
+  routing_strategies:
+    - fastest_path
+    - lowest_cost
+    - highest_security
+    - regulatory_compliant
+  supported_networks:
+    blockchains: 109  # All mainnets
+    fiat_rails: 15    # All sovereign fiats
+    cbdc_rails: 10    # All CBDCs
+  integration:
+    universal_bridge: "http://omniversal-bridge:8082"
+    vale_bridge: "http://vale-liquidity-bridge:8085"
+    payment_processor: "http://omniversal-payment-processor:8090"
+    universal_validator: "http://universal-validator:8332"
+
+koreorchestrator:
+  enabled: true
+  service: "koreorchestrator-service"
+  endpoint: "http://koreorchestrator:8101"
+  orchestration:
+    mode: "distributed"
+    consensus: "raft"
+    leader_election: true
+  managed_components:
+    - universal_validator
+    - universal_services
+    - universal_oracle
+    - omniversal_bridge
+    - vale_liquidity_bridge
+    - omniversal_escrow
+    - payment_processor
+    - universal_wallet
+    - korerouter
+    - korenow
+    - korepulse
+    - koreidentity
+    - saharasands
+  workflows:
+    - payment_processing
+    - cross_chain_swap
+    - fiat_onramp
+    - fiat_offramp
+    - escrow_release
+    - governance_vote
+    - compliance_check
+    - identity_verification
+
+koreoracle:
+  enabled: true
+  service: "koreoracle-service"
+  endpoint: "http://universal-oracle:8084"
+  data_sources:
+    - price_feeds: "all_109_mainnets"
+    - fiat_rates: "all_sovereign_currencies"
+    - cbdc_rates: "all_cbdcs"
+    - gas_prices: "all_evm_chains"
+    - network_status: "all_chains"
+  update_frequency: 10  # seconds
+  aggregation:
+    method: "median"
+    min_sources: 3
+    outlier_detection: true
+  integration:
+    universal_bridge: true
+    vale_bridge: true
+    payment_processor: true
+    korerouter: true
+
+korenation:
+  enabled: true
+  service: "korenation-service"
+  endpoint: "http://korenation:8102"
+  governance_model: "dao"
+  voting:
+    mechanism: "quadratic"
+    quorum: 0.51
+    proposal_threshold: 1000
+  proposals:
+    types:
+      - protocol_upgrade
+      - parameter_change
+      - treasury_allocation
+      - compliance_policy
+      - network_expansion
+  integration:
+    koreid: true
+    korevalues: true
+    compliance: true
+    accountability: true
+
+korenow:
+  enabled: true
+  service: "korenow-service"
+  endpoint: "http://korenow:8103"
+  settlement:
+    mode: "T+0"
+    finality: "instant"
+    confirmation_time: "<3s"
+  supported_rails:
+    - swift_gpi
+    - sepa_instant
+    - fedwire
+    - chaps
+    - rtp
+    - pix
+    - blockchain_native
+  integration:
+    payment_processor: "http://omniversal-payment-processor:8090"
+    vale_bridge: "http://vale-liquidity-bridge:8085"
+    korerouter: "http://korerouter:8087"
+    universal_ledger: "http://universal-ledger:8088"
+
+korepulse:
+  enabled: true
+  service: "korepulse-service"
+  endpoint: "http://korepulse:8104"
+  monitoring:
+    - system_health
+    - transaction_flow
+    - network_status
+    - validator_performance
+    - bridge_liquidity
+    - compliance_status
+  metrics:
+    collection_interval: 5  # seconds
+    retention: "90d"
+    aggregation: "prometheus"
+  alerting:
+    channels:
+      - teams
+      - email
+      - webhook
+    severity_levels:
+      - critical
+      - warning
+      - info
+  integration:
+    all_components: true
+    koreid_tracking: true
+
+korevalues:
+  enabled: true
+  service: "korevalues-service"
+  endpoint: "http://korevalues:8105"
+  principles:
+    - transparency
+    - accountability
+    - inclusivity
+    - sustainability
+    - security
+    - privacy
+  value_scoring:
+    enabled: true
+    metrics:
+      - transaction_ethics
+      - environmental_impact
+      - social_benefit
+      - regulatory_compliance
+  integration:
+    korenation: true
+    compliance: true
+    koreid: true
+
+koreidentity:
+  enabled: true
+  service: "koreidentity-service"
+  endpoint: "http://koreidentity:8106"
+  verification:
+    methods:
+      - kyc
+      - aml
+      - biometric
+      - document
+      - blockchain
+    levels:
+      - basic
+      - enhanced
+      - institutional
+  identity_types:
+    - individual
+    - corporate
+    - institutional
+    - sovereign
+  integration:
+    koreid: true
+    compliance: true
+    governance: true
+    saharasands: true
+
+saharasands:
+  enabled: true
+  service: "saharasands-service"
+  endpoint: "http://saharasands:8107"
+  messaging:
+    protocols:
+      - websocket
+      - grpc
+      - rest
+      - mqtt
+    encryption: "e2e"
+    quantum_resistant: true
+  channels:
+    - transaction_updates
+    - governance_announcements
+    - compliance_alerts
+    - system_notifications
+    - user_messages
+  integration:
+    koreid: true
+    korepulse: true
+    korenation: true
+    koreidentity: true
+
+governance:
+  enabled: true
+  service: "governance-service"
+  endpoint: "http://governance:8108"
+  framework:
+    - dao_operations
+    - proposal_management
+    - voting_system
+    - treasury_management
+    - protocol_upgrades
+  integration:
+    korenation: true
+    koreid: true
+    korevalues: true
+    compliance: true
+
+compliance:
+  enabled: true
+  service: "compliance-service"
+  endpoint: "http://compliance:8109"
+  regulations:
+    - aml
+    - kyc
+    - fatf_travel_rule
+    - sanctions_screening
+    - regulatory_reporting
+  frameworks:
+    - mifid_ii
+    - psd2
+    - gdpr
+    - ccpa
+    - basel_iii
+  integration:
+    koreid: true
+    koreidentity: true
+    korenation: true
+    accountability: true
+    universal_ledger: true
+
+accountability:
+  enabled: true
+  service: "accountability-service"
+  endpoint: "http://accountability:8110"
+  audit:
+    - transaction_trails
+    - governance_decisions
+    - compliance_checks
+    - identity_verifications
+    - value_assessments
+  immutability:
+    blockchain_anchored: true
+    quantum_resistant: true
+    tamper_proof: true
+  reporting:
+    - real_time_dashboards
+    - periodic_reports
+    - regulatory_submissions
+    - public_transparency
+  integration:
+    koreid: true
+    universal_ledger: true
+    compliance: true
+    governance: true
+
+universal_ledger:
+  enabled: true
+  service: "universal-ledger-service"
+  endpoint: "http://universal-ledger:8088"
+  ledger_types:
+    - transaction_ledger
+    - governance_ledger
+    - compliance_ledger
+    - identity_ledger
+    - value_ledger
+  synchronization:
+    mode: "distributed"
+    consensus: "pbft"
+    finality: "instant"
+  integration:
+    koreid: true
+    all_bridges: true
+    all_validators: true
+    accountability: true
+
+integration_flows:
+  
+  transaction_flow:
+    steps:
+      - koreid_generation
+      - koreidentity_verification
+      - compliance_check
+      - korevalues_assessment
+      - korerouter_path_selection
+      - payment_processor_execution
+      - korenow_settlement
+      - universal_ledger_recording
+      - korepulse_monitoring
+      - saharasands_notification
+      - accountability_audit
+    
+  governance_flow:
+    steps:
+      - koreid_proposal
+      - koreidentity_verification
+      - korenation_submission
+      - korevalues_alignment
+      - governance_voting
+      - compliance_validation
+      - koreorchestrator_execution
+      - universal_ledger_recording
+      - accountability_audit
+      - saharasands_announcement
+    
+  bridge_flow:
+    steps:
+      - koreid_transaction
+      - koreidentity_verification
+      - compliance_screening
+      - korerouter_optimization
+      - omniversal_bridge_routing
+      - universal_validator_confirmation
+      - korenow_settlement
+      - universal_ledger_sync
+      - korepulse_tracking
+      - accountability_recording
+    
+  fiat_ramp_flow:
+    steps:
+      - koreid_request
+      - koreidentity_kyc
+      - compliance_aml_check
+      - vale_bridge_routing
+      - payment_processor_execution
+      - korenow_settlement
+      - universal_ledger_recording
+      - accountability_audit
+      - saharasands_confirmation
+
+security:
+  quantum_resistant: true
+  encryption:
+    algorithm: "PBKDF2HMAC_SHA3_256"
+    key_rotation: "24h"
+  multi_sig:
+    enabled: true
+    threshold: "3-of-5"
+  fraud_detection:
+    enabled: true
+    ml_models: true
+    real_time: true
+
+performance:
+  max_concurrent_transactions: 10000
+  batch_processing: true
+  batch_size: 1000
+  worker_threads: 128
+  cache_enabled: true
+  cache_ttl: 300
+
+state:
+  redis:
+    enabled: false
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+  postgresql:
+    enabled: false
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: require
+  messageBus:
+    type: azureServiceBus
+    namespace: korenet-servicebus.servicebus.windows.net
+    port: 443
+  blockchain:
+    enabled: true
+    chains: ["ethereum", "bitcoin", "korechain"]
+
+observability:
+  metrics:
+    prometheus: true
+    grafana: true
+  logging:
+    elasticsearch: true
+    kibana: true
+  tracing:
+    jaeger: true
+    distributed: true
+  
+high_availability:
+  replicas: 3
+  load_balancing: true
+  failover: "automatic"
+  disaster_recovery:
+    enabled: true
+    rto: "15m"
+    rpo: "0"

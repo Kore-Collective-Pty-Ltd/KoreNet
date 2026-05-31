@@ -1,0 +1,18 @@
+# UBS - account profile (CHF correspondent)
+bankCode: UBS
+bankName: "UBS Group AG"
+swiftCode: "UBSWCHZH"
+baseCurrency: "CHF"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-ubs-switzerlandnorth
+accounts:
+  - accountId: "SOV-UBSWCHZH-2300123456701"
+    accountName: "UBS Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "CHF"
+    corridorVaultId: "UBSWCHZH_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"

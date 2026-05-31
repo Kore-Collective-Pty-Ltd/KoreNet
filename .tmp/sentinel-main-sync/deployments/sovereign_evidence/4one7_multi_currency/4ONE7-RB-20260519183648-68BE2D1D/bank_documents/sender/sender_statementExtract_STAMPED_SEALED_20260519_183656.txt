@@ -1,0 +1,21 @@
+==============================================================================
+STATEMENT_EXTRACT - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : STX-0D90AB5E
+Message Type  : 
+Bank Side     : sender
+KoreID        : KORE-TXN-190526/45362728-8B8A
+UETR          : 3D195987-59DE-4957-BE6C-4F560025F1CB
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : STATEMENT_ISSUED
+Issued At     : 2026-05-19T18:36:56.1309557Z
+Entry Dir     : DEBIT
+Stmt Line     : DEBIT 4ONE7-EUR-CORRIDOR-KORE-TXN-190526/45362728-8B8A
+Statement No  : STM-20260519-SENDER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-C52081C64715
+API Seal      : SEAL-20260519183656-228DC303
+==============================================================================

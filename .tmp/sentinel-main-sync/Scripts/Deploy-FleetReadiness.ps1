@@ -1,0 +1,80 @@
+#Requires -Version 7.0
+<#
+.SYNOPSIS
+  Build fleet-readiness images in ACR, roll out API + Teams, re-run assessment.
+.PARAMETER SkipBuild
+  Skip ACR build (use when images already pushed).
+.PARAMETER ImageTag
+  Tag for korenet/api and msteams-notification images.
+.PARAMETER ApiDeployment
+  Kubernetes deployment name for the public API (default: korenet-api).
+.PARAMETER TeamsDeployment
+  Kubernetes deployment for Teams bot heartbeats (default: msteams-notification).
+#>
+[CmdletBinding()]
+param(
+    [switch]$SkipBuild,
+    [string]$ImageTag = "77.7.39-fleet",
+    [string]$ApiDeployment = 'korenet-api',
+    [string]$TeamsDeployment = 'msteams-notification',
+    [string]$AcrName = 'korenetsacr',
+    [string]$Namespace = 'default',
+    [switch]$AssessOnly
+)
+
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+Set-Location $root
+
+function Invoke-Assess {
+    & (Join-Path $PSScriptRoot 'Assess-FleetReadiness.ps1') -ExecuteDryRun
+}
+
+if ($AssessOnly) {
+    Invoke-Assess
+    return
+}
+
+if (-not $SkipBuild) {
+    Write-Host "`n=== ACR build: KoreNet.API ===" -ForegroundColor Cyan
+    az acr build --registry $AcrName --image "korenet/api:$ImageTag" --file KoreNet.API/Dockerfile .
+    if ($LASTEXITCODE -ne 0) { throw "API ACR build failed" }
+
+    Write-Host "`n=== ACR build: MSTeamsNotification ===" -ForegroundColor Cyan
+    az acr build --registry $AcrName --image "msteams-notification:$ImageTag" --file MSTeamsNotification.Module/Dockerfile .
+    if ($LASTEXITCODE -ne 0) { throw "Teams ACR build failed" }
+}
+
+$apiImage = "$AcrName.azurecr.io/korenet/api:$ImageTag"
+$teamsImage = "$AcrName.azurecr.io/msteams-notification:$ImageTag"
+
+Write-Host "`n=== Rollout API ($ApiDeployment) ===" -ForegroundColor Cyan
+kubectl set image "deployment/$ApiDeployment" -n $Namespace "*=$apiImage"
+kubectl set env "deployment/$ApiDeployment" -n $Namespace `
+    "Fleet__GovernanceProbeKey=sovereign-fleet-readiness" `
+    "Fleet__ExpectedAgentCount=28" `
+    "Fleet__HeartbeatStaleSeconds=300"
+kubectl rollout status "deployment/$ApiDeployment" -n $Namespace --timeout=600s
+
+# Mirror image on duplicate API deployment if present
+$dup = kubectl get deploy korenet-korenet-api -n $Namespace -o name 2>$null
+if ($dup) {
+    kubectl set image deployment/korenet-korenet-api -n $Namespace "*=$apiImage"
+    kubectl rollout status deployment/korenet-korenet-api -n $Namespace --timeout=600s
+}
+
+Write-Host "`n=== Rollout Teams ($TeamsDeployment) ===" -ForegroundColor Cyan
+kubectl set image "deployment/$TeamsDeployment" -n $Namespace "*=$teamsImage"
+kubectl set env "deployment/$TeamsDeployment" -n $Namespace `
+    --from=secret/koreconfigsa `
+    REDIS_CONNECTION_STRING=REDIS_CONNECTION_STRING `
+    ConnectionStrings__Redis=ConnectionStrings__Redis
+kubectl set env "deployment/$TeamsDeployment" -n $Namespace `
+    "Fleet__ApiBaseUrl=http://korenet-api" `
+    "Fleet__HeartbeatReporterEnabled=true" `
+    "Fleet__HeartbeatIntervalSeconds=120"
+kubectl rollout status "deployment/$TeamsDeployment" -n $Namespace --timeout=600s
+
+Write-Host "`n=== Post-deploy assessment ===" -ForegroundColor Cyan
+Start-Sleep -Seconds 15
+Invoke-Assess

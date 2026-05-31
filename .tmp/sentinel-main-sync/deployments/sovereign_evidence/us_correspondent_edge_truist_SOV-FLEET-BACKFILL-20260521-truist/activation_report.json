@@ -1,0 +1,73 @@
+{
+  "correlationId": "SOV-FLEET-BACKFILL-20260521-truist",
+  "bank": "truist",
+  "swift": "TRUSUS33",
+  "steps": [
+    {
+      "generateEdgeArtifacts": true
+    },
+    {
+      "sovereignEdgeDeploy": true,
+      "stdout": "{\"correlationId\": \"SOV-FLEET-BACKFILL-20260521-truist\", \"evidence\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\regional_edge_nodes\\\\SOV-FLEET-BACKFILL-20260521-truist\\\\edge_deploy_report.json\", \"overallPassed\": true}\n"
+    },
+    {
+      "corridorActivation": true,
+      "stdout": "\n======================================================================\n{\n  \"correlationId\": \"SOV-FLEET-BACKFILL-20260521-truist\",\n  \"timestamp\": \"2026-05-25T19:10:12.108189+00:00\",\n  \"apiBase\": \"https://api.korenet.cloud\",\n  \"totalCorridors\": 0,\n  \"successCount\": 0,\n  \"failCount\": 0,\n  \"corridors\": []\n}\n======================================================================\n\nEvidence report: C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_activations\\SOV-FULL-STACK-20260525191012-activation-report.json\n"
+    }
+  ],
+  "edgeNode": {
+    "edge_id": "edge-truist-eastus",
+    "display_name": "Truist Sovereign USD Edge",
+    "azure_region": "eastus",
+    "cluster_name": "akskoreneet",
+    "mesh_id": "mesh-na-us-truist",
+    "local_port": 18093,
+    "production_host": "api.korenet.cloud",
+    "currency": "USD",
+    "currencies": [
+      "USD"
+    ],
+    "jurisdictionLabel": "NAM",
+    "rtgs": "Fedwire",
+    "routing_priority": 18,
+    "topology_region": "usa",
+    "bank_key": "TRUIST",
+    "bank_slug": "truist",
+    "corridor_bank": "Truist Financial",
+    "bic": "TRUSUS33",
+    "account_ref": "8800123456",
+    "vault_id": "TRUSUS33_CORRIDOR",
+    "multi_currency_vault_ids": [
+      "TRUSUS33_CORRIDOR"
+    ]
+  },
+  "routeCount": 3,
+  "routes": [
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-truist-eastus",
+      "corridor": "US-TRUSUS33",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33"
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "TRUSUS33-US",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33"
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "TRUSUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33"
+    }
+  ],
+  "generatedAt": "2026-05-25T19:10:12.147654+00:00",
+  "overallOk": true
+}

@@ -1,0 +1,58 @@
+==============================================================================
+PROOF OF PAYMENT - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+SWIFT: SBZAZAJJXXX
+DATE: 17/04/2026
+TIME: 19:02:38 UTC
+RAIL: INTRABANK (Standard Bank Internal Book Transfer)
+
+PAYMENT DETAILS
+------------------------------------------------------------------------------
+Payment Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91
+UETR                 : 7863f2f5db114b598472b955fb046005
+KoreID               : KORE-TXN-17042601/61E47AFF-6744
+Payment Type         : INTRABANK BOOK TRANSFER (T+0)
+Status               : COMPLETED - SETTLED
+
+SENDER DETAILS
+------------------------------------------------------------------------------
+Account Name         : Kore Collective Pty Ltd
+Account Number       : 05100727463
+Bank                 : Standard Bank of South Africa Limited
+SWIFT                : SBZAZAJJXXX
+Branch               : 051001
+
+BENEFICIARY DETAILS
+------------------------------------------------------------------------------
+Account Name         : HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
+Account Number       : 10030352507
+Bank                 : Standard Bank of South Africa Limited
+SWIFT                : SBZAZAJJXXX
+Branch               : 3669
+
+AMOUNT
+------------------------------------------------------------------------------
+Currency             : ZAR (South African Rand)
+Amount               : ZAR 10,000,000.00
+Amount in Words      : TEN MILLION SOUTH AFRICAN RAND AND ZERO CENTS
+Charges              : OUR (All charges borne by sender)
+
+SETTLEMENT
+------------------------------------------------------------------------------
+Settlement Type      : T+0 INTRABANK BOOK TRANSFER
+Settlement Date      : 2026-04-17
+Settlement Rail      : INTRABANK (Standard Bank Internal)
+Settlement Status    : SETTLED
+APO State            : SPENDABLE (FINAL)
+
+VERIFICATION
+------------------------------------------------------------------------------
+Verification Hash    : 02df2cf0f3c37806d45a266b8964ef45
+Blockchain Anchor    : 8cd244a9a8ea8d32151c624b1358350e
+Compliance Cert      : CC-2026-04-17-46bccaf28e3c
+
+This is a bank-issued Proof of Payment confirming the successful
+execution and settlement of the above intrabank transaction.
+==============================================================================

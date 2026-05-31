@@ -1,0 +1,177 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: korenet-database
+  labels:
+    app: database-service
+    component: config
+data:
+  # gRPC Server Configuration
+  GRPC_PORT: "50051"
+  GRPC_MAX_WORKERS: "10"
+  GRPC_KEEPALIVE_TIME: "30"
+  GRPC_KEEPALIVE_TIMEOUT: "5"
+  
+  # Redis Configuration
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  REDIS_DB: "0"
+  REDIS_MAX_CONNECTIONS: "20"
+  REDIS_RETRY_ON_TIMEOUT: "true"
+  REDIS_HEALTH_CHECK_INTERVAL: "30"
+  
+  # PostgreSQL Configuration
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DATABASE: "korenet"
+  POSTGRES_USER: "korenet_user"
+  POSTGRES_SSL: "true"
+  POSTGRES_MAX_CONNECTIONS: "20"
+  POSTGRES_MIN_CONNECTIONS: "5"
+  POSTGRES_CONNECT_TIMEOUT: "30"
+  POSTGRES_COMMAND_TIMEOUT: "60"
+  
+  # MongoDB Configuration
+  MONGODB_HOST: "mongodb-service"
+  MONGODB_PORT: "27017"
+  MONGODB_DATABASE: "korenet_audit"
+  MONGODB_MAX_POOL_SIZE: "50"
+  MONGODB_MIN_POOL_SIZE: "5"
+  MONGODB_CONNECT_TIMEOUT: "30000"
+  MONGODB_SERVER_SELECTION_TIMEOUT: "30000"
+  
+  # Azure Service Bus Configuration
+  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  
+  # Hyperledger Fabric Configuration
+  FABRIC_NETWORK_NAME: "korenet-network"
+  FABRIC_CHANNEL_NAME: "korenet-channel"
+  FABRIC_CHAINCODE_NAME: "korenet-chaincode"
+  FABRIC_ORG_NAME: "KoreNetOrg"
+  FABRIC_MSP_ID: "KoreNetOrgMSP"
+  FABRIC_PEER_ENDPOINT: "peer0.korenet.cloud:7051"
+  FABRIC_ORDERER_ENDPOINT: "orderer0.korenet.cloud:7050"
+  FABRIC_CA_ENDPOINT: "ca.korenet.cloud:7054"
+  
+  # Monitoring Configuration
+  PROMETHEUS_PORT: "9090"
+  PROMETHEUS_METRICS_PATH: "/metrics"
+  PROMETHEUS_REGISTRY_TYPE: "default"
+  
+  # Logging Configuration
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  LOG_OUTPUT: "stdout"
+  LOG_ENABLE_COLORS: "false"
+  LOG_INCLUDE_CALLER: "true"
+  LOG_INCLUDE_STACKTRACE: "true"
+  
+  # Health Check Configuration
+  HEALTH_CHECK_PORT: "8080"
+  HEALTH_CHECK_PATH: "/health"
+  READINESS_CHECK_PATH: "/ready"
+  LIVENESS_CHECK_PATH: "/live"
+  STARTUP_CHECK_PATH: "/startup"
+  
+  # Service Configuration
+  SERVICE_NAME: "korenet-database-service"
+  SERVICE_VERSION: "1.0.0"
+  SERVICE_ENVIRONMENT: "production"
+  SERVICE_REGION: "australiaeast"
+  
+  # Fabric-First Architecture Configuration
+  FABRIC_FIRST_MODE: "true"
+  FABRIC_NETWORK_CONFIG: "/etc/fabric/network-config.yaml"
+  FABRIC_PRIMARY_CHANNEL: "microservice-comm"
+  FABRIC_ENABLE_DISCOVERY: "true"
+  FABRIC_CONNECTION_TIMEOUT: "30"
+  FABRIC_QUERY_TIMEOUT: "180"
+  FABRIC_EXECUTE_TIMEOUT: "180"
+  
+  # Microservice Communication Configuration
+  MICROSERVICE_REGISTRY_ENABLED: "true"
+  MICROSERVICE_HEARTBEAT_INTERVAL: "30"
+  MICROSERVICE_DISCOVERY_ENABLED: "true"
+  MICROSERVICE_LOAD_BALANCING: "fabric_aware"
+  
+  # API Fallback Configuration
+  API_FALLBACK_ENABLED: "true"
+  API_FALLBACK_TIMEOUT: "5"
+  FABRIC_UNAVAILABLE_THRESHOLD: "3"
+  
+  # Performance Configuration
+  MAX_CONCURRENT_OPERATIONS: "100"
+  OPERATION_TIMEOUT: "300"
+  BATCH_SIZE: "50"
+  RETRY_MAX_ATTEMPTS: "3"
+  RETRY_INITIAL_DELAY: "1"
+  RETRY_MAX_DELAY: "30"
+  RETRY_MULTIPLIER: "2"
+  
+  # Cache Configuration
+  CACHE_TTL_TRANSACTIONS: "3600"
+  CACHE_TTL_SETTLEMENTS: "7200"
+  CACHE_TTL_AUDIT_EVENTS: "86400"
+  CACHE_PREFIX_TRANSACTIONS: "tx:"
+  CACHE_PREFIX_SETTLEMENTS: "st:"
+  CACHE_PREFIX_AUDIT: "audit:"
+  
+  # Security Configuration
+  ENABLE_TLS: "true"
+  TLS_CERT_PATH: "/etc/ssl/certs/tls.crt"
+  TLS_KEY_PATH: "/etc/ssl/private/tls.key"
+  TLS_CA_PATH: "/etc/ssl/certs/ca.crt"
+  ENABLE_MTLS: "false"
+  
+  # KRPT Configuration
+  KRPT_ENABLED: "true"
+  KRPT_TRIGGER_QUEUE: "korenet.krpt.triggers"
+  KRPT_RESPONSE_QUEUE: "korenet.krpt.responses"
+  KRPT_MAX_RETRIES: "3"
+  KRPT_TIMEOUT: "60"
+---
+# DO NOT APPLY — Redis runs only as Azure Cache for Redis (managed). Port 6380 (SSL), not 6379.
+# Endpoint: korenet-redis.redis.cache.windows.net:6380. Secret: koreconfigsa / REDIS_CONNECTION_STRING
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: korenet-database
+  labels:
+    app: azure-redis
+    component: config
+data:
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+---
+# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL (managed).
+# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Secret: koreconfigsa / FabricDb-ConnectionString
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgresql-config
+  namespace: korenet-database
+  labels:
+    app: azure-postgresql
+    component: config
+data:
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSL: "true"
+---
+# DO NOT APPLY — Messaging uses Azure Service Bus only (managed). No in-cluster RabbitMQ.
+# Namespace: korenet-servicebus.servicebus.windows.net. Secret: koreconfigsa / ServiceBus-ConnectionString
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: servicebus-config
+  namespace: korenet-database
+  labels:
+    app: servicebus
+    component: config
+data:
+  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  MESSAGE_BUS_TYPE: "azureServiceBus"

@@ -1,0 +1,15 @@
+supersonic-injector = df258
+koreperformance-benchmarking = df259
+koreperformance-monitoring = df25b
+sentinel-web-api = df25d
+sentinel-web-app = df25f
+korenet-sentinel-worker = df25h
+external-integrations-vale = df25j
+external-integrations-webhooks = df25k
+services-omniview = df25m
+korenet-forensicpack = df25n
+korenet-sentinel-enforce = df25p
+korenet-test-client = df25r
+korenet-treasury-assert = df25s
+korenet-core = df25t
+korenet-workflow = df25u
