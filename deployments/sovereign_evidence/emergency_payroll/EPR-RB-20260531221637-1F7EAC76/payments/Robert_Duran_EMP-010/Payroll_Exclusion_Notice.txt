@@ -1,0 +1,10 @@
+KORE COLLECTIVE - EMERGENCY PAYROLL EXCLUSION NOTICE
+Runbook: EPR-RB-20260531221637-1F7EAC76
+Audit: 8037ff58528355d0d4ba4971
+Beneficiary: Robert Duran (EMP-010)
+Amount (CRM): USD 68955.00
+Status: NOT_DISBURSED
+Reason: Regenerated (new): awaiting settlement in evidence pack.
+KoreChain: 
+
+No POP, transfer slip, or PACS.008 was generated - funds were not dispatched.

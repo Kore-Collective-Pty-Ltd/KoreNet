@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-656468",
+  "beneficiaryName": "Linda Madikizela",
+  "amount": 806921.48,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-656468",
+    "amount": 806921.48,
+    "currency": "ZAR",
+    "holder": "Linda Madikizela",
+    "account": "15979209983",
+    "bic": "DISCZAJJXXX",
+    "payable": true,
+    "email": "linda.madikizela@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

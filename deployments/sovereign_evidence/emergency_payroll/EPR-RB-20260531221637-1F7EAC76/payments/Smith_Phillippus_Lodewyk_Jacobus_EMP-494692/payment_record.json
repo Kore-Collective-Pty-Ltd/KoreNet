@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-494692",
+  "beneficiaryName": "Smith Phillippus Lodewyk Jacobus",
+  "amount": 52300.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-494692",
+    "amount": 52300.0,
+    "currency": "USD",
+    "holder": "Smith Phillippus Lodewyk Jacobus",
+    "account": "9030028229428",
+    "bic": "SBICUGKX",
+    "payable": true,
+    "email": "smith.phillippus.lodewyk.jacobus@korenet.cloud"
+  },
+  "refreshReason": "new"
+}
