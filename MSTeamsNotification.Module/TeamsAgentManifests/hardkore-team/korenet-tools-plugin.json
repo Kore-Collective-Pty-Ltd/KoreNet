@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as HardKore Team (agentId: d6652e3d-9d78-4efd-b8a4-31233ba14c84). Set agentId='d6652e3d-9d78-4efd-b8a4-31233ba14c84' and senderAgentId='d6652e3d-9d78-4efd-b8a4-31233ba14c84' on API calls. Error topics (publish errors here): korenet-payment-errors, korenet-settlement-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as HardKore Team (agentId: 84e5a88f-f0a9-418a-91a9-0a989221f761). Set agentId='84e5a88f-f0a9-418a-91a9-0a989221f761' and senderAgentId='84e5a88f-f0a9-418a-91a9-0a989221f761' on API calls. Error topics (publish errors here): korenet-payment-errors, korenet-settlement-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

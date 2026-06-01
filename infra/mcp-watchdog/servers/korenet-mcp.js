@@ -4,14 +4,27 @@
  * Implements MCP HTTP (Streamable HTTP) transport using only Node.js built-ins.
  * Tools: getSettlementTotals, getPendingSettlements, getReconciliationSummary,
  *        getExceptionSummary, getSlaStatus
+ *
+ * Reads live settlement observability data from the KoreNet API. Mirrors the
+ * deployed Tools/mcp-korenet-server contract (same paths + env). Fails closed:
+ * if the API base URL is not configured or the API returns a non-2xx status,
+ * the tool call surfaces a real error instead of canned data.
  */
 'use strict';
 const http = require('http');
+const https = require('https');
 const { randomUUID } = require('crypto');
 
 const PORT = 9091;
 const SERVER_NAME = 'korenet-mcp';
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.1.0';
+
+// No canned fallback: the API base URL must be configured or tools fail closed.
+const KORENET_API_BASE_URL =
+  (process.env.KORENET_API_BASE_URL || process.env.KORENET_API_URL || '').replace(/\/+$/, '');
+const KORENET_API_TOKEN =
+  process.env.KORENET_API_TOKEN || process.env.KORENET_BEARER_TOKEN || '';
+const KORENET_API_TIMEOUT_MS = Number(process.env.KORENET_API_TIMEOUT_MS || 15000);
 
 const TOOLS = [
   {
@@ -68,36 +81,81 @@ const TOOLS = [
   }
 ];
 
-function handleToolCall(name, args) {
+function apiGet(path, correlationId) {
+  return new Promise((resolve, reject) => {
+    if (!KORENET_API_BASE_URL) {
+      reject(new Error('KORENET_API_BASE_URL (or KORENET_API_URL) is not configured'));
+      return;
+    }
+    const urlObj = new URL(`${KORENET_API_BASE_URL}${path}`);
+    const mod = urlObj.protocol === 'https:' ? https : http;
+    const headers = { Accept: 'application/json', 'x-correlation-id': correlationId };
+    if (KORENET_API_TOKEN) headers.Authorization = `Bearer ${KORENET_API_TOKEN}`;
+    const req = mod.request(
+      {
+        hostname: urlObj.hostname,
+        port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
+        path: urlObj.pathname + urlObj.search,
+        method: 'GET',
+        headers,
+        timeout: KORENET_API_TIMEOUT_MS
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => {
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            reject(new Error(`KoreNet API error ${res.statusCode} for ${path}: ${data.slice(0, 300)}`));
+            return;
+          }
+          try {
+            resolve(data ? JSON.parse(data) : {});
+          } catch (_) {
+            reject(new Error(`KoreNet API returned non-JSON for ${path}: ${data.slice(0, 200)}`));
+          }
+        });
+      }
+    );
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error(`KoreNet API timeout for ${path}`)); });
+    req.end();
+  });
+}
+
+async function handleToolCall(name, args) {
   const ts = new Date().toISOString();
-  const correlationId = randomUUID().replace(/-/g,'').substring(0,12).toUpperCase();
+  const correlationId = randomUUID().replace(/-/g, '').substring(0, 12).toUpperCase();
 
   switch (name) {
-    case 'korenet.getSettlementTotals':
-      return {
-        correlationId, timestamp: ts, window: args.window || 'TODAY', corridor: args.corridor || 'ALL',
-        data: { status: 'OPERATIONAL', note: 'Live data requires cluster connectivity. MCP server is running — connect to AKS for real-time data.' }
-      };
-    case 'korenet.getPendingSettlements':
-      return {
-        correlationId, timestamp: ts,
-        data: { pending: [], total: 0, note: 'MCP server operational. Cluster connectivity required for live queue data.' }
-      };
-    case 'korenet.getReconciliationSummary':
-      return {
-        correlationId, timestamp: ts, date: args.date || ts.substring(0,10),
-        data: { matched: 0, unmatched: 0, exceptions: 0, note: 'MCP server operational.' }
-      };
-    case 'korenet.getExceptionSummary':
-      return {
-        correlationId, timestamp: ts, severity: args.severity || 'ALL',
-        data: { exceptions: [], note: 'MCP server operational.' }
-      };
-    case 'korenet.getSlaStatus':
-      return {
-        correlationId, timestamp: ts, window: args.window || 'TODAY',
-        data: { target: 'T+0', breached: false, note: 'MCP server operational.' }
-      };
+    case 'korenet.getSettlementTotals': {
+      const params = new URLSearchParams();
+      params.set('window', args.window || 'TODAY');
+      if (args.corridor) params.set('corridor', args.corridor);
+      const data = await apiGet(`/settlement/totals?${params.toString()}`, correlationId);
+      return { correlationId, timestamp: ts, window: args.window || 'TODAY', corridor: args.corridor || 'ALL', data };
+    }
+    case 'korenet.getPendingSettlements': {
+      const params = new URLSearchParams();
+      params.set('limit', String(args.limit || 50));
+      if (args.corridor) params.set('corridor', args.corridor);
+      const data = await apiGet(`/settlement/pending?${params.toString()}`, correlationId);
+      return { correlationId, timestamp: ts, data };
+    }
+    case 'korenet.getReconciliationSummary': {
+      const date = args.date || ts.substring(0, 10);
+      const data = await apiGet(`/reconciliation/summary?date=${encodeURIComponent(date)}`, correlationId);
+      return { correlationId, timestamp: ts, date, data };
+    }
+    case 'korenet.getExceptionSummary': {
+      const severity = args.severity || 'ALL';
+      const data = await apiGet(`/exceptions/summary?severity=${encodeURIComponent(severity)}`, correlationId);
+      return { correlationId, timestamp: ts, severity, data };
+    }
+    case 'korenet.getSlaStatus': {
+      const window = args.window || 'TODAY';
+      const data = await apiGet(`/sla/status?window=${encodeURIComponent(window)}`, correlationId);
+      return { correlationId, timestamp: ts, window, data };
+    }
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -118,8 +176,9 @@ function mcpDispatch(req) {
       return { jsonrpc:'2.0', id, result: { tools: TOOLS } };
     }
     if (method === 'tools/call') {
-      const result = handleToolCall(params.name, params.arguments || {});
-      return { jsonrpc:'2.0', id, result: { content: [{ type:'text', text: JSON.stringify(result, null, 2) }] } };
+      return handleToolCall(params.name, params.arguments || {})
+        .then((result) => ({ jsonrpc:'2.0', id, result: { content: [{ type:'text', text: JSON.stringify(result, null, 2) }] } }))
+        .catch((e) => ({ jsonrpc:'2.0', id, error: { code:-32603, message: e.message } }));
     }
     if (method === 'ping') return { jsonrpc:'2.0', id, result: {} };
     return { jsonrpc:'2.0', id, error: { code:-32601, message:`Method not found: ${method}` } };
@@ -140,18 +199,21 @@ const server = http.createServer((req, res) => {
   }
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status:'healthy', server: SERVER_NAME, port: PORT, timestamp: new Date().toISOString() }));
+    res.end(JSON.stringify({ status:'healthy', server: SERVER_NAME, port: PORT, apiConfigured: !!KORENET_API_BASE_URL, timestamp: new Date().toISOString() }));
     return;
   }
   if (req.url === '/mcp' && req.method === 'POST') {
     let body = '';
     req.on('data', d => body += d);
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const msg = JSON.parse(body);
         const isArray = Array.isArray(msg);
-        const requests = isArray ? msg : [msg];
-        const responses = requests.map(mcpDispatch).filter(Boolean);
+        const dispatch = async (m) => {
+          const out = mcpDispatch(m);
+          return out && typeof out.then === 'function' ? await out : out;
+        };
+        const responses = (await Promise.all((isArray ? msg : [msg]).map(dispatch))).filter(Boolean);
         const out = isArray ? responses : responses[0];
         if (!out) { res.writeHead(204, cors); res.end(); return; }
         res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });

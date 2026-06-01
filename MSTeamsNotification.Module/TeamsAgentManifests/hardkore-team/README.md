@@ -1,7 +1,7 @@
 ﻿# HardKore Team  -  KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.15
-**Bot ID / App ID**: `d6652e3d-9d78-4efd-b8a4-31233ba14c84`
+**Bot ID / App ID**: `84e5a88f-f0a9-418a-91a9-0a989221f761`
 **Folder**: `hardkore-team`
 **Generated**: 20260526_171229
 
