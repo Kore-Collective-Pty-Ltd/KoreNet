@@ -16222,6 +16222,7 @@ async def _log_mt199_to_db(
     api_status: str,
     api_response: str,
     purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    **_extra,
 ) -> None:
     """Persist MT199 log record to crm_payroll_mt199_log."""
     await conn.execute(
