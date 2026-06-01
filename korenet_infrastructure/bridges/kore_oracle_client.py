@@ -28,7 +28,7 @@ fail-closed on any validation failure" policy
 (note-eeba124696ba484f8e73031b4494387e).
 
 Configuration (all environment variables, all required unless noted):
-    KORE_ORACLE_ENDPOINT         Base URL, e.g. https://oracle.korenet.cloud
+    KORE_ORACLE_ENDPOINT         Base URL, e.g. https://koreoracle.korenet.cloud
     KORE_ORACLE_API_KEY          Bearer token for Authorization header.
     KORE_ORACLE_TIMEOUT_S        Default 5.0
     KORE_ORACLE_WINDOW           Default 60  (samples)

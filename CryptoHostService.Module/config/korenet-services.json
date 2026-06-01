@@ -132,7 +132,7 @@
       {"name": "fx", "type": "api", "namespace": "default", "url": "https://fx.korenet.cloud", "health": "/health", "description": "FX Trading Module"},
       {"name": "koredex", "type": "api", "namespace": "default", "url": "https://dex.korenet.cloud", "health": "/health", "description": "Decentralized Exchange"},
       {"name": "koreexchange", "type": "api", "namespace": "default", "url": "https://exchange.korenet.cloud", "health": "/health", "description": "Exchange Platform"},
-      {"name": "koreoracle", "type": "api", "namespace": "default", "url": "https://oracle.korenet.cloud", "health": "/health", "description": "Price Oracle"}
+      {"name": "koreoracle", "type": "api", "namespace": "default", "url": "https://koreoracle.korenet.cloud", "health": "/health", "description": "Price Oracle"}
     ],
     "swift_banking": [
       {"name": "koreswiftnet", "type": "api", "namespace": "default", "url": "https://swift.korenet.cloud", "health": "/health", "description": "SWIFT Network Integration"},
@@ -144,7 +144,7 @@
       {"name": "jpm", "type": "api", "namespace": "default", "url": "https://jpm.korenet.cloud", "health": "/health", "description": "JPM Integration"},
       {"name": "jpm-genesis", "type": "api", "namespace": "default", "url": "https://jpm-genesis.korenet.cloud", "health": "/health", "description": "JPM Genesis Module"},
       {"name": "jpm-primeval-source", "type": "api", "namespace": "default", "url": "https://jpm-primeval.korenet.cloud", "health": "/health", "description": "JPM Primeval Source"},
-      {"name": "kore-jpm-ledger-oracle", "type": "api", "namespace": "default", "url": "https://jpm-oracle.korenet.cloud", "health": "/health", "description": "JPM Ledger Oracle"},
+      {"name": "kore-jpm-ledger-oracle", "type": "api", "namespace": "default", "url": "https://jpm-ledger-oracle.korenet.cloud", "health": "/health", "description": "JPM Ledger Oracle"},
       {"name": "kore-jpm-liquidity-turbine", "type": "api", "namespace": "default", "url": "https://jpm-turbine.korenet.cloud", "health": "/health", "description": "JPM Liquidity Turbine"},
       {"name": "kore-jpm-visibility-godmode", "type": "api", "namespace": "default", "url": "https://jpm-godmode.korenet.cloud", "health": "/health", "description": "JPM Visibility Godmode"}
     ],
