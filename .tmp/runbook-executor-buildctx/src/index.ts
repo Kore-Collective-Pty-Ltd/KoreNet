@@ -233,7 +233,7 @@ type RunbookRegistration = {
   runbookId: string;
   title: string;
   registered: true;
-  disabledForExecution: true;
+  disabledForExecution: boolean;
   eligibleOnlyAfterArming: true;
   executionIntentRequired: true;
 };
@@ -263,7 +263,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0',
     title: 'Emergency Payroll - New Run (T+0)',
     registered: true,
-    disabledForExecution: true,
+    disabledForExecution: resolveEmergencyRunbookDisabled(
+      'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_NEW_RUN_T0',
+      false
+    ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -271,11 +274,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH',
     title: 'Emergency Payroll - Override Existing Batch',
     registered: true,
-    disabledForExecution: true,
+    disabledForExecution: resolveEmergencyRunbookDisabled(
+      'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_OVERRIDE_BATCH',
+      false
+    ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
 ];
+
+function parseBooleanEnv(name: string, defaultValue: boolean): boolean {
+  const raw = process.env[name];
+  if (raw === undefined) return defaultValue;
+  const normalized = raw.trim().toLowerCase();
+  if (['1', 'true', 'yes', 'y', 'on'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'n', 'off'].includes(normalized)) return false;
+  return defaultValue;
+}
+
+function resolveEmergencyRunbookDisabled(runbookEnvName: string, defaultValue: boolean): boolean {
+  const globalOverride = process.env['RUNBOOK_DISABLE_EMERGENCY_PAYROLL'];
+  if (globalOverride !== undefined) {
+    return parseBooleanEnv('RUNBOOK_DISABLE_EMERGENCY_PAYROLL', defaultValue);
+  }
+
+  return parseBooleanEnv(runbookEnvName, defaultValue);
+}
 
 function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
   return EMERGENCY_PAYROLL_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);

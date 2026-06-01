@@ -15,7 +15,10 @@ from datetime import datetime, timezone
 from enum import Enum
 import aiohttp
 import grpc
-from hfc.fabric import Client
+try:
+    from hfc.fabric import Client
+except ModuleNotFoundError:
+    Client = None  # type: ignore[assignment]
 
 from ..database.fabric_first_database_service import FabricChannelManager
 from .providers.crypto_exchanges import CryptoExchangeManager
@@ -56,7 +59,14 @@ class FabricFirstExternalIntegrationService:
         self.logger = logging.getLogger(__name__)
 
         # Initialize Fabric connection
-        self.fabric_client = Client(net_path=fabric_config_path)
+        if Client is not None:
+            self.fabric_client = Client(net_path=fabric_config_path)
+        else:
+            self.fabric_client = None
+            self.logger.warning(
+                "hfc SDK not installed; continuing without direct hfc client. "
+                "Fabric operations will use FabricChannelManager only."
+            )
         self.fabric_channel_manager = FabricChannelManager(fabric_config_path)
 
         # Initialize provider managers
