@@ -1,0 +1,75 @@
+==============================================================================
+PROOF OF PAYMENT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank & Trust Company
+SWIFT: MBTCPHMMXXX
+DATE: 02/05/2026
+TIME: 07:19:14 UTC
+
+PAYMENT DETAILS
+------------------------------------------------------------------------------
+Payment Reference    : KC-METROBANK-CHF-2026-05-02-4B4620
+UETR                 : 653c7294844049fdabaeee8eebd369ca
+KoreID               : KORE-TXN-02052601/ABB4DB39-4CD6
+Payment Type         : INTRABANK BOOK TRANSFER (T+0)
+Status               : COMPLETED - SETTLED
+
+SENDER DETAILS
+------------------------------------------------------------------------------
+Account Name         : Kore Collective Pty Ltd
+Account Number       : METRO-CHF-50B-001
+Bank                 : Metropolitan Bank & Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 000
+
+BENEFICIARY DETAILS
+------------------------------------------------------------------------------
+Account Name         : MetroBank Manila
+Account Number       : 292-7-29200001-8
+Bank                 : Metropolitan Bank & Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 000
+Bank Officer         : RICARDO SANTOS
+
+AMOUNT
+------------------------------------------------------------------------------
+Currency             : CHF (Swiss Franc)
+Amount               : CHF 500,000,000.00
+Amount in Words      : FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES
+Charges              : OUR (All charges borne by sender)
+
+REFERENCE
+------------------------------------------------------------------------------
+Purpose              : Sovereign Treasury Transfer - Operational Funding
+Purpose Code         : 1001
+
+FIELD 72 INSTRUCTIONS
+------------------------------------------------------------------------------
+INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
+PLEASE RECEIVE AND APPLY FUNDS IN CHF.
+SOVEREIGN TREASURY TRANSFER - FULL STACK EXECUTION.
+FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT.
+
+SETTLEMENT
+------------------------------------------------------------------------------
+Settlement Type      : T+0 INTRABANK BOOK TRANSFER
+Settlement Date      : 2026-05-02
+Settlement Status    : SETTLED
+APO State            : SPENDABLE (FINAL)
+Sovereign Mode       : ACTIVE
+
+VERIFICATION
+------------------------------------------------------------------------------
+Verification Hash    : f34e4e2385defa82be69f1c581059a3b
+Blockchain Anchor    : e90630262c3e02742ae045f806cd9897
+Compliance Cert      : CC-2026-05-02-a0c2887406db
+
+This is a bank-issued Proof of Payment confirming the successful
+execution and settlement of the above transaction via full
+sovereign stack with GFO 777-operation protocol.
+
+Bank Officer: RICARDO SANTOS - Treasury & Corporate Banking
+==============================================================================

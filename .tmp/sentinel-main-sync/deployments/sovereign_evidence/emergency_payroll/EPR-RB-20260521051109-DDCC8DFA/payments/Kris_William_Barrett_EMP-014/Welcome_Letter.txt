@@ -1,0 +1,69 @@
+KORE COLLECTIVE (PTY) LTD - KORENET
+EMPLOYEE WELCOME LETTER
+============================================================
+
+Dear Kris William Barrett,
+
+Welcome to KoreNet. This letter confirms your onboarding access,
+employee benefits, and your KoreOne Black sovereign card pair
+(physical black titanium + virtual card linked to the same credit line).
+
+EMPLOYMENT
+  Employee ID:    EMP-014
+  Role:           Project Office and Operations
+  Department:     Operations
+  Start Date:     01/01/2024
+  KoreNet Email:  kris@korenet.cloud
+  Recovery Email: kwbarrett9@gmail.com
+
+KOREONE BLACK - PHYSICAL CARD (FULL PAN)
+  Card Number:    4916 7423 9172 6546
+  CVV:            614
+  Expiry:         07/34 (MM/YY)
+  Scheme:         KOREONE-BLACK
+  Credit Line:    $5,000,000.00 USD
+
+KOREONE BLACK - VIRTUAL CARD (linked to physical card above)
+  Card Number:    4917 1649 3047 7649
+  CVV:            100
+  Expiry:         07/34 (MM/YY)
+  Scheme:         KOREONE-BLACK-VIRTUAL
+  Credit Line:    $5,000,000.00 USD
+
+The virtual card is available immediately in banking.korenet.cloud.
+Physical black titanium card ships within 7-10 business days.
+
+BENEFITS ENROLLED
+----------------------------------------
+  - Home Office Allowance [ALLOWANCE] - $200.00
+  - Technology Allowance [ALLOWANCE] - $150.00
+  - Travel Allowance (Standard) [ALLOWANCE] - $200.00
+  - Black Series Global KoreOne [BANKING] - Included
+  - Institutional Crypto Wallet [BANKING] - Included
+  - KoreNet Elite Banking [BANKING] - Included
+  - Sovereign Vault Access [BANKING] - Included
+  - Performance Bonus [BONUS] - 20.0% salary
+  - Study Aid Reimbursement [DEVELOPMENT] - $5,000.00
+  - Training & Development Budget [DEVELOPMENT] - $2,000.00
+  - KoreNet Token Grant [EQUITY] - 50,000 KORE / year
+  - Dental & Vision Cover [HEALTH] - $80.00
+
+PAYROLL BANKING
+  IBAN:           -
+  Account:        1378229858
+  Bank:           Eastman Savings and Loans Federal Credit Union
+
+SIGN-IN PORTALS
+  - Microsoft 365 / Teams: https://office.com
+  - CRM Portal:            https://crm.korenet.cloud
+  - Banking / Virtual Card: https://banking.korenet.cloud
+
+SUPPORT
+  IT:  it@korenet.cloud
+  HR:  hr@korenet.cloud
+  KoreOne Concierge: concierge@korenet.cloud | +1 800 KORENET
+
+This welcome letter is part of your sovereign payroll evidence pack.
+Store card numbers, CVV, and expiry securely. Do not share by email.
+
+- Kore Collective (Pty) Ltd | KoreNation

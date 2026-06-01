@@ -1,0 +1,62 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/credit/force-credit",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:14:05 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_CREDIT-20260417-779E3CEE",
+    "operation": "FORCED_CREDIT",
+    "opNumber": 11,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-50K-MLG-20260417004808",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+    "amount": 50000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "73bd1451e15b3e7eafb2f36ec05fdc88f955708877f245bde30c393fcebc8179",
+      "timestamp": "1776464045",
+      "nonce": "NONCE-202604172214058850",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": false,
+    "clsl": "ACTIVE",
+    "lcr": "ACTIVE",
+    "shade": "ACTIVE",
+    "operationResult": {
+      "creditType": "IMMEDIATE",
+      "credited": true,
+      "creditedAt": "2026-04-17T22:14:05.884981Z",
+      "apoState": "SPENDABLE",
+      "balanceUpdated": true
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:14:05.8850382Z"
+  },
+  "elapsed_ms": 256,
+  "timestamp_utc": "2026-04-17T22:14:05Z",
+  "mtls_used": false,
+  "operation_number": 11,
+  "operation_name": "FORCED_CREDIT"
+}

@@ -1,0 +1,35 @@
+{
+  "certificate_number": "CC-20260118223956-b1c8cb29-f424-4179-96b9-ff36ec873c0c",
+  "issued_date": "2026-01-18",
+  "transaction_reference": "SEPA2026011843AD",
+  "kore_id": "KORE-TXN-984A8EAD-83D2",
+  "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+  "amount": "20000.00",
+  "currency": "EUR",
+  "aml_screening": {
+    "status": "PASSED",
+    "screening_date": "2026-01-18T22:39:56.222288+00:00",
+    "risk_level": "LOW",
+    "sanctions_check": "CLEAR",
+    "pep_check": "CLEAR"
+  },
+  "kyc_verification": {
+    "status": "APPROVED",
+    "verification_date": "2025-11-17",
+    "beneficiary_verified": true,
+    "source_of_funds": "VERIFIED"
+  },
+  "regulatory_compliance": {
+    "sepa_compliant": true,
+    "psd2_compliant": true,
+    "gdpr_compliant": true,
+    "fatf_compliant": true
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "digital_signature": "612191bfee914fe580316008456dc3b2307b017a985ee5f8329fcdf135efc540"
+}

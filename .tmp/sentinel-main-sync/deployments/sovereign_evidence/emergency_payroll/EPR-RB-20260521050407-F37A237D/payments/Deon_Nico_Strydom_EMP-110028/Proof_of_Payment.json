@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-05B64105",
+  "bankSide": "sender",
+  "uetr": "633631cf-b206-4741-bcd7-09cc938fd539",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-110028",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "756500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Deon Nico Strydom",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-05B64105",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ff5e703a1a38d19691c26df513efa86daef80b7cbde1c257f0779e094e26d9df",
+    "lickVersion": "V6"
+  }
+}

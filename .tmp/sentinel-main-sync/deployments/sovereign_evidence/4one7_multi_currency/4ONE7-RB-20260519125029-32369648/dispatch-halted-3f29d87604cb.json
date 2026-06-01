@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "3f29d87604cbbd3ea605fcc01509dd831b54ab33d8e4aaa471576ea6bc4042d3",
+  "evidence": {
+    "pairing_chain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "FX_LOCK_ZAR_EUR",
+      "FNB_EUR_PRIMARY",
+      "LLOYDS_EUR_CORRIDOR",
+      "BENEFICIARY"
+    ],
+    "reason": "Human bank channel submission required - SWIFT/pacs.008 not transmitted. Submit via FNB/Lloyds ops channel and record MT103/PACS.008 ACK before settlement."
+  },
+  "lick_signature_hex": "9ec92c323cf979542e0078d64e8871039af0529bb37f758a4def0cdee9a88a1f"
+}

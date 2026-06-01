@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koredoctor-direct
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koredoctor-direct
+  template:
+    metadata:
+      labels:
+        app: koredoctor-direct
+    spec:
+      containers:
+      - name: koredoctor
+        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koredoctor-direct-service
+  namespace: korenet
+spec:
+  selector:
+    app: koredoctor-direct
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: ClusterIP

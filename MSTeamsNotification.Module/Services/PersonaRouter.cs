@@ -90,7 +90,7 @@ public class PersonaRouter
         ["4d21fe5a-6067-4915-b4f3-e51970bb85a5"] = "asst_q9TZDvCNG6lKZm48CyGJXfgh",  // BryanFury
         ["d8abfd49-8e59-4786-9dc5-326e63a60a85"] = "asst_E677vVTJ093uRjblHfDUXVqg",  // TheTart
         ["24168ede-0dcd-4775-8864-6aaecef9ddea"] = "asst_prKVPAqDow24b6SvKVXHFkg8",  // TheScribe
-        ["dbaca42b-7731-49d7-a7f9-9a7f594e5443"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // General Benjii (Q.U.E.S.T.)
+        ["4e87a6ca-db47-4fbe-ad55-f8633d2c1823"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // General Benjii (Q.U.E.S.T.)
         ["2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"] = "asst_WT9Y9DOZgiGVd0a3rycUuvYE",  // LordVader
     };
 
@@ -486,7 +486,7 @@ public class PersonaRouter
             });
 
         Register(
-            "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+            "1a5f94df-60e2-4bff-83b5-0da9afba2dc7",
             "Frontliners",
             "First-Response Operations & Customer-Facing Bridge",
             "#E67E22",
@@ -503,7 +503,7 @@ public class PersonaRouter
             });
 
         Register(
-            "d6652e3d-9d78-4efd-b8a4-31233ba14c84",
+            "84e5a88f-f0a9-418a-91a9-0a989221f761",
             "HardKore Team",
             "Deep-Engineering Tiger Team & Incident Command",
             "#2C3E50",
@@ -520,7 +520,7 @@ public class PersonaRouter
             });
 
         Register(
-            "0058e9ee-5f40-426f-aa42-79a0c638a668",
+            "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
             "Quantum Satellite Mesh",
             "Quantum-Resistant Satellite Relay Network",
             "#0B3D91",
@@ -555,7 +555,7 @@ public class PersonaRouter
             });
 
         Register(
-            "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
             "General Benjii",
             "Sovereign Commander of the Q.U.E.S.T. Operator Quorum",
             "#4E342E",
@@ -574,7 +574,7 @@ public class PersonaRouter
             });
 
         Register(
-            "a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a",
+            "03901b0d-dd4e-46d5-bacd-8d825323f448",
             "Captain Balto",
             "Arctic Expedition Sovereign Commander",
             "#0A2E3A",
@@ -588,7 +588,7 @@ public class PersonaRouter
             });
 
         Register(
-            "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+            "6479bf13-bfc5-4524-ac92-229400f56156",
             "Copilot Prime",
             "Autonomous Software Engineering — KoreNet Sovereign Stack",
             "#6B21A8",
@@ -602,7 +602,7 @@ public class PersonaRouter
             });
 
         Register(
-            "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+            "15d501a1-c147-40b5-b071-a9b8fb22d198",
             "Eternal Dragon Kingdom",
             "Royal Treasury & Cross-Kingdom Settlement",
             "#1A0A2E",
@@ -616,7 +616,7 @@ public class PersonaRouter
             });
 
         Register(
-            "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+            "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
             "LiVinci Codex",
             "AI/ML Orchestrator & Model Registry Custodian",
             "#2D1B69",
@@ -630,7 +630,7 @@ public class PersonaRouter
             });
 
         Register(
-            "f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87",
+            "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
             "The Commander",
             "Sovereign Operations Commander",
             "#1A2E1A",

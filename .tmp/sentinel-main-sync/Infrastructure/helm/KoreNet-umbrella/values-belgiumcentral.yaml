@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "belgiumcentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-belgiumcentral.korenet.cloud"
+    command: "command-belgiumcentral.korenet.cloud"
+    treasury: "treasury-belgiumcentral.korenet.cloud"
+    vault: "vault-belgiumcentral.korenet.cloud"
+    settlement: "settlement-belgiumcentral.korenet.cloud"
+    openbanking: "openbanking-belgiumcentral.korenet.cloud"
+    bond: "bond-belgiumcentral.korenet.cloud"
+    crypto: "crypto-belgiumcentral.korenet.cloud"
+    one: "one-belgiumcentral.korenet.cloud"
+    globalmesh: "globalmesh-belgiumcentral.korenet.cloud"
+    governance: "governance-belgiumcentral.korenet.cloud"
+    compliance: "compliance-belgiumcentral.korenet.cloud"
+    security: "security-belgiumcentral.korenet.cloud"

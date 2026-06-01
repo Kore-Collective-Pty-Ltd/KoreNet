@@ -64,7 +64,7 @@ class BofARollbackSettlement:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.fabric_endpoint = "fabric.korenet.cloud:443"
-        self.bearer_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        self.bearer_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         self.lick_secret = None
         self.kore_id = None
         self.uetr = None

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OmegaOmega.KoreNet.Core\OmegaOmega.KoreNet.Core.csproj" />
+    <ProjectReference Include="..\OmegaOmega.KoreNet.Infrastructure\OmegaOmega.KoreNet.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Shared\KoreNet.Shared.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Config\KoreNet.Config.csproj" />
+    <ProjectReference Include="..\..\..\KoreNet.Auth\KoreNet.Auth.csproj" />
+  </ItemGroup>
+</Project>

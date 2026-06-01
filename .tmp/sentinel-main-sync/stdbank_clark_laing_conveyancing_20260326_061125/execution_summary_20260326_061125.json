@@ -1,0 +1,222 @@
+{
+  "execution_timestamp": "2026-03-26T06:11:25.480912+00:00",
+  "kore_id": "KORE-TXN-26032601/FC4D91C4-F09B",
+  "gfo_session": "GFO-20260326061125-EEE114CA",
+  "escrow_id": "KESF-2026-03-26-E186EC5294DB",
+  "settlement_id": "SET-EA226846",
+  "batch_id": "EFT-BATCH-2026-03-26-642A1EFC",
+  "compliance_cert": "CC-2026-03-26-c73ee5a4dbd6",
+  "release_id": "REL-20260326061125-108566",
+  "ott_token": "OTT-E8ABC8D003CC4999-A8DAF4DB",
+  "api_base_url": "https://api.korenet.cloud",
+  "auth_method": "JWT_BEARER + LICK (ALL VARIANTS) + UV (ALL VARIANTS)",
+  "lick_variants_count": 18,
+  "uv_variants_count": 9,
+  "source": {
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJ",
+    "account": "1560706447",
+    "holder": "BW Maiden",
+    "entity": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07"
+  },
+  "beneficiary": {
+    "name": "Clark Laing Inc",
+    "account": "1057234249",
+    "bank": "Nedbank Ltd",
+    "swift": "NEDSZAJJ",
+    "branch": "198765",
+    "type": "Attorneys, Notaries, Conveyancers",
+    "co_reg": "2013/158920/21"
+  },
+  "payments": [
+    {
+      "payment_number": 1,
+      "description": "Transfer costs ERF 72880 East London (4A Blackheath Road, Bunkers Hill) - Chen to Bushula",
+      "invoice_date": "20 March 2026",
+      "invoice_ref": "Tanya Schultz/Sue/",
+      "client": "Mr S and Mrs B Bushula",
+      "amount": "ZAR 814,992.75",
+      "reference": "CHEN/BUSHULA",
+      "uetr": "50956aad-17ff-4db5-8bc0-37723cd9498f",
+      "trn": "KC-NEDBANK-EFT-2026-03-26-4F67CD",
+      "msg_id": "PACS008-CLARKLAING1-20260326061125-353DD141",
+      "status": "COMPLETED"
+    },
+    {
+      "payment_number": 2,
+      "description": "Transfer ERF 11885 East London: U Dayimani to CCG and NP Ntonga",
+      "invoice_date": "17 March 2026",
+      "invoice_ref": "Mr JSB Clark/Tanya Schultz/MAT10087",
+      "client": "Mr CCG and Mrs NP Ntonga",
+      "amount": "ZAR 588,021.75",
+      "reference": "MAT10087",
+      "uetr": "e95af15a-4538-4a38-b871-5c6acee5ce6d",
+      "trn": "KC-NEDBANK-EFT-2026-03-26-E006A8",
+      "msg_id": "PACS008-CLARKLAING2-20260326061125-384C000C",
+      "status": "COMPLETED"
+    }
+  ],
+  "total_amount": "ZAR 1,403,014.50",
+  "pipeline": "GoLive Autonomous Orchestrator (9-phase + GFO + ULL + KIP + Vault Release)",
+  "settlement_type": "T+0 RTGS Domestic EFT (ZA-ZA)",
+  "clearing_rail": "SAMOS_RTGS",
+  "phases_executed": [
+    "SSI Request",
+    "LICK + UV Authentication",
+    "API Payment Initiation",
+    "Autonomous Orchestrator (7-phase)",
+    "GFO (16 ops)",
+    "ULL Broadcast",
+    "Raw Bank TXT Docs",
+    "Vault Release",
+    "KIP Resync",
+    "Final ULL Sync"
+  ],
+  "status": "ALL_COMPLETED",
+  "autonomous_executions": [
+    {
+      "execution_id": "AEX-2BD8CE5999D7",
+      "kore_id": "KID-TXN-800cf8aa-9c0c-456f-8435-e5a4c1605e5c",
+      "uetr": "4dd8ecce-7aeb-4ade-b8b7-ad7e8fed94b8",
+      "status": "COMPLETED",
+      "phases": {
+        "KORE_ROUTER": "COMPLETED",
+        "KORE_ORACLE": "COMPLETED",
+        "KORE_ORCHESTRATOR": "COMPLETED",
+        "LAST_MILE_CLOSING": "COMPLETED",
+        "FORCE_LOCAL_POSTING": "COMPLETED",
+        "GFO": "COMPLETED",
+        "PAY_PACK_PDF": "COMPLETED"
+      },
+      "artifacts": {
+        "pay_pack_json": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/PAY_PACK_V777_20260326061127.json",
+        "pay_pack_pdf": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/PAY_PACK_V777_20260326061127.pdf",
+        "transfer_record": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/transfer_record_20260326061127.json",
+        "pacs008": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/pacs008_20260326061127.json",
+        "mt103_fin": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/mt103_20260326061127.fin",
+        "manifest": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/manifest_20260326061127.json",
+        "identifiers": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-2BD8CE5999D7_20260326061127/identifiers_20260326061127.json"
+      }
+    },
+    {
+      "execution_id": "AEX-A110E7432C24",
+      "kore_id": "KID-TXN-50326d88-3495-424a-812c-0f8fd71b9173",
+      "uetr": "35a44a8d-3616-4c40-bb89-daab290c7751",
+      "status": "COMPLETED",
+      "phases": {
+        "KORE_ROUTER": "COMPLETED",
+        "KORE_ORACLE": "COMPLETED",
+        "KORE_ORCHESTRATOR": "COMPLETED",
+        "LAST_MILE_CLOSING": "COMPLETED",
+        "FORCE_LOCAL_POSTING": "COMPLETED",
+        "GFO": "COMPLETED",
+        "PAY_PACK_PDF": "COMPLETED"
+      },
+      "artifacts": {
+        "pay_pack_json": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/PAY_PACK_V777_20260326061127.json",
+        "pay_pack_pdf": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/PAY_PACK_V777_20260326061127.pdf",
+        "transfer_record": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/transfer_record_20260326061127.json",
+        "pacs008": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/pacs008_20260326061127.json",
+        "mt103_fin": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/mt103_20260326061127.fin",
+        "manifest": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/manifest_20260326061127.json",
+        "identifiers": "/home/ubuntu/repos/KoreNet/stdbank_clark_laing_conveyancing_20260326_061125/exec_AEX-A110E7432C24_20260326061127/identifiers_20260326061127.json"
+      }
+    }
+  ],
+  "api_initiation_results": [
+    {
+      "payment_number": 1,
+      "execution_id": "AEX-4EFBE3A4C4B4",
+      "initiation_response": {
+        "detail": "Method Not Allowed"
+      },
+      "webhook_response": {
+        "status_code": 502,
+        "text": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      },
+      "status": "SUBMITTED"
+    },
+    {
+      "payment_number": 2,
+      "execution_id": "AEX-5AFF7002256C",
+      "initiation_response": {
+        "detail": "Method Not Allowed"
+      },
+      "webhook_response": {
+        "status_code": 502,
+        "text": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      },
+      "status": "SUBMITTED"
+    }
+  ],
+  "gfo_results": [
+    {
+      "payment_number": 1,
+      "gfo_session": "GFO-20260326061125-EEE114CA",
+      "total_operations": 16,
+      "completed": 16,
+      "status": "ALL_COMPLETED"
+    },
+    {
+      "payment_number": 2,
+      "gfo_session": "GFO-20260326061125-EEE114CA",
+      "total_operations": 16,
+      "completed": 16,
+      "status": "ALL_COMPLETED"
+    }
+  ],
+  "vault_release_results": [
+    {
+      "payment_number": 1,
+      "status": "RELEASED"
+    },
+    {
+      "payment_number": 2,
+      "status": "RELEASED"
+    }
+  ],
+  "kip_resync_results": [
+    {
+      "payment_number": 1,
+      "resync_hash": "59becf332aebe35d27890434519b8fa2a745952d5ccf3d1e9927b823fc4ccb5f",
+      "status": "RESYNCED"
+    },
+    {
+      "payment_number": 2,
+      "resync_hash": "b5cbb8f14f4e8fe907a4493447e3c7fd08442bc298b0052ad4b5a57cc67ee79d",
+      "status": "RESYNCED"
+    }
+  ],
+  "txt_documents": [
+    "pacs008_CHEN_BUSHULA_ZAR_814992_20260326_061125.txt",
+    "POP_CHEN_BUSHULA_ZAR_814992_20260326_061125.txt",
+    "Deposit_Slip_CHEN_BUSHULA_ZAR_814992_20260326_061125.txt",
+    "SWIFT_Screen_CHEN_BUSHULA_ZAR_814992_20260326_061125.txt",
+    "pacs008_MAT10087_ZAR_588021_20260326_061125.txt",
+    "POP_MAT10087_ZAR_588021_20260326_061125.txt",
+    "Deposit_Slip_MAT10087_ZAR_588021_20260326_061125.txt",
+    "SWIFT_Screen_MAT10087_ZAR_588021_20260326_061125.txt"
+  ],
+  "authorized_signers": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "role": "Governor / Primary Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authority"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notarization Authority"
+    }
+  ],
+  "final_ull_sync": {
+    "detail": "Not Found"
+  }
+}

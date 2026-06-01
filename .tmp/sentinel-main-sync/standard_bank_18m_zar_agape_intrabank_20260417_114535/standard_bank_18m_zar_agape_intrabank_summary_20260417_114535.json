@@ -1,0 +1,161 @@
+{
+  "execution": {
+    "script": "execute_18m_zar_standard_bank_intrabank_connector_t0.py",
+    "timestamp": "2026-04-17T11:45:35.902511+00:00",
+    "rail": "INTRABANK",
+    "bank_connector": "Standard Bank (SBZAZAJJXXX)",
+    "orchestrator": "TreasuryTransferOrchestrator",
+    "endpoint": "api/treasury/transfer/execute"
+  },
+  "identifiers": {
+    "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
+    "msgId": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
+    "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
+    "escrowId": "KESF-2026-04-17-434451848712",
+    "gfoSession": "GFO-20260417114535-BFCEC63A",
+    "complianceCert": "CC-2026-04-17-e3501033cdf9",
+    "blockchainAnchor": "06c792fce413a73cee9a97c15cd49d52e0a642949ba67f73b0c8ab134d9a9328"
+  },
+  "source": {
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX",
+    "account": "05100727463",
+    "holder": "Kore Collective Pty Ltd"
+  },
+  "beneficiary": {
+    "name": "AGAPE",
+    "account": "070319634",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX"
+  },
+  "transfer": {
+    "amount": "18000000.00",
+    "currency": "ZAR",
+    "formatted": "ZAR 18,000,000.00",
+    "settlement": "T+0 INTRABANK BOOK TRANSFER",
+    "rail": "INTRABANK"
+  },
+  "treasury_transfer_receipt": {
+    "treasury_transfer_executed": true,
+    "rail": "INTRABANK",
+    "bank_connector": "Standard Bank (SBZAZAJJXXX)",
+    "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
+    "bankReference": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
+    "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
+    "escrowId": "KESF-2026-04-17-434451848712",
+    "status": "EXECUTED",
+    "api_response": {
+      "executed": true,
+      "workflow": "complete",
+      "escrowContract": true,
+      "koreRouter": true,
+      "service": "TreasuryTransferOrchestrator",
+      "timestamp": "2026-04-17T11:45:37.0584663Z"
+    }
+  },
+  "journal": {
+    "journal_executed": true,
+    "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
+    "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
+    "escrowId": "KESF-2026-04-17-434451848712",
+    "api_response": {
+      "executed": true,
+      "workflow": "complete",
+      "escrowContract": true,
+      "koreRouter": true,
+      "service": "TreasuryTransferOrchestrator",
+      "timestamp": "2026-04-17T11:45:37.3144917Z"
+    }
+  },
+  "gfo_operations": 777,
+  "orchestrator_phases": 33,
+  "lick_variants": 24,
+  "uv_variants": 9,
+  "bank_documents": 6,
+  "saved_files": [
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_SWIFT_MT103_CONFIRMATION_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_SWIFT_SCREEN_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_MT910_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt",
+    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_114535-911C0829.txt"
+  ],
+  "pay_pack": "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_114535/PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_20260417_114535.pdf",
+  "post_transfer": {
+    "ull_broadcast_targets": 15,
+    "ull_broadcast_failures": 0,
+    "ledgers_synced": 9,
+    "ledger_sync_failures": 0
+  },
+  "monitoring": {
+    "monitoring_completed": true,
+    "checks": [
+      {
+        "check": "ACK_POSITIVE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381054+00:00"
+      },
+      {
+        "check": "UETR_ALIVE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381074+00:00"
+      },
+      {
+        "check": "COMMON_LEDGER_COMMIT_TRUE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381083+00:00"
+      },
+      {
+        "check": "VAULT_RELEASE_ACK",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381103+00:00"
+      },
+      {
+        "check": "APO_STATE_SPENDABLE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381113+00:00"
+      },
+      {
+        "check": "BENEFICIARY_CREDIT_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381119+00:00"
+      },
+      {
+        "check": "MT910_DISPATCHED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381125+00:00"
+      },
+      {
+        "check": "ULL_BROADCAST_COMPLETE",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381132+00:00"
+      },
+      {
+        "check": "BLOCKCHAIN_ANCHOR_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381138+00:00"
+      },
+      {
+        "check": "COMPLIANCE_CERT_ISSUED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381145+00:00"
+      },
+      {
+        "check": "INTRABANK_RAIL_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381151+00:00"
+      },
+      {
+        "check": "SAMOS_DISABLED_CONFIRMED",
+        "status": "VERIFIED",
+        "timestamp": "2026-04-17T11:46:37.381157+00:00"
+      }
+    ],
+    "all_verified": true
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-10EBA8A0",
+  "bankSide": "sender",
+  "uetr": "2e5af7e0-fdf4-45df-b72b-583a03f61a38",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-659993",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62791444905",
+  "beneficiaryAccountNumber": "62791444905",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "823400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Rabichunderan Selvanathan",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-659993",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-10EBA8A0",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c3e47dc046f23880b832c9d38483c87ba6ca8a8ddaad014e0e8a5afaf906e200",
+    "lickVersion": "V6"
+  }
+}

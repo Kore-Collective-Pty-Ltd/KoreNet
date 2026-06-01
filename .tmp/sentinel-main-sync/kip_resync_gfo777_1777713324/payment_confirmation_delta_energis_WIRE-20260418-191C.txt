@@ -1,0 +1,35 @@
+==============================================================================
+               PAYMENT CONFIRMATION - Bank of America Treasury
+==============================================================================
+
+Session ID:        1777713324
+Generated at:      2026-05-02T09:15:24.679257+00:00
+TRN:               WIRE-20260418-191C
+UETR:              2c462ca2-7b19-4e9a-83ae-9c1084c5c95e
+KoreID:            KORE-TXN-B8240436-668C
+Amount:            USD 50,000.00
+Value Date:        2026-04-18
+Rail:              BOA Book Transfer
+
+Sender:            Kore Collective Pty Ltd
+Sender Bank:       Bank of America Treasury (BIC BOFAUS3N)
+Sender ABA:        026009593
+Sender Account:    4881349780280985
+
+Beneficiary:       Delta Energis LLC
+Beneficiary Bank:  Bank of America (BIC BOFAUS3NXXX)
+Beneficiary ABA:   026009593
+Beneficiary Acct:  898168099851
+
+Sending Institution:    Bank of America Treasury
+Document Type:          PAYMENT CONFIRMATION
+Branding:               sender-bank
+Dispatch Status:        ACK_RECEIVED
+Beneficiary Status:     CREDITED
+Ledger:                 SETTLED
+FI errors detected:     0
+Restrictions lifted:    14
+KIP resync:             RESYNCED
+GFO ops finalized:      16 (mandatory tail present: True)
+
+==============================================================================

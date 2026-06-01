@@ -1,0 +1,96 @@
+{
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "ledger_amount_zar": 1000000000.0,
+  "ledger_amount_usd": 54054054.05405405,
+  "total_banks": 14,
+  "successful": 14,
+  "failed": 0,
+  "packages": [
+    {
+      "bank": "ABSA Bank Limited",
+      "swift": "ABSAZAJJ",
+      "zip_file": "ABSA_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "zip_file": "FIRN_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "swift": "CABLZAJJ",
+      "zip_file": "CABL_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Standard Bank of South Africa",
+      "swift": "SBZAZAJJ",
+      "zip_file": "SBZA_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "swift": "NEDSZAJJ",
+      "zip_file": "NEDS_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "swift": "IVESZAJJ",
+      "zip_file": "IVES_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "African Bank",
+      "swift": "AFRCZAJJ",
+      "zip_file": "AFRC_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Sasfin Bank",
+      "swift": "SASFZAJJ",
+      "zip_file": "SASF_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Ithala Development Finance Corporation",
+      "swift": "ITHLZAJJ",
+      "zip_file": "ITHL_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Bidvest Bank",
+      "swift": "BIDVZAJJ",
+      "zip_file": "BIDV_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Access Bank South Africa",
+      "swift": "ABNGZAJJ",
+      "zip_file": "ABNG_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Rand Merchant Bank",
+      "swift": "FIRNZAJJ",
+      "zip_file": "FIRN_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Standard Bank Infinity",
+      "swift": "SINFZAJJ",
+      "zip_file": "SINF_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Investec NOMFC",
+      "swift": "IVNMZAJJ",
+      "zip_file": "IVNM_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    }
+  ],
+  "timestamp": "2025-11-13T20:07:38.542871+00:00"
+}

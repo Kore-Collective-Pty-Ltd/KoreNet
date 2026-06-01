@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -141,6 +142,34 @@ def _req_lick_body(path: str, headers: Dict[str, str], body: Dict[str, Any]) -> 
         return {"path": path, "status_code": resp.status_code, "ok": resp.ok, "body": data}
     except Exception as exc:
         return {"path": path, "ok": False, "error": str(exc)}
+
+
+def _refresh_sitrep_index() -> None:
+    refresh_script = REPO_ROOT / "Scripts" / "refresh_wise_revolut_sitrep_index.py"
+    if not refresh_script.exists():
+        print(
+            json.dumps(
+                {
+                    "warning": "sitrep_refresh_missing",
+                    "script": str(refresh_script),
+                }
+            ),
+            file=sys.stderr,
+        )
+        return
+
+    result = subprocess.run([sys.executable, str(refresh_script)], cwd=str(REPO_ROOT))
+    if result.returncode != 0:
+        print(
+            json.dumps(
+                {
+                    "warning": "sitrep_refresh_failed",
+                    "script": str(refresh_script),
+                    "returncode": result.returncode,
+                }
+            ),
+            file=sys.stderr,
+        )
 
 
 def _orch_body(bank: Dict[str, str], correlation_id: str) -> Dict[str, Any]:
@@ -490,6 +519,7 @@ def main() -> int:
     EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
     master_path = EVIDENCE_ROOT / f"wise_revolut_repair_{ts}.json"
     master_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
+    _refresh_sitrep_index()
     print(json.dumps(master["summary"], indent=2))
     print(f"\nMaster: {master_path}", file=sys.stderr)
     failed = any(r.get("blockers") for r in results)

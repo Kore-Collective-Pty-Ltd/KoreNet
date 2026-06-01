@@ -48,7 +48,7 @@ BOC_HK_CONFIG = {
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.warning("⚠️ KORENET_PROD_TOKEN not found, using fallback authentication")
         return "fallback-server-side-execution"

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-3D1ACCFD",
+  "bankSide": "sender",
+  "uetr": "39d4171b-f4cf-41eb-b363-6ea8038b74ea",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-951812",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "50043.00",
+  "currency": "EUR",
+  "beneficiaryName": "Frans M.J. van Rijn",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-951812",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:02Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-3D1ACCFD",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4d511c46d1fd09fc95c5434d9ec87d12c0e501da30f8a4d2832b2a8a26f939fe",
+    "lickVersion": "V6"
+  }
+}

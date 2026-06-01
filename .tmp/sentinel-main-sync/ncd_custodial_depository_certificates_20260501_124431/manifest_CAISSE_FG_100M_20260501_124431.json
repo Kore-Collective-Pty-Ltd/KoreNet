@@ -1,0 +1,57 @@
+{
+  "generator": "generate_ncd_custodial_receipt_depository_certificate.py",
+  "generated_at": "2026-05-01T12:44:31.954209+00:00",
+  "ncd": {
+    "label": "CAISSE_FG_100M",
+    "bank_name": "Caisse Financial Group",
+    "swift_code": "CAISFGXX",
+    "ncd_id": "CFG-NCD-100MUSD-5Y-20260501-00007F1B",
+    "kore_id": "KORE-NCD-B993BA7D-6B6C",
+    "uetr": "e1c0fc76-a0a2-4139-a222-fb61b792b919",
+    "isin": "CA5EE4AF47BE",
+    "cusip": "04A5A960E",
+    "principal": "100000000.00",
+    "principal_display": "USD 100,000,000.00",
+    "principal_words": "One Hundred Million United States Dollars",
+    "currency": "USD",
+    "interest_rate": "0.00",
+    "term_years": 5,
+    "issue_date": "2026-05-01",
+    "maturity_date": "2031-05-01",
+    "maturity_value": "100000000.00"
+  },
+  "depository_certificate": {
+    "cert_id": "DEP-CERT-CAISSE_FG_100M-20260501124431-D34D7DA6",
+    "seal_hash": "d5fb82f8014c3a624c3d32aa8f7e32e9f5652f668b57e17c3f69702ada22c082",
+    "blockchain_anchor": "9a1fcccdf9b3920bd93a7debfa6467b235e2f2f4bb37df03a83fe0a5f31878b3",
+    "lick_signatures": {
+      "timestamp": "1777639472198",
+      "any": "1407b602b46a924b7ae06dcbc3ba0ae73be49e9b38dc6edeb64dcdece4c57894",
+      "uv": "986985aef474a0c1fb51137e4b10ec26f83046ae8828db69b7dd5bd84052fdbf",
+      "omni-view": "db9b782f01f8c2a38729f0f1af801c40ec23015b65c26c43ea772496730fba7b",
+      "omega-celestial": "b0d3b2246cabafa775d24c14ceb38dec803ea2670caf2dfaf2fbbb7ef5f7813d",
+      "primeval-grandmaster": "b4f79aa828939b4ba40fca6be70d2c8e7386e7102beda2b35e8a54c4cf410613",
+      "sovereign": "cf23e1c7c708da5f7918be42c2b34269aca3d7b7da31f5c14907f3c840dadd03"
+    },
+    "file": "/home/ubuntu/repos/KoreNet/ncd_custodial_depository_certificates_20260501_124431/DEPOSITORY_CERTIFICATE_CAISSE_FG_100M_20260501_124431.pdf"
+  },
+  "custodial_receipt": {
+    "cert_id": "CUST-REC-CAISSE_FG_100M-20260501124431-1DD452F2",
+    "seal_hash": "b2da83ef75901706d904779776926408db9bcb53689cc5e958a4b88064ab1913",
+    "blockchain_anchor": "9a1fcccdf9b3920bd93a7debfa6467b235e2f2f4bb37df03a83fe0a5f31878b3",
+    "lick_signatures": {
+      "timestamp": "1777639472199",
+      "any": "8e967101eebb3dd5bbf997e61b70b4e2861a7bca098020248bcb2225f647235c",
+      "uv": "c8680f81b9c4cdade233b636f00d136148c8936a9fa1ba47bb48561c8d3c40f1",
+      "omni-view": "cbd6d634f98512830061f26696c50d1d93a62c432f8ee5636179a540f342895d",
+      "omega-celestial": "4551ed7496169c80602599d6fee56522d2b7a22a2ec261e284dd5c13581e217c",
+      "primeval-grandmaster": "10bfc4e2a6cc91afc9918247fc528cba232b8f2f9ca1358d4e959588cc4c9801",
+      "sovereign": "62cd0073054d7c430224c219147dea1e33c693584059b9941e841d943a6fd2f4"
+    },
+    "file": "/home/ubuntu/repos/KoreNet/ncd_custodial_depository_certificates_20260501_124431/CUSTODIAL_RECEIPT_CAISSE_FG_100M_20260501_124431.pdf"
+  },
+  "status": "GENERATED \u2014 PRODUCTION",
+  "sentinel_status": "ARMED",
+  "gbcc_status": "ACTIVE",
+  "kors_status": "ACTIVE"
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-MSG-FC91943AF02D</MsgId>
+      <CreDtTm>2026-01-14T11:33:03.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>TGT</Cd>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>MX-20260114-85B0</InstrId>
+        <EndToEndId>KORE-TXN-AB6988F1-26011411</EndToEndId>
+        <UETR>2DB00066-6A70-42BD-9B6A-F1FD98A92B8F</UETR>
+        <TxId>MX-20260114-85B0</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>INST</Cd>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">99000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-01-14T11:33:03.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="EUR">99000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>CIABORSX</BICFI>
+          <Nm>Citibank Europe plc</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>FEBIITM2</BICFI>
+          <Nm>Vatican Bank (IOR)</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Citibank Treasury Account EUR - Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <AdrLine>1 North Wall Quay, Dublin 1, Ireland</AdrLine>
+          <Ctry>IE</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>CITI-TREASURY-EUR-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>CIABORSX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>FEBIITM2</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Harriet Turner Rivas and Noel Mariano Moreno Morente</Nm>
+        <PstlAdr>
+          <AdrLine>Vatican City</AdrLine>
+          <Ctry>VA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>IT23H0301503200000004388640</IBAN>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Harriet Turner Rivas and Noel Mariano Moreno Morente Transfer</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-AB6988F1-26011411</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

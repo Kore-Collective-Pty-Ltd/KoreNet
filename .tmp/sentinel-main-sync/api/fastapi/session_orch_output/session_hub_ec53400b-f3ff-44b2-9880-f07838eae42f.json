@@ -1,0 +1,146 @@
+{
+  "envelope": {
+    "hub_run_id": "ec53400b-f3ff-44b2-9880-f07838eae42f",
+    "mode": "RECONCILE",
+    "phases_completed": [
+      "gbcc_session",
+      "kors_session",
+      "sentinel_session",
+      "life_go_live",
+      "license_registration",
+      "production_activation"
+    ],
+    "phases_failed": [],
+    "state_root": "caa6e784ed8f3fcf59b56671736a55eba1a7d6650428dfcf9807cce6152a9d22",
+    "lick_signature_sha256": "eac415942cc2800e7ce42dc60f011b71357ad38ac1bcf68d98bef34b409cc06e"
+  },
+  "results": [
+    {
+      "orchestrator_name": "gbcc_session",
+      "run_id": "6c2d520d-4cce-4f30-ae04-9113140ccab4",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "855141a8d6dcebdef0663bae92c5db290fd4bcd483849710a68c10670da0b2a6",
+      "lick_signature_sha256": "97d08d5fb011ebe4dfcd29b5b3bc0874267806bd210b537d109b15b0c529af8b",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "6c2d520d-4cce-4f30-ae04-9113140ccab4",
+        "gbcc_arming_complete": true,
+        "gbcc_authority_registered": true,
+        "gbcc_ops_enabled": true,
+        "compliance_framework": [
+          "FATF",
+          "BASEL_III",
+          "BCBS_239"
+        ],
+        "sovereign_api": "https://api.korenet.cloud"
+      }
+    },
+    {
+      "orchestrator_name": "kors_session",
+      "run_id": "47158af9-5890-45eb-868f-1ed1597948aa",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "6d634c51407416e08b7b43c36e413b96f4dd802e97ba00ce7b16a935edfa43b0",
+      "lick_signature_sha256": "60f6fca6236dc6756dd5436949dc0c502dee2383ae62e50852c3f67f4b1c347c",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "47158af9-5890-45eb-868f-1ed1597948aa",
+        "rails_registered": [
+          "SAMOS_RTGS",
+          "SWIFT_GPI",
+          "SEPA_INSTANT",
+          "KOREPAY",
+          "BLOCKCHAIN"
+        ],
+        "routing_tables_valid": true,
+        "kors_state": "SIMULATED"
+      }
+    },
+    {
+      "orchestrator_name": "sentinel_session",
+      "run_id": "5786280f-cc38-4a95-866d-312ba2f4836e",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "9f9213c13dd545bfbdc174ea4357825b6f50f70aad74209274b39452f5fc924f",
+      "lick_signature_sha256": "bd2fcbbb36602079dce84220657a142af384e5f4ea8f1252c3274aceaa1d4236",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "5786280f-cc38-4a95-866d-312ba2f4836e",
+        "sentinel_nodes_armed": true,
+        "threat_detection": "SIMULATED",
+        "anomaly_detection": "SIMULATED",
+        "sentinel_version": "7.7.7"
+      }
+    },
+    {
+      "orchestrator_name": "life_go_live",
+      "run_id": "f7814256-6057-416e-968c-4901dec50890",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "9691efddedfac892d60f1e5aa283a8e733d8c1d3080e7d086599fcbb99d21133",
+      "lick_signature_sha256": "096a18bc344d0d1292c7711e215d077c3f1fe52620f9d5e75efbec68a7563a26",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "f7814256-6057-416e-968c-4901dec50890",
+        "life_products_activated": [
+          "SOVEREIGN_INSURANCE",
+          "KORE_INVEST",
+          "KORE_LEND",
+          "KORE_PROTECT"
+        ],
+        "go_live_state": "SIMULATED",
+        "regulatory_approval": "FSCA_SA"
+      }
+    },
+    {
+      "orchestrator_name": "license_registration",
+      "run_id": "36a69375-2fe2-4714-8899-f854cb4cfbf3",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "cf84fe188d1b4869fce7094d7ae90382ac50ba165d3038cdb33aa6e399631e20",
+      "lick_signature_sha256": "3d9f2e7f3464c3cbf4848744ad7b5c01ca67bdc7ee80e8c5c20c385da0dfdae0",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "36a69375-2fe2-4714-8899-f854cb4cfbf3",
+        "licenses_registered": [
+          {
+            "body": "SARB",
+            "license_type": "PAYMENT_SYSTEM_OPERATOR"
+          },
+          {
+            "body": "FSCA",
+            "license_type": "FINANCIAL_SERVICES_PROVIDER"
+          },
+          {
+            "body": "FCA_UK",
+            "license_type": "AUTHORIZED_PAYMENT_INSTITUTION"
+          }
+        ],
+        "registration_state": "SIMULATED"
+      }
+    },
+    {
+      "orchestrator_name": "production_activation",
+      "run_id": "06dd1526-6b5c-405c-b0dc-cbbbc82b0c90",
+      "status": "COMPLETED",
+      "started_at": "2026-05-07T03:25:01.411084+00:00",
+      "finished_at": "2026-05-07T03:25:01.411084+00:00",
+      "composite_state_root_sha256": "d624de422833a3e3047b67f640e312ec86bfae989cbbb0cef15f04c84d22ceeb",
+      "lick_signature_sha256": "30618ae3f05f8e5fdcdad7be43c1904875b325e5ce7b11fc9e03b8ce18cd9432",
+      "evidence": {
+        "mode": "RECONCILE",
+        "run_id": "06dd1526-6b5c-405c-b0dc-cbbbc82b0c90",
+        "production_flag": "SIMULATED",
+        "sovereign_version": "7.7.7",
+        "mesh_broadcast": "DRY_RUN",
+        "sovereign_api": "https://api.korenet.cloud"
+      }
+    }
+  ]
+}

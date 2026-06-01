@@ -1,0 +1,133 @@
+{
+  "generationTimestamp": "2026-03-19T06:25:47.581071+00:00",
+  "company": {
+    "name": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "bank": {
+    "bankName": "Absa Bank Limited",
+    "bankShortName": "Absa Bank",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "Absa Corporate",
+    "bankAddress": "15 Troye Street, Johannesburg, 2001, South Africa",
+    "bankRegulator": "South African Reserve Bank (SARB)",
+    "bankLEI": "2138006IPPRD4N6XLT30"
+  },
+  "mandateLetter": {
+    "filename": "docs/mandate_letters/absa_kore_ops/Mandate_Letter_Mpumi_Nongqo_KORE-OPS-1-ABSA_20260319_062547.pdf",
+    "officer": "Mpumi Nongqo",
+    "account_id": "KORE-OPS-1-ABSA",
+    "account_number": "4089632001",
+    "kore_id": "19032601/C9F04430-F09A-4EDB-AC8E-75A3",
+    "reference": "KC-MANDATE-ABSA-20260319-53DF126D",
+    "payments": [
+      {
+        "beneficiary": "Bryan Wayne Maiden",
+        "beneficiary_account": "63143136273",
+        "beneficiary_bank": "First National Bank",
+        "amount": 5000000.0,
+        "currency": "ZAR",
+        "uetr": "5354b5f8-8c28-487c-88fc-75eaa6861eb1",
+        "trn": "KC-ABSA-PAY-20260319-FAEA"
+      },
+      {
+        "beneficiary": "Leah Silosky Family Trust",
+        "beneficiary_account": "9076122287",
+        "beneficiary_bank": "Absa Bank Limited",
+        "amount": 24000000.0,
+        "currency": "ZAR",
+        "uetr": "aca7fefd-db79-4082-8f30-e6bfb3d92597",
+        "trn": "KC-ABSA-PAY-20260319-19B3"
+      }
+    ],
+    "total_amount": 29000000.0,
+    "clearance": "IMMEDIATE"
+  },
+  "paymentInstructions": [
+    {
+      "beneficiary": "Bryan Wayne Maiden",
+      "beneficiaryAccount": "63143136273",
+      "beneficiaryBank": "First National Bank",
+      "beneficiarySwift": "FIRNZAJJ",
+      "amount": 5000000.0,
+      "currency": "ZAR",
+      "amountFormatted": "ZAR 5,000,000.00 (Five Million South African Rand Only)",
+      "clearance": "IMMEDIATE",
+      "reference": "KORE COLLECTIVE - BW MAIDEN PAYMENT",
+      "purpose": "Payment to Director - BW Maiden"
+    },
+    {
+      "beneficiary": "Leah Silosky Family Trust",
+      "beneficiaryAccount": "9076122287",
+      "beneficiaryBank": "Absa Bank Limited",
+      "beneficiarySwift": "ABSAZAJJ",
+      "amount": 24000000.0,
+      "currency": "ZAR",
+      "amountFormatted": "ZAR 24,000,000.00 (Twenty Four Million South African Rand Only)",
+      "clearance": "IMMEDIATE",
+      "reference": "KORE COLLECTIVE - LEAH SILOSKY FAMILY TRUST",
+      "purpose": "Payment to Leah Silosky Family Trust"
+    }
+  ],
+  "totalAmount": 29000000.0,
+  "totalFormatted": "ZAR 29,000,000.00 (Twenty Nine Million South African Rand Only)",
+  "officer": {
+    "name": "Mpumi Nongqo",
+    "title": "Area Segment Manager",
+    "phone": "+27 71 371 1870",
+    "email": "Mpumi.Nongqo@absa.africa",
+    "assignedAccount": "KORE-OPS-1-ABSA"
+  },
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "transcendental",
+      "passport",
+      "symbolic",
+      "world",
+      "expert",
+      "military"
+    ],
+    "uvModes": [
+      "UNIVERSAL",
+      "SOVEREIGN",
+      "CELESTIAL",
+      "OMNIVERSAL",
+      "QUANTUM",
+      "MILITARY"
+    ],
+    "omniVisionVariants": [
+      "STANDARD",
+      "DEEP_TRACE",
+      "HUMMINGBIRD",
+      "SNIFFSNIFF",
+      "DOWNSTREAM",
+      "LEDGER_LEVEL_2",
+      "LEDGER_LEVEL_3",
+      "LEDGER_LEVEL_4",
+      "LEDGER_LEVEL_5",
+      "DEEP_ROOT",
+      "BEHAVIORAL",
+      "CELESTIAL",
+      "QUANTUM"
+    ]
+  },
+  "authorizedSignatories": [
+    "BW Maiden",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ]
+}

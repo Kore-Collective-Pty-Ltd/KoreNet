@@ -1,0 +1,57 @@
+# Wise Payments Limited
+# KoreNet Bank Profile Configuration
+
+bankCode: WISE
+bankName: "Wise Payments Limited"
+swiftCode: "TRWIGB22"
+
+jurisdiction:
+  country: "GB"
+  regulator: "FCA"
+  region: "EMEA"
+  timezone: "Europe/London"
+  complianceFrameworks:
+    - "FATF"
+    - "PSD2"
+    - "GDPR"
+    - "AML"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "GBP"
+  supportedCurrencies:
+    - "GBP"
+    - "EUR"
+    - "USD"
+    - "ZAR"
+    - "AUD"
+    - "CAD"
+    - "SGD"
+    - "HKD"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 10000
+  overdraftAllowed: true
+  overdraftLimit: 5000000000
+
+rails:
+  - "SWIFT"
+  - "SEPA"
+  - "FPS"
+  - "OPEN_BANKING"
+  - "ACH"
+
+apiIntegration:
+  enabled: true
+  provider: "WiseBusiness"
+  openBanking: true

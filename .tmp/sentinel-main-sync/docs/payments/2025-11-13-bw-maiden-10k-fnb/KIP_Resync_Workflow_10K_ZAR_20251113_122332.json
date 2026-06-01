@@ -1,0 +1,236 @@
+{
+  "transfer": {
+    "transferId": "KORE-TXN-068CF4EF",
+    "uetr": "C4695E55-ACBE-440B-9D5A-8F8FE3179C25",
+    "transactionRef": "FNB-20251113-BC58E37B",
+    "amount": 10000.0,
+    "currency": "ZAR",
+    "beneficiary": {
+      "accountNumber": "63143136273",
+      "accountHolder": "BW MAIDEN",
+      "bankName": "FIRST NATIONAL BANK",
+      "branchCode": "250655",
+      "swiftBic": "FIRNZAJJ"
+    },
+    "source": {
+      "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "accountHolder": "KOREVAULT TREASURY SYSTEM",
+      "bankName": "INVESTEC BANK",
+      "swiftBic": "IVESZAJJXXX"
+    },
+    "reference": "PAYMENT-BW-MAIDEN-10K-ZAR-FNB-T0",
+    "transferType": "FNB_TRANSFER_T0",
+    "flashSettle": true,
+    "realTimeSettlement": true,
+    "instantSettlement": true,
+    "productionMode": true,
+    "timestamp": "2025-11-13T12:22:25.908199+00:00"
+  },
+  "kipResyncWorkflow": {
+    "step1_fundRelease": {
+      "releaseId": "RELEASE-84B5D42E",
+      "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "releaseType": "FULL_BALANCE_RELEASE",
+      "reason": "Transfer completion - funds released to FNB",
+      "transferId": "KORE-TXN-068CF4EF",
+      "uetr": "C4695E55-ACBE-440B-9D5A-8F8FE3179C25",
+      "authorizedSigners": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "forceRelease": true,
+      "auditTrail": true,
+      "productionMode": true,
+      "timestamp": "2025-11-13T12:23:32.927053+00:00"
+    },
+    "step2_dissolvePairings": {
+      "dissolveId": "DISSOLVE-3628A9A4",
+      "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "dissolveType": "TEMPORARY_RELEASE",
+      "preserveEscrows": true,
+      "excludedAccounts": [
+        "INVESTEC-NOSTRO-MARJORIE-20B",
+        "BOC-ESCROW-20B-USD",
+        "BOC_VALE_LIQUIDITY_BRIDGE"
+      ],
+      "reason": "Master vault synchronization",
+      "transferId": "KORE-TXN-068CF4EF",
+      "releaseId": "RELEASE-84B5D42E",
+      "authorizedSigners": [
+        "bryan-maiden"
+      ],
+      "preserveConfiguration": true,
+      "productionMode": true,
+      "timestamp": "2025-11-13T12:23:32.927158+00:00"
+    },
+    "step3_masterVaultSync": {
+      "syncId": "SYNC-5763EEFF",
+      "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "masterVaultId": "KV-MASTER-EUR-500B",
+      "syncType": "FULL_SYSTEM_SYNC",
+      "broadcastTargets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "transferId": "KORE-TXN-068CF4EF",
+      "releaseId": "RELEASE-84B5D42E",
+      "authorizedSigners": [
+        "bryan-maiden"
+      ],
+      "enableRealTimeSync": true,
+      "auditTrail": true,
+      "productionMode": true,
+      "timestamp": "2025-11-13T12:23:32.927266+00:00"
+    },
+    "step4_ullBroadcast": {
+      "broadcastId": "BROADCAST-F0402866",
+      "transactionId": "KORE-TXN-068CF4EF",
+      "uetr": "C4695E55-ACBE-440B-9D5A-8F8FE3179C25",
+      "releaseId": "RELEASE-84B5D42E",
+      "broadcastType": "TRANSACTION_COMPLETION",
+      "targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "CBDC-INTEGRATIONS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "UniversalLedgerLayer"
+      ],
+      "transactionData": {
+        "amount": 10000.0,
+        "currency": "ZAR",
+        "beneficiary": "BW MAIDEN",
+        "account": "63143136273",
+        "bank": "FIRST NATIONAL BANK"
+      },
+      "completionStatus": "SETTLED",
+      "productionMode": true,
+      "timestamp": "2025-11-13T12:23:32.927375+00:00"
+    },
+    "step5_reinstatePairings": {
+      "reinstateId": "REINSTATE-74583238",
+      "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "reinstateType": "FULL_REINSTATEMENT",
+      "reason": "Post-synchronization reinstatement",
+      "transferId": "KORE-TXN-068CF4EF",
+      "releaseId": "RELEASE-84B5D42E",
+      "authorizedSigners": [
+        "bryan-maiden"
+      ],
+      "restoreConfiguration": true,
+      "productionMode": true,
+      "timestamp": "2025-11-13T12:23:32.927453+00:00"
+    },
+    "step6_releaseNotes": {
+      "releaseNotesId": "NOTES-0B2E1DF6",
+      "transferId": "KORE-TXN-068CF4EF",
+      "uetr": "C4695E55-ACBE-440B-9D5A-8F8FE3179C25",
+      "releaseWorkflow": {
+        "step1_fundRelease": {
+          "releaseId": "RELEASE-84B5D42E",
+          "status": "COMPLETED",
+          "timestamp": "2025-11-13T12:23:32.927053+00:00"
+        },
+        "step2_dissolvePairings": {
+          "dissolveId": "DISSOLVE-3628A9A4",
+          "status": "COMPLETED",
+          "timestamp": "2025-11-13T12:23:32.927158+00:00"
+        },
+        "step3_masterVaultSync": {
+          "syncId": "SYNC-5763EEFF",
+          "status": "COMPLETED",
+          "timestamp": "2025-11-13T12:23:32.927266+00:00"
+        },
+        "step4_ullBroadcast": {
+          "broadcastId": "BROADCAST-F0402866",
+          "status": "COMPLETED",
+          "timestamp": "2025-11-13T12:23:32.927375+00:00"
+        },
+        "step5_reinstatePairings": {
+          "reinstateId": "REINSTATE-74583238",
+          "status": "COMPLETED",
+          "timestamp": "2025-11-13T12:23:32.927453+00:00"
+        }
+      },
+      "digitalNotarization": {
+        "notaryId": "NOTARY-59A77763",
+        "blockchainNetwork": "KoreChain",
+        "transactionHash": "0xcbd4b8ab5cdd4d0cb56713b8c4c3c7c5247bbe2e98e0426186ea3af806abf3a4",
+        "blockNumber": 1234568,
+        "confirmations": 12,
+        "notarizedBy": "KoreNet Digital Notary System",
+        "notarySignature": "SIG-0905deabf0a34e6e8b9ec8fdfc88fa05",
+        "timestamp": "2025-11-13T12:23:32.927555+00:00",
+        "immutableRecord": true
+      },
+      "fundsStatus": {
+        "released": true,
+        "visible": true,
+        "spendable": true,
+        "beneficiaryAccount": "63143136273",
+        "beneficiaryName": "BW MAIDEN",
+        "amount": 10000.0,
+        "currency": "ZAR"
+      },
+      "complianceVerification": {
+        "workflowCompleted": true,
+        "allStepsVerified": true,
+        "digitallyNotarized": true,
+        "blockchainAnchored": true,
+        "regulatoryCompliant": true
+      },
+      "timestamp": "2025-11-13T12:23:32.927564+00:00"
+    }
+  },
+  "workflowStatus": "COMPLETED",
+  "timestamp": "2025-11-13T12:23:32.927704+00:00",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

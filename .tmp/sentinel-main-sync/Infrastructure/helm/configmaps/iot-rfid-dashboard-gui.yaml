@@ -1,0 +1,592 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iot-rfid-dashboard-gui
+  namespace: default
+  labels:
+    app: iot-rfid-dashboard
+    component: frontend
+    version: "7.7.7"
+data:
+  config.json: |
+    {
+      "appName": "IoT/RFID Commodity Tracking Dashboard",
+      "version": "7.7.7",
+      "apiBaseUrl": "https://iot-rfid.korenet.cloud/api/v1",
+      "websocketUrl": "wss://iot-rfid.korenet.cloud/ws",
+      "grpcUrl": "grpc://iot-rfid.korenet.cloud:50051",
+      
+      "dashboard": {
+        "title": "Commodity & Metals Tracking",
+        "subtitle": "Real-Time IoT/RFID Monitoring & Blockchain Verification",
+        "refreshInterval": 5000,
+        "theme": {
+          "primaryColor": "#0EA5E9",
+          "secondaryColor": "#6366F1",
+          "successColor": "#10B981",
+          "warningColor": "#F59E0B",
+          "dangerColor": "#EF4444",
+          "darkMode": true
+        }
+      },
+      
+      "features": {
+        "liveTracking": {
+          "enabled": true,
+          "component": "LiveTrackingMap",
+          "route": "/tracking",
+          "icon": "map-pin",
+          "title": "Live Asset Tracking",
+          "description": "Real-time location and status of all tracked commodities",
+          "permissions": ["read:location"]
+        },
+        
+        "inventoryManagement": {
+          "enabled": true,
+          "component": "InventoryDashboard",
+          "route": "/inventory",
+          "icon": "package",
+          "title": "Inventory Management",
+          "description": "Automated stock updates and reconciliation",
+          "permissions": ["read:inventory", "write:inventory"]
+        },
+        
+        "authentication": {
+          "enabled": true,
+          "component": "AuthenticationScanner",
+          "route": "/authenticate",
+          "icon": "shield-check",
+          "title": "Asset Authentication",
+          "description": "Verify authenticity via RFID/NFC scanning",
+          "permissions": ["read:authentication"]
+        },
+        
+        "supplyChain": {
+          "enabled": true,
+          "component": "SupplyChainVisualization",
+          "route": "/supply-chain",
+          "icon": "truck",
+          "title": "Supply Chain Tracking",
+          "description": "End-to-end supply chain visibility",
+          "permissions": ["read:supply_chain"]
+        },
+        
+        "alerts": {
+          "enabled": true,
+          "component": "AlertManagement",
+          "route": "/alerts",
+          "icon": "bell",
+          "title": "Alerts & Notifications",
+          "description": "Tamper detection, geofencing, and anomalies",
+          "permissions": ["read:alerts", "manage:alerts"]
+        },
+        
+        "compliance": {
+          "enabled": true,
+          "component": "ComplianceReporting",
+          "route": "/compliance",
+          "icon": "file-text",
+          "title": "Compliance Reporting",
+          "description": "Regulatory documentation and audit trails",
+          "permissions": ["read:compliance", "generate:reports"]
+        },
+        
+        "blockchain": {
+          "enabled": true,
+          "component": "BlockchainExplorer",
+          "route": "/blockchain",
+          "icon": "link",
+          "title": "Blockchain Verification",
+          "description": "View on-chain tracking data and smart contract events",
+          "permissions": ["read:blockchain"]
+        }
+      },
+      
+      "widgets": {
+        "LiveTrackingMap": {
+          "mapProvider": "Mapbox GL",
+          "styleUrl": "mapbox://styles/mapbox/dark-v10",
+          "defaultZoom": 4,
+          "defaultCenter": [0, 0],
+          "updateInterval": 15000,
+          "layers": [
+            {
+              "id": "assets",
+              "type": "symbol",
+              "source": "assets-source",
+              "layout": {
+                "icon-image": "marker-15",
+                "icon-size": 1.5,
+                "text-field": "{name}",
+                "text-offset": [0, 1.5],
+                "text-anchor": "top"
+              }
+            },
+            {
+              "id": "routes",
+              "type": "line",
+              "source": "routes-source",
+              "paint": {
+                "line-color": "#0EA5E9",
+                "line-width": 2
+              }
+            },
+            {
+              "id": "geofences",
+              "type": "fill",
+              "source": "geofences-source",
+              "paint": {
+                "fill-color": "#10B981",
+                "fill-opacity": 0.2
+              }
+            }
+          ],
+          "controls": {
+            "navigation": true,
+            "fullscreen": true,
+            "geolocate": true,
+            "scale": true
+          },
+          "filters": {
+            "commodityType": ["gold", "silver", "platinum", "diamonds"],
+            "status": ["in_transit", "in_vault", "in_processing"],
+            "securityLevel": ["low", "medium", "high"]
+          }
+        },
+        
+        "InventoryDashboard": {
+          "views": [
+            {
+              "id": "overview",
+              "title": "Inventory Overview",
+              "widgets": [
+                {
+                  "type": "metric",
+                  "title": "Total Assets",
+                  "query": "SELECT COUNT(*) FROM assets",
+                  "icon": "package"
+                },
+                {
+                  "type": "metric",
+                  "title": "Total Value",
+                  "query": "SELECT SUM(value_usd) FROM assets",
+                  "format": "currency",
+                  "icon": "dollar-sign"
+                },
+                {
+                  "type": "metric",
+                  "title": "In Transit",
+                  "query": "SELECT COUNT(*) FROM assets WHERE status='in_transit'",
+                  "icon": "truck"
+                },
+                {
+                  "type": "metric",
+                  "title": "Alerts Active",
+                  "query": "SELECT COUNT(*) FROM alerts WHERE status='active'",
+                  "icon": "alert-triangle",
+                  "color": "warning"
+                }
+              ]
+            },
+            {
+              "id": "breakdown",
+              "title": "Inventory Breakdown",
+              "charts": [
+                {
+                  "type": "pie",
+                  "title": "By Commodity Type",
+                  "query": "SELECT commodity_type, COUNT(*) FROM assets GROUP BY commodity_type"
+                },
+                {
+                  "type": "bar",
+                  "title": "By Location",
+                  "query": "SELECT location, COUNT(*) FROM assets GROUP BY location"
+                },
+                {
+                  "type": "line",
+                  "title": "Inventory Over Time",
+                  "query": "SELECT date, COUNT(*) FROM assets GROUP BY DATE(created_at)"
+                }
+              ]
+            },
+            {
+              "id": "details",
+              "title": "Asset Details",
+              "table": {
+                "columns": [
+                  {"field": "rfid_id", "header": "RFID ID", "sortable": true},
+                  {"field": "commodity_type", "header": "Type", "filterable": true},
+                  {"field": "weight", "header": "Weight (g)", "sortable": true},
+                  {"field": "purity", "header": "Purity", "sortable": true},
+                  {"field": "location", "header": "Location", "filterable": true},
+                  {"field": "status", "header": "Status", "badge": true},
+                  {"field": "last_update", "header": "Last Update", "sortable": true}
+                ],
+                "pagination": true,
+                "pageSize": 50,
+                "exportFormats": ["csv", "excel", "pdf"]
+              }
+            }
+          ]
+        },
+        
+        "AuthenticationScanner": {
+          "scanMethods": [
+            {
+              "id": "nfc",
+              "title": "NFC Scan",
+              "description": "Tap your device to scan NFC tag",
+              "icon": "smartphone",
+              "supported": true
+            },
+            {
+              "id": "rfid",
+              "title": "RFID Reader",
+              "description": "Use handheld RFID reader",
+              "icon": "scan",
+              "supported": true
+            },
+            {
+              "id": "qr",
+              "title": "QR Code",
+              "description": "Scan QR code on certificate",
+              "icon": "qr-code",
+              "supported": true
+            },
+            {
+              "id": "manual",
+              "title": "Manual Entry",
+              "description": "Enter RFID ID manually",
+              "icon": "edit",
+              "supported": true
+            }
+          ],
+          "verificationSteps": [
+            {
+              "step": 1,
+              "title": "Read Tag",
+              "description": "Extract unique ID from RFID tag"
+            },
+            {
+              "step": 2,
+              "title": "Query Blockchain",
+              "description": "Retrieve on-chain registration data"
+            },
+            {
+              "step": 3,
+              "title": "Verify Signature",
+              "description": "Validate cryptographic signature"
+            },
+            {
+              "step": 4,
+              "title": "Check Status",
+              "description": "Confirm asset is not reported as stolen/tampered"
+            },
+            {
+              "step": 5,
+              "title": "Display Results",
+              "description": "Show authentication status and asset details"
+            }
+          ],
+          "resultDisplay": {
+            "authentic": {
+              "color": "success",
+              "icon": "check-circle",
+              "title": "Authenticated",
+              "fields": [
+                "Commodity Type",
+                "Serial Number",
+                "Weight",
+                "Purity",
+                "Mint Date",
+                "Current Owner",
+                "Blockchain Hash",
+                "Certificate URL"
+              ]
+            },
+            "fraudulent": {
+              "color": "danger",
+              "icon": "x-circle",
+              "title": "Authentication Failed",
+              "actions": ["Report to Authorities", "Block Asset", "Generate Alert"]
+            },
+            "unknown": {
+              "color": "warning",
+              "icon": "help-circle",
+              "title": "Unknown Asset",
+              "message": "This RFID tag is not registered in the system"
+            }
+          }
+        },
+        
+        "SupplyChainVisualization": {
+          "viewMode": "timeline",
+          "stages": [
+            {"id": "mining", "title": "Mining/Extraction", "icon": "pickaxe", "color": "#8B4513"},
+            {"id": "processing", "title": "Processing", "icon": "cog", "color": "#FFD700"},
+            {"id": "certification", "title": "Certification", "icon": "award", "color": "#0EA5E9"},
+            {"id": "vaulting", "title": "Vaulting", "icon": "lock", "color": "#6366F1"},
+            {"id": "transport", "title": "Transport", "icon": "truck", "color": "#10B981"},
+            {"id": "delivery", "title": "Delivery", "icon": "check", "color": "#22C55E"}
+          ],
+          "dataPoints": [
+            {"field": "timestamp", "label": "Date/Time"},
+            {"field": "location", "label": "Location", "linkToMap": true},
+            {"field": "facility_id", "label": "Facility"},
+            {"field": "operator", "label": "Operator"},
+            {"field": "temperature", "label": "Temperature (°C)"},
+            {"field": "humidity", "label": "Humidity (%)"},
+            {"field": "signature", "label": "Digital Signature", "truncate": 16}
+          ],
+          "filters": {
+            "dateRange": true,
+            "commodityType": true,
+            "stage": true,
+            "location": true
+          },
+          "export": {
+            "formats": ["pdf", "excel", "json"],
+            "includeBlockchainProof": true
+          }
+        },
+        
+        "AlertManagement": {
+          "alertTypes": [
+            {
+              "type": "tamper",
+              "title": "Tamper Detection",
+              "severity": "critical",
+              "color": "#EF4444",
+              "icon": "shield-alert",
+              "autoActions": ["Lock Asset", "Notify Security", "Update Blockchain"]
+            },
+            {
+              "type": "geofence",
+              "title": "Geofence Violation",
+              "severity": "high",
+              "color": "#F59E0B",
+              "icon": "map-pin",
+              "autoActions": ["Track Location", "Notify Owner"]
+            },
+            {
+              "type": "environmental",
+              "title": "Environmental Threshold Breach",
+              "severity": "medium",
+              "color": "#F59E0B",
+              "icon": "thermometer",
+              "autoActions": ["Log Event", "Notify Facility"]
+            },
+            {
+              "type": "weight",
+              "title": "Weight Discrepancy",
+              "severity": "high",
+              "color": "#EF4444",
+              "icon": "scale",
+              "autoActions": ["Trigger Investigation", "Hold Asset"]
+            },
+            {
+              "type": "movement",
+              "title": "Unauthorized Movement",
+              "severity": "critical",
+              "color": "#DC2626",
+              "icon": "move",
+              "autoActions": ["Alert Security", "Track Real-Time", "Contact Authorities"]
+            }
+          ],
+          "notificationChannels": [
+            {"channel": "email", "icon": "mail", "enabled": true},
+            {"channel": "sms", "icon": "message-square", "enabled": true},
+            {"channel": "push", "icon": "bell", "enabled": true},
+            {"channel": "webhook", "icon": "link", "enabled": true},
+            {"channel": "teams", "icon": "hash", "enabled": false}
+          ],
+          "dashboard": {
+            "activeAlerts": {
+              "widget": "list",
+              "refreshInterval": 5000,
+              "maxItems": 100
+            },
+            "alertHistory": {
+              "widget": "timeline",
+              "dateRange": 30,
+              "unit": "days"
+            },
+            "alertsByType": {
+              "widget": "chart",
+              "chartType": "donut"
+            },
+            "responseTime": {
+              "widget": "metric",
+              "format": "duration",
+              "target": 300,
+              "unit": "seconds"
+            }
+          }
+        },
+        
+        "ComplianceReporting": {
+          "frameworks": [
+            {
+              "id": "kimberley",
+              "name": "Kimberley Process",
+              "applicableTo": ["diamonds"],
+              "reports": ["Origin Certificate", "Export Documentation", "Import Permit"]
+            },
+            {
+              "id": "lbma",
+              "name": "LBMA Good Delivery",
+              "applicableTo": ["gold", "silver"],
+              "reports": ["Assay Certificate", "Chain of Custody", "Refinery Certification"]
+            },
+            {
+              "id": "rjc",
+              "name": "Responsible Jewellery Council",
+              "applicableTo": ["gold", "silver", "platinum", "diamonds"],
+              "reports": ["Ethics Compliance", "Environmental Impact", "Social Responsibility"]
+            },
+            {
+              "id": "eiti",
+              "name": "EITI",
+              "applicableTo": ["all"],
+              "reports": ["Revenue Transparency", "Beneficial Ownership", "Payment Flows"]
+            }
+          ],
+          "reportTemplates": [
+            {
+              "id": "audit_trail",
+              "title": "Complete Audit Trail",
+              "format": "pdf",
+              "sections": [
+                "Asset Registration",
+                "Supply Chain Checkpoints",
+                "Blockchain Anchors",
+                "Environmental Sensors Data",
+                "Ownership History",
+                "Compliance Certifications"
+              ]
+            },
+            {
+              "id": "regulatory",
+              "title": "Regulatory Filing",
+              "format": "excel",
+              "frequency": "quarterly",
+              "autoGenerate": true
+            },
+            {
+              "id": "customer",
+              "title": "Customer Certificate",
+              "format": "pdf",
+              "brandedTemplate": true,
+              "qrCode": true,
+              "digitalSignature": true
+            }
+          ],
+          "scheduledReports": {
+            "enabled": true,
+            "frequencies": ["daily", "weekly", "monthly", "quarterly", "annually"],
+            "deliveryMethods": ["email", "sftp", "api_webhook", "dashboard_download"]
+          }
+        },
+        
+        "BlockchainExplorer": {
+          "chain": "KoreChain",
+          "contractAddress": "0xRFID_TRACKING_CONTRACT",
+          "features": {
+            "eventLogs": {
+              "enabled": true,
+              "events": [
+                "TagRegistered",
+                "LocationUpdated",
+                "OwnershipTransferred",
+                "TamperDetected",
+                "QualityVerified"
+              ],
+              "realTime": true
+            },
+            "transactionHistory": {
+              "enabled": true,
+              "pageSize": 50,
+              "exportable": true
+            },
+            "smartContractInteraction": {
+              "enabled": true,
+              "readFunctions": [
+                "verifyAuthenticity",
+                "getLocationHistory",
+                "getOwnershipChain",
+                "getTamperEvents",
+                "getQualityCertificates"
+              ],
+              "writeFunctions": [
+                "registerTag",
+                "updateLocation",
+                "transferOwnership",
+                "reportTamper"
+              ]
+            },
+            "merkleProof": {
+              "enabled": true,
+              "verificationUrl": "https://iot-rfid.korenet.cloud/verify/{hash}"
+            }
+          },
+          "visualization": {
+            "transactionGraph": true,
+            "ownershipNetwork": true,
+            "supplyChainFlow": true
+          }
+        }
+      },
+      
+      "authentication": {
+        "methods": ["jwt", "api_key", "oauth2"],
+        "jwtExpiry": 86400,
+        "refreshToken": true,
+        "mfa": true
+      },
+      
+      "permissions": {
+        "roles": [
+          {
+            "role": "admin",
+            "permissions": ["*"]
+          },
+          {
+            "role": "operator",
+            "permissions": [
+              "read:*",
+              "write:inventory",
+              "write:location",
+              "manage:alerts"
+            ]
+          },
+          {
+            "role": "auditor",
+            "permissions": [
+              "read:*",
+              "generate:reports",
+              "read:blockchain"
+            ]
+          },
+          {
+            "role": "viewer",
+            "permissions": [
+              "read:location",
+              "read:inventory",
+              "read:authentication"
+            ]
+          }
+        ]
+      },
+      
+      "analytics": {
+        "enabled": true,
+        "metrics": [
+          "Active Assets",
+          "Location Updates/Hour",
+          "Authentication Requests/Day",
+          "Alerts Generated/Day",
+          "Supply Chain Stages Completed",
+          "Blockchain Transactions/Day"
+        ]
+      }
+    }

@@ -1,0 +1,247 @@
+{
+  "title": "Morgan Stanley RM + BO + Welcome Email Request",
+  "generatedAt": "2026-05-21T19:31:45.405377+00:00",
+  "correlationId": "SOV-MS-ONBOARD-20260521",
+  "swift": "MSNYUS33",
+  "applicationId": "BANK-ONBOARD-MSNYUS33",
+  "primaryAccountId": "SOV-MSNYUS33-9401238847",
+  "relationshipManager": {
+    "referenceId": "RM-MSNYUS33-001",
+    "fullName": "Alexandra Sterling",
+    "title": "Managing Director, Institutional Client Coverage",
+    "email": "alexandra.sterling@morganstanley.com",
+    "phone": "(212) 761-4000",
+    "department": "Institutional Securities",
+    "branch": "Morgan Stanley New York",
+    "role": "RELATIONSHIP_MANAGER"
+  },
+  "bankOfficer": {
+    "referenceId": "BANK-OFFICER-MS-001",
+    "name": "Abbas Baqueri",
+    "title": "Senior VP Wealth Management, Financial Advisor, Senior Portfolio Manager",
+    "phone": "(212) 503-1180",
+    "tollFree": "(800) 323-7788",
+    "branch": "Morgan Stanley New York",
+    "role": "BANK_OFFICER",
+    "email": "abbas.baqueri@morganstanley.com"
+  },
+  "portalUrl": "https://morganstanley.bank.korenet.cloud",
+  "keyVaultCredentialRefs": {
+    "apiKeyId": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-API-KEY-ID>",
+    "apiSecret": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-API-SECRET>",
+    "clientId": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-ID>",
+    "clientSecret": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-SECRET>",
+    "jwtSigningKey": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-JWT-SIGNING-KEY>",
+    "portalLoginSecret": "<KV:MSNYUS33-PORTAL-LOGIN-SOV-MSNYUS33-9401238847>",
+    "treasuryApiSecret": "<KV:MSNYUS33-TREASURY-API-SOV-MSNYUS33-9401238847>"
+  },
+  "steps": {
+    "relationshipManager": {
+      "attempts": [
+        {
+          "path": "/api/bank-integration/sync-relationship-manager",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/BankRegistration/assign-relationship-manager",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/v1/admin/account/SOV-MSNYUS33-9401238847/relationship-manager",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      ],
+      "status": "not_confirmed",
+      "assignedId": "RM-MSNYUS33-001"
+    },
+    "bankOfficer": {
+      "attempts": [
+        {
+          "path": "/open-banking/assign-officer",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/onboard/enhanced/orchestration/execute-step",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/v1/sovereign/stack/orchestrate-all",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      ],
+      "status": "not_confirmed",
+      "officerId": "BANK-OFFICER-MS-001",
+      "officerName": "Abbas Baqueri"
+    },
+    "officerLookupBefore": {
+      "path": "/api/BankRegistration/account-officers/9401238847",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "openBankingInstitution": {
+      "path": "/api/v1/open-banking/institution/MSNYUS33/accounts",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    },
+    "credentials": {
+      "generateApiKey": {
+        "path": "/api/Onboarding/generate-api-key",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "treasuryCredentialsIssue": {
+        "path": "/api/v1/treasury/credentials/issue",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "identityCredentials": {
+        "path": "/api/identity/credentials",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "orchestrationCredentialStep": {
+        "path": "/api/onboard/enhanced/orchestration/execute-step",
+        "method": "POST",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      }
+    },
+    "welcomeEmail": {
+      "templatePath": "welcome-packs/morgan-stanley/config/bank-config.yaml",
+      "localGenerator": "Scripts/request_morgan_stanley_rm_bo_welcome.py (inline HTML placeholder)",
+      "apiAttempts": [
+        {
+          "path": "/api/v1/bank-onboarding/welcome-email",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/v1/openbanking/welcome-email",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "path": "/api/openbanking/welcome",
+          "method": "POST",
+          "status_code": 403,
+          "ok": false,
+          "body": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        }
+      ],
+      "graph": {
+        "status": "dry_run",
+        "configured": false,
+        "senderUpn": "onboarding@korenet.cloud",
+        "to": "onboarding@korenet.cloud",
+        "subject": "Welcome - Morgan Stanley MSNYUS33 (SOV-MS-ONBOARD-20260521)",
+        "blockedReason": "missing_graph_env"
+      },
+      "status": "dry_run_queued",
+      "recipient": "onboarding@korenet.cloud",
+      "blockedReason": "missing_graph_env"
+    },
+    "officerLookupAfter": {
+      "path": "/api/BankRegistration/account-officers/9401238847",
+      "method": "GET",
+      "status_code": 403,
+      "ok": false,
+      "body": {
+        "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      }
+    }
+  },
+  "submitted": [
+    "welcome_email"
+  ],
+  "blocked": [
+    {
+      "step": "relationship_manager",
+      "reason": "no RM endpoint returned ok"
+    },
+    {
+      "step": "bank_officer",
+      "reason": "no BO appointment endpoint returned ok"
+    },
+    {
+      "step": "credentials",
+      "reason": "credential issue endpoints not ok"
+    }
+  ],
+  "credentialDeliveryMethod": {
+    "portalUrl": "https://morganstanley.bank.korenet.cloud",
+    "keyVaultRefs": {
+      "apiKeyId": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-API-KEY-ID>",
+      "apiSecret": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-API-SECRET>",
+      "clientId": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-ID>",
+      "clientSecret": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-SECRET>",
+      "jwtSigningKey": "<KV:SOVEREIGN-SOV-MSNYUS33-9401238847-JWT-SIGNING-KEY>",
+      "portalLoginSecret": "<KV:MSNYUS33-PORTAL-LOGIN-SOV-MSNYUS33-9401238847>",
+      "treasuryApiSecret": "<KV:MSNYUS33-TREASURY-API-SOV-MSNYUS33-9401238847>"
+    },
+    "adminApiEmail": "api.access.msnyus33@korenet.cloud",
+    "note": "Retrieve values from Key Vault at runtime; never log secret values."
+  }
+}

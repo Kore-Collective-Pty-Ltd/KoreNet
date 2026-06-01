@@ -1,0 +1,5 @@
+reportlab>=3.6.0
+qrcode>=7.3
+Pillow>=10.0
+requests>=2.31
+pytest>=7.4

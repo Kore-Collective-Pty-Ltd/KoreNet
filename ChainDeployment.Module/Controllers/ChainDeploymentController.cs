@@ -28,7 +28,7 @@ public class ChainDeploymentController : ControllerBase
     [HttpPost("deploy-all")]
     public async Task<IActionResult> DeployAllChainNodesAsync(string? lickSignature = null)
     {
-        var result = await _service.DeployAllChainNodesAsync(lickSignature);
+        var result = await _service.DeployAllChainNodesAsync(lickSignature ?? string.Empty);
         return Ok(result);
     }
 
@@ -56,7 +56,7 @@ public class ChainDeploymentController : ControllerBase
     [HttpPost("{chain}/sync")]
     public async Task<IActionResult> SyncChainAsync([FromRoute] string chain, string? lickSignature = null)
     {
-        var result = await _service.SyncChainAsync(chain, lickSignature);
+        var result = await _service.SyncChainAsync(chain, lickSignature ?? string.Empty);
         return Ok(result);
     }
 

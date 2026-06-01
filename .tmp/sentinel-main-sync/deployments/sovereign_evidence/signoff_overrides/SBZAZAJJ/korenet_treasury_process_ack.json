@@ -1,0 +1,26 @@
+{
+  "subjectId": "SBZAZAJJ",
+  "correlationId": "SOV-SBZ-PARALLEL-4075422C0BD4",
+  "gateType": "korenet_treasury_process_ack",
+  "attestedBy": "Guy Vandal Ops",
+  "workstream": "integration_signoff",
+  "notes": "Guy Vandal process_ack - KoreNet Treasury production attestation",
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet_treasury_process_ack-24029E467D3B",
+  "sovereignStackOverride": true,
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "MTLS_SUPERADMIN",
+    "UNIVERSAL_QUANTUM"
+  ],
+  "signatories": [
+    "Bryan Maiden",
+    "Governor",
+    "Kore Society",
+    "General Benjii",
+    "Bank Officer 1",
+    "Bank Officer 2"
+  ],
+  "http": 200,
+  "recordedAtUtc": "2026-05-21T14:53:24.490405+00:00"
+}

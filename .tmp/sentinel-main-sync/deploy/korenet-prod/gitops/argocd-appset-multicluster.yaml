@@ -1,0 +1,77 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: korenet-umbrella-multicluster
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: akskoreneet
+            region: eastus
+            class: m
+            server: https://kubernetes.default.svc
+            clusterOverlay: akskoreneet-eastus
+          - cluster: aks-southafricanorth
+            region: southafricanorth
+            class: m
+            server: https://aks-southafricanorth.hcp.southafricanorth.azmk8s.io:443
+            clusterOverlay: aks-southafricanorth
+          - cluster: akskorenetcentral
+            region: centralus
+            class: m
+            server: https://akskorenetcentral.hcp.centralus.azmk8s.io:443
+            clusterOverlay: akskorenetcentral-centralus
+          - cluster: akskorenetnorth
+            region: northcentralus
+            class: m
+            server: https://akskorenetnorth.hcp.northcentralus.azmk8s.io:443
+            clusterOverlay: akskorenetnorth-northcentralus
+          - cluster: akskorenetsouth
+            region: southcentralus
+            class: m
+            server: https://akskorenetsouth.hcp.southcentralus.azmk8s.io:443
+            clusterOverlay: akskorenetsouth-southcentralus
+          - cluster: akskorenet-westcentralus
+            region: westcentralus
+            class: m
+            server: https://akskorenet-westcentralus.hcp.westcentralus.azmk8s.io:443
+            clusterOverlay: akskorenet-westcentralus
+  template:
+    metadata:
+      name: 'korenet-{{cluster}}'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/part-of: korenet
+        korenet.cloud/region: '{{region}}'
+        korenet.cloud/cluster-class: '{{class}}'
+    spec:
+      project: default
+      destination:
+        namespace: korenet
+        server: '{{server}}'
+      source:
+        repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+        targetRevision: main
+        path: Infrastructure/helm/korenet-umbrella
+        helm:
+          valueFiles:
+            - values.yaml
+            - values-prod.yaml
+            - values-prod-tls.yaml
+            - values-prod-endpoints.yaml
+            - values-{{region}}.yaml
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - PrunePropagationPolicy=foreground
+        retry:
+          limit: 3
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 5m

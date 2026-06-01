@@ -1,0 +1,179 @@
+﻿FIXED: bank-dashboard
+FIXED: benjii-dashboard
+FIXED: blockchain-monitor
+FIXED: command-dashboard
+FIXED: compliance-dashboard
+FIXED: cryptohostservice-module
+FIXED: dex-dashboard
+FIXED: exchange-dashboard
+FAILED: financialdataproviders => The Deployment "financialdataproviders" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: frontend-server => The Deployment "frontend-server" is invalid: spec.template.spec.containers[0].volumeMounts[2].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: genesis-reconcile
+FAILED: grandmaster => The Deployment "grandmaster" is invalid: spec.template.spec.containers[0].volumeMounts[6].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: ifich => The Deployment "ifich" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: inspectorgadget
+FIXED: international-receptors
+FIXED: jpm
+FIXED: jpm-primeval-source
+FAILED: kesf => The Deployment "kesf" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: kma
+FIXED: kore-jpm-ledger-oracle
+FIXED: kore-jpm-liquidity-turbine
+FIXED: kore-jpm-regulator-hologram
+FAILED: kore-jpm-simulator-multiverse => The Deployment "kore-jpm-simulator-multiverse" is invalid: spec.template.spec.containers[0].volumeMounts[2].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: kore-jpm-visibility-godmode
+FIXED: korecard
+FIXED: korenet
+FIXED: korenet-akskoreneet-admin-portal
+FIXED: korenet-akskoreneet-approvals
+FAILED: korenet-akskoreneet-atomic-settlement-service => The Deployment "korenet-akskoreneet-atomic-settlement-service" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-banking => The Deployment "korenet-akskoreneet-banking" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-banks => The Deployment "korenet-akskoreneet-banks" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-bankserv-sa
+FAILED: korenet-akskoreneet-benjii-allocation => The Deployment "korenet-akskoreneet-benjii-allocation" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-benjii-commandcenter => The Deployment "korenet-akskoreneet-benjii-commandcenter" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-benjii-frontend
+FAILED: korenet-akskoreneet-binance => The Deployment "korenet-akskoreneet-binance" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-bridge-deployment => The Deployment "korenet-akskoreneet-bridge-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-cases
+FAILED: korenet-akskoreneet-chain-deployment => The Deployment "korenet-akskoreneet-chain-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-channel-sa
+FIXED: korenet-akskoreneet-clearing-sa
+FIXED: korenet-akskoreneet-compliance-sa
+FAILED: korenet-akskoreneet-corridor-management => The Deployment "korenet-akskoreneet-corridor-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-dead-man-switch
+FIXED: korenet-akskoreneet-elite-bank
+FIXED: korenet-akskoreneet-emirates-islamic-bank-module
+FIXED: korenet-akskoreneet-enterprise-orchestration
+FIXED: korenet-akskoreneet-escrow
+FIXED: korenet-akskoreneet-extensions
+FIXED: korenet-akskoreneet-fabric-data
+FAILED: korenet-akskoreneet-financialdataproviders => The Deployment "korenet-akskoreneet-financialdataproviders" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-flashloan-service => The Deployment "korenet-akskoreneet-flashloan-service" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-flashmint => The Deployment "korenet-akskoreneet-flashmint" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-forensic-pack
+FIXED: korenet-akskoreneet-glcontrol-sa
+FIXED: korenet-akskoreneet-globalmesh-dashboard
+FIXED: korenet-akskoreneet-governance
+FAILED: korenet-akskoreneet-ifich => The Deployment "korenet-akskoreneet-ifich" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-jpm-genesis
+FAILED: korenet-akskoreneet-kesf => The Deployment "korenet-akskoreneet-kesf" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-kore-reconcile
+FIXED: korenet-akskoreneet-korebridge
+FAILED: korenet-akskoreneet-korechain-orchestration => The Deployment "korenet-akskoreneet-korechain-orchestration" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-koreglobal
+FIXED: korenet-akskoreneet-koreguard
+FIXED: korenet-akskoreneet-koreid
+FIXED: korenet-akskoreneet-koremesh
+FIXED: korenet-akskoreneet-korenet-api
+FAILED: korenet-akskoreneet-korenext => The Deployment "korenet-akskoreneet-korenext" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-koreone-card-issuance
+FAILED: korenet-akskoreneet-koreops => The Deployment "korenet-akskoreneet-koreops" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-koreoracle
+FIXED: korenet-akskoreneet-koreorchestrator
+FIXED: korenet-akskoreneet-korepay
+FAILED: korenet-akskoreneet-korepaymentmirror => The Deployment "korenet-akskoreneet-korepaymentmirror" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-korepulse
+FIXED: korenet-akskoreneet-korerouter
+FIXED: korenet-akskoreneet-koresettlement
+FIXED: korenet-akskoreneet-koresshdelivery
+FAILED: korenet-akskoreneet-koretradex => The Deployment "korenet-akskoreneet-koretradex" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-koretunnel
+FIXED: korenet-akskoreneet-korevalues
+FIXED: korenet-akskoreneet-korevaultdao
+FAILED: korenet-akskoreneet-kraken => The Deployment "korenet-akskoreneet-kraken" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-ledger-truth
+FAILED: korenet-akskoreneet-messagingrail-adapters => The Deployment "korenet-akskoreneet-messagingrail-adapters" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-nft => The Deployment "korenet-akskoreneet-nft" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-node-management => The Deployment "korenet-akskoreneet-node-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-nostro-management => The Deployment "korenet-akskoreneet-nostro-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-okx => The Deployment "korenet-akskoreneet-okx" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-paylocksx => The Deployment "korenet-akskoreneet-paylocksx" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-paymentdiagnostics => The Deployment "korenet-akskoreneet-paymentdiagnostics" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-post-genesis-verification
+FIXED: korenet-akskoreneet-pre-genesis-readiness
+FIXED: korenet-akskoreneet-prometheus
+FAILED: korenet-akskoreneet-quantumhandshake => The Deployment "korenet-akskoreneet-quantumhandshake" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-quest
+FAILED: korenet-akskoreneet-rails => The Deployment "korenet-akskoreneet-rails" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-sa-payment-visibility
+FAILED: korenet-akskoreneet-satellitemesh => The Deployment "korenet-akskoreneet-satellitemesh" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-security
+FIXED: korenet-akskoreneet-sentinel
+FIXED: korenet-akskoreneet-sentinel-enforce
+FIXED: korenet-akskoreneet-sentinel-inbound-worker
+FAILED: korenet-akskoreneet-sentinel-ledger-finality => The Deployment "korenet-akskoreneet-sentinel-ledger-finality" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-sentinel-persona
+FIXED: korenet-akskoreneet-sentinel-sa
+FIXED: korenet-akskoreneet-settlement
+FIXED: korenet-akskoreneet-settlement-authority
+FAILED: korenet-akskoreneet-settlement-clearing => The Deployment "korenet-akskoreneet-settlement-clearing" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-smart-contract-deployment => The Deployment "korenet-akskoreneet-smart-contract-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-smartcontract
+FAILED: korenet-akskoreneet-sovereign-core => The Deployment "korenet-akskoreneet-sovereign-core" is invalid: spec.template.spec.containers[0].volumeMounts[2].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-sovereign-escrow => The Deployment "korenet-akskoreneet-sovereign-escrow" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-superadmin-dashboard
+FAILED: korenet-akskoreneet-supersonic => The Deployment "korenet-akskoreneet-supersonic" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-teams-integration
+FAILED: korenet-akskoreneet-toggle-management => The Deployment "korenet-akskoreneet-toggle-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-togglemanagement => The Deployment "korenet-akskoreneet-togglemanagement" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-token-launch => The Deployment "korenet-akskoreneet-token-launch" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-topology
+FIXED: korenet-akskoreneet-transaction-gate
+FIXED: korenet-akskoreneet-treasury-assert
+FIXED: korenet-akskoreneet-treasury-sa
+FAILED: korenet-akskoreneet-ucc => The Deployment "korenet-akskoreneet-ucc" is invalid: spec.template.spec.containers[0].volumeMounts[2].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-ull
+FAILED: korenet-akskoreneet-unified-account-view => The Deployment "korenet-akskoreneet-unified-account-view" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-akskoreneet-usa => The Deployment "korenet-akskoreneet-usa" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-akskoreneet-visibility-engine-sa
+FIXED: korenet-akskoreneet-watchdog
+FAILED: korenet-atomic-settlement-service => The Deployment "korenet-atomic-settlement-service" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-banking => The Deployment "korenet-banking" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-banks => The Deployment "korenet-banks" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-benjii-allocation => The Deployment "korenet-benjii-allocation" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-benjii-commandcenter => The Deployment "korenet-benjii-commandcenter" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-binance => The Deployment "korenet-binance" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-bridge-deployment => The Deployment "korenet-bridge-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-chain-deployment => The Deployment "korenet-chain-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-corridor-management => The Deployment "korenet-corridor-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: korenet-data
+FAILED: korenet-flashloan-service => The Deployment "korenet-flashloan-service" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-flashmint => The Deployment "korenet-flashmint" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-korechain-orchestration => The Deployment "korenet-korechain-orchestration" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-kraken => The Deployment "korenet-kraken" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-nft => The Deployment "korenet-nft" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-node-management => The Deployment "korenet-node-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-nostro-management => The Deployment "korenet-nostro-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-okx => The Deployment "korenet-okx" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-rails => The Deployment "korenet-rails" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-settlement-clearing => The Deployment "korenet-settlement-clearing" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-smart-contract-deployment => The Deployment "korenet-smart-contract-deployment" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-sovereign-escrow => The Deployment "korenet-sovereign-escrow" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-supersonic => The Deployment "korenet-supersonic" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-toggle-management => The Deployment "korenet-toggle-management" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-token-launch => The Deployment "korenet-token-launch" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-unified-account-view => The Deployment "korenet-unified-account-view" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenet-usa => The Deployment "korenet-usa" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korenext => The Deployment "korenext" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: koreops => The Deployment "koreops" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: korepaymentmirror => The Deployment "korepaymentmirror" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: koreswiftnet
+FAILED: koretradex => The Deployment "koretradex" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: ledger-dashboard
+FIXED: lickcli
+FAILED: messagingrail-adapters => The Deployment "messagingrail-adapters" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: omniview
+FIXED: one-dashboard
+FAILED: paylocksx => The Deployment "paylocksx" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: paylockx-monitor
+FAILED: paymentdiagnostics => The Deployment "paymentdiagnostics" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: quantumhandshake => The Deployment "quantumhandshake" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FAILED: satellitemesh => The Deployment "satellitemesh" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique
+FIXED: sentinel-dashboard
+FIXED: sentinel-krpt-api
+FIXED: sentinel-live-monitor
+FIXED: sentinel-omniview
+FIXED: sentinelcli
+FIXED: settlements-dashboard
+FAILED: togglemanagement => The Deployment "togglemanagement" is invalid: spec.template.spec.containers[0].volumeMounts[3].mountPath: Invalid value: "/app/config/krpt": must be unique

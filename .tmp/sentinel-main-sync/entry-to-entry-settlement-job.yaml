@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: entry-to-entry-settlement-100k
+  namespace: korenet-prod
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: entry-to-entry-settlement
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: settlement-executor
+        image: python:3.11-slim
+        command: ["/bin/bash"]
+        args:
+          - -c
+          - |
+            set -e
+            echo "Installing dependencies..."
+            pip install --quiet psycopg2-binary azure-keyvault-secrets azure-identity requests
+            
+            echo "Creating settlement script..."
+            cat > /app/execute_settlement.py << 'EOFPYTHON'
+            $(cat execute_100k_entry_to_entry_settlement.py)
+            EOFPYTHON
+            
+            echo "Running entry-to-entry settlement..."
+            cd /app
+            python3 execute_settlement.py
+            
+            echo "Copying results to shared volume..."
+            if [ -f entry_to_entry_settlement_100k_*.json ]; then
+              echo "Documentation files generated successfully"
+              ls -lh entry_to_entry_settlement_100k_*.json
+              ls -lh workflow_results_*.json
+            fi
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"

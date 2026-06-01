@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-ABSA-30M-MARJORIE-BINGHAM-050B841D
+transaction_core,uetr,a22f5c14-45f2-454d-8e6d-0956461afafe
+transaction_core,trn,TRN-20251003001435
+transaction_core,amount,"ZAR 30,000,000.00"
+transaction_core,beneficiary,MARJORIE BINGHAM ATTORNEYS
+transaction_core,beneficiary_account,4073903162
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20251003-C093B9
+vault_evidence,settlement_tx_id,KESF-20251003-788D7C99
+compliance,certificate,CC-20251003-C093B9
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-27AB810F-5D34
+assurance,release_id,REL-20251003001435
+assurance,verification_hash,964c37d678f6140a581ce3d6213943da3ec70111adc700bfacc742a06ca631a3

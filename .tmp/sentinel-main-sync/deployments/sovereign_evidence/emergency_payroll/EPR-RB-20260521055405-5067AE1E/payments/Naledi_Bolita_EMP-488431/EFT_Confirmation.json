@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-973F0FA5",
+  "bankSide": "sender",
+  "uetr": "5f7455c9-8354-4706-82f4-c0017df477a6",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-488431",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825820.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Naledi Bolita",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-488431",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:20Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-973F0FA5",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d748cdf732ed26bff112d7871b2bbe19d4e54b29222741d0e10e39e056c14965",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

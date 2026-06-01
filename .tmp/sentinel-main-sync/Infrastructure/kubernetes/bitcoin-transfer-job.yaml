@@ -1,0 +1,129 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bitcoin-transfer-script
+  namespace: blockchain
+data:
+  transfer.py: |
+    #!/usr/bin/env python3
+    import os
+    import json
+    import uuid
+    import hashlib
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    import requests
+    from requests.auth import HTTPBasicAuth
+
+    BITCOIN_RPC_URL = "http://bitcoin-core.blockchain.svc.cluster.local:8332"
+    BITCOIN_RPC_USER = "bryanadmin"
+    BITCOIN_RPC_PASSWORD = "S!exy123!@#"
+
+    class BitcoinCoreRPC:
+        def __init__(self, url, username, password):
+            self.url = url
+            self.auth = HTTPBasicAuth(username, password)
+            self.session = requests.Session()
+        
+        def call(self, method, params=None):
+            payload = {
+                "jsonrpc": "1.0",
+                "id": str(uuid.uuid4()),
+                "method": method,
+                "params": params or []
+            }
+            try:
+                response = self.session.post(self.url, json=payload, auth=self.auth, timeout=60)
+                response.raise_for_status()
+                result = response.json()
+                if "error" in result and result["error"]:
+                    raise Exception(f"Bitcoin RPC Error: {result['error']}")
+                return result.get("result")
+            except Exception as e:
+                print(f"RPC Error: {e}")
+                return None
+        
+        def get_blockchain_info(self):
+            return self.call("getblockchaininfo")
+        
+        def get_new_address(self, label="", address_type="bech32"):
+            return self.call("getnewaddress", [label, address_type])
+        
+        def dump_privkey(self, address):
+            return self.call("dumpprivkey", [address])
+
+    print("="*80)
+    print("BITCOIN CORE RPC CONNECTION TEST")
+    print("="*80)
+    
+    rpc = BitcoinCoreRPC(BITCOIN_RPC_URL, BITCOIN_RPC_USER, BITCOIN_RPC_PASSWORD)
+    
+    info = rpc.get_blockchain_info()
+    if info:
+        print(f"✓ Connected to Bitcoin Core")
+        print(f"  Chain: {info.get('chain')}")
+        print(f"  Blocks: {info.get('blocks'):,}")
+        print(f"  Headers: {info.get('headers'):,}")
+        print(f"  Sync: {info.get('verificationprogress', 0) * 100:.2f}%")
+        
+        print("\n" + "="*80)
+        print("GENERATING ADDRESSES FOR 2500 BTC SPLIT")
+        print("="*80)
+        
+        recipients = {
+            "Luke": {"amount": "777.0 BTC", "address": "bc1q6xmzgwj3kjdqlzygpetdunntz888j376y6a0dk", "type": "external"},
+            "Sarah": {"amount": "861.5 BTC", "address": None, "type": "fidelity"},
+            "Bryan": {"amount": "861.5 BTC", "address": None, "type": "koresafe"}
+        }
+        
+        for name, data in recipients.items():
+            if data["address"] is None:
+                addr = rpc.get_new_address(f"{name.lower()}-{uuid.uuid4().hex[:8]}")
+                if addr:
+                    data["address"] = addr
+                    print(f"✓ Generated address for {name}: {addr}")
+                    
+                    if name == "Bryan":
+                        privkey = rpc.dump_privkey(addr)
+                        if privkey:
+                            data["private_key"] = privkey
+                            print(f"✓ Exported private key for {name}")
+        
+        result = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "recipients": recipients,
+            "blockchain_status": info
+        }
+        
+        print("\n" + json.dumps(result, indent=2))
+        print("\n⚠ NOTE: Blockchain must be fully synced before executing real BTC transfers")
+    else:
+        print("❌ Failed to connect to Bitcoin Core")
+        exit(1)
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bitcoin-transfer-test
+  namespace: blockchain
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: transfer
+        image: python:3.11-slim
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          pip install --quiet requests
+          python /scripts/transfer.py
+        volumeMounts:
+        - name: script
+          mountPath: /scripts
+      volumes:
+      - name: script
+        configMap:
+          name: bitcoin-transfer-script
+          defaultMode: 0755

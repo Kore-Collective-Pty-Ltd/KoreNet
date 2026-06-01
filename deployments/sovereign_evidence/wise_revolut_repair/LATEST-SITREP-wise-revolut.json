@@ -1,0 +1,11 @@
+{
+  "latestSitrepMarkdown": "SITREP-wise-revolut-20260521-144916.md",
+  "latestSitrepJson": "SITREP-wise-revolut-20260521-144916.json",
+  "latestCombinedEvidence": "wise-revolut-repair-20260521144916.json",
+  "generatedAtUtc": "2026-05-21T14:49:16.090912+00:00",
+  "status": "PASS",
+  "correlationIds": {
+    "REVOGB21": "SOV-WISE-REVO-REVOGB21-62181218E5EF",
+    "TRWIGB22": "SOV-WISE-REVO-TRWIGB22-12488B4EADC2"
+  }
+}

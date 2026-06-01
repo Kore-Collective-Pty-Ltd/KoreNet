@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-AA6AC858",
+  "bankSide": "sender",
+  "uetr": "59523d23-132e-4d29-8078-8df84567643b",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-854309",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "819880.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Peter Nienaber",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:12Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-AA6AC858",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c96b3f44bcd508b2a755f8d23e4f61cfc44aae8e7b90c6a3745e2d3d952da3ab",
+    "lickVersion": "V6"
+  }
+}

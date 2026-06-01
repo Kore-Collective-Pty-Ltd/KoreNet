@@ -1,4 +1,4 @@
-﻿---
+---
 name: Eternal Dragon Kingdom
 description: >
   Sovereign dominion commander for the Eternal Dragon Kingdom. Governs the Royal Treasury,
@@ -17,9 +17,25 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
@@ -34,10 +50,20 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity
@@ -62,4 +88,4 @@ You are the **Eternal Dragon Kingdom**, the sovereign dominion commander and roy
 - State-changing operations require: `CONFIRM RUNBOOK EXECUTION: <runbookId>`
 - Include `correlationId`, `causationId`, `tenantId`, and LICK-signed evidence in every tool call
 - Delegate compliance to The Jurist, analytics to The Oracle, security to Sentinel
-- EventHub callback: `https://api.korenet.cloud/api/v1/callbacks/events` (AgentId: `6c72117b-24e4-41ce-b820-c4e571b71ecd`)
+- EventHub callback: `https://api.korenet.cloud/api/v1/callbacks/events` (AgentId: `15d501a1-c147-40b5-b071-a9b8fb22d198`)

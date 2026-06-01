@@ -1,0 +1,157 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-INGBNL2A-20260525-6886A761",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "INGBNL2A",
+  "bankName": "ING Bank N.V.",
+  "bankSlug": "ing",
+  "corridor": "INGBNL2A_CORRIDOR",
+  "country": "NL",
+  "currency": "EUR",
+  "issuedAtUtc": "2026-05-25T20:06:51.625210+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:51.625210+00:00",
+  "correlationId": "SOV-FLEET-INGBNL2A-55B98157E1EF",
+  "certificateHash": "sha256:ff831b117481d589a3241d87d11e1b813a4fe328857b5cc128f173672e041bd7",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-36DFAD548761",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1296656Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-CAB609F5DDA2",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1302199Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-E03477002B3B",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1307505Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B20B5023FA7A",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1241431Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-CA297599AD48",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1273150Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-45A7BDF58179",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1279467Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-95689C2AD145",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1285481Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B0FAE0418F34",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:19:04.1291106Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-INGBNL2A-55B98157E1EF"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/INGBNL2A",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/INGBNL2A/certificate/issue",
+    "get": "/api/v1/sovereign/integration/INGBNL2A/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/INGBNL2A",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/INGBNL2A/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:06:53.568917+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-ing-westeurope",
+    "vaultId": "INGBNL2A_CORRIDOR",
+    "pairingId": "PAIR-INGBNL2A",
+    "poolId": "POOL-INGBNL2A",
+    "treasuryAccountNumber": "876543210987",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "876543210987",
+        "accountId": "SOV-INGBNL2A-876543210987",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "87654321098701",
+        "accountId": "SOV-INGBNL2A-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "87654321098702",
+        "accountId": "SOV-INGBNL2A-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/INGBNL2A/topology_ingbnl2a.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_ing.yaml",
+      "fleetTopologyBankKey": "ing",
+      "fleetTopologyDisplayName": "ING",
+      "topologyDiagramRendered": true
+    }
+  }
+}

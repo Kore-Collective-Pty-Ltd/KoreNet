@@ -1,0 +1,211 @@
+bitcoin-node:
+  config:
+    dbcache: 8192
+    maxconnections: 125
+    network: mainnet
+    rpcpassword: korenet-btc-rpc-prod
+    rpcuser: korenet
+  enabled: true
+  image:
+    repository: bitcoin/bitcoin
+    tag: "25.0"
+  persistence:
+    accessMode: ReadWriteOnce
+    enabled: true
+    size: 16384Gi
+    storageClass: managed-premium
+  resources:
+    limits:
+      cpu: "4"
+      memory: 16Gi
+    requests:
+      cpu: "2"
+      memory: 8Gi
+config:
+  auditStoreUrl: http://korenet-audit-store.korenet.svc.cluster.local:8080
+  bankConfigSource: infra/helm/bank-overlays/values-all-banks.yaml
+  banks: AI,AAM,ABL,ACS,ATL,ABS,ACP,AIM,ABL1,ASP,ABL2,AAM1,AFS,ASP1,ACM,BOC,BOC1,BOT,BZM,BANK,BANK1,BANK2,BBL,BSS,BCI,RL,SAA,SCC,IIP,SAM,TCU,ANF,AIB,AAI,AAM2,AAM3,AAM4,AAM5,AAM6,AIS,ASI,AUT,AAB,ACM1,AIM1,AIM2,AIM3,AIL,AIL1,AFG,IM,BGI,BWA,CIF,BAS,FS,OAM,SCM,AAG,AUL,ACU,ACS1,AIG,ABA,ABA1,ABA2,ABA3,ABA4,ABA5,ABA6,AFB,AFB1,AMB,AMB1,ASB,ACB,ACB1,ACB2,AGD,ACL,ACU1,AAA,AG,AG1,ACS2,ACS3,ACS4,ASI1,ASA,AAM7,CML,CPL,SPB,SSB,SSB1,SSB2,FCL,CL,AFS1,AFG1,ACB3,ABN,ASI2,ASI3,ASL,ASI4,ACG,ACM2,AAC,ACB4,ACM3,ATC,ACH,AFC,ACM4,ACM5,AFC1,AUI,AUI1,APF,ACL1,AI1,AIB1,ACL2,ADC,ADC1,ADI,ADI1,ADI2,ADI3,ADI4,ADI5,ADI6,ADI7,ADI8,CP,SMB,SVB,STL,AAA1,ADC2,ASP2,ABL3,ACA,ACS5,ACA1,ASC,ASC1,ASI5,ASI6,ACB5,AAC1,AAC2,ASC2,AIB2,ASC3,AC,AHC,AAM8,ASP3,ASP4,ABL4,ABL5,ASL1,ABB,ABB1,AHI,AHI1,AHI2,AHI3,PSB,ABR,ABZ,ABS1,ABC,ACB6,ABM,ABB2,ABK,ABM1,ABN1,ABO,ABT,ABU,ABZ1,BBU,ACF,ADF,AII,ACP1,AIM4,AIM5,ABS2,AC1,AEB
+  blockerClasses: CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded
+  dashboardSnapshotIntervalSeconds: "300"
+  dryRun: DISABLED
+  environment: PRODUCTION
+  executionMode: LIVE
+  externalDispatchMode: AUTO
+  ledgerEventStreamUrl: http://korenet-ledger-stream.korenet.svc.cluster.local:8080
+  rollback: DISABLED
+  signingProvider: LICK
+  signingRequired: "true"
+  simulation: DISABLED
+  slaBreachLookbackHours: "24"
+  stateStallThresholdSeconds: "1800"
+  totalBanks: 195
+global:
+  environment: production
+  imageTag: 7.7.7
+  messageBus:
+    connectionString: Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+  namespace: korenet-umbrella
+  region: eastus
+  workloadIdentity:
+    clientId: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+globalmeshDashboard:
+  enabled: true
+  image:
+    pullPolicy: Always
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: 7.7.7
+  ingress:
+    className: nginx
+    enabled: true
+    hosts:
+    - host: globalmesh.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+host:
+  domain: umbrella.korenet.cloud
+  enabled: true
+  ingressClassName: nginx
+  tls:
+    enabled: false
+hpa:
+  cpuUtilization: 70
+  enabled: true
+  maxReplicas: 12
+  minReplicas: 2
+images:
+  api: korenetsacr.azurecr.io/umbrella-api:77.7.8
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:7.7.7
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:7.7.7
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:7.7.7
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:7.7.7
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  className: nginx
+  enabled: true
+  hosts:
+    api: api.korenet.cloud
+    bond: bond.korenet.cloud
+    command: command.korenet.cloud
+    compliance: compliance.korenet.cloud
+    crypto: crypto.korenet.cloud
+    globalmesh: globalmesh.korenet.cloud
+    governance: governance.korenet.cloud
+    one: one.korenet.cloud
+    openbanking: openbanking.korenet.cloud
+    security: security.korenet.cloud
+    settlement: settlement.korenet.cloud
+    treasury: treasury.korenet.cloud
+    vault: vault.korenet.cloud
+ingress-nginx:
+  controller:
+    service:
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: MC_korenetprod_akskoreneet_eastus
+      loadBalancerIP: 172.191.98.135
+istio:
+  enabled: false
+  gateway:
+    enabled: false
+    host: umbrella.korenet.cloud
+  strictMtls: true
+keyVault:
+  enabled: true
+  mountPath: /mnt/secrets-store
+  name: koreconfigsa
+  objects:
+  - envVar: LICK_SIGNING_KEY_ID
+    objectName: LICK-SIGNING-KEY-ID
+    objectType: secret
+  - envVar: LICK_SIGNING_ENDPOINT
+    objectName: LICK-SIGNING-ENDPOINT
+    objectType: secret
+  - envVar: LICK_SIGNING_TOKEN
+    objectName: LICK-SIGNING-TOKEN
+    objectType: secret
+  useCsiDriver: true
+mesh:
+  enabled: true
+  env:
+  - name: MESH_ENABLED
+    value: "true"
+  - name: GLOBAL_MESH_DASHBOARD
+    value: "true"
+  - name: BLOCKCHAIN_MODE
+    value: PRODUCTION
+  - name: REGION
+    value: eastus
+  - name: INVESTEC_HUB_ENABLED
+    value: "true"
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: 7.7.7
+monitoring:
+  alertmanager:
+    enabled: true
+  enabled: true
+  grafana:
+    enabled: true
+  prometheus:
+    enabled: true
+namespace: korenet-umbrella
+networkPolicy:
+  allowNamespaceEgressTo: korenet
+  enabled: false
+networking:
+  loadBalancerIP: 172.191.98.135
+  serviceType: LoadBalancer
+pdb:
+  enabled: true
+  minAvailable: 1
+replicaCounts:
+  api: 2
+  dashboard: 2
+  evidenceWorker: 3
+  pdfRenderer: 1
+replication:
+  enabled: false
+resources:
+  api:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  dashboard:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  evidenceWorker:
+    limits:
+      cpu: 4000m
+      memory: 4Gi
+    requests:
+      cpu: 300m
+      memory: 1Gi
+  pdfRenderer:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  snapshotter:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+storageClasses:
+  premium: managed-premium
+  standard: managed
+workloadIdentity:
+  enabled: true

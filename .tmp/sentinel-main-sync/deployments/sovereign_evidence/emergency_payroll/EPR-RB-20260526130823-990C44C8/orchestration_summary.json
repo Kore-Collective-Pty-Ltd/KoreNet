@@ -1,0 +1,25 @@
+{
+  "runbook_id": "EPR-RB-20260526130823-990C44C8",
+  "audit_reference": "2b17246887cd3d5c0449fc7d",
+  "execution_status": "BLOCKED",
+  "blocked_reason": "No account attestation",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP"
+  ],
+  "standard_bank_vault_status": "KIP_FAILED",
+  "kip_session_id": "KIP-STD-20260526-564AD105",
+  "korechain_anchor": "",
+  "eft_batch_reference": "",
+  "mt199_reference": "",
+  "phases_completed": [
+    "REGISTER",
+    "KIP_ONBOARDING"
+  ],
+  "employee_payments": [],
+  "human_bank_submission_required": false
+}

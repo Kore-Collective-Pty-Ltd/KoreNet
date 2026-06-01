@@ -1,0 +1,34 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-sentinel-forceclear-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+        - |
+          objectName: AppInsights-ConnectionString
+          objectType: secret
+  secretObjects:
+    - secretName: korenet-sentinel-forceclear-secrets
+      type: Opaque
+      data:
+        - objectName: FabricDb-ConnectionString
+          key: POSTGRES_CONNECTION_STRING
+        - objectName: ServiceBus-ConnectionString
+          key: SERVICEBUS_CONNECTION_STRING
+        - objectName: AppInsights-ConnectionString
+          key: APPLICATIONINSIGHTS_CONNECTION_STRING

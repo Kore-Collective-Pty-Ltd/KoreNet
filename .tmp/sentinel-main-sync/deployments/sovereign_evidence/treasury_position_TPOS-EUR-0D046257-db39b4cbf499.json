@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "db39b4cbf4995d629b1989993444b6e51167976db33bc023f1eb7120a7af71bc",
+  "evidence": {
+    "balance": 0.0,
+    "currency": "EUR",
+    "position_id": "TPOS-EUR-0D046257",
+    "rail": "SWIFT",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "540f5cccc1100da2a41704129c931a5fdd69f737071bd02b79c64f8352d22369"
+}

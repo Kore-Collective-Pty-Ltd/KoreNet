@@ -1,0 +1,37 @@
+{
+  "eventId": "evt-sample-approval-granted-001",
+  "eventType": "ApprovalGranted",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T15:00:00.000Z",
+  "source": "approval-orchestrator",
+  "severity": "INFO",
+  "koreId": "050126TX/33333333-3333-3333-3333-333333333333",
+  "correlationId": "corr-sample-003",
+  "stateHint": "RESOLVED",
+  "payload": {
+    "approvalId": "appr-freeze-sample-001",
+    "approvalType": "FREEZE",
+    "status": "APPROVED",
+    "auditHash": "sha256:abc123def456789012345678901234567890123456789012345678901234",
+    "approvalChain": [
+      {
+        "step": 0,
+        "role": "OPS_LEAD",
+        "status": "APPROVED",
+        "approvedBy": "ops.lead@korenet.cloud",
+        "approvedAt": "2026-01-05T14:30:00.000Z",
+        "comments": "Verified beneficiary change with customer"
+      },
+      {
+        "step": 1,
+        "role": "COMPLIANCE_OFFICER",
+        "status": "APPROVED",
+        "approvedBy": "compliance@korenet.cloud",
+        "approvedAt": "2026-01-05T15:00:00.000Z",
+        "comments": "AML checks passed, approved for release"
+      }
+    ],
+    "completedAt": "2026-01-05T15:00:00.000Z",
+    "totalDurationMinutes": 60
+  }
+}

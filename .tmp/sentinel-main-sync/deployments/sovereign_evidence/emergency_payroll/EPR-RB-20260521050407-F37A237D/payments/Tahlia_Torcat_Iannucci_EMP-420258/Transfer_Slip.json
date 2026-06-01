@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-25C1AFF6",
+  "bankSide": "sender",
+  "uetr": "75d50dc0-4f91-4241-a506-0965cb01f068",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-420258",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "26455.00",
+  "currency": "USD",
+  "beneficiaryName": "Tahlia Torcat Iannucci",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:56Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-25C1AFF6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f789f43b0c5210c493b1da8149aacc8393787f018329c7c858c42ebf6ca18616",
+    "lickVersion": "V6"
+  }
+}

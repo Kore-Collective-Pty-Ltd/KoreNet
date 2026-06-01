@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-F3E3CF44",
+  "bankSide": "sender",
+  "uetr": "397c15b3-e964-4428-8e8c-4f6ae2d716e2",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-388448",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "799800.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Oath Bonkolo",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-388448",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F3E3CF44",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "8ee465854548e4907a6d615cde843a670512a96c21621924f0a009d1be20ba52",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,117 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-DABORAZJ-20260521-D08F45AB",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "DABORAZJ",
+  "bankName": "DABORAZJ",
+  "bankSlug": "daborazj",
+  "corridor": "DABORAZJ_CORRIDOR",
+  "country": "",
+  "currency": "",
+  "issuedAtUtc": "2026-05-21T18:48:03.588134+00:00",
+  "expiresAtUtc": "2027-05-21T18:48:03.588134+00:00",
+  "correlationId": "SOV-FLEET-DABORAZJ-9CCC9C8587F9",
+  "certificateHash": "sha256:8c74c1adc8506b908ab1228724f575be5679ea08e017867699f7891309f5a965",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-490349D960C5",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2594368Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-2FB73553ACD7",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2599551Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2E37796E0C72",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2604856Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-F46844964225",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2532701Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-FD36A6469437",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2572934Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-48F2976D672B",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2578661Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-799218428392",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2583702Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-D70DC095BBB0",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:17:27.2588859Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-DABORAZJ-9CCC9C8587F9"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/DABORAZJ",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/DABORAZJ/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/DABORAZJ/certificate/issue",
+    "get": "/api/v1/sovereign/integration/DABORAZJ/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/DABORAZJ",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/DABORAZJ/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-21T18:48:05.061256+00:00",
+  "generator": "Scripts/generate_integration_certificates.py"
+}

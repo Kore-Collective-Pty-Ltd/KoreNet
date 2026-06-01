@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-1954CF85",
+  "bankSide": "sender",
+  "uetr": "34849f74-36fc-4de7-bf66-ff2e8629cfd6",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-128622",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "823500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Ernest Saunders",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-128622",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:54:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-1954CF85",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "de7b4caa9364de945d642bc7962225a5a64835bae8e58bab3ad9f6da25355f7b",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

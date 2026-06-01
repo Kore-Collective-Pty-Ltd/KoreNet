@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-01140001-9786-0a1b-03e8-000103f65b4a
+transaction_core,uetr,ABA925E3-B91D-C64A-5F77-2A785FCD921A
+transaction_core,trn,TRN-01140001-9786-0a1b-03e8-000103f65b4a
+transaction_core,amount,"EUR 160,000,000.00"
+transaction_core,beneficiary,Stanbic Uganda
+transaction_core,beneficiary_account,9030018774606
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20250924-05C538
+vault_evidence,settlement_tx_id,KESF-20250924-2DED286B
+compliance,certificate,CC-20250924-05C538
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,24092501/01140001-9786-0a1b-03e8-000103f65b4a
+assurance,release_id,REL-20250924155238
+assurance,verification_hash,5808aae709b50bf1f8937403c7fd01b4ead737037f7a9a7a760858a8caabcd92

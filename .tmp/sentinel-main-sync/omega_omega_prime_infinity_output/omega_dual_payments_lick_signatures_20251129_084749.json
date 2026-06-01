@@ -1,0 +1,101 @@
+{
+  "execution_id": "OMEGA-DUAL-20251129_084749-01BD4D13",
+  "signatures": [
+    {
+      "payment": 1,
+      "signatures": [
+        {
+          "signer": "BW Maiden",
+          "signature": "d40311358fe74c02cbde141c9f67b06a40b6e5b0da9dfe2455ee8d63c687d09c",
+          "timestamp": "2025-11-29T08:47:49.286702+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "General Benjii",
+          "signature": "63b432baacaf42530dc6517f1e3552264a7cb6b4b2b8a352aa306794d4c56717",
+          "timestamp": "2025-11-29T08:47:49.286702+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "Kore Society Sovereign DAO Cooperative",
+          "signature": "5a2c5dbe3f0fe076372834edddc901efcf8fecf8b3184a3eb1c3d42bdc41aca5",
+          "timestamp": "2025-11-29T08:47:49.286702+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "Notary Public",
+          "signature": "7362a8328e27bb1154cad097b4cc0f3bb59ec7d6bba484dae2992f46761ce406",
+          "timestamp": "2025-11-29T08:47:49.286702+00:00",
+          "domain": "settlement"
+        }
+      ]
+    },
+    {
+      "payment": 2,
+      "signatures": [
+        {
+          "signer": "BW Maiden",
+          "signature": "e9972accf84822b08bb0acde832bc7f63a8cdf475bb416458bf01b5399b9e852",
+          "timestamp": "2025-11-29T08:47:50.411840+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "General Benjii",
+          "signature": "f9deb0cb73278365ba35321b952629b3404fdb63673bc46876de7c0b06fff9a8",
+          "timestamp": "2025-11-29T08:47:50.411840+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "Kore Society Sovereign DAO Cooperative",
+          "signature": "5ccbc1ed63c489950fd7c68247a338e7dd44559c01402b7acb574462a4bacb99",
+          "timestamp": "2025-11-29T08:47:50.411840+00:00",
+          "domain": "settlement"
+        },
+        {
+          "signer": "Notary Public",
+          "signature": "bc2d46b24422c555b7d5183515c3e60df00fdaba513a31f21265dca56e50291e",
+          "timestamp": "2025-11-29T08:47:50.411840+00:00",
+          "domain": "settlement"
+        }
+      ]
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:33.641854+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:33.641864+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:33.641868+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:33.641871+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

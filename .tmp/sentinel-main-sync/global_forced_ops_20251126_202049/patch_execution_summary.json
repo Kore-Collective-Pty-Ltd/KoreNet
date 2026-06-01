@@ -1,0 +1,3816 @@
+{
+  "session_id": "GFO-PATCH-20251126212239-16B3837F",
+  "original_session_id": "GFO-20251126202049-2B62CA61",
+  "timestamp": "2025-11-26T21:22:39.170754+00:00",
+  "mode": "GFO-REPLAY:MODE=PATCH",
+  "canonical_operations": [
+    "FORCED_POST",
+    "FORCED_VISIBLE",
+    "FORCED_RECONCILE",
+    "FORCED_ACKNOWLEDGE",
+    "FORCED_CONFIRM",
+    "FORCED_BROADCAST",
+    "FORCED_VISIBILITY",
+    "FORCED_COMMON_LEDGER_MERGE",
+    "FORCED_SETTLE",
+    "FORCED_RELEASE",
+    "FORCED_CREDIT",
+    "FORCED_VALIDATE",
+    "FORCED_INTEGRATE",
+    "FORCED_SYNC",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE"
+  ],
+  "tail_operations": {
+    "operations": [
+      "FORCED_INDEX_RESET",
+      "FORCED_NODE_RECALIBRATE",
+      "FORCED_FINALIZE"
+    ],
+    "transactions_processed": 138,
+    "operations_executed": 414
+  },
+  "patch_operations": {
+    "failed_transactions": 0,
+    "operations_executed": 0
+  },
+  "broadcast_verification": {
+    "operation": "BROADCAST_VERIFY",
+    "operation_id": "BCAST-VERIFY-20251126-AA07E0D7",
+    "status": "EXECUTED",
+    "standard_lick": "207107d108864157a8e765b129bb14f4dba596f5f40e07e24ed0c9b61ca781c3",
+    "universal_lick": "a8c44baf8ba824b4d3b5b26f941805fe67282cce20ffd073e91face2de1cb1ea",
+    "sovereign_lick": "7b7712bfa2382bcf15a1096929042adefd08d2febb88941fa3021d15450654e0"
+  },
+  "visibility_confirmation": [],
+  "tail_results": [
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "operation_id": "FORC-20251126-7AA34794",
+      "status": "EXECUTED",
+      "standard_lick": "29595c7c391e231bda1bb79ef81f74c31868ac68e97850426a3a89908014e566",
+      "universal_lick": "f4072860692817e8670339ccd47dfcbba6b0c3f8fdc2c03443f2481a13eb8ee6",
+      "sovereign_lick": "a13554fca06ea9f96009e41c9dd7b7da2ce4debe2ccc535e36b47e8dfbe21f58"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "operation_id": "FORC-20251126-E23AF7DA",
+      "status": "EXECUTED",
+      "standard_lick": "2bf0e6fbac2330896dffcbac33419a814bb7aa9da42bf9cde068157f9e9a5b0e",
+      "universal_lick": "e93623b40abf8ee98c20e68c76173c485ab59e782a474f1a55e459426712ec57",
+      "sovereign_lick": "b65488a6bedb6ddc9819647726db275a2c1c52bc3027233cd93aa4a3b71aa5b1"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "operation_id": "FORC-20251126-2EE25045",
+      "status": "EXECUTED",
+      "standard_lick": "877841080eb22a6a9a87ec0e72d3f85f7efb839843f397178d9fa0a417564ec8",
+      "universal_lick": "0866618525e10d2076ca88415b35e10c51358fff1d86125999b909428bbd3eea",
+      "sovereign_lick": "274015f27acb07d1f108522e064a87a37ac2fbe75f54fa07913c0d12ec0c400f"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "0f0c9fa1-ae1e-40db-96ad-7a00346d36b1",
+      "operation_id": "FORC-20251126-FFABA64F",
+      "status": "EXECUTED",
+      "standard_lick": "7bf3a7e77f2a1ef2bdc8b9483c757e6d3e829fbb72239decbb6184074fb6118a",
+      "universal_lick": "48395552a67f1f8a75642cb870ff473abe23988dc294486eb3754bbba4c55baf",
+      "sovereign_lick": "4a578aee75e1e69f085b77bf93aaa5f214d94a079d32f27a309d797a8e4cf6e1"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "0f0c9fa1-ae1e-40db-96ad-7a00346d36b1",
+      "operation_id": "FORC-20251126-0BD98D72",
+      "status": "EXECUTED",
+      "standard_lick": "19c7214cc95b846117072f94a223d448e09536d57e894ff2cf5c343036f6b8ed",
+      "universal_lick": "2500f6922b96df0891907de040141f333e76b8c47bb87e332933ad06aa809999",
+      "sovereign_lick": "86ddd21a21f16aca7eeba7fb1f3e444cb8da6054702e1715c4321f0ec9ccb5ca"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "0f0c9fa1-ae1e-40db-96ad-7a00346d36b1",
+      "operation_id": "FORC-20251126-98EE5313",
+      "status": "EXECUTED",
+      "standard_lick": "cfe5a83d0e2c4be0f99d252ebc9038127be4f5ce8145be40f5ad52a316409c54",
+      "universal_lick": "1592da298d0342c4ea3ec3662acd7781189919cacb2a4daab3331e005b4d7dc5",
+      "sovereign_lick": "5bb8afc11d06f3e38610efae297853fc4a78c789abc6c81a78571760ad843962"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "operation_id": "FORC-20251126-D0176C49",
+      "status": "EXECUTED",
+      "standard_lick": "ca6ff8fde43774d4a1e3bf257031df45e74191eae1f503a67d1913b546ddbc8a",
+      "universal_lick": "4ab275f03556efbe16725393f1eec84330777c6b003904b954f9eba163a0cc12",
+      "sovereign_lick": "38e7ee899a43b1e39725e426cfceafc9628643cde2ee68d606f1762640856af3"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "operation_id": "FORC-20251126-A4EAFC04",
+      "status": "EXECUTED",
+      "standard_lick": "09c85400d2bd241ced144cfb5ebed64c5e378cd92b0607b522667cec7fd895d5",
+      "universal_lick": "8a65c78df5b23e8a08aa7d6e59b500b8e7d6f7672751ac62bba9f89622b001d3",
+      "sovereign_lick": "f520a600eee56b50df31d644133924450d7f0a16318a51da02bdcb5e5549476e"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "operation_id": "FORC-20251126-FAA02840",
+      "status": "EXECUTED",
+      "standard_lick": "0ff37509ffb9d172f86930c0be3405c86a4cd14c8f266b1de660b301c2be49e6",
+      "universal_lick": "783b3ec9de455cf8b5845e6eb69fcf9205ef82950748c07e603324ba9dd9ba83",
+      "sovereign_lick": "71e608d52ce4387b6e0d8fdfd3a7aaad7117c8b1ac2ef60f242349fcbaaf60cb"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "a3993587-4a2b-46fb-8df2-81806b5d7019",
+      "operation_id": "FORC-20251126-1167C33E",
+      "status": "EXECUTED",
+      "standard_lick": "ed4ecc32e9ea293ae9658da005e24da3be0dc369c15cf76f830d6f6746d0af77",
+      "universal_lick": "ce2d24ebecf11746cca90c1636e35818844a3731502ac39bb3f76bea4e86982b",
+      "sovereign_lick": "ea27749002a4cab8341641296acc56f76f73c58361c4c4c0c4a060962fe23472"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "a3993587-4a2b-46fb-8df2-81806b5d7019",
+      "operation_id": "FORC-20251126-FB4859C9",
+      "status": "EXECUTED",
+      "standard_lick": "e29096210eeece2ae2d7990d1c42c6f3c5e270f5b84a1d999814a431bd16768a",
+      "universal_lick": "b8cd2b546db574f1629b42e5ed3f92e0fb3be58874d5b37a58cf1931d39c8ef6",
+      "sovereign_lick": "ffc881bcb86797cbadaa79a6cf4afd7f9134ce13b26c8dc2370c2570f71535a4"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "a3993587-4a2b-46fb-8df2-81806b5d7019",
+      "operation_id": "FORC-20251126-DAEDAA8D",
+      "status": "EXECUTED",
+      "standard_lick": "a302e8ccd789cd6a62825c42a8da535d3d5fea17894950da2410d0f6192ca489",
+      "universal_lick": "ff721a097cdf740ad04bf085798903cd53dd15a1b1ea5647319a450d09d8fb33",
+      "sovereign_lick": "2b558ea58153efb0d0bad18a6c2b160f4e7076df8f63cca5af381a32fa8e8bdb"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "operation_id": "FORC-20251126-B87F1971",
+      "status": "EXECUTED",
+      "standard_lick": "42345204a68305c6029bf118873d7873e55165f2b6655ea99c886bcff4d28d19",
+      "universal_lick": "e692dceb1aad9c137a57bd4c009869bd867e60ad91eb4ffeaea57a1ac5088ad6",
+      "sovereign_lick": "9d03aec3e2a5fd23e8c5a5a440edc460d2439da43b9ef9903f352c150985de26"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "operation_id": "FORC-20251126-A367509F",
+      "status": "EXECUTED",
+      "standard_lick": "d898648088701c3e807d958b89156605d2af376955f24750f11183d266f658e4",
+      "universal_lick": "9ce0b02074909204b81419a718a0ca2deb4b0090c636e286f1c2975dd7786639",
+      "sovereign_lick": "eba627d6e5d6d87ecf053656a43c519c8d7577119deaaf52e081901a53f26539"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "3535cfaa-38f5-4a8a-a88b-b58152bf4303",
+      "operation_id": "FORC-20251126-C242C1DE",
+      "status": "EXECUTED",
+      "standard_lick": "f66af23e34a964ebdb347e38dedfbf044000cde04ec6e5fc5e70de8117a77007",
+      "universal_lick": "665e24233e5f873476c122f3158f9c7ecd53a88277ea4880aeb81f0efb0dddd6",
+      "sovereign_lick": "d4ab5f809001f497383252deea4ec6b720b5840845dfacb7a09de7882104f944"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-17FBE0235654",
+      "operation_id": "FORC-20251126-BE136CFA",
+      "status": "EXECUTED",
+      "standard_lick": "a56f81617017fe54f77fc610e821bfdbf47dc08e8a33989c32d80323a0da0849",
+      "universal_lick": "fed75f49dc57529b98f658effd1c22ab4892ca35af969b750ea41ef6c552282e",
+      "sovereign_lick": "013229701ae079974f39328ca90d19d27f498880904c91ecdd85c939e5bfdd13"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-17FBE0235654",
+      "operation_id": "FORC-20251126-1176DD5A",
+      "status": "EXECUTED",
+      "standard_lick": "943bce1c13bdec05c0a4dcffc25e345c0d5d3a07333b881a761a947dbac6f581",
+      "universal_lick": "d0eba2447a002c972e15c0e25c9642a1634f16507fb166c1bfd149ba0591c3e5",
+      "sovereign_lick": "f1e39c3f791d28ae3c09b3f6f734384acd5b71f303f40376ea0db1f29f291370"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-17FBE0235654",
+      "operation_id": "FORC-20251126-A86E43B7",
+      "status": "EXECUTED",
+      "standard_lick": "b90c78ae363ce2e01cf89ec3d7be229aad6a889be63baf1fae4d22ba375a966c",
+      "universal_lick": "942e506477735fd99a2044e3927bd196aba0c0d773b7325f8df446606e171315",
+      "sovereign_lick": "2cc00f2a010548b2584f954a44803a25c9c0ef7de66db6c97287910770b2e8e8"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-11F5EDE98238",
+      "operation_id": "FORC-20251126-7A62BA07",
+      "status": "EXECUTED",
+      "standard_lick": "d6ba6fefb46423664c68b0031ebd7866c0460ccbf461155caee16579a18cf2a5",
+      "universal_lick": "cc5e3fabc9182d5e9af66162568db02429df068537e094b90aefde24fd797caa",
+      "sovereign_lick": "463345716b88e3b8142c8f45a7aa8de8344c1e79169d45e5d6e7170c8d5bae0d"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-11F5EDE98238",
+      "operation_id": "FORC-20251126-88C46541",
+      "status": "EXECUTED",
+      "standard_lick": "4186bf4548aa1606257415ee0107dbe712b5e344d242752d45a37804968f5736",
+      "universal_lick": "d5b37777eac02e0f705479c07e6d22785e88cd4d38d1e7a0d14860cd33938fdb",
+      "sovereign_lick": "1d92556374709d428cfdc408f16939c2a6f6aba6295b293f00571290d9ecabef"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-11F5EDE98238",
+      "operation_id": "FORC-20251126-BA3C9F2F",
+      "status": "EXECUTED",
+      "standard_lick": "637751bd215604c08e71b80b08dd0b91158490fbe8649ea9b997215cddb48a84",
+      "universal_lick": "13fd4266ae83c51fa0ffd3fcf0178c215440846bfd789feb0ca030a3a1493546",
+      "sovereign_lick": "88d109a38551452eaa0fdfec22d1baa4809d78d08a5d4c6c1566243dadbcd6bb"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-BACEADCF0A2B",
+      "operation_id": "FORC-20251126-CE746EE0",
+      "status": "EXECUTED",
+      "standard_lick": "c9d132177d2dff32bfd34c3a1e11e8af5fb37699541cc60cee9fc9aa4c6d7180",
+      "universal_lick": "6f5a30e0ecf4aee67425e47b0b659792366fede4d06bc56c835d909811a84cbf",
+      "sovereign_lick": "7b61d4cddd1408fe7c920a0e0bc315a66dd022922d82a76b2f94accf3125a314"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-BACEADCF0A2B",
+      "operation_id": "FORC-20251126-DD5649B9",
+      "status": "EXECUTED",
+      "standard_lick": "5d89a7bcb3ef0c58ade0ffe680dd09af6bfacab580776d17fc915d6224526eed",
+      "universal_lick": "0e9518209499da02cda30cc792d3c3aea08c60b7b2a3866df8a258c5ed588aac",
+      "sovereign_lick": "342bbde5df9ce44373485d13921daee5d531ce45cb33aa8fead6fcdcc0547941"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-BACEADCF0A2B",
+      "operation_id": "FORC-20251126-6C985FEB",
+      "status": "EXECUTED",
+      "standard_lick": "e611c8bde4a2e7ebb0e325fdfb32872263a0fe1f5ec1bf023c8b366bf2e0f8eb",
+      "universal_lick": "bc62bbd5c8af325d248f688907f6d406a5f8384e51636aa31c0999c866af9272",
+      "sovereign_lick": "39da463f84a3237becfcdcf02b47472fbd526c1e7c9fc0000f1f22c057eb769c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E05321664F2D",
+      "operation_id": "FORC-20251126-127FF38B",
+      "status": "EXECUTED",
+      "standard_lick": "1aaa581c71a2f7cdd6ed3deff220d4919bd1d85eaab2a1b08ea274903948a33d",
+      "universal_lick": "0666121ff2f1c2953553d6a2c2053cec55f698fbd26a7d4b4c1a6e7117bbe0a9",
+      "sovereign_lick": "b62dc6dd573d07e7523a38333d3df1a61459720713b6eee92089e075aa773618"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E05321664F2D",
+      "operation_id": "FORC-20251126-E6F46945",
+      "status": "EXECUTED",
+      "standard_lick": "dc98d53c68aab419c94fa33f9b529c16c4fa49959d0ef1fcc6cf5d51cb9fd5a1",
+      "universal_lick": "11343122f8c7999d955480663b3b0a102b38b2c1e99015179b498646eccef834",
+      "sovereign_lick": "236c7dc31ad496caa3ffbe30630ced1b6f0d0b4a033445120345bac8bb5b38c4"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E05321664F2D",
+      "operation_id": "FORC-20251126-CB0F3E6F",
+      "status": "EXECUTED",
+      "standard_lick": "51ef4b7c09540233ec94da8649ed7426a652b3ad38a36a816e560a566bc67a6b",
+      "universal_lick": "d00e02f0f6470b25fcfb7c983c72157ae204667aff166505ae876d2f0ebae463",
+      "sovereign_lick": "dc767eddf85ca0760b61f3441ab3eb10dbddac163c400e3db4c079a6c96b0274"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D212D7FC5C4F",
+      "operation_id": "FORC-20251126-6C5051E1",
+      "status": "EXECUTED",
+      "standard_lick": "2079a1be8e42839afea28be6ec0cfe85bc24b64938a93f9d921014ee2705efb8",
+      "universal_lick": "a955db4d9ab2fc077ccd8d539d3346dac2b3742bf9655c2d8523c8c94c513f35",
+      "sovereign_lick": "7390addb9503630f255e958f5d324bf97ca2325b24f8a1d9fa6c282dc7f2c099"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D212D7FC5C4F",
+      "operation_id": "FORC-20251126-DB62870E",
+      "status": "EXECUTED",
+      "standard_lick": "d6e5cee46d058e9e1734e0521f6f32cd408d13f7283dcc0895a1ceeaa96d4401",
+      "universal_lick": "6463da48c956501cf6da90919efe53fdc420fb685fb6a5d2b3e136b160aa56d0",
+      "sovereign_lick": "7e93bf8c7f529d326ef2e6b3f38065721498f7e80ebbef72cdaa6c45d7b267f5"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D212D7FC5C4F",
+      "operation_id": "FORC-20251126-9A28FB84",
+      "status": "EXECUTED",
+      "standard_lick": "96f8e3759954aba809fe0b63ea389483c9fb07425687b67a8977f4902ebd0088",
+      "universal_lick": "5734998e5f09db943a3d485a18ca5d58eb89b134202fd465a1085e0c2fcc48c2",
+      "sovereign_lick": "2a1bf6269d4998d031450f27e14aba32a2a865077d1bc82d1b6af5f6e2296dec"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TXA001",
+      "operation_id": "FORC-20251126-798AB142",
+      "status": "EXECUTED",
+      "standard_lick": "6d86047d451f4ff57efe44d9f2d78b72dba287ef946f5833cffb5d4356986017",
+      "universal_lick": "4baea730058b0fa70f79326374a146b957ce743b2ed78372a82b34cae601ed0b",
+      "sovereign_lick": "cced86dec55e20538e8a539cbd31848616ca5599ca1123935a6b1717e56d820a"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TXA001",
+      "operation_id": "FORC-20251126-0E374D8E",
+      "status": "EXECUTED",
+      "standard_lick": "46a0ba6524e0aeb503c57ecd932212a1cb4cf1a538aef8c8ca6ef20561fc8b11",
+      "universal_lick": "07463323ac3ac07e1e2a0cbb8f13a5589ce785354ff5dfd322bfb4fba5955fd9",
+      "sovereign_lick": "72425ed4ab75fdae11d13022c51aa3babdc45b195abf9c17ef639fd6773007da"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TXA001",
+      "operation_id": "FORC-20251126-2DB6C310",
+      "status": "EXECUTED",
+      "standard_lick": "ef138313129ba0b61eedc48132f93dd513f427b6852e8c5258da156f344a69cc",
+      "universal_lick": "93080603a4c9aaaf71e183977dfd0b561afebdd98c692dfd7f4d95546b2439ee",
+      "sovereign_lick": "5dc06377625d446b96f2b05e663b077671ecaa811670997026340b733b7de4cc"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TXA002",
+      "operation_id": "FORC-20251126-49044089",
+      "status": "EXECUTED",
+      "standard_lick": "7f599e9ac8f8435524843139353e704ba78bec20fdaa3632d706ac9b6476f787",
+      "universal_lick": "e690b8292847556d50f7ca7db89e21eb0ce3e8dd9e8756664e637284174983f3",
+      "sovereign_lick": "3dd6788d7246d7ca6fac8873c4f8c5ea74051660dc937a690dddb345e40078d3"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TXA002",
+      "operation_id": "FORC-20251126-E58F06D0",
+      "status": "EXECUTED",
+      "standard_lick": "1867282f7b37df504610dac503ac0bb84eab559150c4c5f817c3fe7de7512fca",
+      "universal_lick": "99b5614b5b5c342ba4aabfbfaf25053db0f34be666791d19df1f4c57fec36a2a",
+      "sovereign_lick": "c1b05e43991de0229f2e3848481c068b00914ec470dff08874601588540cbf4e"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TXA002",
+      "operation_id": "FORC-20251126-EE1F5846",
+      "status": "EXECUTED",
+      "standard_lick": "3a972ad6c5033641127b66f65ae8089292d321632c072b3c5ce2596b4d462117",
+      "universal_lick": "902435140bd53cdb83e761a81e77d8513c73799e03a6c3fb98f354b32ca69e69",
+      "sovereign_lick": "26056c78b0b686b130280baa0b0ec767da4aa5172fb068cf0cc9553610759020"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TXA003",
+      "operation_id": "FORC-20251126-05485036",
+      "status": "EXECUTED",
+      "standard_lick": "61bb3ed46f555106ab625ed26d799dc53c3b6d49a657c88409f2c20ce12361a7",
+      "universal_lick": "391b95ece14262be56ceb9cfda578df24935356b3f2f57cc8a409e3c71a17d60",
+      "sovereign_lick": "8b1d8206f601c7a5a25bc90868a7b065f7b75de53d88aee560295d2317357604"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TXA003",
+      "operation_id": "FORC-20251126-BF78F694",
+      "status": "EXECUTED",
+      "standard_lick": "67ef1ddd9a641397fcf5cf1b6b01d1af7ff4ef763d97fd6946e38a7bd73c916b",
+      "universal_lick": "3be02c752f8317c36d5b839b51f45d9edda4f8c7f2c930de5420075f42c71055",
+      "sovereign_lick": "1b3fafa0d279782ec3a0fdbb490b61983ae9a281ffa9e4e73e98bbb6ba6f1e34"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TXA003",
+      "operation_id": "FORC-20251126-476865B8",
+      "status": "EXECUTED",
+      "standard_lick": "c702dd0e37b99bb5f058abf7a9d64e176a8b518796f5a0eddc9b8361ae428d9f",
+      "universal_lick": "30dde2fe59f1506be24e30837f65a6fc860ec5bda6c106a70097ce9852cd74f5",
+      "sovereign_lick": "d0dd7331d0dfcfc706c53d134541eb3d7caa8dad5fe18b9794da8b0224488960"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TXA004",
+      "operation_id": "FORC-20251126-A2C41256",
+      "status": "EXECUTED",
+      "standard_lick": "fe2a9fbd4e3c6c114dac7685228932589f63aaf29aab33eefd87b8b6a962933b",
+      "universal_lick": "8fd3f7018ba056bd73b425a2f439254659c06d976242e98ecc709abb17017785",
+      "sovereign_lick": "cd1d0279a0c0e85fac4931f953d01cae91a09bb5d91235db1ea66b2d92a98e09"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TXA004",
+      "operation_id": "FORC-20251126-A573DEA8",
+      "status": "EXECUTED",
+      "standard_lick": "e9b4bf35cf8304c96eea8e3b4786b748b07e6ccf29cb23361eb4aaf338da017a",
+      "universal_lick": "68985a2d448b5b33450106bac9bda54321586b6cea518c060b73676d6e80a52a",
+      "sovereign_lick": "26ee9414e69b6a3540aa29ac391caceac051e4e9f08c406abec1515de256b6a3"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TXA004",
+      "operation_id": "FORC-20251126-97553694",
+      "status": "EXECUTED",
+      "standard_lick": "1af4c6b939eb0bf0fa25ebc85d268015ea862b930b0e1ce0a60729e67b1b815a",
+      "universal_lick": "6966f7e710b80cccad84253562c4d0d569647bd89cc9d0d86b3d3919973717d7",
+      "sovereign_lick": "7911ce0f6e3cecae196390981889135f239d472bb4bf7087e1ac562f176fa72e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-75684EFFF795",
+      "operation_id": "FORC-20251126-B6B9F3ED",
+      "status": "EXECUTED",
+      "standard_lick": "e6e3c17ebebc6095dc066b6ac3c1e6967fd2070f9651b6fac53f9cf1255d3dd3",
+      "universal_lick": "f7bff82203b7ca5279efba91a741ccf438ee14a940a20606a7ae1550ced8970a",
+      "sovereign_lick": "8c795c7f34f1ab11447a66727db8f831c51b7d97a941ebebb624d35945fe568e"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-75684EFFF795",
+      "operation_id": "FORC-20251126-A5587E2A",
+      "status": "EXECUTED",
+      "standard_lick": "43c4132019b8906ee267f97bd4b38fd04168bf527c97aef7030d742440502577",
+      "universal_lick": "c3b981befe409be4e4180e661341a57f58cc3b5284901614b45db5a1afd2d375",
+      "sovereign_lick": "c84e8a429cbf1842b0b0527960bed1e04f65e7f89ba073a1aaec28d4a75ab143"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-75684EFFF795",
+      "operation_id": "FORC-20251126-2E366B28",
+      "status": "EXECUTED",
+      "standard_lick": "350752fe0e8caef6a8cbc926db93b926d540ed3af14bb3fc18c190cd351bb764",
+      "universal_lick": "09b7296a1e16a3c545f9163f5d64f92f66e00f21af894f779733c7e69e79cc86",
+      "sovereign_lick": "4c33af3f746d1aef86e1ce429348bddf3fdc5cab9c98643e750bf926c068a3bf"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-9086AF36BB56",
+      "operation_id": "FORC-20251126-BFEC40BA",
+      "status": "EXECUTED",
+      "standard_lick": "8cc3b513796967efb4c0724ccfc631b1dcdb4c08dce8c0ef2041f4ea40ff63b1",
+      "universal_lick": "dd6e2cfea7efdf77f11ce312b8af3f6cbec581b39f451cc25a09a1316930c3c5",
+      "sovereign_lick": "4f0dffd1b8cdc95e3122025be44ad5dba6202357661c7571df8d3b38bfdbb7e4"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-9086AF36BB56",
+      "operation_id": "FORC-20251126-AD6F5645",
+      "status": "EXECUTED",
+      "standard_lick": "9978a267f6086ad7526412f6c5b37961fe14368ec57c6c45d1775bec4fb86705",
+      "universal_lick": "78c8af6f119a56c080b841911d233eeb69561f6a77a3e22e142134129bf0a47f",
+      "sovereign_lick": "1680602dd3fc48214d5958d008fe79dc8e0cdac70a1c17b67e6e7eab0dea3351"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-9086AF36BB56",
+      "operation_id": "FORC-20251126-ED6FB467",
+      "status": "EXECUTED",
+      "standard_lick": "2ab74b6c6072a4c138e9e2f71e7e6558f236a7cae3409595e84769dcde8583cc",
+      "universal_lick": "bb41d039d515cdeaef1b533424f00d5408a22971dcfc147d2d2bc05785001b98",
+      "sovereign_lick": "25b68fa5d94a8ef80ba9a79da98a23c4fe52606fa268a49cf4b9cd772fbe7515"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E8E30553122E",
+      "operation_id": "FORC-20251126-584302DA",
+      "status": "EXECUTED",
+      "standard_lick": "c746a5bf35f2c83d8573186cb0b2019b91d575aa8800c025f44c4e79f2238135",
+      "universal_lick": "eb2d6ebb7339f229b8e14a4f5e64ad4158eba6b6418b9de9f38b0f4293da3b13",
+      "sovereign_lick": "864bcd490954febf14105529f3ae0747cf4c9a6fac61175d55ac96a139c20492"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E8E30553122E",
+      "operation_id": "FORC-20251126-DBFD0A8B",
+      "status": "EXECUTED",
+      "standard_lick": "a52041600e8ae5dec8857dd172f5b1b6d4359f59747b9a2737de4c713802f76b",
+      "universal_lick": "7894144f38a4df5ee7a4634badc07e1102d1cb3499a425c4ec231c21dec3b464",
+      "sovereign_lick": "e18f39fabc26374952f40756fb857f4f886783e61da8e2334eacd7890222bb64"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E8E30553122E",
+      "operation_id": "FORC-20251126-9121FB81",
+      "status": "EXECUTED",
+      "standard_lick": "1428a0d3ca595d8ea4a176111d50edeaf1981c1877fe8e153da5a60f1e7ab8ed",
+      "universal_lick": "805fbcb12a7269ae139286733c55a4a1f0d9827cb2c5ec86996959b71e58a32d",
+      "sovereign_lick": "9f14ce552eb89ca394778056ce2d52cf64e30b775af524f30c20df5b54669007"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-01D09E0CD61C",
+      "operation_id": "FORC-20251126-94FC3611",
+      "status": "EXECUTED",
+      "standard_lick": "0ab8a6193481bcce0e8b0e772abb44d518ba3f90ed2ec1166db5faf4381c3e2b",
+      "universal_lick": "34de7eab84c07da181de37a8ae13b78d389131aaad62592eef7567c99ac5668d",
+      "sovereign_lick": "ae053b845aa76717ac2e39fde94d854a4e311a5e3465ae83503e02d0c5e95845"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-01D09E0CD61C",
+      "operation_id": "FORC-20251126-B64ED994",
+      "status": "EXECUTED",
+      "standard_lick": "2a8d0b78e77fb8a28328e1e51c9fda3bf71a7c287aa6b028546c0a928aef27ed",
+      "universal_lick": "e84e6aaa5f257187f63f286ff24206b532eee86a59cc7903eb3f9c759a1db541",
+      "sovereign_lick": "aef2deed1b90d9cb6d62f216f08fee9a37a2f529ba5398b922baf91c36426859"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-01D09E0CD61C",
+      "operation_id": "FORC-20251126-6C1AB585",
+      "status": "EXECUTED",
+      "standard_lick": "d4b6d845118c32e4632d236012550c016a59bc8fc9d7b83f17960d2d76ce0c7f",
+      "universal_lick": "a2fecea7b6681b96ce7888e3026b8cdefdda36650588f43b3c930699181e7665",
+      "sovereign_lick": "a1abbe7f43571503daf090683644fe4fa758eb8cc731a91ecf2f4ce0d1cd479a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2DA05E134E87",
+      "operation_id": "FORC-20251126-3C9E2BD6",
+      "status": "EXECUTED",
+      "standard_lick": "fb357d18029d28cfc1738c2ed5bb1559c5de711f8a9feb0c89e8d1675ec921c9",
+      "universal_lick": "314ed656faf13843902b9df4493463300ef1ed61d12173936c5f48a561908bf9",
+      "sovereign_lick": "142000cf98156aa62698dbcae2f43244d16688cceb209049a1d22e1f8539541b"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2DA05E134E87",
+      "operation_id": "FORC-20251126-BEC9C0AD",
+      "status": "EXECUTED",
+      "standard_lick": "aa5c5db497e6afa707dfc2cd5249a1c2b083dd3de6be1c4de811402c83a36db1",
+      "universal_lick": "864357d96c6dea63a02877d4a91c63e8ec6df34081508a1648147084beabed63",
+      "sovereign_lick": "d810554f653f9d708998c281fc8a5b948a554b65a472c550c0ea820cc4ceabf2"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2DA05E134E87",
+      "operation_id": "FORC-20251126-8FFA01CC",
+      "status": "EXECUTED",
+      "standard_lick": "28e36dc33c6a25e5269852162e7ad71584da474dd979f08edf80351937d51dc3",
+      "universal_lick": "3e0ab236521ef3b031dc6ebeafd831582ab69e65ea75fbd1294d607295e89998",
+      "sovereign_lick": "5d1d2cfc62f0b64e92a3717926f3d193d4772bfcb88d1e123639e148b2f8acef"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-0A066A6DEFEF",
+      "operation_id": "FORC-20251126-74176244",
+      "status": "EXECUTED",
+      "standard_lick": "e6fa9dfff9f56a38b25cc2d1225627b01691aa4554ce5a0e2575d4ed8ba2a18e",
+      "universal_lick": "3ae171004349a3a5abf70f27a23862229089de71c680003ec23ed2fd1ecee001",
+      "sovereign_lick": "adaeb89de14114466b7f6a089763f2e22edc9d5c0626366cde82d9ed206cf4eb"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-0A066A6DEFEF",
+      "operation_id": "FORC-20251126-1004F067",
+      "status": "EXECUTED",
+      "standard_lick": "63fdf1d271c04ffed6493c8f144129d1d54b087e0eaab94bc1da02c9d114da3a",
+      "universal_lick": "65c088ecbfbe32e82bd6484d797e1763f8b2ce2561eb162daf91b48bc8ecfca2",
+      "sovereign_lick": "6e3b9cb9697c541780167983004c08ef9677cd805a27db87cd7ddb1c385b359c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-0A066A6DEFEF",
+      "operation_id": "FORC-20251126-835E54A9",
+      "status": "EXECUTED",
+      "standard_lick": "dcb4c787ff19fed85dcb9f21c2ec5970e6157bef547fea1986bfb55099727b85",
+      "universal_lick": "21eb08ea35ee75fefc347fd85063cf6f5b83dded807c05720c5ea9f842e0af17",
+      "sovereign_lick": "7a1e30962bd16c2da157c6eb28664ac4b89eb97b8e44a8664c023133c67b1d83"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-1F34B13DB03C",
+      "operation_id": "FORC-20251126-8AAB010F",
+      "status": "EXECUTED",
+      "standard_lick": "48937dc86d0445dc32dbe6ad0cf49b7ef5f8d01b46e9d5e769a0cb7fab2c506c",
+      "universal_lick": "24f9a25891e6582289227f591717863aad14bfb20e5b54d299cbc2f86f3ca2ca",
+      "sovereign_lick": "cdea5dc1360c56a85224d155412aea99cedaf9a0c5d206caf4423dc700fbbb30"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-1F34B13DB03C",
+      "operation_id": "FORC-20251126-6B75343C",
+      "status": "EXECUTED",
+      "standard_lick": "a00a12f8c33d7d005a5142827f85152680ffe81ce1f1258f101a6502c0c783e4",
+      "universal_lick": "48e44bb8e8fcbd4b449f2c6e137eee8bee1b355182142984af5dc266afaec63e",
+      "sovereign_lick": "c5f59415f580e07cd8f1fd48913ca7e36dbd28564eb27ff8fab98c2b3ecf1c84"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-1F34B13DB03C",
+      "operation_id": "FORC-20251126-645CCCCE",
+      "status": "EXECUTED",
+      "standard_lick": "a5a4d027a613b90ea50c53b5a5485485e67972bfea058d4d7a6928e7b13749ae",
+      "universal_lick": "5f8b75de473f0f443f67bc3ca8dccab0f3f107303cb9a2691cfad442ff04e4d3",
+      "sovereign_lick": "6d0ad2378805479ae670ae92fa564f9d2f58618d098d6cfde7753e3e3b8abb24"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-3509A4D7D05D",
+      "operation_id": "FORC-20251126-D0AB0F20",
+      "status": "EXECUTED",
+      "standard_lick": "3b5ac18d291e085089a65b94cdab8a9d32909fb4afc799debfba2f9e86296af6",
+      "universal_lick": "5d51be93de3bb750c1802828fcaae85399cf47ff882c7dcb7fda37c3eddc6f38",
+      "sovereign_lick": "e4cc9acba241c67789bd6831224df184c58352e2397955699e4ab879bab0b8d6"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-3509A4D7D05D",
+      "operation_id": "FORC-20251126-6FC34E87",
+      "status": "EXECUTED",
+      "standard_lick": "b4a5ce16623ae0e7ed38f5ee10573a4e2a8658ec01ede054319c5d6e7e152bef",
+      "universal_lick": "eb79cd6c23544cd9de5d554493d24c705ef202f8d882d603d8c35167055790f4",
+      "sovereign_lick": "dd3d6c4ddeee2c7282758a24193f8039348f464855992247b6c82dbda3f0bc85"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-3509A4D7D05D",
+      "operation_id": "FORC-20251126-BE1ECDEC",
+      "status": "EXECUTED",
+      "standard_lick": "400fdf48053af651a8593a1c44cec7304639b51741351f673809b64557d74dd3",
+      "universal_lick": "9fb3c0848efda4494e7bee67d2e169e7adbaad11e9fa48c42a0a1084885ebaae",
+      "sovereign_lick": "1fdd81e86cc8c447122613b69372d436625d2bdf6a1e2170f245dd275eaecd8c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-FAF968C1E165",
+      "operation_id": "FORC-20251126-B8E792D6",
+      "status": "EXECUTED",
+      "standard_lick": "d24553c1e476ec6ac159b4b98309dcbfa94932c281d988e4a900be4fb2015825",
+      "universal_lick": "863b6e345a0d80ee67bb3bbf6f68290c208e990a3d612b02aaea748fbe47ca26",
+      "sovereign_lick": "ac1f6cefc7991f4dd91bdc2913cb23bf5bd4ea2088c26368562579bfa3da4e3f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-FAF968C1E165",
+      "operation_id": "FORC-20251126-A5B03611",
+      "status": "EXECUTED",
+      "standard_lick": "73967c2a9a1e4430e548aa6b04cbcce3c3be441cb09ac2f01b2e0938f78a2e22",
+      "universal_lick": "2a95ab4555e38939185badda4a49edc16b8ad6c35891a1ae3f0ed56c84bed517",
+      "sovereign_lick": "6bdf30c01c4e5756b8dfdd9eb3c02cd7339d25e065d1498bdfe884f6abd491eb"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-FAF968C1E165",
+      "operation_id": "FORC-20251126-39AD2A05",
+      "status": "EXECUTED",
+      "standard_lick": "7fdfa152a156c37f36ba7c9a36ecfbfa094f95dc4683a515e23b04123f6ce563",
+      "universal_lick": "401a29cc0a6e73c16f2c24005e02e4b9f3338a34f67d045c4191102abbe854c2",
+      "sovereign_lick": "fd00078ede0d5536cc308064823b8c28e51f73ce59a5cbac30e213448be721b8"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-5C53373A71CD",
+      "operation_id": "FORC-20251126-5FC5E156",
+      "status": "EXECUTED",
+      "standard_lick": "bd8d20da6c0863187a82e03f7be1b01c9b92f86957b41c2501ad04f938a9b1ad",
+      "universal_lick": "911a674dfb3b6779469061437b53772aa2d4d624f579a739c5eaa95f0ad73982",
+      "sovereign_lick": "ebdccccf36ec66300b1e6559bdb3f2a39db5ef07c6349872520c2732ff38bb9f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-5C53373A71CD",
+      "operation_id": "FORC-20251126-141C170F",
+      "status": "EXECUTED",
+      "standard_lick": "31cb45a031ab5b00b0e8ec2cf72eef10c8ef5e788eb741ab16ddc34c90f19427",
+      "universal_lick": "151d95fa3043e838429cd3e49ae5500119e5ef7ac92bd66f4c1083c307bb5101",
+      "sovereign_lick": "bd4d17f95c2a5e6f316123e912f4daf2177544a182562407cabbd1293e082994"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-5C53373A71CD",
+      "operation_id": "FORC-20251126-E41BE167",
+      "status": "EXECUTED",
+      "standard_lick": "69a700b1dd23a1575099d6878feb8ec96a6b8ed828269d4e977bf9d6a4787785",
+      "universal_lick": "9d0197fafdd4fd70e1a933f6a1e955f77a13abed4ffaf99b64d0205440e1ca06",
+      "sovereign_lick": "a3eadb28f0caad688066a503f35c0796311747157575ed60c12eaf8d02fef212"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-23903CE717D0",
+      "operation_id": "FORC-20251126-9D3F3E94",
+      "status": "EXECUTED",
+      "standard_lick": "f3d397e82e7a17d727a0727efda9348d9fc7b9d6f4eb44a4ce394ba969f41ac6",
+      "universal_lick": "aada42c2aac418cb872f9d43be7d98a32e7bb6e1fa39b2dd92e1a3f1f01233cb",
+      "sovereign_lick": "d85ba31698d90414224965ba30999fd1def41c43f15763e7d8bdaf07b6fb6926"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-23903CE717D0",
+      "operation_id": "FORC-20251126-90EB200E",
+      "status": "EXECUTED",
+      "standard_lick": "3514ec271692b31dbdedaaa3d352e0ea4649b14a9cada032c96f893449f4d22a",
+      "universal_lick": "035a999f88abfc73f692d8b0ac5aa4e41560f1d6ff5635ea9d90f4a1b7c852cd",
+      "sovereign_lick": "3dd7dfd2ae247657601e733d83872e65da4d49da90627a4b4c203eac7e81edcb"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-23903CE717D0",
+      "operation_id": "FORC-20251126-AAE2F8DA",
+      "status": "EXECUTED",
+      "standard_lick": "95e50d7cf7d5bc80471eec01a1948b9a08e4802f07afbaa5d38df6de6e4be0a5",
+      "universal_lick": "ccef19c2316c3c7ba261f55a00dad57621698bae2620674d4478d47c79fcd580",
+      "sovereign_lick": "d6fea958e989c8ddfb5a5e215f051672d9fcb1ed2eb14ba9ef79902205cf2eee"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B1B672BC5AE2",
+      "operation_id": "FORC-20251126-19DE41EA",
+      "status": "EXECUTED",
+      "standard_lick": "070c5735193f426e20852bf206b7b34fa0588d75df299e087d29ab4c29695f64",
+      "universal_lick": "91ea21048e5ab0b20837426bc701f3581e3c32abf650612040d02a8c683b42ec",
+      "sovereign_lick": "bde15dbae909876b45bde126ff4cd305e777ae16b2ff7a7656411d9100eedd3b"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B1B672BC5AE2",
+      "operation_id": "FORC-20251126-545895E9",
+      "status": "EXECUTED",
+      "standard_lick": "5bd9c9635356609c0485a8d1592904bb33e9637b096d3425b2f85d084db35071",
+      "universal_lick": "4f603b51513370daf157cced4a36a0643fedc02329941bbb44f34d94f5d0d3e8",
+      "sovereign_lick": "2d6df779dbd21e145feb1a2ad30e6e8e16e14c2229646c562c1cf28db70b6ce5"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B1B672BC5AE2",
+      "operation_id": "FORC-20251126-E6D2EE65",
+      "status": "EXECUTED",
+      "standard_lick": "5612ee172cdf8c5487c5c6ca4f2e7f1d59c262c76a465b1f39dbc537d669e386",
+      "universal_lick": "1b806ef2d7fb1c24ebde11815a3a304da61eb6f84276645d279db501ef35ca07",
+      "sovereign_lick": "10dab4a2d00c42dae5a1c83973e5643bf1e3de5b514c43aa1120bf1726a9929e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A66BDDB81418",
+      "operation_id": "FORC-20251126-A5798A56",
+      "status": "EXECUTED",
+      "standard_lick": "4ab0cd540401705fe0ff39c0e0c68eddd975eeb01788ce0386d919b243227e73",
+      "universal_lick": "1a2fd15fab674afbafdf96f5c8e3c949636e936a0c410eccd64262d00f0b9e92",
+      "sovereign_lick": "751807128067e15435ff0ad87d173b86d415deb9856fd9ffcf96cc754f550b8a"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A66BDDB81418",
+      "operation_id": "FORC-20251126-57A39C22",
+      "status": "EXECUTED",
+      "standard_lick": "be3492266482aad73ca088af42a4221dae962d7d2b0c22c4e7b63428f1cdae50",
+      "universal_lick": "fe5e1e26640334aad72293e7ad3800434801e399bae48b2b5294af56009e738e",
+      "sovereign_lick": "ed9a879c10fc15345cc8d3d332cd6b08940eb30a2e41fe5d1419e03770ead985"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A66BDDB81418",
+      "operation_id": "FORC-20251126-CB61A560",
+      "status": "EXECUTED",
+      "standard_lick": "f1594a48af6bdedd2eb7acf9237085effd382e8d960d9d9c928ef41498be5fa8",
+      "universal_lick": "817f8488427ebaacd5689e818d924c9d64ec168c3219d4df757fe0c691bb5e17",
+      "sovereign_lick": "2b5deb2033c66fd6aea9459c48319819560b9869f2142946887d5351e2801e48"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E76A7FDF3641",
+      "operation_id": "FORC-20251126-EF75777F",
+      "status": "EXECUTED",
+      "standard_lick": "aa4630fde5c67b3a7d10172ffe5443e00a987f7b11a850d41db7f3fe90ea6269",
+      "universal_lick": "aecc7f6ce9861d1e97e404198d188dcd88bafbf1d55bcc7f43415d37abfa0c49",
+      "sovereign_lick": "8b7240fb46356c9b204870a1e9e829fa9cf2a245151cc9ebce79edb002e37a77"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E76A7FDF3641",
+      "operation_id": "FORC-20251126-A41E8DBE",
+      "status": "EXECUTED",
+      "standard_lick": "2cc033e55b997cd01e6556eb349f9564dfad0282379fcf4ad0279722b4082315",
+      "universal_lick": "e00c88ac03364b7e72ac7e9e1d004b1fb3107f719b7adf041f70b634fd5b8f91",
+      "sovereign_lick": "ec141a40f14a27dce6fb153d91ce5c9348f3e52767977c51b0eff8cd18cad700"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E76A7FDF3641",
+      "operation_id": "FORC-20251126-28DAC84C",
+      "status": "EXECUTED",
+      "standard_lick": "c50d84db8b6323900800af4bf6d3f9a6a8a2d82d1588d7ae3799151b693d1b2c",
+      "universal_lick": "7bcd50e8e0ec5b1f6a4e84e2c9d1b92b519984b529012a8e4c41fe5b49599eaa",
+      "sovereign_lick": "a3c6028e5ae21618fb0266d2c3c4624dd4360f53300dbbce0afc39ca5430818d"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-77900A9873E3",
+      "operation_id": "FORC-20251126-65AEEF02",
+      "status": "EXECUTED",
+      "standard_lick": "d3b3c60c44c64cfffa073acf501a8bd6b08179deb3a3d935ee12151c67c9454d",
+      "universal_lick": "084cea2e6e070e77234dec83a7f7357b918f0d00615eac756b50beeb5a3d362c",
+      "sovereign_lick": "cf44c1bcd487d414ea4f90a46773b315d1ebfe093f4db44f7c390bd7c35cfa48"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-77900A9873E3",
+      "operation_id": "FORC-20251126-670AB0F6",
+      "status": "EXECUTED",
+      "standard_lick": "0ec9b5bbac9ebd58981372b9308174ca2d8f5e053dcde71215047a20be45c649",
+      "universal_lick": "c37c40cbc898fdb3e6541bdd118d9471342d25c56371f3fee5b0265b9ba57daf",
+      "sovereign_lick": "6bd266d6d180a0787d747e9fb9007ad8fa88a0464ab0f1572a7753d0fb242b67"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-77900A9873E3",
+      "operation_id": "FORC-20251126-B7F02196",
+      "status": "EXECUTED",
+      "standard_lick": "d8758f95c205b1b90054943547511794b2e26f88ad503af54ee3ea46bed1c6fd",
+      "universal_lick": "7ab00a05d3403edb0dc40760dbf2a19c848aad34d5d82d7a96632a744b23922f",
+      "sovereign_lick": "f09d83278bacb182885d3ff8485f4b0eb13bf5d92c66b62e78fe9561afa43ebf"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-0F965CF95319",
+      "operation_id": "FORC-20251126-CACEAE63",
+      "status": "EXECUTED",
+      "standard_lick": "2609d8196a420d97ef8134200d40ac87eb36d63496092f81c1d51aff4672c3e0",
+      "universal_lick": "705917e78d68df4933c2dcb098ffeaf98cac645065c8d7b2b902f2b776d3458b",
+      "sovereign_lick": "dbe52f8142d5c318511aeade078c097e105998a3e6dd7db138af27e0418642ee"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-0F965CF95319",
+      "operation_id": "FORC-20251126-73B3A619",
+      "status": "EXECUTED",
+      "standard_lick": "001e8490d25cc3ed8bd665f40a54592b4bae038f189914a39c5459c08d0a1e89",
+      "universal_lick": "66fbee1409ca843448fdabb2c121770b56ee474c5591cbb3a83c6374535b5872",
+      "sovereign_lick": "0f24d8ab0b67fa834ec73cab825e4e940b5b6149633d285baa9a753df5452aa8"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-0F965CF95319",
+      "operation_id": "FORC-20251126-46DB9E6E",
+      "status": "EXECUTED",
+      "standard_lick": "006a08b5eabbbf425b63eb5d777d4e132704072a336fb9375c1c139b43f96561",
+      "universal_lick": "f5389b92ac1a6d225bbf990ff65d81080ef021eafb8c8542313fc222e91fc23d",
+      "sovereign_lick": "aadc7e456e4c1739138de6ab29316564987f3ef243f490d787a832a8da50a547"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-CCAB9CA51E9D",
+      "operation_id": "FORC-20251126-66ECBBB9",
+      "status": "EXECUTED",
+      "standard_lick": "6bb5ff178bfb0a82e159627ee3f4f8b4f818823b3124693b9c74a6f381a546f0",
+      "universal_lick": "554d33c46887889c0eaef99e703ef0081c301fc886da12afa308d4c5ed1670d5",
+      "sovereign_lick": "eb2e987ffdb8e8bba85b7ae9a17f7b6058e64c53eab4ff645f5e2cb52de06620"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-CCAB9CA51E9D",
+      "operation_id": "FORC-20251126-EA4450C6",
+      "status": "EXECUTED",
+      "standard_lick": "38b49ead873a79526a9ea2d8f755854ac8c592bafd3ad2d5907fe98f0d59a3a4",
+      "universal_lick": "0dbf4ccba3cfcb504aa697851d403c7a070db49107513ed9e28c7c552b9c6701",
+      "sovereign_lick": "e981410c11de0dab7975f05db65f2fbe32af351a0422d23efbb9a4f4e6048aa4"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-CCAB9CA51E9D",
+      "operation_id": "FORC-20251126-1833C8FF",
+      "status": "EXECUTED",
+      "standard_lick": "d3fd3a1e854484587cc90e2117007f3e8e82a3fa61091baa8e27824134966646",
+      "universal_lick": "7db7fc88428afaaa856c67080b21c35c5af721a666c144195759060ac4ccbcf9",
+      "sovereign_lick": "c34c92f620068b156e5ed68f4fb0fc5b57d932d1c95e940c3049ac7868bfc12a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-1F640F43FA22",
+      "operation_id": "FORC-20251126-76F4DF42",
+      "status": "EXECUTED",
+      "standard_lick": "54acea0e92e3574cf9942dbb4cafd3340d28a87b90a46eff901068af47018477",
+      "universal_lick": "238fc4784a4df537f340ec0790b744b05cb0402403aafaf851c4f02dbe82cd60",
+      "sovereign_lick": "cb702843e91d948274f59b19590af9e6a00e1cc98961777edf5d8d7bca937598"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-1F640F43FA22",
+      "operation_id": "FORC-20251126-FDDA80AC",
+      "status": "EXECUTED",
+      "standard_lick": "64b386980b7d0d4c73ecf8c409715f7c22a38e0ebf2f3eef7a21bcc7fbc66490",
+      "universal_lick": "c1c883313d559fc97148614260aca47ca21978bca20fe72674f70730b4c5427f",
+      "sovereign_lick": "7a0dcdf1ea42898d9377662d4e9ea26f8b98db2e941c90317e9d297da91695c9"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-1F640F43FA22",
+      "operation_id": "FORC-20251126-F9C6E7C6",
+      "status": "EXECUTED",
+      "standard_lick": "6cb9705c96d56972c92bf66537a9af9c3734f181a075b1b8a6f2f8b7e4295c67",
+      "universal_lick": "d9b95334cbb0b57abd5ba53ec2699f13d59b69c71cb3a9f934d5ac6656f99e4c",
+      "sovereign_lick": "4192f1af8b472a7eae2e59f6a9ec85c6317dfc2b6d006d688d5851bfbb9caed5"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-7E97EBA7ECDA",
+      "operation_id": "FORC-20251126-C24C305D",
+      "status": "EXECUTED",
+      "standard_lick": "e94018b0dee602d4f2b93daf7734e80a489c33bb2d8175674907da5d7d209fca",
+      "universal_lick": "89afb47856aeff810bf51a9af29e59a349f6590a2eb2cc76da1406e3f04d2d97",
+      "sovereign_lick": "c4e0d3ccf96565a443b823071c4eac1511992170900281853e3e8d853fce9e71"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-7E97EBA7ECDA",
+      "operation_id": "FORC-20251126-0503A278",
+      "status": "EXECUTED",
+      "standard_lick": "fbff1edbef9de28e5b50e0adfab291e7bf45d73973a22dfd12e4537d723a5cb6",
+      "universal_lick": "dd44ce2ed22c442f8e1185da64b1a9c34f2024a3d846227bf5a61c286676af47",
+      "sovereign_lick": "a880c40c217e2aaf5fedfdd14f099022523bb3529c83b7de545c444c3c692bb2"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-7E97EBA7ECDA",
+      "operation_id": "FORC-20251126-C0B4731D",
+      "status": "EXECUTED",
+      "standard_lick": "35b776efe89da11bb79c3d00da8169da2ac5b0f2cc5eb983309a96381dc91e40",
+      "universal_lick": "b3edbfbcf881b8745b11c838701831b27e08d9cdf1607bfbfd1901890533f8d0",
+      "sovereign_lick": "9fccc84fda8fddc2198bd7f5e869ee79d2c96c2dd2fede6c0eec8545cddb3461"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-C82A4E4177DC",
+      "operation_id": "FORC-20251126-4EA5219C",
+      "status": "EXECUTED",
+      "standard_lick": "4accfecb34fb7dd7edd01d44575170190450e494a39dfc0544650b6170322487",
+      "universal_lick": "439abb940257dbc613219116536bebcc770c0db9c4b96a52b5f0a0d26e1a2f78",
+      "sovereign_lick": "855cf020d319a35b964559f9cd7459887e94e76f9e10682ea25fb906be13a4ef"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-C82A4E4177DC",
+      "operation_id": "FORC-20251126-93DFDC79",
+      "status": "EXECUTED",
+      "standard_lick": "eb8fdb846ef09e7aaab115093cdcc73cfd07f79f4bade1098c29f95ae3375bf5",
+      "universal_lick": "61698dea25990737a01bd4bf3ed9b1f930bdd334c719a7a45afa431669fdf106",
+      "sovereign_lick": "777aff5eca0c87dbe12bb90aeecfde0e257fad3c23b2f9a1f6c9867d8a405953"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-C82A4E4177DC",
+      "operation_id": "FORC-20251126-A0C4C728",
+      "status": "EXECUTED",
+      "standard_lick": "7517623f1686482972b10eec3efd25b71fcd5cab07ec690626f24303c179052a",
+      "universal_lick": "eb4ef5884640f384b3c198a2e59d4dbe7b11ce78827478a699bfa17b5dd385ff",
+      "sovereign_lick": "35768540be0ad6c7ca872b6cdda34e63d9a091cd42f3c22a5c7cba18cf8ff6d4"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-10E01DA08EAF",
+      "operation_id": "FORC-20251126-5D6C6463",
+      "status": "EXECUTED",
+      "standard_lick": "58ba7f7d003241e8a0fae99c6ce472205a27385e25b3ee03da320c1416eaf3d0",
+      "universal_lick": "53e1a3c3f4846400abdce4417dc8519bc760c1129faecc044f90e34b78baa001",
+      "sovereign_lick": "2299490753c5d7a641f622a93e53b98d2f871db79870ad638d11b45494a008ce"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-10E01DA08EAF",
+      "operation_id": "FORC-20251126-B09020D6",
+      "status": "EXECUTED",
+      "standard_lick": "87351451dafc52bd529a33aed0ca40ffcacbefd5d06198e72f3575114555c9b6",
+      "universal_lick": "d3215c2228c95a8c5ecfebbd6deb63b029db59f06f8f08b9b4fa214d6b3bbdb2",
+      "sovereign_lick": "3e1180435ffd754efda22e133b47ceef7af0d5102fb7a5ab94b7daa62412075d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-10E01DA08EAF",
+      "operation_id": "FORC-20251126-D231F620",
+      "status": "EXECUTED",
+      "standard_lick": "e8ac654f8e4040351ec893c4a5b878e631ad2ad8d73da611521e3d1103d7bb84",
+      "universal_lick": "704f995d45b60f446befb360e8e96a39ce2faccaee4e1bd18d2c1ec379ec453f",
+      "sovereign_lick": "4776953a7978d5d5a17778c729b17bbce26197bebf1bbefffbf759f89f3e90aa"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2CD8C1E58129",
+      "operation_id": "FORC-20251126-7564338F",
+      "status": "EXECUTED",
+      "standard_lick": "8fed4e4d02da53585a0d314bf1a18820e2564fe37998f4f3bdbb9d61e681b6b3",
+      "universal_lick": "abe28f89e20d0404413b1b1965f321dc138f5b535d59d0833eb81d8ba68bbeb3",
+      "sovereign_lick": "10701332daa0f4740b76ef68118900e8277056a66d6f2eea2e4fa7bc6fb26b30"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2CD8C1E58129",
+      "operation_id": "FORC-20251126-06DC9981",
+      "status": "EXECUTED",
+      "standard_lick": "9b9c4cf7db95e8f8b4979bf30cf90c4c7223e880f1a7a972b91d29cfe5ef2ab8",
+      "universal_lick": "ae3df6700cca63bafe9de0df28b0460df83c1e48b2ff9682b749c3af74bf22a9",
+      "sovereign_lick": "d6b365710985ed0f7dc971611d761c2ea3ef8d45da450347ea0d59d426a36b76"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2CD8C1E58129",
+      "operation_id": "FORC-20251126-DB6F9558",
+      "status": "EXECUTED",
+      "standard_lick": "be2a13546b2c7a544084d3618c90fd147a895646f01f9d155b31c975b5624a2e",
+      "universal_lick": "26f005d59eebd7a574e0d74fa44d43852c7a75f40baaf4f822b9ed234614fcf9",
+      "sovereign_lick": "2ae4c1795e1165b794db562e89e3dfe78567e6b3ad9839f73e5dcd32a0d34499"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B455103E3F8E",
+      "operation_id": "FORC-20251126-4EFB654D",
+      "status": "EXECUTED",
+      "standard_lick": "ccd4c03cd40bf67cbabb7e8049e70bf5316b1739e4ba3a429a05f43feb79205f",
+      "universal_lick": "2ed589c0d6523432bf7281edfcb936a0adbcb6ddcbc7dddf869ae9b219fa125a",
+      "sovereign_lick": "0882009bc36ff389bfcab1638698d5be84fada9c5b7a5c03d9aea2066cba54e6"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B455103E3F8E",
+      "operation_id": "FORC-20251126-4D612DFC",
+      "status": "EXECUTED",
+      "standard_lick": "1ebc0680f7096f81183538bae930cd3518c3d058ae03f07594331e16382de006",
+      "universal_lick": "ef10aab7fd158584d787fe69eb3d3718a2c05e23df59871db2444aac83236595",
+      "sovereign_lick": "6c1f0823e9e163017891d2dbf4889903bce69ac23b58d3eb5a5c6fe6e85038d6"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B455103E3F8E",
+      "operation_id": "FORC-20251126-8A02BF54",
+      "status": "EXECUTED",
+      "standard_lick": "18a5b1be8b01d00b270136ce5cbe10002e85e9456272102beb75db1a5e861415",
+      "universal_lick": "9ba940dcd6033a9601d451bb42d8fcbd7662762d889a7d24390d5614dacf9e76",
+      "sovereign_lick": "524e29b4d860934eaed87fade34706a8138b92a22b28eb43c6cd4aed876be741"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-8EDAD52869C3",
+      "operation_id": "FORC-20251126-9D688A02",
+      "status": "EXECUTED",
+      "standard_lick": "63d042a188b47b8764719b8e92de8f008b374edca4075300a24cbaf45a4b9e2a",
+      "universal_lick": "5f032900ddd48a2790184032e861ee1588cf9b68055c90786083025f823487a1",
+      "sovereign_lick": "399b47cdd7c16f3a60a7e03f44eb7af654e7c74031d02931d67c1243234ed524"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-8EDAD52869C3",
+      "operation_id": "FORC-20251126-B235B866",
+      "status": "EXECUTED",
+      "standard_lick": "0182bdf465592eea9c3ae83ae05929611be6a21cb1f88684d45ef14dc044688c",
+      "universal_lick": "d9dc1bffcda2c51299cfb739ff82065fe86d2a8f0c3df66d56245e7479a90e35",
+      "sovereign_lick": "536f6ada1da19efef8afa3b640f47b2c16b675507d9f0af30ed315727df74e84"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-8EDAD52869C3",
+      "operation_id": "FORC-20251126-ADF802A0",
+      "status": "EXECUTED",
+      "standard_lick": "c09d34532da2fbc4ae902990a33f2ac6b12c90fd6c3e259def98bb8c3f8412db",
+      "universal_lick": "93e6365645c512cd31c03b83c6a493f26582fe241fff853f392430c7c364ef99",
+      "sovereign_lick": "ff7a8edacb34bae892ae731b5e5948c28030416ca2108537aa3fa809f3d46982"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-BB89B50E",
+      "status": "EXECUTED",
+      "standard_lick": "8dd70d9d1dc63cc7aa2f069924994279f4c083ccba301ddfbba7f11207140cdf",
+      "universal_lick": "7af04054a9f465737c171f8eac81c895846b34c657201250dae982b84af95961",
+      "sovereign_lick": "4b401ef109080145ac829ac91caa1075781ef1978dc06a80be4268ce43c4f5d7"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-AB15453B",
+      "status": "EXECUTED",
+      "standard_lick": "9b5aaa3285e8ec9707110d5620a9a663585d40d659e011ab465125a18cec7a0d",
+      "universal_lick": "f9f2f63316ba68c5f1536d1daf04d8d2d2f07ca4b678bc65fe527cdcd089e775",
+      "sovereign_lick": "d3118d97493d34e42f39a46988e317d733431d3da3cc94bb1b09bc50423c312f"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-033B804A52A5",
+      "operation_id": "FORC-20251126-7D7AE31A",
+      "status": "EXECUTED",
+      "standard_lick": "283f16aeedb631001ad85ac3caa83eeb6a228c2234f9a5779acb555cf45181f2",
+      "universal_lick": "222e066c1ed8943b38d7c5fa69b03b750a537adba968d70e866781da10221211",
+      "sovereign_lick": "c595fb956ddd2f58bb51d6064f24ff6bab6f63762b0d7b3a341148caa584f52e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-64CE11574A99",
+      "operation_id": "FORC-20251126-055C9940",
+      "status": "EXECUTED",
+      "standard_lick": "f607a7a1762a40a2dd0dd95b6eb724ce4f52f5c5442dfb1797c3a79e9daefe8e",
+      "universal_lick": "462c3a0f03cee0fdcea0dec0a552df3a015ebdab79093a8074e314c154ebf7dc",
+      "sovereign_lick": "3a1b2e28b31a9775e82e2a04dbb81b21284567c4a2bbbcb44fd6444fd29bf6fb"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-64CE11574A99",
+      "operation_id": "FORC-20251126-84090623",
+      "status": "EXECUTED",
+      "standard_lick": "6d5dc60abba887d1f4d82f7c4925dd5a2c078f9016e1d0f8c2d5832415c12250",
+      "universal_lick": "cf8fcc8d171be25b569ce253a7074b4d560de653ecf065573a01fa99a2719c40",
+      "sovereign_lick": "6663e5639d5e023b9fd4caa17c2f8b63b7d31adf7c79fb68c90740ad42088903"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-64CE11574A99",
+      "operation_id": "FORC-20251126-62412613",
+      "status": "EXECUTED",
+      "standard_lick": "34687f5f44a8114a56faae97300dcd951f51f02c537446acfa3aefad94e24717",
+      "universal_lick": "42e35c3f2043bca1eb598d60ed8287d3234e8057e4ca5d223e2eee12328a48c5",
+      "sovereign_lick": "8c0320d47b62b9b6f54ff8e690296ffefbb0c7b749ce818e79c3c825df2e9f30"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-13784A55AAB6",
+      "operation_id": "FORC-20251126-E90955F4",
+      "status": "EXECUTED",
+      "standard_lick": "ae3a6b63d5afa51fdaf6d050ed39fe69b4589d75598f7c88206170c0f4b2e61e",
+      "universal_lick": "7d24bd8be6e9ea0ae3f42a882bbcd9a670bd2bb020e2a5ea10c648961a25f048",
+      "sovereign_lick": "538e80d6dcde7b1784282622d75fa1526a8f5d0343d3800c189c18148a51a214"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-13784A55AAB6",
+      "operation_id": "FORC-20251126-D8A6D60A",
+      "status": "EXECUTED",
+      "standard_lick": "0cf1694bbbdcbdbc2b64d4ac5b892d78baa78a3a4e28c6afd60d03ee7af1bba4",
+      "universal_lick": "d6605732d0aa2ee25e8e401b688ed398da54f070960bca15386bef6fb9afd5de",
+      "sovereign_lick": "bb0588fad677da427df68f8319bc2bab35487a1d1a4e4466e06519a7fe7065d6"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-13784A55AAB6",
+      "operation_id": "FORC-20251126-24994B1F",
+      "status": "EXECUTED",
+      "standard_lick": "57c311efafdd2655518bd185be1dd56e9801c7fd8402ac926388420efd2a9de4",
+      "universal_lick": "5409dd8ffdce728ff416c0afe14f3c45eb53254ff198ed4046ea0beb5adbfacb",
+      "sovereign_lick": "8657f1c4d3b06dee824efe5029f35b680a035e5bab8ef68b3f86243c13de0ce6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A563CD9B3C4D",
+      "operation_id": "FORC-20251126-EDB6D491",
+      "status": "EXECUTED",
+      "standard_lick": "659d5dbd34df7aaa3cf7a5ce42fd5d76fc3c474d8e147b790f073d0d2bc37c31",
+      "universal_lick": "621db8c8ef40b1c48016b9e6b1f9014054446d64cc04d2cc988383a2331d7285",
+      "sovereign_lick": "6cc2c482d15c7b4b60418ad939610954809009fb05280e49313fe294fb7c7c57"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A563CD9B3C4D",
+      "operation_id": "FORC-20251126-A83DC06B",
+      "status": "EXECUTED",
+      "standard_lick": "a839d34f606d5d43d5cfb345c7726d7b4d17544cd8b215304fb3ed1acc391896",
+      "universal_lick": "8e043c701bae690e1a72caff7acf0de51931f828b27bd1e1918bdf402690aa4f",
+      "sovereign_lick": "a7f6216724dcfee46a7197bf425bb4e9530c496541ba8d6bb64f8a91e787b744"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A563CD9B3C4D",
+      "operation_id": "FORC-20251126-917C2731",
+      "status": "EXECUTED",
+      "standard_lick": "11a3d5f5ee8a9d025d86d3acfa4400843285afe13bd72661e4037e5ee9ac977f",
+      "universal_lick": "d32dff86404f5b69a2458e7dadc2f7c472d9707ae3725c0f31b0a9dc4a917b0e",
+      "sovereign_lick": "5220e58e460a8c1ab716258dd48fec61f36f316293ac608331c9d136f10d5677"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-00B036216173",
+      "operation_id": "FORC-20251126-5FA86D80",
+      "status": "EXECUTED",
+      "standard_lick": "8590a5993391d175093e5c78e651150dcfc598cc6b3c2bbc2cbc6cce595b3341",
+      "universal_lick": "e87b50f5ac231a4acf681f015d915378289276c62101d051a53ffa496b808744",
+      "sovereign_lick": "98eb10d8d77bba42b66098892e8e63c3353b0d99d676265a44a63a7b71539842"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-00B036216173",
+      "operation_id": "FORC-20251126-0831331F",
+      "status": "EXECUTED",
+      "standard_lick": "2227903fda2f8dc052654493dca76d3e9e3eb1607570d9e6c1b2ed83b275d92a",
+      "universal_lick": "4a10ccd02fab2d1876555d46b7d6f64951139b536680262f140137aaef55e3b1",
+      "sovereign_lick": "d68bef326397b88b57de230983adb574abda913a345b6265ed20c0ac2c2a3f57"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-00B036216173",
+      "operation_id": "FORC-20251126-44912F10",
+      "status": "EXECUTED",
+      "standard_lick": "de2f3b2e141d64300609bfc3aad39ede23bedb9093b12c0e3caf6f9e10b47a84",
+      "universal_lick": "3932385bd41d91d61c3d736b40b5daef0e1a21aa7b5b72b1cb6aa094d9b425f3",
+      "sovereign_lick": "92ef38d0a5c447c55f9ae2ef85282e03de3a479d79d61d85b03a39bf07a46fc2"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-637E33267D65",
+      "operation_id": "FORC-20251126-AA154881",
+      "status": "EXECUTED",
+      "standard_lick": "c6f676f1ed7690bb703e683e76150af15d1cf0a4a69aee4aacac71d34bd00478",
+      "universal_lick": "79dbd6f754192799b9bfc7f7a4a2a06d97a7fcdc94df5bfdc1b33282a32ffd11",
+      "sovereign_lick": "2865af28587435e6d612e22459a3d2915253184e053f55ab2ecb36e114e9f082"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-637E33267D65",
+      "operation_id": "FORC-20251126-EFB4914E",
+      "status": "EXECUTED",
+      "standard_lick": "aa2b7765d09f322adc5e5ce47a154c14db39ad00df88fb6878d9edd3a4f0376e",
+      "universal_lick": "7a82b402562cb2d87c35a268dacb0b2397fa3d7f356fc52949186fe70dc9d6c9",
+      "sovereign_lick": "d278be3b7ffbaf7ec92a28059e68b863afd9ec623b87ee3698b1344fd7f2b464"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-637E33267D65",
+      "operation_id": "FORC-20251126-57887E30",
+      "status": "EXECUTED",
+      "standard_lick": "7eefa3ba5b8b53db3c9bd22a94dd9cf149809417b3c209536113ce291547d562",
+      "universal_lick": "7550feb0f64d28805a001557b5419e244d76ff199e46397862264cb4fd619dd0",
+      "sovereign_lick": "6e1a91b04f4ee4ff1488c34a652b1deffc4f770f2c076a33b2d9899a0833b06f"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-12C56D4215B1",
+      "operation_id": "FORC-20251126-5B461F1A",
+      "status": "EXECUTED",
+      "standard_lick": "11ddc0dac308870c0b1c2a1e202f6f4dfe3a52345b32f2f344c120659e7cd651",
+      "universal_lick": "72d7e589488539ab02014e4f4730079964d4d632ea41396022b1ddb3fc99283c",
+      "sovereign_lick": "7aac9b0e7710f9d40ed5de66ce9800c5fc333852aaf514b90865cf97340295f5"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-12C56D4215B1",
+      "operation_id": "FORC-20251126-9C5AC63D",
+      "status": "EXECUTED",
+      "standard_lick": "92125458e17db76397864b4a84d2946a8e702a1724c66224bdea2822be49ffea",
+      "universal_lick": "aa861aa73a5ad8a40531d65fc65e84ffa4959529a4156c45e2adec7b71bb4e72",
+      "sovereign_lick": "e811ca4b3f00bcc17feda0b39fe86ffeaf4d1f6f7ffac085127415c64f067a7d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-12C56D4215B1",
+      "operation_id": "FORC-20251126-10E99AD2",
+      "status": "EXECUTED",
+      "standard_lick": "8f073a1fefd556d3aa7ab656ef6070619440362ebb604f3dfb9acb96351ae3db",
+      "universal_lick": "ddcef650e53774c4f48d8b0ede7539a545d5651eafb1e269efed6769edf20259",
+      "sovereign_lick": "8a55086ac6208531bfe61966d89defa84a5347d012a4d229d0d66a7cd7e57ad6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2AAFF2F1FD15",
+      "operation_id": "FORC-20251126-F7A64352",
+      "status": "EXECUTED",
+      "standard_lick": "75cae3d8177cd46170011e9d1053b043aac5e6620abd5e075ea4de6f82edbf51",
+      "universal_lick": "ebf0596aafc32839de269b14ac944bef4c5f708ba79ea33dc8c8ac13cd712e12",
+      "sovereign_lick": "c7a830ec6e597ef2d493d15cd5c9229d3f608edc7edfb654b28e81451300d54c"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2AAFF2F1FD15",
+      "operation_id": "FORC-20251126-1D8FEB2D",
+      "status": "EXECUTED",
+      "standard_lick": "ae04a2ad954defd4e1bb5da2938294a8a51724ebdc5ec670822100b50f6ff9f2",
+      "universal_lick": "0fe4f05ead9468d1c32d0798f02c2ef798cb6a59f8105a992ef03b131deba359",
+      "sovereign_lick": "d66da141ecc3796d3e12a350af02e264e100bd06d3ae1cb183bafaa0d64eb468"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2AAFF2F1FD15",
+      "operation_id": "FORC-20251126-FF6FE7F1",
+      "status": "EXECUTED",
+      "standard_lick": "e3925e0de7257de9c732f579430af4a0dc267c6f7de3baaa79fa22be40d86a45",
+      "universal_lick": "ad580a376a9434b1dcc68ad66391edb1027fbff2a547c413c9ad8af9e5087d46",
+      "sovereign_lick": "40106fe6929a9e46d0fae955ada352f2b3081b0d2d13a138d481c66a63b0284a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-708F7EC13060",
+      "operation_id": "FORC-20251126-A50145EB",
+      "status": "EXECUTED",
+      "standard_lick": "154f84facc0a0d351e77bf977183c7071ce8a6f4a90665e7789d74add2579fbb",
+      "universal_lick": "6938968136106b2f883cb24bb14cbff30b94c1b624b14bfeed3196c6ae1d2875",
+      "sovereign_lick": "fd5bb8ad7b2c9f4011d7ea38c28b786a9bb4c80dbe8adc4e1c1173bf0f766104"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-708F7EC13060",
+      "operation_id": "FORC-20251126-62C6DBA3",
+      "status": "EXECUTED",
+      "standard_lick": "0820b79917cdc6cdf71aee1445b8b367816a577882f33fff7261112cd0acebbd",
+      "universal_lick": "b4131f7213f590f1cc7280f67696e07298c09fb274c206e2e5c3e3d8a143055b",
+      "sovereign_lick": "6999c4aeaf0b2145696983cbbdf33c78e5f293fa4c81e8a51ccc57c11cbe5385"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-708F7EC13060",
+      "operation_id": "FORC-20251126-C82F4D08",
+      "status": "EXECUTED",
+      "standard_lick": "a96d855379d1f29d0720434ab990c6b640d3e3bf77f475b34c5ca474e0abe734",
+      "universal_lick": "ea7ef2593d2bf8df43660ae8a6125091b1c599415d385cfdec5a865f608976dc",
+      "sovereign_lick": "b62abe8083c5f6cae197f40688a0d91356783af27c2febdae0c7a09991374448"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E256E248306C",
+      "operation_id": "FORC-20251126-A2A4823C",
+      "status": "EXECUTED",
+      "standard_lick": "4d69846c81905f6396e92fc3c0f7acbf92f3511a74fb4666649f6784f67c0244",
+      "universal_lick": "44c78b45010872b72b086216e9c95bf1ff9fcf738d5f6b301d51b9b6c0d778b0",
+      "sovereign_lick": "14fc165312707782282e460c59d95c328615ed356259b087c301651557e1a1ea"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E256E248306C",
+      "operation_id": "FORC-20251126-A0BADA67",
+      "status": "EXECUTED",
+      "standard_lick": "07a1ce88a81af6e0d08c081b8bdd3e423f83b78821c5c76bdbb145f54e2a0c65",
+      "universal_lick": "161d10209886e8f321b62fc507f12f157245eaf07e1f5bd7ffcb8c3f1c255e26",
+      "sovereign_lick": "4d420a333b82d76d1d2d9610d858aa88e6acc0ba036af450c7e0bad87b2170e6"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E256E248306C",
+      "operation_id": "FORC-20251126-B1562F6A",
+      "status": "EXECUTED",
+      "standard_lick": "4adcee78891cead81a0d998218c02cd5853f4d94720241c6ff11a2d61afd3c77",
+      "universal_lick": "57ec732604671460e66fedfe78383b77ce27e1340833373dbb188e8d01f7f818",
+      "sovereign_lick": "8eaf4e1ff13231d0dde10aa3c98846000363076ee33402a1d122977414556e70"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-ECADC0E0C320",
+      "operation_id": "FORC-20251126-FD0D5E21",
+      "status": "EXECUTED",
+      "standard_lick": "5fba00485af114d1191e360364b7cce7da03c911966f8306ffd74f751c3ddda2",
+      "universal_lick": "9bb3df3dba2ba69e0bb5be925f22b1b0a9c923c6e9427c3959633562ee7b904b",
+      "sovereign_lick": "7823df045017bf75575927fd65896ddf7fd590ff894a13cba1b64b797149e343"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-ECADC0E0C320",
+      "operation_id": "FORC-20251126-60E6CA73",
+      "status": "EXECUTED",
+      "standard_lick": "0f1fe9bc08b70c1e811b118c71c248667c0dde789639b6f572800c74d7772935",
+      "universal_lick": "996fd8d620786d152fadaedeaa3b6faf96d6748f83c9dfc479dbc45615851279",
+      "sovereign_lick": "8d62a4d9bb4e368d914a50746bf9d9eb76d83735c1a2672d84d79806785fcb49"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-ECADC0E0C320",
+      "operation_id": "FORC-20251126-F432335A",
+      "status": "EXECUTED",
+      "standard_lick": "a53bcdbe22e689060c964e9c76f6c04037c83d4a196b9f1ad5aff51c135a0eb7",
+      "universal_lick": "3c19396ea0205424887acd9964a0226aa203f186d601adcafaa5532775798a8c",
+      "sovereign_lick": "22ef91d24af735f2dbcb481073bfba21110e145aab8aa152e1ffefeccc95a8c6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B19622567E50",
+      "operation_id": "FORC-20251126-44633736",
+      "status": "EXECUTED",
+      "standard_lick": "8707297cc7603e0f4cd2dc071abf0580ea32826ea22958e3bf53e595bf43e0f3",
+      "universal_lick": "86dc149cc826df22dd2927a42485e5a239f8643c25c75fb19a17e400ca3251f1",
+      "sovereign_lick": "40022d230087e1d82d7d659b2e9a9733841a00ed2ae65b3233f1fb9e8f1c2840"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B19622567E50",
+      "operation_id": "FORC-20251126-7939CF62",
+      "status": "EXECUTED",
+      "standard_lick": "d5261ea891903d1aa9ebe0e01d1118093720eaadde84e9d3577d6a81506acfc1",
+      "universal_lick": "4516bb3091bdc25b4a0408c2b61fe9049df49d88f13370713dec07214c080da5",
+      "sovereign_lick": "1485931555ad8d1b1bc336015c2c9129b73bd54ee176aeed2d0ee2bb6f4ce337"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B19622567E50",
+      "operation_id": "FORC-20251126-8749B997",
+      "status": "EXECUTED",
+      "standard_lick": "bf9a6eec00bb04e504af9263c906f89a43d799b90c2081e6de55c6023de8c4fe",
+      "universal_lick": "d832fefb34dfd4764900f78f6f075a990b459b7345c14ad0eb788540470abfe0",
+      "sovereign_lick": "7210ba49f41d733c14e990faa3957915d7b124156efc87481146f3112e0cbfbd"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-4856DCE3CB5D",
+      "operation_id": "FORC-20251126-C3CB53A7",
+      "status": "EXECUTED",
+      "standard_lick": "17bb1d2938f9a7089a66ccb22ee2c9b2fba572dd725de068f5100eac503ee790",
+      "universal_lick": "0e4644d365c066bba9cbbc1098c376c24dab93f8d89548f14d28b46559cd82d2",
+      "sovereign_lick": "b0a47c2c5220a09a18e4693d8ef377c9eeedc5f8c12b845347ebdc3a1393ed0e"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-4856DCE3CB5D",
+      "operation_id": "FORC-20251126-9EF75DC4",
+      "status": "EXECUTED",
+      "standard_lick": "4a32f54014caaf533b75fd0d1105e4de3a47bd1c745858d73b9faa47ce0012e7",
+      "universal_lick": "d616b33ee05f9ef4e09274a799be4babe35855eeb6765554dd7b4e0a4c02fd4d",
+      "sovereign_lick": "eb65f64644c6d892d3885e813c72701e2e63ef8c58c34d49fbe1cad0fddf5b2e"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-4856DCE3CB5D",
+      "operation_id": "FORC-20251126-A34A5D76",
+      "status": "EXECUTED",
+      "standard_lick": "6f375b214df33d02bb6d1b3e8e81bdbf842d71aed8dcd4ba896d415886ac9ef0",
+      "universal_lick": "e9896fd9eedc9e4f9b5113e6e6055ee25b8937bc5903c122eae7ff42b8cb3dd4",
+      "sovereign_lick": "a0b83676825ffb0b3bc9a2531554f9b9b2f7bb103cee022d7b9b91e6b1239f87"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-6EA44842DCA6",
+      "operation_id": "FORC-20251126-6F790D74",
+      "status": "EXECUTED",
+      "standard_lick": "6ae38949992bd43550f07fe74091a1c0c314fe14c2eb919c31843636a7a2e339",
+      "universal_lick": "2da95c75a425a20e6e3c6ad9d546335b86cdd2bd2a769b7793ef0bc95310c328",
+      "sovereign_lick": "e9207441f99ca108ba1ecf9391190b10ec9b6e3f358ae80beafde3cab93b20e0"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-6EA44842DCA6",
+      "operation_id": "FORC-20251126-60AE2F46",
+      "status": "EXECUTED",
+      "standard_lick": "c280815b8caf70521d56591fe603deb7bd3d6c4932b8d5c3db962c8008166c3c",
+      "universal_lick": "9c9a5a47139db576aca16740aa3ba1e33ea257d2eb7547d170f006814735c1d0",
+      "sovereign_lick": "2a76850aec1c77dbf8e83549d839939037fb82273b1adea0016b509a594d77d3"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-6EA44842DCA6",
+      "operation_id": "FORC-20251126-3E358211",
+      "status": "EXECUTED",
+      "standard_lick": "a7d3d595215e286300235b8e2fa5caf1c02fd71ff66927c0de515bd158a87d89",
+      "universal_lick": "fa7d820b337f29b3fe0e133dde67e20504117b968e0262d6e3f078fbc0b8a047",
+      "sovereign_lick": "076c623375350960c0ba54a722e29c7d39eff3fde39cba4c649b6e1cd2eb80c0"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2F0F5BFB3A33",
+      "operation_id": "FORC-20251126-797EA9F9",
+      "status": "EXECUTED",
+      "standard_lick": "99ecae09ab8b93b471af502f55b2efc81c5fc336c104d2ef293b480a9bbcb5bc",
+      "universal_lick": "16271d2af91e225708aa15918c7b2485617d3a4c6eaab60b3142c08e576e0023",
+      "sovereign_lick": "b25c4595acdb1deabb3791a6647f5b3a9cc71970eaf0cc4391206907a79a61bc"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2F0F5BFB3A33",
+      "operation_id": "FORC-20251126-870494A4",
+      "status": "EXECUTED",
+      "standard_lick": "b7c232a5dc7d761bf1ffc9f7588adc8dd49d9eed755c4c7cd384599a89919fbd",
+      "universal_lick": "4a401c9f14232dc5159a1eb5585d5751d043a8cd682a468a025bee8d35a593b0",
+      "sovereign_lick": "b1c3121c680f1756bba155e97db195458bbbda3468c622a510ef04c94ad24794"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2F0F5BFB3A33",
+      "operation_id": "FORC-20251126-3F184C6A",
+      "status": "EXECUTED",
+      "standard_lick": "9886e7337813f3ab3b9a34ae224f56d895e011f8a5c4f2476d3f90307306fab8",
+      "universal_lick": "7a98a1f4155e62c1677683f1f7edc08b968c40cf25148662026a3503b37d7b76",
+      "sovereign_lick": "9b3a20b8613c01756933dba23c472d64170ea0fb805ad08a59aacae181046b05"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-AF839724BDC4",
+      "operation_id": "FORC-20251126-0EAF3816",
+      "status": "EXECUTED",
+      "standard_lick": "375b5de5b54145e752628a4a630f50bc8fcf6f2db3606d1451db69471b7df11b",
+      "universal_lick": "a2b6eb8c7efc6fc18dbbd3322e62bb1b3eccd4474d476d63cdffb358e2d9b40f",
+      "sovereign_lick": "06776aeb8ad474e238c058500ab23b0f50514be859a2b81a040d8316d8aeaf44"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-AF839724BDC4",
+      "operation_id": "FORC-20251126-DB873654",
+      "status": "EXECUTED",
+      "standard_lick": "be79e97addafb3443f5a0f4d4d67e54e5b64550cbb9792b57dbfd081c9875b71",
+      "universal_lick": "452d4ae2f7aa09c1cb91fbc360e15ebc7989f4c8ce4acdde59584eed22401ef5",
+      "sovereign_lick": "23647941f2b0610a8b09f0a9ed49ab3fafaf0329e9efc7bc137d2375010ac867"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-AF839724BDC4",
+      "operation_id": "FORC-20251126-A2F3F2CE",
+      "status": "EXECUTED",
+      "standard_lick": "a9707cb4e8936d416f8fd1d469b3d753c0c2814e8f0449018cd39e8b3a6cd139",
+      "universal_lick": "dd422f3b8253259106705a168983d7bd9772cfdab72760d24f4bc473d00ab112",
+      "sovereign_lick": "05a888cea82ca7420547f5a34658372071642cd970732b59bf86fa29cfe149bf"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D99D2D1CDF15",
+      "operation_id": "FORC-20251126-E29DC2BA",
+      "status": "EXECUTED",
+      "standard_lick": "1c1dc7d326b6e8aa25c9a441cee6b323bdf6422d6561ff128140a1e4bf7c5cb3",
+      "universal_lick": "dca7549059c70a6b8d6c8588064fd319794849a404b28f093982c4157f767086",
+      "sovereign_lick": "1e2764bab0663fdf95ba6b12bdbbe53073a1428c530024557f992fa2b09915af"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D99D2D1CDF15",
+      "operation_id": "FORC-20251126-9821DCB2",
+      "status": "EXECUTED",
+      "standard_lick": "afdd3a688f1cf901c6662177a6461260a725ce6b8f32a35476b38750661de782",
+      "universal_lick": "85faa57f8a0bbd9183677c2c74b61d0208d09a3e527a2649cd67b9bda9a3b27b",
+      "sovereign_lick": "e46b04eefaa1cf792effbcb683199aaac68bb87b9a8b89e6af2fa2b68bd8e0ca"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D99D2D1CDF15",
+      "operation_id": "FORC-20251126-38BD491E",
+      "status": "EXECUTED",
+      "standard_lick": "99955a965ecc9733dcc00d28772ecb00a1358c801c0da8222e224ed2c793bc4d",
+      "universal_lick": "dde300201a6b900213586c5d5c3d124abdce4c6ff43e5085f5e5552507efd52c",
+      "sovereign_lick": "8d6fbedea0d7d0a1389663c97c3071625496b49589183973088e2814bffe5734"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-EDF5E184D86C",
+      "operation_id": "FORC-20251126-F5A2246D",
+      "status": "EXECUTED",
+      "standard_lick": "f07c4845b895502e9fd1febc33b071e11b9d749fa52494c1b8e8d8a4b6a878f8",
+      "universal_lick": "bba61bf1a8522893dba7efe0e69b02886823bf0fa50e4f991ec947da18901db4",
+      "sovereign_lick": "b4943a531f384612f79697dc8d2b1aaac1a98b47a116f7bfdf61d89303c63c54"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-EDF5E184D86C",
+      "operation_id": "FORC-20251126-0B6563FB",
+      "status": "EXECUTED",
+      "standard_lick": "86ae424fdea61d2f262d720b340c5ae7362a47a898bc3a7d7c16c5bc99d0de61",
+      "universal_lick": "d7da379830cf873c30f367c441cac77eca9481b1529d43146c8e6b72bd26bd05",
+      "sovereign_lick": "86d6039891197c36a85701038319a2a5f2148c5201d71d47f1e0a129d4ecda8b"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-EDF5E184D86C",
+      "operation_id": "FORC-20251126-5A92BDDC",
+      "status": "EXECUTED",
+      "standard_lick": "1263b7a3d02e1a290918cfe8937b05bd029906f0513b3f9653a62cfb6f296601",
+      "universal_lick": "ac5030d8e10dddea8a5d198f92cdcebdb6a847bdc2cc1da66d63f36cd16b1407",
+      "sovereign_lick": "5241e3f90c8852c429a0dda230cea58296d7ddd58ef9aedd2f3bef9aa1685710"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-412B5D636593",
+      "operation_id": "FORC-20251126-FACF6169",
+      "status": "EXECUTED",
+      "standard_lick": "ef4e0b1a8634f512641f99e201bcc3debd9cffce0065334cf39541d05861c150",
+      "universal_lick": "194c4c34d5cfff1d387046f1c39884e7d4dfa133496971c18a52eda0062003d4",
+      "sovereign_lick": "7c297a4000b4f511c2c0841c32da9b06c568b7e567f05aa2ce2be7ebcf26fe8a"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-412B5D636593",
+      "operation_id": "FORC-20251126-781B62C0",
+      "status": "EXECUTED",
+      "standard_lick": "2577cb1e8e73b00d355dd8064c967898e9c1eeaf39a58a0d7df7a624fa721eab",
+      "universal_lick": "12adf4d59736731dbc00a88232c7a6f97da48296f7c2919c90969f97b8e17daa",
+      "sovereign_lick": "c649f41747c7aea359966fd8116a57808de8947dc3ad6d0efe0a9c6c59b7fdb0"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-412B5D636593",
+      "operation_id": "FORC-20251126-2B6C434B",
+      "status": "EXECUTED",
+      "standard_lick": "56a8f77bc2c6b15420e36af11016a09d24e01338b3ddf229eec8d4dadd9fa42f",
+      "universal_lick": "64a512e8b4cdba2f6e833e23ecd8781cd412209a2db43e6f3139baeacaf58bba",
+      "sovereign_lick": "d5513ba2b9f6a8fc9da0ea7a0616a09d4f7e6a7e9d64161d255168d5a3dbf564"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E53F558C7AE5",
+      "operation_id": "FORC-20251126-7FB04BB7",
+      "status": "EXECUTED",
+      "standard_lick": "ba40f1cf9725766adf695349e36975810c3c82cafac65d7307964b23fa6dd76c",
+      "universal_lick": "707b9c664343caabcdb7b2e898ae84ac3696fa5437ffb697e714bcb7e291e93b",
+      "sovereign_lick": "bb670024b6047e502cea3598831293abe6e46809c197076c891716d385c53a8a"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E53F558C7AE5",
+      "operation_id": "FORC-20251126-5167C5CA",
+      "status": "EXECUTED",
+      "standard_lick": "60b9a3d2da82ef0610557c64ea4de5616b823966738dd8c13b3e939736d95104",
+      "universal_lick": "f265addfcdf4589fdabca5d9ba6df42c7938d48baf55ca0d78909f51c8e0a114",
+      "sovereign_lick": "a3f0a80fc900781db8df5619a0e452af1a68c0ff8a6fff3ac49548affef4f6e2"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E53F558C7AE5",
+      "operation_id": "FORC-20251126-A3AD0497",
+      "status": "EXECUTED",
+      "standard_lick": "6833363775cd7497f4b4696fc16697b52d944f06554ee7a2c87c15fbe0a1c576",
+      "universal_lick": "2e2a32199fc74227cc9d9bea63fdfbc561b3e4d94263dcb5ca2a7cd64ca1a669",
+      "sovereign_lick": "827405f0e8dad70dec7e638fc15eb76573b72957e1c66ea21b7dbce59bb3f4dd"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-610BA6D00CB0",
+      "operation_id": "FORC-20251126-2B378BE9",
+      "status": "EXECUTED",
+      "standard_lick": "2d9310b26f103128daed7e29acc4c78176417624fcd0c867bbb8abd84f61a623",
+      "universal_lick": "acbaaa94fc84414fcafca0b23e36c3743498056eadbc352cbc824137a5920441",
+      "sovereign_lick": "a1c577fbb28d4cf030ef8d593b8262c41057e9c31f93dd83484cb486619877d8"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-610BA6D00CB0",
+      "operation_id": "FORC-20251126-8E9D9854",
+      "status": "EXECUTED",
+      "standard_lick": "4b3c17c416db5d79870b9b33bbed5ac2dfcdf4df1db4807e0ef734a9980624bd",
+      "universal_lick": "225cfb42debc0cf7e186208e3caf0b868f45f8bb3a54727ef144aafa4a778dbc",
+      "sovereign_lick": "619b8fe72bfc7528280beb723d97b71502a19fa3bb7e0246666a512204adf243"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-610BA6D00CB0",
+      "operation_id": "FORC-20251126-556E44BA",
+      "status": "EXECUTED",
+      "standard_lick": "f48c7505353b9635ed84cd5d783c28cf697838840a7ccbbece08892ae30c90c3",
+      "universal_lick": "2f3312b5a0e8e896fa87da86a80681cf041ede5940eef1e6befc59115a8267a1",
+      "sovereign_lick": "7122d6f2dcf183418a4244c257a8cfbc42161551d5621b595d3d0227956c02df"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-8EEDC2C9D19D",
+      "operation_id": "FORC-20251126-B39DF49B",
+      "status": "EXECUTED",
+      "standard_lick": "343ec4d3b2827bc883a6b62dac7b5314971c0b3270453d7bf540179610b7ec4f",
+      "universal_lick": "881ac977287eac1a601a168c2d7cd23f00b6f7f97cf013f76a3d75fd27979eb8",
+      "sovereign_lick": "242d82968a158aefdf0ec19d75a9fd189b6704e404d0aa1d43992948b7a05e2f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-8EEDC2C9D19D",
+      "operation_id": "FORC-20251126-0B45206A",
+      "status": "EXECUTED",
+      "standard_lick": "de3ad39c5671f1e9aa4031b61fb67a6f9c49a63999c38527759927dd22c13a93",
+      "universal_lick": "eb72d5c940ff33bf3e1634962c25844f6bc3de92cb9cf1cf6bc9b3b8427f3717",
+      "sovereign_lick": "dea23f0deff4ee71e59e2361966f94f437dd30d08daccf930bdaef2b43003e87"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-8EEDC2C9D19D",
+      "operation_id": "FORC-20251126-320FCACD",
+      "status": "EXECUTED",
+      "standard_lick": "215ba0daa7e2bd794855c61808bf7300728ced1ad49181291c6110264085037c",
+      "universal_lick": "d83e6a60f8e7d954b4035c9d0510883b5fb194172ad153c37cb156cb270a7277",
+      "sovereign_lick": "3506b8f77470b5c52839f881cb1c6a4d218dc11c7f07a4588109f625424e128a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-AFA02D8FD54E",
+      "operation_id": "FORC-20251126-A40A1F8A",
+      "status": "EXECUTED",
+      "standard_lick": "715b167ea8d49e4ed3fb7aa76d30847fdb42224ab85b5e317e76f28b4fdb9015",
+      "universal_lick": "cbfc35a07bbeffb3052edb241b3356626d76d4a010a6548d205ef765caf77afa",
+      "sovereign_lick": "fb8254bdde351eec6e5d8d2bf68849e41972fd13e40852eb308dbe8b31ccc800"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-AFA02D8FD54E",
+      "operation_id": "FORC-20251126-87F0E7B9",
+      "status": "EXECUTED",
+      "standard_lick": "7f28ec527cc9dcc1cf256b0f8fb2d2e717f5441f01c492cac55068e5535553ac",
+      "universal_lick": "0d731251e1c390db8ab538c4614af154bbe3ba184fd873520af72465b1c42827",
+      "sovereign_lick": "422ad840a06a6d3559762b98a7b78d828a7c17f52164dc3541060594d3a6dea9"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-AFA02D8FD54E",
+      "operation_id": "FORC-20251126-0FBAFC16",
+      "status": "EXECUTED",
+      "standard_lick": "1c8294bb30ee0556e4b483cc55e8a5f8d51b27389d7cb80af1dc5a876ca65683",
+      "universal_lick": "ff8a26a62b4434c1f9838e42519dedfa0de4ad73e034965b544a887a7b0ccfb8",
+      "sovereign_lick": "90bd73cbac72e27decd9b98310014304c120dedb919cbb432495939749c88e27"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-AE202A2CF146",
+      "operation_id": "FORC-20251126-086916B5",
+      "status": "EXECUTED",
+      "standard_lick": "e3f5bd985a677667a350717ddd2efe7cce762d426f2ac4fcc6aaa3aaf9ce5882",
+      "universal_lick": "1f0ef5e77b1e4ef884c45235ec88782631cfd951e4e6a55ddb3244b4425e5cb2",
+      "sovereign_lick": "8b4b3545aec49f05b08daf049cdf5782d7d715bdbf1a9a9ea6fd934dd32252fb"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-AE202A2CF146",
+      "operation_id": "FORC-20251126-E03DF8FA",
+      "status": "EXECUTED",
+      "standard_lick": "33e0d295f3fc61b69a83cf18bb1a0d6cae69a849f38d1ef2944cb74e40454d91",
+      "universal_lick": "c79ae645986c0e4c6993f2561156fb89f663327df5e86bc053b7b4030ad05b77",
+      "sovereign_lick": "442f21662cba6042510dcb865868d6747068b054a7e78680a55b74c7fccb5f18"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-AE202A2CF146",
+      "operation_id": "FORC-20251126-24E7748E",
+      "status": "EXECUTED",
+      "standard_lick": "481bef19e73285a75ad3c7ae53939f55b59acbee13e4e0f3f867b2a7c12aa073",
+      "universal_lick": "e18d5f64f5b4e59629f6229226fe0d666b2b61084eba82af8af0755717dc8503",
+      "sovereign_lick": "e3a942125212c7867906acd47b0e76f545a01c1a62f4be9e40a1f5d24fed816d"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-9C6BAECCF0EB",
+      "operation_id": "FORC-20251126-8603D242",
+      "status": "EXECUTED",
+      "standard_lick": "c04ed39c9e56521ba42cc0ed00ffcd419267c423a6386a6daa9ec58cacec9c9b",
+      "universal_lick": "2a24653e62b8b184d4ccb2a27fa2b84547ea2d4107daa62dd74dc02d86d02537",
+      "sovereign_lick": "25ec2967c1d5c66de559e9d1243a697895fbd6ff3c882eaeb818acb0f5ad8487"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-9C6BAECCF0EB",
+      "operation_id": "FORC-20251126-3C08AC02",
+      "status": "EXECUTED",
+      "standard_lick": "8dacfd3742e05f766807002c6ba8329c22de8c8c01d008c8a74686033ce8e5d7",
+      "universal_lick": "2ec28811047607f3d2227261dae684d59e7f5defe8e7a5edbcc9ed8265ae8db4",
+      "sovereign_lick": "95edbc561d1a4bf53b420c001cb537429e1ede50791db2a2a04c99bac4533728"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-9C6BAECCF0EB",
+      "operation_id": "FORC-20251126-E90A0873",
+      "status": "EXECUTED",
+      "standard_lick": "7815f0e832194abd622fb36534d1e0152e917ab76a2e82dcd70929602bdf9533",
+      "universal_lick": "468851e2c5df04090f067c25db9005ed9fe63de7bf9c4f1986a40f28ab795c74",
+      "sovereign_lick": "f8da1f9e92d6f46b9d38784c6e8cc8db3ab1559c6af1ab12ffe247e1157ff9ed"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-71E30CA3B802",
+      "operation_id": "FORC-20251126-FC497F81",
+      "status": "EXECUTED",
+      "standard_lick": "f1b1553e4f2be06266167980efcab67b22ad3e2d6acd4b4482f2acacd92e49cf",
+      "universal_lick": "539e592f2e308dfadb245475ef87904099b9b7c22b1becbc29b716d9c65dbf76",
+      "sovereign_lick": "8bc1e15b4ad91654dde663bc4dff26c896986d1e9845f074ad9308bf6ddc6173"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-71E30CA3B802",
+      "operation_id": "FORC-20251126-3FD34B74",
+      "status": "EXECUTED",
+      "standard_lick": "2564923a0409426bc2646b79540e8dfd5879aa56b1d391a1d10112ea6f606b95",
+      "universal_lick": "37421be2d4bb5f5323765f8758fb3fd00c3824082479ddd4010319fac47dd96f",
+      "sovereign_lick": "a25f2da8f539c29f41b961a9d46bc8d3237c3081a0d87389f6c2ee4522f64b2b"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-71E30CA3B802",
+      "operation_id": "FORC-20251126-441202F2",
+      "status": "EXECUTED",
+      "standard_lick": "c27f867181a4b8428560841cb2b7a5f0616e9285a651091d0078dd4dec74b526",
+      "universal_lick": "f13af36352bf9406d264c10eed6d06e7962d0db4d0793af78fcb9d6169e206f6",
+      "sovereign_lick": "dbb3ba65d19ff689a491bb5d4462dc0c8fe9cc15bd7b15d3a534738d14f629b0"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-814B0882961C",
+      "operation_id": "FORC-20251126-437B12F0",
+      "status": "EXECUTED",
+      "standard_lick": "01065795211f7d0c1eda74574f6fd52e8817d0582af1134ffa61b0de8e7dc43c",
+      "universal_lick": "c71489f1934b3f73f2dd8601ad0a2067a9d03425c1ac4d66d67b2cc7c40b5a0e",
+      "sovereign_lick": "d86315cd32c8949cd6daed81a934783c03ff69cf167094791f5223dbd21b5eee"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-814B0882961C",
+      "operation_id": "FORC-20251126-523E25CA",
+      "status": "EXECUTED",
+      "standard_lick": "1c06d5f49a96d3bbca3df932747ccd1d0289a22c170f275669b855adf401cf0f",
+      "universal_lick": "fc522acc1656294ab8ce5bc0ab505c141ad1eb6f40c051face3f82517a0f216a",
+      "sovereign_lick": "26fbd2191e6c3079ded940c7abb4aa822c15a73b5d9cb61769a74d12665269c8"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-814B0882961C",
+      "operation_id": "FORC-20251126-12CAE635",
+      "status": "EXECUTED",
+      "standard_lick": "20c555fc850a01eb61e8b997b5728fb3787d82e01ddebce23272555c9e503711",
+      "universal_lick": "9feb925180c68fafd7889ee5b8fed7de5536c5bbf7788e739edf38e81e0e34e7",
+      "sovereign_lick": "0db7132fba7d2d359289186c6a1ed53ce6097add93f31bcafca2c2dc7aefbe4f"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-399BE554DAF1",
+      "operation_id": "FORC-20251126-D5C92E30",
+      "status": "EXECUTED",
+      "standard_lick": "0c741e47318a628766afb3e6e58145ba140bf1a60a87f26e34dba7e3e1cb3398",
+      "universal_lick": "4f382260788a72761c6bb440ca34fa87a91f4c9eacbc7b8ab5eaad07c4d2ce02",
+      "sovereign_lick": "56c93abb81273a4e3f17e090cc0f46a419e7f5b9df01298f08eb5555d7f8e98f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-399BE554DAF1",
+      "operation_id": "FORC-20251126-9B584C68",
+      "status": "EXECUTED",
+      "standard_lick": "ffc50421b1d286be968a95fbe4c39a24f9d0bd37729703ebd35b4ad6a6407f67",
+      "universal_lick": "012501461587ed2e31ef523ae59495d49eb6f66b3a6abbc76f950c351f221234",
+      "sovereign_lick": "fed3c41c77a41e4681d852fa4cc7d4d8f5daf7ad58abfd2ac51b694f11520cd6"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-399BE554DAF1",
+      "operation_id": "FORC-20251126-C057CD29",
+      "status": "EXECUTED",
+      "standard_lick": "1ff457cf3421f12a2b4855b27cb52dc7921d5477919bdc815c976c8e48c81652",
+      "universal_lick": "6b1df93373b2dab1daaa3746a2c0ebb8fa799d84d1728ce23a4b999b25d14384",
+      "sovereign_lick": "cb894a810a9e6803561042986ee55084b07fed3b3c6c18e4204f54f7efc98680"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A3427086BD2D",
+      "operation_id": "FORC-20251126-7A95B6CF",
+      "status": "EXECUTED",
+      "standard_lick": "a0f29144398d744666dbc530f7836a23e0b2d0ab3494285d354ae083f5d79fed",
+      "universal_lick": "da9e29d22fd52d78f032f52a15301e26bf19bd71a3bfbdbb96c6ed6caf1c9507",
+      "sovereign_lick": "988e782fa7d96fa9021f3da03e030e6f33c53217cdd42fe7b05166744d8f2f9f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A3427086BD2D",
+      "operation_id": "FORC-20251126-EC7831AF",
+      "status": "EXECUTED",
+      "standard_lick": "2adddce1fc043b8f707b379a2f811085b78d217eebb02bf6cfda0293f33d058e",
+      "universal_lick": "0bcc1209b47507ff0a2e0b8e2ea6cab6c723bade95b5045f17d12e0ffef770fe",
+      "sovereign_lick": "1b77a46f00cb45ab45b05c70443e0b85cd84d95c39ce51daf136ab7ba9651332"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A3427086BD2D",
+      "operation_id": "FORC-20251126-CFA3726B",
+      "status": "EXECUTED",
+      "standard_lick": "78d71140746e38e5b9c6472c82f8795b34411ed50608dcde750507cd44caf222",
+      "universal_lick": "3ac95d627fd19fa32b874957bbdd66f7b09de35a449dc4dbf5a2988a5401dc4a",
+      "sovereign_lick": "61399b52f303484ebfc9636a5ef3464e63b31332d7208e0ef1bdeeaf46163ddf"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-ED35DFA64013",
+      "operation_id": "FORC-20251126-D2DA234C",
+      "status": "EXECUTED",
+      "standard_lick": "47774a55d44761ad7f50bf4e25a2d51f1e508f852d2aa29ede37ebce11387828",
+      "universal_lick": "a51fd7f302197e0cc53e4482719bac5d4fe81112ea7d74b1cbc1990d459cae86",
+      "sovereign_lick": "b662f87a824b739ef94dacdba356faf04fa830f7b7f471e08dfe7e737815e86d"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-ED35DFA64013",
+      "operation_id": "FORC-20251126-46FC2049",
+      "status": "EXECUTED",
+      "standard_lick": "7a7639b4d6ac5a23feedaf2c52538064fabd3f91e9ab965c606a203fa538e4a5",
+      "universal_lick": "33e276a69c649c32db40e16ab7ce027df5400d75658959cf3a86f08b86ea6265",
+      "sovereign_lick": "48ba95782a41756d69ec16220302e17a0b18163da200b18b50ec597addcb7463"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-ED35DFA64013",
+      "operation_id": "FORC-20251126-31871074",
+      "status": "EXECUTED",
+      "standard_lick": "9fd60c980b368149ee393fa08ed79ad44af8e4852804058dab52dfdb88cf26b6",
+      "universal_lick": "0d22a29f52fc0f1f1bdece1cfc37d5b6d739e7eb3ef9c62bda3a59535ef98672",
+      "sovereign_lick": "b86183360259d085309353abc7a6934248fb3651d88f41e6ca393569f0cca7b0"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-140E6BF9A1E6",
+      "operation_id": "FORC-20251126-ABA393EB",
+      "status": "EXECUTED",
+      "standard_lick": "e23530ac5f81b8b6f3130c3ff7dfb538fcb68b2f879ff31f55e01d0b023d3845",
+      "universal_lick": "9556607c68e4f51e3a0bff56003ee0f94d766fb9868670d297b835ea4ba225f5",
+      "sovereign_lick": "de3afe9653e9d4ea4767a44cdf7de509fc8d3bf44714c4be918e28286ce46b55"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-140E6BF9A1E6",
+      "operation_id": "FORC-20251126-61BF7293",
+      "status": "EXECUTED",
+      "standard_lick": "0cac97e947a58ac027356752387241ed6aa8381fd0bfab9145eb197dcc3e1b1d",
+      "universal_lick": "4190f602206d97177db6fcedad88379a4eaf8882d6bb514f09cc50e5fb6257c9",
+      "sovereign_lick": "e6f4343260590e604e20a7553520e657b5ec968c6553c75d7ca82ee426020586"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-140E6BF9A1E6",
+      "operation_id": "FORC-20251126-F240085C",
+      "status": "EXECUTED",
+      "standard_lick": "4e5d6c4646fed384e45b2fe0450dfb1e6f8ce0d61ee1eebc6cceef808c0e76e1",
+      "universal_lick": "f669589b91abbfbb243667cedbed9ddccb450eac94b444ef562ac44ca71ae725",
+      "sovereign_lick": "69f99cb78387819c013014b8df7e2571cb32e3e1dc588e48750eb9699f19629e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-BB701CA300AE",
+      "operation_id": "FORC-20251126-490170E0",
+      "status": "EXECUTED",
+      "standard_lick": "9a8b379c80e360127b7a5ee5dfe499a6c19385f94cb314e4009337f81ee82aa4",
+      "universal_lick": "8a7582e1d6718040b5f53e18b4b61843ffd6bf2ea53d884ddc1a96b32499d52a",
+      "sovereign_lick": "ecaca30988e58afbdb26d565f5ff57e13f9f9af9a351edf109a41928f189accd"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-BB701CA300AE",
+      "operation_id": "FORC-20251126-C46A7540",
+      "status": "EXECUTED",
+      "standard_lick": "5879614194ac917f7f3f974f5381aaa943a8b1217d45ba374a56f4a4dfcefae5",
+      "universal_lick": "5d28af62101fabfd62cf0acd8c33ddb61bc165ded8934fa431e5855c76bea3ba",
+      "sovereign_lick": "06d4a6de0db30626551d036349260bcab1b429b13d06b1799c2a950f05c1cf5c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-BB701CA300AE",
+      "operation_id": "FORC-20251126-60E8EFF6",
+      "status": "EXECUTED",
+      "standard_lick": "6e12e8db32c3a0cb0d8697a49e05353315a679533f428e3393c6e6eed95bbe06",
+      "universal_lick": "1d58e04de68390a5acb7f183c79e05bc3732bafae00579d461fb6eedc66e1296",
+      "sovereign_lick": "bcc266302c89d66798d00a0dd5d53672911e5e59648271b7d68be15231230037"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-59307E2292AC",
+      "operation_id": "FORC-20251126-6DA957AC",
+      "status": "EXECUTED",
+      "standard_lick": "914ecc981a98e4c566127a68d99672e8f30814e6988956402c6db09d2f3808a6",
+      "universal_lick": "15a16a4d667f000fbf0e04b4523f1a5f2674073c33a25708fabf477b5ba4bcd7",
+      "sovereign_lick": "379d5bf9a44b44028f0c8a3c65a5045e03062a18f10c073532b36f90cba94912"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-59307E2292AC",
+      "operation_id": "FORC-20251126-E65AF778",
+      "status": "EXECUTED",
+      "standard_lick": "2c116c4bbb222528851f083ec9e23aaa2035633bff7a0a260de72d5e616a793a",
+      "universal_lick": "99dd11a37a6750846452b1c6c42a68986a09e8098102c0e0a5838152a467d46a",
+      "sovereign_lick": "1998a61fa07679b61838f0c958bb5d59706dbb54c787d1f3a99d8d1bcd3275b8"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-59307E2292AC",
+      "operation_id": "FORC-20251126-FC5C92C3",
+      "status": "EXECUTED",
+      "standard_lick": "279816862ce7154c7f0b7aba3b1dda0f386b60ef86b2d9d45e0677baadb23d25",
+      "universal_lick": "484ff8f7a73ff772b6fa06a9d4b4dff37129184a60646987f542e0d67880bbc8",
+      "sovereign_lick": "a0df58320ab9c5a55fcdbd4d992e005a307dd057985a648d8d42c84dd3e8116b"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A3AA094807F2",
+      "operation_id": "FORC-20251126-172442AE",
+      "status": "EXECUTED",
+      "standard_lick": "277f2148d6d065628577965a0e47feaa374547970ba74b632263d8b535d2fd87",
+      "universal_lick": "8adf2fc310a51d130aada711741d6c6c5800e8291aec59688bad6aae7febe23c",
+      "sovereign_lick": "29297735f878464c7b85a4c5d706eea93866cac827a777b82cadd12a2d0fb68a"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A3AA094807F2",
+      "operation_id": "FORC-20251126-7EDA33AB",
+      "status": "EXECUTED",
+      "standard_lick": "f6d5a4598f83fab7487a883c8463f2f8785f2f42a0563f4cdf0e58e6768417ac",
+      "universal_lick": "e3497d0acde3426047ed2c7df0a649e98a5522abbeb83edee57bb279d53a747e",
+      "sovereign_lick": "94b763ab72c890ac90de10831a3370758518e598d6d31e196e7d2e2845b800cc"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A3AA094807F2",
+      "operation_id": "FORC-20251126-AF7E2E72",
+      "status": "EXECUTED",
+      "standard_lick": "109bbadc173b124fb291536d99eb25daf4840f1dc974d7a1a3fc14999ca3beb1",
+      "universal_lick": "1d95b87e0757089b8b34ecbba3fad1c89b06266cf00b4dd0572c408556d5d0cd",
+      "sovereign_lick": "5222a398bf9bf4920ef6b28c61dd9c74f376ab54936184b887033b6d68c8fc7d"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-23274211EE7D",
+      "operation_id": "FORC-20251126-D17EB83E",
+      "status": "EXECUTED",
+      "standard_lick": "4ef102e5343ffdc752aa10b464b7921726985fe65794d9546f83913e3fb01b4c",
+      "universal_lick": "50b788c56212243413335b19dcb42a4976bf79b1ffa11234e8a70e06d9e3b84e",
+      "sovereign_lick": "9280a1512ed6f461787336625a768e0047eeb514571210f9f153f5dd04b0a0ab"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-23274211EE7D",
+      "operation_id": "FORC-20251126-D1E4A81F",
+      "status": "EXECUTED",
+      "standard_lick": "2c1dce4df36506ce8cd11a515538c89f1ef48f817470ce5b72c276465b195d8e",
+      "universal_lick": "d568c7c634735653c6af6b38e0793b391bf76aadde3434a92e4ff51c73137af0",
+      "sovereign_lick": "477817fc12df968988a21ea37efba63d61e9328423d89668de2e981c5192406b"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-23274211EE7D",
+      "operation_id": "FORC-20251126-1536F765",
+      "status": "EXECUTED",
+      "standard_lick": "691fcd6fb411c3ebbc86993ceac3ab7e9c423aac420a1dd8db072315ba3d8060",
+      "universal_lick": "81964094822de948b74ff4d83e5e228ac22f6a68d0628aa512e3649a1185ebac",
+      "sovereign_lick": "6141dd41a9391be9b8cd14e46f8cc559f31fce2edffe37f30140f9cc69c62ee0"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-044B4E4ABDCE",
+      "operation_id": "FORC-20251126-C68DC66F",
+      "status": "EXECUTED",
+      "standard_lick": "bc26add3951995653d8caa56f9c253e098f7034c976479a34d06ea944039b5ec",
+      "universal_lick": "5917062a78a027d92bc7ce855d26aae824ca761fe0be42a51c65f95b3309fce5",
+      "sovereign_lick": "5d28b3d73fd0b850d8d447f4247237f9219cc8e19e7fa09318c56786d1bad0a7"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-044B4E4ABDCE",
+      "operation_id": "FORC-20251126-12C997EF",
+      "status": "EXECUTED",
+      "standard_lick": "e8c7c5189c6d3d91efe11162ba1adc4fd674eed18e9387be898b0b2d4df65cbd",
+      "universal_lick": "d9cdfbb571987b02a93486c67aa00db1db0124af6d10f0a521022a8f5095c0dc",
+      "sovereign_lick": "da36952b62fdfca03257b30cc0684a8534dc035f1328c00c7421a2928d298833"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-044B4E4ABDCE",
+      "operation_id": "FORC-20251126-6DE061CA",
+      "status": "EXECUTED",
+      "standard_lick": "21ef8928ea4b08f0874980bcd6b4d55e51f1f8333bda8c5d848c5062449b0a2a",
+      "universal_lick": "d23fb5ba7903ed6f91ca3c2772b4e95c91f23daa4c526165abbd98ad9488b12b",
+      "sovereign_lick": "72038360c91a1c3e543e37a9cb8f2dbd8ccc0e1b5937145c8e75359cb709c372"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-CBFD9BBE2AF5",
+      "operation_id": "FORC-20251126-6601E4E8",
+      "status": "EXECUTED",
+      "standard_lick": "4d00dd19fa957a34d25a96d7303af2742f7e2ac923c5c3499c29e7479e3a4c1a",
+      "universal_lick": "f6b9c017a4d843cb9aee12a55bad1238e226997f7fe04b4d569c93a2fb3f0cd5",
+      "sovereign_lick": "f02d852c471a126607779710831a19bfd269573abf3850bc3bcee9fcf9033efb"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-CBFD9BBE2AF5",
+      "operation_id": "FORC-20251126-6C80344D",
+      "status": "EXECUTED",
+      "standard_lick": "41ee273a5cd1046916f59170c3e0f315ceed78acbeb9c32984a3deb1f5f334e8",
+      "universal_lick": "33cd474590267b380c7e61c55684e0930cac27c0b82dff5ffa34f04b4a1e1409",
+      "sovereign_lick": "c412ea8219d915e6404266fb0c40128cbaa31b6b04a31921776affdb63a7381d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-CBFD9BBE2AF5",
+      "operation_id": "FORC-20251126-D4D9B637",
+      "status": "EXECUTED",
+      "standard_lick": "9ad6f0e45145a682ae9611b577550b73e863bb3ccdd947bd9e5d7f47ff2823a7",
+      "universal_lick": "6ee2488cb3bf3f823b0eb4444a855ba6aca0106122f4d18f33c083b2deba8731",
+      "sovereign_lick": "2f64fd3848027c47da71de6e0e7546705f01893e78e3c976ecde199fe92ace29"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B06E7AB21D5A",
+      "operation_id": "FORC-20251126-E24953C2",
+      "status": "EXECUTED",
+      "standard_lick": "37ccb0a61e12de8ecaeeb093da4c1ec09addc556af481476b97133f45fb18a03",
+      "universal_lick": "27ef14a47ff195d592b33471a2b359823b4e7829a54cb2f09ff4ad2e4722c506",
+      "sovereign_lick": "d29a928a6b25a7b936a3178b02b2e5eb0f1c2bfde162b7300ffe106fbdd319a4"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B06E7AB21D5A",
+      "operation_id": "FORC-20251126-7CB35051",
+      "status": "EXECUTED",
+      "standard_lick": "85a220968bea603f832e86e12c7fd95fe1456e756f5d396f8d2c6bfebd14a792",
+      "universal_lick": "67421ad7d37bbbe6a91cf845aac7b3d3905f91a2c274bc17b88819a44b603e32",
+      "sovereign_lick": "df38df7d8771690db90949df5851373b0377d2bc39ef123a55bcb50b03a407cf"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B06E7AB21D5A",
+      "operation_id": "FORC-20251126-F48C2E08",
+      "status": "EXECUTED",
+      "standard_lick": "f6ae0e706eefcfe7fe9867c3ad9b168081e16c44dc7fc4f7a5abe5261acc3d6d",
+      "universal_lick": "339fc67e0dff2ae2946060c70114cade6a02f7eed3d0b743bb4ba7a0ac87b242",
+      "sovereign_lick": "68d7a5d25972742f9b5a965a90793d03069d6298bb8925bdbd742a0873995c5c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-4E8C7250C38A",
+      "operation_id": "FORC-20251126-3FE42E8D",
+      "status": "EXECUTED",
+      "standard_lick": "7c132beb0acae655f8a57ba1d0cc3e57824f748dac56291a009c01e8a808e469",
+      "universal_lick": "3e1e89e8021f744d9e120e1b6ceda722073cd3bdfa6017f8dbab93ee9763eb8b",
+      "sovereign_lick": "98d65530d493c1e253214af7123f8d3378ab9e89bcd5e246c32cad93658e08c5"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-4E8C7250C38A",
+      "operation_id": "FORC-20251126-5D80D0B2",
+      "status": "EXECUTED",
+      "standard_lick": "09239d1f7bf6c22e2ee0919aa30dc0439580b4cc757398f9a8e11d92b27784b5",
+      "universal_lick": "479c84c67f08d1b05f5a824b34988e483b4de922a431f5bdde0b934945c49711",
+      "sovereign_lick": "d74f5509244d7d29851ff10561913c867a1e585f96c6480ed3fbf21a70aad281"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-4E8C7250C38A",
+      "operation_id": "FORC-20251126-A093D055",
+      "status": "EXECUTED",
+      "standard_lick": "0d7149e72d9b74e2db914e8f128f4e17094bb7a5db34789a23734eb8b619f4c7",
+      "universal_lick": "06c57881384a4ab0cd4ad4996cb6bbd05934de329f42cf21ee8ca188f8f574f2",
+      "sovereign_lick": "6bc02d00310bbbb8e43273fb8f2e3ec677a95a68c2c89c8af2634cf0bb5d1fc1"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D84CE65CB853",
+      "operation_id": "FORC-20251126-632AA1DE",
+      "status": "EXECUTED",
+      "standard_lick": "4f0caeac22a3acb805ef061a7b08f169269c1c5703655f74bd8156018dee5ce7",
+      "universal_lick": "4d01b1c0b819235eb3a4cbe03d2b2c46ab3996cb9063dbd2ab2bd6ce9c03b7c1",
+      "sovereign_lick": "4baade4bdf4212ab49c36fcd88165115b07d00f45e9d7d28f9480ac03753bd28"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D84CE65CB853",
+      "operation_id": "FORC-20251126-26C0AC98",
+      "status": "EXECUTED",
+      "standard_lick": "690ad5af1f0032e0e65b3f3687de716fad77e47726079fa6170708cec1f470c0",
+      "universal_lick": "7725942cfbb1b02e8175b4abe0a881f4e38d50e54b8a0532c3fe0be78303fc4c",
+      "sovereign_lick": "30cfd488f3df72654775457d6bccb76dc178147088ecbfa1dd582aaf45d541a1"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D84CE65CB853",
+      "operation_id": "FORC-20251126-218FE89E",
+      "status": "EXECUTED",
+      "standard_lick": "8ea537b5850e834cceee6710b6159091a517225db8c92d84c8674fa0285fa453",
+      "universal_lick": "cd679d415b4b9be24e4dada5282a3d8c77aef9fda36df63369524a175bc32fae",
+      "sovereign_lick": "f03f8a4a5d0ffcfac8c651664fc6b40e749c3e3d104eaacc72c3e79e3e244b2d"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-9F62DEDEC7BA",
+      "operation_id": "FORC-20251126-34DD7825",
+      "status": "EXECUTED",
+      "standard_lick": "8bea7c85593bb3fac59cf9f41b0d15dae2110c43ed2a35d1dfcabb6a47762f4d",
+      "universal_lick": "d15299ce795710b808a1d46262dafa5105369735435844f7a1791085c7310ce2",
+      "sovereign_lick": "42d81d8dc447f24f711e85919d55d72611f4df8e6fa70b7da4bffac43525e1a8"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-9F62DEDEC7BA",
+      "operation_id": "FORC-20251126-6A6BAAA9",
+      "status": "EXECUTED",
+      "standard_lick": "5c42bd6661b92b7d2d4ba54f7a821c457aa2753d09242865f9a61eed737f6838",
+      "universal_lick": "30cd9e20fabb34eef2999c5c380712f7dec8e505f0997fecf2402c1d825d6916",
+      "sovereign_lick": "2773ee518b50d262709003d8c3c8274150f6527eceba55058e47e2e8ce3708ae"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-9F62DEDEC7BA",
+      "operation_id": "FORC-20251126-06242D1E",
+      "status": "EXECUTED",
+      "standard_lick": "ece7388ff283bdefe55e21d477ec0f68df6374524895da216e36786938bd7a59",
+      "universal_lick": "155be4594ecb096629df757e6da79595f775cd69b65995b62a043b0f63e32412",
+      "sovereign_lick": "e713690ed92971a4647d79ef0018e6b0b404c813d92301d4bd7a256141c49cb5"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-9A9725BCF7B2",
+      "operation_id": "FORC-20251126-89B1E0A2",
+      "status": "EXECUTED",
+      "standard_lick": "161695d34a48246f9b647a300683c65a9d25afbea7220ef6d2cf32a05cd7deb9",
+      "universal_lick": "a6444ee0e2b3998138b7397912cab991ce3515e23a7a4c54b49c9ba0f008a4d6",
+      "sovereign_lick": "65d7e5f8b6aa3c4c544a8b5a320552661a5a04d359170a0e30ed6e26c55174b1"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-9A9725BCF7B2",
+      "operation_id": "FORC-20251126-70B5041F",
+      "status": "EXECUTED",
+      "standard_lick": "dbb0a8c00de2a3b102fe9d6af442c29685a03f4ec7d4f6180d728b6774fe7489",
+      "universal_lick": "b5f5ca7335951ed7331135b98d18e30c27942df5be7aa92982cf38e26d34dfda",
+      "sovereign_lick": "347d99c981e4c04270ef17a32314a9b03b3247c7100f9bbc07b1d1951a9e9f59"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-9A9725BCF7B2",
+      "operation_id": "FORC-20251126-3D217FF6",
+      "status": "EXECUTED",
+      "standard_lick": "3a0a52fe8ff9b399003f79e8d2b80f0e8374e973ad1c0bc70cbd5eabba54aaf8",
+      "universal_lick": "69efd7867c6d6fb19171dacf94e93fd9feb42f6da1067e0f686c2e4f9db1574b",
+      "sovereign_lick": "bbbe7618f9e126d5f2e837fb2b75a96c4cf89d13875b4b16f555531f8a2c0a74"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-007FA633CC06",
+      "operation_id": "FORC-20251126-5C015F81",
+      "status": "EXECUTED",
+      "standard_lick": "2930bde4fe0fb7f82ae108d5fb9faf83c16fa3dc22251cccb54895a9506259c0",
+      "universal_lick": "37c1c8b616791023c48c4a73bf76681a9638eeb1c5a0c208e17ff1cc841d0efe",
+      "sovereign_lick": "ce0cd166e9c66b54539aca78700d17feb1f21d03eb791537bd32d131b0cc0464"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-007FA633CC06",
+      "operation_id": "FORC-20251126-DF242C6C",
+      "status": "EXECUTED",
+      "standard_lick": "4fc902a57b7d126699e4b14f3ceea222d774bb522f308fe2ad7114873960a31e",
+      "universal_lick": "7f63f959834e5eb2369bbccd0229582c40d6b598ec0352bb395dafe88ce7a765",
+      "sovereign_lick": "1ff2a80a71545dd402a77cf7dcffc8dc6e348fa744ac02cc3b3e1e1634879e08"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-007FA633CC06",
+      "operation_id": "FORC-20251126-F725AC44",
+      "status": "EXECUTED",
+      "standard_lick": "05a8325809ceb1e6480d5a83740cd79b6f1c8fc8e7b560838f526902e2b498d9",
+      "universal_lick": "ee6a06068706ec08ec48729f3cba8b7662790dfa03aa46416c23b52b22db71e2",
+      "sovereign_lick": "aa6fc4de323eceb85916b3c47902fc047caa7544d61cab8d8ac9c4f8d891ac88"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E457C5A02334",
+      "operation_id": "FORC-20251126-D9CD7642",
+      "status": "EXECUTED",
+      "standard_lick": "d703b41f9fee01cddf63c9da3e6d4f06b799dbfda34bc4782e6e81bfc56731ed",
+      "universal_lick": "53559099a3e6bfeacfcbce8b55be255ed2a01d308bde583dff5fb3d628b06a02",
+      "sovereign_lick": "3109e539109885a1f931f11b8f81c1155719c7083809771be7ad71a25c98593c"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E457C5A02334",
+      "operation_id": "FORC-20251126-2AA9F6F7",
+      "status": "EXECUTED",
+      "standard_lick": "655cfe4fbef0bf4a34616c96ec2e7e10cbd2c0ca8c426e1266caf4d5c63f0b80",
+      "universal_lick": "124f145ca33dc581489482416f9af629c1cb7c05674c6a3a48415999218bfa28",
+      "sovereign_lick": "4c743b98428da556a0158ee44edf9fa51d71022909618be4df47e1617d5d650e"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E457C5A02334",
+      "operation_id": "FORC-20251126-FFC75C95",
+      "status": "EXECUTED",
+      "standard_lick": "c5f45477e5d7ed59ef6e15fe9f4e76817b2008d0c206c1da8b7127b7d2980999",
+      "universal_lick": "95609dc1afb0ccbc57cbf2c89a34c4c0ad0b158e433f7f7d35ace2186dcdaac6",
+      "sovereign_lick": "d4e6cb641cff518092ae623975a2303ad7ac01a3b8b6d5fc1bb800ee35813858"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-02AFBFE2156B",
+      "operation_id": "FORC-20251126-F55B3F16",
+      "status": "EXECUTED",
+      "standard_lick": "560d697eb48459db154128b8d484592ae030435810af4e09ab5c1247d284d73a",
+      "universal_lick": "e56c1d07875d556669ea4f560d6df83320fb5dab5fe7e9be8d252c17964c9924",
+      "sovereign_lick": "806b4dd0749c2f391dcc1858dccd8acd9524801c7ffc54fc541755923f52e06f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-02AFBFE2156B",
+      "operation_id": "FORC-20251126-6B6728FF",
+      "status": "EXECUTED",
+      "standard_lick": "7d46e9ee88051f189668ab07ea12bbea9737f83dc940e316dbc6648faf74325d",
+      "universal_lick": "44844c45c050be3e32004f257115db718765cbc6225d4399cc9e187064c9c470",
+      "sovereign_lick": "159f872d444239a0c0e2a546c1a394b8ac0aff744282e4ba50634a4ddcd94280"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-02AFBFE2156B",
+      "operation_id": "FORC-20251126-1FBF261A",
+      "status": "EXECUTED",
+      "standard_lick": "aab16b97e5ebc64b0cb74283100e5f2aeb78bc64d718c7a9dfd03d570f847a73",
+      "universal_lick": "dde7e85cdc94ff817c58c3251b8625552b65827dfa3c5d2d48a28c904230c095",
+      "sovereign_lick": "c253059519fd2b054ac7993e079b215b11c2a3cda469e8b5c523de99e5d2513c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-5E01A078258C",
+      "operation_id": "FORC-20251126-59F3563D",
+      "status": "EXECUTED",
+      "standard_lick": "5e0fc18ed311e90065a5a93828b766deb3ba6b8bc8519a0f695d0e942016abf0",
+      "universal_lick": "d450e7fa0c36f22a279040c0581de51c7efa8afe657e7d9a8182d7c70fe5be1b",
+      "sovereign_lick": "72842b94f0c82edf5bc3f82581e460aac636e9ffa5eb0b8227498827993701d0"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-5E01A078258C",
+      "operation_id": "FORC-20251126-2B09D2D3",
+      "status": "EXECUTED",
+      "standard_lick": "fa2d8245ec30d24e507ac15521cd8c49cc253581793668eeab6a9f8891dad5e5",
+      "universal_lick": "0e6e235446b376df436bebab3fd54b14536646b3662be30a11a93e68bee2c5a0",
+      "sovereign_lick": "a1504170f4165b2487edb8796ad82041697d3f245f934491eea9ebcf77e55b7a"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-5E01A078258C",
+      "operation_id": "FORC-20251126-39081FFB",
+      "status": "EXECUTED",
+      "standard_lick": "03f1d3fab2cd031ec155328d9a3e14053c16b4c7e3db56be208c5363dfc80dfb",
+      "universal_lick": "e46f03e44c4edf554a0f479ea58c302b7cd3a083984298db1576b338dec5dcdb",
+      "sovereign_lick": "0fb3dd9b7ee07a86e99ac9a5c63ba42392a3898938867bd2d48b6e98a4903154"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-BAE999A12819",
+      "operation_id": "FORC-20251126-AE6577AA",
+      "status": "EXECUTED",
+      "standard_lick": "84fcb7394a763b65f05a835b1d3632463f28eaa3a6f830584d206b3391594a69",
+      "universal_lick": "565f3fb17ab740ec5e8f21c9198b5b52b793a041361479c6096b13e8e12b51e2",
+      "sovereign_lick": "a3ebc57de33d9a5254d177817d6b9e6705c3c5a11b318e8aac3124823e25ef92"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-BAE999A12819",
+      "operation_id": "FORC-20251126-9DA94AC9",
+      "status": "EXECUTED",
+      "standard_lick": "4e4c815bfacb68398207f9001a2bcdd3d4e686d091f3315a257e0d9fb3678f93",
+      "universal_lick": "82ad7edd321c97586354dac121ce95e2efcc4911301a3e8d2bf65b50dc6d75a7",
+      "sovereign_lick": "1f596e3cc7e8526dc4ddbaff962bf85c2622b698968003e9708eb69775779f7c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-BAE999A12819",
+      "operation_id": "FORC-20251126-C2DD5E35",
+      "status": "EXECUTED",
+      "standard_lick": "31b7b3246266185ebb10eb2944d78efe5d4a411a9e111a3c10999f55a852a0dd",
+      "universal_lick": "7f4e11c44875663d3513c9fb284ed3c1d8342face68d675696e8aa9d74fd8fed",
+      "sovereign_lick": "4c0f034403f8d3f8ddef342ed74cc2e9429eb747237d0d2da97b293410ab070a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A41FBB56576C",
+      "operation_id": "FORC-20251126-42CD8BE2",
+      "status": "EXECUTED",
+      "standard_lick": "7d60cf50325fe25bd1657e7fe9ac726b9ee39a56cd784389eb7a35e30306cc15",
+      "universal_lick": "17938b7437a6575df2ed4f8cb2552be1c31a6e71232e7690cd68608955f6bfcc",
+      "sovereign_lick": "0f203fb1ecf175c58b147b7796a504f2d9c86ec75967762b49b01c0e181994d6"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A41FBB56576C",
+      "operation_id": "FORC-20251126-54EF0351",
+      "status": "EXECUTED",
+      "standard_lick": "b14277f0cec252b71749abea7aa48a61a173dae4d69002c8d989b60bb7f7a787",
+      "universal_lick": "dc6b5c1ad9dd40f59ca787b84ecf2005454c6e9db57c612ee6912793e0a686c5",
+      "sovereign_lick": "bd176145e82989144f288204e68f6c2fbb5bc6b14f08e0072f3861b2b5dce633"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A41FBB56576C",
+      "operation_id": "FORC-20251126-FD0669C8",
+      "status": "EXECUTED",
+      "standard_lick": "8abac0fd258b456f2885db8cbbac83bd4a918590217dc2744f47e9fa75076c3f",
+      "universal_lick": "67de13719001e75b37b93fcda6c4deee1727653c80715ed0f372e7fb98221550",
+      "sovereign_lick": "2bd975ad5e935ce41475e391bb2fa89e4e02dc25583143e4a3aecadd2bdf61e2"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A1A8C97648AB",
+      "operation_id": "FORC-20251126-CED5F836",
+      "status": "EXECUTED",
+      "standard_lick": "f3d9efaf7bae48ea14c7a80abd2b4dbc839650d1021b26a3d86810a2611bd760",
+      "universal_lick": "edbeb41b9546d47376b9c9c394b67c60dcf1ebcf5bf83c6149e5178204248efc",
+      "sovereign_lick": "bf851fe366956caf0a7db113b28aed74db64b1cd7df247be4c1fdd970a4a6f5c"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A1A8C97648AB",
+      "operation_id": "FORC-20251126-090D9A94",
+      "status": "EXECUTED",
+      "standard_lick": "6fa5a707be0aff9751758cc7c23a2ab31c19232acd16d594160deada6d2156e9",
+      "universal_lick": "0457a6545812f92f22fc40ccdb39cf83d56fef2aaa1068529b77937af75f1a55",
+      "sovereign_lick": "91b96aa0f2223b328850a60fd1085a5bb3760f35362c76299c0b5cf420e3bf7d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A1A8C97648AB",
+      "operation_id": "FORC-20251126-234AD653",
+      "status": "EXECUTED",
+      "standard_lick": "7fe7d2f5523cfae9749cb1c3a91b32e89f6ae336476a1f6ca55a765acf949ad1",
+      "universal_lick": "7e1d802809f43785f10cd5fa1d4b3c3c4b53be4683cc421d13118e2c11df3e11",
+      "sovereign_lick": "8d4af27f0f0c32df38219d16b43e1b56ba961e53179b8e0f5a5c0e0f866b2fdb"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-4D24BF2B9968",
+      "operation_id": "FORC-20251126-8579922F",
+      "status": "EXECUTED",
+      "standard_lick": "9b28e10e8960fca2a9360a7f3af3c13ae2ddea2c095c64f3b775e84783fc957c",
+      "universal_lick": "8b4a04885e6340ffa4fb1d90293aa7cbef9f2295ba4c44062a0c7f951278737e",
+      "sovereign_lick": "e499e77e19172128648daf5fc5ddc7d439fecea036f86654026a6a4238ac8bf4"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-4D24BF2B9968",
+      "operation_id": "FORC-20251126-5C51F928",
+      "status": "EXECUTED",
+      "standard_lick": "abc860a88613c115e820ca33bbae1beeb0bd6362cf7edaa24fdfb03c1de658ca",
+      "universal_lick": "a4216d5b68c80f4f186feec95d581f5439287959787fd5495e2ce0cd6006e12e",
+      "sovereign_lick": "49152d56fcb5af774b607afeede38024c2ac9b01be2ceff3d07653d356e208b1"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-4D24BF2B9968",
+      "operation_id": "FORC-20251126-98F817C6",
+      "status": "EXECUTED",
+      "standard_lick": "774f2c9fdec0e820281f879d62153a31f55e55d6cc8459fdf76f48d4e7c54974",
+      "universal_lick": "ff264a57891f5f6b32d4347f7121a501c0c11c6a70dc18d944b8b05c1d7aff80",
+      "sovereign_lick": "ca64ee95ec32f49ea3a5b6826084446c06812daff181c32e9b9a2b2a52fd19c3"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B04E575B1E57",
+      "operation_id": "FORC-20251126-D02D9749",
+      "status": "EXECUTED",
+      "standard_lick": "c48a495acc1705b6013bcebef44b7148ce49c6d0bed9e38e495aa6a29a145425",
+      "universal_lick": "dd615f7f0df65009f963f05a3eb362f84f35e2930a4ba8c623f58d1be14e69a2",
+      "sovereign_lick": "235ef5e82d2d3685c6cbfd3e4ee3c103528bd6bb59ed21b9488cf2fbd8c963b9"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B04E575B1E57",
+      "operation_id": "FORC-20251126-83C780B4",
+      "status": "EXECUTED",
+      "standard_lick": "6ba87bd9b28ba884e39a04e28cb2f2632ca0aed12ae9bce068a06b5b8cc56ac4",
+      "universal_lick": "0553cac3d8a0fc155eeb153302c0e69a780918f5d8a14799cd6fae44d2f4fc44",
+      "sovereign_lick": "61b4d07fcc245cc789d14baa82fc609f725e670288b712fcd2d42b1d2ac9e371"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B04E575B1E57",
+      "operation_id": "FORC-20251126-45E7EA09",
+      "status": "EXECUTED",
+      "standard_lick": "899934dfcc59a5fd7b191468035805730883bfa68264f899df42576118806532",
+      "universal_lick": "c9b67bf9144ccd51d978cdbeaa174ffc39e225c4ca58df8bcdda35e13f267d85",
+      "sovereign_lick": "6e6682d754f467016915944a9cb9640d4a8934e42e398524f8e776806683f314"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-14828946DD97",
+      "operation_id": "FORC-20251126-613CC04F",
+      "status": "EXECUTED",
+      "standard_lick": "af85a37822cd3059103022d78a523827a5b0835f6b8739d3d312f2ebfb36a6d8",
+      "universal_lick": "06767ecc4b61684d631f80b03508f59a574b80a7639a6dc462f8f4c42935cb76",
+      "sovereign_lick": "2f49ae70aff029bc199b077ed4e3884f351ab2a1d2004b71ca21687bd4d5b4f8"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-14828946DD97",
+      "operation_id": "FORC-20251126-05615D6C",
+      "status": "EXECUTED",
+      "standard_lick": "270c4ce48b495dfb043d046fbbf07148cf3610f71f33ca8f5309da7fd151cb49",
+      "universal_lick": "bf0fdb198e00c4d2993348f7477f2a96d9d22a40fc0189fa9b2c962fe82c32df",
+      "sovereign_lick": "133afd03f54deeb0ddbe8db7ec35351f1629b06310ae40ccff58342dc5017b80"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-14828946DD97",
+      "operation_id": "FORC-20251126-DC9ECAED",
+      "status": "EXECUTED",
+      "standard_lick": "e3b8bd1126bd78eb4a9c7e2d684e76f64e9ea98d9b31ed02cd11f4cf781638e3",
+      "universal_lick": "4d3098473c754c7e5c445210bef3b292b128b1af78e2c8117c173b697f5f7492",
+      "sovereign_lick": "ddefaa4441c82788a13765463efb0be108211972714c4f1e5eaaef14be1f88d3"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B19903253968",
+      "operation_id": "FORC-20251126-24EF737F",
+      "status": "EXECUTED",
+      "standard_lick": "e5170961a2f68cea350b127b0b85ae6b7145a9b4e62cec713f90b17639f25e9e",
+      "universal_lick": "7c368b3a6c1c712884af996d6633d0a03d9c64b6d22c8e351c216a3f5b132010",
+      "sovereign_lick": "78ddb48f29526c40c0d52a9a01c7da6848c6ad2329898429fd94f89eb079727d"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B19903253968",
+      "operation_id": "FORC-20251126-98B91C8B",
+      "status": "EXECUTED",
+      "standard_lick": "7867e36740debae1673ee805ff400a0a8cb209c3530b5fd0604265775a967d56",
+      "universal_lick": "dfcb295cfc7e47ac92b6b7b7d1bcd11c9f887503a378d0f6d42cb4284742d350",
+      "sovereign_lick": "546d39ea01e8a5148ef9cc322c785f5fde9874ec0c59c284d59422d35f6785fd"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B19903253968",
+      "operation_id": "FORC-20251126-71F3578D",
+      "status": "EXECUTED",
+      "standard_lick": "f3f6258f66e34d06fe56d31eb2114bfd1b6120b7b5c4ba3feb78afa74cc5a222",
+      "universal_lick": "0a74e4233125e51c3ee7265e700abfb284e278cfa6e19f9b51028c8f29b48c10",
+      "sovereign_lick": "b72eedbccdbd1438ca4245a2ef95a4fc5a0b5add41be7dd54e0c3d254e520d81"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-45F3D97C3475",
+      "operation_id": "FORC-20251126-E068182E",
+      "status": "EXECUTED",
+      "standard_lick": "589407a9b0523123bc788a4f48c798c93ee4d688600b4d1f805aeac20426b222",
+      "universal_lick": "63ead75817eb1aeb8c61a7e573cc10f26c7c6d97ebfa6e034aace5e590a2beee",
+      "sovereign_lick": "dd822a0ce646a1ec7a2b73067de981c48264cdd53a90d507f16682d7dc627017"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-45F3D97C3475",
+      "operation_id": "FORC-20251126-D68C4D84",
+      "status": "EXECUTED",
+      "standard_lick": "bee436681d2208ec7ee0a03d77db0ad079b602918013883747dccf83017d6347",
+      "universal_lick": "60c125d623ba4d5abf3f972652db30d8dfcf3c2f4d905743e581f23d85704f85",
+      "sovereign_lick": "3f3eff2ec4ce12f4f4e2859f0a96d61bebaeaf68bec4da8952811fc397b482d0"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-45F3D97C3475",
+      "operation_id": "FORC-20251126-0B67C43B",
+      "status": "EXECUTED",
+      "standard_lick": "e1f986e8f2b0676795a68a436f04132d528fd0d7f4b6b547439dfd7974f439c7",
+      "universal_lick": "f06e08e2572ca454ef09f3c418aecbeeac6eed2179d4b83a99129d31320f928d",
+      "sovereign_lick": "93261c442d3d645e35b39f56bd4a8fc103dd1e718bb847f28109b5c2b3118df6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2B31ADA3800B",
+      "operation_id": "FORC-20251126-DCCC9CC3",
+      "status": "EXECUTED",
+      "standard_lick": "2566c5b75bbbc5af351a311e352fb6fe16c9f8422106e459a4382942a98569d5",
+      "universal_lick": "2ad6fc4460bd306897187b81a0077485af1fc0efaa399ade086c98052dda5a6d",
+      "sovereign_lick": "8aedaab3ec11fd24330a5dacbc4f5e49c081e50b1a44d7820211bb635e94ecd4"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2B31ADA3800B",
+      "operation_id": "FORC-20251126-3DB56C0A",
+      "status": "EXECUTED",
+      "standard_lick": "4ede15387a61de1f26abf057785ca7df9485821983b618c23e66ac34a99f6feb",
+      "universal_lick": "1c7a248a86ed0737073813d2d2f5b3a7b7d253d30c196df4c5e0e10a67c9973d",
+      "sovereign_lick": "8f5b5005a3d560af187a4bc68fe64b1bc4b8cb5dcc8d4fe8d5f688ea68924a1b"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2B31ADA3800B",
+      "operation_id": "FORC-20251126-17C60A74",
+      "status": "EXECUTED",
+      "standard_lick": "4cd1844f6cf30740a01b94fc5e304b40f68921c544ff709ed13cb67139223aab",
+      "universal_lick": "0051a3913ba27bf437adb872b2d0e396072ec99048a70ca91e324c52b52ac5f9",
+      "sovereign_lick": "d207229fe491111d66b010c6c9e26a0b0818accc26618c0dda5083595cfcf9a4"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-9D3FF7AE2681",
+      "operation_id": "FORC-20251126-5BF0B2BD",
+      "status": "EXECUTED",
+      "standard_lick": "c6e90f5d51ad5c57fa5152eb0c89793b7ab5a22b792feb3bf3570e07624e87e0",
+      "universal_lick": "f285aebfd8ba6979e0604813ea83153fec5714ed77a61e16452649bcf6039d90",
+      "sovereign_lick": "b3b8358cbf65ab47c1e76a9e5d56caf92abf379e716c3f362a345235c4ccd245"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-9D3FF7AE2681",
+      "operation_id": "FORC-20251126-C74292D3",
+      "status": "EXECUTED",
+      "standard_lick": "fedfbf132bbc64d1b206236d51554df32d961bb3acebb5387ef6549edae60e5a",
+      "universal_lick": "30e0f247f9002e30c0b40719341b73d6a67ceb05a1a83191930e983e73142178",
+      "sovereign_lick": "e887557450b6f9597b5ba4f8afa3cca79f344136ddbac4111f3188ebf5114989"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-9D3FF7AE2681",
+      "operation_id": "FORC-20251126-291A0430",
+      "status": "EXECUTED",
+      "standard_lick": "9d985711c225d77a256ea0d24ddf1b704d749e4f7471e4bc258362ae1842870c",
+      "universal_lick": "7109a864b5360d2183b6da656b6cc39b70f8c0af0244ad2fa368a0bf6b225e15",
+      "sovereign_lick": "37f2da1e1e5457c2e16d34fe7621ac1d4c24fc6d7d07cbb2b13780bc0da2bce3"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E71266665D42",
+      "operation_id": "FORC-20251126-32F0652C",
+      "status": "EXECUTED",
+      "standard_lick": "022eb6c625e62343771a65c2b7d528e0ec8378893484a8b61898f99dcabf54fa",
+      "universal_lick": "c52f69693d5b214e1ca6e7c117215e0a50eba11bfa4f8f273c1530410e9c4573",
+      "sovereign_lick": "3a43fa4c583781db3def47aead23934daeae7e47414737eac0e4d6711d58315e"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E71266665D42",
+      "operation_id": "FORC-20251126-0CE62E6A",
+      "status": "EXECUTED",
+      "standard_lick": "89ce05d22a919ee6684b75ddc66141818bca71194f573c3d8b770875f3ed2027",
+      "universal_lick": "3b3b447dae0c94a31dfa3f222022210b59707d6899863350aaca6d7ca4056bb3",
+      "sovereign_lick": "d9bb9a1f2ea2b16777e410d48bd97bee58bbcabe405e73c10497fdd87f375445"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E71266665D42",
+      "operation_id": "FORC-20251126-25C90C0A",
+      "status": "EXECUTED",
+      "standard_lick": "4257cc4facb70f03c157885569e3d0a98b9521d7ac2558f5699bdd2ee0c91f53",
+      "universal_lick": "9d634cc7e962af0150a493960d377c78899210e3eb24b518c9994b40366e69b6",
+      "sovereign_lick": "f002f5a8c0153ebd040994c5ee19e4af2774b2161a13ed56c49fde841e53a0f5"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D0E34F155962",
+      "operation_id": "FORC-20251126-DE130F26",
+      "status": "EXECUTED",
+      "standard_lick": "9fefc58bdbffba5ca48fee11e7b397da3f76fbbf08ff7679ed2b0ae46af2c010",
+      "universal_lick": "97b9afd6030192529abfd480474f1202473c5067489d94aa2135746311bf04c1",
+      "sovereign_lick": "a94744ebb724eedcb0b64250daf3e6185ae4fb40ac169f40628c20360031585c"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D0E34F155962",
+      "operation_id": "FORC-20251126-760D8E79",
+      "status": "EXECUTED",
+      "standard_lick": "04618bc781897bc2da9d1330fde7531e3ec24d076ac68d7dd862660f693a2f34",
+      "universal_lick": "3d36f7fe420b711c1577b9f987aefd10ffa22debe3541aa0d3e1a3ef2f6c8dec",
+      "sovereign_lick": "3013dad14c438dcae6f4a7f0b28f6e07d7daaa498ac3895e31af13cece581310"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D0E34F155962",
+      "operation_id": "FORC-20251126-8D20661C",
+      "status": "EXECUTED",
+      "standard_lick": "009ec6d1821da7e213efdb50f6247139be60288464c99d0773ba77bb42f26e8f",
+      "universal_lick": "b15aceccde6daf0e9e606fb9655bc628881bebadb55b1d1a4eb75218cb319d9e",
+      "sovereign_lick": "08dd5a91a4b7553704a9c27868029ddc6fb54cba30b45c6c951fa5c93dc55795"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-52B7C517567F",
+      "operation_id": "FORC-20251126-D71398A1",
+      "status": "EXECUTED",
+      "standard_lick": "2071a7541d6cbe8f320ccc9a119de660fa76f9db522c2625f35aa1f5869ebd49",
+      "universal_lick": "6f069461d497bf8b541cc07921502d29f9de9a0301fb71eb5d601c7e0c5b308c",
+      "sovereign_lick": "a5a571b96f4808bb73f97133d09c745661d188935dccf1d836b7b3cb7c77ca45"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-52B7C517567F",
+      "operation_id": "FORC-20251126-4EEC87FB",
+      "status": "EXECUTED",
+      "standard_lick": "390f860ac3069aa9a35d2386afc3b1fc2a20b830bd23bb5a58a481a1e126f376",
+      "universal_lick": "56e15fd11612655f61673ddcf77c0f287ea7830d6feecf4a60017641189ad145",
+      "sovereign_lick": "47ba30795c58147d6745f782777299917a73375849ef5b543c3a22b86ae0123f"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-52B7C517567F",
+      "operation_id": "FORC-20251126-E4F5CDE7",
+      "status": "EXECUTED",
+      "standard_lick": "0c1780b1e86c7ba596dd56b400619b9472393350f0295c0378c143317207658c",
+      "universal_lick": "b819519ca5be3b50a2cc68115a60dfc18f8799ca1bac692a21394edbe81e2bd7",
+      "sovereign_lick": "168e2cadaea3a51506af0a6da4efd15cdee3aacfcdf2d4f81efa65c09356a986"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-A1402022",
+      "status": "EXECUTED",
+      "standard_lick": "dd4a4d97bf392b3fc4c2700801dedd9c21ce0c5de8385bd6b0b2503995345a46",
+      "universal_lick": "68488acedb6d515b622308170255d96e4480827ce29d6ad3e10b4c9cbd69dd90",
+      "sovereign_lick": "06da8a695d828bdd25bca8c92487973c373de237827a0fdf07337bd1a7be9042"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-1E49F5BE",
+      "status": "EXECUTED",
+      "standard_lick": "cad105822c70ec4036a9b5b91066e943cb803f039e69c3e48b15e937fa2bdf4e",
+      "universal_lick": "966a18c029daa374184b4538aa27a09acdae8204710543437e7c22706f972b91",
+      "sovereign_lick": "7826b622c5827bb805a4f521ee1fbc1acc73cfe3133537ccd43902b617fa00f4"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-46775D88CC68",
+      "operation_id": "FORC-20251126-CF55A1CB",
+      "status": "EXECUTED",
+      "standard_lick": "1d727587e7ecfdab2d3c2ca32e39a9c1fde5b6729acf058793f9a96a1047363c",
+      "universal_lick": "5ee9caba0c9e39547f5d2f9413733e11a64fb43b657e21bab57fa66a436b9d4d",
+      "sovereign_lick": "cc82c2a5dc9af1e85ece2c0c90080b813ed8e6f5498ec64d2c776486a0f36e01"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-60D1EEA8965C",
+      "operation_id": "FORC-20251126-72111E72",
+      "status": "EXECUTED",
+      "standard_lick": "8e183d1ab36ce7bcad0b599e322f5ccb69a2364e7c6019ca3b2f94cf2cda6826",
+      "universal_lick": "18501670dec38e682ca449d0a28b921f4b66a438f4ff23a2d00a0ad578d5d136",
+      "sovereign_lick": "df19842e3c8bf36a7a0b9241e245577d1cfe5a34c8a5b6f2d8925afe54dc995e"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-60D1EEA8965C",
+      "operation_id": "FORC-20251126-3F2372ED",
+      "status": "EXECUTED",
+      "standard_lick": "44b14f6b7bb924faa28bfffbbd33b9d3f1ac3db6cf3997dd8675b5fef972756b",
+      "universal_lick": "6e917a23cd661342e63c35cc2332fd609ff841dfd40457e540967e65c7acea6e",
+      "sovereign_lick": "f74515c7693ed5c123fff2a3f2eae0051a53afae3ea9c6763160680ffbad24b6"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-60D1EEA8965C",
+      "operation_id": "FORC-20251126-D14DED95",
+      "status": "EXECUTED",
+      "standard_lick": "72b7bad2356cdcc8433eda301b0dce9a18d2cc6c64cfbfc11c566f0cf6836308",
+      "universal_lick": "ca64ce7d68381084f8c5f7b0c11eabae3d9586d55a649dcae089f59f480c073b",
+      "sovereign_lick": "5ef562c7f77f856348da6c1a1336eceeec13fbad2b9cad9851fe7e5d9c9ccc8f"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-0BEA6B640F78",
+      "operation_id": "FORC-20251126-42853922",
+      "status": "EXECUTED",
+      "standard_lick": "fbf3d3c7f3a3bbd3cf2c343294f36fb40c8780e2104dce9f0905c019115ff959",
+      "universal_lick": "f36aa74079f5dce9a891f5ae2757522dfd526df171d13de1986808c11c3c0dca",
+      "sovereign_lick": "3897320ee2357d3cd0aa4bdc784ae73c499e9c0d53fce6e5e140db260a10a7df"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-0BEA6B640F78",
+      "operation_id": "FORC-20251126-106BBE10",
+      "status": "EXECUTED",
+      "standard_lick": "1fe8bbbc22fa0e5d66ebd8751dd0bc10e51e6d79da155dea9d2680a0b078fda0",
+      "universal_lick": "c51cf5b22b4afac123335923a5bef0ee0b6500ff297612cec929a25a55e9c609",
+      "sovereign_lick": "2dd02eb30008e22c35b2254a0ea326f8a5ff14ce80f4c91d50c61988b1ae6dea"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-0BEA6B640F78",
+      "operation_id": "FORC-20251126-7F30C5B6",
+      "status": "EXECUTED",
+      "standard_lick": "b962f625822e79375e04541f84940cd0db294d3f40375df79edbb5f9dd528a4d",
+      "universal_lick": "3f3de546e49bba6da3b31394418606e4a5a2192a905e2daed8fd8f2276c0c6ad",
+      "sovereign_lick": "af79f7f8efc85c5b470642c3eea6443946f9a3a4b81574acb7ea3507ed765c67"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-8DC9DFBD",
+      "status": "EXECUTED",
+      "standard_lick": "f078fce9eef929e50e7b75887280504addfab2370018c23957d2eca5406d111c",
+      "universal_lick": "d900b7dae7a40a6617325d8037881bd24eebb7b29efecba58a45e3a3ac2ca9da",
+      "sovereign_lick": "92432b81158adcfe3927709a1f3f27d870d169cbcb1d7d1f95608a88d554b968"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-0C5122F9",
+      "status": "EXECUTED",
+      "standard_lick": "d73d62cd8b1d87c7326cbfe4f08c9c6a45fdb7112a90bc14d4773fd1465c5827",
+      "universal_lick": "9f24251806ab31b545fcd11f709f4c91844239d546a22c7b3d6e61e9d1995df4",
+      "sovereign_lick": "ef7fad91cc824a8dde8a3b32cb59c277dc480a2f7ed3c157b4f8dd6567f0df2d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E1B02E1645F0",
+      "operation_id": "FORC-20251126-34139FA9",
+      "status": "EXECUTED",
+      "standard_lick": "89aebb80f19eff7eaa073349f3136e8634e1d3bc4d50ad8db46bcc6794b949cb",
+      "universal_lick": "507ae33a574dfa320075a03f29ec8b7ef3d94a7bc748765ec72ad01bbc99be1f",
+      "sovereign_lick": "32d0b583a14c98880737dc5d5226c49469e07c2b2c11edf1f15c03dbf8f86c63"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-DBBE59C23853",
+      "operation_id": "FORC-20251126-09A5EDE4",
+      "status": "EXECUTED",
+      "standard_lick": "f149e74dbc70971f04485842c428040d0160148ffd30aba776230f15ed9f47d2",
+      "universal_lick": "c48cb3c2505af3a3e97bb948b4c1d86513508576f5881f9276adfa88f6d36a26",
+      "sovereign_lick": "5040263bcb0b7ac8d0b50a6c61dfa05e17be84b67b1274105fbee7141a2c4539"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-DBBE59C23853",
+      "operation_id": "FORC-20251126-649C46D6",
+      "status": "EXECUTED",
+      "standard_lick": "356553ea111be9f584ae3bfecab691e7263f9b0f63422c5f4bc868c8f8ee26cf",
+      "universal_lick": "d6ba8ff891f3d83b64ac73e86e87d8899e48d2ff7dc38b2690fb91ac956f4493",
+      "sovereign_lick": "591a128e42046e3667ef3778df6f3415ba486aa9a85a854265698ac83e28fd5a"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-DBBE59C23853",
+      "operation_id": "FORC-20251126-A29AD744",
+      "status": "EXECUTED",
+      "standard_lick": "e823c50dcdf1f1b9209f6d827a804f62e9a2007d576a0e5b7db74a4065b426dd",
+      "universal_lick": "dbf93fcb5ea18f17b08a31114610111baed5948074a13e4b810b13943477ba8a",
+      "sovereign_lick": "6b18ab39ebb42c09b2d061e74c54b318a1841c1623fbe025b92715ee0f1537b9"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-536734ABE718",
+      "operation_id": "FORC-20251126-59AB09FE",
+      "status": "EXECUTED",
+      "standard_lick": "12ad254244f37929bc5e763025de95fec8d376171465ddbe88c89240ecac0f41",
+      "universal_lick": "37c9438797ee142cb953a20aabf1c5370e5fe9cd87b681ef3b7fb91f43a8e6fc",
+      "sovereign_lick": "07a61715fa5458b9da2ad93546f4dca859f252994349e22b7848b0c1e93289f6"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-536734ABE718",
+      "operation_id": "FORC-20251126-6DDC18C1",
+      "status": "EXECUTED",
+      "standard_lick": "f9fa72fbdfe39a304e5880936d1ecd0f2e55bff0e63d2258592cb3114d4719ad",
+      "universal_lick": "166d57a2fef7a143b539ec36f44d98c9a774eaa67585c5ce1f42cc48433b3a52",
+      "sovereign_lick": "a48effb771f238c39a533147cb3e3a4f56c1977b3647961d47135e523a359259"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-536734ABE718",
+      "operation_id": "FORC-20251126-E6FF96F9",
+      "status": "EXECUTED",
+      "standard_lick": "8047ae5827ff472786ced319c5e2b7d363ac8e0db65ffa1ab9e366f40c71873f",
+      "universal_lick": "cb9e10ceed78682ee04cd272e7bdddab1b467cbdf7665de656fc939d37ee096d",
+      "sovereign_lick": "c96dc283bb4dc534901cbb3a011c911de0ec418b252ab7123452f6c4676a2ba4"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-8EC78770FAA1",
+      "operation_id": "FORC-20251126-7E874415",
+      "status": "EXECUTED",
+      "standard_lick": "16b4d2b09aba81b89a1aa543d524d7baa3f6f523cddcec6747214e0fe6327511",
+      "universal_lick": "fdc9b5b66a0af34b5463d071f62c9c8790dcb6e36e7298ccb5387460a42b955b",
+      "sovereign_lick": "c99fa3a70f5aa8c93991aefdc13775bbf7580f27f0bdf36ba6ac13c4e64a29c3"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-8EC78770FAA1",
+      "operation_id": "FORC-20251126-145FF59A",
+      "status": "EXECUTED",
+      "standard_lick": "ba5fac5b5fdd2980c905fb991d255147de5575d0f9280f678689d7d1fac3e04c",
+      "universal_lick": "05d545cf2b90bd596fbad48b1a38640da6376be3e597325c242509d8df40da20",
+      "sovereign_lick": "e98e052a7a9087a05cd44c0cc372ef81775f57cf09556f5b4f252c008696f12d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-8EC78770FAA1",
+      "operation_id": "FORC-20251126-75B7CA91",
+      "status": "EXECUTED",
+      "standard_lick": "b436cd6011bcab18f84b091e54fc76d986305a7c3b6d37087c1e98988018d517",
+      "universal_lick": "42161b786fa27a28c4004d46f63a32d6bc88dda91518c6f3971a7339fac96775",
+      "sovereign_lick": "4c6949c5ce1495611fbedacbcdca734730e8504bdac84ed6027398d8672931fb"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-19A70ABBB622",
+      "operation_id": "FORC-20251126-A719AA78",
+      "status": "EXECUTED",
+      "standard_lick": "f963c2effbb95de915f1c225c4ef8c545b90af6e7838d0d94fb7e6064caca5e6",
+      "universal_lick": "85d031855da74ee563868e884d6a1eda9dcd743c3ccd18be7ad9e91a78bf8ed8",
+      "sovereign_lick": "116d4aa7ad21bb19fd46c195a09bfb927a7841cbdc0e2188dc6736226314c80b"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-19A70ABBB622",
+      "operation_id": "FORC-20251126-EF2177FB",
+      "status": "EXECUTED",
+      "standard_lick": "1fd6bfb700f94175895047ca7cb1022d9046dd0e60c7352dc4a1a935dd0b3071",
+      "universal_lick": "5dfc4332c0108ddbb2e67de1a7a6c9f0a349bd7ee6a552276db5fcd2f4c19804",
+      "sovereign_lick": "12963fcee52266386711cb4fab58e4c87ee43ddc1d7fa08abde300dc1d4c8238"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-19A70ABBB622",
+      "operation_id": "FORC-20251126-BBE69AD8",
+      "status": "EXECUTED",
+      "standard_lick": "a9d03c53451203e04753463477b869b4b2d3d056b2b318d501ec44835b8f82d9",
+      "universal_lick": "c8f0bb6af36817e85fd1a7e29c3683c2d0159e397eef46b37c164a20ab2a61f5",
+      "sovereign_lick": "deda8051c72975a7eccaaf640761609fe32a3985eca58bb9422f2571dc2d2124"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B69F26EBDA34",
+      "operation_id": "FORC-20251126-7B577EA2",
+      "status": "EXECUTED",
+      "standard_lick": "0baecacd697d9e794a630f66b6ff6f7cc707a29cb9e745d815bee207ea0f50e8",
+      "universal_lick": "37a65dc4cfdcda6b692c94d2687b72afeee5e7cd86232818e6cb3ff06efa7c8e",
+      "sovereign_lick": "6c48c296ab194a0caede1cdf31bdd2759cf42204e1321eb123988358c3a734a7"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B69F26EBDA34",
+      "operation_id": "FORC-20251126-5B964040",
+      "status": "EXECUTED",
+      "standard_lick": "e155075d9b4d941da1391864d80d79b6e3f2f006cab087b43b2a61957a63118a",
+      "universal_lick": "241b69829e61619b4615c452a9fee881bf3170dc7df78b1fe00678750e81dbd9",
+      "sovereign_lick": "cbecba1de8170b5466ee1a65649147e239c7b17e8a69d436904a7ffda0f2aa7f"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B69F26EBDA34",
+      "operation_id": "FORC-20251126-C0D9E31E",
+      "status": "EXECUTED",
+      "standard_lick": "3e3ba2bfc0d1e32b31d729b8fe5506ffbbc9dabc7b2426b69c91209a2e17c804",
+      "universal_lick": "b306f3f25cb1c4d1ddca245a134ca84e68205cfde461aadf6dbda6181d537176",
+      "sovereign_lick": "9c5a80e3e6848aaf59c77bbeae0e0434e5fa4a8feec47580b30442187752e730"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-6752E77CA5AE",
+      "operation_id": "FORC-20251126-8854DF5C",
+      "status": "EXECUTED",
+      "standard_lick": "f2cd876ed740bb495ad4604d3a703824bd5616fb46a2355e10ad55a7b5097a29",
+      "universal_lick": "ad45a0d6a9e7ff3fb8588cc0a05fbb924b1fb6b8525e91932ea9264b9ee0997e",
+      "sovereign_lick": "40d919ced3f0b22653e2dd17864dd655be54309f8eea03691b95a2069c8a94d7"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-6752E77CA5AE",
+      "operation_id": "FORC-20251126-FBF8F5F1",
+      "status": "EXECUTED",
+      "standard_lick": "f25592ef881831c61ce0c6dca13fa9a9a7e56356517359440496eff2134d8561",
+      "universal_lick": "cd6bcfaaf00ea2a115e4f6f0defc1ed4617688355bdaefedf955a763894629f7",
+      "sovereign_lick": "48f02ef70a6c53a4d72635f3e753a9b710adea752b75f870e3f9ee897ea7f67f"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-6752E77CA5AE",
+      "operation_id": "FORC-20251126-DC5C4834",
+      "status": "EXECUTED",
+      "standard_lick": "17305d9d222fbcdcad0ea0cd9262248eae4b866cc900b1ff9753a7ca2e170f77",
+      "universal_lick": "97aae883617c5663833b3a0a95be2d6b4f724cc60cc4e5a16b6e2c9a095be298",
+      "sovereign_lick": "0d1a7082f89d91831714795465a17404b6d934395a5408882b408f31090e6abe"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-F0E88CBF",
+      "status": "EXECUTED",
+      "standard_lick": "102c14003da17b020ab1bbd34346650b0f87148de64d614e9cdfdf87132e1f71",
+      "universal_lick": "ece4e12739316b76d16d8abb5b9f92ec22dc4b8042ec63a3772c8d7c5bd8cc1f",
+      "sovereign_lick": "4dc0dc0e24ffd845ba28abb593986bc57ce07d08320aa791ecf12ddfe918636b"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-C40E1172",
+      "status": "EXECUTED",
+      "standard_lick": "dc9ac67d46c30b2af8a4ebdbc8109f898024cb845e47be3de6f797db0c9e91f5",
+      "universal_lick": "c7d18eebfc9bf97d3ccf0351f3fd360bd58d5eb3dbc5a854b262f44bfb7ef55b",
+      "sovereign_lick": "34046dceb5f5e54ee90ad3b5f8ce642d0889d878dcb78b3e6bec44552cc50fec"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-A214D7D76A12",
+      "operation_id": "FORC-20251126-E35AC21B",
+      "status": "EXECUTED",
+      "standard_lick": "6dedfb5a6c9bca7326eb295d54d90a2ecc72b17c9b9ced58699ab5822d1f6769",
+      "universal_lick": "3252c73adf07409702b627325815fee0e3ccd812827d9bf031f10f1d7042eea5",
+      "sovereign_lick": "876dac8f84aa4e7184a20902a1e07ef7a9b499f810b28b65ea668bb0589649e5"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-1420288D04AE",
+      "operation_id": "FORC-20251126-2E5A7C2B",
+      "status": "EXECUTED",
+      "standard_lick": "bc5a3280acbeeedfde9f66ba31ae17fe8ea982ce07a4e34b5c1e3685674a6256",
+      "universal_lick": "e87ca9ca83a637ba7b0e94ea4a4f364db29cce26e789f69be714bfdff4f93bc8",
+      "sovereign_lick": "5fa875b2a3ee2b167c4d9042aebf3ea28bb1757178b09c44a61e18d45a770f6f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-1420288D04AE",
+      "operation_id": "FORC-20251126-AE7EFD4A",
+      "status": "EXECUTED",
+      "standard_lick": "3e514bbdc64dec786eba4b4227892c2532edc86362061423a4282bb76ca217d7",
+      "universal_lick": "5111f82d129056388c2c0f8d1d7e66aaa85865d64f752d073a491d9d09952fa1",
+      "sovereign_lick": "2b1c4967f5e99539b676d7b5eea2f7fca8f687780e1b5023ab6734c1d147de19"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-1420288D04AE",
+      "operation_id": "FORC-20251126-474981B0",
+      "status": "EXECUTED",
+      "standard_lick": "f0d190bbc84534e236507df6ea317681788201af1d937a24ed638f3109943d08",
+      "universal_lick": "f3d25edc1d2d59ddf8e5c658e1af89f1faf8ab54a8bb01941617f7dc11827af3",
+      "sovereign_lick": "7b1dd9d0ab65afa7b2ce185cea0a738dbc8707f009cdf1f2c957393fca11e471"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-1828D627FC37",
+      "operation_id": "FORC-20251126-DB786488",
+      "status": "EXECUTED",
+      "standard_lick": "8bc8a8996a6ada8356a4fa608ec14db474be9cb7910745674c45bc401f0f8ee2",
+      "universal_lick": "96e3a6a67a88ff703304ddca8e8bf86bc5a7ee6c302a280f08eda95668fa4b5c",
+      "sovereign_lick": "a0c48ebfcf37480782557c0599d155cf5786c9825a75f13e51fac6e09817e873"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-1828D627FC37",
+      "operation_id": "FORC-20251126-B156A767",
+      "status": "EXECUTED",
+      "standard_lick": "aa71dd166b67b8e4bc0b37f0b4fc199bb6f5bc405f2a508225d74603b784ce63",
+      "universal_lick": "8d19ada5fb2c9ad3f3f9af3d89f59a0b3072a634be95f248d05bb7a256eaf062",
+      "sovereign_lick": "6a83eea740c04003b85414a2f39e9d504446abf12966e933c756861b29cace69"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-1828D627FC37",
+      "operation_id": "FORC-20251126-0035EB04",
+      "status": "EXECUTED",
+      "standard_lick": "4a37d12a69724d66f9ac5ded05c4a22d691b8ecbd0f12a64f9d5b213bd8fb073",
+      "universal_lick": "efa00d30e773c672ef2c083f7df3a6730998de6bf3c2f54a5aeca8ae444a7b7f",
+      "sovereign_lick": "cd4542f7a4d7fd5e51c916b7057fde28033493cd1631e28b7a28515c5644885e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-8C6001E221DE",
+      "operation_id": "FORC-20251126-7DCA95E0",
+      "status": "EXECUTED",
+      "standard_lick": "823b9388f238f3bee442b936b7ca164ecec9f90f43471cc95b69166cb674701c",
+      "universal_lick": "54c6ebe8ff4113e596162b7d59c303e240a9ed41f8c2ac5224d951b078e92e0e",
+      "sovereign_lick": "3a2668c89d32a25b3b20e15f859dd48e76ac2e79471d39a47f849afe9b24fa7e"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-8C6001E221DE",
+      "operation_id": "FORC-20251126-7E12E5FE",
+      "status": "EXECUTED",
+      "standard_lick": "f85cc87313c6d051d7c22cead1048ac1833de5c910ca07a0f59375211e646523",
+      "universal_lick": "bbc50ee885fb6398f172cb7c3c059fbd2a526faf112ed844ac94178db11e93c8",
+      "sovereign_lick": "90ce24533ba613edf6fb6e202dab61aa4742939f693199d436d5a2620ef898c8"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-8C6001E221DE",
+      "operation_id": "FORC-20251126-FB686AC8",
+      "status": "EXECUTED",
+      "standard_lick": "c381a1c172e154b102e72da212e9de3d60372aa2b1bd8ca245cacb8aded15888",
+      "universal_lick": "246d430dbab1e2cef14d1714cba1c5519498ade900b9525b8a29d56826ceda9a",
+      "sovereign_lick": "67913499a128c134fabfa2c25a43c18e7e3c0e3de48390389358597753c7a545"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2E6C5175FA58",
+      "operation_id": "FORC-20251126-EA14A892",
+      "status": "EXECUTED",
+      "standard_lick": "c96f0ddb8b1ffbe0c0a0db20a5a3839cc0ea90774ccb533ef639e34235572c19",
+      "universal_lick": "567be2f9e1cc9d6d654fa60123923c2a79657452a252aa0f26a8a4a01a46edc8",
+      "sovereign_lick": "9044860f80e88136291f04a57e07960e2fd7e2b470199598a79fcb49820441ad"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2E6C5175FA58",
+      "operation_id": "FORC-20251126-1E137AD9",
+      "status": "EXECUTED",
+      "standard_lick": "a82aba349889e5f233c141c1091cbdc537c8f4ab0276dcbb69079de6cfc84e4f",
+      "universal_lick": "b4468a8266e27585eed5d89e825f143eecbcca2ab570e8e73e7a664a032db117",
+      "sovereign_lick": "56485398782186fc96cbb7528e5853d0f64c88a6918fa0556109c4605a747267"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2E6C5175FA58",
+      "operation_id": "FORC-20251126-8AB7253E",
+      "status": "EXECUTED",
+      "standard_lick": "771633af5c0470ac305426c71c467e3e40bd9a983ffc1a3d27dab02e68999cac",
+      "universal_lick": "3028f0ccbffe49dd984a6ff6308a1e9796eb11e3afa9007a613dc9c9246220b2",
+      "sovereign_lick": "f023a843c078913a14d4ed4087b6b4c4af5ae5ac510ea156e6fccd04d7831c38"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-38FCD535AE3F",
+      "operation_id": "FORC-20251126-1D76D7BF",
+      "status": "EXECUTED",
+      "standard_lick": "672d5bff4ade63a5f0dab74ffc445cd4d14464d143ea29206546e4cd8e72afd1",
+      "universal_lick": "8e07952946f9651e062fdd024a5bf8d223fa134199eb32f3e7b36e69a94f27b8",
+      "sovereign_lick": "2882772b993a16a833687e91e577307b0e5775e9681842c4ecde53c7c7254662"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-38FCD535AE3F",
+      "operation_id": "FORC-20251126-25BC64A6",
+      "status": "EXECUTED",
+      "standard_lick": "3d85519159c17257123bb986cec2ce5f8f999770c2febc4c2f2e5ac79eaec942",
+      "universal_lick": "4cac16abc75d75fbf7048b1b93e336098ae59dca9f624fd31c6d8f2a30f164b1",
+      "sovereign_lick": "ca5ddd914a9deb6a0fa18c5f10c72eafa091c8933e42c33ab71d4e3017fb7544"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-38FCD535AE3F",
+      "operation_id": "FORC-20251126-31E11627",
+      "status": "EXECUTED",
+      "standard_lick": "9105f13d8de507359c9664692f67508e620759a471711053d89043721fc79942",
+      "universal_lick": "a646be393c954564e95ff8dd9a0b5bc193b934decb66eaf73cb729f5e84fe585",
+      "sovereign_lick": "f01f8c832c26b67c3cd9e02ae251e665bc25361bbd8b845c6ad02bf148599214"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-047DD655E773",
+      "operation_id": "FORC-20251126-1D16C728",
+      "status": "EXECUTED",
+      "standard_lick": "d055c3fc8e689dc77d50f0faa148265948545694708a0d450bf6102699b69132",
+      "universal_lick": "8776803f485c0caf35e1016676976996ab1b97337b32ad9128e07117de439b66",
+      "sovereign_lick": "f5c9d5dcc8e6c5d168365c3f1e106815a0c0e11674e0bccfae88f74b8e2c7e67"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-047DD655E773",
+      "operation_id": "FORC-20251126-49E05C96",
+      "status": "EXECUTED",
+      "standard_lick": "da76ae0704e15c50f6710d0494a384abe236ce6837939c5b8cf289270e400d92",
+      "universal_lick": "387fabd5894c7e3e9286cb647137ee9c301a9d138fe9c2fbca644410b19a0e63",
+      "sovereign_lick": "4b47dd3af29bc4e8957ad974eaf4c0c56237143419a9202099f36ad6c47a2b33"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-047DD655E773",
+      "operation_id": "FORC-20251126-341C2B64",
+      "status": "EXECUTED",
+      "standard_lick": "6ba8ece697fc2710150dba610f3acebb2dab935bd7c903fab7457679c3ec10bf",
+      "universal_lick": "166bd047e771efd3316dd5a2855f5941802881093eeaefc44955df97d912e167",
+      "sovereign_lick": "3d6a7f6659814cf5baf069ae2977963f296ad6b48c94ac0c29ca94dcd05bed1d"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-157B2D23",
+      "status": "EXECUTED",
+      "standard_lick": "43b8c83a9ca761501ec3e98f3a48d836bbcc24c7234d90d77b70b8e4f1f7854c",
+      "universal_lick": "9df22fcb6d9c91634302bb5d2e44aec69ca9e40d411033fd992afa4c8d1c9f49",
+      "sovereign_lick": "12b76eee6aa0d714276727480d77047214ee4ec6d26cf2bcb5c9b9f4aebb1a3d"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-A61C06AE",
+      "status": "EXECUTED",
+      "standard_lick": "a2e9636badfcf13b8119c53cdefe2ad9b52e61f3a781e84b0f5451bce17fce77",
+      "universal_lick": "cc0e47b97839e455d840509552c0cca27ee708199c21787bc34d94df83d1edd5",
+      "sovereign_lick": "26ce8109b0267c62700d6d8a8b100a0ce3b3d4dfd93e61b010806a0e0d3cc3e3"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-8758D64B2091",
+      "operation_id": "FORC-20251126-3BE1BB6D",
+      "status": "EXECUTED",
+      "standard_lick": "e26bc4617e3c54e8b46cddd52efc01e6d6b1a0c6126031e71624f1b6bfe2c193",
+      "universal_lick": "670d9c620f2fa7cf9c8c4d6e03cf162d500d0afcd942626ae314289ff354da55",
+      "sovereign_lick": "9c94cc3c2976dedea59f7454bcc30a0e90d5746649a6f2a4b4cc12f282d54e1c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2CB9D42EA66B",
+      "operation_id": "FORC-20251126-122F83DD",
+      "status": "EXECUTED",
+      "standard_lick": "740254341edd696e574ad058cf9a3041e426a561804f5233cb1c0976b0b35532",
+      "universal_lick": "f9bc6085c19830396202abf02fba53ad822675661816d71a44961bde70bd1a3c",
+      "sovereign_lick": "66c289234d2ccf1cd5fd243136f5159385266ea311609a0e4551872ab1c921c4"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2CB9D42EA66B",
+      "operation_id": "FORC-20251126-90B9BF50",
+      "status": "EXECUTED",
+      "standard_lick": "267d62bb3bee0e2d19e981e42d72b75392b464bfacf796a5642b08b28c0eca36",
+      "universal_lick": "84792e03ce60d57e8e488c13cdebf239370aab231bbfb72b9103df6842a5f43e",
+      "sovereign_lick": "0738ca2f0a47a7f2b08abb544b7052ed49d13f65b07adf90715e855ce4ea0478"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2CB9D42EA66B",
+      "operation_id": "FORC-20251126-1BD80FAD",
+      "status": "EXECUTED",
+      "standard_lick": "ab8961df7cb64ff8ac93e0122417d4b5ff5d76afbbce53ef2d6ee030daf6a40d",
+      "universal_lick": "0633b9159ab98a938afcfeec37b8749235fbab26e33c57f5a1ba8ed70fea1041",
+      "sovereign_lick": "4eee865872348d8bac18a408bddd35673588c3466b00a1d14c40ee2154e085e4"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-0634B180DC87",
+      "operation_id": "FORC-20251126-7A7FE71E",
+      "status": "EXECUTED",
+      "standard_lick": "444096c1a5b4fff28b522c0e5b2a47e8d13e75dd162440e1b2a41300597b5543",
+      "universal_lick": "6cb87cf0edabb850dcc338fd977045b39f4075b31d7d25e159a4a5ddb4d14d99",
+      "sovereign_lick": "87d6b060f1e4649b3b055d4fc9ee81612a2762ae4cf2154df7b469f629cd1d7b"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-0634B180DC87",
+      "operation_id": "FORC-20251126-58410FFB",
+      "status": "EXECUTED",
+      "standard_lick": "1c16889937a1e1655ccfc7a11222629c4e8ee9ba938d0cc893064f1917c047f9",
+      "universal_lick": "1a81bc0f05695dc49bd1e87889a071fc1f6608e2824cbc33ef20101a18387c78",
+      "sovereign_lick": "6bed9ef7a1a7f3aec9dc9da5e09fc92c55cd09c5fe64e3b2208ff9bdfc13f6eb"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-0634B180DC87",
+      "operation_id": "FORC-20251126-98F0B205",
+      "status": "EXECUTED",
+      "standard_lick": "2810a5bd3bf1b724716db67cfa2defc278630dc46f4e3b50c215d51a18d2d4fa",
+      "universal_lick": "9f106b4d8a8b4f1ab0ea5fe3610680b4e34e60e1d9c36eb79422391c51709440",
+      "sovereign_lick": "0d0d883f6708aa02daca32207eabcfebe81cccb923060fbe97626de774a7e306"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-C410AC68B623",
+      "operation_id": "FORC-20251126-44BECE5F",
+      "status": "EXECUTED",
+      "standard_lick": "d51427839c176657dc885cad49dfe413e01ee73334bd4ab038de4ed74f230d65",
+      "universal_lick": "65485859b994bfa0fd61fdbadc054caa0222bb748fc207036c585d1ff641782f",
+      "sovereign_lick": "400953be2e0404bb066d7d36f6f3e3a220d343c98cb42349c89056345a8a09eb"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-C410AC68B623",
+      "operation_id": "FORC-20251126-9907766C",
+      "status": "EXECUTED",
+      "standard_lick": "148835626961bcb1e29563f2b5303923fda1020392cec3dc31c5b0a40e696e1f",
+      "universal_lick": "5a44176fe348ad16d7bcb352bba44ccec68da94e3195beccb1406c0c17770956",
+      "sovereign_lick": "f03562a64770fff5282698689c2d6902b7c9229bf79c05f8f7c8c62d998c6958"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-C410AC68B623",
+      "operation_id": "FORC-20251126-301AFD5E",
+      "status": "EXECUTED",
+      "standard_lick": "9b9d54a8f69c424b73f26f1acc8686eeb776c4748623dd3dbd7999a9aa3faa83",
+      "universal_lick": "a5d36181e6bb6cd09efc67bf400ceb4ccc82ca7eed4a8d42aa9a441b7f6ede99",
+      "sovereign_lick": "b58d11cec7bec10a2de9cc5423ede2a739727c61a2d083d7f0a6547b175c1516"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D72E56C3E21B",
+      "operation_id": "FORC-20251126-D25AF5D7",
+      "status": "EXECUTED",
+      "standard_lick": "da12f49ef0b618d40346f125cb4ad7b8251419439367077b73142bbaa2c057f7",
+      "universal_lick": "4881c2483ee65aa872eb7d561a62653b0e7804de69ed49c04f0253b4bcbfdc61",
+      "sovereign_lick": "cbd3f30da1b246d1c79282e540b1f129402339c42d03ed077e24d058c80d7fd1"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D72E56C3E21B",
+      "operation_id": "FORC-20251126-B955ED4F",
+      "status": "EXECUTED",
+      "standard_lick": "41465f95cf91279a7ea50a938f2d0b523019edac75e94fb12010ee3571b98ba3",
+      "universal_lick": "b2513bd534a2e19a789080b8f63868da2bf77e50d20ece300e95d1629c5a8764",
+      "sovereign_lick": "b5d9d8abbee1877d954c9f748923d3540e3e99e2bca22c5dbd0851b332656c3c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D72E56C3E21B",
+      "operation_id": "FORC-20251126-18B46227",
+      "status": "EXECUTED",
+      "standard_lick": "9d2d6b2b47dc7b26e186de8552c40da96dafcb3c2c68977d5759bbe0829353d8",
+      "universal_lick": "ff817554a31d4fcfd257067a8f4a0a7a42b9368f21d61e00c4ad07cf46fd9b22",
+      "sovereign_lick": "6b139cb9ca89cc4cbd2d5fd0edb132364f7eb3272165c2db3dcb5232a19a55f6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E8252A06C86C",
+      "operation_id": "FORC-20251126-E86BFAFE",
+      "status": "EXECUTED",
+      "standard_lick": "c1aaa521240d20403b0b0fc07af5c277c25495adaff7b90c3a4cec59d7615520",
+      "universal_lick": "8b28f6dc51755a69abab21e285ee77cf9ef19df71d0f47cd3f54d01bf441ac2c",
+      "sovereign_lick": "0783a8fa5c8de1be8e15252cd98fcaa3c3481ad1d86f83f3af1660a07f53a5b8"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E8252A06C86C",
+      "operation_id": "FORC-20251126-BF4A7291",
+      "status": "EXECUTED",
+      "standard_lick": "8c5e6f3f45fa7287f46023312773c303b89a79f97134a096a61ec258ef52bde1",
+      "universal_lick": "85573f9f5d0fe258581697db04525e7e176a5478138101bbb3834c14b63fd7a2",
+      "sovereign_lick": "dcc1ad93aa0a21d1eb08bd32c370a9f41336fe3963080b0c3c3af4179de51ae8"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E8252A06C86C",
+      "operation_id": "FORC-20251126-FB458C84",
+      "status": "EXECUTED",
+      "standard_lick": "2018e67928b478c52a9b959c041e8a4c906978df3716beebb1110c6e46bd41af",
+      "universal_lick": "d4abeb2cea73b075db9cd43b92c565f7bea405c0f06fdee5ace0c3145c8e1f1c",
+      "sovereign_lick": "0bd74344bbaa4fd80afe96681f95a13f9f22d31c7d99117adfdd6162b36c71d0"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E444B1E73580",
+      "operation_id": "FORC-20251126-61BAEBFA",
+      "status": "EXECUTED",
+      "standard_lick": "4a60f09285deda4d6d5c7da9766d2b4654c6dafeee3825cc744f9b08ebc6839c",
+      "universal_lick": "085c003240ae016062272b6fa9780b86cfcaa6fcf1eba5f8224aa5a5010db478",
+      "sovereign_lick": "c1400cf208da25798c1e9adc456d5a7492cdd153cd417d8e532b2850aafa9a75"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E444B1E73580",
+      "operation_id": "FORC-20251126-8A4A1B89",
+      "status": "EXECUTED",
+      "standard_lick": "5297c70f26791528385d5ddfdc91e724bfb70bfd5554837c1b2613ab5e115d3b",
+      "universal_lick": "8574232d0ed4d5ec907c5c410274d20033020506c1b192cf2920926c4958d413",
+      "sovereign_lick": "b69ad952b23d92b03ddb8cd8fba17b2ac8c413ff3fed36a6a7aeb2bb8a6d59b0"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E444B1E73580",
+      "operation_id": "FORC-20251126-45E4DBB6",
+      "status": "EXECUTED",
+      "standard_lick": "342830c22a0230b0548ad56f2a62caace54790e51a91bcd2949c95f1ce1f7061",
+      "universal_lick": "b00c45cd4fd335006d5a0b5eff3a3a063d76ceb94ffdf3beb6ee756ce70125fa",
+      "sovereign_lick": "89a073a1cb6718a631ed1cc9a24194026e98e682b1f95f20a1673535c29256f5"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-BF3155B32203",
+      "operation_id": "FORC-20251126-646FEE14",
+      "status": "EXECUTED",
+      "standard_lick": "5a743822e51e85b4c9825adfe576c833613fba286a0ffebabcc01c343ad123e2",
+      "universal_lick": "07296578723e93781c51be7cdd5baf5bae81608a71d4e4d8b592b3aef39e989f",
+      "sovereign_lick": "aff947d8b71e71a72449ee97fb535a6933bd09b8c21269162869ceacab2b8922"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-BF3155B32203",
+      "operation_id": "FORC-20251126-08C9A521",
+      "status": "EXECUTED",
+      "standard_lick": "778c6af891e43646b16a67f25b582a30d52a303b934bc1f3294c609700c19f72",
+      "universal_lick": "2b56256bf5309930a76478f579e03c1caa46aa6f9d190371d36c692f77b75589",
+      "sovereign_lick": "7446d8dd13b869093159c6a616bbeda998250dc8dc55fe59ad6d2a6f287c9f8d"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-BF3155B32203",
+      "operation_id": "FORC-20251126-D00BD6D2",
+      "status": "EXECUTED",
+      "standard_lick": "6e821dfb07453341e558ee426a3248625a9bef3d849d7902bc294f48e3326900",
+      "universal_lick": "5b9ee6ae4b0a9c73486d2114d1a522d059187bee06b32e4e30f3b14ddac64af5",
+      "sovereign_lick": "d8de7a58dccb795aab9bc5cfaead32e399735e8767f18c482ce06435c53fe0a1"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-C82839187495",
+      "operation_id": "FORC-20251126-D256DD95",
+      "status": "EXECUTED",
+      "standard_lick": "c839852ff61e7da1558248e892a89d4974f76f0d580d9c7b5af8044d9c4c23dd",
+      "universal_lick": "f4829ca7d629a78992f0c641938a412a96d03951ff063f7be5ced2028514a5ae",
+      "sovereign_lick": "fdf5ad3035035be86ef2d782372bf45dc981bc336e3e4bd0dd8cba4f9fbc5540"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-C82839187495",
+      "operation_id": "FORC-20251126-07C4542E",
+      "status": "EXECUTED",
+      "standard_lick": "4de97449fd82a6785eb1a400510ce11b94111a6e44b5fe690586fe8c4c4b8256",
+      "universal_lick": "c903ca97eee70435c0c3e4c566831b434f9d0bda8226c8a543b0f91bd5686a89",
+      "sovereign_lick": "032c813a43cf8ece7bda06beab4baa1a47a1515a114ff23e4afdd1bc4e48bf80"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-C82839187495",
+      "operation_id": "FORC-20251126-F13677D0",
+      "status": "EXECUTED",
+      "standard_lick": "67d6231b37041562b399406d6830b6b9745e2d1db4b7e853532e51339c5312c8",
+      "universal_lick": "acc2f804bdc1ee3b50ea8624834835fba94342fc3ac3c2137cfcd3de32c39a38",
+      "sovereign_lick": "904ddef360ec36f1fa8100d9d785700e8b35a2aad8b569825d6416ed44398a7e"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-5610027F1E86",
+      "operation_id": "FORC-20251126-57FF2BAE",
+      "status": "EXECUTED",
+      "standard_lick": "224b9b1f0a908a974a93eacb7f99c74c7fbe4796130f900e9abbd46381d32690",
+      "universal_lick": "b218a7cb316f3ce9a19a81f0b071c53670afc2ac3b440117b684bafd7715e935",
+      "sovereign_lick": "6aa2975d5996db401e54af2bd28374b819fff1c05faa151a2419f4665529b068"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-5610027F1E86",
+      "operation_id": "FORC-20251126-72A8BE50",
+      "status": "EXECUTED",
+      "standard_lick": "3401f6333875d453cbab5a26c5dad45c1b6f2e902222d638c28ddfa4d648266b",
+      "universal_lick": "344d99da2fcfe1c046abf8237ba0ead0407818b95d8327d8ccfbd3bfe9cde97a",
+      "sovereign_lick": "a0907c47e096b45a2d067977e063de7803b9165c4d367c645cc8ca5264a45ea9"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-5610027F1E86",
+      "operation_id": "FORC-20251126-9A0C1688",
+      "status": "EXECUTED",
+      "standard_lick": "d19ad88144d80e80ede80affc86f33fd3eae91a2b86153816a542292ced04d51",
+      "universal_lick": "3f214340eaf9919ea2c118cb96925489c339ddbef9d5f735c36229f6cbb21473",
+      "sovereign_lick": "ac3984d02d065c000474c735da29c35b9d14fc83879197cd46933cf819d1737c"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-6F4474130D7C",
+      "operation_id": "FORC-20251126-BD187159",
+      "status": "EXECUTED",
+      "standard_lick": "aa3a8586bdc753446233d6f1d6a7ec5dc97a02d7fc1701eea75803280e78844b",
+      "universal_lick": "cc2e8011e76382c5d3e834dfee82826c553b55a743020898dc36e29230794d40",
+      "sovereign_lick": "851ed8a72dae6c91acfd44786232cfc6c8a923f0bd3aba4b256bb33d4795ef89"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-6F4474130D7C",
+      "operation_id": "FORC-20251126-3665A44B",
+      "status": "EXECUTED",
+      "standard_lick": "89a721f6e9d73814abd060efa444ab659f3bc7c5c276523a8841ed0596eb4951",
+      "universal_lick": "9777b31a23b6bc7557285a57c1a2e752688f846796b7f08f3df40776e79042b0",
+      "sovereign_lick": "19d5bf8ad1ee94ff68b88346ea06d2a082b1526a3754e515ab060bd060b1d83c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-6F4474130D7C",
+      "operation_id": "FORC-20251126-D1CCF459",
+      "status": "EXECUTED",
+      "standard_lick": "21a725d153c7eaf275df780c9cffcc83b9f666e590f0d7d4ed5ec11f7dfdd904",
+      "universal_lick": "4ca5dda5a8bca831c2f5e1db8e2c5650a9c60a97aaf1b7572ce2353298453082",
+      "sovereign_lick": "3031c8a426e55915484205b31cb3f800de6ff53920d731d96b22c6b78ea9fe17"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-C598568F826B",
+      "operation_id": "FORC-20251126-9E0454E2",
+      "status": "EXECUTED",
+      "standard_lick": "e1e95ba36c656f39d601621c45a6bce12bb41ae1995ae5b553bc465c91629211",
+      "universal_lick": "fa9d2df49e0ed78ccc760073219b349b23277029b82fbf12f028420499da716d",
+      "sovereign_lick": "50d521553adfffbf3efa40b814455798b5a25e719188b3f5f1656de8b667d603"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-C598568F826B",
+      "operation_id": "FORC-20251126-0254AE2B",
+      "status": "EXECUTED",
+      "standard_lick": "37a94f7cfa80d86a003e4aadb4bb784568e146ae1296e5d1272008abd3e1f68c",
+      "universal_lick": "6804ca70739bd7d164a7e8e031c1c037573d4d29ca826cdd91c10fec7dcf60bd",
+      "sovereign_lick": "a6c1c943432208ddfb4f465b6207431def1332b4136af5ad7253784037f69569"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-C598568F826B",
+      "operation_id": "FORC-20251126-56766E73",
+      "status": "EXECUTED",
+      "standard_lick": "bcc5a9ea7608eeab82e8949949fe565b99e009a2384ded2b9e0b2d2fa99d98be",
+      "universal_lick": "66ec53fd14caaee351e717fc0d6f21a94dda2a44996a8f02309a56b94dffe237",
+      "sovereign_lick": "70409701e9daa93f412c7f84074e60d42659dcc6b7d8f41a76ba9d10ff216ea6"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-18C4D9E473B7",
+      "operation_id": "FORC-20251126-C29FF5A2",
+      "status": "EXECUTED",
+      "standard_lick": "9790f953cdbb2c8a6675441e2ead6cfca3d2dfca16edb5d08b375d3d544108ff",
+      "universal_lick": "f5074e96de3fbf1c0ab2468c2bb52200268108a147f6504dc61fb044d5250470",
+      "sovereign_lick": "590cf0c02ea832544ca02bb0c10b28b73a154221f502d467d325905a1856f1d5"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-18C4D9E473B7",
+      "operation_id": "FORC-20251126-AFF92F3D",
+      "status": "EXECUTED",
+      "standard_lick": "4bef8b2d1658b865966d921ac609b38aaf3a7b080cec17b05107deccf6103ad5",
+      "universal_lick": "d0d1d9b38a471b2c5a8513a915b0fcc23f96b92a51f1892387d9d3a8067b63b8",
+      "sovereign_lick": "fc93da9c5cf455c4b7e2f8862020b3be1ddd215fabd0b177fcb4865b9843fece"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-18C4D9E473B7",
+      "operation_id": "FORC-20251126-3A9B725E",
+      "status": "EXECUTED",
+      "standard_lick": "ae93b9d8ad6c48c860e86fed439518e1e6f90d2407a7f12841c15f507001ead6",
+      "universal_lick": "b00ecfb85c4f0091efb5783f764072c9b200d1f78fff0b084bccc4e6e39521e4",
+      "sovereign_lick": "5d4c0418d4c29bec2a296222993fdcd5ae6f15a81a37514ecbfa4ae50207f7fc"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-AA65CEF8E506",
+      "operation_id": "FORC-20251126-52EF5C9F",
+      "status": "EXECUTED",
+      "standard_lick": "ffc376088b3c0fddb5cb4a0b23f06082fd9805171285967be63ab74fad9fad11",
+      "universal_lick": "e498b1fe353c92858cdbfbba7327701490ffab9000bc5908fe7fefae41fb9134",
+      "sovereign_lick": "8cb0c9431597db6debd71ef78843d80fa4146f841352eba0d4e446addc80fcbc"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-AA65CEF8E506",
+      "operation_id": "FORC-20251126-136284C4",
+      "status": "EXECUTED",
+      "standard_lick": "93ea1b0ffee9cf9a1007193b94a262de336bc9b09dfa728f9e014be892ec2652",
+      "universal_lick": "4a04df563748186b0aedab2e4817188fb8537d66e91604782247dcaea62d4dab",
+      "sovereign_lick": "efed58bfe2ccc8c5af23501b512e3f874aaba248e0562ff63f54bd8dcbe7f0d3"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-AA65CEF8E506",
+      "operation_id": "FORC-20251126-842B5159",
+      "status": "EXECUTED",
+      "standard_lick": "25264179bcd979ebaec009915c34907c3c2052a42ee63ce4d0aae3747fd5e55e",
+      "universal_lick": "7999565d830a6c9def7b062774bf4a36c3fd29d66ca49ad7de47d34561ef54ea",
+      "sovereign_lick": "8b0e1d5ddcc843ff7b8dd907d43abb88b284a666bebd0c29644984d8870bc741"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-ABAC21CD9B67",
+      "operation_id": "FORC-20251126-70613E4C",
+      "status": "EXECUTED",
+      "standard_lick": "a19bd03b333eaa303b2610f136904060a07e87a707c14d6767b791cf5468b3c5",
+      "universal_lick": "562750fa8e0c88b348fe27f3f08b1e3222c48a85453da92914042d5b0ad99c89",
+      "sovereign_lick": "bb785f423639281b0f37660258cd357113bd1279ce691e9ddaa41b18268c96d2"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-ABAC21CD9B67",
+      "operation_id": "FORC-20251126-43F29AEB",
+      "status": "EXECUTED",
+      "standard_lick": "92b53f263658dd9b2edb0e38de071397cec66c671ef75e1b732acd85d92420f5",
+      "universal_lick": "bbaf9831672772dba8a682c32a6981956ddc7288417321fdfa7947850a667fd4",
+      "sovereign_lick": "dd7831ecb8e24fa1ac625382cd00745f1c969d36c987def95fb56e808ddad20a"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-ABAC21CD9B67",
+      "operation_id": "FORC-20251126-6F739C5B",
+      "status": "EXECUTED",
+      "standard_lick": "f45ce382f15f3768af1c46058f68959c3802b8f7b1db372e383469f626e62597",
+      "universal_lick": "f2982836d5fb2c1050b1548fcbd2433ba676dbdf05868be5a97dadc0bc1bc35b",
+      "sovereign_lick": "404131588c3363d5228db114583a774f4e9c8c2960222fe402073edcb489e232"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-2F9A5F41BE04",
+      "operation_id": "FORC-20251126-D9265FC9",
+      "status": "EXECUTED",
+      "standard_lick": "12f021ef7736a27af38f013f68c3a85cedf3ed375dc602dfb95eece106394855",
+      "universal_lick": "b094f419fa61d3a6502c487945cfbae74c32f8ee104085f2adb2d7353d0a149c",
+      "sovereign_lick": "0fcba0a2df272f3d41c456f6969070af696b06d813b61db064d930e84961c473"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-2F9A5F41BE04",
+      "operation_id": "FORC-20251126-48D24E10",
+      "status": "EXECUTED",
+      "standard_lick": "6032c7171ab06d11f39a822688e532df2d121e42691d4134c307161cf0d52fee",
+      "universal_lick": "5c0cb774a4fc90c844bf2c0ca28969aef51659b756615d2cddce7d6d574c28bd",
+      "sovereign_lick": "c1ae84e4dfcaacbb1874613b6d89be7c15f9e8a0bf5650cf99894fa8bf8c5d7c"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-2F9A5F41BE04",
+      "operation_id": "FORC-20251126-CCEE3002",
+      "status": "EXECUTED",
+      "standard_lick": "ff5c37631cf930dafa41c824bd6a2295828e281e2a6d499c5eceba9cd18703ec",
+      "universal_lick": "72d0610b87e29d64d94ad387d72179fdda8e4c970ef069c0685c8ddaafa7a27e",
+      "sovereign_lick": "a357fd769110ace9fb6fa6ccea4c12445d22ed6597c72b40c9baa62c3aa9eaaf"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-D43CF6250EFB",
+      "operation_id": "FORC-20251126-18777071",
+      "status": "EXECUTED",
+      "standard_lick": "b508a0fe3f338cd55afc770ea102475b4a8e6b0642060cddae1980210f54bde2",
+      "universal_lick": "11222ee80d9d20eb3bc11f9f3fca4de9f7e26a4ba8335ff93e51e5272b21bc46",
+      "sovereign_lick": "1bd98ddedff00ae181a7e757fa2491f00e2397d3eb7287aeec225e6ce01e4a47"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-D43CF6250EFB",
+      "operation_id": "FORC-20251126-FB093999",
+      "status": "EXECUTED",
+      "standard_lick": "cf2d3816c90c11e35112746b4be74921549365b2cc9b918508b067efab76afda",
+      "universal_lick": "0b3977b8b0ea52b8d598259529f28aa67c7b016158f00422cb4c13b541fe8fd2",
+      "sovereign_lick": "9831d23c7f2c861a08036ea9c424535f2bcf28e72629ffd2234c6c26c7e0d3f0"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-D43CF6250EFB",
+      "operation_id": "FORC-20251126-26181862",
+      "status": "EXECUTED",
+      "standard_lick": "64436b3a76dbaf0efe5744f6e844b3eef0678ff89044a0daeb99b6c4acf6f3d2",
+      "universal_lick": "ee7a5b617d49dc4d885c82146b083fd951c8ef0af1a8ae0a33ee4a78cb4cf425",
+      "sovereign_lick": "d38aaafb815640d4e9ea8097daf4513f30f82f49badc250c36275ede2a60a4a1"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-C92E3E50D612",
+      "operation_id": "FORC-20251126-BB1F204F",
+      "status": "EXECUTED",
+      "standard_lick": "ab9b64ae4670cb3347ba4fa8ce5276b0f1938fcbd3983ec4b54cb619d988d506",
+      "universal_lick": "23cda3c41d8def60c2894fa916ede8c84683fb86c351772f663d682943dabeab",
+      "sovereign_lick": "c88d5c65888d4546c197779d79ac6a698344dddb2e8277a03065c4aa393ba448"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-C92E3E50D612",
+      "operation_id": "FORC-20251126-A71B8D6C",
+      "status": "EXECUTED",
+      "standard_lick": "c576d744b672db238d55df5dd996436da3b778c3abe3caf3dc267922ad2e452f",
+      "universal_lick": "ae0c4182f443fb35ad40da8430561a4ec793cc07fcbe27bfe3a356ba4867c101",
+      "sovereign_lick": "0caefd63ba6391a5cf090e40b4a8479ed9a648ff98c7f4fda53a99f6a71c1fe2"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-C92E3E50D612",
+      "operation_id": "FORC-20251126-C8E1D283",
+      "status": "EXECUTED",
+      "standard_lick": "1f5d0ad6c415a09a025682daa360d5c395b74deb9040eefcdca495fa379f460f",
+      "universal_lick": "95415148bc95d5947b20a977534c8571008a3172662a0903c0f64e1b2c3a3f55",
+      "sovereign_lick": "2eb93293931d4d20fa038cdb95c5955c844ecf08ae60b433e8c5b8683574d7b3"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-B897965DECB0",
+      "operation_id": "FORC-20251126-943CBD06",
+      "status": "EXECUTED",
+      "standard_lick": "a826152ce2086f43230be7e0fb1b9da721b3284c1d58510c38ec8c6300abb830",
+      "universal_lick": "65c4670264b575d0e3de10f7523b8d806e7cca8c5fe43565176dcc6a59e8f110",
+      "sovereign_lick": "8d4c5d2df7bbb2fcb75e42bc5d2e3f6ef46f68721c4f2fe833da6a3d85d280c3"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-B897965DECB0",
+      "operation_id": "FORC-20251126-178E7200",
+      "status": "EXECUTED",
+      "standard_lick": "4ac632c2b83e73b42a6030c6ad3845cd96b08daffe6e0adfe8ce78bbb2cfda8f",
+      "universal_lick": "282d80b1761a65fb600de677c2aa9c6d1140a995f691293d867856cfbbfb97fe",
+      "sovereign_lick": "bdbd5ccaff305a5fc8920e70774b08fc3b6ff9fb611fbac95db2b8b34683a721"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-B897965DECB0",
+      "operation_id": "FORC-20251126-BF95C7BC",
+      "status": "EXECUTED",
+      "standard_lick": "0c8d4d2d06335790e097e18e2fb14033e1fc8885b3900e33c0b20c58996bb340",
+      "universal_lick": "1e23764144d9ac6fff59601a52714d547e455683e534a241bd257dc33e57e372",
+      "sovereign_lick": "c7f185a1bc2894a341f3cf29b6dc6fcd5a01266ffebe0705051ac170293a0dc2"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-FED8ECF8EC84",
+      "operation_id": "FORC-20251126-292960FF",
+      "status": "EXECUTED",
+      "standard_lick": "805d4b5c16678a4e1dcaa30e902d8adbe60802e5284058f5923bdbf846c66b4c",
+      "universal_lick": "27401fde2794fb397b9a14243ac637fd9953ab80edd6d381d0885102e6e04ca6",
+      "sovereign_lick": "0c343551dc6d5fdece4d0c4f0b60cb3e7ef484eaa1a17bffd6fdaf582085eb33"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-FED8ECF8EC84",
+      "operation_id": "FORC-20251126-4E1D8AEB",
+      "status": "EXECUTED",
+      "standard_lick": "8bd90e6323716f132adf7162b56803c559affa1b05f06f7e8c077188af30bdb7",
+      "universal_lick": "fa11c99a49de975def92a4cfa3d11f5c0a74ed46420506a272e66501da5be38d",
+      "sovereign_lick": "a9e9e1c704d42bbf4bd56f7d5f96d273e6a632839f13d2d41c78cd1c31c868ee"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-FED8ECF8EC84",
+      "operation_id": "FORC-20251126-79047DDB",
+      "status": "EXECUTED",
+      "standard_lick": "8d5f433b5342a28a4dec4501555a6cbc4be3a2e5611768f930a4eae66651ba79",
+      "universal_lick": "3ab7c0aa81c228958011d3f7d1410229eef013b1af415df8a102d2dd89a637bb",
+      "sovereign_lick": "62a80837913fc7abd4fce333139b4cc561b9775d47d7911aa14108d19b8a64c1"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-412EB7DB3591",
+      "operation_id": "FORC-20251126-842AC77B",
+      "status": "EXECUTED",
+      "standard_lick": "0817a8ab6daaba31ecc1a3af402b02a258aba71b97677b72faf6287a0921da2d",
+      "universal_lick": "058020e07fbb148fd5c03322f77c408150d107aa7cf3ab7f45f620bb7c021394",
+      "sovereign_lick": "6e4f0f69d86c56c098d108ebd04e4b75eca656d9fa53271cbf3ac102064994d0"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-412EB7DB3591",
+      "operation_id": "FORC-20251126-EFE7E359",
+      "status": "EXECUTED",
+      "standard_lick": "872eb24b713c6012ca15b8219d4634923ad4d1d828ad7522b29d5cc840ebaac7",
+      "universal_lick": "ffe2be50cb5c7b73fc66b587f304c86798b3b30e7d53a35fa52c40fdb9e36a80",
+      "sovereign_lick": "9415f79e28556c25e78b8b2357cfe4f5ba23b9d951264b1ec5ca888626da8dc4"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-412EB7DB3591",
+      "operation_id": "FORC-20251126-C81D8314",
+      "status": "EXECUTED",
+      "standard_lick": "9bc0b9569ec4a35cbf1ab3011d1929bec941a827e62bf676fb94e02ccd2f089f",
+      "universal_lick": "ab7f7efb5c5baf680a08ff402c9d0bb1b68e9d0c555014a35bfc3b58c1fd2036",
+      "sovereign_lick": "5a3a05e6d57edda28b48520a745de653c6bb7e139841974836d5e47466db3469"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-E944FAC67D10",
+      "operation_id": "FORC-20251126-E635EEC0",
+      "status": "EXECUTED",
+      "standard_lick": "aba684074968022254d5c79b7e96f36f6d669f0c3d124a26ddd954619f48fd4f",
+      "universal_lick": "b2a014683e5d7a460f6fb4bcba288d24af45a796718afb529a8373ded356cdc6",
+      "sovereign_lick": "f51a80c1da89ec0d799206e43c3e0d489035d1f77739fe2b123c66319d4b489f"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-E944FAC67D10",
+      "operation_id": "FORC-20251126-D98FC53E",
+      "status": "EXECUTED",
+      "standard_lick": "241cedd3f05aedc33d16475059d14ebb40461ec6bb3cbe44cdc2abe7648fa56a",
+      "universal_lick": "9e40e95565e0264d8ca6dcd52920e2b2ba115ef0040fff475af27a02d50578ae",
+      "sovereign_lick": "a63787c60cbce3edb48d60fb961e5d7c9802a7c24bc12908bbb4844437b03422"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-E944FAC67D10",
+      "operation_id": "FORC-20251126-E3AF1F70",
+      "status": "EXECUTED",
+      "standard_lick": "0bf3ad4dbc1646ddb1ea35c986fece47471490c51e6c188bfee44068d3c29f89",
+      "universal_lick": "935c3ac0ed2df3723f317afda7357ddba5dc18acd2efe74a08ade479510b6de5",
+      "sovereign_lick": "c9d2da6894bd6ed63830a4cc3fe4e26be15f39ef41539850e8f6b693d8bed362"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-ED25CFFB1C63",
+      "operation_id": "FORC-20251126-BCAF366C",
+      "status": "EXECUTED",
+      "standard_lick": "d0a6dc2e99ad8037941bfb5b45a21851a06d167062898f6764a854da0ca4b748",
+      "universal_lick": "1c16769bfc3f30510029a048b5af5fa1bb562eb23a61a3b3ce48a4681c385164",
+      "sovereign_lick": "15aaab0111426b384a2f1cc850abd8c8d290631fcae7e83e8149a1d14e456b02"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-ED25CFFB1C63",
+      "operation_id": "FORC-20251126-5B064E2B",
+      "status": "EXECUTED",
+      "standard_lick": "c7c4501a1a07804576003df3bd419bde916386f9e006e1ffac768c8365b44bd2",
+      "universal_lick": "d31a43fe4c8e9e387a76218902db0a2c4e18f3bd222bf2a9d2ca32027434cdf4",
+      "sovereign_lick": "4e73ee2688734b589ba75d7b573b63ea7fc338d3384136de71acb145ab1b87f1"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-ED25CFFB1C63",
+      "operation_id": "FORC-20251126-B17F5B3C",
+      "status": "EXECUTED",
+      "standard_lick": "2f3c9fa9ad2bb780928138cf55ec411628162572a386e5695255c1de421ecc2a",
+      "universal_lick": "8765610ffdd3b0d1d5cefb08b7153a4cb6290a19eda5d2f35962ec368f4acf63",
+      "sovereign_lick": "923eceb254167b442b651c64c5a86986fc73031031b57da649f786c76c804a0a"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "transaction_id": "TX-DF87E7491C8C",
+      "operation_id": "FORC-20251126-A4D6A6FA",
+      "status": "EXECUTED",
+      "standard_lick": "dba94497be06aa1404a7ce76dc38d8cae7328eb4069d6a7e427637a16fa8d369",
+      "universal_lick": "120395ec67250a1babcf39bd7bb120d86382d30961fb168143a528901e48b8d4",
+      "sovereign_lick": "5c8de00c1153f6f1100707fb7d85cfa0694ead6b46381ebd0c0d3947e1274733"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "transaction_id": "TX-DF87E7491C8C",
+      "operation_id": "FORC-20251126-568133EB",
+      "status": "EXECUTED",
+      "standard_lick": "1e08240837d057f792857e1807db9ec1d5fcd9f10391a41b8d4b0e4734dac850",
+      "universal_lick": "fb04df6e80992988c81e53d75db9cac41451ea5701fce6ea65c31acc616c9040",
+      "sovereign_lick": "e14ce60ed15307413123d20f8e62d2587816f49d49d3ff84bb37a05ce60b4f32"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "transaction_id": "TX-DF87E7491C8C",
+      "operation_id": "FORC-20251126-6D6A11FE",
+      "status": "EXECUTED",
+      "standard_lick": "4ce911ecb479867847a1f8c2ef5b83f99b3a66acff2a578a7fce6392518a55c1",
+      "universal_lick": "56e49833bd9b88d65b3d72c87985eb47dc1d97a0132024d1d194370bb24dd03c",
+      "sovereign_lick": "242517436bde1230b0a6a71f2cdc17b1544731cbbd1f1786f3bcd5995bf477ba"
+    }
+  ],
+  "patch_results": [],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.183888+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.183904+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.183908+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.183912+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

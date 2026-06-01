@@ -1,0 +1,24 @@
+{
+  "artefact_type": "TBILL_CERTIFICATE",
+  "tbill_id": "TBILL-GNAP10BT3-20260424-0C4545FB",
+  "kore_id": "KORE-TBILL-EC4EBBF0-5086",
+  "uetr": "67ba81ae-7d5f-4ace-9ea7-a36b182e1d96",
+  "isin": "US5682049981",
+  "cusip": "568204999",
+  "coreledger_isin": "CLBK20260413B55A9C",
+  "instrument_name": "Genesis Solutions AP T-Bill Reissue Tranche 3/5",
+  "principal": 10000000000,
+  "currency": "USD",
+  "rate": "5.00% per annum",
+  "term": "10 Years",
+  "issue_date": "2026-04-12",
+  "maturity_date": "2036-04-12",
+  "holder": "Genesis Solutions A&P LLC",
+  "custodian": "Chase Bank",
+  "hashes": {
+    "cert_hash": "dc2f79785effb41220d1e6f17fa8974ea9e1177ee0fffed73249f92cfc6b9ac9",
+    "anchor": "121f9fdee284a7b6738fdd9acbc62734de4430b757a70620ca04c780718f704b",
+    "lick_sig": "a7535dfc2b5fde1876d890373cb00e9715d05dad7d89a0bd4900a3524fb90ae8"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

@@ -1,0 +1,397 @@
+{
+  "certificate_type": "TREASURY_BILL",
+  "certificate_subtype": "GENESIS_COUPON_BEARING",
+  "instrument_class": "SOVEREIGN_GENESIS_TREASURY_BILL",
+  "document_id_depository": "TBILL-DEP-CERT-B44E7E3BE543",
+  "document_id_custodial": "TBILL-CUS-CERT-063A21EFC561",
+  "tbill_id": "KORE-TBILL-GENESIS-001-20260402",
+  "batch_id": "KORE-TBILL-GENESIS-20260402-50B",
+  "bill_number": 1,
+  "total_bills_in_batch": 1,
+  "isin": "US949746WF07",
+  "cusip": "949746WF6",
+  "usi": "KORECOLLNCD20260402949746WF",
+  "etr": "kore-tbill-20260402-50busd-genesis-949746wf",
+  "coreledger_isin": "CLBK20260402949746WF",
+  "issue_number": "KORE-TBILL-20260402-001",
+  "instrument_kore_id": "KORE-TBILL-001-DCFDF9DA",
+  "title": "GENESIS TREASURY BILL",
+  "subtitle": "Kore Nation - USD 50,000,000,000 - Genesis Sovereign - 10 Year Term",
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07",
+    "address": "Johannesburg, Gauteng, South Africa",
+    "swift_bic": "ABORJJXX",
+    "lei": "549300KORE2020118214",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "regulator": "South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)",
+    "fsca_reference": "FSP-2020-118214",
+    "treasury_account": "KORE-TREASURY-USD-TBILL-GENESIS",
+    "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN3TBIL"
+  },
+  "holder": {
+    "name": "Genesis Solutions A&P LLC",
+    "registration_number": "4817231",
+    "incorporation_date": "2022-02-10",
+    "jurisdiction": "Columbus, Ohio, USA",
+    "address": "3612 Yellow Finch Way, Franklin, Ohio 45005, USA",
+    "ceo_director": "April Nicole Peebles",
+    "email": "genesisSolutionsAPLLC@gmail.com",
+    "email_secondary": "genesisSolutionsAPLLC@protonmail.com",
+    "phone": "+1 415-912-8036"
+  },
+  "recipient_bank": {
+    "bank_name": "Chase Bank",
+    "swift_bic": "CHASUS33",
+    "aba_routing": "04400037",
+    "account_name": "Genesis Solutions A&P LLC",
+    "bank_address": "1401 S. Breile Blvd., Middletown, Ohio 45044, USA",
+    "bank_officer_1": "Nick Snider (+1 513-985-5095)",
+    "bank_officer_2": "Aaron J. Brown (+1 513-732-2614)"
+  },
+  "instrument_details": {
+    "principal_amount": 50000000000,
+    "principal_formatted": "USD 50,000,000,000.00 (Fifty Billion US Dollars)",
+    "currency": "USD",
+    "issue_date": "2026-04-02",
+    "maturity_date": "2036-04-02",
+    "term_years": 10,
+    "term_days": 3652,
+    "interest_rate": 5.0,
+    "interest_rate_formatted": "5.0% per annum, fixed",
+    "day_count_convention": "ACT/365",
+    "payment_frequency": "ANNUAL",
+    "annual_interest": 2500000000.0,
+    "total_interest": 25000000000.0,
+    "maturity_value": 75000000000.0,
+    "redemption_type": "BULLET_MATURITY",
+    "early_redemption": "NOT_PERMITTED"
+  },
+  "global_identifiers": {
+    "isin": "US949746WF07",
+    "cusip": "949746WF6",
+    "usi": "KORECOLLNCD20260402949746WF",
+    "etr": "kore-tbill-20260402-50busd-genesis-949746wf",
+    "coreledger_isin": "CLBK20260402949746WF",
+    "sedol": "KOREGS2",
+    "bloomberg_id": "KORETBILLGENESIS Corp",
+    "reuters_ric": "KORETBILLGEN.JO",
+    "figi": "BBGKN3TBIGENUS"
+  },
+  "depository_registrations": {
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "reference": "CLR-TBILL-001-USD-KORE-KN3TBIL",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "TARGET2_SECURITIES"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "depository_code": "MABORBEBBRU",
+      "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "reference": "EUR-TBILL-001-USD-KORE-KN3TBIL",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_SYSTEM"
+    },
+    "binance": {
+      "exchange": "Binance Holdings Ltd",
+      "platform": "Binance Custody (Ceffu)",
+      "reference": "BNC-TBILL-001-USD-KORE-KN3TBIL",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "claimable": true,
+      "transferable": true,
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet",
+      "contract_address": "0x74171d19904e9fb1a07e2a777a5f25451445b168"
+    },
+    "dtcc": {
+      "depository": "DTCC",
+      "reference": "DTC-TBILL-001-USD-KORE-KN3TBIL",
+      "registration_status": "REGISTERED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true
+    }
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE"
+  },
+  "status": {
+    "registration_status": "REGISTERED",
+    "clearstream_status": "ACTIVE",
+    "euroclear_status": "ACTIVE",
+    "binance_status": "ACTIVE",
+    "dtcc_status": "ACTIVE",
+    "settlement_status": "SETTLED",
+    "custody_status": "IN_CUSTODY"
+  },
+  "release_codes": {
+    "certificate_hash": "a2c5cefe4fb335bd756e640bf44a048732bb6b4375b50534788851c9f3686eae",
+    "settlement_transaction_id": "KESF-TBILL-SETTLE-001-f1dd13b4",
+    "release_id": "REL-TBILL-001-a181fdd2",
+    "compliance_certificate_number": "CC-TBILL-001-40b19e9d",
+    "pid_primary": "PID-TBILL-001-PRIMARY",
+    "pid_secondary": "PID-TBILL-001-SECONDARY",
+    "verification_hash": "5768967a789b5b6524253188a5e6b6a820a4e7a9a53be0ed61cb808f3d361717"
+  },
+  "lick_authentication": {
+    "total_variants": 27,
+    "all_validated": true,
+    "variants": {
+      "standard": {
+        "signature": "ecbb4ba5941bcc4ac70ffd8bb7137f9eedaf5e68c56202bca46607521b04f13f",
+        "validated": true
+      },
+      "uv": {
+        "signature": "0b2a81e846bc94025b1acf99598ca300ae569bf2c52d0cc07c0d15fcd5580bf4",
+        "validated": true
+      },
+      "omniVision": {
+        "signature": "dc443c5d5d7b350437f6c8995b373cb28278b982335f8c0ad1dde346f027471e",
+        "validated": true
+      },
+      "omegaCelestial": {
+        "signature": "0f3c17332fb49ec3a38fb3b4c7ce6cce4b8bcbe90d979613ff9008cb70b95d33",
+        "validated": true
+      },
+      "omegaUltraPrimeInfinity": {
+        "signature": "cc7a4889abb1e5972fc5d43b6dc0abf334988c1a2a1109f0d1d943102e7f86b3",
+        "validated": true
+      },
+      "omegaCelestialSovereign0": {
+        "signature": "9770e265a898018a7c6035d1a9d8ab19c8b2396025a1d774815c1b196f648919",
+        "validated": true
+      },
+      "universal": {
+        "signature": "05008284f5162b962a4c3b88ae243c35102b4c6dfbde0d754ff999b34c2a2a9b",
+        "validated": true
+      },
+      "sovereign": {
+        "signature": "2e67a8c0079711654e5ac0ae8519b99587422878fd9cdb0645745942b9215c66",
+        "validated": true
+      },
+      "quantum": {
+        "signature": "b451dcdbd7908a3bee8371e4d5fd45a9b0ba4b3c9d8612bcf93612fcb5114aed",
+        "validated": true
+      },
+      "audit": {
+        "signature": "af87cac33dd22b7bdbb59f46fc8eb414b4768e05bb637230a7f30ac673b2431f",
+        "validated": true
+      },
+      "global": {
+        "signature": "2d79f19719a4ed67f443d7d776d1e97f1a742c1edf77a4b4799b4f21f285d830",
+        "validated": true
+      },
+      "omegaUltraInfinityPrime": {
+        "signature": "127206620704d4854d3ddcd98466fd1a221704f147846c98acacecbe820ad8d6",
+        "validated": true
+      },
+      "infinite": {
+        "signature": "1cd1d3936f9b20aec446e3df96baa63bc0f9c4ab63c8b5d91abb48cb7d8cae64",
+        "validated": true
+      },
+      "passport": {
+        "signature": "047029d66bdd1ac131f996cdf0c14c4fa8a336a5d106d2064337c8f9d26d4ff3",
+        "validated": true
+      },
+      "symbolic": {
+        "signature": "15da9a19d20ee48aa2badeadbaf56798bef3f48057b6a55b089b7cd25ef90778",
+        "validated": true
+      },
+      "koreHQ": {
+        "signature": "b521a1362c4bc81f4598d16b3cee3c0d6ebab19f4fea74079f28e622f2a59c47",
+        "validated": true
+      },
+      "kesf": {
+        "signature": "4c4608bd23cf51aca8f65f5c4391e71c06eae1fbc876863e4cb0b9acdb02dbc1",
+        "validated": true
+      },
+      "genesisCelestialUltraPrime": {
+        "signature": "da0f54ffdca28ee19e074ca74d706de1878f11abb4429e1a86bf97156652c698",
+        "validated": true
+      },
+      "genesisCelestialQuantum": {
+        "signature": "29157f1cd7d910aa66b53f50368f8fba3c2ee019da6f8b60a2d15da53917322f",
+        "validated": true
+      },
+      "genesisCelestialSovereign": {
+        "signature": "91d874e6a7b88db085ea78288eac3bd0482ae6b620d765f532ea19ac7503cce8",
+        "validated": true
+      },
+      "genesisCelestialAudit": {
+        "signature": "f07afd369a4d6ed2788d8f40e89a8bf885a3f4a0ed40f56b71358be0a924f9d6",
+        "validated": true
+      },
+      "genesisCelestialPassport": {
+        "signature": "c752480bc5975575385d83a2b5d9017d4c52965993e518f01bcfb329fdecd054",
+        "validated": true
+      },
+      "genesisCelestialSymbolic": {
+        "signature": "f97bbab857b74873f51899118c622f14d08928eced646d38a0aca118005a5de0",
+        "validated": true
+      },
+      "ultraPrimeAuditQuantum": {
+        "signature": "888c4b0504c8ea6c9f2fbf76889d712497dc6c7f5404201e40a84c59dc81a350",
+        "validated": true
+      },
+      "omegaPassportSymbolic": {
+        "signature": "8d53052b2429b5bc55f3b24ecc084222afe2ce479e478c3b99cb91ecf2505645",
+        "validated": true
+      },
+      "transcendental": {
+        "signature": "f852d4e3a77539e98dedd4f8dcdc4bc7fed573b61cc80449f3bcf0de48e4b619",
+        "validated": true
+      },
+      "apexSovereign": {
+        "signature": "bf230aa22870240c9d5929f7c4a879cc64b1abb94f0da063694959bf041d48c8",
+        "validated": true
+      }
+    }
+  },
+  "uv_visibility": {
+    "total_modes": 9,
+    "all_emitted": true,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "CoreLedger",
+      "GovernanceLedger",
+      "ComplianceLedger",
+      "BeneficiaryLedger",
+      "ULL"
+    ],
+    "modes": [
+      {
+        "mode": "uv_standard",
+        "depth": 1,
+        "status": "EMITTED",
+        "event_id": "UV-59CD8EA53093487D"
+      },
+      {
+        "mode": "uv_enhanced",
+        "depth": 2,
+        "status": "EMITTED",
+        "event_id": "UV-848E73C154C54D0A"
+      },
+      {
+        "mode": "uv_omnivision",
+        "depth": 3,
+        "status": "EMITTED",
+        "event_id": "UV-EFC6CEF9C81C445F"
+      },
+      {
+        "mode": "uv_celestial",
+        "depth": 4,
+        "status": "EMITTED",
+        "event_id": "UV-2A9BE31226B04B0F"
+      },
+      {
+        "mode": "uv_quantum",
+        "depth": 5,
+        "status": "EMITTED",
+        "event_id": "UV-1314E198BC2D496B"
+      },
+      {
+        "mode": "uv_sovereign",
+        "depth": 6,
+        "status": "EMITTED",
+        "event_id": "UV-97E03F381FEA4498"
+      },
+      {
+        "mode": "uv_global",
+        "depth": 7,
+        "status": "EMITTED",
+        "event_id": "UV-08C85484C53C4B70"
+      },
+      {
+        "mode": "uv_military",
+        "depth": 8,
+        "status": "EMITTED",
+        "event_id": "UV-8AABEE0C173D452C"
+      },
+      {
+        "mode": "novision",
+        "depth": 0,
+        "status": "EMITTED",
+        "event_id": "UV-CAE86C2F79744E36"
+      }
+    ]
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    }
+  ],
+  "blockchain_anchor": "40747e2831417f26f21f6ea61302876085747472cb88f69a21f4544e636575d9",
+  "uetr": "98dfefe8b077433c95493d237455f530",
+  "batch_uetr": "a427eae0f526417fbca45343dc498bb2",
+  "escrow_id": "KESF-TBILL-001-7ea018f4",
+  "validation": {
+    "isin_valid": true,
+    "isin_format": "ISO 6166 Compliant",
+    "cusip_valid": true,
+    "cusip_format": "CUSIP Compliant",
+    "usi_valid": true,
+    "usi_format": "CFTC Compliant",
+    "etr_valid": true,
+    "etr_format": "Lowercase with hyphen separator",
+    "check_digit_isin": "7",
+    "check_digit_cusip": "6",
+    "country_code": "US",
+    "isin_cusip_cross_reference": "VALID",
+    "cusip_embedded_in_isin": true
+  },
+  "created_at": "2026-04-02T10:22:06.123287+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

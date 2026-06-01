@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-ABNGKENA-B97416AF",
+  "swiftCode": "ABNGKENA",
+  "institutionName": "ACCESS BANK (KENYA) PLC",
+  "generatedAt": "2026-05-21T19:52:20.971272+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-ABNGKENA-33EE612CEA8C",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}
