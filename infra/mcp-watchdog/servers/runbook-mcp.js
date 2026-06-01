@@ -23,6 +23,22 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-EXCEPTION-CLEAR-001', name:'Clear Exception Queue', description:'Mark exceptions as reviewed and clear the queue', risk:'LOW', requiresConfirmation: true },
   { id:'RB-PAYMENT-HOLD-001', name:'Payment Hold', description:'Place a hold on a specific payment', risk:'HIGH', requiresConfirmation: true },
   { id:'RB-PAYMENT-RELEASE-001', name:'Payment Release', description:'Release a held payment', risk:'HIGH', requiresConfirmation: true },
+  {
+    id:'RB-EMERGENCY-PAYROLL-NEW-RUN-T0',
+    name:'Emergency Payroll New Run (T+0)',
+    description:'Execute emergency payroll release for both vchannels on immediate T+0 lane using sovereign controls.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-EMERGENCY-PAYROLL-T0'
+  },
+  {
+    id:'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH',
+    name:'Emergency Payroll Override Batch',
+    description:'Fallback emergency payroll override for both vchannels when primary T+0 run is unavailable.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-EMERGENCY-PAYROLL-OVERRIDE'
+  },
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
   { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
@@ -88,6 +104,27 @@ const APPROVED_RUNBOOKS = [
     scriptPath:'execute_jpm_groth_iolta_600m_usd_final_pack_t0.py',
   },
   {
+    id:'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601',
+    name:'FNB Enloprox Local Book Transfer ZAR 29.9M',
+    description:'Urgent local-book transfer of ZAR 29,900,000 via sovereign stack from FNB treasury vault/account to Standard Bank corridor vault/account for emergency payroll settlement.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FNB-ENLOPROX-29900000-20260601',
+    parametersSchema: {
+      type:'object',
+      required:['sourceAccount','destinationAccount','amount','currency'],
+      properties: {
+        sourceAccount: { type:'string', default:'62792142095' },
+        sourceVaultId: { type:'string', default:'FNB_ZAR_NOMFC_PRIMARY' },
+        destinationAccount: { type:'string', default:'421058796' },
+        destinationVaultId: { type:'string', default:'STANDBANK_ZAR_CORRIDOR' },
+        amount: { type:'number', default:29900000 },
+        currency: { type:'string', default:'ZAR' },
+        bank: { type:'string', default:'Standard Bank' },
+      },
+    },
+  },
+  {
     id:'sovereign-cutover-v1',
     name:'KoreNet Sovereign Cloud Cutover',
     description:'Phase 0 LIFE ladder (L/I/F/E) + Phase 1 quorum seal + optional Phase 2 severance record. No payment execution. Fail-closed.',
@@ -118,6 +155,7 @@ const CONFIRMATION_ALIASES = {
   'RB-CITI-MLG-WF-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
+  'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601': ['SOV-FNB-ENLOPROX-29900000-20260601'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
 };
 
