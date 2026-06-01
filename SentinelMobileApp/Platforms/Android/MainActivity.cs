@@ -16,7 +16,7 @@ public class MainActivity : MauiAppCompatActivity
 
     private void RequestPermissions()
     {
-        if (Build.VERSION.SdkInt < BuildVersionCodes.M)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(23))
         {
             return;
         }
