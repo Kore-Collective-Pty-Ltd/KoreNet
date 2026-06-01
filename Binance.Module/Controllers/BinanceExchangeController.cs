@@ -28,6 +28,9 @@ public class BinanceExchangeController : ControllerBase
     [HttpDelete("orders/{orderId}")]
     public async Task<IActionResult> CancelOrderAsync([FromRoute] string orderId, string? tradingPair = null)
     {
+        if (string.IsNullOrWhiteSpace(tradingPair))
+            return BadRequest(new { error = "tradingPair is required" });
+
         var result = await _service.CancelOrderAsync(orderId, tradingPair);
         return Ok(result);
     }
@@ -42,14 +45,14 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("orders/open")]
     public async Task<IActionResult> GetOpenOrdersAsync(string? tradingPair = null, string? limit = null)
     {
-        var result = await _service.GetOpenOrdersAsync(tradingPair, limit);
+        var result = await _service.GetOpenOrdersAsync(tradingPair, ParseInt(limit, 100));
         return Ok(result);
     }
 
     [HttpGet("trades")]
     public async Task<IActionResult> GetTradeHistoryAsync(string? tradingPair = null, string? from = null, string? to = null, string? limit = null)
     {
-        var result = await _service.GetTradeHistoryAsync(tradingPair, from, to, limit);
+        var result = await _service.GetTradeHistoryAsync(tradingPair ?? string.Empty, ParseDate(from), ParseDate(to), ParseInt(limit, 100));
         return Ok(result);
     }
 
@@ -63,7 +66,7 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("orderbook/{tradingPair}")]
     public async Task<IActionResult> GetOrderBookAsync([FromRoute] string tradingPair, string? depth = null)
     {
-        var result = await _service.GetOrderBookAsync(tradingPair, depth);
+        var result = await _service.GetOrderBookAsync(tradingPair, ParseInt(depth, 20));
         return Ok(result);
     }
 
@@ -84,14 +87,23 @@ public class BinanceExchangeController : ControllerBase
     [HttpGet("deposits")]
     public async Task<IActionResult> GetDepositsAsync(string? currency = null, string? limit = null)
     {
-        var result = await _service.GetDepositsAsync(currency, limit);
+        var result = await _service.GetDepositsAsync(currency, ParseInt(limit, 100));
         return Ok(result);
     }
 
     [HttpPost("transfer")]
     public async Task<IActionResult> TransferBetweenAccountsAsync(string? currency = null, string? amount = null, string? fromAccount = null, string? toAccount = null)
     {
-        var result = await _service.TransferBetweenAccountsAsync(currency, amount, fromAccount, toAccount);
+        if (string.IsNullOrWhiteSpace(currency))
+            return BadRequest(new { error = "currency is required" });
+        if (string.IsNullOrWhiteSpace(fromAccount))
+            return BadRequest(new { error = "fromAccount is required" });
+        if (string.IsNullOrWhiteSpace(toAccount))
+            return BadRequest(new { error = "toAccount is required" });
+        if (!decimal.TryParse(amount, out var parsedAmount) || parsedAmount <= 0m)
+            return BadRequest(new { error = "amount is required and must be a positive number" });
+
+        var result = await _service.TransferBetweenAccountsAsync(currency, parsedAmount, fromAccount, toAccount);
         return Ok(result);
     }
 
@@ -102,4 +114,10 @@ public class BinanceExchangeController : ControllerBase
         var healthy = await _service.GetHealthAsync();
         return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
     }
+
+    private static int ParseInt(string? value, int fallback)
+        => int.TryParse(value, out var parsed) ? parsed : fallback;
+
+    private static DateTime? ParseDate(string? value)
+        => DateTime.TryParse(value, out var parsed) ? parsed : null;
 }

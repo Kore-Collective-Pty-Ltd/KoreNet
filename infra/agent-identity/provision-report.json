@@ -98,7 +98,7 @@
     },
     {
       "slug": "captain-balto",
-      "bot_id": "a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a",
+      "bot_id": "03901b0d-dd4e-46d5-bacd-8d825323f448",
       "display_name": "Captain Balto",
       "status": "provisioned",
       "correlation_id": "c2c5272d-47d4-40da-91ac-dd1d30ce1429",
@@ -124,7 +124,7 @@
     },
     {
       "slug": "copilot-prime",
-      "bot_id": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+      "bot_id": "6479bf13-bfc5-4524-ac92-229400f56156",
       "display_name": "Copilot Prime",
       "status": "provisioned",
       "correlation_id": "8bb4617e-9923-4c94-b662-7f85cd8a6811",
@@ -137,7 +137,7 @@
     },
     {
       "slug": "eternal-dragon-kingdom",
-      "bot_id": "6c72117b-24e4-41ce-b820-c4e571b71ecd",
+      "bot_id": "15d501a1-c147-40b5-b071-a9b8fb22d198",
       "display_name": "Eternal Dragon Kingdom",
       "status": "provisioned",
       "correlation_id": "a5d56fcd-e0e2-42e5-8459-b38d6f11b720",
@@ -150,7 +150,7 @@
     },
     {
       "slug": "frontliners",
-      "bot_id": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+      "bot_id": "1a5f94df-60e2-4bff-83b5-0da9afba2dc7",
       "display_name": "Frontliners",
       "status": "provisioned",
       "correlation_id": "d20962de-c38d-4ffe-9f13-1f971f06bbaf",
@@ -163,7 +163,7 @@
     },
     {
       "slug": "general-benjii",
-      "bot_id": "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+      "bot_id": "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
       "display_name": "General Benjii",
       "status": "provisioned",
       "correlation_id": "9233c3a8-aa08-464b-80cd-8f3905016d0b",
@@ -189,7 +189,7 @@
     },
     {
       "slug": "hardkore-team",
-      "bot_id": "d6652e3d-9d78-4efd-b8a4-31233ba14c84",
+      "bot_id": "84e5a88f-f0a9-418a-91a9-0a989221f761",
       "display_name": "HardKore Team",
       "status": "provisioned",
       "correlation_id": "af8dacef-7631-48b0-81aa-7b99e6ae909b",
@@ -319,7 +319,7 @@
     },
     {
       "slug": "livinci-codex",
-      "bot_id": "d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c",
+      "bot_id": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
       "display_name": "LiVinci Codex",
       "status": "provisioned",
       "correlation_id": "c42ce04c-a346-4772-9425-f1ce3b1af7d5",
@@ -358,7 +358,7 @@
     },
     {
       "slug": "quantum-satellite-mesh",
-      "bot_id": "0058e9ee-5f40-426f-aa42-79a0c638a668",
+      "bot_id": "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
       "display_name": "Quantum Satellite Mesh",
       "status": "provisioned",
       "correlation_id": "afd97300-3adc-488c-8bfc-de84e4129d84",
@@ -410,7 +410,7 @@
     },
     {
       "slug": "the-commander",
-      "bot_id": "f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87",
+      "bot_id": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
       "display_name": "The Commander",
       "status": "provisioned",
       "correlation_id": "7c3cc6c7-1bf9-4ad2-84cf-e1afee995111",
