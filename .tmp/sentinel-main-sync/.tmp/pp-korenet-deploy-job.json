@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"deploy-job","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

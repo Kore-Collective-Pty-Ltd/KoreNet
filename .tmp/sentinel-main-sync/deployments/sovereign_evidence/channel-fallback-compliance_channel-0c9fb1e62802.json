@@ -1,0 +1,16 @@
+{
+  "canonical_sha256": "0c9fb1e628023bc7d89082be723120001108c8c8c3f484bdd28063682bb5ca35",
+  "evidence": {
+    "channel": "compliance-channel",
+    "mode": "EVIDENCE_ONLY",
+    "payload": {
+      "agent": "Audit.Agent",
+      "detail": "SOVEREIGN_ANCHOR",
+      "event": "emergency_payroll.audit",
+      "runbook_id": "EPR-RB-20260519160231-FE3297FD",
+      "success": true,
+      "waypoint_id": "WP-AUDIT"
+    }
+  },
+  "lick_signature_hex": "ce1da886ec34b4aba898e321aa9423f70cfba48b909213fd8fc5a0435bee66e7"
+}

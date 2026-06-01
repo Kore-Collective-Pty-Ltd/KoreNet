@@ -1,0 +1,100 @@
+{
+  "ownership_certificate": {
+    "certificate_type": "CERTIFICATE_OF_OWNERSHIP",
+    "certificate_id": "OWN-VZ-TBILL-001-9035B3C2",
+    "bill_id": "VZ-TBILL-001-20260430-0AE55AAD",
+    "bill_number": 1,
+    "total_bills": 5,
+    "isin": "ZA1394203223",
+    "cusip": "139420327",
+    "cins": "S13942032",
+    "issue_date": "2026-04-30",
+    "maturity_date": "2031-04-30"
+  },
+  "instrument": {
+    "type": "TREASURY_BILL",
+    "denomination": 10000000000.0,
+    "denomination_formatted": "USD 10,000,000,000.00 (Ten Billion United States Dollars)",
+    "currency": "USD",
+    "coupon": "5.0% per annum",
+    "term": "5 Years",
+    "maturity_value": 12500000000.0,
+    "callable": true,
+    "puttable": true
+  },
+  "registered_owner": {
+    "legal_name": "Vector Zulu Treasury Management Services",
+    "tenant_id": "vector-zulu",
+    "jurisdiction": "South Africa",
+    "kore_id": "VZ-TREASURY-MGMT-001",
+    "ownership_type": "BENEFICIAL_OWNER",
+    "ownership_percentage": 100.0,
+    "ownership_status": "CONFIRMED"
+  },
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07"
+  },
+  "custody_and_registration": {
+    "clearstream": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "euroclear": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "binance_custody": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    },
+    "okx_custody": {
+      "status": "REGISTERED",
+      "claimable": true,
+      "transferable": true
+    }
+  },
+  "rights": {
+    "coupon_payment_rights": true,
+    "redemption_rights": true,
+    "transfer_rights": true,
+    "pledge_rights": true,
+    "call_rights": true,
+    "put_rights": true,
+    "voting_rights": false,
+    "conversion_rights": false
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "status": "SIGNED",
+      "date": "2026-04-30"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign DAO",
+      "status": "SIGNED",
+      "date": "2026-04-30"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Chief Operations Officer",
+      "status": "SIGNED",
+      "date": "2026-04-30"
+    },
+    {
+      "name": "Digital Notary Public",
+      "role": "Notary Public",
+      "status": "SIGNED",
+      "date": "2026-04-30"
+    }
+  ],
+  "certificate_hash": "83862482611923ae97c0add574dc8aeb08ebf36518e591d7d8c2d139d1ec9229",
+  "issued_at": "2026-04-30T14:02:23.228253+00:00"
+}

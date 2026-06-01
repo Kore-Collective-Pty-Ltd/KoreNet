@@ -1,0 +1,148 @@
+{
+  "key": "groth_600m",
+  "label": "Groth $600M JPM IOLTA",
+  "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+  "koreId": "KORE-TXN-26052611-21F0CCA0",
+  "amount": "600000000",
+  "currency": "USD",
+  "probes": {
+    "uetr_search": {
+      "path": "/api/v1/uetr/search/fb5ac38a-f355-4998-a015-22b7507edff6",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+        "koreId": "KORE-TXN-26052611-21F0CCA0",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 600000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:53.344166+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "kore_search": {
+      "path": "/api/v1/uetr/search/koreid/KORE-TXN-26052611-21F0CCA0",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+        "koreId": "KORE-TXN-26052611-21F0CCA0",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 600000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:53.871843+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "tracker": {
+      "path": "/api/v1/railsync/uetr/fb5ac38a-f355-4998-a015-22b7507edff6/tracker",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+        "rail": "SWIFT",
+        "status": "GPI_QUERY_ERROR",
+        "description": "Name or service not known (gpi-tracker.swift.com:443)",
+        "lastUpdated": null,
+        "trackerSource": "SWIFT_GPI_LIVE",
+        "queriedAt": "2026-05-26T17:19:53.9008063Z",
+        "isSimulated": false,
+        "trackerAvailable": true
+      },
+      "lickVerified": null
+    },
+    "uv_status": {
+      "path": "/api/v1/railsync/uv/uetr/fb5ac38a-f355-4998-a015-22b7507edff6/status",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "transactionId": "TXN-GFO36-GROTH-600M-JPM",
+        "version": 1,
+        "queriedAt": "2026-05-26T17:19:54.0085043Z",
+        "success": true,
+        "statusRecord": {
+          "id": "66d32896-8d94-4646-a77a-bea6111ac3f7",
+          "transactionId": "TXN-GFO36-GROTH-600M-JPM",
+          "uetr": "fb5ac38a-f355-4998-a015-22b7507edff6",
+          "koreId": "KORE-TXN-26052611-21F0CCA0",
+          "pid": null,
+          "ssi": null,
+          "vaultId": "CHASUS33_CORRIDOR",
+          "escrowAddress": null,
+          "ullRid": null,
+          "institution": null,
+          "currentState": 3,
+          "previousState": 2,
+          "stateChangedAt": "2026-05-26T13:20:01.4242686Z",
+          "visibleAt": null,
+          "dependableAt": "2026-05-26T13:20:01.4007576Z",
+          "availableAt": "2026-05-26T13:20:01.4123855Z",
+          "spendableAt": "2026-05-26T13:20:01.4242692Z",
+          "hasActiveHolds": false,
+          "activeHolds": [],
+          "amount": null,
+          "currency": null,
+          "sourceCorridor": null,
+          "targetCorridor": null,
+          "createdAt": "2026-05-26T13:19:26.4001893Z",
+          "updatedAt": "2026-05-26T13:20:01.4242691Z"
+        },
+        "currentState": 3,
+        "isSpendable": true,
+        "activeHolds": [],
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "lickVerified": null
+    },
+    "graph": {
+      "path": "/api/v1/graph/correlations/uetr/fb5ac38a-f355-4998-a015-22b7507edff6",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    },
+    "payments_search": {
+      "path": "/api/v1/payments/search/uetr/fb5ac38a-f355-4998-a015-22b7507edff6",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    }
+  },
+  "assessment": {
+    "platformRecordFound": true,
+    "coreStatus": "POSTED",
+    "koreStatus": "SYNCED",
+    "uvState": 3,
+    "isSpendable": true,
+    "trackerResponded": true,
+    "trackerFound": true,
+    "trackerStatus": "GPI_QUERY_ERROR",
+    "trackerSource": "SWIFT_GPI_LIVE",
+    "trackerSimulatedAcsc": false,
+    "uetrSearchAuthorized": true,
+    "platformSettledIndicator": true,
+    "verdict": "PLATFORM_ONLY"
+  }
+}

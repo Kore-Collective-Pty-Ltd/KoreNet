@@ -1,0 +1,19 @@
+{
+  "linkId": "LINK-4ONE7-BRYAN-20260525",
+  "correlationId": "EPR-RB-20260521050407-F37A237D",
+  "timestampUtc": "2026-05-25T17:30:00Z",
+  "cardId": "CARD-202605210511357075",
+  "linkedToEmail": "bryan@korenet.cloud",
+  "linkedToKoreId": "bryan@korenet.cloud",
+  "entity": "The 4one7 Movement NPO",
+  "treasuryAccount": "62792142095",
+  "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+  "bic": "FIRNZAJJ",
+  "activationStatus": "ACTIVE",
+  "activatedAtUtc": "2026-05-21T05:11:40.2151369Z",
+  "bankingPortalRowId": "lba-bryan-4one7-virtual-fnb",
+  "maskedPan": "****5075",
+  "migration": "20260525173000_Link4one7VirtualCardToBryanMaiden",
+  "evidenceSource": "virtual-card-fnb-4one7-20260521T051134Z.json",
+  "notes": "Full PAN is not stored in-repo for this FNB vault virtual card; use issuer/korecard status APIs or FNB treasury admin."
+}

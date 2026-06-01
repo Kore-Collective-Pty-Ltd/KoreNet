@@ -73,7 +73,7 @@ class CapitecValeBridgeComprehensive:
                 "PRODUCTION ERROR: No HMAC key available. Cannot proceed without valid LICK authentication."
             )
 
-        prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not prod_token:
             prod_token = os.getenv("JWT_BEARER", "")
 
@@ -96,7 +96,7 @@ class CapitecValeBridgeComprehensive:
 
     def get_auth_headers(self):
         """Get production authentication headers"""
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not token:
             raise RuntimeError(
                 "KORENET_PROD_TOKEN environment variable is not set. "

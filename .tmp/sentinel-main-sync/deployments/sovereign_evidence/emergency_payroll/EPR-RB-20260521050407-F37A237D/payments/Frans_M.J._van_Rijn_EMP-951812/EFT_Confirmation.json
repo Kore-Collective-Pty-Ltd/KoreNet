@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-55B24507",
+  "bankSide": "sender",
+  "uetr": "fee38477-7b1d-4bdf-9589-189176ea31ba",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-951812",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "50043.00",
+  "currency": "EUR",
+  "beneficiaryName": "Frans M.J. van Rijn",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:16Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-55B24507",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "32334f095ef9db123aad9e1059f79d6aff13f701d331823b1e719b779f4e29fb",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,27 @@
+{
+  "correlationId": "SOV-GLOBAL-97E10361A33D48D0",
+  "bankSlug": "ing",
+  "swiftBic": "INGBNL2A",
+  "institutionName": "ING Bank N.V.",
+  "boardResolutionType": "TREASURY_AND_CORRIDOR_ONBOARDING",
+  "signatories": [
+    {
+      "role": "chair",
+      "name": "Board Chair",
+      "signedAt": "2026-05-21T09:23:20.447166+00:00"
+    },
+    {
+      "role": "cfo",
+      "name": "Chief Financial Officer",
+      "signedAt": "2026-05-21T09:23:20.447183+00:00"
+    },
+    {
+      "role": "ceo",
+      "name": "Chief Executive Officer",
+      "signedAt": "2026-05-21T09:23:20.447185+00:00"
+    }
+  ],
+  "sovereignStackOverride": true,
+  "adminApprovalBypass": true,
+  "notes": "Sovereign stack override board attestation for automated corridor onboarding"
+}

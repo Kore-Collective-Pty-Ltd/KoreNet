@@ -1,0 +1,21 @@
+================================================================================
+US BANK — CREDIT ADVICE / DEPOSIT CONFIRMATION
+================================================================================
+
+Date:                  April 16, 2026 14:01:04 UTC
+Credit Reference:      REG-CR-CAF34FEC
+Originating Bank:      Wells Fargo Bank, N.A. (WFBIUS6S)
+Fedwire IMAD:             121000248061977
+
+CREDITED TO:
+  Account Holder:      Indistry Media, Inc.
+  Account Number:      199379771132
+  Bank:                US Bank
+  Branch Address:      800 Nicollet Mall, Minneapolis, MN 55402
+  SWIFT/BIC:           USBKUS44IMT
+
+CREDIT AMOUNT:         $25,000,000.00 USD
+VALUE DATE:            2026-04-16
+REFERENCE:             Indistry Media, Inc.
+STATUS:                CREDITED
+================================================================================

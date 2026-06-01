@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-93CC63E6",
+  "bankSide": "sender",
+  "uetr": "3b2cc1e8-89a2-4d1d-a2db-1e12bab251bd",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-656468",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "806921.48",
+  "currency": "ZAR",
+  "beneficiaryName": "Linda Madikizela",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-656468",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-93CC63E6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ac1b1509b1a3c8abcd44f867d0e873197c94325c3459d210dc8627ef76d219a0",
+    "lickVersion": "V6"
+  }
+}

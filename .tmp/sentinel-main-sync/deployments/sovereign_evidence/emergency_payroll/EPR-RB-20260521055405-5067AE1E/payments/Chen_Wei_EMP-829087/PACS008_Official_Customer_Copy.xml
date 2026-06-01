@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-EPR-EPR-RB-20260521055405-5067AE1E-EMP-829087</MsgId>
+      <CreDtTm>2026-05-21T05:55:46.9328280Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>EPR-EPR-RB-20260521055405-5067AE1E-EMP-829087</EndToEndId><UETR>969d5a46-93d0-4642-8250-7ca09b5a7dc5</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">49987.00</IntrBkSttlmAmt>
+      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>BKCHHKHHXXX</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Treasury</Nm></Dbtr>
+      <Cdtr><Nm>Chen Wei</Nm></Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

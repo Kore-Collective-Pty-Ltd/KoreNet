@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-630E2DB5",
+  "bankSide": "sender",
+  "uetr": "86d7c176-46bc-46b8-bea6-6a402d5cd2f9",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-001",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "9530500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Bryan Wayne Maiden",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-630E2DB5",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "99667b290cf494d9ce9e3e70068a140dc74313dc5959a375f63f4471f2de3c1d",
+    "lickVersion": "V6"
+  }
+}

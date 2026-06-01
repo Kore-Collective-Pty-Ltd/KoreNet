@@ -1,4 +1,4 @@
-﻿---
+---
 name: Admiral Togo
 description: >
   Fleet commander and strategic operations specialist for KoreNet. Manages payment routing
@@ -17,6 +17,12 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -33,6 +39,11 @@ tools:
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -44,12 +55,12 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- runbook-mcp --
   - mcp: runbook-mcp
     tool: runbooks.execute
@@ -57,6 +68,12 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity

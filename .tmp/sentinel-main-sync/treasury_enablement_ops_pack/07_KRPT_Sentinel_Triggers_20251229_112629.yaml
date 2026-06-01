@@ -1,0 +1,146 @@
+# KRPT/Sentinel Tracking Triggers for Treasury Enablement
+# Reference: TREAS-EN-INVESTEC-20251229_112629
+# Entity: Kore Collective Pty Ltd
+# Bank: Investec Bank Limited
+# Generated: 2025-12-29T11:26:29.465026+00:00
+
+apiVersion: krpt.korenet.cloud/v1
+kind: KrptTriggerSet
+metadata:
+  name: treasury-enablement-20251229_112629
+  namespace: sentinel-core
+  labels:
+    app: korenet
+    module: treasury-enablement
+    bank: investec
+    entity: kore-collective
+  annotations:
+    reference: "TREAS-EN-INVESTEC-20251229_112629"
+    entity: "Kore Collective Pty Ltd"
+    account: "7778979940"
+
+spec:
+  triggers:
+
+    - triggerId: "KRPT_TREASURY_ENABLEMENT_REQUESTED"
+      name: "Treasury Enablement Requested"
+      owner: "Bank Ops"
+      evidenceRequired: "Ops Pack received confirmation"
+      sla:
+        hours: 4
+        escalationRule: "If no ACK within 4 hours, escalate to Head of Ops"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465045+00:00"
+      humanAckRequired: false
+
+    - triggerId: "KRPT_OPS_ACK_RECEIVED"
+      name: "Ops Acknowledgement Received"
+      owner: "Bank Ops"
+      evidenceRequired: "Written acknowledgement from Ops team"
+      sla:
+        hours: 24
+        escalationRule: "If no progress within 24 hours, escalate to Treasury Director"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465055+00:00"
+      humanAckRequired: false
+
+    - triggerId: "KRPT_FUNDS_RECLASSIFIED"
+      name: "Funds Reclassified"
+      owner: "Bank Ops / Treasury"
+      evidenceRequired: "Statement showing correct classification, value date confirmation"
+      sla:
+        hours: 48
+        escalationRule: "If funds not reclassified within 48 hours, escalate with operational impact notice"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465062+00:00"
+      humanAckRequired: false
+
+    - triggerId: "KRPT_DIGITAL_BANKING_ENABLED"
+      name: "Digital Banking Enabled"
+      owner: "Digital Banking / IT"
+      evidenceRequired: "Login credentials issued, admin access confirmed"
+      sla:
+        hours: 24
+        escalationRule: "If not enabled within 24 hours, escalate to Digital Banking Head"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465068+00:00"
+      humanAckRequired: false
+
+    - triggerId: "KRPT_CARD_ISSUED"
+      name: "Card Issued"
+      owner: "Card Operations"
+      evidenceRequired: "Virtual card details provided, physical card dispatch confirmation"
+      sla:
+        hours: 48
+        escalationRule: "If virtual card not issued within 48 hours, escalate to Card Ops Manager"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465074+00:00"
+      humanAckRequired: false
+
+    - triggerId: "KRPT_TREASURY_OPERATIONAL"
+      name: "Treasury Operational"
+      owner: "Bank Ops"
+      evidenceRequired: "Written confirmation of full operational status, test transaction completed"
+      sla:
+        hours: 72
+        escalationRule: "Final confirmation required within 72 hours of initial request"
+      status: "PENDING"
+      createdAt: "2025-12-29T11:26:29.465079+00:00"
+      humanAckRequired: false
+
+  workflow:
+    initialState: "KRPT_TREASURY_ENABLEMENT_REQUESTED"
+    finalState: "KRPT_TREASURY_OPERATIONAL"
+    transitions:
+      - from: "KRPT_TREASURY_ENABLEMENT_REQUESTED"
+        to: "KRPT_OPS_ACK_RECEIVED"
+        condition: "ops_acknowledgement_received"
+      - from: "KRPT_OPS_ACK_RECEIVED"
+        to: "KRPT_FUNDS_RECLASSIFIED"
+        condition: "funds_reclassified_confirmed"
+      - from: "KRPT_FUNDS_RECLASSIFIED"
+        to: "KRPT_DIGITAL_BANKING_ENABLED"
+        condition: "digital_banking_enabled"
+      - from: "KRPT_DIGITAL_BANKING_ENABLED"
+        to: "KRPT_CARD_ISSUED"
+        condition: "card_issued"
+      - from: "KRPT_CARD_ISSUED"
+        to: "KRPT_TREASURY_OPERATIONAL"
+        condition: "full_operational_confirmation"
+
+  audit:
+    enabled: true
+    targets:
+      - name: kore-ledger
+        type: ledger
+        retention: 2555  # 7 years
+      - name: sentinel-core
+        type: event-store
+        retention: 2555
+    
+  propagation:
+    targets:
+      - Sentinel.Core
+      - KRPT.Matrix
+      - KoreFabric.Operations
+      - KoreLedger.FinalityEngine
+      - Fabric.Data
+      - ULL.ComplianceBroadcast
+
+  security:
+    requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+    requiredRole: "Sovereign.Controller"
+    allowedIssuers:
+      - "LICK.V3[BRYAN_W_MAIDEN]"
+      - "LICK.V3[GENERAL_BENJII]"
+      - "LICK.V3[KORE_SOCIETY_DAO]"
+      - "LICK.V3[NOTARY_PUBLIC]"
+
+  notifications:
+    channels:
+      - type: email
+        recipients:
+          - "bryan@korecollective.co.za"
+          - "ops@korenet.cloud"
+      - type: sentinel-dashboard
+        priority: high

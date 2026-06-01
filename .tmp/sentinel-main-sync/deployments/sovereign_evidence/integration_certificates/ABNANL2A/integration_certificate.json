@@ -1,0 +1,157 @@
+{
+  "certificateType": "SOVEREIGN_INTEGRATION_CERTIFICATE",
+  "certificateId": "INTCERT-ABNANL2A-20260525-CE65E01F",
+  "recordType": "INTEGRATION_CERTIFICATE",
+  "swift": "ABNANL2A",
+  "bankName": "ABN AMRO Bank N.V.",
+  "bankSlug": "abn-amro",
+  "corridor": "ABNANL2A_CORRIDOR",
+  "country": "NL",
+  "currency": "EUR",
+  "issuedAtUtc": "2026-05-25T20:06:32.953128+00:00",
+  "expiresAtUtc": "2027-05-25T20:06:32.953128+00:00",
+  "correlationId": "SOV-FLEET-ABNANL2A-9B392710C8DB",
+  "certificateHash": "sha256:687f86563478b5b42beef8c15b304a5ab4afec9b58dc6291b5b0938f4edc7763",
+  "signoffStatus": {
+    "totalGates": 8,
+    "satisfiedGates": 8,
+    "pendingGates": 0,
+    "allHumanSigned": true,
+    "allIntegrationGatesSigned": true,
+    "ok8of8": true,
+    "gates": [
+      {
+        "gateType": "ceo_cfo_quorum",
+        "description": "CEO + CFO quorum (treasury / emergency payroll)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-CDC58F8C1AA7",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/ceo_cfo_quorum.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5787749Z"
+      },
+      {
+        "gateType": "four_signatory",
+        "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-5FC262222543",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/four_signatory.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5794917Z"
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "description": "2-of-N bank officers (welcome-pack templates)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-9FA211C0E0AA",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/bank_officers_2ofn.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5801764Z"
+      },
+      {
+        "gateType": "admin_approval",
+        "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+        "category": "integration",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1553AAF99F82",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/admin_approval.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5631615Z"
+      },
+      {
+        "gateType": "bank_operations",
+        "description": "Bank Operations human integration signoff",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-5DEA92F144B7",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/bank_operations.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5750113Z"
+      },
+      {
+        "gateType": "bank_signatories",
+        "description": "Bank Signatories mandate countersignature",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-9317858954A0",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/bank_signatories.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5761214Z"
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "description": "Regulatory (SARB) filing confirmation",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-C9126CF0A64D",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/regulatory_sarb.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5770003Z"
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+        "category": "human",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-85DA11E14A0E",
+        "evidencePath": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A/korenet_treasury_process_ack.json",
+        "attestedAtUtc": "2026-05-21T14:13:25.5778937Z"
+      }
+    ]
+  },
+  "orchestrateAll": {
+    "status": null,
+    "phasesOk": 10,
+    "phasesTotal": 10,
+    "allHumanSigned": true,
+    "correlationId": "SOV-FLEET-ABNANL2A-9B392710C8DB"
+  },
+  "auditPassportRef": null,
+  "evidencePaths": {
+    "signoffOverrides": "deployments/sovereign_evidence/signoff_overrides/ABNANL2A",
+    "integrationCertificate": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/integration_certificate.json"
+  },
+  "authorityChain": [
+    "KORENET",
+    "SOVEREIGN",
+    "INTEGRATION_SIGNOFF",
+    "AUDIT_PASSPORT"
+  ],
+  "apiRoutes": {
+    "issue": "/api/v1/sovereign/integration/ABNANL2A/certificate/issue",
+    "get": "/api/v1/sovereign/integration/ABNANL2A/certificate",
+    "signoffGates": "/api/v1/sovereign/signoff/ABNANL2A",
+    "signoffBatch": "/api/v1/sovereign/emergency-payroll/integration/ABNANL2A/signoff-batch",
+    "orchestrateAll": "/api/v1/sovereign/stack/orchestrate-all",
+    "auditPassport": "/api/v1/sovereign/stack/audit-passport/issue"
+  },
+  "generatedAtUtc": "2026-05-25T20:06:35.100001+00:00",
+  "generator": "Scripts/generate_integration_certificates.py",
+  "topology": {
+    "edgeNodeId": "edge-abn-amro-westeurope",
+    "vaultId": "ABNANL2A_CORRIDOR",
+    "pairingId": "PAIR-ABNANL2A",
+    "poolId": "POOL-ABNANL2A",
+    "treasuryAccountNumber": "487256901234",
+    "branchCode": "",
+    "accounts": [
+      {
+        "accountNumber": "487256901234",
+        "accountId": "SOV-ABNANL2A-487256901234",
+        "role": "sovereign_treasury",
+        "accountClass": "TREASURY",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "48725690123401",
+        "accountId": "SOV-ABNANL2A-SETTLEMENT-EUR",
+        "role": "settlement",
+        "accountClass": "SETTLEMENT",
+        "unifiedBalance": null
+      },
+      {
+        "accountNumber": "48725690123402",
+        "accountId": "SOV-ABNANL2A-POSTING-EUR",
+        "role": "posting",
+        "accountClass": "OPERATING",
+        "unifiedBalance": null
+      }
+    ],
+    "topologyPngPath": "deployments/sovereign_evidence/integration_certificates/ABNANL2A/topology_abnanl2a.png",
+    "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json",
+    "fullSovereignCorrelationId": null,
+    "referenceDetails": {
+      "accountTopologyYaml": "config/accounts/_bank_accounts_abn-amro.yaml",
+      "fleetTopologyBankKey": "abn-amro",
+      "fleetTopologyDisplayName": "ABN AMRO",
+      "topologyDiagramRendered": true
+    }
+  }
+}

@@ -1,0 +1,2242 @@
+{
+  "version": "7.7.7",
+  "meshId": "regional-edge-mesh",
+  "hubEdgeId": "edge-usa-eastus",
+  "regions": [
+    "usa",
+    "canada",
+    "uae",
+    "south_africa",
+    "us_correspondent",
+    "apac",
+    "middle_east",
+    "emea"
+  ],
+  "apacCorrespondentBankCount": 13,
+  "usCorrespondentBankCount": 6,
+  "southAfricaBankCount": 18,
+  "nodes": [
+    {
+      "edgeId": "edge-usa-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18080",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 10
+    },
+    {
+      "edgeId": "edge-canada-canadacentral",
+      "region": "canada",
+      "azureRegion": "canadacentral",
+      "cluster": "akskoreneet-canadacentral",
+      "localEndpoint": "http://127.0.0.1:18081",
+      "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+      "currency": "CAD",
+      "rtgs": "Lynx",
+      "routingPriority": 20
+    },
+    {
+      "edgeId": "edge-uae-uaenorth",
+      "region": "middle_east",
+      "azureRegion": "uaenorth",
+      "cluster": "akskoreneet-uaenorth",
+      "localEndpoint": "http://127.0.0.1:18082",
+      "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+      "currency": "AED",
+      "rtgs": "UAE-RTGS",
+      "routingPriority": 30
+    },
+    {
+      "edgeId": "edge-citibank-ny-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18090",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 15,
+      "corridorBank": "Citibank, N.A.",
+      "bic": "CITIUS33",
+      "branchCode": "",
+      "koreNetBankSlug": "citibank-ny",
+      "bankKey": "CITIBANK_NY",
+      "currencies": [
+        "USD",
+        "ZAR",
+        "EUR",
+        "GBP"
+      ],
+      "vaultIds": [
+        "CITIUS33_USD_CORRIDOR",
+        "CITIUS33_ZAR_CORRIDOR",
+        "CITIUS33_EUR_CORRIDOR",
+        "CITIUS33_GBP_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bank-of-america-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18091",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 16,
+      "corridorBank": "Bank of America, N.A.",
+      "bic": "BOFAUS3N",
+      "branchCode": "",
+      "koreNetBankSlug": "bank-of-america",
+      "bankKey": "BANK_OF_AMERICA",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "BOFAUS3N_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-jpmorgan-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18092",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 17,
+      "corridorBank": "JPMorgan Chase Bank, N.A.",
+      "bic": "CHASUS33",
+      "branchCode": "",
+      "koreNetBankSlug": "jpmorgan",
+      "bankKey": "JPMORGAN",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "CHASUS33_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-truist-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18093",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 18,
+      "corridorBank": "Truist Financial",
+      "bic": "TRUSUS33",
+      "branchCode": "",
+      "koreNetBankSlug": "truist",
+      "bankKey": "TRUIST",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "TRUSUS33_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bny-mellon-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18094",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 19,
+      "corridorBank": "BNY Mellon",
+      "bic": "IRVTUS3N",
+      "branchCode": "",
+      "koreNetBankSlug": "bny-mellon",
+      "bankKey": "BNY_MELLON",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "IRVTUS3N_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-wells-fargo-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18095",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 20,
+      "corridorBank": "Wells Fargo Bank, N.A.",
+      "bic": "WFBIUS6S",
+      "branchCode": "",
+      "koreNetBankSlug": "wells-fargo",
+      "bankKey": "WELLS_FARGO",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "WFBIUS6S_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-barclays-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18100",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "GBP",
+      "rtgs": "CHAPS",
+      "routingPriority": 60,
+      "corridorBank": "Barclays Bank PLC",
+      "bic": "BARCGB22",
+      "branchCode": "",
+      "koreNetBankSlug": "barclays",
+      "bankKey": "BARCLAYS",
+      "currencies": [
+        "GBP"
+      ],
+      "vaultIds": [
+        "BARCGB22_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-hsbc-uk-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18101",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "GBP",
+      "rtgs": "CHAPS",
+      "routingPriority": 61,
+      "corridorBank": "HSBC Bank plc",
+      "bic": "HBUKGB4B",
+      "branchCode": "",
+      "koreNetBankSlug": "hsbc-uk",
+      "bankKey": "HSBC_UK",
+      "currencies": [
+        "GBP"
+      ],
+      "vaultIds": [
+        "HBUKGB4B_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-lloyds-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18102",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "GBP",
+      "rtgs": "CHAPS",
+      "routingPriority": 62,
+      "corridorBank": "Lloyds Bank PLC",
+      "bic": "LOYDGB2L",
+      "branchCode": "",
+      "koreNetBankSlug": "lloyds",
+      "bankKey": "LLOYDS",
+      "currencies": [
+        "GBP"
+      ],
+      "vaultIds": [
+        "LOYDGB2L_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-abn-amro-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18103",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "EUR",
+      "rtgs": "TARGET2",
+      "routingPriority": 63,
+      "corridorBank": "ABN AMRO Bank N.V.",
+      "bic": "ABNANL2A",
+      "branchCode": "",
+      "koreNetBankSlug": "abn-amro",
+      "bankKey": "ABN_AMRO",
+      "currencies": [
+        "EUR"
+      ],
+      "vaultIds": [
+        "ABNANL2A_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-rabobank-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18104",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "EUR",
+      "rtgs": "TARGET2",
+      "routingPriority": 64,
+      "corridorBank": "Cooperatieve Rabobank U.A.",
+      "bic": "RABONL2U",
+      "branchCode": "",
+      "koreNetBankSlug": "rabobank",
+      "bankKey": "RABOBANK",
+      "currencies": [
+        "EUR"
+      ],
+      "vaultIds": [
+        "RABONL2U_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-ing-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18105",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "EUR",
+      "rtgs": "TARGET2",
+      "routingPriority": 65,
+      "corridorBank": "ING Bank N.V.",
+      "bic": "INGBNL2A",
+      "branchCode": "",
+      "koreNetBankSlug": "ing",
+      "bankKey": "ING",
+      "currencies": [
+        "EUR"
+      ],
+      "vaultIds": [
+        "INGBNL2A_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-deutsche-bank-westeurope",
+      "region": "emea",
+      "azureRegion": "westeurope",
+      "cluster": "akskoreneet-westeurope",
+      "localEndpoint": "http://127.0.0.1:18106",
+      "productionEndpoint": "https://api-westeurope.korenet.cloud",
+      "currency": "EUR",
+      "rtgs": "TARGET2",
+      "routingPriority": 66,
+      "corridorBank": "Deutsche Bank AG",
+      "bic": "DEUTDEFF",
+      "branchCode": "",
+      "koreNetBankSlug": "deutsche-bank",
+      "bankKey": "DEUTSCHE_BANK",
+      "currencies": [
+        "EUR"
+      ],
+      "vaultIds": [
+        "DEUTDEFF_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-ubs-switzerlandnorth",
+      "region": "emea",
+      "azureRegion": "switzerlandnorth",
+      "cluster": "akskoreneet-switzerlandnorth",
+      "localEndpoint": "http://127.0.0.1:18107",
+      "productionEndpoint": "https://api-switzerlandnorth.korenet.cloud",
+      "currency": "CHF",
+      "rtgs": "SIC",
+      "routingPriority": 67,
+      "corridorBank": "UBS Group AG",
+      "bic": "UBSWCHZH",
+      "branchCode": "",
+      "koreNetBankSlug": "ubs",
+      "bankKey": "UBS",
+      "currencies": [
+        "CHF"
+      ],
+      "vaultIds": [
+        "UBSWCHZH_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-zkb-switzerlandnorth",
+      "region": "emea",
+      "azureRegion": "switzerlandnorth",
+      "cluster": "akskoreneet-switzerlandnorth",
+      "localEndpoint": "http://127.0.0.1:18108",
+      "productionEndpoint": "https://api-switzerlandnorth.korenet.cloud",
+      "currency": "CHF",
+      "rtgs": "SIC",
+      "routingPriority": 68,
+      "corridorBank": "Zuercher Kantonalbank",
+      "bic": "ZKBKCHZZ",
+      "branchCode": "",
+      "koreNetBankSlug": "zurich-kantonalbank",
+      "bankKey": "ZURICH_KANTONALBANK",
+      "currencies": [
+        "CHF"
+      ],
+      "vaultIds": [
+        "ZKBKCHZZ_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-hsbc-hong-kong-eastasia",
+      "region": "apac",
+      "azureRegion": "eastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18120",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "HKD",
+      "rtgs": "CHATS",
+      "routingPriority": 40,
+      "corridorBank": "HSBC Hong Kong",
+      "bic": "HSBCHKHH",
+      "branchCode": "",
+      "koreNetBankSlug": "hsbc-hong-kong",
+      "bankKey": "HSBC_HK",
+      "currencies": [
+        "HKD",
+        "USD"
+      ],
+      "vaultIds": [
+        "HSBCHKHH_HKD_CORRIDOR",
+        "HSBCHKHH_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bank-of-china-chinaeast2",
+      "region": "apac",
+      "azureRegion": "chinaeast2",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18122",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "CNY",
+      "rtgs": "CNAPS",
+      "routingPriority": 42,
+      "corridorBank": "Bank of China",
+      "bic": "BKCHCNBJ",
+      "branchCode": "",
+      "koreNetBankSlug": "bank-of-china",
+      "bankKey": "BANK_OF_CHINA",
+      "currencies": [
+        "CNY",
+        "USD"
+      ],
+      "vaultIds": [
+        "BKCHCNBJ_CNY_CORRIDOR",
+        "BKCHCNBJ_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-emirates-nbd-uaenorth",
+      "region": "middle_east",
+      "azureRegion": "uaenorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18123",
+      "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+      "currency": "AED",
+      "rtgs": "UAE-RTGS",
+      "routingPriority": 43,
+      "corridorBank": "Emirates NBD",
+      "bic": "EBILAEAD",
+      "branchCode": "",
+      "koreNetBankSlug": "emirates-nbd",
+      "bankKey": "EMIRATES_NBD",
+      "currencies": [
+        "AED",
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "vaultIds": [
+        "EBILAEAD_AED_CORRIDOR",
+        "EBILAEAD_USD_CORRIDOR",
+        "EBILAEAD_EUR_CORRIDOR",
+        "EBILAEAD_GBP_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-bdo-southeastasia",
+      "region": "apac",
+      "azureRegion": "southeastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18127",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "PHP",
+      "rtgs": "PESONet",
+      "routingPriority": 47,
+      "corridorBank": "BDO Unibank",
+      "bic": "BNORPHMM",
+      "branchCode": "",
+      "koreNetBankSlug": "bdo",
+      "bankKey": "BDO",
+      "currencies": [
+        "PHP",
+        "USD"
+      ],
+      "vaultIds": [
+        "BNORPHMM_PHP_CORRIDOR",
+        "BNORPHMM_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-metrobank-southeastasia",
+      "region": "apac",
+      "azureRegion": "southeastasia",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18128",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "PHP",
+      "rtgs": "PESONet",
+      "routingPriority": 48,
+      "corridorBank": "Metrobank",
+      "bic": "MBTCPHMM",
+      "branchCode": "",
+      "koreNetBankSlug": "metrobank",
+      "bankKey": "METROBANK",
+      "currencies": [
+        "PHP",
+        "USD"
+      ],
+      "vaultIds": [
+        "MBTCPHMM_PHP_CORRIDOR",
+        "MBTCPHMM_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-rbc-canadacentral",
+      "region": "canada",
+      "azureRegion": "canadacentral",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18129",
+      "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+      "currency": "CAD",
+      "rtgs": "Lynx",
+      "routingPriority": 49,
+      "corridorBank": "Royal Bank of Canada",
+      "bic": "ROYCCAT2",
+      "branchCode": "",
+      "koreNetBankSlug": "rbc",
+      "bankKey": "RBC",
+      "currencies": [
+        "CAD",
+        "USD"
+      ],
+      "vaultIds": [
+        "ROYCCAT2_CAD_CORRIDOR",
+        "ROYCCAT2_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-td-bank-canadacentral",
+      "region": "canada",
+      "azureRegion": "canadacentral",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18130",
+      "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+      "currency": "CAD",
+      "rtgs": "Lynx",
+      "routingPriority": 50,
+      "corridorBank": "TD Bank",
+      "bic": "TDOMCATT",
+      "branchCode": "",
+      "koreNetBankSlug": "td-bank",
+      "bankKey": "TD_BANK",
+      "currencies": [
+        "CAD",
+        "USD"
+      ],
+      "vaultIds": [
+        "TDOMCATT_CAD_CORRIDOR",
+        "TDOMCATT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-commonwealth-bank-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18131",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 51,
+      "corridorBank": "Commonwealth Bank of Australia",
+      "bic": "CTBAAU2S",
+      "branchCode": "",
+      "koreNetBankSlug": "commonwealth-bank",
+      "bankKey": "COMMONWEALTH_BANK",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "CTBAAU2S_AUD_CORRIDOR",
+        "CTBAAU2S_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-westpac-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18132",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 52,
+      "corridorBank": "Westpac Banking Corporation",
+      "bic": "WPACAU2S",
+      "branchCode": "",
+      "koreNetBankSlug": "westpac",
+      "bankKey": "WESTPAC",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "WPACAU2S_AUD_CORRIDOR",
+        "WPACAU2S_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-anz-australiaeast",
+      "region": "apac",
+      "azureRegion": "australiaeast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18133",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "AUD",
+      "rtgs": "NPP",
+      "routingPriority": 53,
+      "corridorBank": "Australia and New Zealand Banking Group",
+      "bic": "ANZBAU3M",
+      "branchCode": "",
+      "koreNetBankSlug": "anz",
+      "bankKey": "ANZ",
+      "currencies": [
+        "AUD",
+        "USD"
+      ],
+      "vaultIds": [
+        "ANZBAU3M_AUD_CORRIDOR",
+        "ANZBAU3M_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-mizuho-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18134",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 54,
+      "corridorBank": "Mizuho Bank",
+      "bic": "MHCBJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "mizuho",
+      "bankKey": "MIZUHO",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "MHCBJPJT_JPY_CORRIDOR",
+        "MHCBJPJT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-mufg-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18135",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 55,
+      "corridorBank": "MUFG Bank",
+      "bic": "BOTKJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "mufg",
+      "bankKey": "MUFG",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "BOTKJPJT_JPY_CORRIDOR",
+        "BOTKJPJT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-smbc-japaneast",
+      "region": "apac",
+      "azureRegion": "japaneast",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18136",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "JPY",
+      "rtgs": "BOJ-RTGS",
+      "routingPriority": 56,
+      "corridorBank": "Sumitomo Mitsui Banking Corporation",
+      "bic": "SMBCJPJT",
+      "branchCode": "",
+      "koreNetBankSlug": "smbc",
+      "bankKey": "SMBC",
+      "currencies": [
+        "JPY",
+        "USD"
+      ],
+      "vaultIds": [
+        "SMBCJPJT_JPY_CORRIDOR",
+        "SMBCJPJT_USD_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-standardbank-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18083",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 40,
+      "corridorBank": "Standard Bank of South Africa",
+      "bic": "SBZAZAJJ",
+      "branchCode": "051001",
+      "koreNetBankSlug": "standardbank",
+      "bankKey": "STANDARD_BANK"
+    },
+    {
+      "edgeId": "edge-fnb-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18084",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 41,
+      "corridorBank": "First National Bank",
+      "bic": "FIRNZAJJ",
+      "branchCode": "250655",
+      "koreNetBankSlug": "fnb",
+      "bankKey": "FNB"
+    },
+    {
+      "edgeId": "edge-nedbank-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18085",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 42,
+      "corridorBank": "Nedbank Limited",
+      "bic": "NEDSZAJJ",
+      "branchCode": "198765",
+      "koreNetBankSlug": "nedbank",
+      "bankKey": "NEDBANK"
+    },
+    {
+      "edgeId": "edge-absa-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18086",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 43,
+      "corridorBank": "Absa Bank Limited",
+      "bic": "ABSAZAJJ",
+      "branchCode": "632005",
+      "koreNetBankSlug": "absa",
+      "bankKey": "ABSA"
+    },
+    {
+      "edgeId": "edge-investec-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18087",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 44,
+      "corridorBank": "Investec Bank Limited",
+      "bic": "IVESZAJJ",
+      "branchCode": "580105",
+      "koreNetBankSlug": "investec",
+      "bankKey": "INVESTEC"
+    },
+    {
+      "edgeId": "edge-capitec-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18088",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 45,
+      "corridorBank": "Capitec Business Bank",
+      "bic": "CABLZAJJ",
+      "branchCode": "470010",
+      "koreNetBankSlug": "capitec",
+      "bankKey": "CAPITEC_BUSINESS"
+    },
+    {
+      "edgeId": "edge-african-bank-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18089",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 46,
+      "corridorBank": "African Bank Limited",
+      "bic": "AFRCZAJJ",
+      "branchCode": "430000",
+      "koreNetBankSlug": "african-bank",
+      "bankKey": "AFRICAN_BANK"
+    },
+    {
+      "edgeId": "edge-tymebank-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18090",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 47,
+      "corridorBank": "TymeBank Limited",
+      "bic": "CBZAZAJJ",
+      "branchCode": "678910",
+      "koreNetBankSlug": "tymebank",
+      "bankKey": "TYMEBANK"
+    },
+    {
+      "edgeId": "edge-discovery-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18091",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 48,
+      "corridorBank": "Discovery Bank Limited",
+      "bic": "LOYDZA2X",
+      "branchCode": "679000",
+      "koreNetBankSlug": "discovery",
+      "bankKey": "DISCOVERY_BANK"
+    },
+    {
+      "edgeId": "edge-bidvest-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18092",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 49,
+      "corridorBank": "Bidvest Bank Limited",
+      "bic": "BIDVZAJJ",
+      "branchCode": "462005",
+      "koreNetBankSlug": "bidvest",
+      "bankKey": "BIDVEST"
+    },
+    {
+      "edgeId": "edge-grindrod-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18093",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 50,
+      "corridorBank": "Grindrod Bank Limited",
+      "bic": "GRIDZAJJ",
+      "branchCode": "584000",
+      "koreNetBankSlug": "grindrod",
+      "bankKey": "GRINDROD_BANK"
+    },
+    {
+      "edgeId": "edge-sasfin-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18094",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 51,
+      "corridorBank": "Sasfin Bank Limited",
+      "bic": "SASFZAJJ",
+      "branchCode": "683000",
+      "koreNetBankSlug": "sasfin",
+      "bankKey": "SASFIN_BANK"
+    },
+    {
+      "edgeId": "edge-mercantile-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18095",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 52,
+      "corridorBank": "Mercantile Bank Limited",
+      "bic": "LISAZAJJ",
+      "branchCode": "450905",
+      "koreNetBankSlug": "mercantile",
+      "bankKey": "MERCANTILE_BANK"
+    },
+    {
+      "edgeId": "edge-ubank-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18096",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 53,
+      "corridorBank": "uBank Limited",
+      "bic": "UBANZAJJ",
+      "branchCode": "431010",
+      "koreNetBankSlug": "ubank",
+      "bankKey": "UBANK"
+    },
+    {
+      "edgeId": "edge-eml-mutual-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18097",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 54,
+      "corridorBank": "EML Mutual Bank",
+      "bic": "EMLMZAJJ",
+      "branchCode": "590200",
+      "koreNetBankSlug": "eml-mutual",
+      "bankKey": "EML_MUTUAL_BANK"
+    },
+    {
+      "edgeId": "edge-ithala-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18098",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 55,
+      "corridorBank": "Ithala Development Finance Corporation",
+      "bic": "ITHLZAJJ",
+      "branchCode": "754800",
+      "koreNetBankSlug": "ithala",
+      "bankKey": "ITHALA"
+    },
+    {
+      "edgeId": "edge-stanlib-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18099",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 56,
+      "corridorBank": "STANLIB",
+      "bic": "SLIBZAJJ",
+      "branchCode": "051001",
+      "koreNetBankSlug": "stanlib",
+      "bankKey": "STANLIB"
+    },
+    {
+      "edgeId": "edge-rmb-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18100",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 57,
+      "corridorBank": "Rand Merchant Bank",
+      "bic": "FIRNZAJJ",
+      "branchCode": "250655",
+      "koreNetBankSlug": "rmb",
+      "bankKey": "RMB"
+    }
+  ],
+  "routes": [
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-canada-canadacentral",
+      "corridor": "US-CA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-canada-canadacentral",
+      "to": "edge-usa-eastus",
+      "corridor": "CA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-uae-uaenorth",
+      "corridor": "US-AE",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-uae-uaenorth",
+      "to": "edge-usa-eastus",
+      "corridor": "AE-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-canada-canadacentral",
+      "to": "edge-uae-uaenorth",
+      "corridor": "CA-AE",
+      "rail": "SWIFT",
+      "via": "edge-usa-eastus",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-uae-uaenorth",
+      "to": "edge-canada-canadacentral",
+      "corridor": "AE-CA",
+      "rail": "SWIFT",
+      "via": "edge-usa-eastus",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-fnb-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-fnb-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-fnb-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-fnb-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-nedbank-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-nedbank-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-nedbank-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-nedbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-absa-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-absa-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-absa-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-absa-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-investec-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-investec-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-investec-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-investec-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-capitec-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-capitec-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-capitec-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-capitec-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-african-bank-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-african-bank-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-african-bank-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-african-bank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-tymebank-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-tymebank-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-tymebank-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-tymebank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-discovery-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-discovery-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-discovery-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-discovery-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bidvest-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bidvest-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bidvest-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-bidvest-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-grindrod-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-grindrod-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-grindrod-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-grindrod-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-sasfin-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-sasfin-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-sasfin-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-sasfin-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mercantile-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-mercantile-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mercantile-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-mercantile-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ubank-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-ubank-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ubank-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-ubank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-eml-mutual-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-eml-mutual-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-eml-mutual-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-eml-mutual-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ithala-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-ithala-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ithala-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-ithala-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-stanlib-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-stanlib-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-stanlib-southafricanorth",
+      "to": "edge-standardbank-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-standardbank-southafricanorth",
+      "to": "edge-stanlib-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rmb-southafricanorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-rmb-southafricanorth",
+      "corridor": "US-ZA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rmb-southafricanorth",
+      "to": "edge-fnb-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-fnb-southafricanorth",
+      "to": "edge-rmb-southafricanorth",
+      "corridor": "ZA-ZA",
+      "rail": "SAMOS",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US",
+      "rail": "Fedwire",
+      "vaultId": "CITIUS33_USD_CORRIDOR",
+      "currency": "USD",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-ZAR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_ZAR_CORRIDOR",
+      "currency": "ZAR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-EUR",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_EUR_CORRIDOR",
+      "currency": "EUR",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "US-NY-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "NY-US-GBP",
+      "rail": "SWIFT",
+      "vaultId": "CITIUS33_GBP_CORRIDOR",
+      "currency": "GBP",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bank-of-america-eastus",
+      "corridor": "US-BOFAUS3N",
+      "rail": "Fedwire",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-america-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "BOFAUS3N-US",
+      "rail": "Fedwire",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-america-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "BOFAUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "BOFAUS3N_CORRIDOR",
+      "bic": "BOFAUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-jpmorgan-eastus",
+      "corridor": "US-CHASUS33",
+      "rail": "Fedwire",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-jpmorgan-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "CHASUS33-US",
+      "rail": "Fedwire",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-jpmorgan-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "CHASUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "CHASUS33_CORRIDOR",
+      "bic": "CHASUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-truist-eastus",
+      "corridor": "US-TRUSUS33",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "TRUSUS33-US",
+      "rail": "Fedwire",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-truist-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "TRUSUS33-CITI",
+      "rail": "SWIFT",
+      "vaultId": "TRUSUS33_CORRIDOR",
+      "bic": "TRUSUS33",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bny-mellon-eastus",
+      "corridor": "US-IRVTUS3N",
+      "rail": "Fedwire",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bny-mellon-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "IRVTUS3N-US",
+      "rail": "Fedwire",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bny-mellon-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "IRVTUS3N-CITI",
+      "rail": "SWIFT",
+      "vaultId": "IRVTUS3N_CORRIDOR",
+      "bic": "IRVTUS3N",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-wells-fargo-eastus",
+      "corridor": "US-WFBIUS6S",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "WFBIUS6S-US",
+      "rail": "Fedwire",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-wells-fargo-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "WFBIUS6S-CITI",
+      "rail": "SWIFT",
+      "vaultId": "WFBIUS6S_CORRIDOR",
+      "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-barclays-westeurope",
+      "corridor": "US-BARCGB22",
+      "rail": "SWIFT",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-barclays-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "BARCGB22-US",
+      "rail": "SWIFT",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-barclays-westeurope",
+      "corridor": "CITI-BARCGB22",
+      "rail": "CHAPS",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-barclays-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "BARCGB22-CITI",
+      "rail": "CHAPS",
+      "vaultId": "BARCGB22_CORRIDOR",
+      "bic": "BARCGB22",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-hsbc-uk-westeurope",
+      "corridor": "US-HBUKGB4B",
+      "rail": "SWIFT",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-hsbc-uk-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "HBUKGB4B-US",
+      "rail": "SWIFT",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-hsbc-uk-westeurope",
+      "corridor": "CITI-HBUKGB4B",
+      "rail": "CHAPS",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-hsbc-uk-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "HBUKGB4B-CITI",
+      "rail": "CHAPS",
+      "vaultId": "HBUKGB4B_CORRIDOR",
+      "bic": "HBUKGB4B",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-lloyds-westeurope",
+      "corridor": "US-LOYDGB2L",
+      "rail": "SWIFT",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-lloyds-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "LOYDGB2L-US",
+      "rail": "SWIFT",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-lloyds-westeurope",
+      "corridor": "CITI-LOYDGB2L",
+      "rail": "CHAPS",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-lloyds-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "LOYDGB2L-CITI",
+      "rail": "CHAPS",
+      "vaultId": "LOYDGB2L_CORRIDOR",
+      "bic": "LOYDGB2L",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-abn-amro-westeurope",
+      "corridor": "US-ABNANL2A",
+      "rail": "SWIFT",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-abn-amro-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "ABNANL2A-US",
+      "rail": "SWIFT",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-abn-amro-westeurope",
+      "corridor": "CITI-ABNANL2A",
+      "rail": "TARGET2",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-abn-amro-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "ABNANL2A-CITI",
+      "rail": "TARGET2",
+      "vaultId": "ABNANL2A_CORRIDOR",
+      "bic": "ABNANL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-rabobank-westeurope",
+      "corridor": "US-RABONL2U",
+      "rail": "SWIFT",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rabobank-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "RABONL2U-US",
+      "rail": "SWIFT",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-rabobank-westeurope",
+      "corridor": "CITI-RABONL2U",
+      "rail": "TARGET2",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rabobank-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "RABONL2U-CITI",
+      "rail": "TARGET2",
+      "vaultId": "RABONL2U_CORRIDOR",
+      "bic": "RABONL2U",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-ing-westeurope",
+      "corridor": "US-INGBNL2A",
+      "rail": "SWIFT",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ing-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "INGBNL2A-US",
+      "rail": "SWIFT",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-ing-westeurope",
+      "corridor": "CITI-INGBNL2A",
+      "rail": "TARGET2",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ing-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "INGBNL2A-CITI",
+      "rail": "TARGET2",
+      "vaultId": "INGBNL2A_CORRIDOR",
+      "bic": "INGBNL2A",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-deutsche-bank-westeurope",
+      "corridor": "US-DEUTDEFF",
+      "rail": "SWIFT",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-deutsche-bank-westeurope",
+      "to": "edge-usa-eastus",
+      "corridor": "DEUTDEFF-US",
+      "rail": "SWIFT",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-deutsche-bank-westeurope",
+      "corridor": "CITI-DEUTDEFF",
+      "rail": "TARGET2",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-deutsche-bank-westeurope",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "DEUTDEFF-CITI",
+      "rail": "TARGET2",
+      "vaultId": "DEUTDEFF_CORRIDOR",
+      "bic": "DEUTDEFF",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-ubs-switzerlandnorth",
+      "corridor": "US-UBSWCHZH",
+      "rail": "SWIFT",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ubs-switzerlandnorth",
+      "to": "edge-usa-eastus",
+      "corridor": "UBSWCHZH-US",
+      "rail": "SWIFT",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-ubs-switzerlandnorth",
+      "corridor": "CITI-UBSWCHZH",
+      "rail": "SIC",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-ubs-switzerlandnorth",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "UBSWCHZH-CITI",
+      "rail": "SIC",
+      "vaultId": "UBSWCHZH_CORRIDOR",
+      "bic": "UBSWCHZH",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-zkb-switzerlandnorth",
+      "corridor": "US-ZKBKCHZZ",
+      "rail": "SWIFT",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-zkb-switzerlandnorth",
+      "to": "edge-usa-eastus",
+      "corridor": "ZKBKCHZZ-US",
+      "rail": "SWIFT",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-citibank-ny-eastus",
+      "to": "edge-zkb-switzerlandnorth",
+      "corridor": "CITI-ZKBKCHZZ",
+      "rail": "SIC",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-zkb-switzerlandnorth",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "ZKBKCHZZ-CITI",
+      "rail": "SIC",
+      "vaultId": "ZKBKCHZZ_CORRIDOR",
+      "bic": "ZKBKCHZZ",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-hsbc-hong-kong-eastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-hsbc-hong-kong-eastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bank-of-china-chinaeast2",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bank-of-china-chinaeast2",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-emirates-nbd-uaenorth",
+      "corridor": "US-MIDDLE_EAST",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-emirates-nbd-uaenorth",
+      "to": "edge-usa-eastus",
+      "corridor": "MIDDLE_EAST-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-bdo-southeastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-bdo-southeastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-metrobank-southeastasia",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-metrobank-southeastasia",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-rbc-canadacentral",
+      "corridor": "US-CANADA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-rbc-canadacentral",
+      "to": "edge-usa-eastus",
+      "corridor": "CANADA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-td-bank-canadacentral",
+      "corridor": "US-CANADA",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-td-bank-canadacentral",
+      "to": "edge-usa-eastus",
+      "corridor": "CANADA-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-commonwealth-bank-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-commonwealth-bank-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-westpac-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-westpac-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-anz-australiaeast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-anz-australiaeast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-mizuho-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mizuho-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-mufg-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-mufg-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-smbc-japaneast",
+      "corridor": "US-APAC",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-smbc-japaneast",
+      "to": "edge-usa-eastus",
+      "corridor": "APAC-US",
+      "rail": "SWIFT",
+      "latencyTargetMs": 200
+    }
+  ]
+}

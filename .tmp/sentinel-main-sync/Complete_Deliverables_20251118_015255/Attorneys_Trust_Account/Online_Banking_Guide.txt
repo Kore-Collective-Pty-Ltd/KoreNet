@@ -1,0 +1,97 @@
+
+================================================================================
+                      ONLINE BANKING LOGIN GUIDE
+                         Attorneys Trust Account
+================================================================================
+
+Generated: 2025-11-18T01:51:35.607262
+
+================================================================================
+ONLINE BANKING ACCESS
+================================================================================
+
+Online Banking URL: https://login.secure.investec.com
+Username:           attorneys.trust.account@korenet.cloud
+
+Connectivity Test:  SUCCESS
+Status Code:       200
+
+================================================================================
+FIRST TIME LOGIN INSTRUCTIONS
+================================================================================
+
+1. Visit https://login.secure.investec.com
+
+2. Click on "Login" or "Sign In"
+
+3. Enter your username: attorneys.trust.account@korenet.cloud
+
+4. Enter your initial password (provided in your welcome letter)
+
+5. You will be prompted to change your password
+   - Choose a strong password with:
+     * At least 12 characters
+     * Mix of uppercase and lowercase letters
+     * Numbers and special characters
+     * No personal information
+
+6. Set up Two-Factor Authentication (2FA)
+   - Choose your preferred method (SMS, Email, or Authenticator App)
+   - Follow the on-screen instructions
+
+7. Review and accept the terms and conditions
+
+8. Complete your profile setup
+
+================================================================================
+SECURITY BEST PRACTICES
+================================================================================
+
+✓ Always verify the URL before entering credentials
+✓ Never share your password with anyone
+✓ Use a unique password for your banking account
+✓ Enable all available security features
+✓ Log out completely when finished
+✓ Never use public Wi-Fi for banking
+✓ Keep your contact information up to date
+✓ Monitor your account regularly
+✓ Report suspicious activity immediately
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+If you experience issues logging in:
+
+1. Verify you are using the correct URL
+2. Check your internet connection
+3. Clear your browser cache and cookies
+4. Try a different browser
+5. Contact customer support if issues persist
+
+================================================================================
+MOBILE BANKING
+================================================================================
+
+Download the Investec mobile banking app from:
+- iOS: App Store
+- Android: Google Play Store
+
+Use the same credentials as online banking.
+
+================================================================================
+SUPPORT
+================================================================================
+
+For assistance with online banking:
+- See your welcome letter for support contact information
+- Visit the bank's help center
+- Contact your relationship manager
+
+================================================================================
+Credentials provided in welcome pack - requires user activation
+================================================================================
+
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:35.607262
+================================================================================

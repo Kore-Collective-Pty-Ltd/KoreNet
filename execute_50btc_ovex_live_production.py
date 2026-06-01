@@ -26,7 +26,7 @@ BRYAN_KORESAFE_ADDRESS = "bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw"
 SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 UNIVERSAL_LICK_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not UNIVERSAL_LICK_SECRET:

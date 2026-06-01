@@ -1,0 +1,31 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-406077",
+  "beneficiaryName": "Joy I Hughes",
+  "amount": 68536.0,
+  "currency": "CAD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-406077",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-406077",
+  "runbookId": "EPR-RB-20260521051109-DDCC8DFA",
+  "korechainAnchor": "KORECHAIN-EPR-43F796EF95EC5D46B6DC72BDD147DF26BA4FCE0C",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-406077",
+    "uetr": "52b22aef-0c2d-4c34-8664-0d131f23872f",
+    "amount": 68536.0,
+    "currency": "CAD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "beneficiaryBic": "CIBCCATT",
+    "beneficiaryName": "Joy I Hughes",
+    "beneficiaryAccount": "8820597",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521051109-DDCC8DFA",
+    "ownReference": "EPR-RB-20260521051109-DDCC8DFA",
+    "recipientReference": "PAYROLL-SWIFT-EMP-406077"
+  }
+}

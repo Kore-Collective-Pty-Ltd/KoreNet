@@ -1,0 +1,87 @@
+{
+  "title": "FNB + ABSA sovereign provision backfill � summary",
+  "generatedAt": "2026-05-21T12:57:00Z",
+  "apiBase": "https://api.korenet.cloud",
+  "deployTag": "sovereign-fnb-absa-provision-20260521",
+  "deployRequired": false,
+  "deployReason": "Production API already returns 200 for provision/global, orchestrate-all, open-banking; CoreLedger accounts present in appsettings. New script is operational tooling only.",
+  "priorActivationEvidence": {
+    "agentSession": "dc6de455 (FNB + ABSA activation workstream)",
+    "fixReport": "deployments/sovereign_evidence/global_activations/fnb-absa-activation-report-20260521.json",
+    "fnbV2": "deployments/sovereign_evidence/global_activations/global-SOV-FNB-FIRNZAJJ-20260521-V2.json",
+    "absaV2": "deployments/sovereign_evidence/global_activations/global-SOV-ABSA-ABSAZAJJ-20260521-V2.json"
+  },
+  "banks": {
+    "FIRNZAJJ": {
+      "corridorId": "FIRNZAJJ_CORRIDOR",
+      "hubVault": "FNB_ZAR_NOMFC_PRIMARY",
+      "applicationId": "BANK-ONBOARD-FIRNZAJJ",
+      "accountsCount": 17,
+      "accountIds": [
+        "KORE-OPS-1-FNB",
+        "KORE-OPS-2-FNB",
+        "KORE-OPS-3-FNB",
+        "KORE-OPS-4-FNB",
+        "KORE-VLT-7C00D9BB-EAA6",
+        "KORE-VLT-93C0E572-D0E2",
+        "FNB-ZAR-VAULT-MAIN",
+        "FNB-ZAR-VAULT-50B",
+        "FNB-ZAR-VAULT-BW-MAIDEN-631431",
+        "FNB-ZAR-VAULT-SOVEREIGN",
+        "FNB-ZAR-VAULT-SOVEREIGN-001",
+        "FNB-ZAR-VAULT-TREASURY",
+        "FNB-ZAR-VAULT-TREASURY-627921",
+        "FNB-ZAR-VAULT-LEDGER-20B",
+        "FNB-ZAR-VAULT-KORECHAIN-631937",
+        "FNB-ZAR-VAULT-1053597150",
+        "FNB-ZAR-VAULT-63172234460"
+      ],
+      "provisionGlobalBefore": 200,
+      "provisionGlobalAfter": 200,
+      "orchestrateAll": 200,
+      "orchestrateProvisionPhase": "ok",
+      "phasesCompleted": 10,
+      "signoffGates": "8/8",
+      "openBankingSync": 200,
+      "openBankingInstitutionProbe": 200,
+      "entityId": "KORE-ENT-D928A7D8-0DE6"
+    },
+    "ABSAZAJJ": {
+      "corridorId": "ABSAZAJJ_CORRIDOR",
+      "applicationId": "BANK-ONBOARD-ABSAZAJJ",
+      "accountsCount": 9,
+      "accountIds": [
+        "KORE-OPS-1-ABSA",
+        "KORE-OPS-2-ABSA",
+        "KORE-OPS-3-ABSA",
+        "KORE-OPS-4-ABSA",
+        "KORE-VLT-0C4DAE68-5733",
+        "KORE-VLT-9A416BB5-1D75",
+        "KORE-VLT-624EAE0E-1051",
+        "ABSA-NOSTRO-SOVEREIGN-20251203",
+        "ABSA-SOVEREIGN-PERPETUAL-20251203"
+      ],
+      "provisionGlobalBefore": 200,
+      "provisionGlobalAfter": 200,
+      "orchestrateAll": 200,
+      "orchestrateProvisionPhase": "ok",
+      "phasesCompleted": 10,
+      "signoffGates": "8/8",
+      "openBankingSync": 200,
+      "openBankingInstitutionProbe": 200
+    }
+  },
+  "residualNonBlockers": [
+    "GET /api/v1/fabric-gateway/unified-view/{corridor} � 401 LICK invalid signature (JWT GET; accounts available via open-banking/institution)",
+    "GET /api/v1/entity-positions/{corridor} � 401 LICK invalid signature (same)"
+  ],
+  "filesChanged": [
+    "Scripts/run_fnb_absa_provision_backfill.py"
+  ],
+  "evidencePaths": [
+    "deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-SOV-FNB-ABSA-PROVISION-20260521.json",
+    "deployments/sovereign_evidence/fnb_absa_provision/provision-backfill-summary-20260521.json",
+    "deployments/sovereign_evidence/probe-signoff-gap-FIRNZAJJ-SOV-SIGNOFF-FNB-20260521.json",
+    "deployments/sovereign_evidence/probe-signoff-gap-ABSAZAJJ-SOV-SIGNOFF-ABSA-20260521.json"
+  ]
+}

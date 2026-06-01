@@ -1,0 +1,36 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 80
+EXPOSE 443
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Data/KoreNet.Data.csproj", "KoreNet.Data/"]
+
+# Restore
+RUN dotnet restore "Common.Fabric/Common.Fabric.csproj"
+
+# Copy source
+COPY Common.Fabric/. Common.Fabric/
+COPY Fabric.Data/. Fabric.Data/
+
+# Build Common.Fabric
+WORKDIR "/src/Common.Fabric"
+RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
+
+# Build Fabric.Data  
+WORKDIR "/src/Fabric.Data"
+RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
+
+FROM build AS publish
+WORKDIR "/src/Common.Fabric"
+RUN dotnet publish "Common.Fabric.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "Common.Fabric.dll"]

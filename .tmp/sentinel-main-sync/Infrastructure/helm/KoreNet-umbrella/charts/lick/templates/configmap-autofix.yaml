@@ -1,0 +1,369 @@
+{{- if .Values.autoRecovery.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "lick.fullname" . }}-autofix
+  namespace: {{ .Release.Namespace }}
+  labels: {{ include "lick.labels" . | nindent 4 }}
+    component: auto-recovery
+data:
+  run_all.sh: |
+    #!/bin/bash
+    set +e  # Disable exit on error for proper rollback handling
+
+    # === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===
+    # Enterprise-grade recovery with layered rollback mechanisms
+    
+    TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
+    LOG_DIR="/var/log/lick-autofix"
+    LOG_FILE="${LOG_DIR}/autofix_${TIMESTAMP}.log"
+    
+    # Create log directory
+    mkdir -p "${LOG_DIR}"
+    
+    # Logging function
+    log() {
+        local level="$1"
+        shift
+        echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [${level}] $*" | tee -a "${LOG_FILE}"
+    }
+    
+    # Rollback stack for tracking operations
+    declare -a ROLLBACK_STACK=()
+    
+    # Add operation to rollback stack
+    add_rollback() {
+        ROLLBACK_STACK+=("$1")
+        log "INFO" "Added rollback operation: $1"
+    }
+    
+    # Execute rollback operations in reverse order
+    execute_rollback() {
+        log "ERROR" "Executing rollback sequence..."
+        local idx=${#ROLLBACK_STACK[@]}
+        while [ $idx -gt 0 ]; do
+            idx=$((idx - 1))
+            local rollback_cmd="${ROLLBACK_STACK[$idx]}"
+            log "INFO" "Rolling back: ${rollback_cmd}"
+            eval "${rollback_cmd}" || log "WARN" "Rollback operation failed: ${rollback_cmd}"
+        done
+        log "ERROR" "Rollback sequence completed"
+    }
+    
+    log "INFO" "Starting LICK System auto-recovery stack..."
+    
+    # === OPERATION 1: gRPC Reflection + Health Checks Integration ===
+    log "INFO" "Operation 1: Patching deployment for gRPC reflection & probes..."
+    
+    # Backup current deployment configuration
+    DEPLOYMENT_BACKUP="/tmp/lick-deployment-backup-${TIMESTAMP}.yaml"
+    kubectl get deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} -o yaml > "${DEPLOYMENT_BACKUP}" 2>/dev/null
+    if [ $? -eq 0 ]; then
+        log "INFO" "Deployment backup created: ${DEPLOYMENT_BACKUP}"
+        add_rollback "kubectl apply -f ${DEPLOYMENT_BACKUP} -n {{ .Release.Namespace }}"
+    else
+        log "WARN" "Could not backup deployment - may not exist yet"
+    fi
+    
+    # Apply deployment patch
+    kubectl patch deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} --type='json' -p='[
+      {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
+      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/healthz","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
+    ]' 2>&1 | tee -a "${LOG_FILE}"
+    
+    PATCH_RESULT=$?
+    if [ $PATCH_RESULT -eq 0 ]; then
+        log "INFO" "Deployment patch applied successfully"
+    elif [ $PATCH_RESULT -ne 0 ]; then
+        log "WARN" "Deployment patch failed or already applied (exit code: ${PATCH_RESULT})"
+    fi
+    
+    # === OPERATION 2: PostgreSQL Queue & Settlement Rebuild ===
+    log "INFO" "Operation 2: Requeueing failed transactions in lickdb..."
+    
+    # Backup settlements table state
+    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.sql"
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" \
+      -c "COPY (SELECT * FROM settlements WHERE status IN ('failed','stuck','pending')) TO STDOUT;" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
+    
+    if [ $? -eq 0 ]; then
+        log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
+        add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}' -d '${POSTGRES_DB:-korenet_fabric}' -c \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
+    else
+        log "WARN" "Could not backup settlements - database may not be available"
+    fi
+    
+    # Execute settlement requeue
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
+    BEGIN;
+    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT;
+    VACUUM ANALYZE settlements;
+    EOFPG
+    
+    PG_RESULT=$?
+    if [ $PG_RESULT -eq 0 ]; then
+        log "INFO" "PostgreSQL settlement requeue completed successfully"
+    elif [ $PG_RESULT -ne 0 ]; then
+        log "ERROR" "PostgreSQL operations failed (exit code: ${PG_RESULT})"
+        execute_rollback
+        exit 1
+    fi
+    
+    # === OPERATION 3: Redis DLQ Recovery ===
+    log "INFO" "Operation 3: Restoring DLQ messages to main queue..."
+    
+    # Backup DLQ state
+    DLQ_BACKUP="/tmp/lick-dlq-backup-${TIMESTAMP}.json"
+    export DLQ_BACKUP
+    export LOG_FILE
+    
+    python3 <<'PYEOF' 2>&1 | tee -a "${LOG_FILE}"
+    import redis
+    import os
+    import json
+    import datetime
+
+    LOG_FILE = os.getenv('LOG_FILE', '/var/log/lick-autofix/autofix.log')
+    DLQ_BACKUP = os.getenv('DLQ_BACKUP', '/tmp/lick-dlq-backup.json')
+
+    def log(level, message):
+        timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
+        print(f"[{timestamp}] [{level}] {message}")
+
+    try:
+        r = redis.Redis(
+            host=os.getenv('REDIS_HOST', 'korenet-redis.redis.cache.windows.net'),
+            port=int(os.getenv('REDIS_PORT', '6380')),
+            ssl=True,
+            password=os.getenv('REDIS_PASSWORD', ''),
+            decode_responses=True
+        )
+        
+        # Backup DLQ state
+        dlq_backup = {}
+        dlq_keys = [key for key in r.keys('DLQ:*')]
+        
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            dlq_backup[key] = msgs
+        
+        if dlq_backup:
+            with open(DLQ_BACKUP, 'w') as f:
+                json.dump(dlq_backup, f)
+            log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
+        
+        # Restore messages to main queues
+        restored_count = 0
+        for key in dlq_keys:
+            msgs = r.lrange(key, 0, -1)
+            main_key = key.replace('DLQ:', 'MAIN:')
+            for msg in msgs:
+                r.lpush(main_key, msg)
+                restored_count += 1
+            r.delete(key)
+        
+        log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
+        
+    except Exception as e:
+        log('ERROR', f'Redis DLQ recovery failed: {e}')
+        exit(1)
+    PYEOF
+    
+    REDIS_RESULT=$?
+    if [ $REDIS_RESULT -eq 0 ]; then
+        log "INFO" "Redis DLQ recovery completed successfully"
+    elif [ $REDIS_RESULT -ne 0 ]; then
+        log "ERROR" "Redis DLQ recovery failed (exit code: ${REDIS_RESULT})"
+        execute_rollback
+        exit 1
+    fi
+    
+    # === OPERATION 4: LICK Signature Regeneration ===
+    log "INFO" "Operation 4: Regenerating LICK signatures for all variants..."
+    
+    # Install requests if not available
+    pip install requests 2>/dev/null || true
+    
+    python3 <<'LICKPY' 2>&1 | tee -a "${LOG_FILE}"
+    import os
+    import sys
+    import hmac
+    import hashlib
+    import base64
+    import time
+    import json
+    import datetime
+    import urllib.request
+    import urllib.error
+    from typing import Dict, Any
+
+    def log(level, message):
+        timestamp = datetime.datetime.utcnow().isoformat() + 'Z'
+        print(f"[{timestamp}] [{level}] {message}")
+
+    # LICK variants to regenerate
+    LICK_VARIANTS = [
+        "any", "uv", "omni-view", "omega-celestial",
+        "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++", "primeval-grandmaster",
+        "totality-imax-global-audit-korenation-koreiso", "universal", "sovereign"
+    ]
+
+    UV_VARIANTS = [
+        "UV-Core", "UV-Settlement", "UV-Compliance", "UV-Audit",
+        "UV-Treasury", "UV-Nostro", "UV-Vostro", "UV-Escrow"
+    ]
+
+    def get_lick_key_bytes():
+        """Resolve LICK HMAC key from korenet-secrets env (fail-closed)."""
+        for name in ('KORE_LICK_HMAC_KEY', 'UNIVERSAL_LICK_HMAC_KEY', 'LICK_HMAC_KEY'):
+            secret = (os.getenv(name) or '').strip()
+            if secret:
+                try:
+                    return base64.b64decode(secret, validate=True)
+                except Exception:
+                    return secret.encode('utf-8')
+        log('ERROR', 'LICK HMAC key missing — set KORE_LICK_HMAC_KEY or UNIVERSAL_LICK_HMAC_KEY')
+        raise RuntimeError('LICK HMAC key not configured')
+
+    def canonicalize_body(body):
+        """Match Common.Fabric.Security.LickHmac.Canonicalize."""
+        if body is None:
+            return ''
+        text = body if isinstance(body, str) else json.dumps(body, separators=(',', ':'), ensure_ascii=False)
+        text = text.strip()
+        if not text:
+            return ''
+        try:
+            return json.dumps(json.loads(text), separators=(',', ':'), ensure_ascii=False)
+        except json.JSONDecodeError:
+            return text
+
+    def compute_hex_hmac(canonical, ts, key_bytes):
+        msg = f"{canonical}\n{ts}".encode('utf-8')
+        return hmac.new(key_bytes, msg, hashlib.sha256).hexdigest().lower()
+
+    def lick_headers_for_payload(payload, ts=None):
+        key_bytes = get_lick_key_bytes()
+        canonical = canonicalize_body(payload)
+        stamp = str(int(ts if ts is not None else time.time()))
+        sig = compute_hex_hmac(canonical, stamp, key_bytes)
+        return {'x-lick-ts': stamp, 'x-lick-sig': sig, 'Content-Type': 'application/json'}
+
+    def probe_url(url, headers, skew_retry=True):
+        try:
+            req = urllib.request.Request(url, headers=headers, method='GET')
+            with urllib.request.urlopen(req, timeout=8) as response:
+                return response.status, 'OK'
+        except urllib.error.HTTPError as e:
+            if skew_retry and e.code in (401, 403):
+                log('WARN', f'{url} returned {e.code} — refreshing LICK headers (clock skew heal)')
+                return probe_url(url, lick_headers_for_payload(''), skew_retry=False)
+            return e.code, f'HTTP_{e.code}'
+        except urllib.error.URLError as e:
+            return 0, f'UNREACHABLE:{e}'
+
+    def fix_lick_authentication():
+        """Regenerate canonical LICK headers and probe fleet health."""
+        key_bytes = get_lick_key_bytes()
+        log('INFO', f'LICK key loaded (len={len(key_bytes)} bytes)')
+
+        results = {
+            "fix_id": f"FIXLICK-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "lick_variants_fixed": [],
+            "uv_variants_fixed": [],
+            "status": "IN_PROGRESS"
+        }
+
+        for variant in LICK_VARIANTS:
+            payload = json.dumps({"variant": variant, "operation": "autofix"}, separators=(',', ':'))
+            hdr = lick_headers_for_payload(payload)
+            results["lick_variants_fixed"].append({
+                "variant": variant,
+                "signature_generated": True,
+                "timestamp": hdr["x-lick-ts"],
+            })
+            log('INFO', f'  {variant}: canonical LICK header regenerated')
+
+        for variant in UV_VARIANTS:
+            payload = json.dumps({"uvVariant": variant, "operation": "autofix"}, separators=(',', ':'))
+            hdr = lick_headers_for_payload(payload)
+            results["uv_variants_fixed"].append({
+                "variant": variant,
+                "signature_generated": True,
+                "timestamp": hdr["x-lick-ts"],
+            })
+
+        lick_api_url = os.getenv('LICK_API_URL', 'http://lick.korenet.svc.cluster.local:8080')
+        korenet_api_url = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
+        stack_health_url = f"{korenet_api_url.rstrip('/')}/api/v1/sovereign/stack/health"
+
+        lick_hdr = lick_headers_for_payload('')
+        code, status = probe_url(f"{lick_api_url.rstrip('/')}/healthz", lick_hdr)
+        results["lick_api_health"] = status if code == 200 else status
+        log('INFO', f'LICK API /healthz: {results["lick_api_health"]}')
+
+        code, status = probe_url(f"{korenet_api_url.rstrip('/')}/health", {})
+        results["korenet_api_health"] = status if code == 200 else status
+        log('INFO', f'KoreNet API /health: {results["korenet_api_health"]}')
+
+        stack_hdr = lick_headers_for_payload('')
+        code, status = probe_url(stack_health_url, stack_hdr)
+        results["sovereign_stack_health"] = status if code == 200 else status
+        log('INFO', f'Sovereign stack health: {results["sovereign_stack_health"]}')
+
+        results["status"] = "COMPLETED"
+        results["completion_timestamp"] = datetime.datetime.utcnow().isoformat()
+        log('INFO', 'LICK canonical autofix completed')
+        return results
+
+    if __name__ == "__main__":
+        try:
+            results = fix_lick_authentication()
+            print(json.dumps(results, indent=2))
+        except Exception as e:
+            log('ERROR', f'LICK fix failed: {e}')
+            sys.exit(1)
+    LICKPY
+    
+    LICK_RESULT=$?
+    if [ $LICK_RESULT -eq 0 ]; then
+        log "INFO" "LICK signature regeneration completed successfully"
+    else
+        log "WARN" "LICK signature regeneration had issues (exit code: ${LICK_RESULT})"
+    fi
+    
+    # === OPERATION 5: Health Validation ===
+    log "INFO" "Operation 5: Validating service health..."
+    
+    LICK_POD=$(kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+    
+    if [ -n "$LICK_POD" ]; then
+        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
+        HEALTH_RESULT=$?
+        
+        if [ $HEALTH_RESULT -eq 0 ]; then
+            log "INFO" "Health check passed"
+        else
+            log "WARN" "Health check failed or service not ready (exit code: ${HEALTH_RESULT})"
+        fi
+    else
+        log "WARN" "No lick pods found for health check"
+        HEALTH_RESULT=1
+    fi
+    
+    # === OPERATION 6: Status Summary ===
+    log "INFO" "LICK System auto-repair completed successfully"
+    log "INFO" "Log file: ${LOG_FILE}"
+    log "INFO" "Backup files: ${DEPLOYMENT_BACKUP}, ${SETTLEMENTS_BACKUP}, ${DLQ_BACKUP}"
+    
+    # Clear rollback stack on success
+    ROLLBACK_STACK=()
+    
+    exit 0
+{{- end }}

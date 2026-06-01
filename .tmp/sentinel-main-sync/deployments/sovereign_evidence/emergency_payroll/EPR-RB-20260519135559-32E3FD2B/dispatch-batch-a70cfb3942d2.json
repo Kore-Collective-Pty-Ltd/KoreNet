@@ -1,0 +1,59 @@
+{
+  "canonical_sha256": "a70cfb3942d223b062bc6c70de4a191db7ca6ab2be75b442770515fef9d028c7",
+  "evidence": {
+    "batch_ref": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B",
+    "parallel_batch": {
+      "all_succeeded": true,
+      "batch_id": "PB-529555905E",
+      "cancelled": 0,
+      "completed": 1,
+      "completed_at": "2026-05-19T13:56:05.866238+00:00",
+      "concurrency": 40,
+      "failed": 0,
+      "seal_hash": "d292fc6afd3b5af4105ad0d7b3ddafe65c9be48064df083f25b69b342449ee6f",
+      "started_at": "2026-05-19T13:56:03.815762+00:00",
+      "tasks": [
+        {
+          "completed_at": "2026-05-19T13:56:05.865926+00:00",
+          "duration_ms": 2048,
+          "error": "",
+          "result": {
+            "api": {
+              "eftReference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+              "mode": "SOVEREIGN_AUTO"
+            },
+            "bank_ack": "ACK-EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+            "beneficiary_id": "EMP-ZA-001",
+            "detail": "",
+            "eft_reference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+            "ok": true
+          },
+          "seal_hash": "2e56be0b1586d6cac0a4848c7c358991c4d6bcdc81f04a630d1bc412dbd1db51",
+          "started_at": "2026-05-19T13:56:03.815822+00:00",
+          "status": "COMPLETED",
+          "task_id": "PT-872D325192",
+          "task_name": "PAYROLL-EMP-ZA-001",
+          "worker_id": 0
+        }
+      ],
+      "tier": "PARALLEL_40",
+      "total_duration_ms": 2050,
+      "total_tasks": 1
+    },
+    "parallel_batch_id": "PB-529555905E",
+    "parallel_tier": "PARALLEL_40",
+    "payments": [
+      {
+        "bank_ack": "ACK-EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+        "beneficiary_id": "EMP-ZA-001",
+        "detail": "",
+        "duration_ms": 2048,
+        "eft_reference": "EFT-BATCH-EPR-RB-20260519135559-32E3FD2B-EMP-ZA-001",
+        "seal_hash": "2e56be0b1586d6cac0a4848c7c358991c4d6bcdc81f04a630d1bc412dbd1db51",
+        "success": true,
+        "worker_id": 0
+      }
+    ]
+  },
+  "lick_signature_hex": "946adeac12d4b51cacd81e72471b60782052cd852bd0aba36bf56bc5349135b6"
+}

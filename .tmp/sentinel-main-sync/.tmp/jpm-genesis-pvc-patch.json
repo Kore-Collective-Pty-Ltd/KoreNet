@@ -1,0 +1,16 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "volumes": [
+          {
+            "name": "genesis-data",
+            "persistentVolumeClaim": {
+              "claimName": "korenet-akskoreneet-jpm-genesis-pvc-2"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

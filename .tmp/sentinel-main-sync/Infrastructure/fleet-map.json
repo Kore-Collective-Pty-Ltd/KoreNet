@@ -1,0 +1,222 @@
+[
+  {
+    "ctx": "akskorenet-australiacentral",
+    "f": "values-australiacentral.yaml"
+  },
+  {
+    "ctx": "akskoreneet-australiaeast",
+    "f": "values-australiaeast.yaml"
+  },
+  {
+    "ctx": "akskorenet-australiasoutheast",
+    "f": "values-australiasoutheast.yaml"
+  },
+  {
+    "ctx": "akskorenet-austriaeast",
+    "f": "values-austriaeast.yaml"
+  },
+  {
+    "ctx": "akskorenet-belgiumcentral",
+    "f": "values-belgiumcentral.yaml"
+  },
+  {
+    "ctx": "akskoreneet-brazilsouth",
+    "f": "values-brazilsouth.yaml"
+  },
+  {
+    "ctx": "akskorenet-brazilsouth",
+    "f": "values-brazilsouth.yaml"
+  },
+  {
+    "ctx": "akskoreneet-canadacentral",
+    "f": "values-canadacentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-canadaeast",
+    "f": "values-canadaeast.yaml"
+  },
+  {
+    "ctx": "akskoreneet-centralindia",
+    "f": "values-centralindia.yaml"
+  },
+  {
+    "ctx": "akskorenet-centralindia",
+    "f": "values-centralindia.yaml"
+  },
+  {
+    "ctx": "akskorenetcentral",
+    "f": "values-centralus.yaml"
+  },
+  {
+    "ctx": "akskorenet-chilecentral",
+    "f": "values-chilecentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-denmarkeast",
+    "f": "values-denmarkeast.yaml"
+  },
+  {
+    "ctx": "akskorenet-eastasia",
+    "f": "values-eastasia.yaml"
+  },
+  {
+    "ctx": "akskoreneet-eastus",
+    "f": "values-eastus.yaml"
+  },
+  {
+    "ctx": "akskoreneet-eastus2",
+    "f": "values-eastus2.yaml"
+  },
+  {
+    "ctx": "akskorenet-eastus2",
+    "f": "values-eastus2.yaml"
+  },
+  {
+    "ctx": "akskoreneet-francecentral",
+    "f": "values-francecentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-francecentral",
+    "f": "values-francecentral.yaml"
+  },
+  {
+    "ctx": "akskoreneet-germanywestcentral",
+    "f": "values-germanywestcentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-germanywestcentral",
+    "f": "values-germanywestcentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-indonesiacentral",
+    "f": "values-indonesiacentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-israelcentral",
+    "f": "values-israelcentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-italynorth",
+    "f": "values-italynorth.yaml"
+  },
+  {
+    "ctx": "akskoreneet-japaneast",
+    "f": "values-japaneast.yaml"
+  },
+  {
+    "ctx": "akskorenet-japanwest",
+    "f": "values-japanwest.yaml"
+  },
+  {
+    "ctx": "akskorenet-koreacentral",
+    "f": "values-koreacentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-koreasouth",
+    "f": "values-koreasouth.yaml"
+  },
+  {
+    "ctx": "akskorenet-malaysiawest",
+    "f": "values-malaysiawest.yaml"
+  },
+  {
+    "ctx": "akskorenet-mexicocentral",
+    "f": "values-mexicocentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-newzealandnorth",
+    "f": "values-newzealandnorth.yaml"
+  },
+  {
+    "ctx": "akskorenetnorth",
+    "f": "values-northcentralus.yaml"
+  },
+  {
+    "ctx": "akskoreneet-northeu",
+    "f": "values-northeurope.yaml"
+  },
+  {
+    "ctx": "akskorenet-norwayeast",
+    "f": "values-norwayeast.yaml"
+  },
+  {
+    "ctx": "akskorenet-polandcentral",
+    "f": "values-polandcentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-qatarcentral",
+    "f": "values-qatarcentral.yaml"
+  },
+  {
+    "ctx": "akskoreneet-southafricanorth",
+    "f": "values-southafricanorth.yaml"
+  },
+  {
+    "ctx": "akskorenet-southafricanorth",
+    "f": "values-southafricanorth.yaml"
+  },
+  {
+    "ctx": "akskorenetsouth",
+    "f": "values-southcentralus.yaml"
+  },
+  {
+    "ctx": "akskorenetasia",
+    "f": "values-southeastasia.yaml"
+  },
+  {
+    "ctx": "akskorenet-southindia",
+    "f": "values-southindia.yaml"
+  },
+  {
+    "ctx": "akskorenet-spaincentral",
+    "f": "values-spaincentral.yaml"
+  },
+  {
+    "ctx": "akskoreneet-swedencentral",
+    "f": "values-swedencentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-swedencentral",
+    "f": "values-swedencentral.yaml"
+  },
+  {
+    "ctx": "akskorenet-switzerlandnorth",
+    "f": "values-switzerlandnorth.yaml"
+  },
+  {
+    "ctx": "akskorenet-uaenorth",
+    "f": "values-uaenorth.yaml"
+  },
+  {
+    "ctx": "akskorenet-uksouth",
+    "f": "values-uksouth.yaml"
+  },
+  {
+    "ctx": "akskorenet-ukwest",
+    "f": "values-ukwest.yaml"
+  },
+  {
+    "ctx": "akskorenet-westcentralus",
+    "f": "values-westcentralus.yaml"
+  },
+  {
+    "ctx": "akskoreneet-westeurope",
+    "f": "values-westeurope.yaml"
+  },
+  {
+    "ctx": "akskoreneet-westus",
+    "f": "values-westus.yaml"
+  },
+  {
+    "ctx": "akskorenetwest2",
+    "f": "values-westus2.yaml"
+  },
+  {
+    "ctx": "akskoreneet-westus3",
+    "f": "values-westus3.yaml"
+  },
+  {
+    "ctx": "akskorenetwest3",
+    "f": "values-westus3.yaml"
+  }
+]

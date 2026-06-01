@@ -1,0 +1,51 @@
+{
+  "compliance_id": "COMP-MX-20260114-9BBF",
+  "transfer_id": "MX-20260114-9BBF",
+  "kore_id": "KORE-TXN-3CCD2CA7-EE06",
+  "uetr": "2033DFC6-0B94-4AE0-864D-015FC6D26B83",
+  "timestamp": "2026-01-14T03:40:08.982021+00:00",
+  "kyc_verification": {
+    "status": "APPROVED",
+    "source_entity": "KORE COLLECTIVE PTY LTD",
+    "source_registration": "2020/118214/07",
+    "beneficiary_entity": "Kairos Solutions, Inc",
+    "verification_date": "2026-01-14"
+  },
+  "aml_screening": {
+    "status": "PASSED",
+    "screening_provider": "KoreNet AML Engine",
+    "risk_score": "LOW",
+    "flags": [],
+    "screening_timestamp": "2026-01-14T03:40:08.982021+00:00"
+  },
+  "sanctions_check": {
+    "status": "CLEARED",
+    "ofac_check": "PASSED",
+    "eu_sanctions": "PASSED",
+    "un_sanctions": "PASSED",
+    "check_timestamp": "2026-01-14T03:40:08.982021+00:00"
+  },
+  "source_of_funds": {
+    "status": "VERIFIED",
+    "source": "Treasury Sovereign Perpetual Vault",
+    "documentation": "Treasury Records",
+    "verification_method": "Vault Balance Confirmation"
+  },
+  "regulatory_compliance": {
+    "basel_iii": "COMPLIANT",
+    "fatf_travel_rule": "COMPLIANT",
+    "dodd_frank": "COMPLIANT",
+    "mifid_ii": "N/A"
+  },
+  "approvals": {
+    "treasury_approval": "APPROVED",
+    "compliance_approval": "APPROVED",
+    "executive_approval": "APPROVED",
+    "approval_chain": [
+      "BW Maiden",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ]
+  }
+}

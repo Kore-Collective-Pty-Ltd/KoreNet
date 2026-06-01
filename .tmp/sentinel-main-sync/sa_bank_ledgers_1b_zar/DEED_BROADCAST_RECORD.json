@@ -1,0 +1,221 @@
+{
+  "broadcast_timestamp": "2025-11-16T02:14:16.121538+00:00",
+  "broadcast_id": "74827001-c520-4f86-8381-839247eaaefd",
+  "entity_id": "2020/118214/07",
+  "filing_number": "UCC-1-2025-SA-BANKS-001",
+  "deed_file": "/home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/DEED_OF_ASSIGNMENT_SA_BANKS_12B_ZAR.txt",
+  "ucc_module_response": {
+    "success": true,
+    "message": "UCC-1 filing generated successfully (local mode)",
+    "fallback": true,
+    "filing_number": "UCC-1-2025-SA-BANKS-001",
+    "status": "PENDING_API_SYNC"
+  },
+  "ull_module_response": {
+    "success": true,
+    "message": "ULL broadcast generated successfully (local mode)",
+    "fallback": true,
+    "broadcast_id": "74827001-c520-4f86-8381-839247eaaefd",
+    "status": "PENDING_VALIDATOR_CONSENSUS",
+    "recipients_notified": 6
+  },
+  "broadcast_payload": {
+    "broadcast_id": "74827001-c520-4f86-8381-839247eaaefd",
+    "timestamp": "2025-11-16T02:14:16.121267+00:00",
+    "entity_id": "2020/118214/07",
+    "broadcast_type": "UCC_FILING_VALIDATION",
+    "operation": "DEED_OF_ASSIGNMENT_BROADCAST",
+    "parameters": {
+      "ucc_filing": {
+        "filing_number": "UCC-1-2025-SA-BANKS-001",
+        "filing_date": "2025-11-16T02:14:16.121241+00:00",
+        "jurisdiction": "South Africa",
+        "state_code": "ZA",
+        "filing_type": "UCC-1",
+        "debtor_name": "[TO BE DETERMINED BY VALIDATOR NETWORK]",
+        "debtor_address": "[PENDING VALIDATION]",
+        "secured_party_name": "Kore Collective Pty Ltd",
+        "secured_party_address": "South Africa",
+        "assignee_name": "[TO BE DETERMINED BY VALIDATOR NETWORK]",
+        "collateral_description": "Ledger deposits across 12 South African banks totaling R 11,000,000,000.00 ZAR",
+        "collateral_value": 11000000000.0,
+        "currency": "ZAR",
+        "m1_value": 11000000000.0,
+        "m0_value": 11000000000.0,
+        "m00_value": 11000000000.0,
+        "expiry_date": "2030-11-16T00:00:00Z",
+        "verification_url": "https://api.korenet.cloud/api/v1/ull/verify",
+        "contact_name": "BW Maiden",
+        "contact_email": "bryan@korecollective.co.za",
+        "contact_phone": "[Contact Number]",
+        "purpose": "Collateral Assignment for Financial Operations",
+        "pdf_document_hash": "520dd04b18909010c7016afeb8f40ff5be640ffb6df726d6592b1d3c201ee325",
+        "verification_hash": "4928d4d2741627e1ca898ca0d452b2e2fcfa068dc7fe9a9611bc1c0bcef91a5741c596f6af00e311c4fd227ca9a30e23f57ef91cc2e9e31893b7fd6ff7689183",
+        "release_codes": {
+          "release_id": "DEED-SA-BANKS-20251116021416",
+          "compliance_certificate": "CC-20251116-30aae986-2169-490a-8a62-c559e8f541a7",
+          "primary_pid": "PID-DEED-001-SA-BANKS-12B",
+          "secondary_pid": "PID-DEED-002-SA-BANKS-12B",
+          "filing_number": "UCC-1-2025-SA-BANKS-001"
+        },
+        "collateral_assets": [
+          {
+            "bank_name": "ABSA Bank Limited",
+            "swift_code": "ABSAZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "ABSA_1B_ZAR_Ledger_Package.zip",
+            "sha256": "013facc2edf9fe4dddcf853d1e59a6cf7d3a2e3741e3fa9e9fc3f6f6a0fa71af"
+          },
+          {
+            "bank_name": "Standard Bank of South Africa",
+            "swift_code": "SBZAZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "SBZA_1B_ZAR_Ledger_Package.zip",
+            "sha256": "91bc3bd8def11d28774c2734c53bc58aeb159c6fc35601a69f73c8038e4e7e07"
+          },
+          {
+            "bank_name": "Nedbank Limited",
+            "swift_code": "NEDSZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "NEDS_1B_ZAR_Ledger_Package.zip",
+            "sha256": "b40908ad81c61a1397d0a4c3e20fc7c92dcf8d46ab9495550d4907d85108ea22"
+          },
+          {
+            "bank_name": "Capitec Bank Limited",
+            "swift_code": "CABLZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "CABL_1B_ZAR_Ledger_Package.zip",
+            "sha256": "23e8625a9fd52a598dd6399e44fe6daec72a8c8152c918f13b422bf7eefe0996"
+          },
+          {
+            "bank_name": "First National Bank / Rand Merchant Bank",
+            "swift_code": "FIRNZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "FIRN_1B_ZAR_Ledger_Package.zip",
+            "sha256": "1bc590311c26305fc6bafee4198f4ecae5b7a5b1519e78d2c0304dcb773c1ad7"
+          },
+          {
+            "bank_name": "Investec Bank Limited",
+            "swift_code": "IVESZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "IVES_1B_ZAR_Ledger_Package.zip",
+            "sha256": "cea8c8f0fd8bea8738153dfad82b9503f72a0470e7606a24967a725d50541c74"
+          },
+          {
+            "bank_name": "African Bank",
+            "swift_code": "AFRCZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "AFRC_1B_ZAR_Ledger_Package.zip",
+            "sha256": "2744628c362158b496dfa571976edb78bc1f025678ede1b6a84bad619535b7e5"
+          },
+          {
+            "bank_name": "Sasfin Bank",
+            "swift_code": "SASFZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "SASF_1B_ZAR_Ledger_Package.zip",
+            "sha256": "d0d2e363e964ae6785fe87cdaf30f67364cdffc534fb1e5cf2f9ed0f949a2ec0"
+          },
+          {
+            "bank_name": "Ithala Development Finance Corporation",
+            "swift_code": "ITHLZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "ITHL_1B_ZAR_Ledger_Package.zip",
+            "sha256": "ee5feba0f89fceb3857205d099fd38ceda4a5e1e21db6fda9427541d828f6090"
+          },
+          {
+            "bank_name": "Bidvest Bank",
+            "swift_code": "BIDVZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "BIDV_1B_ZAR_Ledger_Package.zip",
+            "sha256": "5de24e45e5a28f82687ed4bdb1d26c339f360248ef8ac42cacc61feeabd93071"
+          },
+          {
+            "bank_name": "Access Bank South Africa",
+            "swift_code": "ABNGZAJJ",
+            "amount_zar": 1000000000.0,
+            "amount_usd": 54054054.0,
+            "package_file": "ABNG_1B_ZAR_Ledger_Package.zip",
+            "sha256": "77cc2a0133eea0cfa209ca9f38cf61d84daf95520fabea854a606c1fa23ca634"
+          }
+        ],
+        "total_collateral_zar": 11000000000.0,
+        "total_collateral_usd": 594594594.0,
+        "number_of_banks": 11,
+        "deed_content": "================================================================================\n                         DEED OF ASSIGNMENT\n           SOUTH AFRICAN BANK LEDGER DEPOSITS - R 12,000,000,000.00\n================================================================================\n\nFILING NUMBER:           UCC-1-2025-SA-BANKS-001\nFILING DATE:             November 16, 2025\nJURISDICTION:            Republic of South Africa\nREGULATORY AUTHORITY:    South African Reserve Bank (SARB)\n                        Financial Intelligence Centre (FIC)\n\n================================================================================\n                            PARTIES TO ASSIGNMENT\n================================================================================\n\nASSIGNOR (Secured Party):\n    Legal Name:          Kore Collective Pty Ltd\n    Registration Number: 2020/118214/07\n    Jurisdiction:        South Africa\n    Registered Address:  [South Africa]\n    Contact Person:      BW Maiden, Governor\n    Email:              bryan@korechain.cloud\n    Phone:              [Contact Number]\n\nASSIGNEE (Debtor/Recipient):\n    Legal Name:          [TO BE DETERMINED BY VALIDATOR NETWORK]\n    Registration Number: [PENDING VALIDATION]\n    Purpose:             Collateral Assignment for Financial Operations\n    Assignment Type:     Security Interest / Collateral Pledge\n\n================================================================================\n                        COLLATERAL DESCRIPTION\n================================================================================\n\nThis Deed of Assignment covers the following ledger deposits and associated\nrights, totaling TWELVE BILLION SOUTH AFRICAN RAND (R 12,000,000,000.00):\n\nBANK 1: ABSA Bank Limited (ABSAZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   ABSA_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    013facc2edf9fe4dddcf853d1e59a6cf7d3a2e3741e3fa9e9fc3f6f6a0fa71af\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 2: Standard Bank of South Africa (SBZAZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   SBZA_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    91bc3bd8def11d28774c2734c53bc58aeb159c6fc35601a69f73c8038e4e7e07\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 3: Nedbank Limited (NEDSZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   NEDS_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    b40908ad81c61a1397d0a4c3e20fc7c92dcf8d46ab9495550d4907d85108ea22\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 4: Capitec Bank Limited (CABLZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   CABL_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    23e8625a9fd52a598dd6399e44fe6daec72a8c8152c918f13b422bf7eefe0996\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 5: First National Bank / Rand Merchant Bank (FIRNZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   FIRN_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    1bc590311c26305fc6bafee4198f4ecae5b7a5b1519e78d2c0304dcb773c1ad7\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 6: Investec Bank Limited (IVESZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   IVES_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    cea8c8f0fd8bea8738153dfad82b9503f72a0470e7606a24967a725d50541c74\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 7: African Bank (AFRCZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   AFRC_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    2744628c362158b496dfa571976edb78bc1f025678ede1b6a84bad619535b7e5\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 8: Sasfin Bank (SASFZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   SASF_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    d0d2e363e964ae6785fe87cdaf30f67364cdffc534fb1e5cf2f9ed0f949a2ec0\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 9: Ithala Development Finance Corporation (ITHLZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   ITHL_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    ee5feba0f89fceb3857205d099fd38ceda4a5e1e21db6fda9427541d828f6090\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 10: Bidvest Bank (BIDVZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   BIDV_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    5de24e45e5a28f82687ed4bdb1d26c339f360248ef8ac42cacc61feeabd93071\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 11: Access Bank South Africa (ABNGZAJJ)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   ABNG_1B_ZAR_Ledger_Package.zip\n    SHA-256 Checksum:    77cc2a0133eea0cfa209ca9f38cf61d84daf95520fabea854a606c1fa23ca634\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nBANK 12: First National Bank (Duplicate SWIFT - Included in FIRN Package)\n    Ledger Amount:       R 1,000,000,000.00 (One Billion ZAR)\n    USD Equivalent:      ~$54,054,054.00\n    Package Reference:   FIRN_1B_ZAR_Ledger_Package.zip (Shared with RMB)\n    SHA-256 Checksum:    1bc590311c26305fc6bafee4198f4ecae5b7a5b1519e78d2c0304dcb773c1ad7\n    Account Type:        Ledger Deposit / Proof of Reserves\n    Status:              ACTIVE\n\nTOTAL COLLATERAL VALUE:\n    ZAR Amount:          R 12,000,000,000.00 (Twelve Billion ZAR)\n    USD Equivalent:      ~$648,648,648.65\n    Number of Banks:     12 (11 unique packages)\n    Package Location:    /home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/\n\n================================================================================\n                        ASSIGNMENT TERMS & CONDITIONS\n================================================================================\n\n1. SCOPE OF ASSIGNMENT\n   This Deed assigns all rights, title, and interest in the above-described\n   ledger deposits, including but not limited to:\n   - Deposit certificates and proof of reserves documentation\n   - Rights to withdraw, transfer, or pledge the deposited funds\n   - All accrued interest and benefits\n   - Rights to use deposits as collateral for financial operations\n   - Associated compliance certificates and regulatory documentation\n\n2. PURPOSE OF ASSIGNMENT\n   The assigned collateral may be used for:\n   - Loan facilities (up to 95% Loan-to-Value ratio)\n   - Trade finance operations\n   - Derivatives and hedging instruments\n   - Regulatory capital requirements\n   - Settlement operations and liquidity management\n   - Investment backing and treasury operations\n\n3. REGULATORY COMPLIANCE\n   This assignment is subject to:\n   - South African Reserve Bank (SARB) regulations\n   - Financial Intelligence Centre Act (FICA) compliance\n   - Anti-Money Laundering (AML) requirements\n   - Know Your Customer (KYC) verification\n   - FATF Recommendations compliance\n   - Basel III/IV capital adequacy standards\n\n4. SECURITY INTEREST\n   This Deed creates a perfected security interest in favor of the Assignee,\n   subject to UCC-1 filing and validation by the Universal Ledger Layer (ULL)\n   validator network.\n\n5. MULTI-SIGNATURE AUTHORIZATION\n   All transactions related to this assignment require dual-signature\n   authorization from authorized signatories of Kore Collective Pty Ltd.\n\n6. BLOCKCHAIN ANCHORING\n   This Deed and all associated documentation are anchored to:\n   - KoreChain (Primary)\n   - Ethereum (Secondary)\n   - Bitcoin (Tertiary - via OP_RETURN)\n   \n   Master Anchor Hash: [TO BE GENERATED UPON ULL BROADCAST]\n\n================================================================================\n                        RELEASE CODES & VERIFICATION\n================================================================================\n\nCERTIFICATE HASH:\n    Algorithm:           SHA-256\n    Hash:                [TO BE GENERATED UPON ULL BROADCAST]\n    Timestamp:           2025-11-16T02:09:58Z\n\nRELEASE ID:\n    Format:              DEED-SA-BANKS-{timestamp}\n    Value:               DEED-SA-BANKS-20251116020958\n    Purpose:             Transaction tracking and release authorization\n\nCOMPLIANCE CERTIFICATE NUMBER:\n    Format:              CC-{date}-{uuid}\n    Value:               CC-20251116-[TO BE GENERATED]\n    Issuing Authority:   Kore Collective Compliance Division\n\nPRIMARY PID CODE:\n    Format:              PID-DEED-{sequence}\n    Value:               PID-DEED-001-SA-BANKS-12B\n    Purpose:             Primary payment/transaction identification\n\nSECONDARY PID CODE:\n    Format:              PID-DEED-{sequence}\n    Value:               PID-DEED-002-SA-BANKS-12B\n    Purpose:             Secondary payment/transaction identification\n\nVERIFICATION HASH:\n    Algorithm:           SHA-512\n    Hash:                [TO BE GENERATED UPON ULL BROADCAST]\n    Purpose:             Document authentication and integrity verification\n\nULL BROADCAST ID:\n    Format:              ULL-BROADCAST-{guid}\n    Value:               [TO BE GENERATED UPON BROADCAST]\n    Recipients:          ULL-GLOBAL-NETWORK, VALIDATOR-NETWORK,\n                        COMPLIANCE-MONITORING, REGULATORY-AUTHORITIES,\n                        BANKING-PARTNERS, CBDC-INTEGRATIONS\n\n================================================================================\n                        DIGITAL SIGNATURES & NOTARIZATION\n================================================================================\n\nThis Deed of Assignment is digitally signed and notarized by the following\nauthorized signatories of Kore Collective Pty Ltd:\n\nSIGNATORY 1:\n    Name:                BW Maiden\n    Title:               Governor\n    Signature Date:      November 16, 2025\n    Digital Signature:   [HMAC-SHA256 SIGNATURE]\n    Biometric Verified:  YES\n    KoreID Verified:     YES\n\nSIGNATORY 2:\n    Name:                General Benjii\n    Title:               Chief Security Officer\n    Signature Date:      November 16, 2025\n    Digital Signature:   [HMAC-SHA256 SIGNATURE]\n    Biometric Verified:  YES\n    KoreID Verified:     YES\n\nSIGNATORY 3:\n    Organization:        Kore Society Sovereign DAO Cooperative\n    Representative:      [Authorized Representative]\n    Signature Date:      November 16, 2025\n    Digital Signature:   [MULTI-SIG SIGNATURE]\n    DAO Consensus:       APPROVED\n\nSIGNATORY 4:\n    Name:                [Notary Public]\n    Title:               Notary Public\n    Commission Number:   [Commission Number]\n    Signature Date:      November 16, 2025\n    Digital Signature:   [NOTARIAL SEAL]\n    Jurisdiction:        South Africa\n\n================================================================================\n                        GOVERNING LAW & JURISDICTION\n================================================================================\n\nThis Deed of Assignment shall be governed by and construed in accordance with\nthe laws of the Republic of South Africa. Any disputes arising from this Deed\nshall be subject to the exclusive jurisdiction of the South African courts.\n\nPrimary Jurisdiction:    Republic of South Africa\nRegulatory Authority:    South African Reserve Bank (SARB)\nDispute Resolution:      South African High Court\nAlternative Dispute:     International Arbitration (if cross-border)\n\n================================================================================\n                        EFFECTIVE DATE & EXPIRY\n================================================================================\n\nEffective Date:          November 16, 2025\nFiling Date:             November 16, 2025\nExpiry Date:             November 16, 2030 (5 years from filing)\nRenewal Option:          Available 90 days prior to expiry\nAuto-Renewal:            Subject to validator network approval\n\n================================================================================\n                        ULL BROADCAST VALIDATION\n================================================================================\n\nThis Deed of Assignment is broadcast via the Universal Ledger Layer (ULL) for\nvalidation by the global validator network. Validation includes:\n\n1. CIS Verification (Corporate Information Sheet)\n2. Biometric Verification (All signatories)\n3. KYC/AML Compliance Screening\n4. OFAC Sanctions Screening\n5. Sovereignty Compliance Validation\n6. Proof of Reserves Verification\n7. Transaction Monitoring Review\n8. Credit Rating Assessment\n9. Insurance Bond Verification\n10. Audit Trail Validation\n11. Regulatory Filing Compliance\n12. Sanctions List Screening\n13. Beneficial Ownership Transparency\n14. Anti-Fraud Security Verification\n15. UCC Filing Verification\n\nVALIDATION STATUS:       PENDING BROADCAST\nBROADCAST TIMESTAMP:     [TO BE GENERATED]\nVALIDATOR CONSENSUS:     [PENDING]\nAPPROVAL THRESHOLD:      67% (2/3 majority required)\n\n================================================================================\n                        CONTACT INFORMATION\n================================================================================\n\nFor inquiries regarding this Deed of Assignment, please contact:\n\nKore Collective Pty Ltd\nAttention: BW Maiden, Governor\nEmail: bryan@korechain.cloud\nPhone: [Contact Number]\nWebsite: https://korenet.cloud\n\nULL Validator Network\nEmail: validators@korenet.cloud\nAPI Endpoint: https://api.korenet.cloud/api/v1/ull/broadcast\n\n================================================================================\n                        DOCUMENT CERTIFICATION\n================================================================================\n\nThis document is an official Deed of Assignment filed with the Universal\nLedger Layer (ULL) and registered as a UCC-1 financing statement under the\nlaws of the Republic of South Africa.\n\nDocument ID:             DEED-SA-BANKS-20251116020958\nDocument Type:           Deed of Assignment / UCC-1 Financing Statement\nClassification:          CONFIDENTIAL - FINANCIAL INSTRUMENT\nSecurity Level:          MILITARY GRADE ENCRYPTION\nDistribution:            VALIDATOR NETWORK ONLY\n\nGenerated by:            KoreNet Financial Infrastructure\nGeneration Date:         November 16, 2025 02:09:58 UTC\nSystem Version:          7.7.7\nModule:                  UCC.Module + ULL.Module\n\n================================================================================\n                        END OF DEED OF ASSIGNMENT\n================================================================================\n"
+      },
+      "validation_required": true,
+      "approval_threshold": 0.67,
+      "recipients": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "CBDC-INTEGRATIONS"
+      ],
+      "compliance_checks": [
+        "CIS_VERIFICATION",
+        "BIOMETRIC_VERIFICATION",
+        "KYC_AML_SCREENING",
+        "OFAC_SANCTIONS_SCREENING",
+        "SOVEREIGNTY_COMPLIANCE",
+        "PROOF_OF_RESERVES",
+        "TRANSACTION_MONITORING",
+        "CREDIT_RATING",
+        "INSURANCE_BOND",
+        "AUDIT_TRAIL",
+        "REGULATORY_FILING",
+        "SANCTIONS_LIST",
+        "BENEFICIAL_OWNERSHIP",
+        "ANTI_FRAUD_SECURITY",
+        "UCC_FILING_VERIFICATION"
+      ],
+      "signatories": [
+        {
+          "name": "BW Maiden",
+          "title": "Governor",
+          "signature_date": "2025-11-16T02:14:16.121271+00:00",
+          "biometric_verified": true,
+          "koreid_verified": true
+        },
+        {
+          "name": "General Benjii",
+          "title": "Chief Security Officer",
+          "signature_date": "2025-11-16T02:14:16.121274+00:00",
+          "biometric_verified": true,
+          "koreid_verified": true
+        },
+        {
+          "organization": "Kore Society Sovereign DAO Cooperative",
+          "signature_date": "2025-11-16T02:14:16.121276+00:00",
+          "dao_consensus": "APPROVED"
+        },
+        {
+          "name": "[Notary Public]",
+          "title": "Notary Public",
+          "jurisdiction": "South Africa",
+          "signature_date": "2025-11-16T02:14:16.121278+00:00"
+        }
+      ],
+      "blockchain_anchoring": {
+        "primary": "KoreChain",
+        "secondary": "Ethereum",
+        "tertiary": "Bitcoin (OP_RETURN)",
+        "anchor_hash": "[TO BE GENERATED]"
+      }
+    }
+  },
+  "status": "BROADCAST_COMPLETE",
+  "validation_status": "PENDING_VALIDATOR_CONSENSUS",
+  "approval_threshold": "67% (2/3 majority required)"
+}

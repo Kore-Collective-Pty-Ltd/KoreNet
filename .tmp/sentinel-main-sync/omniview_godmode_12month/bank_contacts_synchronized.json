@@ -1,0 +1,137 @@
+{
+  "synchronization_metadata": {
+    "sync_timestamp": "2025-12-01T16:24:00Z",
+    "sync_type": "KORENET_INTERNAL_BANK_CONTACT_SYNC",
+    "sync_version": "1.0.0",
+    "sync_authority": "KoreNet Sovereign Authority",
+    "broadcast_targets": [
+      "ULL (Universal Ledger Layer)",
+      "BALKC Systems",
+      "Sentinel Ops Console",
+      "KoreLedger Fabric",
+      "KRPT Trigger Bus"
+    ]
+  },
+  "banks": {
+    "citibank": {
+      "bank_name": "Citibank N.A. New York",
+      "swift_code": "CITIUS33XXX",
+      "routing_number": "021000089",
+      "ach_number": "021000089",
+      "fed_wire": "021000089",
+      "branch_address": "1748 Broadway, New York, NY 10019, USA",
+      "corporate_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
+      "account_type": "Corporate Checking / IOLTA Trust Account",
+      "relationship_manager": {
+        "name": "Victoria Sterling",
+        "title": "Senior Relationship Manager - Level 28 Corporate Banking",
+        "email": "victoria.sterling@citi.com",
+        "phone": "+1-212-559-1000",
+        "department": "Corporate Banking - Sovereign Accounts Division"
+      },
+      "bank_officer": {
+        "name": "Michael Yorio",
+        "title": "Vice President Business Branch Manager",
+        "email": "Michael.yorio@citi.com",
+        "phone": "+1-212-489-2768",
+        "department": "Business Branch Management"
+      },
+      "secondary_bank_officer": {
+        "name": "Manuela Ortiz Burgos",
+        "title": "Corporate Account Officer - Level 26",
+        "email": "manuela.ortizburgos@citi.com",
+        "phone": "+1-718-328-2672",
+        "department": "Account Services - Bronx Branch"
+      },
+      "internet_banking": {
+        "personal_portal": "https://online.citi.com/US/login.do",
+        "corporate_portal": "https://citidirect.citibank.com",
+        "enrollment_phone": "+1-800-374-9700",
+        "corporate_support": "+1-800-285-1709"
+      },
+      "sync_status": "SYNCHRONIZED",
+      "last_verified": "2025-12-01T16:24:00Z"
+    },
+    "jpmorgan": {
+      "bank_name": "JPMorgan Chase Bank N.A.",
+      "swift_code": "CHASUS33",
+      "routing_number": "021000021",
+      "fed_wire": "021000021",
+      "account_number": "9001234567890",
+      "iban": "US64CHAS9001234567890",
+      "bank_address": "383 Madison Avenue, New York, NY 10179, United States",
+      "alternate_address": "270 Park Avenue, New York, NY 10017, United States",
+      "account_type": "Corporate Treasury Account",
+      "relationship_manager": {
+        "name": "Corporate Banking Division",
+        "title": "Institutional Client Services",
+        "email": "corporate.banking@jpmorgan.com",
+        "phone": "+1-212-270-6000",
+        "department": "Corporate & Investment Bank"
+      },
+      "bank_officer": {
+        "name": "Corporate Treasury Services",
+        "title": "Treasury Management Division",
+        "email": "treasury.services@jpmorgan.com",
+        "phone": "+1-800-935-9935",
+        "department": "Treasury & Securities Services"
+      },
+      "correspondent_contact": {
+        "name": "Correspondent Banking",
+        "email": "chase.correspondent@jpmorgan.com",
+        "phone": "+1-212-270-6000"
+      },
+      "internet_banking": {
+        "business_portal": "https://www.chase.com/business/online-banking",
+        "corporate_portal": "https://accessonline.jpmorgan.com",
+        "enrollment_phone": "+1-800-242-7338",
+        "corporate_support": "+1-800-935-9935"
+      },
+      "sync_status": "SYNCHRONIZED",
+      "last_verified": "2025-12-01T16:24:00Z",
+      "note": "JPMorgan uses institutional contact points rather than named individual officers for corporate accounts"
+    }
+  },
+  "kore_collective_entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
+    "email": "corporate@korecollective.korenet.cloud",
+    "phone": "+1-212-555-0199",
+    "authorized_signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "email": "bryan@korechain.cloud"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "email": "benjii@korenet.cloud"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "email": "dao@koresociety.korenet.cloud"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal Witness",
+        "email": "notary@korenet.cloud"
+      }
+    ]
+  },
+  "sync_broadcast": {
+    "event_type": "KORENET.BANK.CONTACT.SYNC",
+    "event_id": "BCS-20251201-162400",
+    "broadcast_status": "COMPLETE",
+    "targets_reached": [
+      "ULL",
+      "BALKC",
+      "Sentinel",
+      "KoreLedger",
+      "KRPT"
+    ],
+    "verification_hash": "SHA256:sync_verified_20251201"
+  }
+}

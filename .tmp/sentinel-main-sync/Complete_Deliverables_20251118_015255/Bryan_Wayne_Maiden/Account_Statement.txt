@@ -1,0 +1,48 @@
+
+================================================================================
+                            ACCOUNT STATEMENT
+                         Bryan Wayne Maiden
+================================================================================
+
+Statement Period: 2025-11-01 to 2025-11-18
+Generated: 2025-11-18T01:51:35.604809
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Bryan Wayne Maiden
+Account Number:     9022788817
+KoreID:             KORE-ENT-05530DDE-1D34
+Vault ID:           KORE-VLT-014A80F7-0E87
+Currency:           ZAR
+Account Status:     ACTIVE
+
+================================================================================
+BALANCE SUMMARY
+================================================================================
+
+Opening Balance:    ZAR 0.00
+Closing Balance:    ZAR 0.00
+
+================================================================================
+TRANSACTIONS
+================================================================================
+
+0 transaction(s) during this period.
+
+No transactions recorded.
+
+================================================================================
+NOTES
+================================================================================
+
+This is a newly opened account. Transaction history will appear in future
+statements as you begin using your account.
+
+For questions about your statement, please contact customer support.
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:35.604809
+================================================================================

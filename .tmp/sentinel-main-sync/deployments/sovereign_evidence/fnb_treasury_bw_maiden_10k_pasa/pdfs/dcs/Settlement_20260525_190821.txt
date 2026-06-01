@@ -1,0 +1,93 @@
+===============================================================================
+              SETTLEMENT CONFIRMATION
+              OFFICIAL BANK-ISSUED DOCUMENT
+===============================================================================
+
+Date:                    25 May 2026 19:08:21 UTC
+Settlement Reference:    EFT202605254534065
+KoreID:                  KORE-TXN-05252654/D460-6C7B
+UETR:                    7c60ddfa-d227-4c20-8f99-318ebcd13b8c
+
+===============================================================================
+SETTLEMENT DETAILS
+===============================================================================
+
+  Amount Settled:        R10,000.00
+  Currency:              ZAR
+  Settlement Type:       T+0 RTC (PASA/BankservAfrica)
+  Value Date:            2026-05-25
+  Settlement Finality:   ACHIEVED
+
+DEBIT LEG
+  Account:               62792142095
+  Account Holder:        KORE COLLECTIVE PTY LTD
+  Bank:                  FIRST NATIONAL BANK (FIRNZAJJ)
+  Debit Status:          CONFIRMED
+
+CREDIT LEG
+  Account:               63143136273
+  Account Holder:        BW MAIDEN
+  Bank:                  First National Bank (FIRNZAJJ)
+  Credit Status:         CONFIRMED
+
+===============================================================================
+COMPLIANCE & GOVERNANCE
+===============================================================================
+
+  AML Screening:         CLEARED
+  Sanctions Check:       CLEARED (OFAC, EU, UN)
+  KYC Status:            VERIFIED (Both Parties)
+  FICA Compliance:       COMPLIANT
+  GODMODE:               ACTIVE
+  Sovereignty:           ASSERTED
+  Governance Seal:       SEALED (4 Signatories)
+  LICK Signatures:       84
+
+===============================================================================
+ESCROW RELEASE
+===============================================================================
+
+  Escrow ID:             ESC-20260525-B8B584DE3AB2
+  Release ID:            REL-20260525-DEFF5B93
+  Escrow Status:         RELEASED
+  Release Status:        CONFIRMED
+  Certificate Hash:      b8b584de3ab29a3649551f0b80f95dac
+
+===============================================================================
+POST-SETTLEMENT MONITORING
+===============================================================================
+
+  GFO Operation ID:      GFO36-20260525-714EF7AF
+  KIP Resync ID:         KIPRESYNC-20260525-D86CD16F
+  OmniFinal State:       ACHIEVED
+  MX Status:             RESYNCED
+  ULL Sync:              SYNCED
+  Last Mile Closing:     CLOSED
+  Monitoring Status:     ACTIVE (T+0)
+
+===============================================================================
+DIGITAL SIGNATURES & NOTARIZATION
+===============================================================================
+
+  Signatory 1:           Bryan Wayne Maiden - CEO
+  Signatory 2:           General Benjii Nakamoto - Governor
+  Signatory 3:           Kore Society Sovereign DAO
+  Signatory 4:           Notary Public
+  Verification Hash:     20b60e0b7cf102773cb815712d3ac43e95fa35418e6cac5e9a06370f284b7cd4
+  Blockchain Anchor:     fcad86345b88635b5fb088e90d954337f334cdef278c6f6346919457b5a9d0ea
+
+===============================================================================
+BANK CERTIFICATION
+
+We, FIRST NATIONAL BANK, hereby certify that the above settlement
+has been executed and finalized. R10,000.00 has been debited
+from account 62792142095 (KORE COLLECTIVE PTY LTD) and
+credited to account 63143136273 (BW MAIDEN)
+at First National Bank.
+
+Settlement finality has been achieved under T+0 RTC (PASA/BankservAfrica).
+This document is an official bank-issued settlement confirmation.
+
+Generated: 2026-05-25 19:08:21 UTC
+Kore Collective (Pty) Ltd - Registration: 2020/118214/07
+===============================================================================

@@ -1,0 +1,24 @@
+{
+  "agentSlug": "quantum-satellite-mesh",
+  "botId": "ed9e6eda-e675-4a43-aedb-88c094d2c25b",
+  "displayName": "Quantum Satellite Mesh",
+  "correlationId": "afd97300-3adc-488c-8bfc-de84e4129d84",
+  "provisionedAt": "2026-05-24T18:01:20.707825+00:00",
+  "lickSignerId": "quantum-satellite-mesh",
+  "lickHmacKeyRef": "agents/quantum-satellite-mesh/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-quantum-satellite-mesh",
+  "mtlsFingerprintSha256": "26D12F6AB2A6AACE60D9605C7C9B82054605162D7B1BDE79D0BD49BEE78449FD",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

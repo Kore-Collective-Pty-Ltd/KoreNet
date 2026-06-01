@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C25C03E4",
+  "bankSide": "sender",
+  "uetr": "0a72132c-5f1b-4a8d-ac37-6a08f3a3b49e",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-143105",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "252600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Moegammad Zieyaad Hattas",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C25C03E4",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e1db8e57479b147150196772f700261ec7837d0197a61e7a8b5bc1d18b3bd371",
+    "lickVersion": "V6"
+  }
+}

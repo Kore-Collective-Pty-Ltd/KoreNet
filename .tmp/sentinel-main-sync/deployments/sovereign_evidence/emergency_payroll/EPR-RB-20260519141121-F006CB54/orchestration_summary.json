@@ -1,0 +1,70 @@
+{
+  "runbook_id": "EPR-RB-20260519141121-F006CB54",
+  "audit_reference": "1f0a54d8a6743af91a66c6c5",
+  "execution_status": "READY",
+  "blocked_reason": null,
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-MT199",
+    "WP-DISP",
+    "WP-SETT",
+    "WP-RECON",
+    "WP-AUDIT"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "kip_session_id": "KIP-STD-20260519-F431FA55",
+  "korechain_anchor": "KORECHAIN-EPR-F81A8486401290CF9058DCDB50ECAC3D68164C22",
+  "eft_batch_reference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54",
+  "mt199_reference": "MT199-EPR-RB-20260519141121-F006CB54",
+  "phases_completed": [
+    "REGISTER",
+    "KIP_ONBOARDING",
+    "INITIATE",
+    "CRM_ROSTER_SYNC",
+    "VALIDATE",
+    "LOCK",
+    "AUTHORISE",
+    "ORCHESTRATE",
+    "VAULT_PAIRING",
+    "MT199_ADVICE",
+    "DISPATCH",
+    "SETTLEMENT",
+    "RECONCILE",
+    "AUDIT",
+    "CRM_FINAL_UPDATE"
+  ],
+  "employee_payments": [
+    {
+      "beneficiary_id": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "status": "SETTLED",
+      "rail": "PASA_199",
+      "masked_account": "******0000",
+      "eft_reference": "PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001",
+      "bank_ack": "ACK-PASA-BATCH-EPR-RB-20260519141121-F006CB54-EMP-ZA-001"
+    },
+    {
+      "beneficiary_id": "EMP-INTL-0001",
+      "amount": 1.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "masked_account": "******0001",
+      "eft_reference": "UETR-SOVEREIGN-EMP-INTL-0001",
+      "bank_ack": "ACK-UETR-SOVEREIGN-EMP-INTL-0001"
+    }
+  ],
+  "human_bank_submission_required": false
+}

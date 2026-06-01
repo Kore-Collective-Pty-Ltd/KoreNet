@@ -1,0 +1,75 @@
+---
+# ============================================================
+# KoreNet Control Plane — Production Overlay
+# Applies MI client IDs from Bicep deployment outputs.
+# Run after: az deployment group create ...control-plane-identities.bicep
+# Usage:
+#   # Extract outputs from Bicep
+#   KORS_GOLIVE_CLIENT_ID=$(az deployment group show -g korenetprod -n korenet-control-plane-identities --query "properties.outputs.korsGoLiveClientId.value" -o tsv)
+#   SENTINEL_CLIENT_ID=$(az deployment group show -g korenetprod -n korenet-control-plane-identities --query "properties.outputs.sentinelClientId.value" -o tsv)
+#   ORCH_CLIENT_ID=$(az deployment group show -g korenetprod -n korenet-control-plane-identities --query "properties.outputs.orchestratorClientId.value" -o tsv)
+#
+#   # Patch this overlay kustomization.yaml
+#   sed -i "s/PLACEHOLDER_KORS_GOLIVE_CLIENT_ID/$KORS_GOLIVE_CLIENT_ID/g" overlays/production/kustomization.yaml
+#   sed -i "s/PLACEHOLDER_SENTINEL_CLIENT_ID/$SENTINEL_CLIENT_ID/g" overlays/production/kustomization.yaml
+#   sed -i "s/PLACEHOLDER_ORCH_CLIENT_ID/$ORCH_CLIENT_ID/g" overlays/production/kustomization.yaml
+#
+#   # Apply
+#   kubectl apply -k manifests/control-plane/overlays/production/
+# ============================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../
+
+# Patch SecretProviderClass clientID fields with actual MI client IDs
+patches:
+  - target:
+      kind: SecretProviderClass
+      name: kors-golive-kv-secrets
+    patch: |-
+      - op: replace
+        path: /spec/parameters/clientID
+        value: 71c4bcf4-51e2-4e26-8880-f6b46372644a
+
+  - target:
+      kind: SecretProviderClass
+      name: sentinel-kv-secrets
+    patch: |-
+      - op: replace
+        path: /spec/parameters/clientID
+        value: d887a2c2-7276-41ea-a925-b099512ae2f1
+
+  - target:
+      kind: SecretProviderClass
+      name: orchestrator-kv-secrets
+    patch: |-
+      - op: replace
+        path: /spec/parameters/clientID
+        value: a71064f6-2198-4e05-9f28-9b58c29a4834
+
+  # Patch ServiceAccount Workload Identity annotations
+  - target:
+      kind: ServiceAccount
+      name: kors-golive-sa
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/azure.workload.identity~1client-id
+        value: 71c4bcf4-51e2-4e26-8880-f6b46372644a
+
+  - target:
+      kind: ServiceAccount
+      name: sentinel-sa
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/azure.workload.identity~1client-id
+        value: d887a2c2-7276-41ea-a925-b099512ae2f1
+
+  - target:
+      kind: ServiceAccount
+      name: kore-orchestrator-sa
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/azure.workload.identity~1client-id
+        value: a71064f6-2198-4e05-9f28-9b58c29a4834

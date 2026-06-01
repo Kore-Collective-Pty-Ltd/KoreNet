@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"reliability-service","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

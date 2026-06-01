@@ -545,17 +545,26 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 url_for("korenet_auth.login_page", error="M365 not configured")
             )
 
-        msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-        session["auth_next"] = request.args.get("next", "/")
+        try:
+            msal_app = _build_msal_app(tenant_id, client_id, client_secret)
+            session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
-        callback_url = _get_callback_url(request)
-        flow = msal_app.initiate_auth_code_flow(
-            scopes=_get_m365_scopes(),
-            redirect_uri=callback_url,
-            prompt="select_account",
-        )
-        session["auth_code_flow"] = flow
-        return redirect(flow["auth_uri"])
+            callback_url = _get_callback_url(request)
+            flow = msal_app.initiate_auth_code_flow(
+                scopes=_get_m365_scopes(),
+                redirect_uri=callback_url,
+                prompt="select_account",
+            )
+            session["auth_code_flow"] = flow
+            return redirect(flow["auth_uri"])
+        except Exception as exc:
+            log.exception("M365 login initialization failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Microsoft sign-in is temporarily unavailable",
+                )
+            )
 
     @auth_bp.route("/callback")
     def oauth_callback():
@@ -583,6 +592,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 url_for(
                     "korenet_auth.login_page",
                     error="State mismatch — possible CSRF",
+                )
+            )
+        except Exception as exc:
+            log.exception("OAuth callback token exchange failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Microsoft token exchange failed",
                 )
             )
 
@@ -854,6 +871,25 @@ def _get_callback_url(req) -> str:
     """Build the absolute OAuth2 callback URL for this request."""
     base = _base_url(req)
     return f"{base}/auth/callback"
+
+
+def _safe_ui_next_url(raw_next: Optional[str]) -> str:
+    """Return a safe local redirect target; never allow external redirects."""
+    if not raw_next:
+        return "/"
+
+    candidate = raw_next.strip()
+    if not candidate:
+        return "/"
+
+    parsed = urlparse(candidate)
+    if parsed.scheme or parsed.netloc:
+        return "/"
+
+    if not candidate.startswith("/"):
+        return "/"
+
+    return candidate
 
 
 # ──────────────────────────── Decorator Helper ───────────────────────────────

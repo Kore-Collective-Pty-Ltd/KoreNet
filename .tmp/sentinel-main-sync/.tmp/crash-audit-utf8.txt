@@ -1,0 +1,668 @@
+﻿=== CRASHING PODS (110 total) ===
+
+--- acquisition-bond-7b7b5f886b-7444r ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- configmap-governance-6fd4bd9495-wqwvt ---
+KoreNet v77.7.7 service starting...
+
+--- cqo-54595bff96-g96p7 ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- cqo-54595bff96-t4gqb ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- cqo-health-aggregation-29622068-jkvc9 ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (7) Failed to connect to cqo port 8080 after 6 ms: Could not connect to server
+
+--- cqo-priority-status-29622068-84mb5 ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (7) Failed to connect to cqo port 8080 after 3 ms: Could not connect to server
+
+--- cqo-unified-status-29622068-j2plz ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (7) Failed to connect to cqo port 8080 after 6 ms: Could not connect to server
+
+--- frontend-server-565554f47c-x4qc4 ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+info: Common.Fabric.Services.SimulationGuardService[0]
+      SimulationGuard: Validating production mode configuration...
+info: Common.Fabric.Services.SimulationGuardService[0]
+      SimulationGuard: Production mode validated successfully. No simulation configurations detected.
+
+--- gbcc-675858c65c-mtzbz ---
+KoreNet v77.7.7 service starting...
+
+--- gbcc-78b888888b-bqdp8 ---
+KoreNet v77.7.7 service starting...
+
+--- gbcc-78b888888b-sj2fx ---
+KoreNet v77.7.7 service starting...
+
+--- itt-dashboard-868b5cfb78-llz2b ---
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- itt-dashboard-d9dd98f64-x7p25 ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+Unhandled exception. System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.
+   at Sentinel.Escalation.Module.SentinelEscalationModule.AddSentinelEscalation(IServiceCollection services, IConfiguration configuration) in /src/Sentinel.Escalation.Module/SentinelEscalationModule.cs:line 68
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 637
+
+--- korenet-akskoreneet-approvals-56654b457-cdgj5 ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-benjii-frontend-6d6987674f-vffgp ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-cases-7864674494-dc2tq ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-cases-bfb768f56-7gzft ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-channel-sa-8566dff766-6xmcz ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-clearing-sa-7d5444cb4b-p9rpw ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-compliance-sa-5cc66847f4-f9xcg ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-compliance-sa-cc5f7f9cd-7fmqt ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-controlcenter-frontend-7c496cb755-7v85d ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-customer-portal-57bccd594d-57mlq ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-customer-portal-57bccd594d-vnlxv ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-customer-portal-7b9fcb5799-xtzfn ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-emirates-islamic-bank-module-55bb785679v5dx ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-emirates-islamic-bank-module-64565f847xtqwm ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-escrow-778bff44cb-5fzqz ---
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.21.12:8080/health, Response status code: 404
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://10.224.21.12:8080/health - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://10.224.21.12:8080/health - 404 0 - 0.3481ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.21.12:8080/health, Response status code: 404
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-forensic-pack-5856955c96-xt7jl ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-globalmesh-dashboard-5669466598-qvksf ---
+2026/04/27 21:09:04 [notice] 29#29: gracefully shutting down
+2026/04/27 21:09:04 [notice] 30#30: gracefully shutting down
+2026/04/27 21:09:04 [notice] 29#29: exiting
+2026/04/27 21:09:04 [notice] 30#30: exiting
+2026/04/27 21:09:04 [notice] 30#30: exit
+2026/04/27 21:09:04 [notice] 29#29: exit
+2026/04/27 21:09:04 [notice] 1#1: signal 17 (SIGCHLD) received from 29
+2026/04/27 21:09:04 [notice] 1#1: worker process 29 exited with code 0
+2026/04/27 21:09:04 [notice] 1#1: worker process 30 exited with code 0
+2026/04/27 21:09:04 [notice] 1#1: exit
+
+--- korenet-akskoreneet-globalmesh-dashboard-69957b7965-4rzsm ---
+2026/04/27 21:11:04 [notice] 1#1: signal 17 (SIGCHLD) received from 31
+2026/04/27 21:11:04 [notice] 1#1: worker process 31 exited with code 0
+2026/04/27 21:11:04 [notice] 1#1: worker process 32 exited with code 0
+2026/04/27 21:11:04 [notice] 1#1: signal 29 (SIGIO) received
+2026/04/27 21:11:04 [notice] 1#1: signal 17 (SIGCHLD) received from 29
+2026/04/27 21:11:04 [notice] 1#1: worker process 29 exited with code 0
+2026/04/27 21:11:04 [notice] 1#1: signal 29 (SIGIO) received
+2026/04/27 21:11:04 [notice] 1#1: signal 17 (SIGCHLD) received from 30
+2026/04/27 21:11:04 [notice] 1#1: worker process 30 exited with code 0
+2026/04/27 21:11:04 [notice] 1#1: exit
+
+--- korenet-akskoreneet-governance-dashboard-97c949dc8-xlq2f ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-gssc-79f5fc7b6b-8b6x2 ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+Unhandled exception. System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.
+   at Sentinel.Escalation.Module.SentinelEscalationModule.AddSentinelEscalation(IServiceCollection services, IConfiguration configuration) in /src/Sentinel.Escalation.Module/SentinelEscalationModule.cs:line 68
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 637
+
+--- korenet-akskoreneet-gssc-7b6994c999-lnqk5 ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-integrations-6f864bd9f8-8tsb9 ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-integrations-796497c45f-2fc88 ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+Unhandled exception. System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.
+   at Sentinel.Escalation.Module.SentinelEscalationModule.AddSentinelEscalation(IServiceCollection services, IConfiguration configuration) in /src/Sentinel.Escalation.Module/SentinelEscalationModule.cs:line 68
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 637
+
+--- korenet-akskoreneet-kore-orch-7488997fd5-m8dkf ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-kore-orch-7488997fd5-x57mn ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-kore-orch-c5f7d9486-96vtl ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-koreaudit-6c5f7dfd68-4bqb5 ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-koreaudit-6c8c4db6dc-dz8zf ---
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]
+      Error in queue processing loop
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-koreaudit-6c8c4db6dc-qdd62 ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korechain-blockscout-backend-6f4ffd56b5xft9 ---
+{"time":"2026-04-27T21:04:38.165Z","severity":"info","message":"tx/per day chart: collect records for transactions per day stats","metadata":{}}
+{"time":"2026-04-27T21:04:38.165Z","severity":"info","message":"tx/per day chart: earliest date 2026-03-26 00:00:00Z","metadata":{}}
+{"time":"2026-04-27T21:04:38.165Z","severity":"info","message":"tx/per day chart: latest date 2026-03-26 23:59:59Z","metadata":{}}
+{"time":"2026-04-27T21:04:38.236Z","severity":"info","message":"tx/per day chart: min/max block numbers [2, 1]","metadata":{}}
+{"time":"2026-04-27T21:04:38.275Z","severity":"info","message":"tx/per day chart: num of transactions 0","metadata":{}}
+{"time":"2026-04-27T21:04:38.314Z","severity":"info","message":"tx/per day chart: total gas used ","metadata":{}}
+{"time":"2026-04-27T21:04:38.354Z","severity":"info","message":"tx/per day chart: total fee ","metadata":{}}
+{"time":"2026-04-27T21:04:38.354Z","severity":"info","message":"tx/per day chart: collect records for transactions per day stats","metadata":{}}
+{"time":"2026-04-27T21:04:38.354Z","severity":"info","message":"tx/per day chart: earliest date 2026-03-27 00:00:00Z","metadata":{}}
+{"time":"2026-04-27T21:04:38.354Z","severity":"info","message":"tx/per day chart: latest date 2026-03-27 23:59:59Z","metadata":{}}
+
+--- korenet-akskoreneet-korechain-listener-794bd595c4-gzprv ---
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]
+      Error in queue processing loop
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-koreoracle-694794c87d-qfsm6 ---
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.28.132:8080/health, Response status code: 404
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://10.224.28.132:8080/health - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://10.224.28.132:8080/health - 404 0 - 0.2716ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.28.132:8080/health, Response status code: 404
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-koreoracle-7478d7d5d5-hq9tv ---
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.13.246:8080/health, Response status code: 404
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://10.224.13.246:8080/health - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://10.224.13.246:8080/health - 404 0 - 0.1576ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://10.224.13.246:8080/health, Response status code: 404
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-korequantum-77f565cd56-6hk7s ---
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]
+      Error in queue processing loop
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+
+--- korenet-akskoreneet-korequantum-77f565cd56-8mxtk ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korequantum-77f565cd56-nxg2b ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korequantum-77f565cd56-xfkr4 ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korequantum-7cfff577df-f868l ---
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]
+      Error in queue processing loop
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+
+--- korenet-akskoreneet-korequantum-7cfff577df-tglk8 ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korequantum-7cfff577df-zlk6f ---
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopping...
+info: KoreNet.Teams.Services.TeamsIntegrationHostedService[0]
+      TeamsIntegrationHostedService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+
+--- korenet-akskoreneet-korerouter-d4474896b-wtx52 ---
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+
+--- korenet-akskoreneet-ledger-layers-5b689f55d5-n4rsm ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-ledger-layers-5b689f55d5-pb5kt ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-ledger-layers-5b689f55d5-x998v ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-ledger-truth-5ccd7bc84-bn69b ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-monitoring-6bf6d8c557-6xmbq ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+Unhandled exception. System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.
+   at Sentinel.Escalation.Module.SentinelEscalationModule.AddSentinelEscalation(IServiceCollection services, IConfiguration configuration) in /src/Sentinel.Escalation.Module/SentinelEscalationModule.cs:line 68
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 637
+
+--- korenet-akskoreneet-monitoring-7cc59c7bf6-xb44g ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-network-token-service-5bb4c4d4c-vgpjh ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-network-token-service-5bb4c4d4c-vtr47 ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-network-token-service-7b4c8b5c4b-s2g5v ---
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Loading Sentinel config bundle from /config
+info: Sentinel.Escalation.Module.Config.SentinelConfigLoader[0]
+      Sentinel config bundle loaded successfully. Hash: d8a094815228f6625dd81bd2210c1e07aa29b599d19d9e8eb7b7219f0c131796
+Unhandled exception. System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.
+   at Sentinel.Escalation.Module.SentinelEscalationModule.AddSentinelEscalation(IServiceCollection services, IConfiguration configuration) in /src/Sentinel.Escalation.Module/SentinelEscalationModule.cs:line 68
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 637
+
+--- korenet-akskoreneet-optimization-engine-67fc48b9b8-8p42p ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-optimization-engine-864645df5c-j79rw ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-post-genesis-verification-f5c7b6ff7-6mwv6 ---
+Unhandled exception. System.InvalidOperationException: No PostgreSQL connection string found. Configure 'ConnectionStrings:GenesisDb', 'ConnectionStrings:DefaultConnection', or 'Data:PostgresConnectionString'.
+   at KoreNet.PostGenesisVerification.Infrastructure.DependencyInjection.AddPostGenesisVerificationInfrastructure(IServiceCollection services, IConfiguration configuration) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/DependencyInjection.cs:line 16
+   at KoreNet.PostGenesisVerification.Host.DependencyInjection.AddPostGenesisVerification(IServiceCollection services, IConfiguration configuration) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/DependencyInjection.cs:line 17
+   at Program.<Main>$(String[] args) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/Program.cs:line 5
+
+--- korenet-akskoreneet-post-genesis-verification-f5c7b6ff7-zd65g ---
+Unhandled exception. System.InvalidOperationException: No PostgreSQL connection string found. Configure 'ConnectionStrings:GenesisDb', 'ConnectionStrings:DefaultConnection', or 'Data:PostgresConnectionString'.
+   at KoreNet.PostGenesisVerification.Infrastructure.DependencyInjection.AddPostGenesisVerificationInfrastructure(IServiceCollection services, IConfiguration configuration) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/DependencyInjection.cs:line 16
+   at KoreNet.PostGenesisVerification.Host.DependencyInjection.AddPostGenesisVerification(IServiceCollection services, IConfiguration configuration) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/DependencyInjection.cs:line 17
+   at Program.<Main>$(String[] args) in /home/ubuntu/repos/KoreNet/src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/Program.cs:line 5
+
+--- korenet-akskoreneet-reconciliation-cron-64f7c5876-tx8rg ---
+Unhandled exception. System.InvalidOperationException: PostgreSQL connection string 'PostgresConnection' not found. Configure via ConnectionStrings section, Persistence:Postgres section, or POSTGRES_CONNECTION_STRING env var.
+   at KoreNet.Persistence.Postgres.Extensions.ServiceCollectionExtensions.AddKoreNetPostgres[TContext](IServiceCollection services, IConfiguration configuration, String connectionStringName, String schemaName) in /src/src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs:line 29
+   at KoreNet.Treasury.SA.Infrastructure.DependencyInjection.AddTreasurySaInfrastructure(IServiceCollection services, IConfiguration configuration) in /src/src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/DependencyInjection.cs:line 16
+   at Program.<Main>$(String[] args) in /src/KoreNet.API/Program.cs:line 306
+
+--- korenet-akskoreneet-reconciliation-cron-9bf6689-v4rtc ---
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]
+      Error in queue processing loop
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in /src/KoreNet.API/Services/PromptExecutionQueueService.cs:line 88
+info: KoreNet.API.Services.PromptExecutionQueueService[0]
+      PromptExecutionQueueService stopped
+info: KoreNet.OmegaEngine.Services.OmegaMonitoringService[0]
+      Omega monitoring service stopped
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+
+--- korenet-akskoreneet-sa-payment-visibility-647c55965-z6cr6 ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-sentinel-enforce-cc76d97f6-4z9pl ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-sentinel-forceclear-service-56bfbd4fddbrp8j ---
+[21:12:13 INF] Starting Sentinel Force Clear gRPC Service
+[21:12:13 FTL] Sentinel Force Clear gRPC Service terminated unexpectedly
+System.InvalidOperationException: [PRODUCTION-ENFORCEMENT] Cosmos:ConnectionString is required. In-memory repositories are not permitted in production.
+   at Sentinel.ForceClear.Service.Program.Main(String[] args) in /src/Sentinel.ForceClear.Service/Program.cs:line 98
+
+--- korenet-akskoreneet-sentinel-forceclear-service-7d7f556df9vgmfw ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-sentinel-worker-6bbfc96b56-k7dmg ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-smartcontracts-6d5d6fc695-fn9x9 ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:50051
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-smartcontracts-6df555b9c6-l4g7c ---
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:50051
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+
+--- korenet-akskoreneet-sovereign-core-57555ff8f-ftz52 ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-sovereign-core-57555ff8f-tk68t ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-topology-54dc8d7cbc-6hqh2 ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-transaction-gate-77dc77b6bd-cnz8b ---
+KoreNet v77.7.7 service starting...
+
+--- korenet-akskoreneet-treasury-assert-5fc65dcd87-9fvx4 ---
+Installed SDKs:
+No .NET SDKs were found.
+
+Install the [10.0.100] .NET SDK or update [/app/global.json] to match an installed SDK.
+
+Download a .NET SDK:
+https://aka.ms/dotnet/download
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+
+--- korenet-akskoreneet-ual-59dd765b67-hcz8k ---
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+
+--- korenet-akskoreneet-ual-69888bc8fb-4t6xl ---
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Common.Fabric.GAPA.GapaSlaMonitoringService[0]
+      GAPA SLA Monitoring Service stopped.
+
+--- korenet-akskoreneet-ucc-578dc6fd66-9w9vt ---
+

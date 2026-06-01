@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "5257e3af5903e803ab974a046ece5d680c65b9c94bab462cef25fc18beeaa9cf",
+  "evidence": {
+    "armed_by": "environment",
+    "authority_chain": [
+      "KORENET",
+      "SOVEREIGN",
+      "MTLS_SUPERADMIN",
+      "UNIVERSAL_QUANTUM"
+    ],
+    "reason": "Sovereign stack override active (mTLS superadmin / universal LICK / quantum sovereign)"
+  },
+  "lick_signature_hex": "5d0117bbc8730b7cdadcc74bc559583590d74bea9d6dbec5d53f768e0e948a39"
+}

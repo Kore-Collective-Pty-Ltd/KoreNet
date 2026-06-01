@@ -124,7 +124,7 @@ class BofAPrologisVaultCreator:
         """Retrieve JWT token from Azure Key Vault or environment"""
         try:
             # Try environment variable first
-            token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
             if token:
                 logger.info(
                     "Using JWT token from KORENET_PROD_TOKEN environment variable"

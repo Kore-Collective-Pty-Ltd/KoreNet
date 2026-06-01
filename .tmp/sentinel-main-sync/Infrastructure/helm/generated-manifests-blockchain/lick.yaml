@@ -1,0 +1,230 @@
+---
+
+# Source: lick/templates/serviceaccount.yaml
+
+apiVersion: v1
+
+kind: ServiceAccount
+
+metadata:
+
+  name: lick
+
+  labels:
+
+    helm.sh/chart: lick-1.0.0
+
+    app.kubernetes.io/name: lick
+
+    app.kubernetes.io/instance: lick
+
+    app.kubernetes.io/version: "1.0.0"
+
+    app.kubernetes.io/managed-by: Helm
+
+automountServiceAccountToken: true
+
+---
+
+# Source: lick/templates/service.yaml
+
+apiVersion: v1
+
+kind: Service
+
+metadata:
+
+  name: lick
+
+  labels:
+
+    helm.sh/chart: lick-1.0.0
+
+    app.kubernetes.io/name: lick
+
+    app.kubernetes.io/instance: lick
+
+    app.kubernetes.io/version: "1.0.0"
+
+    app.kubernetes.io/managed-by: Helm
+
+spec:
+
+  type: ClusterIP
+
+  ports:
+
+    - port: 5004
+
+      targetPort: 8081
+
+      protocol: TCP
+
+      name: http
+
+  selector:
+
+    app.kubernetes.io/name: lick
+
+    app.kubernetes.io/instance: lick
+
+---
+
+# Source: lick/templates/deployment.yaml
+
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+
+  name: lick
+
+  labels:
+
+    helm.sh/chart: lick-1.0.0
+
+    app.kubernetes.io/name: lick
+
+    app.kubernetes.io/instance: lick
+
+    app.kubernetes.io/version: "1.0.0"
+
+    app.kubernetes.io/managed-by: Helm
+
+spec:
+
+  replicas: 2
+
+  selector:
+
+    matchLabels:
+
+      app.kubernetes.io/name: lick
+
+      app.kubernetes.io/instance: lick
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app.kubernetes.io/name: lick
+
+        app.kubernetes.io/instance: lick
+
+    spec:
+
+      serviceAccountName: lick
+
+      securityContext:
+
+        fsGroup: 2000
+
+      containers:
+
+        - name: lick
+
+          securityContext:
+
+            allowPrivilegeEscalation: false
+
+            capabilities:
+
+              drop:
+
+              - ALL
+
+            readOnlyRootFilesystem: true
+
+            runAsNonRoot: true
+
+            runAsUser: 1000
+
+            seccompProfile:
+
+              type: RuntimeDefault
+
+          image: "korenetsacr.azurecr.io/korenet/api:7.7.7"
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+
+            - name: http
+
+              containerPort: 8081
+
+              protocol: TCP
+
+          env:
+
+            - name: ASPNETCORE_ENVIRONMENT
+
+              value: Production
+
+            - name: ASPNETCORE_URLS
+
+              value: http://+:8081
+
+            - name: ConnectionStrings__FabricDb
+
+              valueFrom:
+
+                secretKeyRef:
+
+                  name: korenet-secrets
+
+                  key: database-connection-string
+
+          livenessProbe:
+
+            httpGet:
+
+              path: /health
+
+              port: 8081
+
+            initialDelaySeconds: 15
+
+            periodSeconds: 10
+
+          readinessProbe:
+
+            httpGet:
+
+              path: /health
+
+              port: 8081
+
+            initialDelaySeconds: 3
+
+            periodSeconds: 5
+
+          resources:
+
+            limits:
+
+              cpu: 500m
+
+              memory: 512Mi
+
+            requests:
+
+              cpu: 250m
+
+              memory: 256Mi
+
+          volumeMounts:
+
+            - name: tmp
+
+              mountPath: /tmp
+
+      volumes:
+
+        - name: tmp
+
+          emptyDir: {}
+

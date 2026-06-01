@@ -1,0 +1,9 @@
+{
+  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
+  "uetr": "fd238235fbc14c89b4e791a131ee98b4",
+  "trn": "PREP-MLG_WF_10M-20260525",
+  "purposeCode": "SOV-KC-LEGAL-TRUST-IOLTA",
+  "reference": "Kore Collective - MLG IOLTA WF GFO-36 T+0",
+  "dryRun": true,
+  "dispatchAttempted": false
+}

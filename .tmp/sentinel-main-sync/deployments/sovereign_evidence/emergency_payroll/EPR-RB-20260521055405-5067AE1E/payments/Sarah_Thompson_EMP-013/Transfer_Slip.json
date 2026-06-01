@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-528003D4",
+  "uetr": "f7e2b158-0729-42d9-abf9-efa925bb56ad",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-013",
+  "slipNumber": "TRF-20260521-TS-528003D4",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Sarah Thompson",
+  "beneficiaryAccount": "1982063413",
+  "amount": "76087.00",
+  "currency": "USD",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-013",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:54:54.5469593Z",
+  "service": "BankBridge"
+}

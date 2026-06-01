@@ -1,0 +1,166 @@
+{
+  "generatedAtUtc": "2026-05-25T20:07:03.927872+00:00",
+  "enrichedCount": 17,
+  "totalProcessed": 17,
+  "priorityBics": [
+    "FIRNZAJJ",
+    "SBZAZAJJ",
+    "CITIUS33",
+    "MSNYUS33"
+  ],
+  "banks": [
+    {
+      "swift": "FIRNZAJJ",
+      "certificateId": "INTCERT-FIRNZAJJ-20260525-AE764A73",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/FIRNZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "62890547123"
+    },
+    {
+      "swift": "SBZAZAJJ",
+      "certificateId": "INTCERT-SBZAZAJJ-20260525-C71C4662",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/SBZAZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "421058796"
+    },
+    {
+      "swift": "CITIUS33",
+      "certificateId": "INTCERT-CITIUS33-20260525-E9D531DA",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/CITIUS33",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "10958274"
+    },
+    {
+      "swift": "MSNYUS33",
+      "certificateId": "INTCERT-MSNYUS33-20260525-4494E9A0",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/MSNYUS33",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "9401238847"
+    },
+    {
+      "swift": "ABNANL2A",
+      "certificateId": "INTCERT-ABNANL2A-20260525-CE65E01F",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/ABNANL2A",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "487256901234"
+    },
+    {
+      "swift": "ABSAZAJJ",
+      "certificateId": "INTCERT-ABSAZAJJ-20260525-1CAE9DD9",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/ABSAZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "4110296083"
+    },
+    {
+      "swift": "BARCGB22",
+      "certificateId": "INTCERT-BARCGB22-20260525-0E340A5A",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/BARCGB22",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "90212744887707"
+    },
+    {
+      "swift": "BOFAUS3N",
+      "certificateId": "INTCERT-BOFAUS3N-20260525-30414530",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/BOFAUS3N",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "138135116634"
+    },
+    {
+      "swift": "CABLZAJJ",
+      "certificateId": "INTCERT-CABLZAJJ-20260525-AC933BB4",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/CABLZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "1560706447"
+    },
+    {
+      "swift": "CHASUS33",
+      "certificateId": "INTCERT-CHASUS33-20260525-E8B9EF44",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/CHASUS33",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "595097828"
+    },
+    {
+      "swift": "DEUTDEFF",
+      "certificateId": "INTCERT-DEUTDEFF-20260525-51649A56",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/DEUTDEFF",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "1002050012345678"
+    },
+    {
+      "swift": "HBUKGB4B",
+      "certificateId": "INTCERT-HBUKGB4B-20260525-748791F0",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/HBUKGB4B",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "403516823456"
+    },
+    {
+      "swift": "INGBNL2A",
+      "certificateId": "INTCERT-INGBNL2A-20260525-6886A761",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/INGBNL2A",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "876543210987"
+    },
+    {
+      "swift": "IVESZAJJ",
+      "certificateId": "INTCERT-IVESZAJJ-20260525-CF9E621F",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/IVESZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "50023258486"
+    },
+    {
+      "swift": "NEDSZAJJ",
+      "certificateId": "INTCERT-NEDSZAJJ-20260525-96857EF6",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/NEDSZAJJ",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "19870727451"
+    },
+    {
+      "swift": "RABONL2U",
+      "certificateId": "INTCERT-RABONL2U-20260525-F9FBFC64",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/RABONL2U",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "315286624"
+    },
+    {
+      "swift": "WFBIUS6S",
+      "certificateId": "INTCERT-WFBIUS6S-20260525-8138E485",
+      "ok8of8": true,
+      "path": "deployments/sovereign_evidence/integration_certificates/WFBIUS6S",
+      "topologyApplied": true,
+      "topologyPngApplied": true,
+      "treasuryAccountNumber": "4942680135"
+    }
+  ]
+}

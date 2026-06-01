@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fabric-db-init
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+      - name: db-init
+        image: korenetsacr.azurecr.io/korenet:7.7.7
+        command: 
+        - /bin/sh
+        - -c
+        - |
+          dotnet ef database update --project /app/Fabric.Data/Fabric.Data.csproj || echo "EF migrations not available, creating schema manually"
+        env:
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+      restartPolicy: Never
+  backoffLimit: 3

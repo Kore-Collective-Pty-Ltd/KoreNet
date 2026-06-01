@@ -1,4 +1,4 @@
-﻿---
+---
 name: Inspector Gadget
 description: >
   Defensive audit and compliance coordinator for KoreNet. Reviews evidence packs, assesses
@@ -16,6 +16,12 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -31,20 +37,16 @@ tools:
     tool: eventbus.deadletter
   # -- filesystem (all tools) --
   - mcp: filesystem
+  # -- github-mcp (all tools) --
+  - mcp: github-mcp
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
-  # -- github-mcp --
-  - mcp: github-mcp
-    tool: github.getRepo
-  - mcp: github-mcp
-    tool: github.listPullRequests
-  - mcp: github-mcp
-    tool: github.listIssues
-  - mcp: github-mcp
-    tool: github.listWorkflowRuns
-  - mcp: github-mcp
-    tool: github.commentOnIssue
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -56,14 +58,22 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Identity
