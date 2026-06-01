@@ -2,21 +2,29 @@
 .SYNOPSIS
     Update all KoreNet fleet agent manifests with MCP tool integration.
 .DESCRIPTION
-    Reads agent-mcp-integration.json and updates each agent .agent.md file
+    Reads MCP integration config and updates each agent .agent.md file
     with the appropriate MCP server tool declarations based on profile and rules.
 .EXAMPLE
     .\update-agent-manifests.ps1
     .\update-agent-manifests.ps1 -DryRun
+    .\update-agent-manifests.ps1 -Profile production
 #>
 param(
-    [switch]$DryRun
+    [switch]$DryRun,
+    [ValidateSet('local', 'production')]
+    [string]$Profile = 'local'
 )
 
 $ErrorActionPreference = 'Stop'
 $ScriptDir = $PSScriptRoot
 $RootDir = Split-Path (Split-Path $ScriptDir -Parent) -Parent
 $AgentsDir = Join-Path $RootDir '.github\agents'
-$ConfigPath = Join-Path $ScriptDir 'agent-mcp-integration.json'
+
+$ConfigPath = if ($Profile -eq 'production') {
+    Join-Path $ScriptDir 'agent-mcp-integration.production.json'
+} else {
+    Join-Path $ScriptDir 'agent-mcp-integration.json'
+}
 
 if (-not (Test-Path $ConfigPath)) {
     Write-Error "Configuration not found: $ConfigPath"
@@ -25,9 +33,31 @@ if (-not (Test-Path $ConfigPath)) {
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 
+# Production hard gate: no localhost HTTP endpoints in publish profile.
+if ($Profile -eq 'production') {
+    $badServers = @()
+    foreach ($serverName in $config.mcpServers.PSObject.Properties.Name) {
+        $serverConfig = $config.mcpServers.$serverName
+        if ($serverConfig.url -and $serverConfig.url -match '^http://localhost') {
+            $badServers += $serverName
+        }
+        if ($serverConfig.healthEndpoint -and $serverConfig.healthEndpoint -match '^http://localhost') {
+            $badServers += "$serverName (healthEndpoint)"
+        }
+    }
+
+    if ($badServers.Count -gt 0) {
+        Write-Error "Production profile contains localhost MCP endpoints: $($badServers -join ', ')"
+        exit 1
+    }
+}
+
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  KoreNet Fleet Agent MCP Integration Updater" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Profile: $Profile" -ForegroundColor Cyan
+Write-Host "Config:  $ConfigPath" -ForegroundColor Cyan
 Write-Host ""
 
 $agentFiles = Get-ChildItem -Path $AgentsDir -Filter '*.agent.md' | Sort-Object Name
@@ -54,6 +84,16 @@ foreach ($file in $agentFiles) {
         
         $frontmatter = $matches[1]
         $body = $content -replace '(?s)^---\s*\n.+?\n---\n', ''
+
+        # Guard against legacy files that accidentally contain a second YAML
+        # frontmatter block at the start of the body. Keep only one canonical
+        # frontmatter section.
+        $body = [regex]::Replace(
+            $body,
+            '\A(?:---\s*\r?\n.*?\r?\n---\s*\r?\n?)+',
+            '',
+            [System.Text.RegularExpressions.RegexOptions]::Singleline
+        )
         
         # Determine which MCP servers this agent should have access to
         $mcpServers = @()

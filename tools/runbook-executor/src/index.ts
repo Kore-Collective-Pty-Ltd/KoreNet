@@ -49,6 +49,10 @@ type SovereignCutoverParams = {
   genesisBlockHash?: string;
 };
 
+function lookupGodmodeRunbook(runbookId: string): GodmodeExecutableRunbook | undefined {
+  return GODMODE_EXECUTABLE_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+}
+
 function dispatchSovereignCutoverV1(
   correlationId: string,
   confirmationPhrase: string,
@@ -222,6 +226,7 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     runbookId: result.runbookId,
     correlationId: result.correlationId,
     executedAt: result.executedAt,
+    scriptExitCode: result.script.exitCode,
   };
 }
 
@@ -295,13 +300,31 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
   'runbooks.listRegistered',
-  'List registered Emergency Payroll runbooks. Both are disabled for execution and observe-only until a later execution intent exists.',
+  'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
   async () => ({
     content: [
       {
         type: 'text',
-        text: JSON.stringify({ runbooks: EMERGENCY_PAYROLL_RUNBOOKS, count: EMERGENCY_PAYROLL_RUNBOOKS.length }),
+        text: JSON.stringify({
+          runbooks: [
+            ...EMERGENCY_PAYROLL_RUNBOOKS,
+            {
+              runbookId: GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID,
+              title: 'Global Vault Sync and Pairing Orchestrator',
+              executable: true,
+              executionPath: 'python-script',
+            },
+            ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
+              runbookId: runbook.runbookId,
+              title: runbook.title,
+              executable: true,
+              defaultDryRun: runbook.forceDryRun,
+              executionPath: 'python-script',
+            })),
+          ],
+          count: EMERGENCY_PAYROLL_RUNBOOKS.length + GODMODE_EXECUTABLE_RUNBOOKS.length + 1,
+        }),
       },
     ],
   })
