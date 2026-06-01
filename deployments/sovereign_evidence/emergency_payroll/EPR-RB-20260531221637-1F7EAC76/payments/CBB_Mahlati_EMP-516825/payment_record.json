@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-516825",
+  "beneficiaryName": "CBB Mahlati",
+  "amount": 832400.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-516825",
+    "amount": 832400.0,
+    "currency": "ZAR",
+    "holder": "CBB Mahlati",
+    "account": "1973026758",
+    "bic": "NEDSZAJJ",
+    "payable": true,
+    "email": "cawema@gmail.com"
+  },
+  "refreshReason": "new"
+}

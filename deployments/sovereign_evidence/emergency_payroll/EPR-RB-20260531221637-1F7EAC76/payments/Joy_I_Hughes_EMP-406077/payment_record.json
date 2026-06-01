@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-406077",
+  "beneficiaryName": "Joy I Hughes",
+  "amount": 68536.0,
+  "currency": "CAD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-406077",
+    "amount": 68536.0,
+    "currency": "CAD",
+    "holder": "Joy I Hughes",
+    "account": "8820597",
+    "bic": "CIBCCATT",
+    "payable": true,
+    "email": "joy.i.hughes@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

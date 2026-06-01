@@ -1,0 +1,67 @@
+{
+  "runbook": "EPR-RB-20260526102652-B86A8279",
+  "criteria": "status=SETTLED and bank_ack non-empty",
+  "count": 6,
+  "files": [
+    {
+      "employeeId": "EMP-001",
+      "employeeName": "Bryan Wayne Maiden",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260526102652-B86A8279-EMP-001",
+      "rail": "SAMOS_RTGS",
+      "payslip": "Bryan_Wayne_Maiden__Payslip.pdf",
+      "transaction": "Bryan_Wayne_Maiden__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    {
+      "employeeId": "EMP-002",
+      "employeeName": "David Andrew Ford",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260526102652-B86A8279-EMP-002",
+      "rail": "SAMOS_RTGS",
+      "payslip": "David_Andrew_Ford__Payslip.pdf",
+      "transaction": "David_Andrew_Ford__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    {
+      "employeeId": "EMP-005",
+      "employeeName": "Guy R Vandal",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-IBAN-AMD-AUTO-EMP-005",
+      "rail": "IBAN_AMD",
+      "payslip": "Guy_R_Vandal__Payslip.pdf",
+      "transaction": "Guy_R_Vandal__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    {
+      "employeeId": "EMP-004",
+      "employeeName": "Lara Lavi",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-UETR-AUTO-EMP-004",
+      "rail": "SWIFT_MX",
+      "payslip": "Lara_Lavi__Payslip.pdf",
+      "transaction": "Lara_Lavi__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    {
+      "employeeId": "EMP-006",
+      "employeeName": "Thabiso Morrison Mokoena",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-RTGS-SAMOS-BATCH-EPR-RB-20260526102652-B86A8279-EMP-006",
+      "rail": "SAMOS_RTGS",
+      "payslip": "Thabiso_Morrison_Mokoena__Payslip.pdf",
+      "transaction": "Thabiso_Morrison_Mokoena__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    },
+    {
+      "employeeId": "EMP-003",
+      "employeeName": "Zaheer Mohammed Sheikh",
+      "status": "SETTLED",
+      "bankAck": "ACK-AUTO-IBAN-AMD-AUTO-EMP-003",
+      "rail": "IBAN_AMD",
+      "payslip": "Zaheer_Mohammed_Sheikh__Payslip.pdf",
+      "transaction": "Zaheer_Mohammed_Sheikh__Transaction.pdf",
+      "transactionSourceFile": "Proof_of_Payment_STAMPED_SEALED.pdf"
+    }
+  ]
+}

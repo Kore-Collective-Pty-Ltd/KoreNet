@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-945150",
+  "beneficiaryName": "Neville S Peterson",
+  "amount": 813430.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-945150",
+    "amount": 813430.0,
+    "currency": "ZAR",
+    "holder": "Neville S Peterson",
+    "account": "635056403",
+    "bic": "SBZAZAJJXXX",
+    "payable": true,
+    "email": "nevildwesh1@gmail.com"
+  },
+  "refreshReason": "new"
+}
