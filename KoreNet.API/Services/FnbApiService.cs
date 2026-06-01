@@ -430,6 +430,54 @@ namespace KoreNet.API.Services
             return acks;
         }
 
+        public Task<FnbPaymentResult> SubmitRtcPaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default)
+            => SubmitDomesticPaymentAsync("rtc", "/v1/payments/rtc", request, cancellationToken);
+
+        public Task<FnbPaymentResult> SubmitImmediatePaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default)
+            => SubmitDomesticPaymentAsync("immediate", "/v1/payments/immediate", request, cancellationToken);
+
+        public Task<FnbPaymentResult> SubmitEftPaymentAsync(FnbRtcPaymentRequest request, CancellationToken cancellationToken = default)
+            => SubmitDomesticPaymentAsync("eft", "/v1/eft/payments", request, cancellationToken);
+
+        public Task<FnbPaymentResult> GetPaymentStatusAsync(string instructionId, CancellationToken cancellationToken = default)
+            => QueryDomesticPaymentAsync(
+                "status",
+                $"/v1/payments/status/{Uri.EscapeDataString(instructionId)}",
+                instructionId,
+                cancellationToken,
+                null,
+                null,
+                null);
+
+        public Task<FnbPaymentResult> GetPaymentHistoryAsync(
+            string? accountNumber,
+            DateTime? from,
+            DateTime? to,
+            CancellationToken cancellationToken = default)
+        {
+            var query = new List<string>();
+            if (!string.IsNullOrWhiteSpace(accountNumber))
+            {
+                query.Add($"accountNumber={Uri.EscapeDataString(accountNumber)}");
+            }
+            if (from is not null)
+            {
+                query.Add($"from={Uri.EscapeDataString(from.Value.ToString("O"))}");
+            }
+            if (to is not null)
+            {
+                query.Add($"to={Uri.EscapeDataString(to.Value.ToString("O"))}");
+            }
+
+            var path = "/v1/payments/history";
+            if (query.Count > 0)
+            {
+                path += "?" + string.Join("&", query);
+            }
+
+            return QueryDomesticPaymentAsync("history", path, accountNumber, cancellationToken, accountNumber, from, to);
+        }
+
         private static FnbIso20022InboundAckRequest MapStatusPayload(
             JsonElement node,
             string uetr,
@@ -446,6 +494,163 @@ namespace KoreNet.API.Services
                 Iso20022Xml = node.TryGetProperty("iso20022Xml", out var xml) ? xml.GetString() : null,
                 Source = source
             };
+        }
+
+        private async Task<FnbPaymentResult> SubmitDomesticPaymentAsync(
+            string channel,
+            string path,
+            FnbRtcPaymentRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var accessToken = await GetAccessTokenAsync();
+                var instructionId = request.InstructionId ?? request.CorrelationId ?? request.Uetr ?? Guid.NewGuid().ToString("N");
+                var initiatedBy = request.KoreId ?? _configuration["FnbApi:ServicePrincipal"] ?? "KORENET_API";
+
+                var payload = new
+                {
+                    instruction_id = instructionId,
+                    sender_account = request.SenderAccount,
+                    beneficiary_account = request.BeneficiaryAccount,
+                    beneficiary_name = request.BeneficiaryName,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    reference = request.Reference,
+                    uetr = request.Uetr,
+                    kore_id = request.KoreId,
+                    correlation_id = request.CorrelationId ?? instructionId,
+                    initiated_by = initiatedBy,
+                    channel = channel
+                };
+
+                var response = await SendJsonAsync(HttpMethod.Post, path, payload, accessToken, instructionId, ct);
+                return await BuildPaymentResultAsync(response, channel, instructionId, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FNB {Channel} submission failed for instruction {InstructionId}", channel, request.InstructionId ?? request.CorrelationId ?? request.Uetr);
+                return new FnbPaymentResult
+                {
+                    Success = false,
+                    InstructionId = request.InstructionId ?? request.CorrelationId ?? request.Uetr,
+                    Status = "FAILED",
+                    Error = ex.Message,
+                    Channel = channel.ToUpperInvariant(),
+                    HttpStatus = StatusCodes.Status502BadGateway
+                };
+            }
+        }
+
+        private async Task<FnbPaymentResult> QueryDomesticPaymentAsync(
+            string channel,
+            string path,
+            string? instructionId,
+            CancellationToken ct,
+            string? accountNumber,
+            DateTime? from,
+            DateTime? to)
+        {
+            try
+            {
+                var accessToken = await GetAccessTokenAsync();
+                var response = await SendJsonAsync(HttpMethod.Get, path, null, accessToken, instructionId ?? accountNumber ?? channel, ct);
+                return await BuildPaymentResultAsync(response, channel, instructionId ?? accountNumber, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FNB {Channel} query failed for instruction {InstructionId}", channel, instructionId ?? accountNumber);
+                return new FnbPaymentResult
+                {
+                    Success = false,
+                    InstructionId = instructionId ?? accountNumber,
+                    Status = "FAILED",
+                    Error = ex.Message,
+                    Channel = channel.ToUpperInvariant(),
+                    HttpStatus = StatusCodes.Status502BadGateway
+                };
+            }
+        }
+
+        private async Task<HttpResponseMessage> SendJsonAsync(
+            HttpMethod method,
+            string path,
+            object? payload,
+            string accessToken,
+            string requestId,
+            CancellationToken ct)
+        {
+            using var request = new HttpRequestMessage(method, path);
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+            request.Headers.TryAddWithoutValidation("X-Request-ID", requestId);
+            request.Headers.TryAddWithoutValidation("X-Idempotency-Key", requestId);
+
+            if (payload is not null)
+            {
+                var json = JsonSerializer.Serialize(payload);
+                request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            }
+
+            return await _httpClient.SendAsync(request, ct);
+        }
+
+        private static async Task<FnbPaymentResult> BuildPaymentResultAsync(
+            HttpResponseMessage response,
+            string channel,
+            string? instructionId,
+            CancellationToken ct)
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            JsonElement? rawJson = null;
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                try
+                {
+                    rawJson = JsonSerializer.Deserialize<JsonElement>(body);
+                }
+                catch
+                {
+                    rawJson = null;
+                }
+            }
+
+            var success = response.IsSuccessStatusCode;
+            var status = success ? TryReadString(rawJson, "status", "paymentStatus", "state", "result") ?? "SUBMITTED" : "FAILED";
+            var resolvedInstructionId = instructionId
+                ?? TryReadString(rawJson, "instructionId", "instruction_id", "paymentId", "payment_id", "id");
+
+            return new FnbPaymentResult
+            {
+                Success = success,
+                InstructionId = resolvedInstructionId,
+                Status = status,
+                Error = success ? null : $"FNB API error ({response.StatusCode}): {body}",
+                Channel = TryReadString(rawJson, "channel") ?? channel.ToUpperInvariant(),
+                HttpStatus = (int)response.StatusCode,
+                Raw = rawJson is { } value ? value : body
+            };
+        }
+
+        private static string? TryReadString(JsonElement? element, params string[] names)
+        {
+            if (element is not JsonElement json || json.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            foreach (var name in names)
+            {
+                if (json.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.String)
+                {
+                    var value = prop.GetString();
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        return value;
+                    }
+                }
+            }
+
+            return null;
         }
 
         private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer")

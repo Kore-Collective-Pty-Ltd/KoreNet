@@ -191,6 +191,30 @@ static async Task WriteSwaggerOpenApiJsonAsync(HttpContext context, string fastA
     await context.Response.WriteAsync(root.ToJsonString(), context.RequestAborted);
 }
 
+static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context, string fastApiUpstream)
+{
+    var clientFactory = context.RequestServices.GetRequiredService<IHttpClientFactory>();
+    var client = clientFactory.CreateClient();
+
+    foreach (var candidatePath in new[] { "/openapi.json", "/api/openapi.json" })
+    {
+        var upstreamUri = new Uri(new Uri(fastApiUpstream), candidatePath);
+        using var response = await client.GetAsync(upstreamUri, context.RequestAborted);
+        if (!response.IsSuccessStatusCode)
+        {
+            continue;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status200OK;
+        context.Response.ContentType = "application/json; charset=utf-8";
+        await using var stream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
+        await stream.CopyToAsync(context.Response.Body, context.RequestAborted);
+        return true;
+    }
+
+    return false;
+}
+
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
 if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
 {
@@ -2499,8 +2523,38 @@ app.Use(async (context, next) =>
         (string.Equals(path, "/swagger/v1/swagger.json", StringComparison.OrdinalIgnoreCase) ||
          string.Equals(path, "/swagger/openbanking/swagger.json", StringComparison.OrdinalIgnoreCase)))
     {
-        await WriteSwaggerOpenApiJsonAsync(context, fastApiUpstream, path.Contains("openbanking", StringComparison.OrdinalIgnoreCase));
-        return;
+        try
+        {
+            await WriteSwaggerOpenApiJsonAsync(context, fastApiUpstream, path.Contains("openbanking", StringComparison.OrdinalIgnoreCase));
+            return;
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            var logger = context.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("SwaggerOpenApiProxy");
+            logger.LogWarning(ex,
+                "Swagger OpenAPI transform failed for path {Path}. Attempting raw upstream OpenAPI fallback.",
+                path);
+
+            try
+            {
+                if (!context.Response.HasStarted && await TryWriteRawUpstreamOpenApiJsonAsync(context, fastApiUpstream))
+                {
+                    return;
+                }
+            }
+            catch (Exception rawFallbackEx)
+            {
+                logger.LogWarning(rawFallbackEx,
+                    "Raw upstream OpenAPI fallback failed for path {Path}. Falling back to local Swashbuckle document generation.",
+                    path);
+            }
+        }
     }
 
     await next();
