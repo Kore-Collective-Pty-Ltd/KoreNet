@@ -31,6 +31,7 @@ import os
 import threading
 import time
 import uuid
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -163,6 +164,7 @@ AFRICAN_NATIONS = [
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
     import hmac as _hmac
+
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORE_LICK_HMAC_KEY")
@@ -176,13 +178,28 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
         )
         try:
             import json as _j_lick
+
             _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-            _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+            _hub = os.environ.get(
+                "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+            )
             if _conn:
-                from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
-                _pl = _j_lick.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "sovereign_persona_fleet._lick_sign"}).encode()
+                from azure.eventhub import EventData as _EHD
+                from azure.eventhub import (
+                    EventHubProducerClient as _EHP,  # type: ignore
+                )
+
+                _pl = _j_lick.dumps(
+                    {
+                        "event_type": "LICK_KEY_MISSING",
+                        "severity": "CRITICAL",
+                        "source": "sovereign_persona_fleet._lick_sign",
+                    }
+                ).encode()
                 with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
-                    _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+                    _b = _ehc.create_batch()
+                    _b.add(_EHD(_pl))
+                    _ehc.send_batch(_b)
         except Exception:
             pass  # Absolute last-resort EH emit
         raise RuntimeError(
@@ -190,9 +207,7 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
             "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
         )
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return (
-        _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest()
-    )
+    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest()
 
 
 def _utcnow() -> str:
@@ -240,8 +255,14 @@ class PersonaActionResult:
         }
 
 
-class _BaseSovereignPersona:
-    """Base class for all sovereign personas."""
+class _BaseSovereignPersona(ABC):
+    """Base class for all sovereign personas.
+
+    Formal ABC — instantiating the base directly is rejected at ``__init__``
+    time. Each concrete persona (AdmiralTogo, CaptainBenton, LordVader,
+    Hachiko, BryanFury) must implement :meth:`execute` with real LICK-signed
+    HTTP calls against the sovereign API; no stubs, no simulations.
+    """
 
     PERSONA_NAME: str = "SOVEREIGN_PERSONA"
     PERSONA_TITLE: str = "Sovereign Persona"
@@ -333,8 +354,15 @@ class _BaseSovereignPersona:
         )
         self._perpetual_thread.start()
 
+    @abstractmethod
     def execute(self) -> PersonaActionResult:
-        raise NotImplementedError
+        """Run the persona's one-shot sovereign action.
+
+        Concrete personas must perform the real action (HTTP POST to the
+        sovereign API, LICK-sign the payload, drop evidence under
+        :data:`EVIDENCE_DIR`, append to ``self.action_log``) and return a
+        :class:`PersonaActionResult` describing the outcome. No stubs.
+        """
 
 
 # ─── Admiral Togo ─────────────────────────────────────────────────────────────
