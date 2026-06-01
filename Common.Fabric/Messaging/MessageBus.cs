@@ -106,9 +106,16 @@ namespace Common.Fabric.Messaging
                     logger.LogCritical(msg);
                     throw new InvalidOperationException(msg);
                 }
+                // Note on wording: in Development the constructor returns successfully (no throw),
+                // but any subsequent PublishAsync / RequestAsync / SubscribeAsync call still throws
+                // InvalidOperationException because _isConnected==false. The intent of "offline mode"
+                // here is "the constructor will not fail-fast in Development" — it is NOT "publish
+                // calls will silently no-op". A consumer that catches the throw can keep running
+                // without a bus, but the bus call itself never silently succeeds.
                 logger.LogWarning(
                     "MessageBus: No Azure Service Bus FQDN or managed connection string configured; " +
-                    "running in Development offline mode (publish/subscribe become no-ops). " +
+                    "constructor will not fail-fast in Development, but every publish/subscribe " +
+                    "call will throw InvalidOperationException (no silent no-op). " +
                     "This mode is NOT permitted in Production and will throw on startup.");
             }
         }
