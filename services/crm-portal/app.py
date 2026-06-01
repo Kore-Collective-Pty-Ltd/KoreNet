@@ -4904,7 +4904,7 @@ def run_payroll():
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
       value_date    â€“ DD/MM/YYYY date  (defaults to today)
-            payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=RTGS with PASA fallback, non-ZAR=SWIFT MX)
+            payment_type  â€“ 'AUTO'|'RTGS'|'PASA_EFT'|'SWIFT_MX' (AUTO: ZAR=RTGS with PASA fallback, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
@@ -5123,7 +5123,8 @@ def run_payroll():
                             )
                         )
                     else:
-                        dispatch_ref = f"EFT-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                        domestic_leg = route["payment_type"].replace("_", "")
+                        dispatch_ref = f"{domestic_leg}-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
                         raw_message = _build_payroll_eft_instruction(
                             run_ref=run_ref,
                             employee_id=emp["employee_id"],
@@ -5138,9 +5139,15 @@ def run_payroll():
                             sovereign_stack=sovereign_stack,
                             purpose_code=purpose_code,
                             from_account=from_account,
+                            message_type=route["message_type"],
+                            rail=route["rail"],
+                            settlement_type=route["settlement_type"],
                         )
                         dispatch_status = "EFT_AUDITED"
-                        api_response = "Domestic ZAR EFT instruction audit-anchored; no SWIFT dispatch"
+                        api_response = (
+                            f"Domestic ZAR {route['payment_type']} instruction audit-anchored; "
+                            "no SWIFT dispatch"
+                        )
 
                     await _log_mt199_to_db(
                         conn,
@@ -5325,6 +5332,13 @@ def run_payroll():
             "totals_by_currency": totals_by_currency,
             "route_counts": route_counts,
             "routing_policy": "ZAR:RTGS(PASA_FALLBACK);NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
+            "control_plane": {
+                "local_payment_type_default": "RTGS",
+                "local_payment_type_fallback": "PASA_EFT",
+                "event_bus_topic": os.getenv(
+                    "KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events"
+                ),
+            },
             "unlock_parameter": unlock_parameter,
             "emergency_mode": emergency_mode,
             "esc_enabled": esc_enabled,
@@ -5354,6 +5368,29 @@ def run_payroll():
         }
         if purpose_warning:
             response["purpose_code_warning"] = purpose_warning
+        _publish_payroll_control_event(
+            {
+                "event": "payroll.control.run.completed",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "run_ref": run_ref,
+                "correlation_id": correlation_id,
+                "period_label": period_label,
+                "value_date": value_date_display,
+                "total_paid": len(paid),
+                "total_skipped": len(skipped),
+                "totals_by_currency": totals_by_currency,
+                "route_counts": route_counts,
+                "local_payment_type_default": "RTGS",
+                "local_payment_type_fallback": "PASA_EFT",
+                "esc_enabled": esc_enabled,
+                "atomic_settlement": atomic_settlement,
+                "payment_mirroring": payment_mirroring,
+                "koresafe_wallet_label": requested_koresafe_wallet_label,
+                "event_bus_topic": os.getenv(
+                    "KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events"
+                ),
+            }
+        )
         return response
 
     try:
@@ -15812,8 +15849,21 @@ def _resolve_payroll_route(
 ) -> dict:
     ccy = _normalize_payroll_currency(currency)
     requested_payment_type = (requested_payment_type or "AUTO").strip().upper()
-    if requested_payment_type not in {"AUTO", "EFT", "SWIFT", "SWIFT_MX"}:
+    if requested_payment_type not in {
+        "AUTO",
+        "RTGS",
+        "PASA_EFT",
+        "PASA",
+        "EFT",
+        "SWIFT",
+        "SWIFT_MX",
+    }:
         raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
+
+    if requested_payment_type == "PASA":
+        requested_payment_type = "PASA_EFT"
+    if requested_payment_type == "EFT":
+        requested_payment_type = "PASA_EFT"
 
     selected = _normalize_selected_payroll_rails(selected_rails)
     allowed_rails = set(selected) if selected else {"RTGS", "PASA_EFT", "SWIFT_MX"}
@@ -15822,14 +15872,14 @@ def _resolve_payroll_route(
         # Prefer RTGS for local ZAR payroll execution; PASA-EFT remains fallback.
         if "RTGS" in allowed_rails:
             return {
-                "payment_type": "EFT",
+                "payment_type": "RTGS",
                 "message_type": "RTGS",
                 "rail": "RTGS",
                 "settlement_type": "DOMESTIC_ZAR_RTGS",
             }
         if "PASA_EFT" in allowed_rails:
             return {
-                "payment_type": "EFT",
+                "payment_type": "PASA_EFT",
                 "message_type": "EFT",
                 "rail": "PASA_EFT",
                 "settlement_type": "DOMESTIC_ZAR_EFT",
@@ -15856,10 +15906,28 @@ def _resolve_payroll_route(
                 "rail": "SWIFT_MX",
                 "settlement_type": "T+0_SWIFT_MX",
             }
+        if requested_payment_type == "RTGS":
+            if "RTGS" not in allowed_rails:
+                raise ValueError("Selected rails do not allow RTGS for ZAR payroll")
+            return {
+                "payment_type": "RTGS",
+                "message_type": "RTGS",
+                "rail": "RTGS",
+                "settlement_type": "DOMESTIC_ZAR_RTGS",
+            }
+        if requested_payment_type == "PASA_EFT":
+            if "PASA_EFT" not in allowed_rails:
+                raise ValueError("Selected rails do not allow PASA_EFT for ZAR payroll")
+            return {
+                "payment_type": "PASA_EFT",
+                "message_type": "EFT",
+                "rail": "PASA_EFT",
+                "settlement_type": "DOMESTIC_ZAR_EFT",
+            }
         return _local_zar_route()
 
-    if requested_payment_type in {"EFT"}:
-        raise ValueError("Non-ZAR payroll cannot use EFT; select SWIFT_MX")
+    if requested_payment_type in {"RTGS", "PASA_EFT"}:
+        raise ValueError("Non-ZAR payroll cannot use RTGS/PASA_EFT; select SWIFT_MX")
     if "SWIFT_MX" not in allowed_rails:
         raise ValueError("Selected rails do not allow SWIFT_MX for non-ZAR payroll")
     return {
@@ -15937,11 +16005,14 @@ def _build_payroll_eft_instruction(
     sovereign_stack: dict,
     purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
     from_account: str = "",
+    message_type: str = "RTGS",
+    rail: str = "RTGS",
+    settlement_type: str = "DOMESTIC_ZAR_RTGS",
 ) -> str:
     instruction = {
-        "message_type": "EFT",
-        "rail": "PASA_EFT",
-        "settlement_type": "DOMESTIC_ZAR_EFT",
+        "message_type": message_type,
+        "rail": rail,
+        "settlement_type": settlement_type,
         "run_ref": run_ref,
         "employee_id": employee_id,
         "employee_name": employee_name,
@@ -15960,6 +16031,35 @@ def _build_payroll_eft_instruction(
         "stubs_emitted": False,
     }
     return json.dumps(instruction, sort_keys=True)
+
+
+def _publish_payroll_control_event(payload: dict) -> None:
+    """Best-effort payroll control-plane event emission to Azure Service Bus."""
+    conn = (
+        os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("AZURE_SERVICE_BUS_CONNECTION_STRING")
+        or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("SERVICEBUS_CONNECTION_STRING")
+    )
+    if not conn or "${" in conn:
+        return
+    topic = os.getenv("KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events")
+    try:
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        client = ServiceBusClient.from_connection_string(conn)
+        with client:
+            sender = client.get_topic_sender(topic_name=topic)
+            with sender:
+                sender.send_messages(
+                    ServiceBusMessage(
+                        body=json.dumps(payload, sort_keys=True),
+                        content_type="application/json",
+                        subject="payroll.control.run.completed",
+                    )
+                )
+    except Exception as exc:
+        log.warning("Payroll eventbus publish skipped: %s", exc)
 
 
 def _build_payroll_pacs008(
