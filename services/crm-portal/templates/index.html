@@ -3494,10 +3494,6 @@ async function confirmRunPayroll() {
       <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
       <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
       <div class="form-group">
-        <label><input type="checkbox" id="pr-emergency" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Emergency execution mode</label>
-        <p class="field-note" style="margin-top:6px">Use for emergency payroll execution and priority operator handling.</p>
-      </div>
-      <div class="form-group">
         <label><input type="checkbox" id="pr-esc" style="width:auto;accent-color:var(--accent);margin-right:8px"/> ESC settlement controls</label>
         <p class="field-note" style="margin-top:6px">Attach escrow/ESC compliance settlement metadata to this payroll run.</p>
       </div>
@@ -3524,7 +3520,6 @@ async function confirmRunPayroll() {
         <p class="field-note">Use Ctrl/Cmd + click to select multiple rails. Local ZAR prefers RTGS, then PASA rails fallback.</p>
       </div>
     </div>`, async () => {
-    const emergencyMode = !!(document.getElementById('pr-emergency') && document.getElementById('pr-emergency').checked);
     const escEnabled = !!(document.getElementById('pr-esc') && document.getElementById('pr-esc').checked);
     const atomicSettlement = !!(document.getElementById('pr-atomic') && document.getElementById('pr-atomic').checked);
     const paymentMirroring = !!(document.getElementById('pr-mirror') && document.getElementById('pr-mirror').checked);
@@ -3537,7 +3532,6 @@ async function confirmRunPayroll() {
       payment_type: v('pr-ptype'),
       selected_rails: selectedRails,
       unlock_parameter: true,
-      emergency_mode: emergencyMode,
       esc_enabled: escEnabled,
       atomic_settlement: atomicSettlement,
       payment_mirroring: paymentMirroring,
