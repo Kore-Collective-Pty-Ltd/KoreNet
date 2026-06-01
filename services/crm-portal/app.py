@@ -4396,20 +4396,38 @@ def _payroll_locked_policy_response() -> dict:
 
 def _reject_locked_payroll_overrides(body: dict) -> None:
     """Reject client attempts to override locked payroll policy fields."""
+    locked_purpose_code = _effective_locked_payroll_purpose_code()
     if body.get("payroll_config_locked") is False:
         raise ValueError("payroll_config_locked cannot be disabled via API")
     if "purpose_code" in body and str(body.get("purpose_code") or "").upper() not in (
         "",
-        SOVEREIGN_SALARY_PURPOSE_CODE,
+        locked_purpose_code,
     ):
         raise ValueError(
-            f"purpose_code is locked to {SOVEREIGN_SALARY_PURPOSE_CODE} for sovereign salary"
+            f"purpose_code is locked to {locked_purpose_code} for sovereign salary"
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
         raise ValueError(
             "payslip_template is locked to Payslip_Template.docx"
         )
+
+
+def _effective_locked_payroll_purpose_code() -> str:
+    """Resolve the active locked purpose code from policy, falling back to env default."""
+    policy = _payroll_locked_policy_response()
+    configured = str(
+        policy.get("sovereign_salary_purpose_code") or SOVEREIGN_SALARY_PURPOSE_CODE
+    ).strip().upper()
+    return configured or SOVEREIGN_SALARY_PURPOSE_CODE
+
+
+def _bool_from_payload(value, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -4886,7 +4904,7 @@ def run_payroll():
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
       value_date    â€“ DD/MM/YYYY date  (defaults to today)
-      payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
+            payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=RTGS with PASA fallback, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
@@ -4907,11 +4925,7 @@ def run_payroll():
     override_ccy = body.get("currency")
 
     raw_unlock_parameter = body.get("unlock_parameter", body.get("unlock_parameters"))
-    unlock_parameter = (
-        str(raw_unlock_parameter).strip().lower() in {"1", "true", "yes", "on"}
-        if raw_unlock_parameter is not None
-        else False
-    )
+    unlock_parameter = _bool_from_payload(raw_unlock_parameter, default=False)
 
     raw_selected_rails = body.get("selected_rails", body.get("rails"))
     try:
@@ -4919,13 +4933,28 @@ def run_payroll():
     except ValueError as exc:
         return _err(str(exc))
 
+    locked_purpose_code = _effective_locked_payroll_purpose_code()
+
     purpose_warning = None
     requested_purpose_code = str(body.get("purpose_code") or "").strip().upper()
-    if requested_purpose_code and requested_purpose_code != SOVEREIGN_SALARY_PURPOSE_CODE:
+    if requested_purpose_code and requested_purpose_code != locked_purpose_code:
         purpose_warning = (
             f"purpose_code '{requested_purpose_code}' ignored; locked to "
-            f"{SOVEREIGN_SALARY_PURPOSE_CODE}"
+            f"{locked_purpose_code}"
         )
+
+    raw_emergency_mode = body.get("emergency_mode", body.get("emergency", False))
+    emergency_mode = _bool_from_payload(raw_emergency_mode, default=False)
+    esc_enabled = _bool_from_payload(body.get("esc_enabled", body.get("esc", False)))
+    atomic_settlement = _bool_from_payload(
+        body.get("atomic_settlement", body.get("atomic", False))
+    )
+    payment_mirroring = _bool_from_payload(
+        body.get("payment_mirroring", body.get("mirror_to_koresafe", False))
+    )
+    requested_koresafe_wallet_label = str(
+        body.get("koresafe_wallet_label") or "KoreSafe Payroll Mirror Wallet"
+    ).strip()
 
     sanitized_locked_body = {k: v for k, v in body.items() if k != "purpose_code"}
     try:
@@ -4949,6 +4978,30 @@ def run_payroll():
                 "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
             )
             payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
+            koresafe_wallet = None
+            if payment_mirroring:
+                koresafe_wallet = await conn.fetchrow(
+                    "SELECT * FROM crm_wallets WHERE label=$1 ORDER BY created_at DESC LIMIT 1",
+                    requested_koresafe_wallet_label,
+                )
+                if not koresafe_wallet and not dry_run:
+                    wallet_address = (
+                        f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
+                        f"{run_ref.lower()}"
+                    )
+                    koresafe_wallet = await conn.fetchrow(
+                        """INSERT INTO crm_wallets
+                           (wallet_address, wallet_type, network, currency, balance, label, status)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7)
+                           RETURNING *""",
+                        wallet_address,
+                        "KORESAFE",
+                        "KORENET",
+                        "MULTI",
+                        0.0,
+                        requested_koresafe_wallet_label,
+                        "ACTIVE",
+                    )
             employees = await conn.fetch(
                 "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
             )
@@ -5033,12 +5086,13 @@ def run_payroll():
                     _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
                 sovereign_stack = _payroll_sovereign_stack(correlation_id)
-                purpose_code = SOVEREIGN_SALARY_PURPOSE_CODE
+                purpose_code = locked_purpose_code
                 from_account = _payroll_source_account(currency, payroll_vault_dict)
                 to_account = dest_account
                 narrative = (
                     f"Salary {period_label} â€” {emp['full_name']} ({emp['position']}) "
                     f"| PURPOSE {purpose_code} | {route['rail']} | {route['message_type']} | "
+                    f"ESC {'ON' if esc_enabled else 'OFF'} | ATOMIC {'ON' if atomic_settlement else 'OFF'} | "
                     f"FROM {from_account} TO {_mask_account_number(to_account)} | "
                     f"FULL SOVEREIGN STACK {sovereign_stack['stack_ref']} | "
                     f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
@@ -5134,6 +5188,42 @@ def run_payroll():
                         sovereign_reg,
                     )
 
+                mirror_tx_hash = None
+                if payment_mirroring:
+                    wallet_address = (
+                        (koresafe_wallet["wallet_address"] if koresafe_wallet else "")
+                        or (
+                            f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
+                            f"{run_ref.lower()}"
+                        )
+                    )
+                    if not dry_run:
+                        mirror_tx_hash = "0x" + secrets.token_hex(32)
+                        await conn.execute(
+                            """INSERT INTO crm_crypto_transactions
+                               (tx_hash, tx_type, wallet_address, asset, currency, amount, network,
+                                counterparty_address, beneficiary_id, payment_ref, notes, status)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+                               ON CONFLICT (tx_hash) DO NOTHING""",
+                            mirror_tx_hash,
+                            "MIRROR",
+                            wallet_address,
+                            currency,
+                            currency,
+                            amount,
+                            "KORENET_SETTLEMENT",
+                            to_account,
+                            str(ben_uuid) if ben_uuid else None,
+                            payment_ref,
+                            (
+                                f"Payroll mirror | run_ref={run_ref} | payment_ref={payment_ref} | "
+                                f"esc={str(esc_enabled).lower()} | atomic={str(atomic_settlement).lower()}"
+                            ),
+                            "PENDING",
+                        )
+                    else:
+                        mirror_tx_hash = f"dry-mirror-{run_ref.lower()}-{emp['employee_id'].lower()}"
+
                 paid.append(
                     {
                         "employee_id": emp["employee_id"],
@@ -5145,6 +5235,8 @@ def run_payroll():
                         "message_type": route["message_type"],
                         "rail": route["rail"],
                         "settlement_type": route["settlement_type"],
+                        "esc_enabled": esc_enabled,
+                        "atomic_settlement": atomic_settlement,
                         "value_date": value_date_display,
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
@@ -5156,6 +5248,18 @@ def run_payroll():
                         "sovereign_stack": sovereign_stack,
                         "sovereign_compensated": True,
                         "stubs_emitted": False,
+                        "mirrored_to_koresafe": payment_mirroring,
+                        "koresafe_wallet": (
+                            koresafe_wallet["label"]
+                            if koresafe_wallet
+                            else requested_koresafe_wallet_label
+                        ),
+                        "koresafe_wallet_address": (
+                            koresafe_wallet["wallet_address"]
+                            if koresafe_wallet
+                            else None
+                        ),
+                        "mirror_tx_hash": mirror_tx_hash,
                     }
                 )
 
@@ -5186,7 +5290,12 @@ def run_payroll():
                     run_by,
                     (
                         f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False "
-                        f"routing=ZAR:EFT,NON_ZAR:SWIFT_MX stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN"
+                        f"routing=ZAR:RTGS(PASA_FALLBACK),NON_ZAR:SWIFT_MX "
+                        f"stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN "
+                        f"emergency_mode={str(emergency_mode).lower()} "
+                        f"esc_enabled={str(esc_enabled).lower()} "
+                        f"atomic_settlement={str(atomic_settlement).lower()} "
+                        f"payment_mirroring={str(payment_mirroring).lower()}"
                     ),
                 )
 
@@ -5215,10 +5324,24 @@ def run_payroll():
             "total_amount_usd": total_paid,
             "totals_by_currency": totals_by_currency,
             "route_counts": route_counts,
-            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
+            "routing_policy": "ZAR:RTGS(PASA_FALLBACK);NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
             "unlock_parameter": unlock_parameter,
+            "emergency_mode": emergency_mode,
+            "esc_enabled": esc_enabled,
+            "atomic_settlement": atomic_settlement,
+            "payment_mirroring": payment_mirroring,
+            "koresafe_wallet_label": (
+                koresafe_wallet["label"]
+                if payment_mirroring and koresafe_wallet
+                else requested_koresafe_wallet_label
+            ),
+            "koresafe_wallet_address": (
+                koresafe_wallet["wallet_address"]
+                if payment_mirroring and koresafe_wallet
+                else None
+            ),
             "selected_rails": selected_rails,
-            "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "purpose_code": locked_purpose_code,
             "payslip_template": payslip_template_locked,
             "payroll_policy": _payroll_locked_policy_response(),
             "sovereign_registration": sovereign_reg,
@@ -15671,6 +15794,10 @@ def _normalize_selected_payroll_rails(raw_rails) -> list[str]:
             rail = "SWIFT_MX"
         if rail == "EFT":
             rail = "PASA_EFT"
+        if rail in {"PASA", "PASA_RAIL", "PASA_RAILS", "PASA_NODE", "PASA_NODES"}:
+            rail = "PASA_EFT"
+        if rail in {"PASA_RTGS", "SAMOS", "ZA_RTGS"}:
+            rail = "RTGS"
         if rail not in normalized:
             normalized.append(rail)
     return normalized
@@ -15689,16 +15816,29 @@ def _resolve_payroll_route(
         raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
 
     selected = _normalize_selected_payroll_rails(selected_rails)
-    allowed_rails = set(selected) if selected else {"PASA_EFT", "SWIFT_MX"}
+    allowed_rails = set(selected) if selected else {"RTGS", "PASA_EFT", "SWIFT_MX"}
 
-    if not unlock_parameter:
-        if ccy == "ZAR":
+    def _local_zar_route() -> dict:
+        # Prefer RTGS for local ZAR payroll execution; PASA-EFT remains fallback.
+        if "RTGS" in allowed_rails:
+            return {
+                "payment_type": "EFT",
+                "message_type": "RTGS",
+                "rail": "RTGS",
+                "settlement_type": "DOMESTIC_ZAR_RTGS",
+            }
+        if "PASA_EFT" in allowed_rails:
             return {
                 "payment_type": "EFT",
                 "message_type": "EFT",
                 "rail": "PASA_EFT",
                 "settlement_type": "DOMESTIC_ZAR_EFT",
             }
+        raise ValueError("No supported local ZAR rails selected; require RTGS or PASA_EFT")
+
+    if not unlock_parameter:
+        if ccy == "ZAR":
+            return _local_zar_route()
         return {
             "payment_type": "SWIFT_MX",
             "message_type": "pacs.008.001.08",
@@ -15716,21 +15856,7 @@ def _resolve_payroll_route(
                 "rail": "SWIFT_MX",
                 "settlement_type": "T+0_SWIFT_MX",
             }
-        if "PASA_EFT" in allowed_rails:
-            return {
-                "payment_type": "EFT",
-                "message_type": "EFT",
-                "rail": "PASA_EFT",
-                "settlement_type": "DOMESTIC_ZAR_EFT",
-            }
-        if "SWIFT_MX" in allowed_rails:
-            return {
-                "payment_type": "SWIFT_MX",
-                "message_type": "pacs.008.001.08",
-                "rail": "SWIFT_MX",
-                "settlement_type": "T+0_SWIFT_MX",
-            }
-        raise ValueError("No supported payroll rails selected for ZAR")
+        return _local_zar_route()
 
     if requested_payment_type in {"EFT"}:
         raise ValueError("Non-ZAR payroll cannot use EFT; select SWIFT_MX")
