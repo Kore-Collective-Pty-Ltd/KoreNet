@@ -41,54 +41,54 @@ namespace KoreNetMobileApp.Services
             _moduleRegistry["korenet-api"] = new ModuleEndpoint("KoreNet API Gateway", "https://api.korenet.cloud/api/v1", "Bearer", ModuleCategory.Core);
             _moduleRegistry["fabric-data"] = new ModuleEndpoint("Fabric Data gRPC", "https://fabric.korenet.cloud:443", "gRPC", ModuleCategory.Core);
             _moduleRegistry["korevault"] = new ModuleEndpoint("KoreVault", "https://vault.korenet.cloud/api/v1", "Bearer", ModuleCategory.Core);
-            
+
             // Identity & Authentication
             _moduleRegistry["koreid"] = new ModuleEndpoint("KoreID Identity", "https://id.korenet.cloud/api/v1", "Bearer", ModuleCategory.Identity);
             _moduleRegistry["passport"] = new ModuleEndpoint("Passport Service", "https://passport.korenet.cloud/api/v1", "Bearer", ModuleCategory.Identity);
             _moduleRegistry["korehq"] = new ModuleEndpoint("KoreHQ Admin", "https://hq.korenet.cloud/api/v1", "Bearer", ModuleCategory.Identity);
             _moduleRegistry["admin"] = new ModuleEndpoint("Admin Portal", "https://admin.korenet.cloud/api/v1", "Bearer", ModuleCategory.Identity);
-            
+
             // Financial Services
             _moduleRegistry["settlement"] = new ModuleEndpoint("Settlement Service", "https://settlement.korenet.cloud/api/v1", "Bearer", ModuleCategory.Financial);
             _moduleRegistry["treasury"] = new ModuleEndpoint("Treasury Operations", "https://treasury.korenet.cloud/api/v1", "Bearer", ModuleCategory.Financial);
             _moduleRegistry["escrow"] = new ModuleEndpoint("Escrow Smart Contract", "https://escrow.korenet.cloud/api/v1", "Bearer", ModuleCategory.Financial);
             _moduleRegistry["kesf"] = new ModuleEndpoint("KESF Escrow Facility", "https://kesf.korenet.cloud/api/v1", "Bearer", ModuleCategory.Financial);
             _moduleRegistry["quest"] = new ModuleEndpoint("Quest Payment Engine", "https://quest.korenet.cloud/api/v1", "Bearer", ModuleCategory.Financial);
-            
+
             // Ledger Systems
             _moduleRegistry["koreledger"] = new ModuleEndpoint("KoreLedger", "https://ledger.korenet.cloud/api/v1", "Bearer", ModuleCategory.Ledger);
             _moduleRegistry["coreledger"] = new ModuleEndpoint("CoreLedger", "https://coreledger.korenet.cloud/api/v1", "Bearer", ModuleCategory.Ledger);
             _moduleRegistry["ull"] = new ModuleEndpoint("Universal Ledger Layer", "https://ull.korenet.cloud/api/v1", "Bearer", ModuleCategory.Ledger);
             _moduleRegistry["ual"] = new ModuleEndpoint("Universal Account Layer", "https://ual.korenet.cloud/api/v1", "Bearer", ModuleCategory.Ledger);
             _moduleRegistry["ubl"] = new ModuleEndpoint("Universal Balance Layer", "https://ubl.korenet.cloud/api/v1", "Bearer", ModuleCategory.Ledger);
-            
+
             // Blockchain & Oracle
             _moduleRegistry["blockchain"] = new ModuleEndpoint("Blockchain Services", "https://blockchain.korenet.cloud/api/v1", "Bearer", ModuleCategory.Blockchain);
-            _moduleRegistry["koreoracle"] = new ModuleEndpoint("KoreOracle", "https://oracle.korenet.cloud/api/v1", "Bearer", ModuleCategory.Blockchain);
+            _moduleRegistry["koreoracle"] = new ModuleEndpoint("KoreOracle", "https://koreoracle.korenet.cloud/api/v1", "Bearer", ModuleCategory.Blockchain);
             _moduleRegistry["symbolic"] = new ModuleEndpoint("Symbolic Engine", "https://symbolic.korenet.cloud/api/v1", "Bearer", ModuleCategory.Blockchain);
-            
+
             // Routing & Orchestration
             _moduleRegistry["korerouter"] = new ModuleEndpoint("KoreRouter", "https://router.korenet.cloud/api/v1", "Bearer", ModuleCategory.Orchestration);
             _moduleRegistry["koreorchestrator"] = new ModuleEndpoint("KoreOrchestrator", "https://orchestrator.korenet.cloud/api/v1", "Bearer", ModuleCategory.Orchestration);
             _moduleRegistry["korenation"] = new ModuleEndpoint("KoreNation", "https://nation.korenet.cloud/api/v1", "Bearer", ModuleCategory.Orchestration);
             _moduleRegistry["korenow"] = new ModuleEndpoint("KoreNow Real-time", "https://now.korenet.cloud/api/v1", "Bearer", ModuleCategory.Orchestration);
             _moduleRegistry["korepulse"] = new ModuleEndpoint("KorePulse Monitoring", "https://pulse.korenet.cloud/api/v1", "Bearer", ModuleCategory.Orchestration);
-            
+
             // Compliance & Audit
             _moduleRegistry["compliance"] = new ModuleEndpoint("Compliance Module", "https://compliance.korenet.cloud/api/v1", "Bearer", ModuleCategory.Compliance);
             _moduleRegistry["audit"] = new ModuleEndpoint("Audit Service", "https://audit.korenet.cloud/api/v1", "Bearer", ModuleCategory.Compliance);
             _moduleRegistry["global"] = new ModuleEndpoint("Global Compliance", "https://global.korenet.cloud/api/v1", "Bearer", ModuleCategory.Compliance);
-            
+
             // AI/ML & Analytics
             _moduleRegistry["hummingbird"] = new ModuleEndpoint("Hummingbird AI", "https://hummingbird.korenet.cloud/api/v1", "Bearer", ModuleCategory.AI);
             _moduleRegistry["ai-ml"] = new ModuleEndpoint("AI/ML Engine", "https://ai.korenet.cloud/api/v1", "Bearer", ModuleCategory.AI);
             _moduleRegistry["omnivision"] = new ModuleEndpoint("OmniVision Analytics", "https://omnivision.korenet.cloud/api/v1", "Bearer", ModuleCategory.AI);
-            
+
             // Sentinel & Personas
             _moduleRegistry["sentinel"] = new ModuleEndpoint("Sentinel Core", "https://sentinel.korenet.cloud/api/v1", "Bearer", ModuleCategory.Sentinel);
             _moduleRegistry["sentinel-tracer"] = new ModuleEndpoint("Sentinel Tracer gRPC", "https://sentinel.korenet.cloud:443", "gRPC", ModuleCategory.Sentinel);
             _moduleRegistry["personas"] = new ModuleEndpoint("Persona Management", "https://personas.korenet.cloud/api/v1", "Bearer", ModuleCategory.Sentinel);
-            
+
             // Quantum & Advanced
             _moduleRegistry["quantum"] = new ModuleEndpoint("Quantum Module", "https://quantum.korenet.cloud/api/v1", "Bearer", ModuleCategory.Quantum);
             _moduleRegistry["universal"] = new ModuleEndpoint("Universal Module", "https://universal.korenet.cloud/api/v1", "Bearer", ModuleCategory.Quantum);
@@ -98,7 +98,7 @@ namespace KoreNetMobileApp.Services
             _moduleRegistry["sovereign-quantum"] = new ModuleEndpoint("Sovereign Quantum", "https://sovereign.korenet.cloud/api/v1", "Bearer", ModuleCategory.Quantum);
             _moduleRegistry["totality"] = new ModuleEndpoint("Totality Engine", "https://totality.korenet.cloud/api/v1", "Bearer", ModuleCategory.Quantum);
             _moduleRegistry["primeval"] = new ModuleEndpoint("Primeval Grandmaster", "https://primeval.korenet.cloud/api/v1", "Bearer", ModuleCategory.Quantum);
-            
+
             // Portal & UI
             _moduleRegistry["portal"] = new ModuleEndpoint("Portal Service", "https://portal.korenet.cloud/api/v1", "Bearer", ModuleCategory.Portal);
         }
@@ -124,7 +124,7 @@ namespace KoreNetMobileApp.Services
             report.ModuleStatuses.AddRange(results);
             report.HealthyModules = results.Count(r => r.IsHealthy);
             report.UnhealthyModules = results.Count(r => !r.IsHealthy);
-            report.OverallHealth = report.HealthyModules > 0 ? 
+            report.OverallHealth = report.HealthyModules > 0 ?
                 (double)report.HealthyModules / report.TotalModules * 100 : 0;
 
             return report;
@@ -168,7 +168,7 @@ namespace KoreNetMobileApp.Services
 
             var url = $"{module.BaseUrl}/{endpoint.TrimStart('/')}";
             var request = new HttpRequestMessage(method, url);
-            
+
             // Add LICK signature for secure modules
             if (!string.IsNullOrEmpty(_lickSecretKey))
             {
