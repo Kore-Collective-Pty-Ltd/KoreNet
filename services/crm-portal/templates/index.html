@@ -3469,18 +3469,18 @@ async function confirmRunPayroll() {
   const template = policy.payslip_template || 'Payslip_Template.docx';
   const sovReg = policy.kore_sovereign_registration_number || '';
 
-  const liveRails = (railsData.rails || []).filter(r => r && (r.is_enabled !== false));
-  const railValues = [...new Set(liveRails.map(r => {
+  const discoveredRails = [...new Set((railsData.rails || []).map(r => {
     const rt = String(r.rail_type || r.name || '').trim().toUpperCase().replace(/[-\s]+/g, '_');
     if (rt === 'SWIFT') return 'SWIFT_MX';
     if (rt === 'EFT') return 'PASA_EFT';
     return rt;
   }).filter(Boolean))];
-  const defaultRails = railValues.length ? railValues : ['PASA_EFT','SWIFT_MX'];
-  const railOptions = defaultRails.map(rv => `<option value="${escAttr(rv)}" selected>${esc(rv)}</option>`).join('');
+  const globalRails = ['PASA_EFT','SWIFT_MX','SEPA','ACH','RTGS','RTP','INTERNAL','CRYPTO'];
+  const railValues = [...new Set([...globalRails, ...discoveredRails])];
+  const railOptions = railValues.map(rv => `<option value="${escAttr(rv)}" selected>${esc(rv)}</option>`).join('');
 
   openModal('Confirm Payroll Run', `
-    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. By default routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong>.</p>
+    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. By default routing is automatic: <strong>ZAR uses RTGS (PASA fallback)</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong>.</p>
     <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:12px">
       <div style="font-weight:700;color:#3b82f6;margin-bottom:6px"><i class="fa-solid fa-lock"></i> Locked policy</div>
       <div class="form-grid" style="margin:0">
@@ -3494,23 +3494,39 @@ async function confirmRunPayroll() {
       <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
       <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
       <div class="form-group">
-        <label><input type="checkbox" id="pr-unlock" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Unlock run parameters</label>
-        <p class="field-note" style="margin-top:6px">Enable only when you need to override the default route policy for this run.</p>
+        <label><input type="checkbox" id="pr-emergency" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Emergency execution mode</label>
+        <p class="field-note" style="margin-top:6px">Use for emergency payroll execution and priority operator handling.</p>
       </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="pr-esc" style="width:auto;accent-color:var(--accent);margin-right:8px"/> ESC settlement controls</label>
+        <p class="field-note" style="margin-top:6px">Attach escrow/ESC compliance settlement metadata to this payroll run.</p>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="pr-atomic" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Atomic settlement</label>
+        <p class="field-note" style="margin-top:6px">Mark run for atomic finality semantics on settlement orchestration.</p>
+      </div>
+      <div class="form-group full">
+        <label><input type="checkbox" id="pr-mirror" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Mirror payments to KoreSafe wallet</label>
+        <p class="field-note" style="margin-top:6px">Creates/uses a KoreSafe wallet label and writes mirror transaction records for each payroll payment.</p>
+      </div>
+      <div class="form-group full"><label>KoreSafe Wallet Label</label><input id="pr-koresafe-wallet" value="KoreSafe Payroll Mirror Wallet"/></div>
       <div class="form-group"><label>Routing Policy</label>
-        <select id="pr-ptype" disabled style="opacity:.85;cursor:not-allowed">
-          <option value="AUTO" selected>AUTO — ZAR EFT / non-ZAR SWIFT MX</option>
+        <select id="pr-ptype">
+          <option value="AUTO" selected>AUTO — ZAR RTGS (PASA fallback) / non-ZAR SWIFT MX</option>
           <option value="EFT">EFT (ZAR only)</option>
           <option value="SWIFT_MX">SWIFT MX</option>
         </select>
       </div>
       <div class="form-group full">
-        <label>Rails (multi-select from available rails)</label>
+        <label>Rails (multi-select from global rails)</label>
         <select id="pr-rails" multiple size="6">${railOptions}</select>
-        <p class="field-note">Use Ctrl/Cmd + click to select multiple rails.</p>
+        <p class="field-note">Use Ctrl/Cmd + click to select multiple rails. Local ZAR prefers RTGS, then PASA rails fallback.</p>
       </div>
     </div>`, async () => {
-    const unlock = !!(document.getElementById('pr-unlock') && document.getElementById('pr-unlock').checked);
+    const emergencyMode = !!(document.getElementById('pr-emergency') && document.getElementById('pr-emergency').checked);
+    const escEnabled = !!(document.getElementById('pr-esc') && document.getElementById('pr-esc').checked);
+    const atomicSettlement = !!(document.getElementById('pr-atomic') && document.getElementById('pr-atomic').checked);
+    const paymentMirroring = !!(document.getElementById('pr-mirror') && document.getElementById('pr-mirror').checked);
     const railsEl = document.getElementById('pr-rails');
     const selectedRails = railsEl ? Array.from(railsEl.selectedOptions).map(o => o.value).filter(Boolean) : [];
 
@@ -3519,7 +3535,12 @@ async function confirmRunPayroll() {
       value_date: requiredDateValue('pr-vdate', 'Value Date'),
       payment_type: v('pr-ptype'),
       selected_rails: selectedRails,
-      unlock_parameter: unlock,
+      unlock_parameter: true,
+      emergency_mode: emergencyMode,
+      esc_enabled: escEnabled,
+      atomic_settlement: atomicSettlement,
+      payment_mirroring: paymentMirroring,
+      koresafe_wallet_label: v('pr-koresafe-wallet') || 'KoreSafe Payroll Mirror Wallet',
       purpose_code: purpose,
       run_by: v('pr-runby'),
       dry_run: false,
@@ -3531,16 +3552,6 @@ async function confirmRunPayroll() {
     renderPage('payroll');
   });
 
-  const unlockEl = document.getElementById('pr-unlock');
-  const ptypeEl = document.getElementById('pr-ptype');
-  if (unlockEl && ptypeEl) {
-    unlockEl.addEventListener('change', () => {
-      ptypeEl.disabled = !unlockEl.checked;
-      ptypeEl.style.opacity = unlockEl.checked ? '1' : '.85';
-      ptypeEl.style.cursor = unlockEl.checked ? 'pointer' : 'not-allowed';
-      if (!unlockEl.checked) ptypeEl.value = 'AUTO';
-    });
-  }
 }
 
 function _bkToggleRequired() {
