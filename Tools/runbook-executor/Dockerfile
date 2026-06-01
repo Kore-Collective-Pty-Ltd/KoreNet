@@ -14,7 +14,8 @@ FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor â€” Gated State-Change API"
 
-RUN apk add --no-cache python3
+RUN apk add --no-cache python3 py3-pip
+RUN python3 -m pip install --no-cache-dir --break-system-packages requests PyJWT reportlab
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 
@@ -25,6 +26,8 @@ RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
 COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
+COPY Scripts/execute_godmode_autonomous_orchestrator.py ./Scripts/execute_godmode_autonomous_orchestrator.py
+COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
 
 USER mcpuser
 
