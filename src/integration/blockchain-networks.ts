@@ -1,6 +1,6 @@
 /**
  * Blockchain Network Integration Module
- * 
+ *
  * This module provides comprehensive integration with multiple blockchain networks,
  * supporting EVM-compatible chains (Ethereum, Polygon, BSC), Solana, and Cosmos-based chains.
  * Enables seamless cross-chain transaction processing and asset management.
@@ -180,7 +180,7 @@ export class EVMAdapter implements BlockchainAdapter {
   constructor(config: NetworkConfig, privateKey?: string) {
     this.config = config;
     this.provider = new ethers.JsonRpcProvider(config.rpcUrl);
-    
+
     if (privateKey) {
       this.signer = new ethers.Wallet(privateKey, this.provider);
     }
@@ -256,7 +256,7 @@ export class EVMAdapter implements BlockchainAdapter {
     config?: TransactionConfig
   ): Promise<any> {
     const contract = new ethers.Contract(contractAddress, abi, this.signer || this.provider);
-    
+
     if (config && this.signer) {
       // Write operation
       const tx = await contract[method](...args, {
@@ -386,7 +386,7 @@ export class SolanaAdapter implements BlockchainAdapter {
 
   async getTransactionStatus(txHash: string): Promise<TransactionStatus> {
     const status = await this.connection.getSignatureStatus(txHash);
-    
+
     return {
       hash: txHash,
       status: status.value?.confirmationStatus === 'finalized' ? 'confirmed' : 'pending',
@@ -409,6 +409,29 @@ export class SolanaAdapter implements BlockchainAdapter {
 // =============================================================================
 // COSMOS ADAPTER
 // =============================================================================
+
+/**
+ * Thrown when a Cosmos adapter method requires a capability we have not
+ * yet wired (e.g. CosmWasm contract execution requires SigningCosmWasmClient
+ * which is not on the current dependency list).
+ *
+ * Per AGENTS.md "Universal Rules — do not silently suppress errors", this
+ * is a structured, identifiable error subclass that the
+ * infrastructure-errors router can pattern-match on (instead of an
+ * untyped `Error` swallow).
+ */
+export class CosmosCapabilityUnavailableError extends Error {
+  readonly capability: string;
+  readonly remediation: string;
+  constructor(capability: string, remediation: string) {
+    super(
+      `CosmosAdapter: capability '${capability}' is not wired in this build. ${remediation}`
+    );
+    this.name = 'CosmosCapabilityUnavailableError';
+    this.capability = capability;
+    this.remediation = remediation;
+  }
+}
 
 export class CosmosAdapter implements BlockchainAdapter {
   private client?: SigningStargateClient;
@@ -478,8 +501,17 @@ export class CosmosAdapter implements BlockchainAdapter {
     constructorArgs: any[],
     config?: TransactionConfig
   ): Promise<string> {
-    // CosmWasm contract deployment would go here
-    throw new Error('CosmWasm contract deployment not implemented in this adapter');
+    // CosmWasm contract deployment requires SigningCosmWasmClient from
+    // @cosmjs/cosmwasm-stargate (uploadCode → instantiate). This adapter
+    // currently only holds a SigningStargateClient (token transfers only).
+    // Fail-closed per AGENTS.md "Universal Rules — do not silently suppress
+    // errors": surface the missing capability so callers route to the
+    // infrastructure-errors topic instead of seeing an opaque generic Error.
+    throw new CosmosCapabilityUnavailableError(
+      'deployContract',
+      'Requires SigningCosmWasmClient from @cosmjs/cosmwasm-stargate. '
+        + 'Wire CosmWasm client + uploadCode/instantiate flow before enabling.'
+    );
   }
 
   async callContract(
@@ -489,8 +521,13 @@ export class CosmosAdapter implements BlockchainAdapter {
     args: any[],
     config?: TransactionConfig
   ): Promise<any> {
-    // CosmWasm contract interaction would go here
-    throw new Error('CosmWasm contract interaction not implemented in this adapter');
+    // For state-changing tx: client.execute(); for reads: client.queryContractSmart().
+    // Both require SigningCosmWasmClient (see deployContract above).
+    throw new CosmosCapabilityUnavailableError(
+      'callContract',
+      'Requires SigningCosmWasmClient.execute() (write) or queryContractSmart() '
+        + '(read) from @cosmjs/cosmwasm-stargate. Wire the CosmWasm client to enable.'
+    );
   }
 
   async getTransactionStatus(txHash: string): Promise<TransactionStatus> {
@@ -566,10 +603,10 @@ export class BlockchainNetworkManager {
   ): Promise<APIResponse<string>> {
     try {
       const adapter = this.getAdapter(targetChain);
-      
+
       // Convert UFG passport to smart contract call
       const contractCall = this._convertUFGToContractCall(ufgPassport, targetChain);
-      
+
       // Execute on blockchain
       const txHash = await adapter.callContract(
         contractCall.contractAddress,
@@ -659,10 +696,10 @@ export class BlockchainNetworkManager {
   async deployUFGProcessor(chainType: ChainType): Promise<APIResponse<string>> {
     try {
       const adapter = this.getAdapter(chainType);
-      
+
       // UFG Processor contract bytecode and ABI would be loaded here
       const { bytecode, abi } = this._getUFGProcessorContract(chainType);
-      
+
       const contractAddress = await adapter.deployContract(
         bytecode,
         abi,
@@ -754,7 +791,7 @@ export class BlockchainNetworkManager {
   private _convertUFGToContractCall(ufgPassport: UFGPassport, chainType: ChainType): any {
     // Convert UFG passport to blockchain-specific contract call
     const config = NETWORK_CONFIGS[chainType];
-    
+
     return {
       contractAddress: config.contracts?.ufgProcessor || '',
       abi: [], // Would load actual ABI
