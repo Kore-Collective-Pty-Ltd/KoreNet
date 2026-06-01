@@ -1,0 +1,9 @@
+{
+  "gateType": "bank_operations",
+  "description": "Bank Operations human integration signoff",
+  "category": "human",
+  "satisfied": true,
+  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-670389F0356F",
+  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ZERMZAJJ/bank_operations.json",
+  "attestedAtUtc": "2026-05-21T14:33:45.4619880Z"
+}

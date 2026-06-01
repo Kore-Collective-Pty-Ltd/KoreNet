@@ -1,0 +1,18 @@
+==============================================================================
+PACS.008.001.08 - OFFICIAL CUSTOMER COPY - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : PACS008-C4E628E5
+Message Type  : pacs.008.001.08
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260521055405-5067AE1E-EMP-902618
+UETR          : bd87ec0e-325b-48bb-9966-1c663d2b8b54
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : SETTLEMENT_INSTRUCTION_ISSUED
+Issued At     : 2026-05-21T05:55:53.3964644Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-38663FE8774C
+API Seal      : SEAL-20260521055553-30EC2AB7
+==============================================================================

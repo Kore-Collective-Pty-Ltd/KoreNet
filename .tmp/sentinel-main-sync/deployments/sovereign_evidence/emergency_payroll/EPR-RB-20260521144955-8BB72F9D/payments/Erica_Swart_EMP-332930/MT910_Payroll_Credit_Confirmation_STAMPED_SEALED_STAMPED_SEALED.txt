@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-DFE9FFF7
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-332930
+UETR          : aad0eb6e-713b-4435-a8fd-d09fe5bf30f0
+To Account    : NL37ABNA0125412649
+Issued By     : ABN Amro
+Bank Stamp    : ABN Amro - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:41Z
+Entry Dir     : CREDIT
+Credit        : EUR 52350.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-20C732688192
+API Seal      : SEAL-MT910-PAY-DFE9FFF7
+==============================================================================

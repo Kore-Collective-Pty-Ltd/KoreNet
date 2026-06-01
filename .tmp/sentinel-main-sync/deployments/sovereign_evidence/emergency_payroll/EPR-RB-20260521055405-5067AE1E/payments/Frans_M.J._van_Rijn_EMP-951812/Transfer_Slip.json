@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-0E5F8950",
+  "uetr": "184ddbd1-7219-41bd-8a05-e70d79c1b5a1",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-951812",
+  "slipNumber": "TRF-20260521-TS-0E5F8950",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "Frans M.J. van Rijn",
+  "beneficiaryAccount": "NL30REVO4716904118",
+  "amount": "50043.00",
+  "currency": "EUR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-951812",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:54.8535958Z",
+  "service": "BankBridge"
+}

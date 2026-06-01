@@ -1,0 +1,325 @@
+# KoreNet v7.7.7 RBAC Configuration
+# Implements least-privilege access for Azure Kubernetes Service
+# Follows security best practices for financial services workloads
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-service-reader
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+    privilege-level: read-only
+rules:
+# Allow reading services and endpoints for service discovery
+- apiGroups: [""]
+  resources: ["services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+# Allow reading config maps for application configuration
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list", "watch"]
+# Allow reading pods for health checks and monitoring
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-secret-reader
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+    privilege-level: secret-access
+rules:
+# Allow reading secrets for application configuration
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "list"]
+  resourceNames: ["korenet-secrets", "korenet-tls-secret", "korenet-basic-auth"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-monitoring-reader
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+    privilege-level: monitoring
+rules:
+# Allow reading pods and services for metrics collection
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+# Allow reading config maps for monitoring configuration
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list", "watch"]
+# Allow reading events for troubleshooting
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-service-reader-binding
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-workload-identity
+  namespace: korenet-production
+roleRef:
+  kind: Role
+  name: korenet-service-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-secret-reader-binding
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-workload-identity
+  namespace: korenet-production
+roleRef:
+  kind: Role
+  name: korenet-secret-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: korenet-cross-namespace-reader
+  labels:
+    app: korenet
+    component: rbac
+    scope: cluster
+rules:
+# Allow reading nodes for cluster health monitoring
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch"]
+# Allow reading namespaces for service discovery across namespaces
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "list", "watch"]
+# Allow reading persistent volumes for storage monitoring
+- apiGroups: [""]
+  resources: ["persistentvolumes"]
+  verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: korenet-cross-namespace-reader-binding
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-workload-identity
+  namespace: korenet-production
+roleRef:
+  kind: ClusterRole
+  name: korenet-cross-namespace-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Monitoring ServiceAccount with specific RBAC permissions
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-monitoring
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: monitoring
+  annotations:
+    azure.workload.identity/client-id: "your-monitoring-identity-client-id"
+    azure.workload.identity/tenant-id: "your-tenant-id"
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-monitoring-reader-binding
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-monitoring
+  namespace: korenet-production
+roleRef:
+  kind: Role
+  name: korenet-monitoring-reader
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Deployment ServiceAccount with minimal required permissions
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-deployment
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: deployment
+  annotations:
+    azure.workload.identity/client-id: "your-deployment-identity-client-id"
+    azure.workload.identity/tenant-id: "your-tenant-id"
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-deployment-manager
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+    privilege-level: deployment
+rules:
+# Allow managing deployments
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Allow managing services
+- apiGroups: [""]
+  resources: ["services"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Allow managing config maps and secrets for deployments
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+# Allow managing horizontal pod autoscalers
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Allow managing network policies
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Allow managing ingresses
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-deployment-manager-binding
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-deployment
+  namespace: korenet-production
+roleRef:
+  kind: Role
+  name: korenet-deployment-manager
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Security-focused ServiceAccount for security scanning and compliance
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-security-scanner
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: security
+  annotations:
+    azure.workload.identity/client-id: "your-security-scanner-identity-client-id"
+    azure.workload.identity/tenant-id: "your-tenant-id"
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-security-scanner
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+    privilege-level: security-scanner
+rules:
+# Allow reading all resources for security scanning
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch"]
+# Allow reading deployments and replica sets
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "daemonsets", "statefulsets"]
+  verbs: ["get", "list", "watch"]
+# Allow reading network policies
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies", "ingresses"]
+  verbs: ["get", "list", "watch"]
+# Allow reading RBAC configurations
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["roles", "rolebindings"]
+  verbs: ["get", "list", "watch"]
+# Allow reading security policies
+- apiGroups: ["policy"]
+  resources: ["podsecuritypolicies", "poddisruptionbudgets"]
+  verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-security-scanner-binding
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: rbac
+subjects:
+- kind: ServiceAccount
+  name: korenet-security-scanner
+  namespace: korenet-production
+roleRef:
+  kind: Role
+  name: korenet-security-scanner
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Pod Security Standards enforcement
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-production
+  labels:
+    app: korenet
+    version: v7.7.7
+    environment: production
+    tier: financial-services
+    # Enforce restricted Pod Security Standards
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    azure.workload.identity/use: "true"

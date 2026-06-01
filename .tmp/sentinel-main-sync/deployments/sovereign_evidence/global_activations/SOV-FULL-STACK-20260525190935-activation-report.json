@@ -1,0 +1,9 @@
+{
+  "correlationId": "SOV-US-CORR-EDGE-20260521-truist",
+  "timestamp": "2026-05-25T19:09:35.753523+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "totalCorridors": 0,
+  "successCount": 0,
+  "failCount": 0,
+  "corridors": []
+}

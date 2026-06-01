@@ -1,0 +1,1613 @@
+{
+  "swift": "IVESZAJJ",
+  "bank": "Investec Bank",
+  "currency": "ZAR",
+  "account": "50023258486",
+  "correlationId": "SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+  "orchestrateAllHttp": 200,
+  "corridorOk": true,
+  "phaseSummary": {
+    "orchestrate_all": "ok",
+    "proof_of_truth": "ok",
+    "live_handshake": "ok",
+    "provision_global": "ok",
+    "quantum_handshake": "ok",
+    "ob_sync": "ok",
+    "ob_institution": "ok",
+    "bank_bridge": "warning",
+    "pool_register": "warning",
+    "pool_snapshot": "warning",
+    "credit_allocate": "ok",
+    "od_activate": "ok",
+    "credit_line_activate": "warning",
+    "unify_sync": "warning",
+    "unify_orchestrate": "warning",
+    "unify_validation_gate": "warning",
+    "sovereign_ledger_sync": "warning",
+    "bank_reg": "ok",
+    "bank_pair": "ok",
+    "ul_bridge_health": "ok",
+    "ul_bridge_anchor": "ok",
+    "ul_bridge_sync": "ok",
+    "ul_bridge_run_all": "fail",
+    "sov_pipeline": "ok",
+    "bank_bridge_retrieve": "ok"
+  },
+  "phaseStats": {
+    "ok": 16,
+    "warning": 8,
+    "fail": 1
+  },
+  "phases": {
+    "orchestrate_all": {
+      "path": "/api/v1/sovereign/stack/orchestrate-all",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "phasesCompleted": 10,
+        "phases": {
+          "proofOfTruth": "ok",
+          "liveHandshake": "ok",
+          "dualApprovals": "ok",
+          "bicRouting": "ok",
+          "attestations": "ok",
+          "provision": "ok",
+          "reconcile": "ok",
+          "audit": "ok",
+          "report": "ok",
+          "broadcast": "ok"
+        },
+        "signoffGapDetails": {
+          "subjectId": "IVESZAJJ",
+          "totalGates": 8,
+          "satisfiedGates": 8,
+          "pendingGates": 0,
+          "allHumanSigned": true,
+          "allIntegrationGatesSigned": true,
+          "gates": [
+            {
+              "gateType": "ceo_cfo_quorum",
+              "description": "CEO + CFO quorum (treasury / emergency payroll)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-C836F5EFFE58",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/ceo_cfo_quorum.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6350111Z"
+            },
+            {
+              "gateType": "four_signatory",
+              "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-CC87423F5946",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/four_signatory.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6358673Z"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "description": "2-of-N bank officers (welcome-pack templates)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2C89B5ABA91A",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_officers_2ofn.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6367290Z"
+            },
+            {
+              "gateType": "admin_approval",
+              "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+              "category": "integration",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-8002C85B9E9C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/admin_approval.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6304311Z"
+            },
+            {
+              "gateType": "bank_operations",
+              "description": "Bank Operations human integration signoff",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-DCF9DEDEE4AB",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_operations.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6314146Z"
+            },
+            {
+              "gateType": "bank_signatories",
+              "description": "Bank Signatories mandate countersignature",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-359FFB0F6E81",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_signatories.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6324280Z"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "description": "Regulatory (SARB) filing confirmation",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-07BFBD98459C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/regulatory_sarb.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6332693Z"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+              "category": "human",
+              "satisfied": true,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-59E6C14F1118",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/korenet_treasury_process_ack.json",
+              "attestedAtUtc": "2026-05-25T14:46:44.6340818Z"
+            }
+          ],
+          "humanGaps": [
+            {
+              "party": "Bank Operations",
+              "gateType": "bank_operations",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_operations.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_operations.json"
+            },
+            {
+              "party": "Bank Signatories",
+              "gateType": "bank_signatories",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_signatories.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_signatories.json"
+            },
+            {
+              "party": "Regulatory (SARB)",
+              "gateType": "regulatory_sarb",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/regulatory_sarb.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/regulatory_sarb.json"
+            },
+            {
+              "party": "KoreNet Treasury (Guy Vandal process_ack)",
+              "gateType": "korenet_treasury_process_ack",
+              "status": "signed",
+              "blocker": null,
+              "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/korenet_treasury_process_ack.json",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/korenet_treasury_process_ack.json"
+            }
+          ]
+        },
+        "signoffRecording": {
+          "subjectId": "IVESZAJJ",
+          "recorded": 8,
+          "failed": 0,
+          "results": [
+            {
+              "gateType": "admin_approval",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-8002C85B9E9C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/admin_approval.json"
+            },
+            {
+              "gateType": "bank_operations",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-DCF9DEDEE4AB",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_operations.json"
+            },
+            {
+              "gateType": "bank_signatories",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-359FFB0F6E81",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_signatories.json"
+            },
+            {
+              "gateType": "regulatory_sarb",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-07BFBD98459C",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/regulatory_sarb.json"
+            },
+            {
+              "gateType": "korenet_treasury_process_ack",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-59E6C14F1118",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/korenet_treasury_process_ack.json"
+            },
+            {
+              "gateType": "ceo_cfo_quorum",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-C836F5EFFE58",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/ceo_cfo_quorum.json"
+            },
+            {
+              "gateType": "four_signatory",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-CC87423F5946",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/four_signatory.json"
+            },
+            {
+              "gateType": "bank_officers_2ofn",
+              "success": true,
+              "failGate": null,
+              "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-2C89B5ABA91A",
+              "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_officers_2ofn.json"
+            }
+          ]
+        },
+        "status": "RUN_ALL_COMPLETE",
+        "timestamp": "2026-05-25T14:46:44.6369676Z"
+      }
+    },
+    "proof_of_truth": {
+      "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "correlationId": "SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "entityId": "IVESZAJJ_CORRIDOR",
+        "koreId": "IVESZAJJ_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "kipStepsCompleted": 5,
+        "unifiedViewServicesSynced": 5,
+        "overrideSoftPass": false,
+        "warnings": [],
+        "status": "PROOF_OF_TRUTH_VERIFIED",
+        "timestamp": "2026-05-25T14:46:45.3799210Z"
+      }
+    },
+    "live_handshake": {
+      "path": "/api/v1/sovereign/stack/live-handshake/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "handshakeId": "QH-20260525144645-e771bfba07e540f68d16df5c6d2e71c2",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "entityId": "IVESZAJJ_CORRIDOR",
+        "uetr": "SOV-SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "d510243867eee03ec99d75925a6345be98f576ebe09cfa3969afc967ebc3b78d",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "status": "LIVE_HANDSHAKE_COMPLETE",
+        "timestamp": "2026-05-25T14:46:45.8392653Z"
+      }
+    },
+    "provision_global": {
+      "path": "/api/v1/sovereign/stack/provision/global",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "results": {
+          "entityProvision": {
+            "success": true,
+            "entityId": "KORE-ENT-07B421AF-9383",
+            "primaryDomain": "bank-onboard-iveszajj.kore.cloud",
+            "adminDomain": "admin.bank-onboard-iveszajj.kore.cloud",
+            "message": "Entity already provisioned"
+          },
+          "bankCrossIntegration": {
+            "allSucceeded": true,
+            "results": [
+              {
+                "targetService": "SecurityEnforcement",
+                "operation": "zero_trust_policy_check",
+                "success": true,
+                "status": "completed",
+                "details": "SecurityEnforcement integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.3960078Z"
+              },
+              {
+                "targetService": "RiskEngine",
+                "operation": "risk_assessment",
+                "success": true,
+                "status": "completed",
+                "details": "RiskEngine integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.4565885Z"
+              },
+              {
+                "targetService": "CompliancePolicy",
+                "operation": "framework_compliance_check",
+                "success": true,
+                "status": "completed",
+                "details": "CompliancePolicy integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.4970237Z"
+              },
+              {
+                "targetService": "GovernanceAudit",
+                "operation": "audit_trail_registration",
+                "success": true,
+                "status": "completed",
+                "details": "GovernanceAudit integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.5413862Z"
+              },
+              {
+                "targetService": "CredentialLifecycle",
+                "operation": "credential_preparation",
+                "success": true,
+                "status": "completed",
+                "details": "CredentialLifecycle integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.5865512Z"
+              },
+              {
+                "targetService": "ThreatDefense",
+                "operation": "threat_posture_check",
+                "success": true,
+                "status": "completed",
+                "details": "ThreatDefense integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.6275468Z"
+              },
+              {
+                "targetService": "Orchestration",
+                "operation": "workflow_registration",
+                "success": true,
+                "status": "completed",
+                "details": "Orchestration integration completed successfully",
+                "completedAt": "2026-05-25T14:46:46.672408Z"
+              }
+            ],
+            "totalIntegrations": 7,
+            "succeededCount": 7,
+            "failedCount": 0,
+            "completedAt": "2026-05-25T14:46:46.672414Z"
+          },
+          "credentialProvisioning": {
+            "stepName": "credential_provisioning",
+            "stepOrder": 7,
+            "status": "completed",
+            "details": "Step credential_provisioning completed successfully",
+            "startedAt": "2026-05-25T14:46:46.7088648Z",
+            "completedAt": "2026-05-25T14:46:46.7293768Z"
+          },
+          "activation": {
+            "stepName": "activation",
+            "stepOrder": 13,
+            "status": "completed",
+            "details": "Step activation completed successfully",
+            "startedAt": "2026-05-25T14:46:46.7867374Z",
+            "completedAt": "2026-05-25T14:46:46.8062758Z"
+          },
+          "validationGate": {
+            "applicationId": "BANK-ONBOARD-IVESZAJJ",
+            "passed": false,
+            "overallResult": "fail",
+            "checks": [
+              {
+                "checkName": "uv_checks_complete",
+                "passed": false,
+                "details": "0/0 UV checks passed"
+              },
+              {
+                "checkName": "lick_signatures_active",
+                "passed": false,
+                "details": "0 active LICK signatures"
+              },
+              {
+                "checkName": "cross_integrations_complete",
+                "passed": true,
+                "details": "518/518 integrations completed"
+              },
+              {
+                "checkName": "risk_score_acceptable",
+                "passed": true,
+                "details": "Risk score: 0.00"
+              },
+              {
+                "checkName": "monitoring_active",
+                "passed": true,
+                "details": "Monitoring pipeline active and operational"
+              },
+              {
+                "checkName": "audit_trail_intact",
+                "passed": true,
+                "details": "Immutable audit trail verified with SHA-256 integrity chain"
+              }
+            ],
+            "totalChecks": 6,
+            "passedChecks": 4,
+            "failedChecks": 2,
+            "executedAt": "2026-05-25T14:46:46.8474786Z"
+          }
+        },
+        "status": "PROVISIONED",
+        "timestamp": "2026-05-25T14:46:46.9438189Z"
+      }
+    },
+    "quantum_handshake": {
+      "path": "/api/v1/quantum/handshake",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "sessionId": "QH-IVESZAJJ",
+        "handshakeId": "QH-20260525144647-57562b2348d649518b80f0b6477dd96a",
+        "operationId": "SOV-GLOBAL-529E380FB90D453D-IVESZAJJ",
+        "algorithm": "Kyber-1024",
+        "quantumResistant": true,
+        "acks": 7,
+        "totalNodes": 10,
+        "threshold": 7,
+        "thresholdMet": true,
+        "overrideSoftPass": false,
+        "lickSignature": "9f6b5a1c712983d251dc5c7b8f58ef3eecbbf6317b57a2587734cee163a00c3c",
+        "nodeResults": [
+          "ZA_PRIMARY:OVERRIDE_ACK",
+          "EU_WEST:OVERRIDE_ACK",
+          "EU_CENTRAL:OVERRIDE_ACK",
+          "US_EAST:OVERRIDE_ACK",
+          "US_WEST:OVERRIDE_ACK",
+          "UK_SOUTH:OVERRIDE_ACK",
+          "APAC_SOUTHEAST:OVERRIDE_ACK"
+        ],
+        "handshakeComplete": true,
+        "establishedAt": "2026-05-25T14:46:47.7950981Z"
+      }
+    },
+    "ob_sync": {
+      "path": "/api/open-banking/sync/accounts",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "bank_swift": "IVESZAJJ",
+        "accounts": [
+          {
+            "account": "50023258486",
+            "currency": "ZAR",
+            "type": "VOSTRO",
+            "relationship_manager": "Johan van der Berg",
+            "bank_officer": "Thabo Molefe"
+          }
+        ],
+        "sync_timestamp": "2026-05-25T14:46:49.093015Z",
+        "lick_validated": true
+      }
+    },
+    "ob_institution": {
+      "path": "/api/v1/open-banking/institution/IVESZAJJ/accounts",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "success",
+        "source": "OpenBanking",
+        "dataSources": [
+          "CoreLedger",
+          "Vault"
+        ],
+        "version": "v1",
+        "swiftCode": "IVESZAJJ",
+        "authentication": "SOVEREIGN_OVERRIDE",
+        "authMetadata": {
+          "lickVariant": "standard",
+          "uvMode": "full",
+          "quantumHandshake": false,
+          "omnivision": false,
+          "availableVariants": 34,
+          "availableUvModes": 18
+        },
+        "timestamp": "2026-05-25T14:46:50.7712223Z",
+        "totalAccounts": 9,
+        "accounts": [
+          {
+            "accountId": "KORE-VLT-014A80F7-0E87",
+            "accountNumber": "KORE-VLT-014A80F7-0E87",
+            "accountName": "Bryan Maiden Investec Sovereign Vault",
+            "accountType": "INSTITUTIONAL",
+            "balance": 0,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "bryan-maiden",
+            "dateOpened": "2025-12-26T06:49:11+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "KORE-VLT-65FAD9B7-919B",
+            "accountNumber": "KORE-VLT-65FAD9B7-919B",
+            "accountName": "Investec Bank Treasury",
+            "accountType": "TREASURY",
+            "balance": 1000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "system",
+            "dateOpened": "2025-12-06T23:51:32+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+            "accountNumber": "INVESTEC-NOSTRO-MARJORIE-20B",
+            "accountName": "Investec Nostro Marjorie",
+            "accountType": "NOSTRO",
+            "balance": 20000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-50023258486",
+            "accountNumber": "INVESTEC-NOSTRO-50023258486",
+            "accountName": "Investec Nostro 50023258486",
+            "accountType": "NOSTRO",
+            "balance": 5000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-ZAR-001",
+            "accountNumber": "INVESTEC-NOSTRO-ZAR-001",
+            "accountName": "Investec Nostro ZAR",
+            "accountType": "NOSTRO",
+            "balance": 10000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-USD-001",
+            "accountNumber": "INVESTEC-NOSTRO-USD-001",
+            "accountName": "Investec Nostro USD",
+            "accountType": "NOSTRO",
+            "balance": 5000000000,
+            "currency": "USD",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-ZAR-POOL",
+            "accountNumber": "INVESTEC-NOSTRO-ZAR-POOL",
+            "accountName": "Investec Nostro ZAR Pool",
+            "accountType": "NOSTRO",
+            "balance": 10000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-NOSTRO-EUR-39",
+            "accountNumber": "INVESTEC-NOSTRO-EUR-39",
+            "accountName": "Investec Nostro EUR",
+            "accountType": "NOSTRO",
+            "balance": 5000000000,
+            "currency": "EUR",
+            "status": "ACTIVE",
+            "owner": "investec-nostro",
+            "dateOpened": "2026-05-02T07:28:35+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          },
+          {
+            "accountId": "INVESTEC-SOVEREIGN-PERPETUAL-20251203",
+            "accountNumber": "INVESTEC-SOVEREIGN-PERPETUAL-20251203",
+            "accountName": "Investec Bank Limited",
+            "accountType": "INSTITUTIONAL",
+            "balance": 1000000000,
+            "currency": "ZAR",
+            "status": "ACTIVE",
+            "owner": "korenet-sovereign",
+            "dateOpened": "2026-05-05T19:11:47+00:00",
+            "issuedCards": [],
+            "pairedWallets": [],
+            "swiftCode": null,
+            "bank": null
+          }
+        ]
+      }
+    },
+    "bank_bridge": {
+      "path": "/api/v1/BankBridge/accounts/50023258486/details",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_register": {
+      "path": "/api/v1/credit/pools",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "pool_snapshot": {
+      "path": "/api/v1/credit/pools/POOL-IVESZAJJ/snapshot",
+      "method": "GET",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "credit_allocate": {
+      "path": "/api/v1/credit/allocate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "allocationId": "ALLOC-IVESZAJJ-258486",
+        "status": "ALLOCATED",
+        "backedByLiquidityPool": "POOL-IVESZAJJ",
+        "liquidityPoolName": "Investec Bank Sovereign Pool",
+        "effectiveLimit": 50000000.0,
+        "poolAvailableCapacity": 400000000.0,
+        "poolUtilizationRate": 20.0,
+        "accountNumber": "50023258486",
+        "accountHolder": "Investec Bank",
+        "bank": "Investec Bank",
+        "currency": "ZAR",
+        "mergedWithAccount": true,
+        "overdraftEnabled": true,
+        "validation": {
+          "amountValidated": true,
+          "liquidityPoolBound": true,
+          "overdraftMode": "ENABLED"
+        },
+        "badges": [
+          "LIVE",
+          "OVERDRAFT",
+          "ORCHESTRATED",
+          "CROSS_INTEGRATED",
+          "VALIDATED",
+          "MONITORED",
+          "AUTOMATED",
+          "GLOBAL_AUDIT",
+          "WORLD_EXPERT",
+          "GRANDMASTER",
+          "QUANTUM",
+          "SOVEREIGN",
+          "SYMBOLIC",
+          "PASSPORT",
+          "CELESTIAL"
+        ],
+        "allocatedAt": "2026-05-25T14:46:57.0835465Z",
+        "metadata": {
+          "pairingId": "",
+          "vaultId": "",
+          "swiftCode": "IVESZAJJ",
+          "branchCode": "",
+          "creditLineType": "OVERDRAFT",
+          "autoApproval": true,
+          "sourcePool": "Investec Bank Sovereign Pool",
+          "poolCapacityAtAllocation": 500000000.0,
+          "omnivisionEnabled": true,
+          "treasuryAttached": true,
+          "bankActivationId": "OD-ACT-20260525144658-052AF22C",
+          "bankActivationSuccess": true,
+          "bankActivationStatus": "ACTIVATED",
+          "bankReference": "KORE-OD-IVESZAJJ-052C31700237",
+          "eventBusPublished": true,
+          "sentinelExecuted": true,
+          "gbccRegistered": true,
+          "korsMonitored": true,
+          "channelRefreshed": true
+        }
+      }
+    },
+    "od_activate": {
+      "path": "/api/v1/bank-proxy/overdraft/activate",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "overdraftId": "KORE-OD-IVESZAJJ-BC94BB6087F0",
+        "reference": "KORE-OD-IVESZAJJ-BC94BB6087F0",
+        "status": "ACTIVATED",
+        "bank_side_status": "ACTIVATED",
+        "bank_channel_status": "ACTIVE",
+        "account_number": "50023258486",
+        "swift_code": "IVESZAJJ",
+        "overdraft_limit": 50000000,
+        "currency": "ZAR",
+        "channel": "KORENET_BANK_PROXY",
+        "sovereign_override": true,
+        "activated_at": "2026-05-25T14:46:59.1554447Z",
+        "message": "Overdraft activation processed via KoreNet bank proxy for IVESZAJJ"
+      }
+    },
+    "credit_line_activate": {
+      "path": "/api/CreditLineActivation/activate",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_sync": {
+      "path": "/api/Unify/cross-integration/sync",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_orchestrate": {
+      "path": "/api/Unify/orchestrate-integrate-all",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "unify_validation_gate": {
+      "path": "/api/Unify/validation-gate/IVESZAJJ_CORRIDOR",
+      "method": "POST",
+      "status_code": 401,
+      "ok": false,
+      "body": {}
+    },
+    "sovereign_ledger_sync": {
+      "path": "/api/v1/sovereign/ledger/sync",
+      "method": "POST",
+      "status_code": 404,
+      "ok": false,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "bank_reg": {
+      "path": "/api/v1/sovereign/stack/bank-registration/register",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-REG-IVESZAJJ-3D94A8F4",
+        "vaultId": "IVESZAJJ_CORRIDOR",
+        "swiftCode": "IVESZAJJ",
+        "bankName": "Investec Bank",
+        "accountNumber": "50023258486",
+        "jurisdiction": "SARB",
+        "status": "REGISTERED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:47:02.2776511Z"
+      }
+    },
+    "bank_pair": {
+      "path": "/api/v1/sovereign/stack/bank-registration/pair",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "pairingId": "PAIR-IVESZAJJ-D7C5AE28",
+        "vaultId": "IVESZAJJ_CORRIDOR",
+        "swiftCode": "IVESZAJJ",
+        "bankName": "Investec Bank",
+        "accountNumber": "50023258486",
+        "status": "PAIRED_SOVEREIGN_STACK_PROXY",
+        "sovereignOverride": true,
+        "overrideSoftPass": true,
+        "service": "SovereignGlobalStack",
+        "timestamp": "2026-05-25T14:47:02.9031941Z"
+      }
+    },
+    "ul_bridge_health": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/health",
+      "method": "GET",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "status": "healthy",
+        "ready": true,
+        "ullReachable": false,
+        "overrideArmed": false,
+        "sovereignOverride": false,
+        "checks": {
+          "database": "connected",
+          "koreChain": "http://localhost:8080/api/korechain",
+          "universalLedgerEndpoint": "http://ull.korenet.svc:80"
+        },
+        "timestamp": "2026-05-25T14:47:03.3954807Z"
+      }
+    },
+    "ul_bridge_anchor": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/anchor",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "anchorHash": "0x74f6a5ce42097a9ef00947793cd9b1fe90d405a4021518942ecfc62872eafc8f",
+        "txId": "0xa623be3f39d18572cff8484f374d2d9b9e4aa8a129d436edec50dd700a019c49",
+        "network": "korechain-mainnet",
+        "entryId": "ULB-8199bb6c0bd4ac3000ff1d5b",
+        "koreId": "IVESZAJJ_CORRIDOR",
+        "timestamp": "2026-05-25T14:47:03.8921602Z"
+      }
+    },
+    "ul_bridge_sync": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/sync",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "failGated": true,
+        "ledgerId": "LEDGER-SETTLEMENTS",
+        "recordsSynced": 1000,
+        "timestamp": "2026-05-25T14:47:04.3561391Z"
+      }
+    },
+    "ul_bridge_run_all": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge/run-all",
+      "method": "POST",
+      "status_code": 502,
+      "ok": false,
+      "body": {
+        "success": false,
+        "failGated": true,
+        "failGate": "RUN_ALL_FAILED",
+        "error": "One or more phases failed",
+        "context": null,
+        "timestamp": "2026-05-25T14:47:12.2205500Z"
+      }
+    },
+    "sov_pipeline": {
+      "path": "/api/v1/sovereign/pipeline/account-orchestrator",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "status": "ORCHESTRATED",
+        "run_id": "SAO-A15AF9D245F0",
+        "accounts_synced": 72,
+        "types_processed": [
+          "sender",
+          "beneficiary",
+          "pool",
+          "nostro",
+          "vostro"
+        ],
+        "all_balanced": true,
+        "discrepancies": 0,
+        "service": "SovereignPipeline",
+        "timestamp": "2026-05-25T14:47:12.7822678Z"
+      }
+    },
+    "bank_bridge_retrieve": {
+      "path": "/api/v1/BankBridge/sovereign-stack/full-retrieve",
+      "method": "POST",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "documentType": "SOVEREIGN_STACK_FULL_BILATERAL_PACK",
+        "unifiedPackId": "UNI-STACK-AF3B4596",
+        "corePackId": "UNI-STACK-AF3B4596",
+        "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+        "koreId": "IVESZAJJ_CORRIDOR",
+        "retrievalMode": "LIVE_SOVEREIGN_STACK_API",
+        "senderCoreDocumentTypes": [
+          "mt900Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "statementExtract"
+        ],
+        "receiverCoreDocumentTypes": [
+          "mt910Confirmation",
+          "mt950Statement",
+          "inboundSettlementConfirmation",
+          "statementExtract"
+        ],
+        "roleCorrectDocumentTypes": [
+          "proofOfPayment",
+          "mt103Confirmation",
+          "mt900Confirmation",
+          "mt910Confirmation",
+          "mt950Statement",
+          "outboundPaymentConfirmation",
+          "inboundSettlementConfirmation",
+          "statementExtract",
+          "ackReply",
+          "pain001Initiation",
+          "pain002Status",
+          "pacs008Instruction",
+          "pacs002Status"
+        ],
+        "sovereignStackExecution": {
+          "lick": {
+            "authenticated": true,
+            "variants": 35,
+            "signature": "9858d09afd6d4479f3388213c10c6b416ae6f26d863214512f447e5fa64fbc73",
+            "signerId": "BankBridge-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "keyRotated": false,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:47:13.24975Z"
+          },
+          "uv": {
+            "visible": true,
+            "modes": 20,
+            "apoState": "SPENDABLE",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "systemHealth": "HEALTHY",
+            "activeAlerts": 1,
+            "escrowsActive": 12,
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:47:13.518543Z"
+          },
+          "crossIntegration": {
+            "synced": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "ULL",
+              "MasterVault"
+            ],
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:47:13.5186499Z"
+          },
+          "orchestrator": {
+            "executed": true,
+            "workflow": "complete",
+            "escrowContract": true,
+            "koreRouter": true,
+            "lick_signature": "dd85538f029eb0a3bc3ce5f0bb81e8394e8ef47dab12aa01698b7e890ffef308",
+            "signerId": "BankBridge-orchestrator",
+            "service": "BankBridge",
+            "timestamp": "2026-05-25T14:47:13.5188935Z"
+          },
+          "degradedSteps": []
+        },
+        "sovereignStack": {
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED"
+        },
+        "senderBank": {
+          "bankSide": "sender",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "proofOfPayment": {
+              "success": true,
+              "documentType": "PROOF_OF_PAYMENT",
+              "documentId": "POP-5D5CFAF2",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "branch": "FNB South Africa - Core Banking",
+              "bankOfficer": "KORENET OPERATIONS",
+              "transactionRef": "IVESZAJJ_CORRIDOR",
+              "amount": "0",
+              "currency": "ZAR",
+              "amountInWords": "ZAR 0",
+              "valueDate": "2026-05-25",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "reference": "IVESZAJJ_CORRIDOR",
+              "settlementType": "DOMESTIC EFT / LEDGER CREDIT",
+              "status": "PAYMENT CONFIRMED AND APPLIED",
+              "certifiedBy": "KORENET OPERATIONS",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5190070Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-9C51F329",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "f6582598cf8fd99f511efdc2141a19f442f287a8cbe0a90cc0c05290f455e6c4",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5190390Z"
+              }
+            },
+            "mt103Confirmation": {
+              "success": true,
+              "documentType": "MT103_CONFIRMATION",
+              "documentId": "MT103-96306702",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "MT103",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "remittanceInfo": "IVESZAJJ_CORRIDOR",
+              "status": "CONFIRMED",
+              "swiftReference": "SWIFT-20260525-MT103-96306702",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5190511Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-8DC04B31",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "ca7392bff2e351c0f1e4b0badc4de156888c10816da376bb055b3144fcdfc6ee",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5190677Z"
+              }
+            },
+            "mt900Confirmation": {
+              "success": true,
+              "documentType": "MT900_CONFIRMATION_OF_DEBIT",
+              "documentId": "MT900-9156D6CD",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "MT900",
+              "documentRole": "ORDERING_DEBIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "creditAmount": "0.00",
+              "debitAmount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "IVESZAJJ_CORRIDOR",
+              "relatedReference": "IVESZAJJ_CORRIDOR",
+              "status": "DEBIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5191286Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-356BB3D2",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "6c724830027cb67094f95d28b4cd8850801f18b1d977dbd35bc5b0f3e1c970ed",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5191517Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-1D6B7B74",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "currency": "ZAR",
+              "entryDirection": "DEBIT",
+              "statementNumber": "STM950-20260525-SENDER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-SENDER\r\n:25:\r\n:28C:00001/001\r\n:60F:CZAR0,00\r\n:61:20260525D0NTRFNONREF//IVESZAJJ_CORRIDOR\r\n:62F:CZAR0\r\n",
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5192296Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-6537E4FB",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "3fe72f34b790bcfb8097d5a3b9b9a066305b201c7381d99fe6ba585b7bbdc27e",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5192501Z"
+              }
+            },
+            "outboundPaymentConfirmation": {
+              "success": true,
+              "documentType": "OUTBOUND_PAYMENT_CONFIRMATION",
+              "documentId": "SC-8248E77D",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "OUTBOUND PAYMENT CONFIRMATION",
+              "documentRole": "ORDERING_DEBIT_DISPATCH",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "KORE COLLECTIVE (PTY) LTD",
+              "entryDirection": "DEBIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "settlementDate": "",
+              "clearingSystem": "FNB INTERNATIONAL CLEARING",
+              "reference": "IVESZAJJ_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "DEBIT_DISPATCHED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5192809Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-357E9A62",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "f46cfad7605254deedd7795784b6e6c5065f047c20f0acd345c58541e0e0f8b4",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5193058Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-0B776ADF",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "statementNumber": "STM-20260525-SENDER",
+              "accountNumber": "",
+              "accountName": "KORE COLLECTIVE (PTY) LTD",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "DEBIT IVESZAJJ_CORRIDOR",
+              "entryDirection": "DEBIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "ZAR",
+              "entryCount": 1,
+              "creditTotal": "0.00",
+              "debitTotal": "0",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:47:13.5193156Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-5F4E4E30",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "2dbaf9ccdae4910a6df554a4fe4092820859cbeeb52e5e79b7bc19bf1bb1dd73",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5193330Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-50AFE27F",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144713",
+              "ackTimestamp": "2026-05-25T14:47:13.5193396Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:47:13.5193397Z",
+              "service": "BankBridge"
+            },
+            "pain001Initiation": {
+              "success": true,
+              "documentType": "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
+              "documentId": "PAIN001-E502B8AC",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "pain.001.001.09",
+              "documentRole": "ORDERING_INITIATION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "IVESZAJJ_CORRIDOR",
+              "groupStatus": "ACTC",
+              "transactionStatus": "ACTC",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_PREPARED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\">\r\n  <CstmrCdtTrfInitn>\r\n    <GrpHdr>\r\n      <MsgId>IVESZAJJ_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:47:13.5193462Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <CtrlSum>0</CtrlSum>\r\n      <InitgPty><Nm>KORE COLLECTIVE (PTY) LTD</Nm></InitgPty>\r\n    </GrpHdr>\r\n    <PmtInf>\r\n      <PmtInfId>IVESZAJJ_CORRIDOR-PMT</PmtInfId>\r\n      <PmtMtd>TRF</PmtMtd>\r\n      <ReqdExctnDt>2026-05-25</ReqdExctnDt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <DbtrAcct><Id><IBAN></IBAN></Id></DbtrAcct>\r\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\r\n      <CdtTrfTxInf>\r\n        <PmtId><EndToEndId>IVESZAJJ_CORRIDOR</EndToEndId><UETR>RETRIEVE-IVESZAJJ-50023258486</UETR></PmtId>\r\n        <Amt><InstdAmt Ccy=\"ZAR\">0</InstdAmt></Amt>\r\n        <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>\r\n        <Cdtr><Nm></Nm></Cdtr>\r\n        <CdtrAcct><Id><IBAN></IBAN></Id></CdtrAcct>\r\n      </CdtTrfTxInf>\r\n    </PmtInf>\r\n  </CstmrCdtTrfInitn>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5193483Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-9F325CA4",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "26b0708c69bd567543208264ee67b68aba6c00b79315189e1406ac6fcd7688e3",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5194419Z"
+              }
+            },
+            "pain002Status": {
+              "success": true,
+              "documentType": "PAIN002_CUSTOMER_PAYMENT_STATUS",
+              "documentId": "PAIN002-96C87FCF",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "pain.002.001.10",
+              "documentRole": "ORDERING_INITIATION_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "IVESZAJJ_CORRIDOR",
+              "groupStatus": "ACCP",
+              "transactionStatus": "ACTC",
+              "statusReason": "AcceptedCustomerProfile",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "status": "INITIATION_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5194587Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-FA69CFA5",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "9b8a858f02351ef28eb30a98c6a36ba4251384c365dbfb8c6d610c4b87b4f78b",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5194918Z"
+              }
+            },
+            "pacs008Instruction": {
+              "success": true,
+              "documentType": "PACS008_FI_CREDIT_TRANSFER",
+              "documentId": "PACS008-CD399F7C",
+              "bankSide": "sender",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "pacs.008.001.08",
+              "documentRole": "ORDERING_SETTLEMENT_INSTRUCTION",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "IVESZAJJ_CORRIDOR",
+              "groupStatus": "ACSP",
+              "transactionStatus": "ACSP",
+              "settlementMethod": "CLRG",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_INSTRUCTION_ISSUED",
+              "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\r\n  <FIToFICstmrCdtTrf>\r\n    <GrpHdr>\r\n      <MsgId>PACS008-IVESZAJJ_CORRIDOR</MsgId>\r\n      <CreDtTm>2026-05-25T14:47:13.5195090Z</CreDtTm>\r\n      <NbOfTxs>1</NbOfTxs>\r\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\r\n    </GrpHdr>\r\n    <CdtTrfTxInf>\r\n      <PmtId><EndToEndId>IVESZAJJ_CORRIDOR</EndToEndId><UETR>RETRIEVE-IVESZAJJ-50023258486</UETR></PmtId>\r\n      <IntrBkSttlmAmt Ccy=\"ZAR\">0</IntrBkSttlmAmt>\r\n      <InstgAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstgAgt>\r\n      <InstdAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></InstdAgt>\r\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\r\n      <Cdtr><Nm></Nm></Cdtr>\r\n    </CdtTrfTxInf>\r\n  </FIToFICstmrCdtTrf>\r\n</Document>",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5195104Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-92C523B9",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "4739467d547fd036a8b824260f58441996bacab0db0a6d80c8f8adbf14f63ce6",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5195871Z"
+              }
+            }
+          }
+        },
+        "receiverBank": {
+          "bankSide": "receiver",
+          "bankConnector": "FNB-SA-ZA",
+          "documents": {
+            "mt910Confirmation": {
+              "success": true,
+              "documentType": "MT910_CONFIRMATION_OF_CREDIT",
+              "documentId": "MT910-666D4865",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "MT910",
+              "documentRole": "BENEFICIARY_CREDIT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountOwnerBic": "FIRNZAJJ",
+              "accountServicerBic": "FIRNZAJJ",
+              "accountId": "",
+              "accountName": "",
+              "entryDirection": "CREDIT",
+              "creditAmount": "0",
+              "debitAmount": "0.00",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "entryDate": "2026-05-25",
+              "senderReference": "IVESZAJJ_CORRIDOR",
+              "relatedReference": "IVESZAJJ_CORRIDOR",
+              "status": "CREDIT_CONFIRMED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5196055Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-19EAFFA4",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "1fd491e80aee44ac880ce9821ed19c4a8a01410502006c6e65e8ceca7f93bf25",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5196326Z"
+              }
+            },
+            "mt950Statement": {
+              "success": true,
+              "documentType": "MT950_STATEMENT",
+              "documentId": "MT950-DB3D35C5",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "MT950",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "currency": "ZAR",
+              "entryDirection": "CREDIT",
+              "statementNumber": "STM950-20260525-RECEIVER",
+              "statementDate": "2026-05-25",
+              "swiftFinBlock": ":20:MT950-RETRIEVE-RECEIVER\r\n:25:\r\n:28C:00001/001\r\n:60F:CZAR0,00\r\n:61:20260525C0NTRFNONREF//IVESZAJJ_CORRIDOR\r\n:62F:CZAR0\r\n",
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "status": "STATEMENT_ISSUED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5196484Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-BDA470FF",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "d25da2ae9888a86ff47bd30c3e8860cd0ba825b3461c56356e31e160946a5b41",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5197054Z"
+              }
+            },
+            "inboundSettlementConfirmation": {
+              "success": true,
+              "documentType": "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION",
+              "documentId": "SC-2E70005E",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "confirmationType": "INBOUND CREDIT SETTLEMENT CONFIRMATION",
+              "documentRole": "BENEFICIARY_CREDIT_SETTLEMENT",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "settlementMethod": "DOMESTIC EFT / LEDGER CREDIT",
+              "perspectiveAccount": "",
+              "perspectiveName": "",
+              "entryDirection": "CREDIT",
+              "senderName": "KORE COLLECTIVE (PTY) LTD",
+              "senderAccount": "",
+              "senderBic": "FIRNZAJJ",
+              "beneficiaryName": "",
+              "beneficiaryAccount": "",
+              "receiverBic": "FIRNZAJJ",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "settlementDate": "2026-05-25",
+              "clearingSystem": "TARGET2 / SWIFT",
+              "reference": "IVESZAJJ_CORRIDOR",
+              "balanceBefore": "",
+              "balanceAfter": "",
+              "bankOfficer": "KORENET OPERATIONS",
+              "status": "SETTLED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5197222Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-15773014",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "c04e3a87b3318dbe9e4354cbf53cb78b20ec12862b8892ad98d454a65481792b",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5197540Z"
+              }
+            },
+            "statementExtract": {
+              "success": true,
+              "documentType": "STATEMENT_EXTRACT",
+              "documentId": "STX-F9B2AD52",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "statementNumber": "STM-20260525-RECEIVER",
+              "accountNumber": "",
+              "accountName": "",
+              "accountBic": "FIRNZAJJ",
+              "statementDate": "2026-05-25",
+              "statementLineDescription": "IVESZAJJ_CORRIDOR",
+              "entryDirection": "CREDIT",
+              "openingBalance": "",
+              "closingBalance": "",
+              "currency": "ZAR",
+              "entryCount": 1,
+              "creditTotal": "0",
+              "debitTotal": "0.00",
+              "bankName": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "sovereignMode": true,
+              "status": "STATEMENT_ISSUED",
+              "issuedAt": "2026-05-25T14:47:13.5197638Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-535B0B61",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "2bbc8ca6e65a2ad9d38de06c7811027aee699ff16e7677a336cd0cec15f2810a",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5198266Z"
+              }
+            },
+            "ackReply": {
+              "success": true,
+              "documentType": "ACK_REPLY",
+              "documentId": "ACK-15EFCDE6",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "ackType": "SWIFT NETWORK ACK",
+              "originalMessageType": "MT103",
+              "senderBic": "FIRNZAJJ",
+              "receiverBic": "FIRNZAJJ",
+              "networkReference": "ACK-20260525144713",
+              "ackTimestamp": "2026-05-25T14:47:13.5198424Z",
+              "deliveryStatus": "DELIVERED",
+              "reasonCode": "000",
+              "reasonDescription": "Message accepted and delivered to receiver",
+              "status": "ACK_CONFIRMED",
+              "issuedAt": "2026-05-25T14:47:13.5198426Z",
+              "service": "BankBridge"
+            },
+            "pacs002Status": {
+              "success": true,
+              "documentType": "PACS002_FI_PAYMENT_STATUS",
+              "documentId": "PACS002-986BCDA1",
+              "bankSide": "receiver",
+              "uetr": "RETRIEVE-IVESZAJJ-50023258486",
+              "koreId": "IVESZAJJ_CORRIDOR",
+              "messageType": "pacs.002.001.10",
+              "documentRole": "BENEFICIARY_SETTLEMENT_ACK",
+              "retrievalSource": "BANKBRIDGE_RETRIEVE",
+              "issuedBy": "First National Bank",
+              "bankStamp": "FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED",
+              "bankConnector": "FNB-SA-ZA",
+              "originalMessageId": "IVESZAJJ_CORRIDOR",
+              "groupStatus": "ACCC",
+              "transactionStatus": "ACCC",
+              "statusReason": "SettlementCompleted",
+              "amount": "0",
+              "currency": "ZAR",
+              "valueDate": "2026-05-25",
+              "status": "SETTLEMENT_ACKNOWLEDGED",
+              "sovereignMode": true,
+              "issuedAt": "2026-05-25T14:47:13.5198501Z",
+              "service": "BankBridge",
+              "sovereignSeal": {
+                "sealId": "SEAL-20260525144713-9483B0F0",
+                "authority": "KoreNet Sovereign Authority",
+                "status": "STAMPED_AND_SEALED",
+                "sealHash": "eb543ac294e0ba27881ab570384f3283034d8540ee50ff98e876920b3ea237ca",
+                "lickVersion": "V6",
+                "quantumHandshake": "QU.E.S.T-v1.0.0",
+                "sealedAt": "2026-05-25T14:47:13.5198748Z"
+              }
+            }
+          }
+        },
+        "issuedAt": "2026-05-25T14:47:13.5202469Z",
+        "service": "BankBridge",
+        "unifiedSovereignSeal": {
+          "sealId": "SEAL-20260525144713-BFE53F2A",
+          "authority": "KoreNet Sovereign Authority",
+          "status": "STAMPED_AND_SEALED",
+          "sealHash": "0d0ddcaa3bd9f3c5c10fb2287ed74432c60c43569adf9f65d7003d2bf7714be7",
+          "lickVersion": "V6",
+          "quantumHandshake": "QU.E.S.T-v1.0.0",
+          "sealedAt": "2026-05-25T14:47:13.5202456Z"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-05-25T14:47:13.529050+00:00"
+}

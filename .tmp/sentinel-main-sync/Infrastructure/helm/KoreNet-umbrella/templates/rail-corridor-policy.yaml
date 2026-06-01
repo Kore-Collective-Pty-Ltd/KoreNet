@@ -1,0 +1,197 @@
+﻿{{- $th := .Values.topologyHydration | default dict }}
+{{- $rails := $th.rails | default dict }}
+{{- $corridors := $th.corridors | default dict }}
+{{- $clearingMethods := $th.clearingMethods | default dict }}
+{{- $sla := $th.sla | default dict }}
+{{- $settlement := $th.settlement | default dict }}
+{{- $domains := $th.domains | default dict }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-rail-corridor-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: payment-policy
+    policy-type: rail-corridor
+    app.kubernetes.io/part-of: korenet
+data:
+  policy.json: |
+    {
+      "policyVersion": "1.0.0",
+      "rails": {
+        "SWIFT": {
+          "enabled": {{ ($rails.swift | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.swift | default 240 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "RTGS": {
+          "enabled": {{ ($rails.rtgs | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.rtgs | default 30 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "EFT": {
+          "enabled": {{ ($rails.eft | default false) }},
+          "maxAmountUsd": 100000,
+          "slaMinutes": {{ .Values.railPolicy.sla.eft | default 1440 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "ACH": {
+          "enabled": {{ ($rails.ach | default false) }},
+          "maxAmountUsd": 1000000,
+          "slaMinutes": {{ .Values.railPolicy.sla.ach | default 1440 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "SEPA": {
+          "enabled": {{ ($rails.sepa | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.sepa | default 30 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": true,
+          "complianceCheckRequired": false
+        },
+        "FEDWIRE": {
+          "enabled": {{ ($rails.fedwire | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.fedwire | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "TARGET2": {
+          "enabled": {{ ($rails.target2 | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.target2 | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": true,
+          "complianceCheckRequired": false
+        },
+        "CHAPS": {
+          "enabled": {{ ($rails.chaps | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.chaps | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "FPS": {
+          "enabled": {{ ($rails.fps | default false) }},
+          "maxAmountUsd": 25000,
+          "slaMinutes": {{ .Values.railPolicy.sla.fps | default 1 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "BLOCKCHAIN": {
+          "enabled": {{ ($rails.blockchain | default false) }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.blockchain | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "ATOMIC_ONCHAIN",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        }
+      },
+      "corridors": {
+        "domestic": {
+          "enabled": {{ ($corridors.domestic | default false) }},
+          "preferredRails": ["EFT", "ACH", "FPS", "RTGS"],
+          "fallbackRails": ["SWIFT"],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.domestic | default 60 }},
+          "requiresComplianceCheck": false,
+          "requiresUetr": true
+        },
+        "crossBorder": {
+          "enabled": {{ ($corridors.crossBorder | default false) }},
+          "preferredRails": ["SWIFT", "SEPA", "TARGET2"],
+          "fallbackRails": ["BLOCKCHAIN"],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.crossBorder | default 480 }},
+          "requiresComplianceCheck": true,
+          "requiresUetr": true
+        },
+        "international": {
+          "enabled": {{ ($corridors.international | default false) }},
+          "preferredRails": ["SWIFT", "BLOCKCHAIN"],
+          "fallbackRails": [],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.international | default 1440 }},
+          "requiresComplianceCheck": true,
+          "requiresUetr": true
+        }
+      },
+      "clearingContracts": {
+        "realTime": {
+          "enabled": {{ ($clearingMethods.realTime | default false) }},
+          "maxLatencyMs": 500,
+          "slaMinutes": {{ ($sla.urgentMinutes | default 0) | default 15 }},
+          "retryPolicy": {
+            "maxRetries": 3,
+            "initialDelayMs": 200,
+            "maxDelayMs": 2000,
+            "backoffMultiplier": 2
+          }
+        },
+        "sameDay": {
+          "enabled": {{ ($clearingMethods.sameDay | default false) }},
+          "cutoffUtcHour": 14,
+          "settlementUtcHour": 18,
+          "slaMinutes": {{ ($sla.defaultMinutes | default 0) | default 60 }},
+          "retryPolicy": {
+            "maxRetries": 3,
+            "initialDelayMs": 1000,
+            "maxDelayMs": 30000,
+            "backoffMultiplier": 2
+          }
+        },
+        "batch": {
+          "enabled": {{ ($clearingMethods.batch | default false) }},
+          "batchWindowMinutes": 30,
+          "maxBatchSize": 10000,
+          "slaMinutes": {{ ($sla.crossBorderMinutes | default 0) | default 1440 }},
+          "retryPolicy": {
+            "maxRetries": 5,
+            "initialDelayMs": 5000,
+            "maxDelayMs": 60000,
+            "backoffMultiplier": 2
+          }
+        }
+      }
+    }

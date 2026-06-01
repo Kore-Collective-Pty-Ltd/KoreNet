@@ -1,0 +1,202 @@
+{
+  "path": "/api/v1/sovereign/signoff/NEDSZAJJ",
+  "method": "GET",
+  "status_code": 200,
+  "ok": true,
+  "body": {
+    "success": true,
+    "failGated": true,
+    "subjectId": "NEDSZAJJ",
+    "count": 8,
+    "signoffs": [
+      {
+        "gateType": "bank_operations",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-6E34414DC3DB",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9009173Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "korenet_treasury_process_ack",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-E83E685AC8E7",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "Guy Vandal Ops",
+        "attestedAtUtc": "2026-05-25T18:13:14.9036422Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "ceo_cfo_quorum",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-291C0202994E",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9045040Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [
+          "Bryan Maiden CEO",
+          "Zaheer Sheikh CFO"
+        ],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "bank_officers_2ofn",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-4AAF644C02F1",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9060458Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [
+          "Bank Officer 1",
+          "Bank Officer 2"
+        ],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "bank_signatories",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-AB844B42D003",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9018621Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "regulatory_sarb",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-812845C3F1F5",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9027271Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "admin_approval",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-B2D8D20F13DF",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.8995173Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [],
+        "evidencePath": ""
+      },
+      {
+        "gateType": "four_signatory",
+        "subjectId": "NEDSZAJJ",
+        "correlationId": "SOV-NEDBANK-FULL-20260521",
+        "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-420AE8A1C6B7",
+        "recordType": "SIGNOFF_OVERRIDE",
+        "overrideSoftPass": false,
+        "sovereignStackOverride": true,
+        "armedBy": "config",
+        "authorityChain": [
+          "KORENET",
+          "SOVEREIGN",
+          "MTLS_SUPERADMIN",
+          "UNIVERSAL_QUANTUM"
+        ],
+        "attestedBy": "sovereign-override",
+        "attestedAtUtc": "2026-05-25T18:13:14.9053531Z",
+        "notes": "Full sovereign stack orchestrate-all signoff backfill",
+        "workstream": "integration_signoff",
+        "signatories": [
+          "Bryan Maiden",
+          "Governor",
+          "Kore Society",
+          "General Benjii"
+        ],
+        "evidencePath": ""
+      }
+    ],
+    "timestamp": "2026-05-25T18:13:18.4020574Z"
+  }
+}

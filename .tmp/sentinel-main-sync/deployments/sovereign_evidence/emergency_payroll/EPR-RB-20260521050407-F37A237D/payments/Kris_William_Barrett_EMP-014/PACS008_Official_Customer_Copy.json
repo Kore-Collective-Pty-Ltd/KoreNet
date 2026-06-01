@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-33BA5C41",
+  "bankSide": "sender",
+  "uetr": "b6b1848e-2a04-4025-8db1-1954ca93c634",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-014",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "75556.00",
+  "currency": "USD",
+  "beneficiaryName": "Kris William Barrett",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:04:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-33BA5C41",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9f5f44c79f36dbec6fe8bb59d10b4363ff4b27eef3c186af79ec772f1c4d238a",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>MX-EMP-014</MsgId>\n\n      <CreDtTm>2026-05-21T05:04:47</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>75556.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>MX-EMP-014</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260521050407-F37A237D-EMP-014</EndToEndId>\n\n        <UETR>b6b1848e-2a04-4025-8db1-1954ca93c634</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">75556.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>EFCUUS33XXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>The 4one7 Movement NPO</Nm></Dbtr>\n\n      <Cdtr><Nm>Kris William Barrett</Nm></Cdtr>\n\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260521050407-F37A237D</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

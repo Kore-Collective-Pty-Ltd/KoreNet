@@ -1,0 +1,98 @@
+{
+  "kip_report_pack": {
+    "metadata": {
+      "report_id": "KIP-100M-NKEZA-20251005114221",
+      "generated_at": "2025-10-05T11:42:21.306519",
+      "kore_id": "KORE-TXN-20251005-114221",
+      "trace_id": "CAPITEC-NKEZA-100M-1759664541",
+      "transaction_type": "DOMESTIC_TRANSFER",
+      "compliance_status": "APPROVED",
+      "production_mode": true,
+      "amount": 100000000.0,
+      "currency": "ZAR"
+    },
+    "transaction_core": {
+      "source": {
+        "vault_id": "capitec_business_kcsa_migrated",
+        "account_number": "1560706447",
+        "bank_name": "Capitec Bank",
+        "swift_code": "CABLZAJJ",
+        "branch_code": "470010",
+        "account_holder": "Capitec Business - KCSA Migrated Vault",
+        "currency": "ZAR",
+        "amount": 100000000.0
+      },
+      "destination": {
+        "account_number": "1051447178",
+        "bank_name": "Capitec Bank",
+        "swift_code": "CABLZAJJ",
+        "branch_code": "470010",
+        "account_holder": "Nkeza Trading and Projects Pty Ltd",
+        "entity_type": "Business"
+      },
+      "status": {
+        "overall_status": "READY_FOR_EXECUTION",
+        "banking_leg": "AUTHORIZED",
+        "documentation": "GENERATED"
+      }
+    },
+    "authorization": {
+      "signers": [
+        {
+          "name": "Bryan Maiden",
+          "role": "Primary Authority",
+          "signature_timestamp": "2025-10-05T11:42:21.306527",
+          "signature_status": "APPROVED"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Secondary Authority",
+          "signature_timestamp": "2025-10-05T11:42:21.306529",
+          "signature_status": "APPROVED"
+        }
+      ],
+      "multi_signature_required": true,
+      "signature_threshold": 2,
+      "override_enabled": true,
+      "authorized_by": "bryan@korenet.cloud"
+    },
+    "compliance": {
+      "aml_check": "PASSED",
+      "kyc_verification": "VERIFIED",
+      "sanctions_screening": "CLEAR",
+      "risk_assessment": "LOW_RISK",
+      "regulatory_framework": [
+        "SARB",
+        "FICA",
+        "FATF"
+      ],
+      "compliance_certificate_id": "CC-20251005114221",
+      "transfer_type": "DOMESTIC",
+      "digital_notarization": {
+        "notary_1": "BW Maiden Governor",
+        "notary_2": "General Benjii",
+        "notary_3": "Kore Society Sovereign DAO",
+        "notary_4": "Notary Public"
+      }
+    },
+    "swift_mt103": {
+      "field_20": "PAY-20251005114221",
+      "field_23B": "CRED",
+      "field_32A": "251005ZAR100000000.00",
+      "field_50K": "/1560706447\nCapitec Business - KCSA Migrated\nKoreNet Primary Settlement Node",
+      "field_52A": "CABLZAJJ",
+      "field_57A": "CABLZAJJ",
+      "field_59": "/1051447178\nNkeza Trading and Projects Pty Ltd",
+      "field_70": "Payment to Nkeza Trading\nKoreID: KORE-TXN-20251005-114221\nTrace: CAPITEC-NKEZA-100M-1759664541\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "field_71A": "OUR",
+      "field_72": "/ACC/CONFIRMED"
+    },
+    "payment_details": {
+      "amount_words": "One Hundred Million Rand",
+      "settlement_type": "T+0",
+      "value_date": "2025-10-05",
+      "execution_time": "2025-10-05T11:42:21.306551",
+      "routing": "CAPITEC_TO_CAPITEC_DOMESTIC"
+    }
+  }
+}

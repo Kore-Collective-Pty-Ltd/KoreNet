@@ -1,0 +1,166 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api
+  namespace: korenet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: korenet-api
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+        - name: api
+          image: korenetsacr.azurecr.io/korenet/api:7.7.7
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - NET_BIND_SERVICE
+              drop:
+                - ALL
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+            - name: ENABLE_VALIDATOR_SERVICE
+              value: "true"
+            - name: KORECHAIN_INTEGRATION_ENABLED
+              value: "true"
+            # Database
+            - name: ConnectionStrings__KoreNetDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: DB_CONNECTION_STRING
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: DB_CONNECTION_STRING
+            # Azure Service Bus
+            - name: Messaging__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            # Microsoft Graph (email)
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: GRAPH_TENANT_ID
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: GRAPH_CLIENT_ID
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: GRAPH_CLIENT_SECRET
+            # Application Insights
+            - name: ApplicationInsights__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: APPLICATIONINSIGHTS_CONNECTION_STRING
+                  optional: true
+            # Redis (optional)
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: REDIS_CONNECTION_STRING
+                  optional: true
+            # JWT secret
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: JWT_SECRET_KEY
+                  optional: true
+            # Encryption key
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-secrets
+                  key: ENCRYPTION_KEY
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+            successThreshold: 1
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+          volumeMounts:
+            - name: akv-secrets
+              mountPath: /mnt/akv-secrets
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: var-log
+              mountPath: /var/log
+      volumes:
+        - name: akv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: korenet-api-secret-provider
+        - name: tmp
+          emptyDir: {}
+        - name: var-log
+          emptyDir: {}

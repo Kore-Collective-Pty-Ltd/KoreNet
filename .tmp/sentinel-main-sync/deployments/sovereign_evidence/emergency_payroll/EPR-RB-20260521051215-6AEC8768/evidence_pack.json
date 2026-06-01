@@ -1,0 +1,35 @@
+{
+  "runbook_id": "EPR-RB-20260521051215-6AEC8768",
+  "audit_reference": "e9eaea9b63d7417de4711f95",
+  "execution_status": "BLOCKED",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "korechain_anchor": "",
+  "eft_batch_reference": "",
+  "mt199_reference": "",
+  "employee_payments": [],
+  "approvals": [
+    {
+      "authority_ref": "Bryan Maiden CEO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-21T05:12:15Z",
+      "justification": ""
+    },
+    {
+      "authority_ref": "Zaheer Sheikh CFO",
+      "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+      "approved_at_utc": "2026-05-21T05:12:15Z",
+      "justification": ""
+    }
+  ],
+  "generated_at": "2026-05-21T05:12:15.686304+00:00"
+}

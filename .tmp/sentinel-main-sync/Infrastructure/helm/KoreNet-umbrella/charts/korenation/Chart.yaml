@@ -1,0 +1,6 @@
+apiVersion: v2
+name: korenation
+description: Sovereign nation services and governance management
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

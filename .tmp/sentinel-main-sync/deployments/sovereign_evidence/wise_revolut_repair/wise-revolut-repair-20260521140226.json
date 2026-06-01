@@ -1,0 +1,400 @@
+{
+  "title": "Wise + Revolut sovereign stack repair",
+  "generatedAt": "2026-05-21T14:02:26.060018+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "deployTag": "sovereign-wise-revolut-20260521",
+  "swiftFound": {
+    "wise": "TRWIGB22",
+    "revolut": "REVOGB21"
+  },
+  "banks": [
+    {
+      "bank": "Revolut Ltd",
+      "swift": "REVOGB21",
+      "corridor": "REVOGB21_CORRIDOR",
+      "account": "REVO-SPV-5B-GBP-001",
+      "correlationId": "SOV-WISE-REVO-REVOGB21-AC47B7A72854",
+      "timestamp": "2026-05-21T14:02:24.202694+00:00",
+      "httpMatrix": {
+        "institutional_submit": 403,
+        "intake_apply": 403,
+        "open_banking_before": 403,
+        "provision_global": 403,
+        "seed_shadow": 403,
+        "open_banking_sync": 403,
+        "bank_reg": 403,
+        "bank_pair": 403,
+        "signoff_batch": 403,
+        "open_banking_after": 403,
+        "bank_bridge": 403
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": 403,
+          "detail": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ],
+      "institutionalSubmit": {
+        "path": "/api/onboard",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "intakeApply": {
+        "path": "/api/intake/banks/apply",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "accountsCountBefore": 0,
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "bankReg": {
+        "path": "/api/BankRegistration/register-bank-account",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "bankPair": {
+        "path": "/api/BankRegistration/pair-bank-account",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/REVOGB21/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gatesSigned": 0,
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/REVOGB21",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "accountsCountAfter": 0,
+      "kipLiveHandshake": {
+        "path": "/api/v1/sovereign/stack/live-handshake/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "kipProofOfTruth": {
+        "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      }
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "swift": "TRWIGB22",
+      "corridor": "TRWIGB22_CORRIDOR",
+      "account": "92461400",
+      "correlationId": "SOV-WISE-REVO-TRWIGB22-E54D4AD41200",
+      "timestamp": "2026-05-21T14:02:24.196661+00:00",
+      "httpMatrix": {
+        "institutional_submit": 403,
+        "intake_apply": 403,
+        "open_banking_before": 403,
+        "provision_global": 403,
+        "seed_shadow": 403,
+        "open_banking_sync": 403,
+        "bank_reg": 403,
+        "bank_pair": 403,
+        "signoff_batch": 403,
+        "open_banking_after": 403,
+        "bank_bridge": 403
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": 403,
+          "detail": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ],
+      "institutionalSubmit": {
+        "path": "/api/onboard",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "intakeApply": {
+        "path": "/api/intake/banks/apply",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "accountsCountBefore": 0,
+      "provisionGlobal": {
+        "path": "/api/v1/sovereign/stack/provision/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "bankReg": {
+        "path": "/api/BankRegistration/register-bank-account",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "bankPair": {
+        "path": "/api/BankRegistration/pair-bank-account",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffBatch": {
+        "path": "/api/v1/sovereign/emergency-payroll/integration/TRWIGB22/signoff-batch",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "gatesSigned": 0,
+      "orchestrateAll": {
+        "path": "/api/v1/sovereign/stack/orchestrate-all",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "orchestratePhasesOk": 0,
+      "orchestratePhasesTotal": 10,
+      "allHumanSigned": null,
+      "signoffGet": {
+        "path": "/api/v1/sovereign/signoff/TRWIGB22",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "signoffCount": 0,
+      "accountsCountAfter": 0,
+      "kipLiveHandshake": {
+        "path": "/api/v1/sovereign/stack/live-handshake/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      },
+      "kipProofOfTruth": {
+        "path": "/api/v1/sovereign/stack/proof-of-truth/global",
+        "status_code": 403,
+        "ok": false,
+        "body": {
+          "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      }
+    }
+  ],
+  "matrix": {
+    "REVOGB21": {
+      "httpMatrix": {
+        "institutional_submit": 403,
+        "intake_apply": 403,
+        "open_banking_before": 403,
+        "provision_global": 403,
+        "seed_shadow": 403,
+        "open_banking_sync": 403,
+        "bank_reg": 403,
+        "bank_pair": 403,
+        "signoff_batch": 403,
+        "open_banking_after": 403,
+        "bank_bridge": 403
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "gatesSigned": 0,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "accountsBefore": 0,
+      "accountsAfter": 0,
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": 403,
+          "detail": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ]
+    },
+    "TRWIGB22": {
+      "httpMatrix": {
+        "institutional_submit": 403,
+        "intake_apply": 403,
+        "open_banking_before": 403,
+        "provision_global": 403,
+        "seed_shadow": 403,
+        "open_banking_sync": 403,
+        "bank_reg": 403,
+        "bank_pair": 403,
+        "signoff_batch": 403,
+        "open_banking_after": 403,
+        "bank_bridge": 403
+      },
+      "gateMatrix": {
+        "bank_operations": 403,
+        "bank_signatories": 403,
+        "regulatory_sarb": 403,
+        "korenet_treasury_process_ack": 403,
+        "admin_approval": 403,
+        "ceo_cfo_quorum": 403,
+        "four_signatory": 403,
+        "bank_officers_2ofn": 403
+      },
+      "gatesSigned": 0,
+      "signoffCount": 0,
+      "orchestrate": "0/10",
+      "allHumanSigned": null,
+      "accountsBefore": 0,
+      "accountsAfter": 0,
+      "blockers": [
+        {
+          "step": "signoff-batch",
+          "http": 403,
+          "detail": {
+            "raw": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+          }
+        },
+        {
+          "step": "orchestrate-all",
+          "phasesOk": 0,
+          "phasesTotal": 10
+        },
+        {
+          "step": "signoff-verify",
+          "count": 0
+        }
+      ]
+    }
+  }
+}

@@ -175,7 +175,7 @@ class BlackstoneDualSEPAWorkflow:
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
         if not pyjwt or not JWT_SECRET:
-            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            return os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         payload = {
             "sub": "treasury@blackstone.com",
             "email": "treasury@blackstone.com",

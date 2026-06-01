@@ -1,0 +1,34 @@
+{
+  "artefact_type": "NCD_CERTIFICATE",
+  "ncd_id": "WF-NCD-20260424-20322006",
+  "kore_id": "KORE-NCD-3CDC4497-B748",
+  "uetr": "ced37b04-8907-42bc-b496-6971e6a4f8cb",
+  "isin": "2FE06EF65D73",
+  "coreledger_isin": "CLBK20260424294357",
+  "issuer": {
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6S",
+    "address": "420 Montgomery Street, San Francisco, CA 94104, United States",
+    "jurisdiction": "United States of America"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "instrument": {
+    "principal": 500000000000,
+    "currency": "USD",
+    "rate": "4.75% per annum",
+    "term": "5 Years",
+    "issue_date": "2026-04-24",
+    "maturity_date": "2031-04-23",
+    "status": "ISSUED | ACTIVE | ANCHORED"
+  },
+  "hashes": {
+    "cert_hash": "bc52db0ccccd5d6d7314aa92bc33a4a03e3290c27b7473c4fdd892cc49efcd28",
+    "anchor": "4344eabd8ea1f9033864b3d1ff4e03323b754ca96441189e4e76890574e6b00a",
+    "lick_sig": "9fbbdde11c4c5da4ab02ee270636e94aa72197b045328e7fb50ddd9e26a83cfb"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

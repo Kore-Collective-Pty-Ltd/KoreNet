@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-E3D35290",
+  "bankSide": "sender",
+  "uetr": "816ccf3b-9ee7-448a-be6a-dc227b59c883",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-236355",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "795454.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Rueben Martin",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-236355",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:04Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-E3D35290",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f38b16b46f0e115ae0df29f84b2b8a702f9d4084eb94aa8dc9a5478301ca5113",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

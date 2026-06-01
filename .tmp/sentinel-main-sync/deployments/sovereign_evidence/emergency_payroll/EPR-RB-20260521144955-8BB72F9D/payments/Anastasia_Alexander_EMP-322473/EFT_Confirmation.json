@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-01034CA6",
+  "bankSide": "sender",
+  "uetr": "c97af993-e75c-40bc-90ae-4af43f4c17ac",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-322473",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "12544224130",
+  "beneficiaryAccountNumber": "12544224130",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "825725.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Anastasia Alexander",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-322473",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:39Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-01034CA6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "81dfd4b2449f2254ef9f65627cfa6e571e647ae2c1b42f5d638e52709ca9bcb5",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-05F2E76A
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-003
+UETR          : 4b0eba3d-3561-479c-9a78-7fecdb708857
+To Account    : GB05TRWI23147020245951
+Issued By     : Wise
+Bank Stamp    : Wise - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-21T14:51:18Z
+Entry Dir     : CREDIT
+Credit        : GBP 215500.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-7E5C5ED9D5BD
+API Seal      : SEAL-MT910-PAY-05F2E76A
+==============================================================================

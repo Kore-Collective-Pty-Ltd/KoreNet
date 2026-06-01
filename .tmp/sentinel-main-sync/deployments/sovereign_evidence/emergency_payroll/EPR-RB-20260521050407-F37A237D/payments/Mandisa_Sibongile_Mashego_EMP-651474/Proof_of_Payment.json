@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-B5FB6F13",
+  "bankSide": "sender",
+  "uetr": "e7a88c8c-bb24-4c0d-b762-48a9d184739f",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-651474",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "818675.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mandisa Sibongile Mashego",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-B5FB6F13",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "60e790755c4cd4ad83b06e4b8d8b5ca50d3b0c0e43ece8f9e5c42c94cdd73ee1",
+    "lickVersion": "V6"
+  }
+}

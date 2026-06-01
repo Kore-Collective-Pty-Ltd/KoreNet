@@ -1,0 +1,38 @@
+==============================================================================
+MT910 - CONFIRMATION OF CREDIT - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+SWIFT: SBZAZAJJXXX
+DATE: 17/04/2026  TIME: 22:02:31 UTC
+RAIL: INTRABANK
+
+{1:F01SBZAZAJJAXXX0000000000}
+{2:O9101000260417SBZAZAJJAXXX00000000001000260417N}
+{3:{108:fa38eaf898a04270b11975fd1afc6a63}}
+{4:
+:20:KC-STDBANK-ZAR-INTRA-2026-04-17-47C445
+:25:10030352507
+:32A:260417ZAR10000000,00
+:50K:KORE COLLECTIVE PTY LTD
+70 KRUGER STREET PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685, SOUTH AFRICA
+:52A:SBZAZAJJXXX
+:56A:SBZAZAJJXXX
+:72:/INS/CREDIT CONFIRMED T+0 INTRABANK
+-}
+
+CREDIT NOTIFICATION DETAILS
+------------------------------------------------------------------------------
+Account Credited     : 10030352507
+Account Name         : HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
+Amount               : ZAR 10,000,000.00
+Value Date           : 2026-04-17
+Credit Status        : POSTED - SPENDABLE
+Transfer Method      : INTRABANK BOOK TRANSFER
+Booking Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-47C445
+UETR                 : fa38eaf898a04270b11975fd1afc6a63
+
+This MT910 confirms the credit of the above amount to the beneficiary
+account via Standard Bank internal intrabank rails. Funds are immediately
+available (T+0 settlement).
+==============================================================================

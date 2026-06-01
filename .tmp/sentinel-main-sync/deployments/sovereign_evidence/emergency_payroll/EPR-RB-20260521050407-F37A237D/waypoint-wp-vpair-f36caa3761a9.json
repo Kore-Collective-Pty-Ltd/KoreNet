@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "f36caa3761a960b4902455b345767d3e22a8c9360e1229749fc6b097840f3af1",
+  "evidence": {
+    "agent": "VaultOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "vault-pairing-verify",
+    "channel": "vault-channel",
+    "payload": {
+      "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+      "primary_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+      "runbook_id": "EPR-RB-20260521050407-F37A237D"
+    },
+    "phase": "VAULT_PAIRING",
+    "success": false,
+    "timestamp": "2026-05-21T05:04:12.012661+00:00",
+    "waypoint_id": "WP-VPAIR"
+  },
+  "lick_signature_hex": "91c40de621f47887c5c809d265f342de7c849d20a5c502fb2e3915106d9359cc"
+}

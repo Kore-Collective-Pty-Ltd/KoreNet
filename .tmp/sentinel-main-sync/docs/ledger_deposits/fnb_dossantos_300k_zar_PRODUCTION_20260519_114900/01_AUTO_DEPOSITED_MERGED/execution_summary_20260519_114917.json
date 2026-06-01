@@ -1,0 +1,200 @@
+{
+  "documentType": "KoreNet.SystemLedgerDeposit.AutoMerged",
+  "depositStatus": "POSTED_MERGED_READY_FOR_DEPOSIT",
+  "issuedAt": "2026-05-19T11:49:17.635609+00:00",
+  "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-6E498AC3",
+  "uetr": "08fa1780d4fd49c0bd529e3e02ede69205a2",
+  "transactionReference": "FNB-LEDGER-300K-20260519-6E498AC3",
+  "certificateNumber": "KORE-CERT-FNB-300K-20260519-6E498AC3",
+  "mergeReference": "MERGE-FNB-2733286779-20260519-6E498AC3",
+  "ledgerPostReference": "LPOST-20260519-6E498AC3",
+  "amount": {
+    "currency": "ZAR",
+    "value": "300000.00"
+  },
+  "beneficiary": {
+    "name": "MR ANTOMIO M F DOS SANTOS",
+    "accountNumber": "2733286779",
+    "branchCode": "252942",
+    "bankName": "First National Bank",
+    "bic": "FIRNZAJJ"
+  },
+  "verification": {
+    "sha256": "548943191bf0ec9573df2705ba215caebbedd2824a2f03d5ffc2374a701304ba",
+    "blockchainAnchor": "37235d7c80ee68ee851986bea67e18104ffb2ca6bc4e8dddd706c99aa8ea7916"
+  },
+  "productionExecution": {
+    "correlationId": "1a7560e1-72c2-4bb1-a72a-87bd0f011455",
+    "productionMode": true,
+    "failGateEnforced": true,
+    "noSimulation": true,
+    "phases": {
+      "coreledger_deposit": {
+        "http": 201,
+        "response": {
+          "transfer_id": "CLDEP-682502202b5f47d7afa0e78c9b5d0f66",
+          "status": "processing",
+          "bank_id": "FNB-SA",
+          "amount": 300000.0,
+          "currency": "ZAR",
+          "created_at": "2026-05-19T11:49:07.7021734Z"
+        }
+      },
+      "ledger_force_merge": {
+        "http": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_COMMON_LEDGER_MERGE-20260519-844AA5BD",
+          "operation": "FORCED_COMMON_LEDGER_MERGE",
+          "opNumber": 8,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-783F6FDD",
+          "uetr": "ae0de58c09da4231a59e3d4b38b916c65c30",
+          "amount": 300000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "5843f1a7d580e05166221a2348610ab3f4d6b4bbcb6878344365e0cc6cf1e4d1",
+            "timestamp": "1779191350",
+            "nonce": "NONCE-202605191149109651",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "sourceLedgers": [
+              "KORE_PRIMARY",
+              "VAULT_LEDGER",
+              "BANK_NOSTRO"
+            ],
+            "targetLedger": "COMMON_LEDGER",
+            "mergeType": "FULL_SYNC",
+            "merged": true,
+            "entriesReconciled": true
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-19T11:49:10.9649412Z"
+        }
+      },
+      "settlement_force_settle": {
+        "http": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_SETTLE-20260519-7F931ED3",
+          "operation": "FORCED_SETTLE",
+          "opNumber": 9,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-783F6FDD",
+          "uetr": "ae0de58c09da4231a59e3d4b38b916c65c30",
+          "amount": 300000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "92a8bebd8d5d36b27b861e8fc5d9ed1bab36d171c73427041b337d405eb22e9e",
+            "timestamp": "1779191354",
+            "nonce": "NONCE-202605191149143013",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "settlementType": "T+0",
+            "escrowRelease": true,
+            "e2eSettlement": true,
+            "settled": true,
+            "settledAt": "2026-05-19T11:49:14.3007727Z",
+            "settlementReference": "STTL-66F45CFF56A2"
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-19T11:49:14.3013429Z"
+        }
+      },
+      "credit_force_credit": {
+        "http": 200,
+        "response": {
+          "success": true,
+          "operationId": "FORCED_CREDIT-20260519-93A9D8C7",
+          "operation": "FORCED_CREDIT",
+          "opNumber": 11,
+          "totalOps": 19,
+          "transactionId": null,
+          "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-783F6FDD",
+          "uetr": null,
+          "amount": 300000.0,
+          "currency": "ZAR",
+          "sessionId": null,
+          "lick": {
+            "authenticated": true,
+            "signature": "673fbb99774d9e47e327f7af31c347dc962be920993520fcb180a35d5c4c044e",
+            "timestamp": "1779191357",
+            "nonce": "NONCE-202605191149176232",
+            "algorithm": "HMAC-SHA256"
+          },
+          "ull": {
+            "broadcast": true,
+            "targets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "MasterVault",
+              "BALKC"
+            ],
+            "delivered": 7
+          },
+          "isTailOperation": false,
+          "clsl": "ACTIVE",
+          "lcr": "ACTIVE",
+          "shade": "ACTIVE",
+          "operationResult": {
+            "creditType": "IMMEDIATE",
+            "credited": true,
+            "creditedAt": "2026-05-19T11:49:17.6232089Z",
+            "apoState": "SPENDABLE",
+            "balanceUpdated": true
+          },
+          "status": "EXECUTED",
+          "executedAt": "2026-05-19T11:49:17.623263Z"
+        }
+      }
+    },
+    "depositStatus": "POSTED_MERGED_READY_FOR_DEPOSIT"
+  },
+  "failGateEnforced": true,
+  "noSimulation": true
+}

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-190239FB",
+  "bankSide": "sender",
+  "uetr": "4d456266-ed37-42a1-a2fc-3a038b262aef",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-685119",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801100.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mazwi Lunga Genius Gono",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-685119",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:51Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-190239FB",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f5099d28c6f89be962ad8f14bd78f30f941d0c678181072b2c0ee127cbf998b6",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

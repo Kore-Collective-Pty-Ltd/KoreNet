@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "1d3b2405e10cab52ea0edd77f380d4c3b94f015e52402e92d8737c73cd64c852",
+  "evidence": {
+    "agent": "Compliance.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "compliance-channel",
+    "payload": {
+      "aml": "CLEAR",
+      "kyc": "CLEAR",
+      "runbook_id": "EPR-RB-20260526131821-3BAFE590",
+      "sanctions": "CLEAR",
+      "status": "CLEAR"
+    },
+    "phase": "VALIDATE",
+    "success": true,
+    "timestamp": "2026-05-26T13:18:22.042817+00:00",
+    "waypoint_id": "WP-COMP"
+  },
+  "lick_signature_hex": "1bf6a44bf03baad16c97af59c520472fa2a43fccc3092568df7f16a1bce61f78"
+}

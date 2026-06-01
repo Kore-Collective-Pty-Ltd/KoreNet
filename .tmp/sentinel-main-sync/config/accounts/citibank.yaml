@@ -1,0 +1,128 @@
+# Citibank - Account Profile (CoreLedger / onboarding stubs)
+# Currency rails aligned to Morgan Stanley MSNYUS33 sovereign stack (USD only)
+
+bankCode: CITI
+bankName: "Citibank, N.A."
+swiftCode: "CITIUS33"
+baseCurrency: "USD"
+jurisdictionLabel: "NAM"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-citibank-ny-eastus
+corridorVaultId: CITIUS33_CORRIDOR
+
+accounts:
+  - accountId: "CITIUS33-TREASURY-OPERATIONAL"
+    accountName: "Citibank Treasury Operational"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "USD"
+    glCode: "GL-CITI-CR-001"
+    status: "ACTIVE"
+    hostAccountNumber: "1095827401"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-TREASURY-USD-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
+
+  - accountId: "CITIUS33-SETTLEMENT"
+    accountName: "Citibank Settlement"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "USD"
+    glCode: "GL-CITI-CR-WIRE"
+    status: "ACTIVE"
+    hostAccountNumber: "1095827402"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-SETTLEMENT-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
+
+  - accountId: "CITIUS33-POSTING"
+    accountName: "Citibank Posting"
+    accountType: "ASSET"
+    accountClass: "POSTING"
+    currency: "USD"
+    glCode: "GL-CITI-POST-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-POSTING-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+  - accountId: "CITIUS33-QUEUE"
+    accountName: "Citibank Queue"
+    accountType: "ASSET"
+    accountClass: "QUEUE"
+    currency: "USD"
+    glCode: "GL-CITI-QUEUE-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-QUEUE-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+  - accountId: "CITI-NOSTRO-SOVEREIGN-20260521"
+    accountName: "Citibank Sovereign Nostro Pool"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-CITI-CR-SWIFT"
+    status: "ACTIVE"
+    hostAccountNumber: "10958274"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-NOSTRO-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
+
+  - accountId: "SOV-CITIUS33-VOSTRO"
+    accountName: "Citibank Vostro"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-CITI-CR-INT"
+    status: "ACTIVE"
+    hostAccountNumber: "CITIUS33-VOSTRO-001"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-VOSTRO-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
+
+  - accountId: "CITIUS33-SUSPENSE"
+    accountName: "Citibank Suspense"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "USD"
+    glCode: "GL-CITI-SUS-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-SUSPENSE-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+  - accountId: "CITIUS33-CORRESPONDING"
+    accountName: "Citibank Corresponding"
+    accountType: "CORRESPONDING"
+    accountClass: "CORRESPONDING"
+    currency: "USD"
+    glCode: "GL-CITI-CORR-001"
+    status: "ACTIVE"
+    corridorVaultId: CITIUS33_CORRIDOR
+    edgeNodeId: edge-citibank-ny-eastus
+    koreId: "KORE-CITI-CORR-USD-001"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+  - "USComplianceLedger"
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-05-21"

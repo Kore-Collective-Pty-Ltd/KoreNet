@@ -1,0 +1,466 @@
+# KoreNet v7.7.7 Azure Event Grid Configuration
+# Event-driven architecture for payment processing workflow
+# Implements reliable messaging and event routing
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-eventgrid-config
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: events
+    version: v7.7.7
+data:
+  # Event Grid Topic Configuration
+  EVENT_GRID_TOPIC_ENDPOINT: "https://korenet-events-prod.australiaeast-1.eventgrid.azure.net/api/events"
+  EVENT_GRID_TOPIC_NAME: "korenet-events-prod"
+  EVENT_GRID_DOMAIN: "korenet-domain-prod"
+  
+  # Event Types Configuration
+  PAYMENT_VALIDATION_EVENT: "KoreNet.Payment.ValidationCompleted"
+  PAYMENT_PROCESSING_EVENT: "KoreNet.Payment.ProcessingCompleted"
+  PAYMENT_COMPLETED_EVENT: "KoreNet.Payment.Completed"
+  PAYMENT_FAILED_EVENT: "KoreNet.Payment.Failed"
+  FUND_RESERVATION_EVENT: "KoreNet.Ledger.FundReserved"
+  FUND_RELEASE_EVENT: "KoreNet.Ledger.FundReleased"
+  TRANSACTION_RECORDED_EVENT: "KoreNet.Transaction.Recorded"
+  WORKFLOW_ERROR_EVENT: "KoreNet.Workflow.Error"
+  
+  # Event Grid Subscription Configuration
+  SUBSCRIPTION_FILTER_ENABLED: "true"
+  DEAD_LETTER_ENABLED: "true"
+  RETRY_POLICY_MAX_ATTEMPTS: "3"
+  EVENT_TTL_MINUTES: "1440"  # 24 hours
+  
+  # Advanced Event Routing
+  ENABLE_ADVANCED_FILTERING: "true"
+  ENABLE_EVENT_DEDUPLICATION: "true"
+  ENABLE_EVENT_ORDERING: "true"
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-eventgrid-setup
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: events
+    type: setup
+spec:
+  template:
+    metadata:
+      labels:
+        app: korenet-eventgrid-setup
+    spec:
+      serviceAccountName: korenet-workload-identity
+      restartPolicy: OnFailure
+      containers:
+      - name: eventgrid-setup
+        image: mcr.microsoft.com/azure-cli:7.7.7
+        command: ["/bin/bash"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "Setting up Event Grid configuration for KoreNet v7.7.7..."
+          
+          # Login using managed identity
+          az login --identity --username $AZURE_CLIENT_ID
+          
+          # Set subscription context
+          az account set --subscription $AZURE_SUBSCRIPTION_ID
+          
+          # Create Event Grid Topic if it doesn't exist
+          echo "Creating Event Grid Topic..."
+          az eventgrid topic create \
+            --name korenet-events-prod \
+            --resource-group korenet-production-rg \
+            --location australiaeast \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
+            || echo "Topic already exists"
+          
+          # Create Event Grid Domain for multi-tenant scenarios
+          echo "Creating Event Grid Domain..."
+          az eventgrid domain create \
+            --name korenet-domain-prod \
+            --resource-group korenet-production-rg \
+            --location australiaeast \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
+            || echo "Domain already exists"
+          
+          # Create Service Bus Queue for event processing
+          echo "Creating Service Bus Queue..."
+          az servicebus queue create \
+            --resource-group korenet-production-rg \
+            --namespace-name korenet-servicebus-prod \
+            --name korenet-payment-events \
+            --max-size 5120 \
+            --default-message-time-to-live PT24H \
+            --dead-lettering-on-message-expiration true \
+            --max-delivery-count 3 \
+            || echo "Queue already exists"
+          
+          # Create Azure Function Event Subscription
+          echo "Creating Event Grid Subscription for Azure Functions..."
+          FUNCTIONS_ENDPOINT="https://korenet-functions-prod.azurewebsites.net/api/ProcessPaymentEvent"
+          az eventgrid event-subscription create \
+            --name korenet-functions-subscription \
+            --source-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.EventGrid/topics/korenet-events-prod" \
+            --endpoint $FUNCTIONS_ENDPOINT \
+            --endpoint-type webhook \
+            --included-event-types "KoreNet.Payment.ValidationCompleted" "KoreNet.Payment.ProcessingCompleted" "KoreNet.Payment.Completed" "KoreNet.Payment.Failed" \
+            --advanced-filter subject StringBeginsWith payment/ \
+            --deadletter-endpoint "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.Storage/storageAccounts/korenetprod777/blobServices/default/containers/event-deadletter" \
+            --max-delivery-attempts 3 \
+            --event-ttl 1440 \
+            || echo "Subscription already exists"
+          
+          # Create Service Bus Event Subscription for reliable processing
+          echo "Creating Service Bus Event Subscription..."
+          az eventgrid event-subscription create \
+            --name korenet-servicebus-subscription \
+            --source-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.EventGrid/topics/korenet-events-prod" \
+            --endpoint-type servicebusqueue \
+            --endpoint "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus-prod/queues/korenet-payment-events" \
+            --included-event-types "KoreNet.Ledger.FundReserved" "KoreNet.Ledger.FundReleased" "KoreNet.Transaction.Recorded" \
+            --advanced-filter eventType StringContains KoreNet \
+            --max-delivery-attempts 5 \
+            --event-ttl 2880 \
+            || echo "Service Bus subscription already exists"
+          
+          # Create Logic App Event Subscription for workflow orchestration
+          echo "Creating Logic App Event Subscription..."
+          LOGIC_APP_ENDPOINT="https://korenet-logic-prod.logic.australiaeast.azure.com:443/workflows/PaymentWorkflowHandler/triggers/When_a_HTTP_request_is_received/paths/invoke"
+          az eventgrid event-subscription create \
+            --name korenet-logic-subscription \
+            --source-resource-id "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.EventGrid/topics/korenet-events-prod" \
+            --endpoint $LOGIC_APP_ENDPOINT \
+            --endpoint-type webhook \
+            --included-event-types "KoreNet.Workflow.Error" \
+            --advanced-filter data.severity StringEquals critical \
+            --max-delivery-attempts 2 \
+            --event-ttl 720 \
+            || echo "Logic App subscription already exists"
+          
+          echo "Event Grid setup completed successfully!"
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+  backoffLimit: 3
+
+---
+# Service Bus Queue Configuration for Event Processing
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-servicebus-config
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: messaging
+    version: v7.7.7
+data:
+  # Service Bus Namespace Configuration
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus-prod.servicebus.windows.net"
+  SERVICE_BUS_QUEUE_PAYMENTS: "korenet-payment-events"
+  SERVICE_BUS_QUEUE_TRANSACTIONS: "korenet-transaction-events"
+  SERVICE_BUS_QUEUE_LEDGER: "korenet-ledger-events"
+  SERVICE_BUS_TOPIC_NOTIFICATIONS: "korenet-notifications"
+  
+  # Message Processing Configuration
+  MAX_CONCURRENT_CALLS: "10"
+  MAX_AUTO_RENEW_DURATION: "00:55:00"
+  PREFETCH_COUNT: "50"
+  MAX_RETRY_ATTEMPTS: "3"
+  RETRY_DELAY_SECONDS: "30"
+  
+  # Dead Letter Queue Configuration
+  ENABLE_DEAD_LETTER_QUEUE: "true"
+  MAX_DELIVERY_COUNT: "3"
+  DEFAULT_MESSAGE_TTL: "PT24H"
+  
+  # Session Configuration
+  ENABLE_SESSIONS: "true"
+  SESSION_IDLE_TIMEOUT: "00:01:00"
+  MAX_CONCURRENT_SESSIONS: "16"
+
+---
+# Event Processing Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-event-processor
+  namespace: korenet-production
+  labels:
+    app: korenet-event-processor
+    component: events
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korenet-event-processor
+  template:
+    metadata:
+      labels:
+        app: korenet-event-processor
+        version: v7.7.7
+        component: events
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        fsGroup: 1001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: event-processor
+        image: korenetsacrv7.azurecr.io/korenet/event-processor:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 9090
+          name: metrics
+        env:
+        - name: SERVICE_NAME
+          value: "event-processor"
+        - name: KORENET_VERSION
+          value: "7.7.7"
+        envFrom:
+        - configMapRef:
+            name: korenet-config
+        - configMapRef:
+            name: korenet-eventgrid-config
+        - configMapRef:
+            name: korenet-servicebus-config
+        - configMapRef:
+            name: korenet-azure-config
+        - secretRef:
+            name: korenet-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+            ephemeral-storage: "2Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/cache
+        - name: secrets-store
+          mountPath: /mnt/secrets-store
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - korenet-event-processor
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-event-processor-service
+  namespace: korenet-production
+  labels:
+    app: korenet-event-processor
+    component: events
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-event-processor
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+
+---
+# Event Grid System Topics for Azure Resource Events
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-system-topics-setup
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: events
+    type: system-setup
+spec:
+  template:
+    metadata:
+      labels:
+        app: korenet-system-topics-setup
+    spec:
+      serviceAccountName: korenet-workload-identity
+      restartPolicy: OnFailure
+      containers:
+      - name: system-topics-setup
+        image: mcr.microsoft.com/azure-cli:7.7.7
+        command: ["/bin/bash"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "Setting up Event Grid System Topics..."
+          
+          # Login using managed identity
+          az login --identity --username $AZURE_CLIENT_ID
+          az account set --subscription $AZURE_SUBSCRIPTION_ID
+          
+          # Create System Topic for Storage Account events
+          echo "Creating Storage Account System Topic..."
+          az eventgrid system-topic create \
+            --name korenet-storage-events \
+            --resource-group korenet-production-rg \
+            --location australiaeast \
+            --source "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.Storage/storageAccounts/korenetprod777" \
+            --topic-type Microsoft.Storage.StorageAccounts \
+            || echo "Storage system topic already exists"
+          
+          # Create System Topic for Key Vault events
+          echo "Creating Key Vault System Topic..."
+          az eventgrid system-topic create \
+            --name korenet-keyvault-events \
+            --resource-group korenet-production-rg \
+            --location australiaeast \
+            --source "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.KeyVault/vaults/korenet-keyvault-prod" \
+            --topic-type Microsoft.KeyVault.vaults \
+            || echo "Key Vault system topic already exists"
+          
+          # Create System Topic for AKS events
+          echo "Creating AKS System Topic..."
+          az eventgrid system-topic create \
+            --name korenet-aks-events \
+            --resource-group korenet-production-rg \
+            --location australiaeast \
+            --source "/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/korenet-production-rg/providers/Microsoft.ContainerService/managedClusters/korenet-aks-prod" \
+            --topic-type Microsoft.ContainerService.ManagedClusters \
+            || echo "AKS system topic already exists"
+          
+          echo "System Topics setup completed!"
+        env:
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_CLIENT_ID
+        - name: AZURE_SUBSCRIPTION_ID
+          valueFrom:
+            configMapKeyRef:
+              name: korenet-azure-config
+              key: AZURE_SUBSCRIPTION_ID
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+  backoffLimit: 2

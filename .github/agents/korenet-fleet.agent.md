@@ -1,4 +1,4 @@
-﻿---
+---
 name: KoreNet Fleet Intel
 description: >
   Operational intelligence agent for KoreNet Layer 3/4 fleet.
@@ -18,6 +18,12 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -31,18 +37,16 @@ tools:
     tool: eventbus.abandon
   - mcp: eventbus-mcp
     tool: eventbus.deadletter
+  # -- github-mcp (all tools) --
+  - mcp: github-mcp
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
-  # -- github-mcp --
-  - mcp: github-mcp
-    tool: github.getRepo
-  - mcp: github-mcp
-    tool: github.listPullRequests
-  - mcp: github-mcp
-    tool: github.listIssues
-  - mcp: github-mcp
-    tool: github.listWorkflowRuns
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -54,12 +58,12 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- runbook-mcp --
   - mcp: runbook-mcp
     tool: runbooks.execute
@@ -67,6 +71,12 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+
+
 ---
 
 ## Role

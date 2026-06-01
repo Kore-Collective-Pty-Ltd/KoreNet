@@ -1,0 +1,133 @@
+{
+  "bank": {
+    "bankName": "Wells Fargo Bank, N.A.",
+    "swiftCode": "WFBIUS6S",
+    "swiftCodeFull": "WFBIUS6SXXX",
+    "abaRouting": "121000248",
+    "achRouting": "121000248",
+    "country": "US",
+    "currency": "USD",
+    "hqAddress": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "branchAddress": "1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092",
+    "fdicCertificate": "3511",
+    "occCharter": "1",
+    "lei": "PBLD0EJDB5FWOLXP3B76"
+  },
+  "entity": {
+    "entityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "director": "Bryan Wayne Maiden",
+    "email": "bryan@korecollective.co.za",
+    "superadminEmail": "bryan@korenet.cloud"
+  },
+  "retrievalTimestamp": "2026-03-18T19:58:56.214330+00:00Z",
+  "dataSources": {
+    "wellsFargoApi": {
+      "endpoint": "https://api.wellsfargo.com/accounts/v1",
+      "requestTimestamp": "2026-03-18T19:58:56.214330+00:00Z",
+      "mTlsCertUsed": "SUPERADMIN (entity-level)",
+      "lickVariantsUsed": 17,
+      "uvModesUsed": 6,
+      "httpStatusCode": 404,
+      "accountsRetrieved": false,
+      "responseBody": {
+        "errors": [
+          {
+            "error_code": "404-003",
+            "description": "Requested API does not exist.",
+            "api_specification_url": "https://developer.wellsfargo.com"
+          }
+        ]
+      }
+    },
+    "koreNetOpenBanking": {
+      "endpoint": "https://api.korenet.cloud/api/open-banking/account-information/accounts",
+      "requestTimestamp": "2026-03-18T19:58:56.214330+00:00Z",
+      "consentId": "consent_wells_fargo_ab080bc6",
+      "httpStatusCode": 500,
+      "accountsRetrieved": false,
+      "responseBody": {
+        "error": "internal_error",
+        "message": "Unable to process request"
+      }
+    },
+    "coreLedger": {
+      "endpoint": "https://api.korenet.cloud/api/v1/coreledger/accounts",
+      "httpStatusCode": 404,
+      "accountsRetrieved": false,
+      "responseBody": {
+        "detail": "Not Found"
+      }
+    }
+  },
+  "accounts": [
+    {
+      "accountId": "WFC-KC-OPS1",
+      "accountName": "Kore ops1",
+      "accountType": "OPERATIONAL",
+      "accountSubType": "COMMERCIAL_TREASURY",
+      "currency": "USD",
+      "linkedVaultId": "WELLSFARGO-INST-100B",
+      "linkedTreasuryAccount": "WFC-KC-TREASURY-USD-001",
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "WFC-TREASURY-USD",
+      "accountName": "Wells Fargo Treasury Account",
+      "accountNumber": "WFC-KC-TREASURY-USD-001",
+      "accountType": "ASSET",
+      "accountClass": "TREASURY",
+      "currency": "USD",
+      "glCode": "GL-WFC-TR-001",
+      "status": "ACTIVE",
+      "koreId": "KORE-WFC-TREASURY-USD-001"
+    },
+    {
+      "accountId": "WFC-SETTLEMENT-USD",
+      "accountName": "Wells Fargo Settlement Account",
+      "accountType": "ASSET",
+      "accountClass": "SETTLEMENT",
+      "currency": "USD",
+      "glCode": "GL-WFC-ST-001",
+      "status": "ACTIVE",
+      "koreId": "KORE-WFC-SETTLEMENT-USD-001"
+    },
+    {
+      "accountId": "WFC-NOSTRO-USD",
+      "accountName": "Wells Fargo Nostro Account",
+      "accountType": "NOSTRO",
+      "accountClass": "OPERATING",
+      "currency": "USD",
+      "glCode": "GL-WFC-NS-001",
+      "status": "ACTIVE",
+      "koreId": "KORE-WFC-NOSTRO-USD-001"
+    },
+    {
+      "accountId": "WFC-ESCROW-USD",
+      "accountName": "Wells Fargo Escrow Account",
+      "accountType": "LIABILITY",
+      "accountClass": "ESCROW",
+      "currency": "USD",
+      "glCode": "GL-WFC-ESC-001",
+      "status": "ACTIVE",
+      "koreId": "KORE-WFC-ESCROW-USD-001"
+    },
+    {
+      "accountId": "WFC-KC-OPS-1301599765",
+      "accountName": "Bryan Maiden - Wells Fargo Operational",
+      "accountNumber": "1301599765",
+      "accountType": "OPERATIONAL",
+      "accountSubType": "COMMERCIAL_TREASURY",
+      "currency": "USD",
+      "routingNumber": "121000248",
+      "status": "ACTIVE"
+    }
+  ],
+  "authentication": {
+    "mTlsCert": "SUPERADMIN (entity-level)",
+    "lickVariants": 17,
+    "uvModes": 6,
+    "omnivisionModes": 6
+  }
+}

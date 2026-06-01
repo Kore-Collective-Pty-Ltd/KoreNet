@@ -1,0 +1,10 @@
+{
+  "swift": "RABONL2U",
+  "certificateId": "INTCERT-RABONL2U-20260525-F9FBFC64",
+  "json": "deployments/sovereign_evidence/integration_certificates/RABONL2U/integration_certificate.json",
+  "html": "deployments/sovereign_evidence/integration_certificates/RABONL2U/integration_certificate.html",
+  "signoffOk8of8": true,
+  "generatedAtUtc": "2026-05-25T20:07:00.430189+00:00",
+  "topologyPng": "deployments/sovereign_evidence/integration_certificates/RABONL2U/topology_rabonl2u.png",
+  "topologyManifestRef": "deployments/sovereign_evidence/fleet_topology_png_20260526_diagram/fleet_topology_manifest.json"
+}

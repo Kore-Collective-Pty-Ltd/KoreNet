@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-34B09254",
+  "bankSide": "sender",
+  "uetr": "71132688-c188-4cd8-ad23-325c2e80f1e6",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-882899",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "756659.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nhlanhla Xakaza",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-882899",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:50Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-34B09254",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "67210929cc24ec1b42db29fad41a231d8d11b72a8d95f32537348667ea310cbe",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

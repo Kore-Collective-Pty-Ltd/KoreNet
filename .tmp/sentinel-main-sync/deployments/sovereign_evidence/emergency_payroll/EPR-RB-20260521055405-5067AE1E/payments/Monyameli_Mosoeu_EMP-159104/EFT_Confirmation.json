@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-CC254355",
+  "bankSide": "sender",
+  "uetr": "e73d61b9-0732-4cc5-b9d5-2dc4d3c4ded2",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-159104",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800765.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Monyameli Mosoeu",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-159104",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:54:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-CC254355",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c5ce232515805ed774c670d490148338ad8e8789cf571782ba453d3d0f3d3134",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

@@ -1,0 +1,5 @@
+{
+  "exitCode": 1,
+  "stdoutTail": "",
+  "stderrTail": "FAIL-GATE: {\"details\": {\"backend\": \"dev_volatile\", \"required\": \"Azure PostgreSQL via KORENET_PG_CONNECTION_STRING\"}, \"reason\": \"PostgreSQL persistence unavailable\"}\n"
+}

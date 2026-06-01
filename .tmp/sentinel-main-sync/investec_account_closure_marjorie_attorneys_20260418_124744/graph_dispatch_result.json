@@ -1,0 +1,36 @@
+[
+  {
+    "mailbox": "ops@korenet.cloud",
+    "to": [
+      "david.sobel@investec.co.za",
+      "michelle.fourie@investec.co.za",
+      "jonathan.gillespie@investec.co.za"
+    ],
+    "cc": [
+      "bryan@korenet.cloud",
+      "ops@korenet.cloud"
+    ],
+    "subject": "[URGENT \u2014 OPS] Investec Account Closure Instruction \u2014 Marjorie Bingham (Individual) + Attorneys Trust \u2014 Master Ref ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+    "attachment_count": 6,
+    "status_code": 202,
+    "ok": true,
+    "response": ""
+  },
+  {
+    "mailbox": "bryan@korenet.cloud",
+    "to": [
+      "david.sobel@investec.co.za",
+      "michelle.fourie@investec.co.za",
+      "jonathan.gillespie@investec.co.za"
+    ],
+    "cc": [
+      "bryan@korenet.cloud",
+      "ops@korenet.cloud"
+    ],
+    "subject": "[URGENT \u2014 OPS] Investec Account Closure Instruction \u2014 Marjorie Bingham (Individual) + Attorneys Trust \u2014 Master Ref ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+    "attachment_count": 6,
+    "status_code": 202,
+    "ok": true,
+    "response": ""
+  }
+]

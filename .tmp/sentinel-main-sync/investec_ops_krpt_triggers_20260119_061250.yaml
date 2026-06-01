@@ -1,0 +1,98 @@
+# KRPT Triggers for Investec Internet Banking Activation
+# Reference: OPS-IB-ACT-20260119_061250
+# Generated: 2026-01-19T06:12:50.966639+00:00
+
+triggers:
+
+  - triggerId: "KRPT_INTERNET_BANKING_ACTIVATION_REQUESTED"
+    name: "Internet Banking Activation Requested"
+    owner: "Investec Digital Banking Ops"
+    evidenceRequired: "Ops Pack received confirmation"
+    slaHours: 4
+    escalationRule: "If no ACK within 4 hours, escalate to Head of Digital Banking"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966648+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+  - triggerId: "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED"
+    name: "Customer-Facing Features Activation Requested"
+    owner: "Investec Ops"
+    evidenceRequired: "Written acknowledgement from Ops team"
+    slaHours: 4
+    escalationRule: "If no ACK within 4 hours, escalate to Head of Ops"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966654+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+  - triggerId: "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED"
+    name: "Individual Accounts Internet Banking Activated"
+    owner: "Investec Digital Banking"
+    evidenceRequired: "Login credentials issued for all individual accounts"
+    slaHours: 24
+    escalationRule: "If not activated within 24 hours, escalate to Digital Banking Head"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966658+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+  - triggerId: "KRPT_COMPANY_ACCOUNTS_ACTIVATED"
+    name: "Company Accounts Internet Banking Activated"
+    owner: "Investec Business Banking"
+    evidenceRequired: "Admin access confirmed for all company accounts"
+    slaHours: 24
+    escalationRule: "If not activated within 24 hours, escalate to Business Banking Head"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966661+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+  - triggerId: "KRPT_MOBILE_BANKING_ENABLED"
+    name: "Mobile Banking Enabled"
+    owner: "Investec Digital Banking"
+    evidenceRequired: "Mobile app access confirmed for all accounts"
+    slaHours: 24
+    escalationRule: "If not enabled within 24 hours, escalate"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966664+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+  - triggerId: "KRPT_ALL_ACCOUNTS_OPERATIONAL"
+    name: "All Accounts Fully Operational"
+    owner: "Investec Ops"
+    evidenceRequired: "Written confirmation of full operational status for all 35 accounts"
+    slaHours: 48
+    escalationRule: "Final confirmation required within 48 hours of initial request"
+    status: "PENDING"
+    createdAt: "2026-01-19T06:12:50.966667+00:00"
+    reference: "OPS-IB-ACT-20260119_061250"
+
+authentication:
+  lickVariants:
+    - "any"
+    - "uv"
+    - "omni-view"
+    - "omega-celestial"
+    - "omega-ultra-sovereign-universal"
+    - "omega-celestial-sovereign-quantum"
+    - "omega-ultra-prime-infinity+++"
+    - "primeval-grandmaster"
+    - "genesis"
+    - "celestial-sovereign-quantum"
+    - "totality-imax-global-audit-korenation-koreiso"
+    - "sovereign"
+    - "quantum"
+    - "audit"
+    - "global"
+    - "infinite"
+    - "passport"
+    - "symbolic"
+    - "koreHQ"
+    - "kesf"
+
+  uvVariants:
+    - "uv-standard"
+    - "uv-enhanced"
+    - "uv-sovereign"
+    - "uv-quantum"
+    - "uv-celestial"
+    - "uv-omniversal"
+    - "uv-global-audit"
+    - "NoVision"

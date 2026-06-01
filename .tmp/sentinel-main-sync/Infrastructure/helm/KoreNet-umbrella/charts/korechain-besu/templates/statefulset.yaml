@@ -1,0 +1,190 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "korechain-besu.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korechain-besu.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "korechain-besu.fullname" . }}-headless
+  replicas: {{ .Values.replicaCount }}
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      {{- include "korechain-besu.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "korechain-besu.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
+      annotations:
+        checksum/genesis: {{ include (print $.Template.BasePath "/configmap-genesis.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: {{ include "korechain-besu.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        - name: verify-genesis
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              if grep -q BOOTSTRAP_REQUIRED /genesis-ro/genesis.json; then
+                echo "FATAL: genesis.json contains BOOTSTRAP_REQUIRED marker."
+                echo "Run real_evm_genesis_orchestrator.py to populate signerAddresses + alloc before starting Besu."
+                exit 2
+              fi
+              # Prefer AKV-mounted key; fall back to env var KORECHAIN_SIGNER_KEY_OVERRIDE
+              if [ -s /keys/signer.key ]; then
+                SK=$(cat /keys/signer.key | tr -d '[:space:]')
+                echo "Using AKV-mounted signer key."
+              elif [ -n "${KORECHAIN_SIGNER_KEY_OVERRIDE:-}" ]; then
+                SK="${KORECHAIN_SIGNER_KEY_OVERRIDE}"
+                echo "WARNING: AKV mount empty — using KORECHAIN_SIGNER_KEY_OVERRIDE env var."
+              else
+                echo "FATAL: signer.key is missing or empty (Key Vault CSI mount failed) and KORECHAIN_SIGNER_KEY_OVERRIDE is not set."
+                exit 3
+              fi
+              # Normalize signer key (strip 0x if present) for Besu file format.
+              echo "${SK#0x}" | tr -d '[:space:]' > /keys-normalized/key
+              echo "Genesis + signer key verification PASSED."
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: genesis
+              mountPath: /genesis-ro
+            - name: keys
+              mountPath: /keys
+              readOnly: true
+            - name: keys-normalized
+              mountPath: /keys-normalized
+      containers:
+        - name: besu
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          command:
+            - besu
+          args:
+            - --data-path=/data
+            - --genesis-file=/genesis-ro/genesis.json
+            - --node-private-key-file=/keys-normalized/key
+            - --network-id={{ .Values.chain.chainId }}
+            - --rpc-http-enabled
+            - --rpc-http-host={{ .Values.rpc.http.host }}
+            - --rpc-http-port={{ .Values.rpc.http.port }}
+            - --rpc-http-api={{ join "," .Values.rpc.http.apis }}
+            - --rpc-http-cors-origins={{ join "," .Values.rpc.http.corsOrigins }}
+            - --rpc-http-max-active-connections={{ .Values.rpc.http.maxActiveConnections }}
+            - --rpc-ws-enabled
+            - --rpc-ws-host={{ .Values.rpc.ws.host }}
+            - --rpc-ws-port={{ .Values.rpc.ws.port }}
+            - --rpc-ws-api={{ join "," .Values.rpc.ws.apis }}
+            - --metrics-enabled={{ .Values.rpc.metrics.enabled }}
+            - --metrics-host=0.0.0.0
+            - --metrics-port={{ .Values.rpc.metrics.port }}
+            - --p2p-enabled={{ .Values.p2p.enabled }}
+            - --p2p-host=0.0.0.0
+            - --p2p-port={{ .Values.p2p.port }}
+            - --discovery-enabled={{ .Values.p2p.discovery }}
+            - --max-peers={{ .Values.p2p.maxPeers }}
+            - --host-allowlist={{ join "," .Values.p2p.hostAllowlist }}
+            {{- if .Values.p2p.bootnodes }}
+            - --bootnodes={{ join "," .Values.p2p.bootnodes }}
+            {{- end }}
+            - --miner-enabled=true
+            - --miner-coinbase=0x0000000000000000000000000000000000000000
+            - --min-gas-price=0
+          ports:
+            - name: rpc-http
+              containerPort: {{ .Values.rpc.http.port }}
+            - name: rpc-ws
+              containerPort: {{ .Values.rpc.ws.port }}
+            - name: p2p-tcp
+              containerPort: {{ .Values.p2p.port }}
+              protocol: TCP
+            - name: p2p-udp
+              containerPort: {{ .Values.p2p.port }}
+              protocol: UDP
+            - name: metrics
+              containerPort: {{ .Values.rpc.metrics.port }}
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
+            - name: genesis
+              mountPath: /genesis-ro
+              readOnly: true
+            - name: keys
+              mountPath: /keys
+              readOnly: true
+            - name: keys-normalized
+              mountPath: /keys-normalized
+              readOnly: true
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          readinessProbe:
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          livenessProbe:
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+      volumes:
+        - name: genesis
+          configMap:
+            name: {{ include "korechain-besu.fullname" . }}-genesis
+        - name: keys
+          {{- if .Values.keyVault.enabled }}
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korechain-besu.fullname" . }}-kv
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: keys-normalized
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          {{- include "korechain-besu.labels" . | nindent 10 }}
+      spec:
+        accessModes: [{{ .Values.persistence.accessMode | quote }}]
+        storageClassName: {{ .Values.persistence.storageClass | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}

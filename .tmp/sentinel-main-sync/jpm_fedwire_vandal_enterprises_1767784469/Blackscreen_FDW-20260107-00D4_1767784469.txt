@@ -1,0 +1,116 @@
+
+================================================================================
+                         JP MORGAN CHASE BANK N.A.
+              TREASURY TERMINAL - BLACKSCREEN VERIFICATION
+================================================================================
+
+SCREEN CAPTURE TIMESTAMP: 2026-01-07 11:14:29 UTC
+SYSTEM: JP Morgan Treasury Management System v12.4.1
+SESSION: TREASURY_TERMINAL_001
+OPERATOR: SYSTEM_ADMINISTRATOR
+SECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS
+
+================================================================================
+                         TRANSFER SUMMARY SCREEN
+================================================================================
+
+TRANSFER ID:             FDW-20260107-00D4
+KOREID:                  KORE-TXN-8189AE1A-26010711
+UETR:                    354F54E0-074C-4C0E-9872-E7AF90D8CD10
+TRN:                     TRN-20260107-D0D25C
+
+--------------------------------------------------------------------------------
+                         AMOUNT INFORMATION
+--------------------------------------------------------------------------------
+
+TRANSFER AMOUNT:         USD 1,300,000.00
+SETTLEMENT TYPE:         T+0 Flash Settlement
+ROUTING METHOD:          FEDWIRE
+RISK CLASSIFICATION:     INTERNATIONAL
+
+--------------------------------------------------------------------------------
+                         SOURCE ACCOUNT
+--------------------------------------------------------------------------------
+
+ACCOUNT:                 jpmorgan-treasury-sovereign-perpetual
+ACCOUNT NAME:            JPM Treasury Account
+BANK:                    JP Morgan Chase Bank N.A.
+SWIFT:                   CHASUS33
+ROUTING:                 021000021
+
+--------------------------------------------------------------------------------
+                         CORRESPONDENT BANK
+--------------------------------------------------------------------------------
+
+BANK:                    Citibank N.A.
+SWIFT:                   CITIGB2LXXX
+LOCATION:                London, UK
+
+--------------------------------------------------------------------------------
+                         BENEFICIARY
+--------------------------------------------------------------------------------
+
+ACCOUNT NAME:            VANDAL ENTERPRISES LTD.
+ACCOUNT NUMBER:          10100001625037
+TRANSIT NO:              00507
+INSTITUTION CODE:        819
+BANK:                    Central 1 Credit Union
+SWIFT:                   CUCXCATTVAN
+CREDIT UNION:            CAISSE FINANCIAL GROUP
+ADDRESS:                 P.O. BOX 70070 RPO KENAST, WINNIPEG MB, R3P 0X6
+COUNTRY:                 Canada
+
+--------------------------------------------------------------------------------
+                         TRANSFER STATUS
+--------------------------------------------------------------------------------
+
+PAYMENT STATUS:          COMPLETED
+SETTLEMENT STATUS:       SETTLED
+LEDGER STATUS:           POSTED
+VERIFICATION STATUS:     VERIFIED
+COMPLIANCE STATUS:       PASSED
+
+--------------------------------------------------------------------------------
+                         RELEASE CODES
+--------------------------------------------------------------------------------
+
+FEDWIRE CONFIRMATION:    FW176778446988D1CF
+SETTLEMENT TXN ID:       KESF-20260107-60f1a022
+RELEASE ID:              REL-1767784469-D5C629
+COMPLIANCE CERT:         CC-20260107-4607cdd59442
+PRIMARY PID:             PID-3D40F0DD
+SECONDARY PID:           PID-91B89D97
+
+--------------------------------------------------------------------------------
+                         VERIFICATION CODES
+--------------------------------------------------------------------------------
+
+SCREEN VERIFICATION:     CHASUS33-1767784469-VERIFIED
+SESSION ID:              SES-1767784469-JPM
+AUDIT REFERENCE:         AUD-1767784469-FEDWIRE-TRANSFER
+BLOCKCHAIN ANCHOR:       ETH-BLOCK-1767784469
+
+================================================================================
+                         CERTIFICATION STATEMENT
+================================================================================
+
+This blackscreen verification certifies that as of 2026-01-07 11:14:29 UTC,
+the transfer FDW-20260107-00D4 for USD 1,300,000.00 to
+VANDAL ENTERPRISES LTD. at CAISSE FINANCIAL GROUP
+has been successfully executed and settled via Fedwire.
+
+================================================================================
+
+SYSTEM OPERATOR: TREASURY_ADMIN
+TERMINAL: TREASURY_TERMINAL_001
+LOCATION: 383 Madison Avenue, New York, NY 10179, USA
+TIMESTAMP: 2026-01-07 11:14:29 UTC
+
+================================================================================
+
+[F1] Help  [F2] Refresh  [F3] Print  [F4] Export  [F5] Audit  [F12] Exit
+
+================================================================================
+                         JP MORGAN CHASE BANK N.A.
+              CONFIDENTIAL - FOR AUTHORIZED USE ONLY
+================================================================================

@@ -1,0 +1,59 @@
+{
+  "document_id": "ESC-TRUIST-20260118_154324-DAA17FC1",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "TRUIST",
+    "name": "Truist Bank",
+    "swift": "BRBTUS33"
+  },
+  "internal_responsibility_domain": "Truist Treasury Solutions",
+  "desk_responsibilities": {
+    "treasury": "Truist Treasury Solutions",
+    "compliance": "Truist Compliance",
+    "operations": "Truist Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC_FED"
+  ],
+  "lick_signature": "LICK-A095A14F108AA6797C227BC8D362B1B7",
+  "confirmation_hash": "950405b7376346702316f888cb3904177830e4bbc5157faf37e6227b5c3d8090"
+}

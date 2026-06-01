@@ -1,0 +1,49 @@
+{
+  "correlationId": "SOV-CITI-PRIORITY-20260521",
+  "timestamp": "2026-05-21T13:10:07.513424+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "totalCorridors": 1,
+  "successCount": 1,
+  "failCount": 0,
+  "corridors": [
+    {
+      "swift": "CITIUS33",
+      "bank": "Citibank",
+      "orchestrateAllHttp": 200,
+      "corridorOk": true,
+      "phaseSummary": {
+        "orchestrate_all": "ok",
+        "proof_of_truth": "ok",
+        "live_handshake": "ok",
+        "provision_global": "ok",
+        "quantum_handshake": "ok",
+        "ob_sync": "ok",
+        "ob_institution": "ok",
+        "bank_bridge": "ok",
+        "pool_register": "ok",
+        "pool_snapshot": "ok",
+        "credit_allocate": "ok",
+        "od_activate": "ok",
+        "credit_line_activate": "ok",
+        "unify_sync": "ok",
+        "unify_orchestrate": "ok",
+        "unify_validation_gate": "ok",
+        "sovereign_ledger_sync": "warning",
+        "bank_reg": "fail",
+        "bank_pair": "fail",
+        "ul_bridge_health": "ok",
+        "ul_bridge_anchor": "ok",
+        "ul_bridge_sync": "ok",
+        "ul_bridge_run_all": "ok",
+        "sov_pipeline": "ok",
+        "bank_bridge_retrieve": "ok"
+      },
+      "phaseStats": {
+        "ok": 22,
+        "warning": 1,
+        "fail": 2
+      },
+      "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\global_activations\\CITIUS33-SOV-FULL-STACK-20260521130912-GLOBAL.json"
+    }
+  ]
+}

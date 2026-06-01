@@ -1,0 +1,28 @@
+{
+  "status": "Completed",
+  "koreId": "KORE-202605030223073602",
+  "artifacts": [
+    {
+      "artifactId": "00000000000000000000000000000000",
+      "type": "TamperLockCertJson",
+      "storageUri": "urn:korechain:tx:0xab4c2b1142fa4d2dd302bf9bb537b6898683f42fce7d84858f31c74a8c2ee0a0",
+      "hash": "0xce9479a45b78d7179336e1d3932d310b4932ce7fda52e0c34d244f76b89cdef2",
+      "koreId": "KORE-202605030223073602",
+      "createdAt": "2026-05-03T02:23:07.3618401+00:00"
+    }
+  ],
+  "events": [
+    "DESTINATION.CREDIT.POSTED",
+    "RECIPIENT.AVAILABLE.CONFIRMED",
+    "ANTI.TAMPER.LOCKED",
+    "REPORT.PACK.READY",
+    "WORKFLOW.DONE"
+  ],
+  "meta": {
+    "uetr": "0a2a76faa52448e4ad42032483345bd339a7",
+    "pid": "KORE-TXN-LEG-2B-BW-MAIDEN-20260503_020843-8DB730E6",
+    "koreId": "KORE-202605030223073602"
+  },
+  "pdfUri": "blob://korenetsastorage/postpaymentreport-0a2a76faa52448e4ad42032483345bd339a7-KORE-TXN-LEG-2B-BW-MAIDEN-20260503_020843-8DB730E6.pdf",
+  "filename": "postpaymentreport-0a2a76faa52448e4ad42032483345bd339a7-KORE-TXN-LEG-2B-BW-MAIDEN-20260503_020843-8DB730E6.pdf"
+}
