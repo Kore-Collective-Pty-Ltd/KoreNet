@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-334202",
+  "beneficiaryName": "Jan Hendrik Wilken",
+  "amount": 798600.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-334202",
+    "amount": 798600.0,
+    "currency": "ZAR",
+    "holder": "Jan Hendrik Wilken",
+    "account": "10222777735",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "jan.hendrik.wilken@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

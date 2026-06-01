@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Thembelani_S_Mbolekwana_EMP-762056",
+  "beneficiaryId": "EMP-762056",
+  "beneficiaryName": "Thembelani S Mbolekwana",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Thembelani_S_Mbolekwana.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:45Z"
+}

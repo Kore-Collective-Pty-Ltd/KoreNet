@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-811549",
+  "beneficiaryName": "Latham William Dixon",
+  "amount": 776900.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-811549",
+    "amount": 776900.0,
+    "currency": "ZAR",
+    "holder": "Latham William Dixon",
+    "account": "10012872214",
+    "bic": "IVESZAJJ XXX",
+    "payable": true,
+    "email": "latham@dixonlaw.co.za"
+  },
+  "refreshReason": "new"
+}

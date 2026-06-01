@@ -248,6 +248,10 @@ M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5
 M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
 M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", "8"))
 
+# Payroll pagination defaults / limits (kept strict to protect API latency).
+PAYROLL_DEFAULT_PAGE_SIZE = 100
+PAYROLL_MAX_PAGE_SIZE = 500
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
 # Architecture: one long-lived event loop running in a dedicated daemon thread
@@ -1915,6 +1919,32 @@ def _rows_to_list(rows) -> List[Dict]:
 
 def _err(msg: str, code: int = 400) -> tuple:
     return jsonify({"error": msg}), code
+
+
+def _safe_int_query(
+    value: Any,
+    *,
+    default: int,
+    minimum: int = 1,
+    maximum: Optional[int] = None,
+) -> int:
+    """Parse integer query params safely.
+
+    Treats empty / unset / invalid tokens as default, then clamps to bounds.
+    """
+    parsed = default
+    if value is not None:
+        text = str(value).strip()
+        if text and text.lower() not in {"none", "null", "undefined", "nan"}:
+            try:
+                parsed = int(text)
+            except (TypeError, ValueError):
+                parsed = default
+    if parsed < minimum:
+        parsed = minimum
+    if maximum is not None and parsed > maximum:
+        parsed = maximum
+    return parsed
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Frontend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -4536,9 +4566,14 @@ def list_payroll_employees():
     q = request.args.get("q", "")
     dept = request.args.get("department", "")
     status_filter = request.args.get("status", "")
-    page = max(1, int(request.args.get("page", 1)))
+    page = _safe_int_query(request.args.get("page"), default=1, minimum=1)
     _limit = request.args.get("limit") or request.args.get("page_size", "100")
-    page_size = min(PAYROLL_MAX_PAGE_SIZE, int(_limit))
+    page_size = _safe_int_query(
+        _limit,
+        default=PAYROLL_DEFAULT_PAGE_SIZE,
+        minimum=1,
+        maximum=PAYROLL_MAX_PAGE_SIZE,
+    )
     offset = (page - 1) * page_size
 
     async def _q():
@@ -5550,10 +5585,13 @@ def approve_emergency_payroll_case(case_id: str):
 def export_payroll_roster_for_sovereign():
     """Machine export of ACTIVE payroll employees for sovereign emergency orchestration."""
     status_filter = request.args.get("status", "ACTIVE")
-    page_size = min(
-        PAYROLL_MAX_PAGE_SIZE, int(request.args.get("limit", PAYROLL_MAX_PAGE_SIZE))
+    page_size = _safe_int_query(
+        request.args.get("limit"),
+        default=PAYROLL_MAX_PAGE_SIZE,
+        minimum=1,
+        maximum=PAYROLL_MAX_PAGE_SIZE,
     )
-    page = max(1, int(request.args.get("page", 1)))
+    page = _safe_int_query(request.args.get("page"), default=1, minimum=1)
     offset = (page - 1) * page_size
 
     async def _q():

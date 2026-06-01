@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-457020",
+  "beneficiaryName": "April Peebles",
+  "amount": 46556.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-457020",
+    "amount": 46556.0,
+    "currency": "USD",
+    "holder": "April Peebles",
+    "account": "3890928873",
+    "bic": "CHASUS33",
+    "payable": true,
+    "email": "april.peebles@korenet.cloud"
+  },
+  "refreshReason": "new"
+}
