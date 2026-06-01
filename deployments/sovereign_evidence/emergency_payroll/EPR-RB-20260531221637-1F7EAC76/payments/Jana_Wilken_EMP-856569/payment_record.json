@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-856569",
+  "beneficiaryName": "Jana Wilken",
+  "amount": 798600.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-856569",
+    "amount": 798600.0,
+    "currency": "ZAR",
+    "holder": "Jana Wilken",
+    "account": "10222431669",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "jana.wilken@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

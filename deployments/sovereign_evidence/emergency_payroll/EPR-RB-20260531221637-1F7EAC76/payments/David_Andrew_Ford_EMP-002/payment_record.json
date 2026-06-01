@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-002",
+  "beneficiaryName": "David Andrew Ford",
+  "amount": 5350770.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-002",
+    "amount": 5350770.0,
+    "currency": "ZAR",
+    "holder": "David Andrew Ford",
+    "account": "80205397293",
+    "bic": "ZERMZAJJ",
+    "payable": true,
+    "email": "buddyf@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

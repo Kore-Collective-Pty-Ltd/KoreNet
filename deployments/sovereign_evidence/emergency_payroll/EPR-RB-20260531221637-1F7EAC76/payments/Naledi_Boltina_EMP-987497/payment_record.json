@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-987497",
+  "beneficiaryName": "Naledi Boltina",
+  "amount": 821174.36,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-987497",
+    "amount": 821174.36,
+    "currency": "ZAR",
+    "holder": "Naledi Boltina",
+    "account": "10073707196",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "naledi.boltina@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

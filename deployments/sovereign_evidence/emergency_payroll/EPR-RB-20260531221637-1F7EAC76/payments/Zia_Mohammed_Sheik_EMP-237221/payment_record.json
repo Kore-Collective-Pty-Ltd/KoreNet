@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-237221",
+  "beneficiaryName": "Zia  Mohammed Sheik",
+  "amount": 40075.0,
+  "currency": "GBP",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-237221",
+    "amount": 40075.0,
+    "currency": "GBP",
+    "holder": "Zia  Mohammed Sheik",
+    "account": "GB13TRWI60846475409569",
+    "bic": "TRWIGB2L",
+    "payable": true,
+    "email": "ziasheikh483@gmail,com"
+  },
+  "refreshReason": "new"
+}

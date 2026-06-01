@@ -229,6 +229,16 @@ function Publish-ErrorEvent {
 
     if (-not $Endpoint) { return }
 
+    # Safety gate: EventBus endpoint must be HTTPS and never file://
+    if ($Endpoint -match '(?i)^file://') {
+        Write-Host "  ⚠ Refusing EventBus publish: file:// endpoint is not allowed ($Endpoint)" -ForegroundColor DarkYellow
+        return
+    }
+    if ($Endpoint -notmatch '^https://') {
+        Write-Host "  ⚠ Refusing EventBus publish: endpoint must use https:// ($Endpoint)" -ForegroundColor DarkYellow
+        return
+    }
+
     $payload = @{
         correlationId = $CorrelationId
         severity      = $Severity

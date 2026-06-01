@@ -16,6 +16,11 @@ public class MainActivity : MauiAppCompatActivity
 
     private void RequestPermissions()
     {
+        if (Build.VERSION.SdkInt < BuildVersionCodes.M)
+        {
+            return;
+        }
+
         var permissions = new[]
         {
             Android.Manifest.Permission.Internet,

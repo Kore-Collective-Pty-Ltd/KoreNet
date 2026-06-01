@@ -71,6 +71,9 @@ foreach ($serverName in $serverNames) {
             if ($serverConfig.url -notmatch '^https://') {
                 $failures.Add("[$serverName] url must start with https:// (found: $($serverConfig.url)).")
             }
+            if ($serverConfig.url -match '(?i)^file://') {
+                $failures.Add("[$serverName] url must not use file:// (found: $($serverConfig.url)).")
+            }
             if ($serverConfig.url -match '(?i)(localhost|127\.0\.0\.1|::1)') {
                 $failures.Add("[$serverName] url must not target localhost/loopback (found: $($serverConfig.url)).")
             }
@@ -82,6 +85,9 @@ foreach ($serverName in $serverNames) {
         else {
             if ($serverConfig.healthEndpoint -notmatch '^https://') {
                 $failures.Add("[$serverName] healthEndpoint must start with https:// (found: $($serverConfig.healthEndpoint)).")
+            }
+            if ($serverConfig.healthEndpoint -match '(?i)^file://') {
+                $failures.Add("[$serverName] healthEndpoint must not use file:// (found: $($serverConfig.healthEndpoint)).")
             }
             if ($serverConfig.healthEndpoint -match '(?i)(localhost|127\.0\.0\.1|::1)') {
                 $failures.Add("[$serverName] healthEndpoint must not target localhost/loopback (found: $($serverConfig.healthEndpoint)).")

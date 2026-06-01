@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-143105",
+  "beneficiaryName": "Moegammad Zieyaad Hattas",
+  "amount": 252600.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-143105",
+    "amount": 252600.0,
+    "currency": "ZAR",
+    "holder": "Moegammad Zieyaad Hattas",
+    "account": "2145943702",
+    "bic": "CABLZAJJ",
+    "payable": true,
+    "email": "zhattas@icloud.com"
+  },
+  "refreshReason": "new"
+}
