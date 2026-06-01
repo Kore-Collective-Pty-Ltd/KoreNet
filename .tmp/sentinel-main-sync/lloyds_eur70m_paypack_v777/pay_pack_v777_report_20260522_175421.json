@@ -1,0 +1,24 @@
+{
+  "execution_id": "04481f37-ee6f-45e7-8a18-70c1af5d5648",
+  "timestamp": "2026-05-22T17:54:21.894748+00:00",
+  "version": "7.7.7",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "total_payments": 1,
+  "generated": 1,
+  "failed": 0,
+  "output_dir": "lloyds_eur70m_paypack_v777",
+  "results": [
+    {
+      "index": 1,
+      "kore_id": "22052601/4e6a988a-2091-4c34-bb77-73329c845166",
+      "uetr": "B8FCBEB8E6FF4F7F8432F9F98D07E4FC0000",
+      "amount": "70000000.0",
+      "currency": "EUR",
+      "beneficiary": "Kore Collective Pty Ltd",
+      "beneficiary_account": "11847201",
+      "pdf_path": "lloyds_eur70m_paypack_v777/PAY_PACK_V777_70000000_0_EUR_Kore_Collective_Pty__20260522_175421.pdf",
+      "success": true
+    }
+  ]
+}

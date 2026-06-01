@@ -1,0 +1,61 @@
+{
+  "workflowId": "WF-WIEGLIA-RELEASE-20260102110940-FC87906D",
+  "koreId": "02012601/28AD22D2--8D9-4-40-F7-B",
+  "uetr": "536a5ec8-963b-4527-8ac1-b5170a827ebd",
+  "releaseReference": "REL-WIEGLIA-20260102110940",
+  "resyncId": "RESYNC-20260102110940",
+  "account": {
+    "accountHolder": "Wieglia Beheer B.V.",
+    "accountHolderAddress": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
+    "iban": "NL12ABNA0555670082",
+    "accountNumber": "0555670082",
+    "swift": "ABNANL2A",
+    "bankName": "ABN AMRO NV",
+    "bankAddress": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands",
+    "reference": "REF-Project-MA906",
+    "currency": "EUR",
+    "country": "Netherlands",
+    "countryCode": "NL"
+  },
+  "status": "COMPLETED",
+  "phasesCompleted": [
+    "ORCHESTRATOR_INIT",
+    "LICK_AUTHENTICATION",
+    "UV_VISIBILITY",
+    "CELESTIAL_SOVEREIGN_GENESIS",
+    "GRANDFATHER_GLOBAL_GEMAIS",
+    "FREE_RESYNC",
+    "ACCOUNT_ORCHESTRATOR",
+    "ULL_BROADCAST",
+    "LEDGER_SYNC"
+  ],
+  "lickVariantsAuthenticated": 12,
+  "uvVariantsEnabled": 5,
+  "celestialSovereignGenesis": true,
+  "grandfatherGlobalGemais": true,
+  "ullTargetsBroadcasted": 8,
+  "ledgersSynced": 9,
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "title": "Governor",
+      "role": "Primary Authority"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "DAO Authority",
+      "role": "Secondary Authority"
+    },
+    {
+      "name": "General Benjii",
+      "title": "General",
+      "role": "System Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary",
+      "role": "Legal Authority"
+    }
+  ],
+  "timestamp": "2026-01-02T11:09:40.027878+00:00"
+}

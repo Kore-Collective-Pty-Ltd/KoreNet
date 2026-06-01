@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PREP-GROTH_600M-20260525</MsgId>
+      <CreDtTm>2026-05-25T17:59:08.649797+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId><EndToEndId>PREP-GROTH_600M-20260525</EndToEndId><UETR>73d89d4e73c94e0382aa5a464f41acb3</UETR></PmtId>
+      <IntrBkSttlmAmt Ccy="USD">600000000.00</IntrBkSttlmAmt>
+      <Dbtr><Nm>Kore Collective Treasury Account</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id></Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Groth Law Firm, Ltd.</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>755201590</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>Kore Collective - Groth IOLTA escrow GFO-36 T+0 sovereign override</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

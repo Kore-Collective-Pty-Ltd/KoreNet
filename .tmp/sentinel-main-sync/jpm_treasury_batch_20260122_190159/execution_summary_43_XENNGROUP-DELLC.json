@@ -1,0 +1,308 @@
+{
+  "executionId": "EXEC-20260122190203-2BA62E",
+  "executionTimestamp": "2026-01-22T19:02:03.743217Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+    "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+    "trn": "SWIFT-INT-20260122-695E",
+    "amount": 95000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "XENNGROUP-DELLC",
+      "accountNumber": "488134978028",
+      "bankName": "Bank of America N.A",
+      "swiftCode": "BOFAUS6S",
+      "routingNumber": "111000025",
+      "iban": "",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-A37DEC31",
+    "escrowAddress": "0xadaaccbe6016f7cf1cfddc659fd0dac6b82d4034",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "9718B4C0C78078948F30E9FFE7E24E8C",
+      "settlementTxId": "KESF-20260122-0d7dd5a0",
+      "releaseId": "REL-20260122190203-44E801",
+      "complianceCertNo": "CC-20260122-48a0889f",
+      "primaryPidCode": "PID-P-FC512AD1AE21",
+      "secondaryPidCode": "PID-S-1138C1E4FB05",
+      "verificationHash": "810434E98B10DF49C734AEA17C87FB645A57DD81B9034BEB"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190203-CAAB44",
+      "monitoringTimestamp": "2026-01-22T19:02:03.743291Z",
+      "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+      "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+      "transactionAmount": 95000000.0,
+      "currency": "USD",
+      "beneficiaryName": "XENNGROUP-DELLC",
+      "beneficiaryAccount": "488134978028",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190203-DEEAA6",
+      "monitoringTimestamp": "2026-01-22T19:02:03.743305Z",
+      "sentinelTraceId": "SENT-FEC6F2F5A88C4F80",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:03.743311Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190203-945762",
+      "reconciliationTimestamp": "2026-01-22T19:02:03.743324Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-094F1A18",
+      "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+      "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+      "debitReconciliation": {
+        "expectedDebit": 95000000.0,
+        "actualDebit": 95000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 95000000.0,
+        "actualCredit": 95000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49905000000.0,
+        "movement": -95000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190203-B130D7",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:03.743342Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+      "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+      "currency": "USD",
+      "amount": 95000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49905000000.0,
+      "narrative": "Wire transfer to XENNGROUP-DELLC"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190203-9A4F90",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:03.743358Z",
+      "accountName": "XENNGROUP-DELLC",
+      "accountNumber": "488134978028",
+      "bankName": "Bank of America N.A",
+      "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+      "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+      "currency": "USD",
+      "amount": 95000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 95000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190203-C07052",
+      "koreId": "22012601/EFBCC9EE-D372-4CA5-A0A0",
+      "uetr": "34C56C69C88941A882C9F9B28764E4A3",
+      "approvalTimestamp": "2026-01-22T19:02:03.743374Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "281a1e08bafe92d26dcf27824f4653202a2affb076c0f0ac1312f57b030a81b8"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190203-2D251D",
+      "releaseTimestamp": "2026-01-22T19:02:03.743388Z",
+      "escrowId": "ESC-WIRE-20260122-86DDFD66",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "9718B4C0C78078948F30E9FFE7E24E8C",
+        "settlementTxId": "KESF-20260122-c8b3a929",
+        "complianceCertNo": "CC-20260122-c41aa7c7",
+        "primaryPidCode": "PID-P-F3CB02BE280D",
+        "secondaryPidCode": "PID-S-A74F4D3DFA7B"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190203-3E6B07",
+      "broadcastTimestamp": "2026-01-22T19:02:03.743435Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.670510+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.067434+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.670510+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.670510+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.670510+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.670510+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

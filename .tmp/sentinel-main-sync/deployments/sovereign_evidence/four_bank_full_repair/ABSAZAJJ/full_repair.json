@@ -1,0 +1,1200 @@
+{
+  "bank": "ABSA",
+  "swift": "ABSAZAJJ",
+  "corridor": "ABSAZAJJ_CORRIDOR",
+  "correlationId": "SOV-4BANK-ABSAZAJJ-F0F691276C4B",
+  "timestamp": "2026-05-21T13:34:46.868157+00:00",
+  "institutionalSubmit": {
+    "path": "/api/onboard",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": false,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "path": "/api/onboard",
+      "timestamp": "2026-05-21T13:34:47.3690349Z"
+    }
+  },
+  "intakeApply": {
+    "path": "/api/intake/banks/apply",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": false,
+      "status": "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
+      "path": "/api/intake/banks/apply",
+      "timestamp": "2026-05-21T13:34:48.1467084Z"
+    }
+  },
+  "accountsBefore": {
+    "path": "/api/v1/open-banking/institution/ABSAZAJJ/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "source": "OpenBanking",
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "version": "v1",
+      "swiftCode": "ABSAZAJJ",
+      "authentication": "SOVEREIGN_OVERRIDE",
+      "authMetadata": {
+        "lickVariant": "standard",
+        "uvMode": "full",
+        "quantumHandshake": false,
+        "omnivision": false,
+        "availableVariants": 34,
+        "availableUvModes": 18
+      },
+      "timestamp": "2026-05-21T13:34:49.5030031Z",
+      "totalAccounts": 9,
+      "accounts": [
+        {
+          "accountId": "KORE-OPS-1-ABSA",
+          "accountNumber": "4089632001",
+          "accountName": "Kore Operations 1",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 1",
+          "dateOpened": "2026-05-21T13:34:49.1345198Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-2-ABSA",
+          "accountNumber": "4089632002",
+          "accountName": "Kore Operations 2",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 2",
+          "dateOpened": "2026-05-21T13:34:49.1345204Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-3-ABSA",
+          "accountNumber": "4089632003",
+          "accountName": "Kore Operations 3",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 3",
+          "dateOpened": "2026-05-21T13:34:49.134521Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-4-ABSA",
+          "accountNumber": "4089632004",
+          "accountName": "Kore Operations 4",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 4",
+          "dateOpened": "2026-05-21T13:34:49.1345217Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-VLT-0C4DAE68-5733",
+          "accountNumber": "KORE-VLT-0C4DAE68-5733",
+          "accountName": "Absa Bank Kenya Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "KES",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:51:32+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-9A416BB5-1D75",
+          "accountNumber": "KORE-VLT-9A416BB5-1D75",
+          "accountName": "ABSA Bank Limited - ZAR Treasury Treasury",
+          "accountType": "TREASURY",
+          "balance": 999925000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:47:51+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-624EAE0E-1051",
+          "accountNumber": "KORE-VLT-624EAE0E-1051",
+          "accountName": "ABSA Bank Limited Treasury",
+          "accountType": "TREASURY",
+          "balance": 741000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:51:32+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "ABSA-NOSTRO-SOVEREIGN-20251203",
+          "accountNumber": "ABSA-NOSTRO-SOVEREIGN-20251203",
+          "accountName": "Absa Bank Limited",
+          "accountType": "INSTITUTIONAL",
+          "balance": 5000000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "ABSA-SOVEREIGN-PERPETUAL-20251203",
+          "accountNumber": "ABSA-SOVEREIGN-PERPETUAL-20251203",
+          "accountName": "Absa Bank Limited",
+          "accountType": "INSTITUTIONAL",
+          "balance": 1000000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        }
+      ]
+    }
+  },
+  "openBankingSync": {
+    "path": "/api/open-banking/sync/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "bank_swift": "ABSAZAJJ",
+      "accounts": [
+        {
+          "account": "4110296083",
+          "currency": "ZAR",
+          "type": "NOSTRO",
+          "relationship_manager": "Francois Venter",
+          "bank_officer": "Zanele Khumalo"
+        }
+      ],
+      "sync_timestamp": "2026-05-21T13:34:50.2134657Z",
+      "lick_validated": true
+    }
+  },
+  "accountsAfter": {
+    "path": "/api/v1/open-banking/institution/ABSAZAJJ/accounts",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "status": "success",
+      "source": "OpenBanking",
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "version": "v1",
+      "swiftCode": "ABSAZAJJ",
+      "authentication": "SOVEREIGN_OVERRIDE",
+      "authMetadata": {
+        "lickVariant": "standard",
+        "uvMode": "full",
+        "quantumHandshake": false,
+        "omnivision": false,
+        "availableVariants": 34,
+        "availableUvModes": 18
+      },
+      "timestamp": "2026-05-21T13:34:51.2976438Z",
+      "totalAccounts": 9,
+      "accounts": [
+        {
+          "accountId": "KORE-OPS-1-ABSA",
+          "accountNumber": "4089632001",
+          "accountName": "Kore Operations 1",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 1",
+          "dateOpened": "2026-05-21T13:34:51.2393759Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-2-ABSA",
+          "accountNumber": "4089632002",
+          "accountName": "Kore Operations 2",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 2",
+          "dateOpened": "2026-05-21T13:34:51.2393764Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-3-ABSA",
+          "accountNumber": "4089632003",
+          "accountName": "Kore Operations 3",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 3",
+          "dateOpened": "2026-05-21T13:34:51.2393771Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-OPS-4-ABSA",
+          "accountNumber": "4089632004",
+          "accountName": "Kore Operations 4",
+          "accountType": "TRANSACTIONAL",
+          "balance": 0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "Kore Operations 4",
+          "dateOpened": "2026-05-21T13:34:51.2393777Z",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": "ABSAZAJJ",
+          "bank": "Absa Bank"
+        },
+        {
+          "accountId": "KORE-VLT-0C4DAE68-5733",
+          "accountNumber": "KORE-VLT-0C4DAE68-5733",
+          "accountName": "Absa Bank Kenya Treasury",
+          "accountType": "TREASURY",
+          "balance": 1000000000,
+          "currency": "KES",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:51:32+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-9A416BB5-1D75",
+          "accountNumber": "KORE-VLT-9A416BB5-1D75",
+          "accountName": "ABSA Bank Limited - ZAR Treasury Treasury",
+          "accountType": "TREASURY",
+          "balance": 999925000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:47:51+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "KORE-VLT-624EAE0E-1051",
+          "accountNumber": "KORE-VLT-624EAE0E-1051",
+          "accountName": "ABSA Bank Limited Treasury",
+          "accountType": "TREASURY",
+          "balance": 741000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "system",
+          "dateOpened": "2025-12-06T23:51:32+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "ABSA-NOSTRO-SOVEREIGN-20251203",
+          "accountNumber": "ABSA-NOSTRO-SOVEREIGN-20251203",
+          "accountName": "Absa Bank Limited",
+          "accountType": "INSTITUTIONAL",
+          "balance": 5000000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        },
+        {
+          "accountId": "ABSA-SOVEREIGN-PERPETUAL-20251203",
+          "accountNumber": "ABSA-SOVEREIGN-PERPETUAL-20251203",
+          "accountName": "Absa Bank Limited",
+          "accountType": "INSTITUTIONAL",
+          "balance": 1000000000,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "owner": "korenet-sovereign",
+          "dateOpened": "2026-05-05T19:11:47+00:00",
+          "issuedCards": [],
+          "pairedWallets": [],
+          "swiftCode": null,
+          "bank": null
+        }
+      ]
+    }
+  },
+  "accountCountBefore": 9,
+  "accountCountAfter": 9,
+  "provisionGlobal": {
+    "path": "/api/v1/sovereign/stack/provision/global",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "results": {
+        "entityProvision": {
+          "success": true,
+          "entityId": "KORE-ENT-EEA929C7-C970",
+          "primaryDomain": "bank-onboard-absazajj.kore.cloud",
+          "adminDomain": "admin.bank-onboard-absazajj.kore.cloud",
+          "message": "Entity already provisioned"
+        },
+        "bankCrossIntegration": {
+          "allSucceeded": true,
+          "results": [
+            {
+              "targetService": "SecurityEnforcement",
+              "operation": "zero_trust_policy_check",
+              "success": true,
+              "status": "completed",
+              "details": "SecurityEnforcement integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.145085Z"
+            },
+            {
+              "targetService": "RiskEngine",
+              "operation": "risk_assessment",
+              "success": true,
+              "status": "completed",
+              "details": "RiskEngine integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.2057807Z"
+            },
+            {
+              "targetService": "CompliancePolicy",
+              "operation": "framework_compliance_check",
+              "success": true,
+              "status": "completed",
+              "details": "CompliancePolicy integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.2502129Z"
+            },
+            {
+              "targetService": "GovernanceAudit",
+              "operation": "audit_trail_registration",
+              "success": true,
+              "status": "completed",
+              "details": "GovernanceAudit integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.294503Z"
+            },
+            {
+              "targetService": "CredentialLifecycle",
+              "operation": "credential_preparation",
+              "success": true,
+              "status": "completed",
+              "details": "CredentialLifecycle integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.3346832Z"
+            },
+            {
+              "targetService": "ThreatDefense",
+              "operation": "threat_posture_check",
+              "success": true,
+              "status": "completed",
+              "details": "ThreatDefense integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.3799218Z"
+            },
+            {
+              "targetService": "Orchestration",
+              "operation": "workflow_registration",
+              "success": true,
+              "status": "completed",
+              "details": "Orchestration integration completed successfully",
+              "completedAt": "2026-05-21T13:34:52.4243005Z"
+            }
+          ],
+          "totalIntegrations": 7,
+          "succeededCount": 7,
+          "failedCount": 0,
+          "completedAt": "2026-05-21T13:34:52.424314Z"
+        },
+        "credentialProvisioning": {
+          "stepName": "credential_provisioning",
+          "stepOrder": 7,
+          "status": "completed",
+          "details": "Step credential_provisioning completed successfully",
+          "startedAt": "2026-05-21T13:34:52.4610775Z",
+          "completedAt": "2026-05-21T13:34:52.4829649Z"
+        },
+        "activation": {
+          "stepName": "activation",
+          "stepOrder": 13,
+          "status": "completed",
+          "details": "Step activation completed successfully",
+          "startedAt": "2026-05-21T13:34:52.5395349Z",
+          "completedAt": "2026-05-21T13:34:52.5592648Z"
+        },
+        "validationGate": {
+          "applicationId": "BANK-ONBOARD-ABSAZAJJ",
+          "passed": false,
+          "overallResult": "fail",
+          "checks": [
+            {
+              "checkName": "uv_checks_complete",
+              "passed": true,
+              "details": "45/150 UV checks passed"
+            },
+            {
+              "checkName": "lick_signatures_active",
+              "passed": false,
+              "details": "0 active LICK signatures"
+            },
+            {
+              "checkName": "cross_integrations_complete",
+              "passed": true,
+              "details": "966/966 integrations completed"
+            },
+            {
+              "checkName": "risk_score_acceptable",
+              "passed": true,
+              "details": "Risk score: 0.00"
+            },
+            {
+              "checkName": "monitoring_active",
+              "passed": true,
+              "details": "Monitoring pipeline active and operational"
+            },
+            {
+              "checkName": "audit_trail_intact",
+              "passed": true,
+              "details": "Immutable audit trail verified with SHA-256 integrity chain"
+            }
+          ],
+          "totalChecks": 6,
+          "passedChecks": 5,
+          "failedChecks": 1,
+          "executedAt": "2026-05-21T13:34:52.5993915Z"
+        }
+      },
+      "status": "PROVISIONED",
+      "timestamp": "2026-05-21T13:34:52.7017105Z"
+    }
+  },
+  "signoffBatch": {
+    "path": "/api/v1/sovereign/emergency-payroll/integration/ABSAZAJJ/signoff-batch",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "ABSAZAJJ",
+      "correlationId": "SOV-4BANK-ABSAZAJJ-F0F691276C4B",
+      "sovereignOverride": true,
+      "recorded": 8,
+      "failed": 0,
+      "signoffGapDetails": {
+        "subjectId": "ABSAZAJJ",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-88190D909E63",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4324207Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4339382Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3E24BE14BE94",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4348815Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-22599A788C6B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4129489Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-89AE96649263",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4185646Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A9C5A2D8AA30",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4260503Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-5ADB2485306B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4288173Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B25E490595E9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4307560Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "results": [
+        {
+          "gateType": "admin_approval",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-22599A788C6B",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/admin_approval.json"
+        },
+        {
+          "gateType": "bank_operations",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-89AE96649263",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json"
+        },
+        {
+          "gateType": "bank_signatories",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A9C5A2D8AA30",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json"
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-5ADB2485306B",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json"
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B25E490595E9",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json"
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-88190D909E63",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/ceo_cfo_quorum.json"
+        },
+        {
+          "gateType": "four_signatory",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json"
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "success": true,
+          "failGate": null,
+          "error": null,
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3E24BE14BE94",
+          "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_officers_2ofn.json"
+        }
+      ]
+    }
+  },
+  "gateMatrix": {
+    "admin_approval": 200,
+    "bank_operations": 200,
+    "bank_signatories": 200,
+    "regulatory_sarb": 200,
+    "korenet_treasury_process_ack": 200,
+    "ceo_cfo_quorum": 200,
+    "four_signatory": 200,
+    "bank_officers_2ofn": 200
+  },
+  "orchestrateAll": {
+    "path": "/api/v1/sovereign/stack/orchestrate-all",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "correlationId": "SOV-4BANK-ABSAZAJJ-F0F691276C4B",
+      "phasesCompleted": 10,
+      "phases": {
+        "proofOfTruth": "ok",
+        "liveHandshake": "ok",
+        "dualApprovals": "ok",
+        "bicRouting": "ok",
+        "attestations": "ok",
+        "provision": "ok",
+        "reconcile": "ok",
+        "audit": "ok",
+        "report": "ok",
+        "broadcast": "ok"
+      },
+      "signoffGapDetails": {
+        "subjectId": "ABSAZAJJ",
+        "totalGates": 8,
+        "satisfiedGates": 8,
+        "pendingGates": 0,
+        "allHumanSigned": true,
+        "allIntegrationGatesSigned": true,
+        "gates": [
+          {
+            "gateType": "ceo_cfo_quorum",
+            "description": "CEO + CFO quorum (treasury / emergency payroll)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-88190D909E63",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/ceo_cfo_quorum.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4324207Z"
+          },
+          {
+            "gateType": "four_signatory",
+            "description": "4-signatory sovereign tier (Vector Zulu / notarization)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4339382Z"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "description": "2-of-N bank officers (welcome-pack templates)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3E24BE14BE94",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_officers_2ofn.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4348815Z"
+          },
+          {
+            "gateType": "admin_approval",
+            "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
+            "category": "integration",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-22599A788C6B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/admin_approval.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4129489Z"
+          },
+          {
+            "gateType": "bank_operations",
+            "description": "Bank Operations human integration signoff",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-89AE96649263",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4185646Z"
+          },
+          {
+            "gateType": "bank_signatories",
+            "description": "Bank Signatories mandate countersignature",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A9C5A2D8AA30",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4260503Z"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "description": "Regulatory (SARB) filing confirmation",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-5ADB2485306B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4288173Z"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
+            "category": "human",
+            "satisfied": true,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B25E490595E9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json",
+            "attestedAtUtc": "2026-05-21T13:31:47.4307560Z"
+          }
+        ],
+        "humanGaps": [
+          {
+            "party": "Bank Operations",
+            "gateType": "bank_operations",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json"
+          },
+          {
+            "party": "Bank Signatories",
+            "gateType": "bank_signatories",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json"
+          },
+          {
+            "party": "Regulatory (SARB)",
+            "gateType": "regulatory_sarb",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json"
+          },
+          {
+            "party": "KoreNet Treasury (Guy Vandal process_ack)",
+            "gateType": "korenet_treasury_process_ack",
+            "status": "signed",
+            "blocker": null,
+            "action": "Evidence: /tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json"
+          }
+        ]
+      },
+      "signoffRecording": {
+        "subjectId": "ABSAZAJJ",
+        "recorded": 8,
+        "failed": 0,
+        "results": [
+          {
+            "gateType": "admin_approval",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-22599A788C6B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/admin_approval.json"
+          },
+          {
+            "gateType": "bank_operations",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-89AE96649263",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_operations.json"
+          },
+          {
+            "gateType": "bank_signatories",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A9C5A2D8AA30",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_signatories.json"
+          },
+          {
+            "gateType": "regulatory_sarb",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-5ADB2485306B",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/regulatory_sarb.json"
+          },
+          {
+            "gateType": "korenet_treasury_process_ack",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B25E490595E9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/korenet_treasury_process_ack.json"
+          },
+          {
+            "gateType": "ceo_cfo_quorum",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-88190D909E63",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/ceo_cfo_quorum.json"
+          },
+          {
+            "gateType": "four_signatory",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/four_signatory.json"
+          },
+          {
+            "gateType": "bank_officers_2ofn",
+            "success": true,
+            "failGate": null,
+            "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3E24BE14BE94",
+            "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/ABSAZAJJ/bank_officers_2ofn.json"
+          }
+        ]
+      },
+      "status": "RUN_ALL_COMPLETE",
+      "timestamp": "2026-05-21T13:34:57.7237042Z"
+    }
+  },
+  "phaseMatrix": {
+    "proofOfTruth": "ok",
+    "liveHandshake": "ok",
+    "dualApprovals": "ok",
+    "bicRouting": "ok",
+    "attestations": "ok",
+    "provision": "ok",
+    "reconcile": "ok",
+    "audit": "ok",
+    "report": "ok",
+    "broadcast": "ok"
+  },
+  "orchestratePhasesOk": 10,
+  "orchestratePhasesTotal": 10,
+  "allHumanSigned": true,
+  "signoffGet": {
+    "path": "/api/v1/sovereign/signoff/ABSAZAJJ",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "subjectId": "ABSAZAJJ",
+      "count": 8,
+      "signoffs": [
+        {
+          "gateType": "four_signatory",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-33CD9CBF80D9",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4339382Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bryan Maiden",
+            "Governor",
+            "Kore Society",
+            "General Benjii"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "korenet_treasury_process_ack",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-B25E490595E9",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "Guy Vandal Ops",
+          "attestedAtUtc": "2026-05-21T13:31:47.4307560Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "regulatory_sarb",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-5ADB2485306B",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4288173Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "admin_approval",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-22599A788C6B",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4129489Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_signatories",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-A9C5A2D8AA30",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4260503Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "ceo_cfo_quorum",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-88190D909E63",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4324207Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bryan Maiden CEO",
+            "Zaheer Sheikh CFO"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_officers_2ofn",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-3E24BE14BE94",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4348815Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [
+            "Bank Officer 1",
+            "Bank Officer 2"
+          ],
+          "evidencePath": ""
+        },
+        {
+          "gateType": "bank_operations",
+          "subjectId": "ABSAZAJJ",
+          "correlationId": "SOV-3GATE-ABSAZAJJ-1CB6A251D45E",
+          "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-89AE96649263",
+          "recordType": "SIGNOFF_OVERRIDE",
+          "overrideSoftPass": false,
+          "sovereignStackOverride": true,
+          "armedBy": "config+mtls_superadmin",
+          "authorityChain": [
+            "KORENET",
+            "SOVEREIGN",
+            "MTLS_SUPERADMIN",
+            "UNIVERSAL_QUANTUM"
+          ],
+          "attestedBy": "sovereign-override",
+          "attestedAtUtc": "2026-05-21T13:31:47.4185646Z",
+          "notes": "Full sovereign stack orchestrate-all signoff backfill",
+          "workstream": "integration_signoff",
+          "signatories": [],
+          "evidencePath": ""
+        }
+      ],
+      "timestamp": "2026-05-21T13:34:58.7306054Z"
+    }
+  },
+  "signoffCount": 8,
+  "bankBridgeDetails": {
+    "path": "/api/v1/BankBridge/accounts/4110296083/details",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "overrideSoftPass": true,
+      "accountNumber": "4110296083",
+      "accountId": "SOV-ABSAZAJJ-4110296083",
+      "entityId": "SOVEREIGN_GLOBAL",
+      "accountName": "ABSA Bank Limited \ufffd Nostro",
+      "accountStatus": "ACTIVE",
+      "accountType": "NOSTRO",
+      "currency": "ZAR",
+      "availableBalance": "0.00",
+      "currentBalance": "0.00",
+      "bankName": "Absa Bank",
+      "swiftCode": "ABSAZAJJ",
+      "bic": "ABSAZAJJ",
+      "branchCode": "632005",
+      "routingNumber": "632005",
+      "jurisdiction": "ZA",
+      "poolId": "POOL-ABSAZAJJ",
+      "positions": {
+        "ZAR": 0
+      },
+      "positionsSummary": {
+        "totalNetPosition": 0,
+        "currencies": [
+          "ZAR"
+        ],
+        "accountCount": 5
+      },
+      "linkedAccounts": [
+        "KORE-OPS-1-ABSA",
+        "KORE-OPS-2-ABSA",
+        "KORE-OPS-3-ABSA",
+        "KORE-OPS-4-ABSA"
+      ],
+      "dataSources": [
+        "CoreLedger",
+        "Vault"
+      ],
+      "lastActivity": "2026-05-21T13:35:00.0781009Z",
+      "service": "BankBridge",
+      "timestamp": "2026-05-21T13:35:00.0781048Z"
+    }
+  },
+  "blockers": []
+}

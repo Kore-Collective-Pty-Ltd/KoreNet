@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 # KORE-LICK-HMAC-KEY from Azure Key Vault koreconfigsa
 LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()

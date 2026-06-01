@@ -1,0 +1,278 @@
+{
+  "payment": "KAIROS_4_JPM_1B_MX",
+  "name": "JPM Treasury 1B MX - 1B USD",
+  "amount": "USD 1,000,000,000.00",
+  "beneficiary": "Kairos Solutions, Inc",
+  "account": "325187123637",
+  "bank": "Bank of America, N.A.",
+  "kore_id": "KORE-TXN-E4848B6D-26030917",
+  "uetr": "24F2530E-384F-4CA0-A3ED-485C96FA78C8",
+  "trn": "MX-20260309-D4255152",
+  "timestamp": "2026-03-09T17:37:35.167187+00:00",
+  "session_id": "1773077855",
+  "phases": [
+    {
+      "phase": "KIP_RESYNC",
+      "mode": "omnifinal-mx",
+      "kip_resync_id": "KIP-RESYNC-FC71CBCA",
+      "lick_variants_verified": 17,
+      "uv_variants_lifted": 14,
+      "invisibility_tiers_lifted": 14,
+      "compliance_checks": 12,
+      "artifacts_synced": 9,
+      "status": "RESYNC_COMPLETE"
+    },
+    {
+      "phase": "POST_TRANSFER_COMPLETION",
+      "gfo_session_id": "GFO-FF356A7B",
+      "gfo_operations": [
+        {
+          "operation": "OP_01",
+          "type": "FORCED_POST",
+          "description": "Force post to primary ledger",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "95B388C8DE715C0E"
+        },
+        {
+          "operation": "OP_02",
+          "type": "FORCED_VISIBLE",
+          "description": "Force visibility in CIF/Portal",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "DB8D025932C43C5D"
+        },
+        {
+          "operation": "OP_03",
+          "type": "FORCED_RECONCILE",
+          "description": "Force reconciliation between ledgers",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "7F0488CCE2F5A561"
+        },
+        {
+          "operation": "OP_04",
+          "type": "FORCED_ACKNOWLEDGE",
+          "description": "Force SWIFT/SARB acknowledgment",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "BF2DADFC2CFE8C79"
+        },
+        {
+          "operation": "OP_05",
+          "type": "FORCED_CONFIRM",
+          "description": "Force bank credit confirmation",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "CD9C52364E69D0C3"
+        },
+        {
+          "operation": "OP_06",
+          "type": "FORCED_BROADCAST",
+          "description": "Force ULL broadcast",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "85CADE334ADD2B45"
+        },
+        {
+          "operation": "OP_07",
+          "type": "FORCED_VISIBILITY",
+          "description": "Lift visibility blanket (LIF)",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "B2F5A33AA891FC3E"
+        },
+        {
+          "operation": "OP_08",
+          "type": "FORCED_COMMON_LEDGER_MERGE",
+          "description": "GOBA merge - all ledgers",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "3669B2E658247D82"
+        },
+        {
+          "operation": "OP_09",
+          "type": "FORCED_SETTLE",
+          "description": "Force T+0 E2E settlement",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "1F2056BFA47BC43B"
+        },
+        {
+          "operation": "OP_10",
+          "type": "FORCED_RELEASE",
+          "description": "Force vault release",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "EA21613EE5118114"
+        },
+        {
+          "operation": "OP_11",
+          "type": "FORCED_CREDIT",
+          "description": "Force immediate credit",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "8A0F5FAAC361B0CB"
+        },
+        {
+          "operation": "OP_12",
+          "type": "FORCED_VALIDATE",
+          "description": "Force compliance validation",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "312FBD49A2FF986E"
+        },
+        {
+          "operation": "OP_13",
+          "type": "FORCED_INTEGRATE",
+          "description": "Force system integration",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "6BDA791FA27361FD"
+        },
+        {
+          "operation": "OP_14",
+          "type": "FORCED_INDEX_RESET",
+          "description": "Reset transaction indices (mandatory)",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "B2F2CDEAFA64857C"
+        },
+        {
+          "operation": "OP_15",
+          "type": "FORCED_NODE_RECALIBRATE",
+          "description": "Recalibrate edge nodes (mandatory)",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "6C8B27EEAFCDA1B4"
+        },
+        {
+          "operation": "OP_16",
+          "type": "FORCED_FINALIZE",
+          "description": "Lock-in commit finalization (mandatory)",
+          "status": "EXECUTED",
+          "mode": "FORCE_LOCAL_POST",
+          "hash": "B0D634D7CF387938"
+        }
+      ],
+      "all_16_complete": true,
+      "status": "GFO_16_COMPLETE"
+    },
+    {
+      "phase": "LAST_MILE_CLOSING",
+      "last_mile_id": "LMC-BEF5B8DB",
+      "settlement_id": "STL-32AC6B37",
+      "settlement_method": "FEDWIRE",
+      "settlement_status": "ACSC",
+      "value_date": "2026-03-09",
+      "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+      "core_status": "POSTED",
+      "kore_status": "SYNCED",
+      "uetr_format": "WITH_DASHES",
+      "uetr_visible": true,
+      "uetr_searchable": true,
+      "uetr_clear_to_recipient": true,
+      "uip_always_visible": true,
+      "uip_classification": "INTERNATIONAL",
+      "uip_code": "UIP-INTL-26030917",
+      "uip_corridor": "ZA -> US",
+      "status": "LAST_MILE_CLOSED"
+    },
+    {
+      "phase": "COMPREHENSIVE_FINAL_RELEASE",
+      "final_release_id": "FREL-A4A2CE6C",
+      "vault_released": "USD 1,000,000,000.00",
+      "pairings_dissolved": true,
+      "preserved_accounts": [
+        "INVESTEC-NOSTRO-50023258486",
+        "Vault_BOC_CBDC_Reserve"
+      ],
+      "master_vault_synced": true,
+      "ull_broadcast_targets": 14,
+      "ull_all_delivered": true,
+      "settlement_broadcast_priority": true,
+      "pairings_reinstated": true,
+      "settlement_status": "SETTLED_IRREVOCABLE",
+      "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+      "status": "FINAL_RELEASE_COMPLETE"
+    },
+    {
+      "phase": "ESCROW_SMART_CONTRACT",
+      "escrow_id": "ESC-819BBE70",
+      "contract_type": "Multisig Escrow with on-chain anchor",
+      "platform": "KoreNet Escrow Framework",
+      "settlement_policy": "T+0",
+      "signers": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "release_conditions_met": true,
+      "bank_credit_confirmed": true,
+      "treasury_release_approved": true,
+      "portal_visibility_set": true,
+      "multisig_completed": true,
+      "escrow_status": "CONCLUDED",
+      "blockchain_anchor": "0xd8553d3676e175973eb1aac370dc018e74b7ae8d",
+      "status": "ESCROW_CONCLUDED"
+    },
+    {
+      "phase": "FORCE_LOCAL_POST_T0",
+      "account": "325187123637",
+      "bank": "Bank of America, N.A.",
+      "amount": "USD 1,000,000,000.00",
+      "post_status": "POSTED",
+      "ledger_status": "CREDITED",
+      "core_status": "POSTED",
+      "kore_status": "SYNCED",
+      "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+      "fund_location": "Beneficiary Ledger: 325187123637 @ Bank of America, N.A.",
+      "sentinel_force_post_id": "SFP-6B809FD3",
+      "pcel_trigger_id": "PCEL-DA0C306F",
+      "uetr": "24F2530E-384F-4CA0-A3ED-485C96FA78C8",
+      "uetr_format": "WITH_DASHES",
+      "uetr_always_visible": true,
+      "uetr_searchable": true,
+      "uetr_clear_to_recipient": true,
+      "status": "FORCE_LOCAL_POST_COMPLETE"
+    },
+    {
+      "phase": "CONTINUOUS_ULL_BROADCAST",
+      "ull_record_id": "ULL-RID-7AC97B4082DE",
+      "broadcast_mode": "CONTINUOUS_SETTLEMENT_PRIORITY",
+      "broadcast_rounds": 3,
+      "targets_per_round": 14,
+      "total_deliveries": 42,
+      "all_delivered": true,
+      "settlement_emphasis": true,
+      "status": "ULL_BROADCAST_COMPLETE"
+    },
+    {
+      "phase": "RECONCILIATION_ANCHOR",
+      "gl_reconciled": true,
+      "messages_delivered": true,
+      "acks_received": true,
+      "core_status": "POSTED",
+      "kore_status": "SYNCED",
+      "discrepancies": 0,
+      "resync_hash": "51b47953e2d5d49af3d353536a68c068d0c8206220c5a3b11dc84bb4dc3c9715",
+      "blockchain_anchor": "0xd8553d3676e175973eb1aac370dc018e74b7ae8d",
+      "ull_anchor_status": "ANCHORED",
+      "ull_record_id": "ULL-RID-7AC97B4082DE",
+      "status": "RECONCILIATION_COMPLETE"
+    }
+  ],
+  "overall_status": "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE",
+  "settlement_status": "SETTLED_IRREVOCABLE",
+  "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "fund_location": "Beneficiary Ledger: 325187123637 @ Bank of America, N.A.",
+  "uetr_format": "WITH_DASHES",
+  "uetr_always_visible": true,
+  "uetr_searchable": true,
+  "uetr_clear_to_recipient": true,
+  "uip_always_visible": true,
+  "uip_classification": "INTERNATIONAL",
+  "ull_continuous_broadcast": true,
+  "ull_settlement_emphasis": true
+}

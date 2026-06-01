@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-43FF490F",
+  "bankSide": "sender",
+  "uetr": "b5fced5e-142c-42e4-bc7b-a3781f652849",
+  "koreId": "EPR-EPR-RB-20260521050407-F37A237D-EMP-816729",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "796890.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Winny WM Ramoloto",
+  "transactionRef": "",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:05:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-43FF490F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "71fa60fa75bdbd1d7bdfa1e63b85e1e655e64f6eb7f3457920e5a0be9a447b75",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

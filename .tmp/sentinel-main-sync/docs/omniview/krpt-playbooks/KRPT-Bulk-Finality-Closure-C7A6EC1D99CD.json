@@ -1,0 +1,208 @@
+{
+  "playbook_id": "KRPT-BULK-FINALITY-CLOSURE-C7A6EC1D99CD",
+  "playbook_name": "Bulk Finality Closure Pipeline - Global Operation C7A6EC1D99CD",
+  "description": "Automated bulk finality closure pipeline that advances all eligible transactions to terminal FINAL|VISIBLE|WITHDRAWABLE state. Processes in deterministic batches of 200 using LEDGER_INDEX as source of truth with idempotent execution and comprehensive exception handling.",
+  "version": "1.0.0",
+  "created_at": "2025-12-20T22:53:00Z",
+  "updated_at": "2025-12-20T22:53:00Z",
+  "author": "KoreNet Sentinel Operations",
+  "classification": "OPERATIONAL",
+  "global_operation_id": "GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD",
+  "schedule": null,
+  "trigger_config": {
+    "trigger_id": "SENTINEL_BULK_FINALISE_200",
+    "mode": "PRODUCTION",
+    "parameters": {
+      "universe": "LEDGER_INDEX",
+      "include_states": [
+        "POSTED_PENDING",
+        "VISIBLE_NOT_AVAILABLE",
+        "AVAILABLE_NOT_SPENDABLE",
+        "MANUAL_CREDIT_CONFIRMED",
+        "OPS_CASE_OPEN"
+      ],
+      "exclude_states": [
+        "FINAL",
+        "WITHDRAWABLE",
+        "SETTLED_COMPLETE"
+      ],
+      "batch_size": 200,
+      "ordering": "OLDEST_FIRST",
+      "sequential": true,
+      "commit_each_batch": true,
+      "dry_run": false,
+      "enforce_visibility": true,
+      "profile": "bulk-finality",
+      "lick_level": "sovereign",
+      "anchor_to_blockchain": true,
+      "broadcast_to_ull": true,
+      "generate_reports": true,
+      "report_formats": ["PDF", "JSON", "CSV"]
+    },
+    "guardrails": {
+      "source_of_truth": "LEDGER_INDEX",
+      "idempotency_enabled": true,
+      "skip_terminal_transactions": true,
+      "max_parallel_partitions": 4,
+      "partition_by": ["BANK", "RAIL"],
+      "sequential_batch_commits": true,
+      "halt_on_release_required": true,
+      "never_create_new_credits": true,
+      "only_finalize_state_and_propagation": true
+    },
+    "actions_per_transaction": [
+      {
+        "order": 1,
+        "action": "ASSERT_OPS_CASE_CLOSED",
+        "on_failure": "CLOSE_OPS_CASE",
+        "categories": ["TREASURY_SETTLEMENT", "INTRADAY_LIQUIDITY", "AML_POST_REVIEW"]
+      },
+      {
+        "order": 2,
+        "action": "ASSERT_APO_POSTED_FINAL",
+        "on_failure": "ESCALATE_OPS_QUEUE",
+        "mark_exception": true
+      },
+      {
+        "order": 3,
+        "action": "APPLY_MARKER",
+        "marker": "MANUAL_CREDIT_FINALISED",
+        "idempotent": true
+      },
+      {
+        "order": 4,
+        "action": "FORCE_PROPAGATION",
+        "path": ["LEDGER", "TREASURY_VIEW", "CUSTOMER_BALANCE", "WITHDRAWAL_RAILS"],
+        "force_reindex": true
+      },
+      {
+        "order": 5,
+        "action": "MARK_STATE",
+        "state": "FINAL_VISIBLE_WITHDRAWABLE",
+        "idempotent": true
+      }
+    ],
+    "idempotency_key_template": "GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-FINALISE-200-BATCH-{batchNumber}"
+  },
+  "krpt_rule_config": {
+    "rule_id": "KRPT_FINALISE_UNTIL_COMPLETE",
+    "calls_trigger": "SENTINEL_BULK_FINALISE_200",
+    "loop_condition": "HAS_ELIGIBLE_TRANSACTIONS",
+    "loop_source": "LEDGER_INDEX",
+    "page_size": 200,
+    "iterate_until_complete": true,
+    "max_iterations": 9999,
+    "throttling": {
+      "sleep_between_batches_seconds": 20,
+      "backoff_on_rate_limit_seconds": 120,
+      "stop_on_rate_limit": true
+    },
+    "stop_conditions": [
+      {
+        "condition": "NO_ELIGIBLE_TRANSACTIONS_REMAIN",
+        "terminal_state_required": "FINAL_VISIBLE_WITHDRAWABLE"
+      },
+      {
+        "condition": "HARD_BLOCK_DETECTED",
+        "block_types": ["AML_HOLD", "SANCTIONS_FLAG", "BANK_COMPLIANCE_FREEZE"]
+      }
+    ],
+    "outputs": {
+      "emit_batch_progress": true,
+      "emit_final_report": true,
+      "emit_finality_certificate": true
+    }
+  },
+  "data_sources": {
+    "primary": "LEDGER_INDEX",
+    "internal": [
+      "CoreLedger",
+      "TreasuryLedger",
+      "CustomerLedger",
+      "KoreVault",
+      "OpsQueue"
+    ],
+    "external": [
+      "SWIFT_MT103",
+      "SWIFT_MT910",
+      "ISO20022_PACS008"
+    ]
+  },
+  "expected_outcomes": {
+    "transactions_processed": ">=0",
+    "transactions_finalised": ">=0",
+    "transactions_skipped": ">=0",
+    "exceptions_raised": ">=0",
+    "ops_cases_closed": ">=0",
+    "reports_generated": 3
+  },
+  "alerts": {
+    "on_start": {
+      "teams_channel": "#sentinel-finality-ops",
+      "email_recipients": ["acbops@korenet.cloud", "treasury@korenet.cloud"]
+    },
+    "on_batch_complete": {
+      "teams_channel": "#sentinel-finality-ops"
+    },
+    "on_completion": {
+      "teams_channel": "#sentinel-finality-ops",
+      "email_recipients": ["acbops@korenet.cloud", "treasury@korenet.cloud", "compliance@korenet.cloud"]
+    },
+    "on_exception": {
+      "teams_channel": "#sentinel-finality-alerts",
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud"],
+      "pagerduty": true
+    },
+    "on_failure": {
+      "teams_channel": "#sentinel-critical",
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud", "executive@korenet.cloud"],
+      "pagerduty": true
+    }
+  },
+  "required_roles": ["SentinelOperator", "SentinelSupervisor", "TreasuryOperator"],
+  "approval_required": false,
+  "sentinel_action": {
+    "name": "Execute Bulk Finality Closure (200 batch)",
+    "icon": "check_circle",
+    "category": "Finality Operations",
+    "confirmation_message": "This will process all eligible transactions in batches of 200 to advance them to FINAL|VISIBLE|WITHDRAWABLE state. APO will be set to POSTED|FINAL and OPS_CASE to CLOSED where applicable."
+  },
+  "exception_categories": {
+    "APO_NOT_FINAL": {
+      "description": "APO status is not POSTED_FINAL",
+      "remediation": "Escalate to Treasury Ops for manual APO finalization",
+      "escalation_target": "TREASURY_OPS_QUEUE"
+    },
+    "OPS_CASE_CANNOT_CLOSE": {
+      "description": "Ops case cannot be closed due to pending items",
+      "remediation": "Review pending items and resolve before retry",
+      "escalation_target": "OPS_SUPERVISOR_QUEUE"
+    },
+    "AVAILABILITY_PROPAGATION_FAILED": {
+      "description": "Failed to propagate availability through the path",
+      "remediation": "Check ledger sync status and retry propagation",
+      "escalation_target": "LEDGER_SYNC_QUEUE"
+    },
+    "HARD_COMPLIANCE_BLOCK": {
+      "description": "Transaction blocked by compliance (AML_HOLD, SANCTIONS_FLAG, BANK_COMPLIANCE_FREEZE)",
+      "remediation": "Requires compliance officer review and clearance",
+      "escalation_target": "COMPLIANCE_REVIEW_QUEUE"
+    }
+  },
+  "authority_block": {
+    "lick_authenticated": true,
+    "uv_verified": true,
+    "omniview_verified": true,
+    "sentinel_ops_clearance": "CONFIRMED"
+  },
+  "signature_requirements": {
+    "signatories": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ],
+    "signature_threshold": 4,
+    "sovereign_controller": "Bryan Wayne Maiden"
+  }
+}

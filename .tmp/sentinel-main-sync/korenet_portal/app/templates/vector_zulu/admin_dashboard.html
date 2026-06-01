@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Bank Console — Vector Zulu · {{ super() }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="tag">Vector Zulu · Bank-Side Console</div>
+  <h1>Tenant Onboarding</h1>
+  <p>
+    Signed in as <code>{{ admin_username }}</code> · role
+    <span class="pill">{{ admin_role }}</span>.
+    {% if admin_role == "owner" %}Owners can manage users, generate letters, reveal/revoke credentials.
+    {% elif admin_role == "processor" %}Processors can invite tenants, view submissions, and generate letters.
+    {% else %}Auditors have read-only access to submissions and audit logs.{% endif %}
+  </p>
+  <div style="margin-top: 18px;">
+    <form method="post" action="/vector-zulu/admin/signout" style="display:inline">
+      <button type="submit">Sign out</button>
+    </form>
+    {% if admin_role == "owner" %}
+      <a class="button alt" style="margin-left:10px;" href="/vector-zulu/admin/users">Manage operators</a>
+    {% endif %}
+  </div>
+</section>
+
+{% set last_invite = request.session.pop('vz_admin_last_invite', None) %}
+{% if last_invite %}
+<div id="last-invite" class="card" style="border-left: 4px solid var(--gold);">
+  <h2>One-time invitation token — copy now</h2>
+  <p style="font-size: 13px; color: var(--danger);">This token is shown <strong>once</strong>.
+    Relay it to the tenant over a secure out-of-band channel (encrypted email, secure
+    chat). It is single-use and binds the redeeming session to slug
+    <code>{{ last_invite.slug }}</code>.</p>
+  <dl class="kv">
+    <dt>Tenant legal name</dt><dd>{{ last_invite.legal_name }}</dd>
+    <dt>Tenant contact</dt><dd>{{ last_invite.contact_email }}</dd>
+    <dt>Environment</dt><dd>{{ last_invite.environment }}</dd>
+    <dt>Submission URL</dt><dd><a href="{{ last_invite.submission_url }}">{{ last_invite.submission_url }}</a></dd>
+    <dt>Token</dt><dd><code style="background: var(--cream); padding: 4px 6px; border: 1px solid var(--gold);">{{ last_invite.token }}</code></dd>
+    <dt>Created</dt><dd>{{ last_invite.created_at }} by {{ last_invite.created_by }}</dd>
+  </dl>
+</div>
+{% endif %}
+
+{% if admin_role in ["owner", "processor"] %}
+<div class="card">
+  <h2>Issue a new tenant invitation</h2>
+  <form method="post" action="/vector-zulu/admin/invite">
+    <div class="grid-3">
+      <label>Tenant legal name
+        <input type="text" name="legal_name" required maxlength="160" placeholder="e.g. Vector Zulu Test (Pty) Ltd">
+      </label>
+      <label>Tenant contact email
+        <input type="email" name="contact_email" required maxlength="160" placeholder="ops@tenant.example">
+      </label>
+      <label>Environment
+        <select name="environment" required>
+          {% for env in environments %}<option value="{{ env }}">{{ env }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <button type="submit" class="button alt">Mint invitation token</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Tenant submissions ({{ submissions|length }})</h2>
+  {% if submissions %}
+  <table>
+    <thead>
+      <tr><th>Slug</th><th>Legal name</th><th>Environment</th><th>Effective</th><th>Created</th><th>Finalised</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in submissions %}
+      <tr>
+        <td><code>{{ s.slug }}</code></td>
+        <td>{{ s.legal_name }}</td>
+        <td><span class="pill">{{ s.environment }}</span></td>
+        <td>{{ s.effective_date }}</td>
+        <td>{{ s.created_at }}</td>
+        <td>{% if s.submitted_at %}<span class="pill ok">{{ s.submitted_at }}</span>{% else %}<span class="pill">in-progress</span>{% endif %}</td>
+        <td><a class="button" href="/vector-zulu/admin/tenant/{{ s.slug }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No tenant submissions yet. Issue an invitation to begin.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Invitation tokens ({{ invitations|length }})</h2>
+  {% if invitations %}
+  <table>
+    <thead>
+      <tr><th>Token (hash)</th><th>Slug</th><th>Contact</th><th>Environment</th><th>Created</th><th>Consumed</th></tr>
+    </thead>
+    <tbody>
+      {% for inv in invitations %}
+      <tr>
+        <td><code>{{ inv.token_hash[:12] }}…</code></td>
+        <td><code>{{ inv.slug }}</code></td>
+        <td>{{ inv.contact_email }}</td>
+        <td>{{ inv.environment }}</td>
+        <td>{{ inv.created_at }} ({{ inv.created_by }})</td>
+        <td>{% if inv.consumed_at %}<span class="pill ok">{{ inv.consumed_at }}</span>{% else %}<span class="pill">pending</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size: 13px; opacity: 0.7;">No invitations issued.</p>
+  {% endif %}
+</div>
+{% endblock %}

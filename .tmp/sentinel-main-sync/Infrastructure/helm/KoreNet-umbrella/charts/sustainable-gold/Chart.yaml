@@ -1,0 +1,7 @@
+apiVersion: v2
+name: sustainable-gold
+description: Sustainable Gold - Sustainable Gold Trading Platform
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: dashboards

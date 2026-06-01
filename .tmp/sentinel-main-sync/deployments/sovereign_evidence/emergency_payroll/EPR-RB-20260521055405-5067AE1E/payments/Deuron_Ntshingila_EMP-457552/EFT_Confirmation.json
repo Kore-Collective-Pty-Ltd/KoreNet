@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-27953755",
+  "bankSide": "sender",
+  "uetr": "e09c46a2-06eb-4276-94c2-586c82d91a99",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-457552",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Deuron Ntshingila",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-457552",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:18Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-27953755",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5b11f30fdd9214c3942c1ea5b46e79389f7f1c80163465b1ec3b795157cf1f59",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

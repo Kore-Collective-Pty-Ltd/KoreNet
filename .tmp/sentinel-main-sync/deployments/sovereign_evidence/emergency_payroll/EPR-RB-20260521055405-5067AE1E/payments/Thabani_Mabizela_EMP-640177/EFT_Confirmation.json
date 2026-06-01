@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-745E777A",
+  "bankSide": "sender",
+  "uetr": "db5790c3-0e23-4f31-b744-64fdfba3974e",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-640177",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "806921.48",
+  "currency": "ZAR",
+  "beneficiaryName": "Thabani Mabizela",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-640177",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:29Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-745E777A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "891ffd28dc8fe5284318ea25f8a1146fd7ed8e97bdce0796bf7d02a3cf594ba6",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

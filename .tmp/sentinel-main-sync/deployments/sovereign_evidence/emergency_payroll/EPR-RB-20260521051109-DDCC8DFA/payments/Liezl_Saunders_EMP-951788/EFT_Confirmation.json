@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-BF3F8395",
+  "bankSide": "sender",
+  "uetr": "ddad5be5-4707-475b-8643-ba94a447b32e",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-951788",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Liezl Saunders",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-951788",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:13:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-BF3F8395",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "61c4ebeadb44136521a147776183c0f88a8b670e5aa3dc6bcfeb4b20b0128de4",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

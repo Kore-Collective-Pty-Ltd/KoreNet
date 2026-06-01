@@ -1,0 +1,53 @@
+{{- if .Values.canary.enabled }}
+apiVersion: flagger.app/v1beta1
+kind: Canary
+metadata:
+  name: {{ include "stripehook.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{ include "stripehook.labels" . | nindent 4 }}
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "stripehook.fullname" . }}
+  
+  progressDeadlineSeconds: 600
+  
+  service:
+    port: {{ .Values.service.port }}
+    targetPort: {{ .Values.service.targetPort }}
+  
+  analysis:
+    interval: {{ .Values.canary.analysis.interval }}
+    threshold: {{ .Values.canary.analysis.threshold }}
+    maxWeight: 100
+    stepWeight: {{ .Values.canary.stepWeight }}
+    
+    metrics:
+    - name: request-success-rate
+      thresholdRange:
+        min: {{ .Values.canary.metrics.successRateThreshold }}
+      interval: 1m
+      
+    - name: request-duration
+      thresholdRange:
+        max: {{ .Values.canary.metrics.latencyThresholdMs }}
+      interval: 1m
+    
+    webhooks:
+    - name: load-test
+      type: rollout
+      url: {{ .Values.canary.webhooks.loadTest }}
+      timeout: 5s
+      metadata:
+        type: bash
+        cmd: "curl -sd 'test' {{ .Values.canary.webhooks.testEndpoint }}"
+    
+    - name: acceptance-test
+      type: pre-rollout
+      url: {{ .Values.canary.webhooks.loadTest }}
+      timeout: 30s
+      metadata:
+        type: bash
+        cmd: "curl -s {{ .Values.canary.webhooks.testEndpoint }} | grep -q 'Healthy'"
+{{- end }}

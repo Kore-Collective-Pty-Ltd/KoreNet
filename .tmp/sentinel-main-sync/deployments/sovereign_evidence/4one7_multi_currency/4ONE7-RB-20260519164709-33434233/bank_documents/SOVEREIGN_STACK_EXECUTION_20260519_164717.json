@@ -1,0 +1,44 @@
+{
+  "lick": {
+    "authenticated": true,
+    "variants": 35,
+    "signature": "72d75b129c74adc0d46f9e338ade65179613d05e474013b423597ff7dff6c4aa",
+    "signerId": "BankBridge-sovereign",
+    "algorithm": "HMAC-SHA256",
+    "keyRotated": false,
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T16:47:17.0995182Z"
+  },
+  "uv": {
+    "success": false,
+    "step": "uv",
+    "error": "VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow metrics without a real data source."
+  },
+  "crossIntegration": {
+    "synced": true,
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "ULL",
+      "MasterVault"
+    ],
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T16:47:17.1005Z"
+  },
+  "orchestrator": {
+    "executed": true,
+    "workflow": "complete",
+    "escrowContract": true,
+    "koreRouter": true,
+    "lick_signature": "81404c236468cacc058c0298d256addde58c472a17cada8a3013a729637aa0de",
+    "signerId": "BankBridge-orchestrator",
+    "service": "BankBridge",
+    "timestamp": "2026-05-19T16:47:17.1006979Z"
+  },
+  "degradedSteps": [
+    "uv:VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow metrics without a real data source."
+  ]
+}

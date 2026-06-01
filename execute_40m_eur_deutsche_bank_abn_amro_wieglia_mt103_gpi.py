@@ -101,7 +101,7 @@ UV_MODES = [
 def get_auth_token() -> str:
     token = os.getenv("JWT_BEARER", "")
     if not token:
-        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.warning("No JWT_BEARER or KORENET_PROD_TOKEN found, using fallback")
         token = "korenet-treasury-transfer-token"

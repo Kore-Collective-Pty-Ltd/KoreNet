@@ -1,0 +1,37 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-790746",
+  "beneficiaryName": "Max Dino Salazar",
+  "amount": 123400.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "SETTLED",
+  "eftReference": "UETR-AUTO-EMP-790746",
+  "bankAck": "ACK-AUTO-UETR-AUTO-EMP-790746",
+  "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+  "korechainAnchor": "KORECHAIN-EPR-07321B36848DCD8C3409D2812BBB62EACB77A80A",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-790746",
+    "uetr": "7da81af7-2657-41a0-b4e3-a9eca1a03318",
+    "amount": 123400.0,
+    "currency": "USD",
+    "messageType": "pacs.008.001.08",
+    "format": "SWIFT_MX",
+    "rail": "SWIFT_MX",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "beneficiaryBic": "BRBTUS33",
+    "beneficiaryName": "Max Dino Salazar",
+    "beneficiaryAccount": "1340037743142",
+    "beneficiaryAccountNumber": "1340037743142",
+    "batchReference": "SWIFT-MX-BATCH-EPR-RB-20260521144955-8BB72F9D",
+    "ownReference": "EPR-RB-20260521144955-8BB72F9D",
+    "recipientReference": "PAYROLL-SWIFT-EMP-790746"
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

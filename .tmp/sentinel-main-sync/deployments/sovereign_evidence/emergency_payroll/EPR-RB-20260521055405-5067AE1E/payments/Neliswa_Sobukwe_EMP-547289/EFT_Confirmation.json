@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-55E1FDBE",
+  "bankSide": "sender",
+  "uetr": "7be422f8-aed2-44a7-924b-794d564565d3",
+  "koreId": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-547289",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801120.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Neliswa Sobukwe",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521055405-5067AE1E-EMP-547289",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:55:24Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-55E1FDBE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "22862ac45bbad2b825e3fc446cb5c312aa5e248291d06d3c09de8f63e22f8a57",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

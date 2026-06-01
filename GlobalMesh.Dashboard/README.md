@@ -1,25 +1,31 @@
-Global Mesh Dashboard
+# Global Mesh Dashboard
 
-Overview
-- Mock dashboard to visualize the Global Infinity Mesh topology, hub, partners, Vale bridge, regions, nodes, and pairings.
-- Data source: public/data/global_mesh.example.json (copied from docs folder).
+## Overview
 
-Setup
+- Live dashboard for GlobalMesh operational telemetry and control-plane actions.
+- Data source: `GET /api/globalmesh-dashboard/*` runtime endpoints.
+- Includes Omega Ultra Sovereign Quantum action wiring (`cross-integration/sync`, node reconnect).
+
+## Setup
+
 - Requires Node.js 18+.
 - Install dependencies:
-  npm install
+  - `npm install`
 
-Run
+## Run
+
 - Development server:
-  npm run dev
+  - `npm run dev`
 - Build:
-  npm run build
+  - `npm run build`
 - Preview production build:
-  npm run preview
+  - `npm run preview`
 
-Data
-- The dashboard loads mock data from /public/data/global_mesh.example.json.
-- Update docs/global_mesh.example.json and copy it into public/data to reflect changes.
+## Data
 
-Notes
-- This is a scaffold for visualization only and does not perform live transfers.
+- The dashboard loads runtime API data from `VITE_API_BASE` (or same-origin when unset).
+- Required endpoints include: `/overview`, `/status`, `/metrics`, `/nodes`, `/routes`, `/service-discovery/status`, `/distributed-state/sync`, `/satellite/mesh`, `/reporting/network-summary`.
+
+## Notes
+
+- This dashboard is wired for live telemetry and operational control actions; no static sample JSON is used.

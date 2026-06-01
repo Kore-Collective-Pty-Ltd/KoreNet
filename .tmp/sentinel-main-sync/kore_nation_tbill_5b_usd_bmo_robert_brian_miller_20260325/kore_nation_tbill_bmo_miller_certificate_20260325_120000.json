@@ -1,0 +1,198 @@
+{
+  "certificate_type": "TREASURY_BILL",
+  "certificate_subtype": "COUPON_BEARING",
+  "instrument_class": "SOVEREIGN_TREASURY_BILL",
+  "document_id": "TBILL-CERT-001-A1BDE85A259D",
+  "tbill_id": "KORE-TBILL-BMO-001-20260325",
+  "batch_id": "KORE-TBILL-BMO-20260325-5B",
+  "bill_number": 1,
+  "total_bills_in_batch": 1,
+  "isin": "ZAKN4TBILL71",
+  "cusip": "KN4TBILL7",
+  "cins": "SKN4TBIL3",
+  "usi": "KORECOLLNCD20260325KN4TBIL",
+  "etr": "kore-tbill-20260325-5busd-bmo-kn4tbill",
+  "coreledger_isin": "CLBK20260325KN4TBIL",
+  "issue_number": "KORE-TBILL-20260325-001",
+  "instrument_kore_id": "KORE-TBILL-001-184366AE",
+  "title": "TREASURY BILL",
+  "subtitle": "Kore Nation - USD 5,000,000,000 - Bank of Montreal - 10 Year Term",
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "jurisdiction": "South Africa",
+    "registration_number": "2020/118214/07",
+    "address": "Johannesburg, Gauteng, South Africa",
+    "swift_bic": "ABORJJXX",
+    "lei": "549300KORE2020118214",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "regulator": "South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)",
+    "fsca_reference": "FSP-2020-118214",
+    "treasury_account": "KORE-TREASURY-USD-TBILL-BMO",
+    "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN4TBIL"
+  },
+  "holder": {
+    "name": "Bank of Montreal",
+    "jurisdiction": "Canada",
+    "lei": "NQQ6HPCNCCU6TUTQYE16",
+    "swift_bic": "BOFMCAM2XXX",
+    "registered_address": "129 rue Saint-Jacques, Montreal, Quebec H2Y 1L6, Canada"
+  },
+  "instrument_details": {
+    "principal_amount": 5000000000,
+    "principal_formatted": "USD 5,000,000,000.00 (Five Billion US Dollars)",
+    "currency": "USD",
+    "issue_date": "2026-03-25",
+    "maturity_date": "2036-03-24",
+    "term_years": 10,
+    "term_days": 3652,
+    "interest_rate": 7.5,
+    "interest_rate_formatted": "7.5% per annum, fixed",
+    "day_count_convention": "ACT/365",
+    "payment_frequency": "ANNUAL",
+    "annual_interest": 375000000.0,
+    "total_interest": 3750000000.0,
+    "maturity_value": 8750000000.0,
+    "redemption_type": "BULLET_MATURITY",
+    "early_redemption": "NOT_PERMITTED"
+  },
+  "global_identifiers": {
+    "isin": "ZAKN4TBILL71",
+    "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
+    "usi": "KORECOLLNCD20260325KN4TBIL",
+    "etr": "kore-tbill-20260325-5busd-bmo-kn4tbill",
+    "coreledger_isin": "CLBK20260325KN4TBIL",
+    "sedol": "KOREBMO",
+    "bloomberg_id": "KORETBILLBMO Corp",
+    "reuters_ric": "KORETBILLBMO.JO",
+    "figi": "BBGKN4TBIBMOC"
+  },
+  "depository_registrations": {
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "reference": "CLR-TBILL-001-USD-KORE-KN4TBIL",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "TARGET2_SECURITIES"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "depository_code": "MABORBEBBRU",
+      "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "reference": "EUR-TBILL-001-USD-KORE-KN4TBIL",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_SYSTEM"
+    },
+    "binance": {
+      "exchange": "Binance Holdings Ltd",
+      "platform": "Binance Custody (Ceffu)",
+      "reference": "BNC-TBILL-001-USD-KORE-KN4TBIL",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "claimable": true,
+      "transferable": true,
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet",
+      "contract_address": "0x1f39c90bbb5ebcb726080f9da135cdbd9f35c215"
+    }
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE"
+  },
+  "status": {
+    "registration_status": "REGISTERED",
+    "clearstream_status": "ACTIVE",
+    "euroclear_status": "ACTIVE",
+    "binance_status": "ACTIVE",
+    "settlement_status": "SETTLED",
+    "custody_status": "IN_CUSTODY"
+  },
+  "release_codes": {
+    "certificate_hash": "bdf2086c2ff1213c670b94a7b0eeda9dbfa4e2250abcc2e465bc4a4eebecb7c1",
+    "settlement_transaction_id": "KESF-TBILL-SETTLE-001-392f5240",
+    "release_id": "REL-TBILL-001-338f34ae",
+    "compliance_certificate_number": "CC-TBILL-001-e2c9b6f3",
+    "pid_primary": "PID-TBILL-001-PRIMARY",
+    "pid_secondary": "PID-TBILL-001-SECONDARY",
+    "verification_hash": "eb317b3efdafee5fac95a2aaf97bfc5fd9c882d98da2bfd18488d299ab5bef80"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-03-25"
+    }
+  ],
+  "blockchain_anchor": "0ff2b71d773fd7ace92cdb2781c90517444596c8e1b3710411ce41a7ae7a2f97",
+  "uetr": "34a4fb55-6140-5ab4-9c96-2dd622eef1b6",
+  "batch_uetr": "c4d4ed27-dae8-541a-8908-3a6cda50d006",
+  "escrow_id": "KESF-TBILL-001-5e97f1f2",
+  "validation": {
+    "isin_valid": true,
+    "isin_format": "ISO 6166 Compliant",
+    "cusip_valid": true,
+    "cusip_format": "CUSIP Compliant",
+    "cins_valid": true,
+    "cins_format": "CINS Compliant (S&P CUSIP International)",
+    "usi_valid": true,
+    "usi_format": "CFTC Compliant",
+    "etr_valid": true,
+    "etr_format": "Lowercase with hyphen separator",
+    "check_digit_isin": "1",
+    "check_digit_cusip": "7",
+    "country_code": "ZA",
+    "isin_cusip_cross_reference": "VALID",
+    "cusip_embedded_in_isin": true,
+    "cins_cusip_cross_reference": "VALID"
+  },
+  "created_at": "2026-03-25T12:00:00.000000+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "beneficiary": {
+    "name": "Robert Brian Miller",
+    "role": "Designated Beneficiary",
+    "jurisdiction": "Canada",
+    "status": "CONFIRMED"
+  }
+}

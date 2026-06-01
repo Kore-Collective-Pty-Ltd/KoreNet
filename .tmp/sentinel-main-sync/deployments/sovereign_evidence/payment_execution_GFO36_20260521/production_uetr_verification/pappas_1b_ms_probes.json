@@ -1,0 +1,148 @@
+{
+  "key": "pappas_1b_ms",
+  "label": "Pappas $1B Morgan Stanley PACS.008",
+  "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+  "koreId": "KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d",
+  "amount": "1000000000",
+  "currency": "USD",
+  "probes": {
+    "uetr_search": {
+      "path": "/api/v1/uetr/search/9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+        "koreId": "KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 1000000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:50.185289+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "kore_search": {
+      "path": "/api/v1/uetr/search/koreid/KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "success": true,
+        "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+        "koreId": "KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d",
+        "coreStatus": "POSTED",
+        "koreStatus": "SYNCED",
+        "amount": 1000000000.0,
+        "currency": "USD",
+        "beneficiaryName": null,
+        "beneficiaryAccount": null,
+        "senderBic": "CITIUS33",
+        "beneficiaryBic": null,
+        "source": "engines_router",
+        "timestamp": "2026-05-26T17:19:50.766044+00:00",
+        "additionalData": {}
+      },
+      "lickVerified": null
+    },
+    "tracker": {
+      "path": "/api/v1/railsync/uetr/9c45120d-50b4-4df3-be7f-b89b72c5d8a1/tracker",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+        "rail": "SWIFT",
+        "status": "GPI_QUERY_ERROR",
+        "description": "Name or service not known (gpi-tracker.swift.com:443)",
+        "lastUpdated": null,
+        "trackerSource": "SWIFT_GPI_LIVE",
+        "queriedAt": "2026-05-26T17:19:50.781032Z",
+        "isSimulated": false,
+        "trackerAvailable": true
+      },
+      "lickVerified": null
+    },
+    "uv_status": {
+      "path": "/api/v1/railsync/uv/uetr/9c45120d-50b4-4df3-be7f-b89b72c5d8a1/status",
+      "ok": true,
+      "status_code": 200,
+      "body": {
+        "transactionId": "TXN-GFO36-PAPPAS-MS-1B",
+        "version": 1,
+        "queriedAt": "2026-05-26T17:19:50.8897388Z",
+        "success": true,
+        "statusRecord": {
+          "id": "311385cd-f53f-47ed-8436-2057b184d38a",
+          "transactionId": "TXN-GFO36-PAPPAS-MS-1B",
+          "uetr": "9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+          "koreId": "KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d",
+          "pid": null,
+          "ssi": null,
+          "vaultId": "MSNYUS33_CORRIDOR",
+          "escrowAddress": null,
+          "ullRid": null,
+          "institution": null,
+          "currentState": 3,
+          "previousState": 2,
+          "stateChangedAt": "2026-05-26T13:19:58.6593786Z",
+          "visibleAt": null,
+          "dependableAt": "2026-05-26T13:19:58.6356942Z",
+          "availableAt": "2026-05-26T13:19:58.6478733Z",
+          "spendableAt": "2026-05-26T13:19:58.6593791Z",
+          "hasActiveHolds": false,
+          "activeHolds": [],
+          "amount": null,
+          "currency": null,
+          "sourceCorridor": null,
+          "targetCorridor": null,
+          "createdAt": "2026-05-26T13:19:23.7020603Z",
+          "updatedAt": "2026-05-26T13:19:58.659379Z"
+        },
+        "currentState": 3,
+        "isSpendable": true,
+        "activeHolds": [],
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "lickVerified": null
+    },
+    "graph": {
+      "path": "/api/v1/graph/correlations/uetr/9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    },
+    "payments_search": {
+      "path": "/api/v1/payments/search/uetr/9c45120d-50b4-4df3-be7f-b89b72c5d8a1",
+      "ok": false,
+      "status_code": 404,
+      "body": {
+        "detail": "Not Found"
+      },
+      "lickVerified": null
+    }
+  },
+  "assessment": {
+    "platformRecordFound": true,
+    "coreStatus": "POSTED",
+    "koreStatus": "SYNCED",
+    "uvState": 3,
+    "isSpendable": true,
+    "trackerResponded": true,
+    "trackerFound": true,
+    "trackerStatus": "GPI_QUERY_ERROR",
+    "trackerSource": "SWIFT_GPI_LIVE",
+    "trackerSimulatedAcsc": false,
+    "uetrSearchAuthorized": true,
+    "platformSettledIndicator": true,
+    "verdict": "PLATFORM_ONLY"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "bank": "nedbank",
+  "swift": "NEDSZAJJ",
+  "correlationId": "SOV-NEDBANK-SCHEMA-20260525",
+  "store": {
+    "path": "/api/vault/store-deployment-config",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "deploymentId": "sov-nedbank"
+    }
+  },
+  "validate": {
+    "path": "/api/DeploymentConfig/validate",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "isValid": true,
+      "deploymentId": "sov-nedbank"
+    }
+  },
+  "getAfter": {
+    "path": "/api/DeploymentConfig/sov-nedbank",
+    "method": "GET",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "deploymentId": "sov-nedbank",
+      "status": "ACTIVE",
+      "globalBanks": [
+        "Nedbank Limited",
+        "NEDSZAJJ"
+      ],
+      "paymentSystems": [
+        "SWIFT",
+        "MT103",
+        "MT202",
+        "RTGS",
+        "SAMOS",
+        "EFT"
+      ],
+      "exchanges": [],
+      "layers": {
+        "koreID": {
+          "active": true,
+          "sovereignId": true,
+          "biometricAuth": true,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreVault": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": true,
+          "autoReconciliation": true,
+          "tokenizedAssets": true,
+          "realTimePayments": false,
+          "crossChainFx": false,
+          "smartRouting": false
+        },
+        "koreNowCore": {
+          "active": true,
+          "sovereignId": false,
+          "biometricAuth": false,
+          "ledgerCreditDebit": false,
+          "autoReconciliation": false,
+          "tokenizedAssets": false,
+          "realTimePayments": true,
+          "crossChainFx": true,
+          "smartRouting": true
+        }
+      },
+      "integration": {
+        "api": "https://api.korenet.cloud/v1",
+        "postmanAutomation": "",
+        "security": [
+          "PCI-DSS",
+          "SOC 2",
+          "KYC/AML",
+          "Sovereign Validation",
+          "ISO 20022",
+          "GDPR",
+          "POPIA"
+        ],
+        "audit": [
+          "KoreAudit",
+          "Real-time monitoring",
+          "Audit trail"
+        ]
+      },
+      "compliance": "Fully Enforced - SA Prudential",
+      "activatedAt": "2026-05-25T17:19:39Z",
+      "notes": "Nedbank NEDSZAJJ sovereign corridor. Pairing: config/vaults/sovereign-activated-corridor-vault-pairing.yaml"
+    }
+  },
+  "kipVerify": {
+    "path": "/api/v1/kip/vault-pairing-verify",
+    "method": "POST",
+    "status_code": 200,
+    "ok": true,
+    "body": {
+      "success": true,
+      "failGated": true,
+      "step": "vault-pairing-verify",
+      "status": "SYNCED",
+      "kipSessionId": "KIP-NEDSZAJJ-SOV-NEDBANK-",
+      "koreId": "NEDSZAJJ_CORRIDOR",
+      "uetr": "SOV-SOV-NEDBANK-SCHEMA-20260525",
+      "hash": "bbfa9699fbb15e7529a480e4ce70b8b5",
+      "transferId": null,
+      "sovereignMode": true,
+      "failGate": true,
+      "timestamp": "2026-05-25T17:19:57.1293437Z"
+    }
+  },
+  "ok": true
+}

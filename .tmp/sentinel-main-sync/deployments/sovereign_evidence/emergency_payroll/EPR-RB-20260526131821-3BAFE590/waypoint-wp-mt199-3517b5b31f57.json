@@ -1,0 +1,27 @@
+{
+  "canonical_sha256": "3517b5b31f574ac735160384c526d791c14464019bc538b7846d4653421805e2",
+  "evidence": {
+    "agent": "PayrollOrchestrator.Agent",
+    "api_response": {
+      "format": "SWIFT_FIN",
+      "free_format": true,
+      "message_type": "MT199",
+      "status": "GENERATED",
+      "timestamp": "2026-05-26T13:18:23.4727543Z"
+    },
+    "api_step": "mt199",
+    "channel": "settlement-channel",
+    "payload": {
+      "mt199_reference": "MT199-EPR-RB-20260526131821-3BAFE590",
+      "mt199_text": "NON-VALUE PAYROLL PRE-ADVICE - EMERGENCY BATCH EPR-RB-20260526131821-3BAFE590\nPayments: 180 | Total ZAR: 108076889.92\nZA RTGS over SAMOS from FNB: 110 | SWIFT MX intl: 43\nSource: The 4one7 Movement NPO FNB 62792142095 (KORE-FNB-TREASURY-ZAR-001)\nRTGS-SAMOS batch: RTGS-SAMOS-BATCH-EPR-RB-20260526131821-3BAFE590 | SWIFT batch: SWIFT-MX-BATCH-EPR-RB-20260526131821-3BAFE590\nValue date: T+0",
+      "receiver_bic": "SBZAZAJJ",
+      "runbook_id": "EPR-RB-20260526131821-3BAFE590",
+      "sender_bic": "FIRNZAJJ"
+    },
+    "phase": "MT199_ADVICE",
+    "success": true,
+    "timestamp": "2026-05-26T13:18:23.475791+00:00",
+    "waypoint_id": "WP-MT199"
+  },
+  "lick_signature_hex": "94677d6bb148ba1270677a8ac3eaf7b6746446d36869d82ef6ba5006bce76508"
+}

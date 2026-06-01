@@ -1,0 +1,1052 @@
+{
+  "packageId": "PKG-NEMSL-51995C8B",
+  "createdAt": "2026-01-22T22:17:10.021704Z",
+  "company": {
+    "name": "Nature Environmental Management and Solutions Private Limited",
+    "shortName": "NEMSL",
+    "corporateIdentityNumber": "U74900PN2009PTC134309",
+    "pan": "AADCN0486H",
+    "incorporationDate": "2009-07-13",
+    "registeredAddress": {
+      "line1": "Magma Appartment, Flat No. 4",
+      "line2": "S No 235 Plot No. 28, Hissa No. A/1",
+      "line3": "Sanjay Park, Air Port Road",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "country": "India",
+      "pinCode": "411032"
+    },
+    "jurisdiction": "India",
+    "companyType": "Private Limited"
+  },
+  "accounts": {
+    "sovereignTreasury": {
+      "accountId": "CITI-SG-SOV-C1E5B80E",
+      "accountNumber": "0109234567",
+      "accountName": "Nature Environmental Management and Solutions Private Limited - Sovereign Treasury",
+      "accountType": "SOVEREIGN_TREASURY",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "company": {
+        "name": "Nature Environmental Management and Solutions Private Limited",
+        "shortName": "NEMSL",
+        "corporateIdentityNumber": "U74900PN2009PTC134309",
+        "pan": "AADCN0486H",
+        "incorporationDate": "2009-07-13",
+        "registeredAddress": {
+          "line1": "Magma Appartment, Flat No. 4",
+          "line2": "S No 235 Plot No. 28, Hissa No. A/1",
+          "line3": "Sanjay Park, Air Port Road",
+          "city": "Pune",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "411032"
+        },
+        "jurisdiction": "India",
+        "companyType": "Private Limited"
+      },
+      "signatory": {
+        "name": "Nisar Ahmad Abdulrehman Manchekar",
+        "shortName": "Nisar Ahmad Manchekar",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+918468873272",
+        "email": "nisar.credence@gmail.com",
+        "passport": "R0594181",
+        "nationality": "Indian",
+        "dateOfBirth": "1981-11-17",
+        "placeOfBirth": "Mumbai, Maharashtra",
+        "passportIssueDate": "2017-05-23",
+        "passportExpiryDate": "2027-05-22",
+        "passportIssuePlace": "Mumbai",
+        "fatherName": "Abdulrehman Ahmed Manchekar",
+        "motherName": "Khurshid Abdulrehman Manchekar",
+        "spouseName": "Gazala Nisar Ahmad Manchekar",
+        "address": {
+          "line1": "B.D.D Block No 14 Room No 46",
+          "line2": "Sewri West",
+          "city": "Mumbai",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "400015"
+        }
+      },
+      "bankOfficer": {
+        "name": "Joel Giam",
+        "title": "Vice President",
+        "department": "Citi Commercial Bank Singapore",
+        "email": "Joel.giam@citi.com",
+        "bank": "Citibank Singapore"
+      },
+      "features": {
+        "access_platform": {
+          "treasury_management": true,
+          "liquidity_management": true,
+          "cash_management": true,
+          "enhanced_orchestrated": true,
+          "integrated": true,
+          "cross_integrated": true,
+          "validated": true,
+          "monitored": true
+        },
+        "sovereign_tiers": [
+          "infinity",
+          "prime",
+          "omega",
+          "ultra",
+          "global",
+          "world",
+          "expert",
+          "primeval",
+          "grandmaster",
+          "passport",
+          "symbolic",
+          "apex",
+          "sovereign",
+          "military",
+          "universal",
+          "omniversal",
+          "multiversal",
+          "omega-celestial",
+          "omega-quantum",
+          "omega-ultra",
+          "omega-omega",
+          "omega-celestial-sovereign",
+          "omega777",
+          "transcendental"
+        ],
+        "kore_modules": [
+          "korehq",
+          "korequest",
+          "onekore",
+          "quantum",
+          "audit-global",
+          "koreexchange",
+          "koresafe",
+          "koredex",
+          "kore-settlement",
+          "kore-router",
+          "koreoracle",
+          "korenation",
+          "koreup",
+          "korenow",
+          "koreid",
+          "koreidentity",
+          "global-passport",
+          "korecard",
+          "korepulse",
+          "korevalues",
+          "kore-treasury",
+          "koreledger",
+          "governance",
+          "compliance"
+        ],
+        "ai_ml": {
+          "nvidia_ai_foundry": true,
+          "ai_ml_enabled": true,
+          "personas": true
+        },
+        "blockchain": {
+          "kore_bridge": true,
+          "atomicswap": true,
+          "mass": true,
+          "ull": true,
+          "ubl": true,
+          "ual": true,
+          "korechain": true,
+          "kore_explorer": true,
+          "all_blockchain": true,
+          "bridges": true,
+          "validators": true,
+          "nodes": true,
+          "core_nodes": true,
+          "coreledger": true
+        },
+        "financial_instruments": {
+          "escrow_smart_contract": true,
+          "stablecoin": true,
+          "flashloan": true,
+          "flashmint": true,
+          "bonds": true,
+          "ufg": true
+        },
+        "vault_services": {
+          "korevault": true,
+          "korevault_master": true,
+          "korevault_service": true
+        },
+        "payment_services": {
+          "paylockx": true,
+          "payblockx": true,
+          "korepay": true,
+          "korepayx": true,
+          "koreiso": true,
+          "e2e": true,
+          "swiftnet": true
+        },
+        "integrations": {
+          "sahara_sands": true,
+          "rrr": true,
+          "iso20022": true,
+          "swift": true,
+          "stripe": true,
+          "wise": true,
+          "stripe_webhook": true
+        },
+        "network": {
+          "koremesh": true,
+          "satellite_network": true,
+          "globalmesh": true,
+          "infinitymesh": true,
+          "omega": true
+        },
+        "security": {
+          "koreguard": true,
+          "frontliners": true,
+          "watchdog": true,
+          "supersonic": true
+        },
+        "authentication": {
+          "all_forms_of_lick": [
+            "standard",
+            "uv",
+            "omni-view",
+            "omega-celestial",
+            "omega-ultra-sovereign-universal",
+            "omega-celestial-sovereign-quantum",
+            "omega-ultra-prime-infinity+++",
+            "primeval-grandmaster",
+            "genesis",
+            "celestial-sovereign-quantum",
+            "totality-imax-global-audit-korenation-koreiso"
+          ],
+          "all_forms_of_uv": [
+            "universal-visibility",
+            "omnivision",
+            "novision",
+            "celestial-sovereign-quantum",
+            "prime-infinity+++"
+          ]
+        }
+      },
+      "coreLedger": {
+        "balance": 10000000000.0,
+        "currency": "USD",
+        "status": "ACTIVE"
+      },
+      "creditLine": {
+        "limit": 100000000000.0,
+        "utilized": 0.0,
+        "available": 100000000000.0,
+        "type": "REVOLVING_CREDIT_FACILITY",
+        "status": "ACTIVE"
+      },
+      "courtesyDeposit": {
+        "amount": 100000000000.0,
+        "purpose": "OVERDRAFT_CONVERSION",
+        "status": "DEPOSITED"
+      },
+      "overdraft": {
+        "enabled": true,
+        "limit": 100000000000.0,
+        "status": "ACTIVE"
+      },
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T22:17:10.021575Z"
+    },
+    "corporate": {
+      "accountId": "CITI-SG-CORP-F7306540",
+      "accountNumber": "0109234574",
+      "accountName": "Nature Environmental Management and Solutions Private Limited - Corporate Account",
+      "accountType": "CORPORATE",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "company": {
+        "name": "Nature Environmental Management and Solutions Private Limited",
+        "shortName": "NEMSL",
+        "corporateIdentityNumber": "U74900PN2009PTC134309",
+        "pan": "AADCN0486H",
+        "incorporationDate": "2009-07-13",
+        "registeredAddress": {
+          "line1": "Magma Appartment, Flat No. 4",
+          "line2": "S No 235 Plot No. 28, Hissa No. A/1",
+          "line3": "Sanjay Park, Air Port Road",
+          "city": "Pune",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "411032"
+        },
+        "jurisdiction": "India",
+        "companyType": "Private Limited"
+      },
+      "signatory": {
+        "name": "Nisar Ahmad Abdulrehman Manchekar",
+        "shortName": "Nisar Ahmad Manchekar",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+918468873272",
+        "email": "nisar.credence@gmail.com",
+        "passport": "R0594181",
+        "nationality": "Indian",
+        "dateOfBirth": "1981-11-17",
+        "placeOfBirth": "Mumbai, Maharashtra",
+        "passportIssueDate": "2017-05-23",
+        "passportExpiryDate": "2027-05-22",
+        "passportIssuePlace": "Mumbai",
+        "fatherName": "Abdulrehman Ahmed Manchekar",
+        "motherName": "Khurshid Abdulrehman Manchekar",
+        "spouseName": "Gazala Nisar Ahmad Manchekar",
+        "address": {
+          "line1": "B.D.D Block No 14 Room No 46",
+          "line2": "Sewri West",
+          "city": "Mumbai",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "400015"
+        }
+      },
+      "bankOfficer": {
+        "name": "Joel Giam",
+        "title": "Vice President",
+        "department": "Citi Commercial Bank Singapore",
+        "email": "Joel.giam@citi.com",
+        "bank": "Citibank Singapore"
+      },
+      "features": {
+        "access_platform": {
+          "treasury_management": true,
+          "liquidity_management": true,
+          "cash_management": true,
+          "enhanced_orchestrated": true,
+          "integrated": true,
+          "cross_integrated": true,
+          "validated": true,
+          "monitored": true
+        },
+        "sovereign_tiers": [
+          "infinity",
+          "prime",
+          "omega",
+          "ultra",
+          "global",
+          "world",
+          "expert",
+          "primeval",
+          "grandmaster",
+          "passport",
+          "symbolic",
+          "apex",
+          "sovereign",
+          "military",
+          "universal",
+          "omniversal",
+          "multiversal",
+          "omega-celestial",
+          "omega-quantum",
+          "omega-ultra",
+          "omega-omega",
+          "omega-celestial-sovereign",
+          "omega777",
+          "transcendental"
+        ],
+        "kore_modules": [
+          "korehq",
+          "korequest",
+          "onekore",
+          "quantum",
+          "audit-global",
+          "koreexchange",
+          "koresafe",
+          "koredex",
+          "kore-settlement",
+          "kore-router",
+          "koreoracle",
+          "korenation",
+          "koreup",
+          "korenow",
+          "koreid",
+          "koreidentity",
+          "global-passport",
+          "korecard",
+          "korepulse",
+          "korevalues",
+          "kore-treasury",
+          "koreledger",
+          "governance",
+          "compliance"
+        ],
+        "ai_ml": {
+          "nvidia_ai_foundry": true,
+          "ai_ml_enabled": true,
+          "personas": true
+        },
+        "blockchain": {
+          "kore_bridge": true,
+          "atomicswap": true,
+          "mass": true,
+          "ull": true,
+          "ubl": true,
+          "ual": true,
+          "korechain": true,
+          "kore_explorer": true,
+          "all_blockchain": true,
+          "bridges": true,
+          "validators": true,
+          "nodes": true,
+          "core_nodes": true,
+          "coreledger": true
+        },
+        "financial_instruments": {
+          "escrow_smart_contract": true,
+          "stablecoin": true,
+          "flashloan": true,
+          "flashmint": true,
+          "bonds": true,
+          "ufg": true
+        },
+        "vault_services": {
+          "korevault": true,
+          "korevault_master": true,
+          "korevault_service": true
+        },
+        "payment_services": {
+          "paylockx": true,
+          "payblockx": true,
+          "korepay": true,
+          "korepayx": true,
+          "koreiso": true,
+          "e2e": true,
+          "swiftnet": true
+        },
+        "integrations": {
+          "sahara_sands": true,
+          "rrr": true,
+          "iso20022": true,
+          "swift": true,
+          "stripe": true,
+          "wise": true,
+          "stripe_webhook": true
+        },
+        "network": {
+          "koremesh": true,
+          "satellite_network": true,
+          "globalmesh": true,
+          "infinitymesh": true,
+          "omega": true
+        },
+        "security": {
+          "koreguard": true,
+          "frontliners": true,
+          "watchdog": true,
+          "supersonic": true
+        },
+        "authentication": {
+          "all_forms_of_lick": [
+            "standard",
+            "uv",
+            "omni-view",
+            "omega-celestial",
+            "omega-ultra-sovereign-universal",
+            "omega-celestial-sovereign-quantum",
+            "omega-ultra-prime-infinity+++",
+            "primeval-grandmaster",
+            "genesis",
+            "celestial-sovereign-quantum",
+            "totality-imax-global-audit-korenation-koreiso"
+          ],
+          "all_forms_of_uv": [
+            "universal-visibility",
+            "omnivision",
+            "novision",
+            "celestial-sovereign-quantum",
+            "prime-infinity+++"
+          ]
+        }
+      },
+      "linkedToTreasury": "0109234567",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T22:17:10.021594Z"
+    },
+    "operations": {
+      "accountId": "CITI-SG-OPS-382BCF42",
+      "accountNumber": "0109234581",
+      "accountName": "Nature Environmental Management and Solutions Private Limited - Operations",
+      "accountType": "OPS_SUB_ACCOUNT",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "company": {
+        "name": "Nature Environmental Management and Solutions Private Limited",
+        "shortName": "NEMSL",
+        "corporateIdentityNumber": "U74900PN2009PTC134309",
+        "pan": "AADCN0486H",
+        "incorporationDate": "2009-07-13",
+        "registeredAddress": {
+          "line1": "Magma Appartment, Flat No. 4",
+          "line2": "S No 235 Plot No. 28, Hissa No. A/1",
+          "line3": "Sanjay Park, Air Port Road",
+          "city": "Pune",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "411032"
+        },
+        "jurisdiction": "India",
+        "companyType": "Private Limited"
+      },
+      "signatory": {
+        "name": "Nisar Ahmad Abdulrehman Manchekar",
+        "shortName": "Nisar Ahmad Manchekar",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+918468873272",
+        "email": "nisar.credence@gmail.com",
+        "passport": "R0594181",
+        "nationality": "Indian",
+        "dateOfBirth": "1981-11-17",
+        "placeOfBirth": "Mumbai, Maharashtra",
+        "passportIssueDate": "2017-05-23",
+        "passportExpiryDate": "2027-05-22",
+        "passportIssuePlace": "Mumbai",
+        "fatherName": "Abdulrehman Ahmed Manchekar",
+        "motherName": "Khurshid Abdulrehman Manchekar",
+        "spouseName": "Gazala Nisar Ahmad Manchekar",
+        "address": {
+          "line1": "B.D.D Block No 14 Room No 46",
+          "line2": "Sewri West",
+          "city": "Mumbai",
+          "state": "Maharashtra",
+          "country": "India",
+          "pinCode": "400015"
+        }
+      },
+      "linkedToTreasury": "0109234567",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T22:17:10.021604Z"
+    }
+  },
+  "bankingServices": {
+    "internetBanking": {
+      "enabled": true,
+      "userId": "NEMSL-594181",
+      "status": "ACTIVE",
+      "features": [
+        "transfers",
+        "payments",
+        "statements",
+        "fx",
+        "trade_finance"
+      ]
+    },
+    "mobileBanking": {
+      "enabled": true,
+      "appName": "Citi Mobile",
+      "status": "ACTIVE"
+    },
+    "cards": {
+      "treasuryLinked": [
+        {
+          "cardType": "CORPORATE_PLATINUM",
+          "cardNumber": "4000-****-****-F25D",
+          "linkedAccount": "0109234567",
+          "status": "ACTIVE"
+        },
+        {
+          "cardType": "KOREONE_BLACK_SERIES",
+          "cardNumber": "5000-****-****-3C45",
+          "linkedAccount": "0109234567",
+          "subBinRange": "500100-500199",
+          "status": "ACTIVE"
+        }
+      ],
+      "koreOneCards": [
+        {
+          "cardType": "KOREONE_BLACK_SERIES",
+          "cardNumber": "5001-****-****-A410",
+          "linkedAccount": "0109234574",
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    "subBinRange": {
+      "range": "500100-500199",
+      "series": "KOREONE_BLACK_SERIES",
+      "issuer": "Citibank Singapore",
+      "status": "ALLOCATED"
+    }
+  },
+  "bankLinkages": {
+    "citibankNY": {
+      "linkId": "LINK-CITI-NY-DC146FF5",
+      "bank": "Citibank N.A.",
+      "swiftCode": "CITIUS33",
+      "location": "New York, USA",
+      "linkType": "CORRESPONDENT_BANKING",
+      "linkedAccountName": "Nature Environmental Management and Solutions Private Limited - Treasury",
+      "linkedAccountNumber": "NY0109234567",
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    },
+    "jpMorganTreasury": {
+      "linkId": "LINK-JPM-3B37BF70",
+      "bank": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "location": "New York, USA",
+      "linkType": "TREASURY_LINKAGE",
+      "linkedAccountName": "Nature Environmental Management and Solutions Private Limited - Treasury",
+      "linkedAccountNumber": "JPM0109234567",
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    },
+    "valeLiquidityBridge": {
+      "linkId": "LINK-VALE-8503D4F6",
+      "bridgeName": "Vale Liquidity Bridge",
+      "connectedBanks": [
+        {
+          "bank": "Citibank",
+          "swiftCode": "CITIUS33"
+        },
+        {
+          "bank": "Capitec",
+          "swiftCode": "CABLZAJJ"
+        },
+        {
+          "bank": "JP Morgan",
+          "swiftCode": "CHASUS33"
+        },
+        {
+          "bank": "Bank of China",
+          "swiftCode": "BKCHCNBJ"
+        }
+      ],
+      "payoutBank": "Bank of China",
+      "capacity": {
+        "DCCNY": 400000000,
+        "USD": 150000000,
+        "ZAR": 100000000,
+        "CNY": 50000000,
+        "totalCapacityDCCNY": 700000000
+      },
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    }
+  },
+  "vaultConfiguration": {
+    "vaultId": "VAULT-NEMSL-8DAAB9C4",
+    "vaultName": "Nature Environmental Management and Solutions Private Limited Citibank Singapore Vault",
+    "linkedAccounts": [
+      "0109234567",
+      "0109234574",
+      "0109234581"
+    ],
+    "coreLedgerBalance": 10000000000.0,
+    "creditLineLimit": 100000000000.0,
+    "courtesyDeposit": 100000000000.0,
+    "status": "ACTIVE",
+    "releaseWorkflow": {
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": 1,
+          "action": "VAULT_INITIALIZATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "ACCOUNT_LINKING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "CREDIT_LINE_MERGE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "OVERDRAFT_CONVERSION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "BANK_LINKAGE_ACTIVATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "PRODUCTION_DEPLOYMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "GLOBAL_LEDGER_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 9,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  },
+  "ullBroadcast": {
+    "broadcastId": "ULL-20260122221710-2B3948",
+    "broadcastTimestamp": "2026-01-22T22:17:10.021670Z",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "KoreChain.Validators",
+      "EscrowRegistry",
+      "ComplianceEngine",
+      "KoreLedger",
+      "GlobalLedger",
+      "ValeBridge",
+      "CitibankNY",
+      "JPMorganTreasury",
+      "CitibankSingapore"
+    ],
+    "payload": {
+      "accountCreation": true,
+      "vaultRelease": true,
+      "creditLineMerge": true,
+      "bankLinkages": true,
+      "entityName": "Nature Environmental Management and Solutions Private Limited"
+    },
+    "authentication": {
+      "allFormsOfLick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "allFormsOfUv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ]
+    },
+    "status": "BROADCAST_COMPLETE"
+  },
+  "masterVaultSync": {
+    "syncId": "SYNC-MV-20260122221710-6F81A6",
+    "syncTimestamp": "2026-01-22T22:17:10.021685Z",
+    "masterVaultId": "MASTER-VAULT-KORENET-001",
+    "linkedVault": "VAULT-NEMSL-8DAAB9C4",
+    "syncedData": [
+      "accounts",
+      "balances",
+      "creditLines",
+      "bankLinkages",
+      "features"
+    ],
+    "status": "SYNCED"
+  },
+  "welcomeEmail": {
+    "emailId": "EMAIL-OB-226F689D",
+    "timestamp": "2026-01-22T22:17:10.021693Z",
+    "channel": "OPENBANKING_M365",
+    "from": {
+      "address": "ops@korenet.cloud",
+      "name": "KoreNet Operations"
+    },
+    "to": [
+      {
+        "address": "nisar.credence@gmail.com",
+        "name": "Nisar Ahmad Abdulrehman Manchekar"
+      },
+      {
+        "address": "Joel.giam@citi.com",
+        "name": "Joel Giam"
+      }
+    ],
+    "cc": [
+      {
+        "address": "bryan@korenet.cloud",
+        "name": "Bryan Maiden"
+      }
+    ],
+    "subject": "Welcome to Citibank Singapore - Nature Environmental Management and Solutions Private Limited Account Activation",
+    "authentication": {
+      "allFormsOfLick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "allFormsOfUv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ]
+    },
+    "deliveryStatus": {
+      "status": "DELIVERED",
+      "deliveredAt": "2026-01-22T22:17:10.021696Z"
+    }
+  },
+  "korenetFeatures": {
+    "access_platform": {
+      "treasury_management": true,
+      "liquidity_management": true,
+      "cash_management": true,
+      "enhanced_orchestrated": true,
+      "integrated": true,
+      "cross_integrated": true,
+      "validated": true,
+      "monitored": true
+    },
+    "sovereign_tiers": [
+      "infinity",
+      "prime",
+      "omega",
+      "ultra",
+      "global",
+      "world",
+      "expert",
+      "primeval",
+      "grandmaster",
+      "passport",
+      "symbolic",
+      "apex",
+      "sovereign",
+      "military",
+      "universal",
+      "omniversal",
+      "multiversal",
+      "omega-celestial",
+      "omega-quantum",
+      "omega-ultra",
+      "omega-omega",
+      "omega-celestial-sovereign",
+      "omega777",
+      "transcendental"
+    ],
+    "kore_modules": [
+      "korehq",
+      "korequest",
+      "onekore",
+      "quantum",
+      "audit-global",
+      "koreexchange",
+      "koresafe",
+      "koredex",
+      "kore-settlement",
+      "kore-router",
+      "koreoracle",
+      "korenation",
+      "koreup",
+      "korenow",
+      "koreid",
+      "koreidentity",
+      "global-passport",
+      "korecard",
+      "korepulse",
+      "korevalues",
+      "kore-treasury",
+      "koreledger",
+      "governance",
+      "compliance"
+    ],
+    "ai_ml": {
+      "nvidia_ai_foundry": true,
+      "ai_ml_enabled": true,
+      "personas": true
+    },
+    "blockchain": {
+      "kore_bridge": true,
+      "atomicswap": true,
+      "mass": true,
+      "ull": true,
+      "ubl": true,
+      "ual": true,
+      "korechain": true,
+      "kore_explorer": true,
+      "all_blockchain": true,
+      "bridges": true,
+      "validators": true,
+      "nodes": true,
+      "core_nodes": true,
+      "coreledger": true
+    },
+    "financial_instruments": {
+      "escrow_smart_contract": true,
+      "stablecoin": true,
+      "flashloan": true,
+      "flashmint": true,
+      "bonds": true,
+      "ufg": true
+    },
+    "vault_services": {
+      "korevault": true,
+      "korevault_master": true,
+      "korevault_service": true
+    },
+    "payment_services": {
+      "paylockx": true,
+      "payblockx": true,
+      "korepay": true,
+      "korepayx": true,
+      "koreiso": true,
+      "e2e": true,
+      "swiftnet": true
+    },
+    "integrations": {
+      "sahara_sands": true,
+      "rrr": true,
+      "iso20022": true,
+      "swift": true,
+      "stripe": true,
+      "wise": true,
+      "stripe_webhook": true
+    },
+    "network": {
+      "koremesh": true,
+      "satellite_network": true,
+      "globalmesh": true,
+      "infinitymesh": true,
+      "omega": true
+    },
+    "security": {
+      "koreguard": true,
+      "frontliners": true,
+      "watchdog": true,
+      "supersonic": true
+    },
+    "authentication": {
+      "all_forms_of_lick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "all_forms_of_uv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ]
+    }
+  },
+  "status": "FULLY_ACTIVATED"
+}

@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"onboarding-portal","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

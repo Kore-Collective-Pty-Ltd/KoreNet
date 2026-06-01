@@ -1,0 +1,97 @@
+"""Deutsche Bank AG account data for statement generation."""
+
+BANK_CONFIG = {
+    "bank_name": "Deutsche Bank AG",
+    "bank_legal_name": "Deutsche Bank AG",
+    "registration": "HRB-30000",
+    "swift_code": "DEUTDEFF",
+    "branch_code": "500 700 10",
+    "branch_name": "Deutsche Bank Corporate Banking",
+    "branch_address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany",
+    "fsp_number": "N/A",
+    "regulatory_body": "Federal Financial Supervisory Authority (BaFin) / European Central Bank (ECB)",
+    "phone": "+49 69 910 00",
+    "fax": "+49 69 910 34225",
+    "brand_color": "#0018A8",
+}
+
+TREASURY_ACCOUNTS = [
+    {
+        "account_id": "DB-TREASURY-EUR-MAIN",
+        "account_number": "DB-SPV-20B-EUR-001",
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_type": "Sovereign Treasury Account",
+        "category": "TREASURY",
+        "currency": "EUR",
+        "balance": "20000000000.00",
+        "credit_line": "60000000000.00",
+        "credit_line_type": "Sovereign Treasury Credit Facility",
+        "liquidity_pool": "DB-EUR-POOL",
+        "liquidity_pool_capacity": "80000000000.00",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Hans Weber",
+        "bank_officer": "Claudia Fischer",
+        "apo_state": "SPENDABLE",
+    },
+    {
+        "account_id": "DB-TREASURY-USD-RESERVE",
+        "account_number": "DB-USD-NOSTRO-001",
+        "account_holder": "Kore Collective Pty Ltd - USD Nostro",
+        "account_type": "Nostro (USD Correspondent)",
+        "category": "TREASURY",
+        "currency": "USD",
+        "balance": "10000000000.00",
+        "credit_line": "30000000000.00",
+        "credit_line_type": "Nostro Correspondent Facility",
+        "liquidity_pool": "DB-USD-POOL",
+        "liquidity_pool_capacity": "50000000000.00",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Hans Weber",
+        "bank_officer": "Claudia Fischer",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+OPERATIONAL_ACCOUNTS = [
+    {
+        "account_id": "DB-OPS-ESCROW-001",
+        "account_number": "ESC-DB-001-20260418",
+        "account_holder": "Kore Collective Pty Ltd - Sovereign Escrow",
+        "account_type": "Escrow Facility",
+        "category": "OPERATIONAL",
+        "currency": "EUR",
+        "balance": "20000000000.00",
+        "credit_line": "20000000000.00",
+        "credit_line_type": "Escrow Facility",
+        "liquidity_pool": "DB-EUR-POOL",
+        "liquidity_pool_capacity": "80000000000.00",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Hans Weber",
+        "bank_officer": "Claudia Fischer",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+VAULT_ACCOUNTS = [
+    {
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "vault_name": "Deutsche Bank Sovereign Perpetual Vault",
+        "vault_type": "Perpetual Sovereign",
+        "vault_custodian": "kcsa-sovereign-custodian@korenet.vip",
+        "bond_type": "Notarised Sovereign",
+        "insurance_type": "Sovereign Surety",
+        "currency": "EUR",
+        "total_value": "50000000000.00",
+        "status": "ACTIVE",
+        "authorized_signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "multi_sig_threshold": 2,
+        "linked_accounts": [
+            "DB-SPV-20B-EUR-001",
+            "DB-USD-NOSTRO-001",
+            "ESC-DB-001-20260418",
+        ],
+    },
+]

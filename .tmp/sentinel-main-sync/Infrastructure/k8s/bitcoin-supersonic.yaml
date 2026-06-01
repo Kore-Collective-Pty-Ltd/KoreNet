@@ -1,0 +1,204 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bitcoin-supersonic
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bitcoin-supersonic-config
+  namespace: bitcoin-supersonic
+data:
+  bitcoin.conf: |
+    # Bitcoin Supersonic Configuration
+    server=1
+    txindex=1
+
+    # Network Settings
+    maxconnections=125
+    maxuploadtarget=0
+
+    # Memory Pool Settings -- reduced during IBD (was 4096, caused OOMKill with 32Gi limit)
+    maxmempool=512
+    mempoolexpiry=336
+
+    # Database Cache -- reduced to 8GB (was 16384/16GB, caused OOMKill during IBD)
+    dbcache=8192
+    maxorphantx=1000
+
+    # Signature cache -- reduced to 50MB during IBD (cold cache, no benefit, was 500MB)
+    maxsigcachesize=50
+
+    # Block Validation -- match CPU limit
+    par=16
+
+    # Network Optimization
+    listen=1
+    discover=1
+    dnsseed=1
+
+    # RPC Settings — credentials injected from env vars KOREBTC_RPC_USER / KOREBTC_RPC_PASSWORD
+    rpcallowip=0.0.0.0/0
+    rpcbind=0.0.0.0
+    
+    # ZMQ for Real-time Updates
+    zmqpubrawblock=tcp://0.0.0.0:28332
+    zmqpubrawtx=tcp://0.0.0.0:28333
+    zmqpubhashtx=tcp://0.0.0.0:28334
+    zmqpubhashblock=tcp://0.0.0.0:28335
+    
+    # Assume Valid - Skip signature validation for old blocks
+    assumevalid=00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054
+
+    # Prune disabled for full archive node
+    prune=0
+
+    # Optimizations
+    checkblocks=1
+    checklevel=0
+    blocksonly=0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitcoin-supersonic
+  namespace: bitcoin-supersonic
+spec:
+  selector:
+    app: bitcoin-supersonic
+  ports:
+  - name: rpc
+    port: 8332
+    targetPort: 8332
+  - name: p2p
+    port: 8333
+    targetPort: 8333
+  - name: zmq-block
+    port: 28332
+    targetPort: 28332
+  - name: zmq-tx
+    port: 28333
+    targetPort: 28333
+  - name: zmq-hashtx
+    port: 28334
+    targetPort: 28334
+  - name: zmq-hashblock
+    port: 28335
+    targetPort: 28335
+  clusterIP: None
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bitcoin-supersonic
+  namespace: bitcoin-supersonic
+  labels:
+    app: bitcoin-supersonic
+    version: supersonic
+spec:
+  serviceName: bitcoin-supersonic
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bitcoin-supersonic
+  template:
+    metadata:
+      labels:
+        app: bitcoin-supersonic
+        version: supersonic
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+      - name: bitcoin-supersonic
+        image: korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8332
+          name: rpc
+        - containerPort: 8333
+          name: p2p
+        - containerPort: 28332
+          name: zmq-block
+        - containerPort: 28333
+          name: zmq-tx
+        - containerPort: 28334
+          name: zmq-hashtx
+        - containerPort: 28335
+          name: zmq-hashblock
+        volumeMounts:
+        - name: bitcoin-data
+          mountPath: /data
+        - name: config
+          mountPath: /config
+        resources:
+          requests:
+            cpu: "4"
+            memory: "16Gi"
+          limits:
+            cpu: "16"
+            memory: "32Gi"
+        env:
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-supersonic-rpc-credentials
+              key: KOREBTC_RPC_USER
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-supersonic-rpc-credentials
+              key: KOREBTC_RPC_PASSWORD
+        - name: KOREBTC_NETWORK
+          value: "mainnet"
+        - name: BITCOIN_DATA
+          value: /data
+        - name: BITCOIN_SUPERSONIC
+          value: "true"
+        startupProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
+          periodSeconds: 30
+          timeoutSeconds: 30
+          failureThreshold: 720
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
+          initialDelaySeconds: 300
+          periodSeconds: 60
+          timeoutSeconds: 30
+          # 20 failures × 60s = 20 min tolerance for IBD RPC unavailability
+          failureThreshold: 20
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 30
+          failureThreshold: 3
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+      volumes:
+      - name: config
+        configMap:
+          name: bitcoin-supersonic-config
+  volumeClaimTemplates:
+  - metadata:
+      name: bitcoin-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: managed-csi-premium
+      resources:
+        requests:
+          storage: 2Ti

@@ -542,7 +542,7 @@ if not lick_key:
             logger.warning(f"Azure Key Vault access failed: {e}")
             if not self.jwt_token:
                 self.jwt_token = (
-                    os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+                    os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
                     or self._generate_fallback_jwt()
                 )
                 logger.warning("Using fallback JWT - API calls may return Unauthorized")

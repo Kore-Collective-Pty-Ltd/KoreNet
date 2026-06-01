@@ -63,7 +63,7 @@ logger = logging.getLogger(__name__)
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
+if not os.getenv("KORENET_API_URL"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -111,6 +111,7 @@ class GlobalVaultSyncAndPairingRelease:
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp.isoformat(),
             "vault_syncs": [],
+            "currency_corridor_syncs": [],
             "ledger_syncs": [],
             "pairing_releases": [],
             "pairing_dissolutions": [],
@@ -120,6 +121,35 @@ class GlobalVaultSyncAndPairingRelease:
             "preserved_accounts": list(self.preserved_accounts),
             "overall_status": "IN_PROGRESS",
         }
+
+        # Currency corridors that must remain consistent with the master vault state.
+        self.currency_corridors = [
+            {
+                "corridor_id": "CORRIDOR-USD-GLOBAL",
+                "currency": "USD",
+                "nodes": ["usd-corridor-node-1", "master-vault-node-1"],
+            },
+            {
+                "corridor_id": "CORRIDOR-EUR-GLOBAL",
+                "currency": "EUR",
+                "nodes": ["eur-corridor-node-1", "kv-master-eur-500b-node-1"],
+            },
+            {
+                "corridor_id": "CORRIDOR-GBP-GLOBAL",
+                "currency": "GBP",
+                "nodes": ["gbp-corridor-node-1", "master-vault-node-1"],
+            },
+            {
+                "corridor_id": "CORRIDOR-ZAR-GLOBAL",
+                "currency": "ZAR",
+                "nodes": ["zar-corridor-node-1", "master-vault-node-1"],
+            },
+            {
+                "corridor_id": "CORRIDOR-AED-GLOBAL",
+                "currency": "AED",
+                "nodes": ["aed-corridor-node-1", "master-vault-node-1"],
+            },
+        ]
 
     def setup_authentication(self, *args, **kwargs) -> bool:
         """Setup authentication using Azure Key Vault and environment variables"""
@@ -685,6 +715,68 @@ class GlobalVaultSyncAndPairingRelease:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
+    def sync_currency_corridor(self, corridor: Dict[str, Any]) -> Dict[str, Any]:
+        """Sync a single currency corridor with master vault alignment guarantees."""
+        corridor_id = corridor["corridor_id"]
+        currency = corridor["currency"]
+        nodes = corridor["nodes"]
+
+        logger.info(
+            f"Syncing currency corridor {corridor_id} ({currency}) with master vault {self.master_vault_id}"
+        )
+
+        try:
+            payload = {
+                "Nodes": nodes,
+                "SyncType": "currency_corridor_sync",
+                "CorridorId": corridor_id,
+                "Currency": currency,
+                "MasterVaultId": self.master_vault_id,
+                "AutoApproval": True,
+                "InternalOperation": True,
+                "TargetBlockHeight": 1000000,
+            }
+
+            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
+            response = requests.post(
+                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
+                headers=headers,
+                json=payload,
+                timeout=90,
+            )
+
+            result = {
+                "corridor_id": corridor_id,
+                "currency": currency,
+                "master_vault_id": self.master_vault_id,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+
+            if response.status_code == 200:
+                result["status"] = "success"
+                result["response"] = response.json() if response.text else {}
+                logger.info(f"Successfully synced currency corridor {corridor_id}")
+            else:
+                result["status"] = "api_error"
+                result["http_status"] = response.status_code
+                result["error"] = (
+                    response.text[:500] if response.text else "No response"
+                )
+                logger.warning(
+                    f"Currency corridor sync API returned {response.status_code} for {corridor_id}"
+                )
+
+            return result
+        except Exception as e:
+            logger.error(f"Exception during corridor sync for {corridor_id}: {str(e)}")
+            return {
+                "corridor_id": corridor_id,
+                "currency": currency,
+                "status": "error",
+                "error": str(e),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+
     def broadcast_to_ull_systems(self) -> Dict[str, Any]:
         """Broadcast completion to all ULL systems"""
         logger.info("Broadcasting to ULL systems...")
@@ -953,7 +1045,7 @@ class GlobalVaultSyncAndPairingRelease:
         os.makedirs(self.output_dir, exist_ok=True)
 
         # Step 1: Identify all vaults and pairings
-        logger.info("\n[STEP 1/7] Identifying all vaults and pairings...")
+        logger.info("\n[STEP 1/8] Identifying all vaults and pairings...")
         vault_categories = self.identify_all_vaults_and_pairings()
         all_vaults = []
         for category, vaults in vault_categories.items():
@@ -961,7 +1053,7 @@ class GlobalVaultSyncAndPairingRelease:
 
         # Step 2: Release held funds from all vaults
         logger.info(
-            f"\n[STEP 2/7] Releasing held funds from {len(all_vaults)} vaults..."
+            f"\n[STEP 2/8] Releasing held funds from {len(all_vaults)} vaults..."
         )
         with ThreadPoolExecutor(max_workers=5) as executor:
             futures = {
@@ -973,7 +1065,7 @@ class GlobalVaultSyncAndPairingRelease:
                 self.results["pairing_releases"].append(result)
 
         # Step 3: Dissolve all pairings (except infinity/dstar)
-        logger.info(f"\n[STEP 3/7] Dissolving pairings for {len(all_vaults)} vaults...")
+        logger.info(f"\n[STEP 3/8] Dissolving pairings for {len(all_vaults)} vaults...")
         with ThreadPoolExecutor(max_workers=5) as executor:
             futures = {
                 executor.submit(self.dissolve_vault_pairing, vault): vault
@@ -984,7 +1076,7 @@ class GlobalVaultSyncAndPairingRelease:
                 self.results["pairing_dissolutions"].append(result)
 
         # Step 4: Sync all vaults with master vault
-        logger.info(f"\n[STEP 4/7] Syncing all vaults with master vault...")
+        logger.info(f"\n[STEP 4/8] Syncing all vaults with master vault...")
         with ThreadPoolExecutor(max_workers=5) as executor:
             futures = {
                 executor.submit(self.sync_vault_with_master, vault): vault
@@ -994,8 +1086,16 @@ class GlobalVaultSyncAndPairingRelease:
                 result = future.result()
                 self.results["vault_syncs"].append(result)
 
-        # Step 5: Sync all ledgers with UV and LICK
-        logger.info("\n[STEP 5/7] Syncing all ledgers with UV and LICK...")
+        # Step 5: Sync currency corridors with master vault alignment
+        logger.info(
+            f"\n[STEP 5/8] Syncing {len(self.currency_corridors)} currency corridors with master vault..."
+        )
+        for corridor in self.currency_corridors:
+            corridor_result = self.sync_currency_corridor(corridor)
+            self.results["currency_corridor_syncs"].append(corridor_result)
+
+        # Step 6: Sync all ledgers with UV and LICK
+        logger.info("\n[STEP 6/8] Syncing all ledgers with UV and LICK...")
         ledger_configs = [
             {
                 "type": "master_vault",
@@ -1029,14 +1129,14 @@ class GlobalVaultSyncAndPairingRelease:
             )
             self.results["ledger_syncs"].append(result)
 
-        # Step 6: Broadcast to ULL systems
-        logger.info("\n[STEP 6/7] Broadcasting to ULL systems...")
+        # Step 7: Broadcast to ULL systems
+        logger.info("\n[STEP 7/8] Broadcasting to ULL systems...")
         broadcast_result = self.broadcast_to_ull_systems()
         self.results["ull_broadcasts"] = broadcast_result["broadcast_results"]
 
-        # Step 7: Reinstate pairings and generate documentation
+        # Step 8: Reinstate pairings and generate documentation
         logger.info(
-            f"\n[STEP 7/7] Reinstating pairings and generating documentation..."
+            f"\n[STEP 8/8] Reinstating pairings and generating documentation..."
         )
         for vault in all_vaults:
             # Reinstate pairing
@@ -1075,6 +1175,9 @@ class GlobalVaultSyncAndPairingRelease:
         logger.info(f"Fund releases: {len(self.results['pairing_releases'])}")
         logger.info(f"Pairings dissolved: {len(self.results['pairing_dissolutions'])}")
         logger.info(f"Vault syncs: {len(self.results['vault_syncs'])}")
+        logger.info(
+            f"Currency corridor syncs: {len(self.results['currency_corridor_syncs'])}"
+        )
         logger.info(f"Ledger syncs: {len(self.results['ledger_syncs'])}")
         logger.info(f"ULL broadcasts: {len(self.results['ull_broadcasts'])}")
         logger.info(
@@ -1088,19 +1191,6 @@ class GlobalVaultSyncAndPairingRelease:
         logger.info("=" * 80)
 
         return self.results
-
-    def get_headers(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
-    def sync_ledger_with_uv_lick(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
-    def generate_release_documentation(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
-    def generate_universal_lick_signature(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
 
 def main():
     """Main entry point"""

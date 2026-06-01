@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-B10D4763",
+  "bankSide": "sender",
+  "uetr": "ab30e909-4236-4c96-aa84-bfda8d1b9d14",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-388952",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1470015456426",
+  "beneficiaryAccountNumber": "1470015456426",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "52700.00",
+  "currency": "USD",
+  "beneficiaryName": "Robert Beringer",
+  "transactionRef": "UETR-AUTO-EMP-388952",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-B10D4763",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "34521d8ad2a259e9d0f3f772865b0db8b46d8c1e348ee2ac48bf0d884ff9544a",
+    "lickVersion": "V6"
+  }
+}

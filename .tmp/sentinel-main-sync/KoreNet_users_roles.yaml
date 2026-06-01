@@ -1,0 +1,70 @@
+# KoreNet User and Role Configuration
+# This config file lists all users, their roles, and access levels
+
+users:
+  - name: Thabiso Mokoena
+    email: thabiso.mokoena@entra.microsoft.com
+    roles: [user, developer, bank-access]
+  - name: Corne Kotze
+    email: corne.kotze@entra.microsoft.com
+    roles: [user, developer]
+  - name: Corne van Tonder
+    email: corne.vantonder@entra.microsoft.com
+    roles: [user]
+  - name: Steve
+    email: steve@entra.microsoft.com
+    roles: [user, developer, bank-access]
+  - name: Zaheer
+    email: zaheer@entra.microsoft.com
+    roles: [user]
+  - name: Luke
+    email: luke@entra.microsoft.com
+    roles: [user]
+  - name: Benjii
+    email: benjii@entra.microsoft.com
+    roles: [user]
+  - name: Sarah
+    email: sarah@entra.microsoft.com
+    roles: [user]
+  - name: Kris
+    email: kris@entra.microsoft.com
+    roles: [user]
+  - name: Lara
+    email: lara@entra.microsoft.com
+    roles: [user]
+  - name: Guy
+    email: guy@entra.microsoft.com
+    roles: [user]
+  - name: Robert
+    email: robert@entra.microsoft.com
+    roles: [user]
+  - name: Green Mamba
+    email: greenmamba@entra.microsoft.com
+    roles: [user]
+  - name: Shoes
+    email: shoes@entra.microsoft.com
+    roles: [user]
+  - name: Lesley
+    email: lesley@entra.microsoft.com
+    roles: [user]
+  - name: Michael
+    email: michael@entra.microsoft.com
+    roles: [user]
+  - name: Jesse Brookes
+    email: jesse.brookes@entra.microsoft.com
+    roles: [user]
+  - name: Deon
+    email: deon@entra.microsoft.com
+    roles: [user]
+  - name: Buddy
+    email: buddy@entra.microsoft.com
+    roles: [user]
+  - name: Aiman
+    email: aiman@entra.microsoft.com
+    roles: [developer]
+  - name: Dan
+    email: dan@entra.microsoft.com
+    roles: [superadmin]
+  - name: Bryan
+    email: bryan@entra.microsoft.com
+    roles: [superadmin]

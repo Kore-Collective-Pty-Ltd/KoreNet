@@ -448,7 +448,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
 
             self.production_token = os.getenv(
                 "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
-            ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            ) or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
             if not self.production_token:
                 logger.warning("Production token not set, some operations may fail")
 

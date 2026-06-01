@@ -42,7 +42,7 @@ VERIFY_SSL = not SKIP_TLS_VERIFY
 
 
 def auth_headers(url=None):
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         token = os.getenv("JWT_BEARER", "")
     headers = {

@@ -9,18 +9,28 @@
 #   korenet-mcp    -> localhost:9091  (svc/mcp-korenet-svc)
 #   eventbus-mcp   -> localhost:9092  (svc/mcp-eventbus-svc)
 #   graph-mcp      -> localhost:9093  (svc/mcp-graph-svc)
-#   runbook-mcp    -> localhost:9094  (svc/mcp-runbook-executor-svc)
+#   runbook-mcp    -> localhost:9094  (svc/mcp-runbook-executor)
 #
 # Press Ctrl+C to stop all forwarders.
 
-$kubectl = "C:\Users\BryanMaiden\kubectl.exe"
+$kubectl = "C:\Program Files\Docker\Docker\resources\bin\kubectl.exe"
+if (-not (Test-Path $kubectl)) {
+    $cmd = Get-Command kubectl -ErrorAction SilentlyContinue
+    if ($cmd) {
+        $kubectl = $cmd.Source
+    }
+}
+
+if (-not (Test-Path $kubectl)) {
+    throw "kubectl executable not found. Install kubectl or add it to PATH."
+}
 $ns = "korenet-copilot"
 
 $forwards = @(
     @{ local = 9091; svc = "mcp-korenet-svc";          label = "korenet-mcp" },
     @{ local = 9092; svc = "mcp-eventbus-svc";         label = "eventbus-mcp" },
     @{ local = 9093; svc = "mcp-graph-svc";            label = "graph-mcp" },
-    @{ local = 9094; svc = "mcp-runbook-executor-svc"; label = "runbook-mcp" }
+    @{ local = 9094; svc = "mcp-runbook-executor"; label = "runbook-mcp" }
 )
 
 $jobs = @()

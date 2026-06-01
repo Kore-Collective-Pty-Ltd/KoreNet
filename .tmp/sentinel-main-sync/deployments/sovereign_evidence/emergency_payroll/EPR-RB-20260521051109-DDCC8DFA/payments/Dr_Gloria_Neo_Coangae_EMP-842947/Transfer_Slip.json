@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-20D49A8E",
+  "bankSide": "sender",
+  "uetr": "5591f42e-42b5-4b01-8b65-130c1d641fdb",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-842947",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "771900.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Dr Gloria Neo Coangae",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-842947",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:57Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-20D49A8E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "102b4308294c924830bea3f08ccd1a832e5d6e33dc1f0853016a625a358b73c9",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"ledger-truth","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

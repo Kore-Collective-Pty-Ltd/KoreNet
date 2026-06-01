@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-global-connector-config
+  namespace: korenet
+  labels:
+    app.kubernetes.io/component: connector-config
+    version: "7.7.7"
+data:
+  # Platform mode
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  PRODUCTION_MODE: "true"
+  NO_MOCKS: "true"
+  NO_STUBS: "true"
+  NO_SIMULATION: "true"
+  PLATFORM_VERSION: "7.7.7"
+  ORCHESTRATION_LEVEL: "Military"
+
+  # Feature flags
+  ULL_ENABLED: "true"
+  LICK_INTEGRATION: "true"
+  LICK_ALGORITHM: "HMAC-SHA256"
+  UV_ENABLED: "true"
+  SENTINEL_ENABLED: "true"
+  APO_PIPELINE_ENABLED: "true"
+  FLASHLOAN_ENABLED: "true"
+  FLASHMINT_ENABLED: "true"
+  ESCROW_ENABLED: "true"
+  NOSTRO_ENABLED: "true"
+  CARDS_ENABLED: "true"
+  BONDS_ENABLED: "true"
+  KMA_ENABLED: "true"
+  SMART_CONTRACTS_ENABLED: "true"
+  STABLECOIN_ENABLED: "true"
+  TOKEN_ENABLED: "true"
+  ISO20022_ENABLED: "true"
+  PACS_ENABLED: "true"
+  PAIN_ENABLED: "true"
+  CAMT_ENABLED: "true"
+  SWIFT_GPI_ENABLED: "true"
+  VALIDATION_ENABLED: "true"
+  KOREROUTER_ENABLED: "true"
+  KOREORACLE_ENABLED: "true"
+  TREASURY_ENABLED: "true"
+  DOCUMENTATION_ENABLED: "true"
+  POSTPAYMENTREPORT_ENABLED: "true"
+  KIP_ENABLED: "true"
+  PDF_GENERATION: "true"
+  DOCX_GENERATION: "true"
+  BRANDED_TEMPLATES: "true"
+
+  # Bank connector global toggles
+  BANK_CONNECTORS_GLOBAL_ENABLED: "true"
+
+  # Azure services
+  AZURE_SERVICE_BUS_ENABLED: "true"
+  AZURE_REDIS_ENABLED: "true"
+  AZURE_POSTGRESQL_ENABLED: "true"
+
+  # Audit / monitoring
+  AUDIT_MODE: "true"
+  AUDIT_TRAIL_ENABLED: "true"
+  QUANTUM_MODE: "true"
+  EXPERT_MODE: "true"
+  ENTERPRISE_MODE: "true"
+  MILITARY_MODE: "true"
+  WORLD_MODE: "true"

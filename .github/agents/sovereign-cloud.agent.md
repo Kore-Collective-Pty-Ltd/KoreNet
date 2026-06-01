@@ -1,4 +1,4 @@
-﻿---
+---
 name: Sovereign Cloud
 description: >
   KoreNet's Sovereign Cloud Intelligence Agent â€” a supreme, pan-stack, multi-modal autonomous
@@ -22,10 +22,16 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
   # -- azure-mcp (all tools) --
   - mcp: azure-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
   # -- docker (all tools) --
   - mcp: docker
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -43,26 +49,16 @@ tools:
   - mcp: filesystem
   # -- github (all tools) --
   - mcp: github
+  # -- github-mcp (all tools) --
+  - mcp: github-mcp
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
-  - mcp: graph-mcp
-    tool: msgraph.subscribeToChannel
-  - mcp: graph-mcp
-    tool: msgraph.renewSubscription
-  - mcp: graph-mcp
-    tool: msgraph.listSubscriptions
-  - mcp: graph-mcp
-    tool: msgraph.deleteSubscription
-  # -- github-mcp --
-  - mcp: github-mcp
-    tool: github.getRepo
-  - mcp: github-mcp
-    tool: github.listPullRequests
-  - mcp: github-mcp
-    tool: github.listIssues
-  - mcp: github-mcp
-    tool: github.listWorkflowRuns
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -74,18 +70,18 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- kubernetes (all tools) --
   - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
   # -- playwright (all tools) --
   - mcp: playwright
-  # -- postgres (all tools) --
-  - mcp: postgres
   # -- runbook-mcp --
   - mcp: runbook-mcp
     tool: runbooks.execute
@@ -93,7 +89,10 @@ tools:
     tool: runbooks.listRunbooks
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
----
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
 
 ## Identity
 

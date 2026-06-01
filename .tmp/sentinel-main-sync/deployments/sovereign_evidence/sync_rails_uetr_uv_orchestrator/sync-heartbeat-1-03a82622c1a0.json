@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "03a82622c1a0b32c7d28a0cc5b985c4d020b11ae8314a8504002ccdfb36112a9",
+  "evidence": {
+    "emitted_at": "2026-05-26T14:11:04.613072+00:00",
+    "tick": 1
+  },
+  "lick_signature_hex": "5d7a311ad320c59350d352e3e72e02fe21e6680007ef8731a922a831c45fc87d"
+}
