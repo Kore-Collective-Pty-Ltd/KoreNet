@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-268769",
+  "beneficiaryName": "Shela FM Moyo",
+  "amount": 790409.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-268769",
+    "amount": 790409.0,
+    "currency": "ZAR",
+    "holder": "Shela FM Moyo",
+    "account": "63205730335",
+    "bic": "FIRNZAJJ",
+    "payable": true,
+    "email": "shela.fm.moyo@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

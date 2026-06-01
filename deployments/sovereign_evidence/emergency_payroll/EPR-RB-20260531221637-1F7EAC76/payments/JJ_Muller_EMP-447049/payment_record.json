@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-447049",
+  "beneficiaryName": "JJ Muller",
+  "amount": 810999.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-447049",
+    "amount": 810999.0,
+    "currency": "ZAR",
+    "holder": "JJ Muller",
+    "account": "10012207546",
+    "bic": "IVESZAJJXXX",
+    "payable": true,
+    "email": "jj.muller@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

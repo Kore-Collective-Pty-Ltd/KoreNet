@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-580720",
+  "beneficiaryName": "Willem Adriaan Bezuidenhout",
+  "amount": 801999.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-580720",
+    "amount": 801999.0,
+    "currency": "ZAR",
+    "holder": "Willem Adriaan Bezuidenhout",
+    "account": "15743054579",
+    "bic": "DISCZAJJXXX",
+    "payable": true,
+    "email": "willem.adriaan.bezuidenhout@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

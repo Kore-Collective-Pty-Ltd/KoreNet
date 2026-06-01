@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-972306",
+  "beneficiaryName": "Itumeleng Mokoena",
+  "amount": 799989.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-972306",
+    "amount": 799989.0,
+    "currency": "ZAR",
+    "holder": "Itumeleng Mokoena",
+    "account": "10241163690",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "itumeleng.mokoena@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

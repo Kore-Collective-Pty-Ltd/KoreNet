@@ -475,6 +475,42 @@ def _payslip_taxable_gross_payroll(
     return salary + cash_benefits
 
 
+def _payslip_non_card_benefits_local(
+    emp: dict[str, Any],
+    benefits: list[dict[str, Any]] | None,
+    *,
+    amount_to_payroll_currency: Any,
+) -> float:
+    """
+    Sum cash benefit value in payroll currency, excluding card-related benefits.
+
+    Card exclusion is based on benefit ``name`` / ``category`` / ``description``
+    containing the token ``card`` (case-insensitive).
+    """
+    salary = float(emp.get("salary_usd") or 0)
+    ccy = str(emp.get("currency") or "USD").strip().upper()
+    total_usd = 0.0
+    for b in benefits or []:
+        value_type = str(b.get("value_type") or "").upper()
+        if value_type in ("SERVICE", "TOKEN_GRANT"):
+            continue
+        text_blob = " ".join(
+            [
+                str(b.get("name") or ""),
+                str(b.get("category") or ""),
+                str(b.get("description") or ""),
+            ]
+        ).lower()
+        if "card" in text_blob:
+            continue
+        if value_type == "PCT_SALARY":
+            total_usd += round(salary * float(b.get("pct_salary") or 0) / 100, 2)
+        else:
+            total_usd += float(b.get("effective_value_usd") or b.get("value_usd") or 0)
+    total_local, _ = amount_to_payroll_currency(total_usd, ccy)
+    return float(total_local)
+
+
 def compute_payslip_statutory_deductions(
     profile: dict[str, Any],
     *,
@@ -534,6 +570,7 @@ def compute_payslip_statutory_deductions(
     rows: list[dict[str, str]] = []
     withheld = Decimal("0")
     tax_added = Decimal("0")
+    benefits_ex_card_local = 0.0
     applied_rates: dict[str, float] = {}
     gross_additive = False
     if payslip_withhold_at_source():
@@ -578,23 +615,27 @@ def compute_payslip_statutory_deductions(
             pass
         net_local = float(Decimal(str(gross_local)) - withheld)
     else:
-        net_local = disbursement_local
-        gross_local, rows, add_meta = compute_payslip_gross_from_net(
-            net_local,
-            tax_jurisdiction,
-            employee_overrides=_parse_employee_tax_overrides(emp),
+        # Disbursement mode payroll rule:
+        # gross = captured/disbursed amount + (eligible non-card benefits * 2)
+        # net   = captured/disbursed amount
+        benefits_ex_card_local = _payslip_non_card_benefits_local(
+            emp,
+            benefits,
+            amount_to_payroll_currency=amount_to_payroll_currency,
         )
-        tax_added = Decimal(str(add_meta.get("total_tax_added_local") or 0))
-        applied_rates = {
-            k: float(v) for k, v in (add_meta.get("applied_withholding_rates") or {}).items()
-        }
-        gross_additive = True
+        net_local = disbursement_local
+        gross_local = float(Decimal(str(net_local + (benefits_ex_card_local * 2))).quantize(Decimal("0.01")))
+        rows = []
+        tax_added = Decimal("0")
+        applied_rates = {}
+        gross_additive = False
     summary = {
         "gross_local": gross_local,
         "disbursement_local": disbursement_local,
         "net_local": max(0.0, net_local),
         "total_withheld_local": float(withheld),
         "total_tax_added_local": float(tax_added),
+        "benefits_ex_card_local": float(benefits_ex_card_local),
         "gross_additive": gross_additive,
         "tax_jurisdiction": tax_jurisdiction,
         "applied_withholding_rates": {k: float(v) for k, v in applied_rates.items()},
