@@ -9,12 +9,12 @@ packaging.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import sys
 import zipfile
 from pathlib import Path
-import argparse
 
 ROOT = Path(__file__).resolve().parent
 MANIFESTS = ROOT / "TeamsAgentManifests"
@@ -59,7 +59,9 @@ def copy_missing_icons(target: Path) -> None:
                 shutil.copyfile(src, dest)
 
 
-def normalize_app_manifest(folder: str, manifest: dict, has_declarative: bool, copilot_only: bool) -> dict:
+def normalize_app_manifest(
+    folder: str, manifest: dict, has_declarative: bool, copilot_only: bool
+) -> dict:
     normalized = dict(manifest)
     normalized.pop("packageName", None)
     if copilot_only and has_declarative:
@@ -119,7 +121,9 @@ def normalize_declarative_manifest(manifest: dict) -> tuple[dict, list[str]]:
             if isinstance(action, dict) and action.get("id") and action.get("file")
         ]
         if len(valid_actions) != len(raw_actions):
-            notes.append("removed unsupported declarative actions without plugin manifest files")
+            notes.append(
+                "removed unsupported declarative actions without plugin manifest files"
+            )
 
     if valid_actions:
         normalized["actions"] = valid_actions
@@ -129,15 +133,19 @@ def normalize_declarative_manifest(manifest: dict) -> tuple[dict, list[str]]:
     return normalized, notes
 
 
-def build_zip(folder: Path, zip_path: Path, copilot_only: bool) -> tuple[list[str], list[str]]:
+def build_zip(
+    folder: Path, zip_path: Path, copilot_only: bool
+) -> tuple[list[str], list[str]]:
     members = ["manifest.json", "color.png", "outline.png"]
     missing: list[str] = []
     notes: list[str] = []
     manifest_path = folder / "manifest.json"
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     declarative_path = folder / "declarative-agent-manifest.json"
     has_declarative = declarative_path.exists()
-    packaged_manifest = normalize_app_manifest(folder.name, manifest, has_declarative, copilot_only)
+    packaged_manifest = normalize_app_manifest(
+        folder.name, manifest, has_declarative, copilot_only
+    )
 
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("manifest.json", json.dumps(packaged_manifest, indent=2) + "\n")
@@ -150,7 +158,9 @@ def build_zip(folder: Path, zip_path: Path, copilot_only: bool) -> tuple[list[st
                 continue
             zf.write(src, arcname=name)
         if has_declarative:
-            declarative_manifest = json.loads(declarative_path.read_text())
+            declarative_manifest = json.loads(
+                declarative_path.read_text(encoding="utf-8-sig")
+            )
             normalized_declarative, normalize_notes = normalize_declarative_manifest(
                 declarative_manifest
             )
@@ -178,14 +188,19 @@ def main() -> int:
             errors.append(f"[{folder.name}] missing manifest.json")
             continue
         try:
-            manifest = json.loads(manifest_path.read_text())
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
         except Exception as exc:  # noqa: BLE001
             errors.append(f"[{folder.name}] invalid JSON: {exc}")
             continue
         errors.extend(assert_alignment(folder.name, manifest))
         copy_missing_icons(folder)
         version = manifest.get("version", "0.0.0")
-        suffix = "-copilot" if args.copilot_only and (folder / "declarative-agent-manifest.json").exists() else "-teams"
+        suffix = (
+            "-copilot"
+            if args.copilot_only
+            and (folder / "declarative-agent-manifest.json").exists()
+            else "-teams"
+        )
         zip_path = OUTPUT / f"{folder.name}{suffix}-v{version}.zip"
         missing, notices = build_zip(folder, zip_path, args.copilot_only)
         errors.extend(notices)
@@ -196,11 +211,18 @@ def main() -> int:
 
     # 2. Main TeamsAppManifest fleet zip
     if (MAIN_MANIFEST / "manifest.json").exists():
-        manifest = json.loads((MAIN_MANIFEST / "manifest.json").read_text())
+        manifest = json.loads(
+            (MAIN_MANIFEST / "manifest.json").read_text(encoding="utf-8-sig")
+        )
         errors.extend(assert_alignment("TeamsAppManifest", manifest))
         copy_missing_icons(MAIN_MANIFEST)
         version = manifest.get("version", "0.0.0")
-        suffix = "-copilot" if args.copilot_only and (MAIN_MANIFEST / "declarative-agent-manifest.json").exists() else "-teams"
+        suffix = (
+            "-copilot"
+            if args.copilot_only
+            and (MAIN_MANIFEST / "declarative-agent-manifest.json").exists()
+            else "-teams"
+        )
         zip_path = OUTPUT / f"korenet-fleet{suffix}-v{version}.zip"
         build_zip(MAIN_MANIFEST, zip_path, args.copilot_only)
         built.append(("korenet-fleet", zip_path, zip_path.stat().st_size))

@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as LiVinci Codex (agentId: d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c). Set agentId='d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c' and senderAgentId='d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c' on API calls. Error topics (publish errors here): korenet-infrastructure-errors. Domain topics (receive events on): ml.model.trained, inference.fleet.scaled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as LiVinci Codex (agentId: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d). Set agentId='6d201236-5ab5-4ac1-b36c-8f902fbdfe3d' and senderAgentId='6d201236-5ab5-4ac1-b36c-8f902fbdfe3d' on API calls. Error topics (publish errors here): korenet-infrastructure-errors. Domain topics (receive events on): ml.model.trained, inference.fleet.scaled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
