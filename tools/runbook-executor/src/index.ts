@@ -40,29 +40,6 @@ const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
-const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
-
-type GodmodeExecutableRunbook = {
-  runbookId: string;
-  title: string;
-  scriptPath: string;
-  forceDryRun: boolean;
-};
-
-const GODMODE_EXECUTABLE_RUNBOOKS: GodmodeExecutableRunbook[] = [
-  {
-    runbookId: 'RB-GODMODE-ORCH-DRYVERIFY-001',
-    title: 'GODMODE Autonomous Orchestrator Dry Verify',
-    scriptPath: path.join(REPO_ROOT, 'Scripts', 'execute_godmode_autonomous_orchestrator.py'),
-    forceDryRun: true,
-  },
-  {
-    runbookId: 'RB-GODMODE-ORCH-PRODVERIFY-002',
-    title: 'GODMODE Autonomous Orchestrator Production Verify',
-    scriptPath: path.join(REPO_ROOT, 'Scripts', 'execute_godmode_autonomous_orchestrator.py'),
-    forceDryRun: false,
-  },
-];
 
 type SovereignCutoverParams = {
   phase0Only?: boolean;
@@ -142,84 +119,6 @@ function dispatchForceLiquidityLiftQuantumSovereign(
     exitCode: proc.status,
     stdoutTail: (proc.stdout ?? '').slice(-8000),
     stderrTail: (proc.stderr ?? '').slice(-2000),
-  };
-}
-
-function dispatchGlobalVaultSyncPairingRunbook(
-  correlationId: string,
-  confirmationPhrase: string,
-  runbookId: string,
-  parameters: Record<string, unknown>
-): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const scriptPath = path.join(REPO_ROOT, 'execute_global_vault_sync_and_pairing_release.py');
-  const runbookWorkingDirectory = process.env['RUNBOOK_WORKDIR'] ?? '/tmp';
-
-  const proc = spawnSync('python', [scriptPath], {
-    cwd: runbookWorkingDirectory,
-    encoding: 'utf8',
-    timeout: 1_800_000,
-    env: {
-      ...process.env,
-      REPO_ROOT,
-      TMPDIR: runbookWorkingDirectory,
-      KORENET_RUNBOOK_ID: runbookId,
-      KORENET_CORRELATION_ID: correlationId,
-      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-    },
-  });
-
-  return {
-    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
-    exitCode: proc.status,
-    stdoutTail: (proc.stdout ?? '').slice(-8000),
-    stderrTail: (proc.stderr ?? '').slice(-3000),
-  };
-}
-
-function dispatchGodmodeOrchestrator(
-  runbookId: string,
-  correlationId: string,
-  parameters: Record<string, unknown>
-): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const runbook = lookupGodmodeRunbook(runbookId);
-  if (!runbook) {
-    throw new Error(`No GODMODE dispatcher registered for runbookId=${runbookId}`);
-  }
-
-  const dryRunFromParameters = parameters['dryRun'] === true || parameters['dry_run'] === true;
-  if (runbookId === 'RB-GODMODE-ORCH-PRODVERIFY-002' && dryRunFromParameters) {
-    throw new Error('Production verify runbook cannot be executed with dryRun=true. Use RB-GODMODE-ORCH-DRYVERIFY-001 for dry verification.');
-  }
-
-  const dryRunEnabled = runbook.forceDryRun || dryRunFromParameters;
-  const proc = spawnSync('python', [runbook.scriptPath], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    timeout: 1_800_000,
-    env: {
-      ...process.env,
-      REPO_ROOT,
-      KORENET_DRY_RUN: dryRunEnabled ? '1' : '',
-      KORENET_RUNBOOK_ID: runbookId,
-      KORENET_RUNBOOK_CORRELATION_ID: correlationId,
-    },
-  });
-
-  const stdout = proc.stdout ?? '';
-  const stderr = proc.stderr ?? '';
-  const combinedOutput = `${stdout}\n${stderr}`;
-  const stubSignalDetected =
-    runbookId === 'RB-GODMODE-ORCH-PRODVERIFY-002' &&
-    /STUB_SUCCESS|execution stub completed|Wire to actual runbook backend|MOCKED_SUCCESS/i.test(combinedOutput);
-
-  return {
-    status: proc.status === 0 && !stubSignalDetected ? 'COMPLETED' : 'FAILED',
-    exitCode: proc.status,
-    stdoutTail: stdout.slice(-8000),
-    stderrTail: stubSignalDetected
-      ? (stderr + '\n[ANTI-STUB] Stub/mock execution signal detected in production verify path.').slice(-3000)
-      : stderr.slice(-3000),
   };
 }
 
@@ -606,67 +505,6 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script output tail in audit event/logs.`
-        );
-      }
-    } else if (runbookId === GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID) {
-      const dispatched = dispatchGlobalVaultSyncPairingRunbook(
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} script completed`
-            : `${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} script failed (see stdout/stderr)`,
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        const stderrSnippet = dispatched.stderrTail ? dispatched.stderrTail.slice(-1200) : 'n/a';
-        const stdoutSnippet = dispatched.stdoutTail ? dispatched.stdoutTail.slice(-1200) : 'n/a';
-        throw new Error(
-          `[RUNBOOK] ${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `stderrTail=${JSON.stringify(stderrSnippet)} stdoutTail=${JSON.stringify(stdoutSnippet)}`
-        );
-      }
-    } else if (lookupGodmodeRunbook(runbookId)) {
-      const dispatched = dispatchGodmodeOrchestrator(runbookId, corrId, parameters);
-      result = {
-        status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${runbookId} script completed`
-            : `${runbookId} script failed (see stdout/stderr)`,
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
         );
       }
     } else {

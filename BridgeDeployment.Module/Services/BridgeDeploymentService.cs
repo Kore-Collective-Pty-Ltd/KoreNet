@@ -35,37 +35,35 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
     public async Task<BridgeResult> DeployBridgeAsync(BridgeDeployRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Bridge: Deploying {BridgeType} bridge {Src}->{Dst}", request.BridgeType, request.SourceChain, request.DestinationChain);
-        var bridgeId = GenerateKoreId("BRG"); await AddLickAuthHeaders(_httpClient);
+        var bridgeId = GenerateKoreId("BRG");
         var payload = new { operation = "deploy_bridge", bridge_id = bridgeId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, bridge_type = request.BridgeType, deployer_address = request.DeployerAddress, config = request.Config, lick_signature = request.LickSignature };
-        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/bridge/deploy", payload, ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/bridge/deploy", payload), ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
         var persistPayload = new { entity_type = "bridge", entity_id = bridgeId, data = new { bridge_id = bridgeId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, bridge_type = request.BridgeType, status = "Active", contract_address = "0x" + GenerateSecureHex(40), tx_hash = txHash, deployed_at = DateTime.UtcNow.ToString("O") } };
-        await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
+        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_fabricApiEndpoint}/entities", persistPayload), ct);
         await _auditTrail.LogAsync("Bridge.Deployed", new { bridgeId, request.SourceChain, request.DestinationChain, request.BridgeType, txHash });
         return new BridgeResult(true, bridgeId, bridgeId, "Active", txHash, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeResult> ActivateBridgeAsync(string bridgeId, string lickSignature, CancellationToken ct = default)
     {
-        await AddLickAuthHeaders(_httpClient);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Active" } }, ct);
+        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Active" } }), ct);
         return new BridgeResult(true, bridgeId, bridgeId, "Active", null, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeResult> DeactivateBridgeAsync(string bridgeId, string reason, string lickSignature, CancellationToken ct = default)
     {
-        await AddLickAuthHeaders(_httpClient);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Inactive", reason } }, ct);
+        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Inactive", reason } }), ct);
         return new BridgeResult(true, bridgeId, bridgeId, "Inactive", null, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeResult> TransferViaBridgeAsync(BridgeTransferRequest request, CancellationToken ct = default)
     {
-        var opId = GenerateKoreId("BXFR"); await AddLickAuthHeaders(_httpClient);
+        var opId = GenerateKoreId("BXFR");
         var payload = new { operation = "bridge_transfer", operation_id = opId, bridge_id = request.BridgeId, from_address = request.FromAddress, to_address = request.ToAddress, amount = request.Amount, currency = request.Currency, lick_signature = request.LickSignature };
-        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/bridge/transfer", payload, ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/bridge/transfer", payload), ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         await _auditTrail.LogAsync("Bridge.Transfer", new { opId, request.BridgeId, request.Amount, request.Currency });
@@ -74,8 +72,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
 
     public async Task<BridgeInfo?> GetBridgeAsync(string bridgeId, CancellationToken ct = default)
     {
-        await AddLickAuthHeaders(_httpClient);
-        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", null), ct);
         if (!response.IsSuccessStatusCode) return null;
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         if (d == null) return null;
@@ -84,8 +81,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
 
     public async Task<List<BridgeInfo>> GetAllBridgesAsync(CancellationToken ct = default)
     {
-        await AddLickAuthHeaders(_httpClient);
-        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/bridge?limit=1000", ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/bridge?limit=1000", null), ct);
         response.EnsureSuccessStatusCode();
         var results = await response.Content.ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
         return results.Select(d => new BridgeInfo(d.GetValueOrDefault("bridge_id")?.ToString() ?? "", d.GetValueOrDefault("source_chain")?.ToString() ?? "", d.GetValueOrDefault("destination_chain")?.ToString() ?? "", d.GetValueOrDefault("bridge_type")?.ToString() ?? "", d.GetValueOrDefault("status")?.ToString() ?? "", d.GetValueOrDefault("contract_address")?.ToString() ?? "", DateTime.UtcNow)).ToList();
@@ -107,7 +103,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
         });
         await Task.WhenAll(tasks);
         await _auditTrail.LogAsync("Bridge.AllDeployed", new { bridgeCount = deployedBridges.Count });
-        return new BridgeResult(true, GenerateKoreId("ABRG"), null, "AllDeployed", null, DateTime.UtcNow, null, deployedBridges);
+        return new BridgeResult(true, GenerateKoreId("ABRG"), null, "AllDeployed", null, DateTime.UtcNow, null, new Dictionary<string, string>(deployedBridges));
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
@@ -116,6 +112,16 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
-    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"BRG-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); return Task.CompletedTask; }
+    private HttpRequestMessage BuildLickRequest(HttpMethod method, string url, object? body)
+    {
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var sig = ComputeLickSignature($"\n{ts}");
+        var req = new HttpRequestMessage(method, url);
+        req.Headers.Add("x-lick-ts", ts);
+        req.Headers.Add("x-lick-sig", sig);
+        req.Headers.Add("x-sentinel-trace", $"BRG-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+        if (body != null) req.Content = JsonContent.Create(body);
+        return req;
+    }
     public void Dispose() => _grpcChannel?.Dispose();
 }
