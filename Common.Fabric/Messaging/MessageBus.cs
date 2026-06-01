@@ -86,9 +86,30 @@ namespace Common.Fabric.Messaging
             }
             else
             {
+                // Fail-closed in Production (and any other non-Development env). Offline mode
+                // silently turns publish/subscribe into no-ops, which is exactly the kind of
+                // stub the KoreNet operating orders (AGENTS.md "Universal Rules") forbid:
+                // "Do not silently suppress errors" and "no simulations, stubs, or placeholders".
+                var envName =
+                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                    ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                    ?? config["Environment"]
+                    ?? "Production";
+                if (!string.Equals(envName, "Development", StringComparison.OrdinalIgnoreCase))
+                {
+                    const string msg =
+                        "MessageBus: Azure Service Bus is not configured (no FQDN or managed "
+                        + "connection string resolved). Refusing to start in offline mode outside "
+                        + "of Development. Set SERVICE_BUS_NAMESPACE_FQDN (preferred) or one of "
+                        + "the managed ConnectionString keys (e.g. MessageBus:ServiceBusConnectionString, "
+                        + "ConnectionStrings:ServiceBus, AZURE_SERVICEBUS_CONNECTION_STRING).";
+                    logger.LogCritical(msg);
+                    throw new InvalidOperationException(msg);
+                }
                 logger.LogWarning(
                     "MessageBus: No Azure Service Bus FQDN or managed connection string configured; " +
-                    "running in offline mode (publish/subscribe are no-ops)");
+                    "running in Development offline mode (publish/subscribe become no-ops). " +
+                    "This mode is NOT permitted in Production and will throw on startup.");
             }
         }
 
@@ -98,38 +119,39 @@ namespace Common.Fabric.Messaging
 
             if (!_isConnected || _serviceBusClient == null)
             {
-                Console.WriteLine($"MessageBus: Offline mode - skipping publish to topic: {topic}");
-                return;
+                // Development-only branch (constructor rejects offline mode outside Development).
+                // Surface as a hard failure to the caller instead of silently dropping the message.
+                throw new InvalidOperationException(
+                    $"MessageBus: cannot publish to topic '{topic}' "
+                    + "because Azure Service Bus is not configured. Offline mode does not deliver messages.");
             }
+
+            // Get or create sender for this queue/topic
+            var sender = _senders.GetOrAdd(topic, queueName =>
+                _serviceBusClient.CreateSender(queueName));
+
+            var messageBody = JsonSerializer.Serialize(message);
+            var encryptedMessage = await _encryption.EncryptAsync(messageBody);
+
+            var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
+            {
+                Subject = topic,
+                ContentType = "application/json",
+                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+            };
 
             try
             {
-                // Get or create sender for this queue/topic
-                var sender = _senders.GetOrAdd(topic, queueName =>
-                    _serviceBusClient.CreateSender(queueName));
-
-                var messageBody = JsonSerializer.Serialize(message);
-                var encryptedMessage = await _encryption.EncryptAsync(messageBody);
-
-                var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
-                {
-                    Subject = topic,
-                    ContentType = "application/json",
-                    MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                };
-
                 await sender.SendMessageAsync(serviceBusMessage);
                 Console.WriteLine($"MessageBus: Published message to Azure Service Bus queue: {topic}");
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
-                // Queue doesn't exist - log and continue (queue should be created in Azure portal or via ARM template)
-                Console.WriteLine($"MessageBus: Queue '{topic}' not found in Azure Service Bus. Message logged but not delivered.");
-                Console.WriteLine($"MessageBus: Create the queue in Azure Portal or use ARM/Bicep templates.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"MessageBus: Failed to publish to Azure Service Bus: {ex.Message}");
+                // Topic/queue missing on the broker is a configuration error, not a transient
+                // failure. Surface it instead of silently dropping the message.
+                throw new InvalidOperationException(
+                    $"MessageBus: Service Bus entity '{topic}' does not exist. "
+                    + "Create the topic/queue via Bicep/ARM/Azure Portal before publishing.", ex);
             }
         }
 
@@ -139,36 +161,30 @@ namespace Common.Fabric.Messaging
 
             if (!_isConnected || _serviceBusClient == null)
             {
-                Console.WriteLine($"MessageBus: Offline mode - skipping request to topic: {topic}");
-                return null;
+                throw new InvalidOperationException(
+                    $"MessageBus: cannot send request to topic '{topic}' "
+                    + "because Azure Service Bus is not configured. Offline mode does not deliver requests.");
             }
 
-            try
+            var sender = _senders.GetOrAdd(topic, queueName =>
+                _serviceBusClient.CreateSender(queueName));
+
+            var messageBody = JsonSerializer.Serialize(request);
+            var encryptedMessage = await _encryption.EncryptAsync(messageBody);
+
+            var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
             {
-                var sender = _senders.GetOrAdd(topic, queueName =>
-                    _serviceBusClient.CreateSender(queueName));
+                Subject = topic,
+                ContentType = "application/json",
+                MessageId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}"
+            };
 
-                var messageBody = JsonSerializer.Serialize(request);
-                var encryptedMessage = await _encryption.EncryptAsync(messageBody);
+            await sender.SendMessageAsync(serviceBusMessage);
+            Console.WriteLine($"MessageBus: Request sent to Azure Service Bus queue: {topic}");
 
-                var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
-                {
-                    Subject = topic,
-                    ContentType = "application/json",
-                    MessageId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                };
-
-                await sender.SendMessageAsync(serviceBusMessage);
-                Console.WriteLine($"MessageBus: Request sent to Azure Service Bus queue: {topic}");
-
-                // Request-reply pattern: return null as response is asynchronous via Service Bus
-                return null;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"MessageBus: Failed to send request to Azure Service Bus: {ex.Message}");
-                return null;
-            }
+            // Request-reply pattern: response is asynchronous via Service Bus; callers correlate
+            // via reply topics rather than blocking here.
+            return null;
         }
 
         public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
@@ -177,60 +193,62 @@ namespace Common.Fabric.Messaging
 
             if (!_isConnected || _serviceBusClient == null)
             {
-                Console.WriteLine($"MessageBus: Offline mode - skipping subscribe to topic: {topic}");
-                return;
+                throw new InvalidOperationException(
+                    $"MessageBus: cannot subscribe to topic '{topic}' "
+                    + "because Azure Service Bus is not configured. Offline mode does not deliver messages.");
             }
+
+            var processor = _serviceBusClient.CreateProcessor(topic, new ServiceBusProcessorOptions
+            {
+                AutoCompleteMessages = false,
+                MaxConcurrentCalls = 1,
+                PrefetchCount = 10
+            });
+
+            processor.ProcessMessageAsync += async args =>
+            {
+                try
+                {
+                    var encryptedMessage = args.Message.Body.ToString();
+                    var decryptedMessage = await _encryption.DecryptAsync(encryptedMessage);
+                    var message = JsonSerializer.Deserialize<T>(decryptedMessage);
+
+                    if (message != null)
+                    {
+                        await handler(message);
+                    }
+
+                    await args.CompleteMessageAsync(args.Message);
+                }
+                catch (Exception ex)
+                {
+                    // Per AGENTS.md "Peek-Lock Receive Discipline": never silently complete a
+                    // message we could not process. Abandon so the broker redelivers it; the
+                    // bus will eventually dead-letter on max-delivery-count.
+                    Console.WriteLine($"MessageBus: Error processing message from {topic}: {ex.Message}");
+                    await args.AbandonMessageAsync(args.Message);
+                }
+            };
+
+            processor.ProcessErrorAsync += args =>
+            {
+                Console.WriteLine($"MessageBus: Error in processor for {topic}: {args.Exception.Message}");
+                return Task.CompletedTask;
+            };
 
             try
             {
-                var processor = _serviceBusClient.CreateProcessor(topic, new ServiceBusProcessorOptions
-                {
-                    AutoCompleteMessages = false,
-                    MaxConcurrentCalls = 1,
-                    PrefetchCount = 10
-                });
-
-                processor.ProcessMessageAsync += async args =>
-                {
-                    try
-                    {
-                        var encryptedMessage = args.Message.Body.ToString();
-                        var decryptedMessage = await _encryption.DecryptAsync(encryptedMessage);
-                        var message = JsonSerializer.Deserialize<T>(decryptedMessage);
-
-                        if (message != null)
-                        {
-                            await handler(message);
-                        }
-
-                        await args.CompleteMessageAsync(args.Message);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"MessageBus: Error processing message from {topic}: {ex.Message}");
-                        await args.AbandonMessageAsync(args.Message);
-                    }
-                };
-
-                processor.ProcessErrorAsync += args =>
-                {
-                    Console.WriteLine($"MessageBus: Error in processor for {topic}: {args.Exception.Message}");
-                    return Task.CompletedTask;
-                };
-
                 await processor.StartProcessingAsync();
-                _processors[topic] = processor;
-
-                Console.WriteLine($"MessageBus: Subscribed to Azure Service Bus queue: {topic}");
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
-                Console.WriteLine($"MessageBus: Queue '{topic}' not found in Azure Service Bus. Subscription not created.");
+                throw new InvalidOperationException(
+                    $"MessageBus: Service Bus entity '{topic}' does not exist. "
+                    + "Create the topic/queue via Bicep/ARM/Azure Portal before subscribing.", ex);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"MessageBus: Failed to subscribe to Azure Service Bus: {ex.Message}");
-            }
+            _processors[topic] = processor;
+
+            Console.WriteLine($"MessageBus: Subscribed to Azure Service Bus queue: {topic}");
         }
 
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)
