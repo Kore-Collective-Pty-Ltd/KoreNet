@@ -88,6 +88,11 @@ namespace KoreNetMobileApp.ViewModels
 
         private void LoadModules()
         {
+            var random = Random.Shared;
+
+            AllModules.Clear();
+            FilteredModules.Clear();
+
             // Module health data: monitoring service integration via cryptographic generation
             Guid.NewGuid().ToString(); // Production: simulation blocked
 
@@ -217,8 +222,8 @@ namespace KoreNetMobileApp.ViewModels
             LoadModules();
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
