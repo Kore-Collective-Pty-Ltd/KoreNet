@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-D40F669B",
+  "uetr": "EMP-889662",
+  "koreId": "EPR-RB-20260521055405-5067AE1E",
+  "slipNumber": "TRF-20260521-TS-D40F669B",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "KORE-FNB-TREASURY-ZAR-001",
+  "beneficiaryName": "King Dwafiba Ongama Koyana",
+  "beneficiaryAccount": "10030352507",
+  "amount": "1560080.00",
+  "currency": "ZAR",
+  "valueDate": "2026-05-21",
+  "reference": "EPR-EPR-RB-20260521055405-5067AE1E-EMP-889662",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-05-21T05:55:51.0940312Z",
+  "service": "BankBridge"
+}

@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_03052601_5177ee30-ae81-400d-8418-7bf868b0057e_20260503_011611",
+    "timestamp": "2026-05-03T01:16:11.624921+00:00Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "03052601_5177ee30-ae81-400d-8418-7bf868b0057e",
+    "uetr": "5a24a97f993642d193ca0e8edeeaf49187a9",
+    "trn": "SBZA-FNB-FOOD-3K-PAYSHAP-GFO777-T0",
+    "amount": "ZAR 3,000.00",
+    "beneficiary": "BW Maiden",
+    "beneficiary_account": "0607430003",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": "",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>MSG-20260503011611</MsgId>\n      <CreDtTm>2026-05-03T01:16:11.624802+00:00Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>03052601/5177ee30-ae81-400d-8418-7bf868b0057e</InstrId>\n        <EndToEndId>BWMAIDEN-END2END</EndToEndId>\n        <TxId>TX20260503011611</TxId>\n        <UETR>5a24a97f993642d193ca0e8edeeaf49187a9</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">3000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-05-03</IntrBkSttlmDt>\n      <Cdtr><Nm>BW Maiden</Nm></Cdtr>\n      <CdtrAcct><Id><Othr><Id>0607430003</Id></Othr></Id></CdtrAcct>\n      <RmtInf><Ustrd>03052601/5177ee30-ae81-400d-8418-7bf868b0057e</Ustrd></RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>"
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260503-0351B2",
+    "settlement_tx_id": "KESF-20260503-59CFA21D"
+  },
+  "compliance": {
+    "certificate": "CC-20260503-0351B2",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "5a24a97f993642d193ca0e8edeeaf49187a9",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "iso",
+      "zar"
+    ],
+    "generated_at": "2026-05-03T01:16:11.624843+00:00Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "03052601/5177ee30-ae81-400d-8418-7bf868b0057e"
+  },
+  "assurance": {
+    "release_id": "REL-20260503011611",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: korenet-toolbox
+  namespace: korenet
+  labels:
+    app: toolbox
+spec:
+  containers:
+  - name: toolbox
+    image: nicolaka/netshoot:7.7.7
+    command: ["sleep", "infinity"]
+    env:
+    - name: KORE_LICK_HMAC_KEY
+      valueFrom:
+        secretKeyRef:
+          name: lick-credentials
+          key: lick-hmac-key
+    - name: JWT_BEARER
+      value: "${JWT_BEARER}"
+  restartPolicy: Never

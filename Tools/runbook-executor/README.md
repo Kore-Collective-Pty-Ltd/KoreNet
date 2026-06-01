@@ -65,3 +65,13 @@ Runbook definitions must be stored in a secured registry (Azure App Configuratio
 npm install
 SERVICE_BUS_NAMESPACE_FQDN=sb-korenet-dev.servicebus.windows.net npm run dev
 ```
+
+## Real MCP Invocation (Streamable HTTP)
+
+Use the built-in invoker to execute `runbooks.execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
+
+```bash
+npm run invoke:runbook -- --endpoint http://localhost:9094/mcp --runbook-id RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001" --correlation-id <uuid>
+```
+
+Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.

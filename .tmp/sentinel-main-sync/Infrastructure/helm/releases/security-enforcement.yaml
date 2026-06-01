@@ -1,0 +1,24 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/security-enforcement
+  tag: 7.7.7
+  pullPolicy: Always
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: SOVEREIGN_MODE
+  value: 'true'
+- name: Security__ZeroTrust
+  value: 'true'
+- name: Security__FipsCompliance
+  value: 140-3
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-security-enforcement

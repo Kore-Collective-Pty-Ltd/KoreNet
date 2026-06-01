@@ -1,0 +1,41 @@
+{
+  "krakenBefore": null,
+  "krakenAfter": null,
+  "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+  "liquidity": null,
+  "seed": null,
+  "mcp": {
+    "success": true,
+    "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+    "execId": "F9C4595B46C64795",
+    "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+    "runbookName": "Deutsche USDT 10K ULL to Kraken",
+    "risk": "CRITICAL",
+    "status": "SUBMITTED",
+    "timestamp": "2026-05-21T04:46:47.264Z",
+    "parameters": {
+      "dryRun": false,
+      "amount": 10000,
+      "approvedExecution": true
+    },
+    "note": "Execution accepted. Requires AKS cluster connectivity to complete. Monitor via korenet.getSlaStatus.",
+    "auditTrail": [
+      {
+        "timestamp": "2026-05-21T04:46:47.263Z",
+        "action": "EXECUTE_APPROVED",
+        "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+        "correlationId": "SOV-USDT-DB-ULL-KRAKEN-20260521",
+        "outcome": "APPROVED",
+        "detail": "Runbook execution accepted. ExecId: F9C4595B46C64795",
+        "operatorId": "bryan@korenet.cloud"
+      }
+    ]
+  },
+  "runbookId": "RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001",
+  "priorTransferIds": [
+    "TX-202605210445242278",
+    "TX-202605210446005152"
+  ],
+  "runAll": null,
+  "vaultBalance": null
+}

@@ -1,0 +1,41 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-003",
+  "beneficiaryName": "Zaheer Mohammed Sheikh",
+  "amount": 215500.0,
+  "currency": "GBP",
+  "rail": "IBAN_AMD",
+  "status": "REJECTED",
+  "eftReference": "IBAN-AMD-BATCH-EPR-RB-20260526135635-813EDECD-EMP-003",
+  "bankAck": "",
+  "runbookId": "EPR-RB-20260526135635-813EDECD",
+  "korechainAnchor": "281a74ac7906e0f104015681bb7c1fd6073cff5ded2bb6253b708ee251f51739",
+  "railPayload": {
+    "koreId": "EPR-EPR-RB-20260526135635-813EDECD-EMP-003",
+    "uetr": "441ea81d-6846-4f54-a87a-66f4748bf146",
+    "amount": 215500.0,
+    "currency": "GBP",
+    "deliveryChannel": "IBAN_AMD",
+    "rail": "IBAN_AMD",
+    "messageType": "pacs.008.001.08",
+    "format": "IBAN_AMD",
+    "senderBic": "FIRNZAJJ",
+    "senderName": "The 4one7 Movement NPO",
+    "senderAccount": "FNB_ZAR_NOMFC_PRIMARY",
+    "senderAccountNumber": "62792142095",
+    "senderIban": null,
+    "beneficiaryBic": "TRWIGB2LXXX",
+    "beneficiaryName": "Zaheer Mohammed Sheikh",
+    "beneficiaryAccount": "GB05TRWI23147020245951",
+    "beneficiaryIban": "GB05TRWI23147020245951",
+    "batchReference": "IBAN-AMD-BATCH-EPR-RB-20260526135635-813EDECD",
+    "ownReference": "EPR-RB-20260526135635-813EDECD",
+    "recipientReference": "PAYROLL-IBAN-AMD-EMP-003",
+    "generateMt103": true,
+    "approvedExecution": true
+  },
+  "payrollSwiftDocuments": {
+    "mt910PayrollConfirmation": true,
+    "mt950PayrollStatement": true
+  }
+}

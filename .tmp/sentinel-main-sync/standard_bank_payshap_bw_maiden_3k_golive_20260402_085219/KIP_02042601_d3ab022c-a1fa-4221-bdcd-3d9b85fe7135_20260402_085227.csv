@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,02042601_d3ab022c-a1fa-4221-bdcd-3d9b85fe7135
+transaction_core,uetr,2A74BDD0-631A-49DE-97EE-F4B179F0FAE7
+transaction_core,trn,SBZA-FNB-BWMAIDEN-3K-PAYSHAP-GOLIVE-T0
+transaction_core,amount,"ZAR 3,000.00"
+transaction_core,beneficiary,BW Maiden
+transaction_core,beneficiary_account,0607430003
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20260402-FA0EEB
+vault_evidence,settlement_tx_id,KESF-20260402-9E9B17DD
+compliance,certificate,CC-20260402-FA0EEB
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,02042601/d3ab022c-a1fa-4221-bdcd-3d9b85fe7135
+assurance,release_id,REL-20260402085227
+assurance,verification_hash,da2135d3be030570cdb635bc0d49a9785a68d42094cc0615385ee77c62040188

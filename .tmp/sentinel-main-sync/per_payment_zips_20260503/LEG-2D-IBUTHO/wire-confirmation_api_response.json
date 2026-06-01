@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "documentId": "WC-20260503022310-466AFB",
+  "documentType": "WIRE_CONFIRMATION",
+  "branding": "Standard Bank",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2D-IBUTHO-20260503-A9320D7C",
+  "wireReference": "WIRE-A290A0F0",
+  "amount": 100000000000,
+  "currency": "ZAR",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:10.6138524Z"
+}

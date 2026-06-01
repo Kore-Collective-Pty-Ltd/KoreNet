@@ -1,0 +1,4283 @@
+{
+  "correlationId": "EDGE-LOCAL-4A5FC369AC054D88",
+  "timestamp": "2026-05-25T13:35:50.605728+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "phases": [
+    {
+      "phase": "sovereign_edge_deploy",
+      "passed": true,
+      "result": {
+        "correlationId": "EDGE-LOCAL-4A5FC369AC054D88",
+        "edgeNodes": [
+          {
+            "edgeId": "edge-usa-eastus",
+            "regionKey": "usa",
+            "displayName": "USA East Edge",
+            "azureRegion": "eastus",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-na-usa",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18080",
+            "productionEndpoint": "https://api.korenet.cloud",
+            "currency": "USD",
+            "rtgs": "Fedwire",
+            "routingPriority": 10,
+            "peerEdges": [
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "usa"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500792+00:00"
+          },
+          {
+            "edgeId": "edge-canada-canadacentral",
+            "regionKey": "canada",
+            "displayName": "Canada Central Edge",
+            "azureRegion": "canadacentral",
+            "clusterName": "akskoreneet-canadacentral",
+            "meshId": "mesh-na-canada",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18081",
+            "productionEndpoint": "https://api-canadacentral.korenet.cloud",
+            "currency": "CAD",
+            "rtgs": "Lynx",
+            "routingPriority": 20,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "canada"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500811+00:00"
+          },
+          {
+            "edgeId": "edge-uae-uaenorth",
+            "regionKey": "uae",
+            "displayName": "UAE North Edge",
+            "azureRegion": "uaenorth",
+            "clusterName": "akskoreneet-uaenorth",
+            "meshId": "mesh-mena-uae",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18082",
+            "productionEndpoint": "https://api-uaenorth.korenet.cloud",
+            "currency": "AED",
+            "rtgs": "UAE-RTGS",
+            "routingPriority": 30,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "middle_east"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500820+00:00"
+          },
+          {
+            "edgeId": "edge-standardbank-southafricanorth",
+            "regionKey": "sa_standardbank",
+            "displayName": "Standard Bank of South Africa SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-standardbank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18083",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 40,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Standard Bank of South Africa",
+              "bic": "SBZAZAJJ",
+              "branchCode": "051001",
+              "koreNetBankSlug": "standardbank",
+              "bankKey": "STANDARD_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500827+00:00"
+          },
+          {
+            "edgeId": "edge-fnb-southafricanorth",
+            "regionKey": "sa_fnb",
+            "displayName": "First National Bank SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-fnb",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18084",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 41,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "First National Bank",
+              "bic": "FIRNZAJJ",
+              "branchCode": "250655",
+              "koreNetBankSlug": "fnb",
+              "bankKey": "FNB"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500834+00:00"
+          },
+          {
+            "edgeId": "edge-nedbank-southafricanorth",
+            "regionKey": "sa_nedbank",
+            "displayName": "Nedbank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-nedbank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18085",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 42,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Nedbank Limited",
+              "bic": "NEDSZAJJ",
+              "branchCode": "198765",
+              "koreNetBankSlug": "nedbank",
+              "bankKey": "NEDBANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500840+00:00"
+          },
+          {
+            "edgeId": "edge-absa-southafricanorth",
+            "regionKey": "sa_absa",
+            "displayName": "Absa Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-absa",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18086",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 43,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Absa Bank Limited",
+              "bic": "ABSAZAJJ",
+              "branchCode": "632005",
+              "koreNetBankSlug": "absa",
+              "bankKey": "ABSA"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500844+00:00"
+          },
+          {
+            "edgeId": "edge-investec-southafricanorth",
+            "regionKey": "sa_investec",
+            "displayName": "Investec Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-investec",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18087",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 44,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Investec Bank Limited",
+              "bic": "IVESZAJJ",
+              "branchCode": "580105",
+              "koreNetBankSlug": "investec",
+              "bankKey": "INVESTEC"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500849+00:00"
+          },
+          {
+            "edgeId": "edge-capitec-southafricanorth",
+            "regionKey": "sa_capitec",
+            "displayName": "Capitec Business Bank SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-capitec",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18088",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 45,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Capitec Business Bank",
+              "bic": "CABLZAJJ",
+              "branchCode": "470010",
+              "koreNetBankSlug": "capitec",
+              "bankKey": "CAPITEC_BUSINESS"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500853+00:00"
+          },
+          {
+            "edgeId": "edge-african-bank-southafricanorth",
+            "regionKey": "sa_african_bank",
+            "displayName": "African Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-african-bank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18089",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 46,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "African Bank Limited",
+              "bic": "AABORAZJ",
+              "branchCode": "430000",
+              "koreNetBankSlug": "african-bank",
+              "bankKey": "AFRICAN_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500858+00:00"
+          },
+          {
+            "edgeId": "edge-tymebank-southafricanorth",
+            "regionKey": "sa_tymebank",
+            "displayName": "TymeBank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-tymebank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18090",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 47,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "TymeBank Limited",
+              "bic": "TABORAZJ",
+              "branchCode": "678910",
+              "koreNetBankSlug": "tymebank",
+              "bankKey": "TYMEBANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500863+00:00"
+          },
+          {
+            "edgeId": "edge-discovery-southafricanorth",
+            "regionKey": "sa_discovery",
+            "displayName": "Discovery Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-discovery",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18091",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 48,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Discovery Bank Limited",
+              "bic": "LOYDZA2X",
+              "branchCode": "679000",
+              "koreNetBankSlug": "discovery",
+              "bankKey": "DISCOVERY_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500868+00:00"
+          },
+          {
+            "edgeId": "edge-bidvest-southafricanorth",
+            "regionKey": "sa_bidvest",
+            "displayName": "Bidvest Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-bidvest",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18092",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 49,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Bidvest Bank Limited",
+              "bic": "BIDVZAJJ",
+              "branchCode": "462005",
+              "koreNetBankSlug": "bidvest",
+              "bankKey": "BIDVEST"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500873+00:00"
+          },
+          {
+            "edgeId": "edge-grindrod-southafricanorth",
+            "regionKey": "sa_grindrod",
+            "displayName": "Grindrod Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-grindrod",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18093",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 50,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Grindrod Bank Limited",
+              "bic": "GRIDZAJJ",
+              "branchCode": "584000",
+              "koreNetBankSlug": "grindrod",
+              "bankKey": "GRINDROD_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500877+00:00"
+          },
+          {
+            "edgeId": "edge-sasfin-southafricanorth",
+            "regionKey": "sa_sasfin",
+            "displayName": "Sasfin Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-sasfin",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18094",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 51,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Sasfin Bank Limited",
+              "bic": "SASFZAJJ",
+              "branchCode": "683000",
+              "koreNetBankSlug": "sasfin",
+              "bankKey": "SASFIN_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500882+00:00"
+          },
+          {
+            "edgeId": "edge-mercantile-southafricanorth",
+            "regionKey": "sa_mercantile",
+            "displayName": "Mercantile Bank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-mercantile",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18095",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 52,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Mercantile Bank Limited",
+              "bic": "LISAZAJJ",
+              "branchCode": "450905",
+              "koreNetBankSlug": "mercantile",
+              "bankKey": "MERCANTILE_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500886+00:00"
+          },
+          {
+            "edgeId": "edge-ubank-southafricanorth",
+            "regionKey": "sa_ubank",
+            "displayName": "uBank Limited SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-ubank",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18096",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 53,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "uBank Limited",
+              "bic": "UBANZAJJ",
+              "branchCode": "431010",
+              "koreNetBankSlug": "ubank",
+              "bankKey": "UBANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500891+00:00"
+          },
+          {
+            "edgeId": "edge-eml-mutual-southafricanorth",
+            "regionKey": "sa_eml_mutual",
+            "displayName": "EML Mutual Bank SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-eml-mutual",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18097",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 54,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "EML Mutual Bank",
+              "bic": "EMLMZAJJ",
+              "branchCode": "590200",
+              "koreNetBankSlug": "eml-mutual",
+              "bankKey": "EML_MUTUAL_BANK"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500895+00:00"
+          },
+          {
+            "edgeId": "edge-ithala-southafricanorth",
+            "regionKey": "sa_ithala",
+            "displayName": "Ithala Development Finance Corporation SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-ithala",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18098",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 55,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-stanlib-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Ithala Development Finance Corporation",
+              "bic": "ITHLZAJJ",
+              "branchCode": "754800",
+              "koreNetBankSlug": "ithala",
+              "bankKey": "ITHALA"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500902+00:00"
+          },
+          {
+            "edgeId": "edge-stanlib-southafricanorth",
+            "regionKey": "sa_stanlib",
+            "displayName": "STANLIB SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-stanlib",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18099",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 56,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-rmb-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "STANLIB",
+              "bic": "SLIBZAJJ",
+              "branchCode": "051001",
+              "koreNetBankSlug": "stanlib",
+              "bankKey": "STANLIB"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500907+00:00"
+          },
+          {
+            "edgeId": "edge-rmb-southafricanorth",
+            "regionKey": "sa_rmb",
+            "displayName": "Rand Merchant Bank SA Edge",
+            "azureRegion": "southafricanorth",
+            "clusterName": "akskoreneet",
+            "meshId": "mesh-af-za-rmb",
+            "nodeType": "LOCAL_EDGE",
+            "status": "LIVE",
+            "localEndpoint": "http://127.0.0.1:18100",
+            "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+            "currency": "ZAR",
+            "rtgs": "SAMOS",
+            "routingPriority": 57,
+            "peerEdges": [
+              "edge-usa-eastus",
+              "edge-canada-canadacentral",
+              "edge-uae-uaenorth",
+              "edge-standardbank-southafricanorth",
+              "edge-fnb-southafricanorth",
+              "edge-nedbank-southafricanorth",
+              "edge-absa-southafricanorth",
+              "edge-investec-southafricanorth",
+              "edge-capitec-southafricanorth",
+              "edge-african-bank-southafricanorth",
+              "edge-tymebank-southafricanorth",
+              "edge-discovery-southafricanorth",
+              "edge-bidvest-southafricanorth",
+              "edge-grindrod-southafricanorth",
+              "edge-sasfin-southafricanorth",
+              "edge-mercantile-southafricanorth",
+              "edge-ubank-southafricanorth",
+              "edge-eml-mutual-southafricanorth",
+              "edge-ithala-southafricanorth",
+              "edge-stanlib-southafricanorth"
+            ],
+            "metadata": {
+              "topologyRegion": "south_africa",
+              "corridorBank": "Rand Merchant Bank",
+              "bic": "FIRNZAJJ",
+              "branchCode": "250655",
+              "koreNetBankSlug": "rmb",
+              "bankKey": "RMB"
+            },
+            "deployedAt": "2026-05-25T13:35:55.500911+00:00"
+          }
+        ],
+        "topology": {
+          "usa": {
+            "region": "USA",
+            "total_banks": 30,
+            "total_regulators": 8,
+            "deployed_nodes": 30,
+            "active_corridors": 435,
+            "rtgs": "Fedwire",
+            "currency": "USD",
+            "status": "LIVE"
+          },
+          "canada": {
+            "country": "Canada",
+            "central_bank": {
+              "name": "Bank of Canada",
+              "bic": "BKCHCAOT",
+              "currency": "CAD",
+              "rtgs": "Lynx",
+              "regulator": "OSFI",
+              "payments_org": "Payments Canada",
+              "aml_authority": "FINTRAC",
+              "deposit_insurance": "CDIC"
+            },
+            "total_banks": 8,
+            "total_corridors": 56,
+            "central_bank_vault_cad": 50000000000.0,
+            "total_bank_vaults_cad": 8000000000.0,
+            "total_ncd_usd": 800000000.0,
+            "banks": [
+              {
+                "bank_key": "rbc",
+                "bank_name": "Royal Bank of Canada",
+                "bic": "ROYCCAT2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502255+00:00"
+              },
+              {
+                "bank_key": "td",
+                "bank_name": "Toronto-Dominion Bank",
+                "bic": "TDOMCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502262+00:00"
+              },
+              {
+                "bank_key": "bmo",
+                "bank_name": "Bank of Montreal",
+                "bic": "BOFMCAM2",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502267+00:00"
+              },
+              {
+                "bank_key": "scotiabank",
+                "bank_name": "Bank of Nova Scotia",
+                "bic": "NOSCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502271+00:00"
+              },
+              {
+                "bank_key": "cibc",
+                "bank_name": "Canadian Imperial Bank of Commerce",
+                "bic": "CIBCCATT",
+                "bank_type": "big5",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502275+00:00"
+              },
+              {
+                "bank_key": "national_bank",
+                "bank_name": "National Bank of Canada",
+                "bic": "BNDCCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502278+00:00"
+              },
+              {
+                "bank_key": "desjardins",
+                "bank_name": "Desjardins Group",
+                "bic": "CCDQCAMM",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502281+00:00"
+              },
+              {
+                "bank_key": "hsbc_canada",
+                "bank_name": "HSBC Bank Canada",
+                "bic": "HKBCCATT",
+                "bank_type": "major",
+                "vault_balance_cad": 1000000000.0,
+                "ncd_amount_usd": 100000000.0,
+                "surety_bond_usd": 50000000.0,
+                "status": "LIVE",
+                "lynx_connected": true,
+                "payments_canada_connected": true,
+                "osfi_compliant": true,
+                "fintrac_registered": true,
+                "cdic_insured": true,
+                "onboarded_at": "2026-05-25T13:35:55.502284+00:00"
+              }
+            ],
+            "status": "LIVE",
+            "initialized_at": "2026-05-25T13:35:55.502242+00:00"
+          },
+          "middle_east": {
+            "region": "Middle East",
+            "total_banks": 15,
+            "total_regulators": 5,
+            "deployed_nodes": 15,
+            "active_corridors": 105,
+            "rtgs": "MultiRTGS",
+            "currency": "USD",
+            "status": "LIVE"
+          },
+          "south_africa": {
+            "country": "South Africa",
+            "country_code": "ZA",
+            "total_banks": 6,
+            "fully_deployed": 6,
+            "banks": [
+              {
+                "name": "Standard Bank",
+                "bic": "SBZAZAJJ",
+                "branch_code": "051001",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "FirstRand",
+                "bic": "FIRNZAJJ",
+                "branch_code": "250655",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Absa",
+                "bic": "ABSAZAJJ",
+                "branch_code": "632005",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Nedbank",
+                "bic": "NEDSZAJJ",
+                "branch_code": "198765",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Capitec",
+                "bic": "CPFCZAJJ",
+                "branch_code": "470010",
+                "rails": {
+                  "eft": true,
+                  "rtgs": false,
+                  "samos": false
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              },
+              {
+                "name": "Investec",
+                "bic": "INVZZAJJ",
+                "branch_code": "580105",
+                "rails": {
+                  "eft": true,
+                  "rtgs": true,
+                  "samos": true
+                },
+                "connectivity_status": "INTEGRATION_READY",
+                "components": {
+                  "interceptor": true,
+                  "ledger_fabric": true,
+                  "compliance_pipeline": true,
+                  "paypack_generation": true,
+                  "visibility_dashboard": true
+                },
+                "fully_deployed": true
+              }
+            ],
+            "status_at": "2026-05-25T13:35:55.502989+00:00"
+          }
+        },
+        "routing": {
+          "routes": [
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-canada-canadacentral",
+              "corridor": "US-CA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-usa-eastus",
+              "corridor": "CA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-uae-uaenorth",
+              "corridor": "US-AE",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-usa-eastus",
+              "corridor": "AE-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-canada-canadacentral",
+              "to": "edge-uae-uaenorth",
+              "corridor": "CA-AE",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-uae-uaenorth",
+              "to": "edge-canada-canadacentral",
+              "corridor": "AE-CA",
+              "rail": "SWIFT",
+              "via": "edge-usa-eastus"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-fnb-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-fnb-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-fnb-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-fnb-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-nedbank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-nedbank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-nedbank-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-nedbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-absa-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-absa-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-absa-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-absa-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-investec-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-investec-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-investec-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-investec-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-capitec-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-capitec-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-capitec-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-capitec-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-african-bank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-african-bank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-african-bank-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-african-bank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-tymebank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-tymebank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-tymebank-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-tymebank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-discovery-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-discovery-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-discovery-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-discovery-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-bidvest-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-bidvest-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-bidvest-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-bidvest-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-grindrod-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-grindrod-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-grindrod-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-grindrod-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-sasfin-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-sasfin-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-sasfin-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-sasfin-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-mercantile-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-mercantile-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-mercantile-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-mercantile-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-ubank-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-ubank-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-ubank-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-ubank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-eml-mutual-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-eml-mutual-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-eml-mutual-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-eml-mutual-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-ithala-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-ithala-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-ithala-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-ithala-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-stanlib-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-stanlib-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-stanlib-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-stanlib-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-rmb-southafricanorth",
+              "to": "edge-usa-eastus",
+              "corridor": "ZA-US",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-usa-eastus",
+              "to": "edge-rmb-southafricanorth",
+              "corridor": "US-ZA",
+              "rail": "SWIFT"
+            },
+            {
+              "from": "edge-rmb-southafricanorth",
+              "to": "edge-standardbank-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            },
+            {
+              "from": "edge-standardbank-southafricanorth",
+              "to": "edge-rmb-southafricanorth",
+              "corridor": "ZA-ZA",
+              "rail": "SAMOS"
+            }
+          ],
+          "meshPeers": [
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-usa-eastus",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-canada-canadacentral",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-uae-uaenorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-standardbank-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-fnb-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-nedbank-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-absa-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-investec-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-capitec-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-african-bank-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-tymebank-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-discovery-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-bidvest-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-grindrod-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-sasfin-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-mercantile-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ubank-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-eml-mutual-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-ithala-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-stanlib-southafricanorth",
+              "remoteNode": "edge-rmb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-usa-eastus",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-canada-canadacentral",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-uae-uaenorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-standardbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-fnb-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-nedbank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-absa-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-investec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-capitec-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-african-bank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-tymebank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-discovery-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-bidvest-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-grindrod-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-sasfin-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-mercantile-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-ubank-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-eml-mutual-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-ithala-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            },
+            {
+              "localNode": "edge-rmb-southafricanorth",
+              "remoteNode": "edge-stanlib-southafricanorth",
+              "status": "ROUTED",
+              "mesh": "regional-edge-mesh"
+            }
+          ],
+          "hubEdgeId": "edge-usa-eastus",
+          "status": "ROUTING_ACTIVE"
+        },
+        "topologySync": {
+          "total_nodes_synced": 222,
+          "total_regulators": 42,
+          "regions": 9,
+          "status": "SYNCED"
+        },
+        "overallStatus": "EDGE_DEPLOYED_AND_ROUTED",
+        "completedAt": "2026-05-25T13:35:55.503202+00:00",
+        "auditLog": [
+          {
+            "action": "TOPOLOGY_DEPLOY",
+            "regions": [
+              "usa",
+              "canada",
+              "middle_east",
+              "south_africa"
+            ],
+            "ts": "2026-05-25T13:35:55.503082+00:00"
+          },
+          {
+            "action": "ROUTING_IMPLEMENT",
+            "routeCount": 76,
+            "peerCount": 420,
+            "ts": "2026-05-25T13:35:55.503169+00:00"
+          }
+        ],
+        "routesConfigPath": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\edge-routing\\regional-edge-routes.json"
+      }
+    },
+    {
+      "phase": "generate_sa_edge_artifacts",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "{\"saBankEdges\": 18, \"nginxConfigs\": 18, \"k8sManifest\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\k8s-deploy\\\\local-edge-nodes-southafrica-banks.yaml\", \"routesJson\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\config\\\\edge-routing\\\\regional-edge-routes.json\", \"dockerCompose\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\docker-compose.regional-edge.yml\"}\n",
+      "stderr": "Azure Service Bus connection string is not configured. Set AZURE_SERVICEBUS_CONNECTION_STRING, AZURE_SERVICE_BUS_CONNECTION_STRING, KORENET_SERVICEBUS_CONNECTION_STRING, or SERVICEBUS_CONNECTION_STRING. Error events will be logged and shown but NOT sent to Service Bus.\n"
+    }
+  ],
+  "overallPassed": true
+}

@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CCA1D9BA",
+  "bankSide": "sender",
+  "uetr": "ab540b7e-8aa7-4fb9-8d6b-88b0e21c4905",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-638081",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "837533.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Asindile E Sipungu",
+  "transactionRef": "PASA-BATCH-EPR-RB-20260521051109-DDCC8DFA-EMP-638081",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CCA1D9BA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "1b307b7bb6a3074fea541d5eb6fd37478e7169e51ccfa1ac5e03950bd5e3ac7c",
+    "lickVersion": "V6"
+  }
+}

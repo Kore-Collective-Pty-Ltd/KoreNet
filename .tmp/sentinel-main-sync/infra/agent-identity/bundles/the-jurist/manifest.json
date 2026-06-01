@@ -1,0 +1,24 @@
+{
+  "agentSlug": "the-jurist",
+  "botId": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
+  "displayName": "The Jurist",
+  "correlationId": "fed484ad-a5cd-4c32-824e-3928a3d5a14d",
+  "provisionedAt": "2026-05-24T18:01:20.713083+00:00",
+  "lickSignerId": "the-jurist",
+  "lickHmacKeyRef": "agents/the-jurist/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-jurist",
+  "mtlsFingerprintSha256": "6A1BA6B3FA37BCBA7BED639D38F69905080AD6D48D68929112BEA95E4D5EE48F",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}

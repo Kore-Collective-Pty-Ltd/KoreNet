@@ -1,0 +1,105 @@
+# Serves Teams manifest static tab HTML on api.korenet.cloud without hitting KoreNet.API zero-trust.
+# ConfigMap teams-static-tabs-wwwroot is synced from KoreNet.API/wwwroot by Apply-FleetCommsRepair.ps1 (source of truth).
+# Apply: .\Apply-FleetCommsRepair.ps1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teams-static-tabs
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: teams-static-tabs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: teams-static-tabs
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        - name: www
+          configMap:
+            name: teams-static-tabs-wwwroot
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teams-static-tabs
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+spec:
+  selector:
+    app.kubernetes.io/name: teams-static-tabs
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teams-static-tabs-api-host
+  namespace: default
+  labels:
+    app.kubernetes.io/name: teams-static-tabs
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/priority: "2000"
+    nginx.ingress.kubernetes.io/upstream-vhost: teams-static-tabs.default.svc.cluster.local
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /eventbus-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /agent-config.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /cards-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80
+          - path: /overdrafts-dashboard.html
+            pathType: Exact
+            backend:
+              service:
+                name: teams-static-tabs
+                port:
+                  number: 80

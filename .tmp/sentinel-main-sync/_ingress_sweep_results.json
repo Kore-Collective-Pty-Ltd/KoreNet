@@ -1,0 +1,2012 @@
+﻿[
+    {
+        "Host":  "accounts.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "accounts-orchestrator.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "accounts-orchestrator-grpc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "acquisition-bond.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "acquisition-bond-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "activation.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "admin.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "admin-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "adminportal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "africa.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "afri-commodity-nexus.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "afri-token.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "aile.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "alie.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "alie-grpc.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "api.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "apikoremesh.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "assets-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "atomic-settlement.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "atomic-settlement-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "atomic-settlement-service.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "atomicswap.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "auth-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "autoheal-monitoring.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "azureaifoundry.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "azureeventgrid-integration.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "balkc-ledger.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "bank.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "banking.korenet.cloud",
+        "Code":  0,
+        "Status":  "The remote name could not be resolved: \u0027banking.korenet.cloud\u0027"
+    },
+    {
+        "Host":  "bank-onboarding.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "banks.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "bel.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "benjii.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "benjii-allocation.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "benjii-commandcenter.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "benjii-frontend.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "binance.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "bitcoin-node.korenet.cloud",
+        "Code":  0,
+        "Status":  "The operation has timed out."
+    },
+    {
+        "Host":  "bitcoinservice.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "blockchainmonitor.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "blockchain-monitor-grpc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "blockchainswiftbridge.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "bonds.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "bridge-bsc-polygon.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "bridge-deployment.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "bridge-eth-btc.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "bridge-tron-eth.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "btc.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "btc-rpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "bullion-backed-carbon.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "carbon-credits.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "cardcorrespondence.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "card-issuance.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "card-issuance-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "cardorchestrator.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "cardportal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "cardprocessor.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "cardtokenvault.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "cc-ui.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "celestial.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "celestial-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "certifications.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "chain-deployment.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "command.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "command-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "common-fabric.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "community-projects-tax.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "compliance.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "compliance-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "control.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "corridor.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "credit-recon.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "crm.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "crypto.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "cryptohost.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "cryptohostservice.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "cryptohostservice.module.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "deploy-job.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "devinai-integration.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "dex.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "diagnostics.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "diamond-certification.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "digitalbridge.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "dlt.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ecostress.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "elite.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "email-service.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "energy-credits.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "enforcement.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "enterprise-orchestration.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "entities-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "entitires-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "escrow.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "escrow-webhook.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "ethereum-node.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "etherscan.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "exchange.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "exchangeliquidity.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "explorer.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "extensions.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "external-integrations.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "external-integrations-diagnostics.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "fabric.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "fabric-data.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "fastapi.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "fiatbridge.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "financialdataproviders.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "flashloan.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "flashloan-service.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "flashmint.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "forensic.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "form-43-101.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "frontend.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "frontliners.korenet.cloud",
+        "Code":  0,
+        "Status":  "The remote name could not be resolved: \u0027frontliners.korenet.cloud\u0027"
+    },
+    {
+        "Host":  "fux-token.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "fx.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "gadget.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "gbcc.korenet.cloud",
+        "Code":  0,
+        "Status":  "The operation has timed out."
+    },
+    {
+        "Host":  "gbcc-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "gbcc-transaction-flow.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "genesis.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "genesisblock07.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "genesis-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "genesis-reconcile.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "gfv-tokens.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "globalmesh.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "globalmesh-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "globalpassport.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "gold-tourism.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "governance.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "governance-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "grafana.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "grandmaster.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "grandmaster-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "green-bonds.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "gssc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "gssc-grpc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "help-token.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "hummingbird.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "ifich.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "inspectorgadget-web.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "integrations.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "international-receptors.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "iot-rfid-tracking.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "irr.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "isdo.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "itt.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "itt-dashboard.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "jpm.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "jpm-callback.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "jpm-gateway.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "jpm-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "jpm-ledger-oracle.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "jpm-liquidity.korenet.cloud",
+        "Code":  0,
+        "Status":  "The remote name could not be resolved: \u0027jpm-liquidity.korenet.cloud\u0027"
+    },
+    {
+        "Host":  "jpm-regulator.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "jpm-simulator.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "jpm-visibility.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "jurist.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "kcsa.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "kesf.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "keymanagement.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "keymanager.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "kip.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "kma.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "kma-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "koreai-integration.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koreaudit.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "koreaudit-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korebridge.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korecard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korecardgateway.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korecard-grpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korechain.validators.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korechain-api.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korechain-listener.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korechain-orchestration.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korechain-rpc.kore.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korechain-rpc.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "koredex.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "koredoctor.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "koreexchange.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korefleet.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "koreglobal.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koreglobal-grpc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "koreguard.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korehq-backend.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "koreid.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "koreiso20022.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "koremesh.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korenation.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "kore-nation.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korenation-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korenet.data.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korenet.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "korenet.vip",
+        "Code":  0,
+        "Status":  "Unable to read data from the transport connection: An existing connection was forcibly clo"
+    },
+    {
+        "Host":  "korenet-activation.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korenet-api-client.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korenet-blockchain-server.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korenet-ledgertruth.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korenet-posting.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korenext.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korenow.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koreoracle.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koreorch.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "kore-orch.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "kore-orch-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korepassport.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korepay.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korepaymentmirror.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korepayx.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korepulse.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korequantum.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "korequantum-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korerecognition.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korereconcile.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korerouter.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koresafe.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koresentinel.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koresettlement.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koresettlement-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koretradex.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koretreasury.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koretreasury-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "koretunnel.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korevalues.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korevault.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korevaultdao.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korevault-ledger.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "korevirtualcardmanager.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "kors-golive.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "kraken.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ledger.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "ledger-core.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ledger-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "ledger-finality.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ledger-layers.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ledger-truth.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ledger-truth-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "lick.korenet.cloud",
+        "Code":  0,
+        "Status":  "The operation has timed out."
+    },
+    {
+        "Host":  "lickcli.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "licksovereign.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "liquidity.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "liquiditycard.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "liquidity-grpc.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "m1tokendeployment.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "messagingrail-adapters.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "microsoftfabric-integration.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "migration-runner.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "migration-runner-infra.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "mlg-anomaly.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "moneysupply.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "monitor.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "monitoring.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "morrison.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "msteams.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "msteams-notification.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "mt910-force-api.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ncd.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "nft.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nodes.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nomfc-community.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nostro.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nostro-fx-monitor.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nostro-reconcile.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nostro-stuck-retry.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nts.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "nvidiaaifoundry-integration.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "okx.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "omega-portal.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "omnibridge.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "omniview.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "omniview-krpt-listener.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "one.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "one-korenet.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "onofframp.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ops.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "orchestration.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "orchestration-service.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "orchestrator.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "overdraft.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "partners-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "payblockx.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "paylocksx.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "paymentdiagnostics.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "paymentreconciliation.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "payments.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "payments-sa.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "paystack.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "physical-storage-network.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "posting.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "primeval.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "primeval-grpc.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "prometheus.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "quantumhandshake.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "quantum-handshake.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "quest.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "rails.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "reconcile.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "reconciliation.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "reconciliation-cron.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "regulator-pack.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "regulatory.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "rememberme.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "revolut.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "rpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "rrr.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "rtgs-connector.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "s2siban.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sahara.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "satellite-feed.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "satellitemesh.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "satellite-verification.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sa-visibility.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-api.korenet.cloud",
+        "Code":  404,
+        "Status":  "The remote server returned an error: (404) Not Found."
+    },
+    {
+        "Host":  "sentinelcli.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "sentinel-enforce.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-forceclear-engine.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-forceclear-service.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-inbound-worker.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-krpt.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-live-monitor.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-omniview.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-persona.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sentinel-web.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "settlement.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "settlement-atomic.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "settlement-authority.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "settlement-clearing.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "settlement-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "settlements.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "shadow-balancing.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "signalr-integration.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "skr-issuance.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "slt.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "smartcity.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "smart-contract-deployment.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "smartcontracts.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sniffsniff.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sovereign.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sovereignbridge.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sovereign-core.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sovereign-escrow.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "spot-commodity-exchange.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sshdelivery.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sshdelivery-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "stability.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "stability-grpc.korenet.cloud",
+        "Code":  502,
+        "Status":  "The remote server returned an error: (502) Bad Gateway."
+    },
+    {
+        "Host":  "stablecoin.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "stripe-injector.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "superadmin.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "supersonic.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "sustainable-gold.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "swift.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "swift-dashboard.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "swiftnet.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "teams.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "teams-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "testnet-rpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "toggle.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "togglemanagement.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "tokenization.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "token-launch.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "topology.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "transaction-gate.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "transactionmonitor.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "treasury.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "treasury-assert.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "treasury-dashboard-build.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "treasury-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "treasury-override.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ual.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ucc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ufg.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ull.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "uma.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "uma-grpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "umbrella-api.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "umbrella-dashboard.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "umbrella-evidence-worker.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "umbrella-pdf-renderer.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "umbrella-snapshotter.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "unify.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "universal-bridges.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "usa.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "uv.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "v13api.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "vale.korenet.cloud",
+        "Code":  0,
+        "Status":  "The remote name could not be resolved: \u0027vale.korenet.cloud\u0027"
+    },
+    {
+        "Host":  "validation.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "vault.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "vaults.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "verification-portal.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "verify.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "watchdog.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "wise.korenet.cloud",
+        "Code":  200,
+        "Status":  "OK"
+    },
+    {
+        "Host":  "workflow-job.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ws.rpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "ws-rpc.korenet.cloud",
+        "Code":  503,
+        "Status":  "The remote server returned an error: (503) Server Unavailable."
+    },
+    {
+        "Host":  "www.korenet.vip",
+        "Code":  0,
+        "Status":  "Unable to read data from the transport connection: An existing connection was forcibly clo"
+    }
+]

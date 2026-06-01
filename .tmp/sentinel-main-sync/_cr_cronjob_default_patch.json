@@ -1,0 +1,7 @@
+[
+  {
+    "op": "replace",
+    "path": "/spec/jobTemplate/spec/template/spec/containers/0/command",
+    "value": ["/bin/sh", "-c", "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/api/v1/health -o /dev/null"]
+  }
+]

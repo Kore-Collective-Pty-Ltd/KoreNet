@@ -1,0 +1,42 @@
+{
+    "verification":  [
+                         {
+                             "bodyPreview":  "{\"vaultId\":\"KORE-USDT-VAULT-20B-DEUTSCHE\",\"vaultBalances\":{\"USDT\":20000000000},\"pendingBalances\":{},\"pairedWalletBalances\":{},\"totalVaultBalanceUsd\":20000000000,\"totalPairedWalletBalanceUsd\":0,\"totalAggregatedBalanceUsd\":20000000000,\"lastUpdateTimestamp\":1779395344,\"balanceHash\":\"dab8aa9720100d27d6a90674aedd7b04051246bd9a531b6894694ef83d42ada0\"}",
+                             "httpStatus":  200,
+                             "vaultId":  "KORE-USDT-VAULT-20B-DEUTSCHE",
+                             "pass":  true,
+                             "usdtBalance":  20000000000
+                         },
+                         {
+                             "bodyPreview":  "{\"vaultId\":\"DEUTSCHE-TREASURY-VAULT-40B\",\"vaultBalances\":{\"EUR\":40000000000},\"pendingBalances\":{},\"pairedWalletBalances\":{},\"totalVaultBalanceUsd\":40000000000,\"totalPairedWalletBalanceUsd\":0,\"totalAggregatedBalanceUsd\":40000000000,\"lastUpdateTimestamp\":1779395344,\"balanceHash\":\"c593a4e21860617ea2684eec39cc0e971aba7fb04d90aa3e59374eaf6340ef76\"}",
+                             "httpStatus":  200,
+                             "vaultId":  "DEUTSCHE-TREASURY-VAULT-40B",
+                             "pass":  true,
+                             "usdtBalance":  null
+                         },
+                         {
+                             "bodyPreview":  "{\"vaultId\":\"deutsche-bank-institutional-vault\",\"vaultBalances\":{\"EUR\":40000000000},\"pendingBalances\":{},\"pairedWalletBalances\":{},\"totalVaultBalanceUsd\":40000000000,\"totalPairedWalletBalanceUsd\":0,\"totalAggregatedBalanceUsd\":40000000000,\"lastUpdateTimestamp\":1779395344,\"balanceHash\":\"c593a4e21860617ea2684eec39cc0e971aba7fb04d90aa3e59374eaf6340ef76\"}",
+                             "httpStatus":  200,
+                             "vaultId":  "deutsche-bank-institutional-vault",
+                             "pass":  true,
+                             "usdtBalance":  null
+                         },
+                         {
+                             "bodyPreview":  "{\"vaultId\":\"KORE-USDT-DB-B82B8226\",\"vaultBalances\":{\"USDT\":166000000000},\"pendingBalances\":{},\"pairedWalletBalances\":{},\"totalVaultBalanceUsd\":166000000000,\"totalPairedWalletBalanceUsd\":0,\"totalAggregatedBalanceUsd\":166000000000,\"lastUpdateTimestamp\":1779395344,\"balanceHash\":\"aa04e0ed76ffa112f7b2ebc5b1074a3ee4272727d73da6b99085a1e9f87405cb\"}",
+                             "httpStatus":  200,
+                             "vaultId":  "KORE-USDT-DB-B82B8226",
+                             "pass":  true,
+                             "usdtBalance":  166000000000
+                         }
+                     ],
+    "timestamp":  "2026-05-21T20:29:04.8199037Z",
+    "primaryVaultUsdtGte10000":  true,
+    "rerunCommand":  "python Scripts/ops/_run_deutsche_vault_seed.py",
+    "ensureCommand":  "powershell -File Scripts/ops/ensure-deutsche-vault-data-plane.ps1",
+    "seed":  {
+                 "skipped":  true,
+                 "phase":  "seed"
+             },
+    "correlationId":  "SOV-SEED-DEUTSCHE-VAULT-20260521",
+    "allPass":  true
+}

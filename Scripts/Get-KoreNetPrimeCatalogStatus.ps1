@@ -5,7 +5,7 @@ if (-not (Get-MgContext)) {
     Connect-MgGraph -Scopes AppCatalog.ReadWrite.All,Policy.Read.All -UseDeviceAuthentication -NoWelcome
 }
 
-$externalId = 'e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b'
+$externalId = '6479bf13-bfc5-4524-ac92-229400f56156'
 $next = 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?$expand=appDefinitions'
 $all = @()
 while ($next) {

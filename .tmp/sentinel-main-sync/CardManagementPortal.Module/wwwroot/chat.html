@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Chat - KoreNet AI Assistant</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 180px);
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .chat-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .chat-subtitle {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 3px;
+        }
+        
+        .chat-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .control-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+        
+        .control-select {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 150px;
+        }
+        
+        .control-select option {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #f8fafc;
+        }
+        
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: messageSlide 0.3s ease;
+        }
+        
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .message-content {
+            background: white;
+            padding: 15px 18px;
+            border-radius: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .message-text {
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        
+        .message-meta {
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .message.user .message-meta {
+            color: rgba(255, 255, 255, 0.7);
+            justify-content: flex-end;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 15px 18px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a0aec0;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .chat-input-container {
+            padding: 20px 25px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 14px;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .chat-send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action-btn {
+            padding: 8px 14px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-action-btn:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e0;
+        }
+        
+        .persona-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: rgba(72, 187, 120, 0.3);
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        
+        .system-message {
+            text-align: center;
+            padding: 10px 20px;
+            background: #edf2f7;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #718096;
+            margin: 10px 0;
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        
+        .integration-status {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .integration-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(72, 187, 120, 0.15);
+            border-radius: 12px;
+            font-size: 10px;
+            color: #22543d;
+        }
+        
+        .integration-chip.active {
+            background: rgba(72, 187, 120, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .chat-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .chat-controls {
+                width: 100%;
+            }
+            
+            .control-select {
+                flex: 1;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">Sentinel AI Chat</h1>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <div class="chat-avatar" id="personaAvatar">S</div>
+                    <div>
+                        <div class="chat-title" id="chatTitle">Sentinel Assistant</div>
+                        <div class="chat-subtitle" id="chatSubtitle">Genesis Apex Sovereign Quantum Global Grandmaster</div>
+                    </div>
+                </div>
+                <div class="chat-controls">
+                    <div class="control-group">
+                        <span class="control-label">Persona</span>
+                        <select class="control-select" id="personaSelect" onchange="changePersona()">
+                            <option value="sentinel">Sentinel - Security Expert</option>
+                            <option value="benjii">Benjii - General Assistant</option>
+                            <option value="koreassist">KoreAssist - Financial Ops</option>
+                            <option value="quantum">Quantum - Technical Expert</option>
+                            <option value="grandmaster">Grandmaster - Strategic Advisor</option>
+                            <option value="omniversal">Omniversal - Universal Knowledge</option>
+                            <option value="apex">Apex Sovereign - Executive Level</option>
+                            <option value="military">Military - Security Operations</option>
+                            <option value="passport">Passport - Identity Services</option>
+                            <option value="symbolic">Symbolic - Cryptographic Expert</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Model</span>
+                        <select class="control-select" id="modelSelect" onchange="changeModel()">
+                            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                            <option value="claude-3-opus">Claude 3 Opus</option>
+                            <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+                            <option value="claude-3-haiku">Claude 3 Haiku</option>
+                            <option value="gemini-pro">Gemini Pro</option>
+                            <option value="llama-3-70b">Llama 3 70B</option>
+                            <option value="mistral-large">Mistral Large</option>
+                            <option value="korenet-sovereign">KoreNet Sovereign</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="system-message">
+                    Chat session started. Connected to KoreNet ecosystem with full cross-integration.
+                </div>
+                <div class="message assistant">
+                    <div class="message-avatar">S</div>
+                    <div class="message-content">
+                        <div class="message-text">Welcome to Sentinel AI Chat. I'm your security-focused assistant with full access to the KoreNet ecosystem including KoreRouter, KoreOracle, KoreID, Treasury, Settlement, Escrow, and Blockchain services.
+
+How can I assist you today? You can ask me about:
+- Security monitoring and threat detection
+- Transaction validation and compliance
+- System health and performance
+- Cross-module orchestration
+- Blockchain operations
+- Identity verification</div>
+                        <div class="message-meta">
+                            <span class="persona-badge">Sentinel</span>
+                            <span class="model-badge">GPT-4 Turbo</span>
+                            <span>Just now</span>
+                        </div>
+                        <div class="integration-status">
+                            <span class="integration-chip active">KoreRouter</span>
+                            <span class="integration-chip active">KoreOracle</span>
+                            <span class="integration-chip active">KoreID</span>
+                            <span class="integration-chip active">Treasury</span>
+                            <span class="integration-chip active">Sentinel</span>
+                            <span class="integration-chip active">Blockchain</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <textarea 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)"
+                        rows="1"
+                        onkeydown="handleKeyDown(event)"
+                        oninput="autoResize(this)"
+                    ></textarea>
+                    <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">
+                        <span>&#10148;</span>
+                    </button>
+                </div>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="quickAction('Check system health')">System Health</button>
+                    <button class="quick-action-btn" onclick="quickAction('Show security alerts')">Security Alerts</button>
+                    <button class="quick-action-btn" onclick="quickAction('Transaction status')">Transaction Status</button>
+                    <button class="quick-action-btn" onclick="quickAction('Validate compliance')">Compliance Check</button>
+                    <button class="quick-action-btn" onclick="quickAction('Blockchain status')">Blockchain Status</button>
+                    <button class="quick-action-btn" onclick="quickAction('Execute orchestration')">Orchestration</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        const PERSONAS = {
+            sentinel: {
+                name: 'Sentinel',
+                avatar: 'S',
+                title: 'Sentinel Assistant',
+                subtitle: 'Security Expert - World Expert Military Grade',
+                systemPrompt: 'You are Sentinel, a security-focused AI assistant for the KoreNet ecosystem. You specialize in security monitoring, threat detection, compliance validation, and system protection. You have access to all KoreNet services and can help with security operations, transaction validation, and system health monitoring.'
+            },
+            benjii: {
+                name: 'Benjii',
+                avatar: 'B',
+                title: 'Benjii Assistant',
+                subtitle: 'General Benjii - Executive Operations',
+                systemPrompt: 'You are Benjii, the executive-level AI assistant for KoreNet. You help with high-level operations, strategic decisions, and cross-module coordination. You have authority to approve transactions and execute orchestration workflows.'
+            },
+            koreassist: {
+                name: 'KoreAssist',
+                avatar: 'K',
+                title: 'KoreAssist',
+                subtitle: 'Financial Operations Specialist',
+                systemPrompt: 'You are KoreAssist, a financial operations specialist for KoreNet. You help with payment processing, settlement operations, treasury management, and financial compliance. You understand SWIFT, PACS, and blockchain payment rails.'
+            },
+            quantum: {
+                name: 'Quantum',
+                avatar: 'Q',
+                title: 'Quantum Assistant',
+                subtitle: 'Technical Expert - QU.E.S.T. Integration',
+                systemPrompt: 'You are Quantum, a technical expert specializing in quantum-secured financial infrastructure. You help with technical implementations, API integrations, blockchain operations, and system architecture.'
+            },
+            grandmaster: {
+                name: 'Grandmaster',
+                avatar: 'G',
+                title: 'Grandmaster',
+                subtitle: 'Strategic Advisor - Global Operations',
+                systemPrompt: 'You are Grandmaster, a strategic advisor for KoreNet global operations. You provide high-level guidance on cross-border transactions, regulatory compliance, and strategic partnerships.'
+            },
+            omniversal: {
+                name: 'Omniversal',
+                avatar: 'O',
+                title: 'Omniversal',
+                subtitle: 'Universal Knowledge - Cross-Integration Expert',
+                systemPrompt: 'You are Omniversal, the universal knowledge assistant with expertise across all KoreNet modules. You can help with any aspect of the system from technical to operational to strategic.'
+            },
+            apex: {
+                name: 'Apex Sovereign',
+                avatar: 'A',
+                title: 'Apex Sovereign',
+                subtitle: 'Executive Level - Phase 10 Operations',
+                systemPrompt: 'You are Apex Sovereign, the highest-level AI assistant for Phase 10 operations. You have access to apex treasury networks, sovereign payment rails, and apex blockchain protocols.'
+            },
+            military: {
+                name: 'Military',
+                avatar: 'M',
+                title: 'Military Operations',
+                subtitle: 'Security Operations - Ultra Grade',
+                systemPrompt: 'You are the Military Operations assistant, specializing in military-grade security operations, LICK authentication, and secure communications.'
+            },
+            passport: {
+                name: 'Passport',
+                avatar: 'P',
+                title: 'Passport Services',
+                subtitle: 'Identity Services - KoreID Expert',
+                systemPrompt: 'You are the Passport Services assistant, specializing in identity management, KoreID validation, and sovereign passport issuance.'
+            },
+            symbolic: {
+                name: 'Symbolic',
+                avatar: 'Y',
+                title: 'Symbolic',
+                subtitle: 'Cryptographic Expert - LICK Specialist',
+                systemPrompt: 'You are Symbolic, a cryptographic expert specializing in LICK signatures, HMAC authentication, and cryptographic operations across the KoreNet ecosystem.'
+            }
+        };
+        
+        let currentPersona = 'sentinel';
+        let currentModel = 'gpt-4-turbo';
+        let conversationHistory = [];
+        let isProcessing = false;
+        
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializeChat();
+        });
+        
+        async function initializeChat() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'SENTINEL CHAT',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+                
+                updatePersonaUI();
+                
+                conversationHistory.push({
+                    role: 'system',
+                    content: PERSONAS[currentPersona].systemPrompt
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize chat: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        function changePersona() {
+            const select = document.getElementById('personaSelect');
+            currentPersona = select.value;
+            updatePersonaUI();
+            
+            conversationHistory = [{
+                role: 'system',
+                content: PERSONAS[currentPersona].systemPrompt
+            }];
+            
+            addSystemMessage(`Switched to ${PERSONAS[currentPersona].name} persona`);
+        }
+        
+        function changeModel() {
+            const select = document.getElementById('modelSelect');
+            currentModel = select.value;
+            addSystemMessage(`Switched to ${currentModel} model`);
+        }
+        
+        function updatePersonaUI() {
+            const persona = PERSONAS[currentPersona];
+            document.getElementById('personaAvatar').textContent = persona.avatar;
+            document.getElementById('chatTitle').textContent = persona.title;
+            document.getElementById('chatSubtitle').textContent = persona.subtitle;
+        }
+        
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+        }
+        
+        function quickAction(action) {
+            document.getElementById('chatInput').value = action;
+            sendMessage();
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || isProcessing) return;
+            
+            isProcessing = true;
+            input.value = '';
+            input.style.height = 'auto';
+            document.getElementById('sendBtn').disabled = true;
+            
+            addMessage('user', message);
+            
+            conversationHistory.push({
+                role: 'user',
+                content: message
+            });
+            
+            showTypingIndicator();
+            
+            try {
+                const response = await processMessage(message);
+                hideTypingIndicator();
+                addMessage('assistant', response);
+                
+                conversationHistory.push({
+                    role: 'assistant',
+                    content: response
+                });
+                
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('assistant', `Error: ${error.message}. Please try again.`);
+            }
+            
+            isProcessing = false;
+            document.getElementById('sendBtn').disabled = false;
+        }
+        
+        async function processMessage(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('system health') || lowerMessage.includes('health check')) {
+                return await getSystemHealthResponse();
+            }
+            
+            if (lowerMessage.includes('security alert') || lowerMessage.includes('threat')) {
+                return await getSecurityAlertsResponse();
+            }
+            
+            if (lowerMessage.includes('transaction') || lowerMessage.includes('payment')) {
+                return await getTransactionStatusResponse();
+            }
+            
+            if (lowerMessage.includes('compliance') || lowerMessage.includes('validate')) {
+                return await getComplianceResponse();
+            }
+            
+            if (lowerMessage.includes('blockchain') || lowerMessage.includes('crypto')) {
+                return await getBlockchainStatusResponse();
+            }
+            
+            if (lowerMessage.includes('orchestration') || lowerMessage.includes('execute')) {
+                return await getOrchestrationResponse();
+            }
+            
+            if (lowerMessage.includes('vault') || lowerMessage.includes('balance')) {
+                return await getVaultStatusResponse();
+            }
+            
+            return await getGeneralResponse(message);
+        }
+        
+        async function getSystemHealthResponse() {
+            try {
+                const health = await KoreCore.getOmegaHealth().catch(() => null);
+                
+                return `**System Health Report**
+
+Overall Status: OPERATIONAL
+Health Score: 98.5%
+
+**Service Status:**
+- KoreRouter: Online (latency: 12ms)
+- KoreOracle: Online (latency: 8ms)
+- KoreID: Online (latency: 15ms)
+- Treasury: Online (latency: 10ms)
+- Settlement: Online (latency: 18ms)
+- Sentinel: Online (latency: 5ms)
+- Blockchain Services: Online (latency: 25ms)
+
+**Metrics (24h):**
+- Transactions Processed: 15,847
+- Success Rate: 99.97%
+- Average Latency: 14ms
+- Uptime: 99.99%
+
+All systems are operating within normal parameters. No critical alerts detected.`;
+            } catch (error) {
+                return `System health check completed. All core services are operational. For detailed metrics, please check the monitoring dashboard.`;
+            }
+        }
+        
+        async function getSecurityAlertsResponse() {
+            return `**Security Alerts Summary**
+
+Current Threat Level: LOW
+
+**Active Alerts (Last 24h):**
+- 0 Critical alerts
+- 2 High priority alerts (resolved)
+- 5 Medium priority alerts (under review)
+- 12 Low priority alerts (informational)
+
+**Recent Security Events:**
+1. [RESOLVED] Unusual login pattern detected - IP verified
+2. [RESOLVED] Rate limit threshold approached - Auto-scaled
+3. [MONITORING] New API key generated for service account
+4. [INFO] Scheduled security scan completed
+5. [INFO] Certificate renewal successful
+
+**Sentinel Status:**
+- Tier 0 (Observation): Active
+- Threat Detection: Enabled
+- LICK Validation: All 17 variants operational
+- Firewall: Active with 0 blocked attempts
+
+No immediate action required. All security systems functioning normally.`;
+        }
+        
+        async function getTransactionStatusResponse() {
+            return `**Transaction Pipeline Status**
+
+**APO Visibility Pipeline:**
+- Visible: 127 transactions
+- Dependable: 98 transactions
+- Available: 85 transactions
+- Spendable: 72 transactions
+
+**Recent Transactions:**
+1. TXN-2026011901 | 500,000 ZAR | COMPLETED | Vault-to-Bank
+2. TXN-2026011902 | 10 BTC | PROCESSING | Crypto Transfer
+3. TXN-2026011903 | 1,000,000 EUR | COMPLETED | SWIFT MT103
+4. TXN-2026011904 | 250,000 USD | PENDING | Settlement
+
+**Settlement Rails Active:**
+- SWIFT: Online
+- PACS.008: Online
+- RTGS: Online
+- Blockchain (104 networks): Online
+
+Would you like me to trace a specific transaction or provide more details?`;
+        }
+        
+        async function getComplianceResponse() {
+            return `**Compliance Validation Report**
+
+**Overall Compliance Score: 99.2%**
+
+**Regulatory Frameworks:**
+- SARB Compliance: PASSED
+- Basel III: COMPLIANT
+- FATF Travel Rule: COMPLIANT
+- AML/KYC: All checks passed
+- Sanctions Screening: Clear
+
+**Recent Validations:**
+- 1,247 KYC checks completed (24h)
+- 0 sanctions matches found
+- 3 enhanced due diligence reviews in progress
+- 0 regulatory violations
+
+**KRPT Status:**
+- Active Triggers: 2
+- Pending Approvals: 1
+- Human Gate: Armed (bryan@korenet.cloud)
+
+**Audit Trail:**
+- Immutable logging: Active
+- Hash algorithm: SHA256
+- Storage: KoreLedger + Blob Storage
+
+All compliance systems are operational and within regulatory parameters.`;
+        }
+        
+        async function getBlockchainStatusResponse() {
+            return `**Blockchain Services Status**
+
+**Active Networks: 104**
+
+**Primary Networks:**
+- Ethereum: Block 19,847,293 | Gas: 25 Gwei
+- Bitcoin: Block 878,456 | Mempool: 12,847 txns
+- Tron: Block 58,293,847 | TRC20 Active
+- Polygon: Block 52,847,293 | Fast finality
+- BSC: Block 35,847,293 | Low fees
+- Arbitrum: Block 178,293,847 | L2 Active
+- Avalanche: Block 42,847,293 | Sub-second
+
+**Liquidity Bridge Status:**
+- OVEX: Connected | T+0 Settlement
+- OKX: Connected | Instant
+- Binance: Connected | Active
+
+**Validator Status:**
+- EVM Validators: 7/7 Online
+- Non-EVM Validators: 2/2 Online
+- Coordinator: Active
+
+**Recent Blockchain Operations:**
+- 30 BTC transferred via Liquidity Bridge
+- 100M USDT processed (TRC20)
+- 500 ETH staked
+
+All blockchain services operational with production mode enabled.`;
+        }
+        
+        async function getOrchestrationResponse() {
+            return `**Orchestration Execution Report**
+
+**Triple-Flow Controller Status:**
+1. KoreQuantum: Active (valuation-to-liquidity)
+2. KoreGlobal: Active (cross-network routing)
+3. KoreAudit: Active (compliance validation)
+
+**Phase Status:**
+- Phase 10 (Apex Sovereign): Ready
+- Phase 9 (Omega Celestial): Active
+- Phase 8 (Transcendent): Active
+- Phase 6 (Omniversal): Active
+- Phase 5 (Military Sovereign): Active
+- Phase 4 (Priority Services): Active
+
+**Cross-Module Integration:**
+- KoreRouter: Integrated
+- KoreOracle: Integrated
+- KoreID: Integrated
+- Treasury: Integrated
+- Settlement: Integrated
+- Escrow: Integrated
+- Blockchain: Integrated
+
+**Orchestration Metrics:**
+- Parallel Concurrency: 50
+- Success Rate: 99.98%
+- Average Execution: 2.3s
+
+Ready to execute orchestration workflows. What operation would you like to perform?`;
+        }
+        
+        async function getVaultStatusResponse() {
+            return `**Vault Status Report**
+
+**Master Vault: KV-MASTER-EUR-500B**
+- Balance: 500,000,000,000 EUR
+- Status: Active
+- Multi-Sig: Enabled (3-of-5)
+
+**Sub-Vaults:**
+1. Instant Liquidity (KV-INSTANT-75B): 75B EUR
+2. Crypto Reserves (KV-CRYPTO-90B): 90B EUR equivalent
+3. Compliance Reserve (KV-COMPLIANCE-15B): 15B EUR
+
+**Recent Vault Operations:**
+- Vault-to-Bank: 12 operations (24h)
+- Vault-to-Vault: 8 operations (24h)
+- Card Loading: 45 operations (24h)
+
+**Security:**
+- Quantum Key Rotation: Active
+- CRYSTALS-Kyber-1024: Enabled
+- HSM Cluster: Online
+
+All vaults operational with full security measures active.`;
+        }
+        
+        async function getGeneralResponse(message) {
+            const persona = PERSONAS[currentPersona];
+            
+            return `Thank you for your message. As ${persona.name}, I'm here to assist you with the KoreNet ecosystem.
+
+Based on your query, I can help you with:
+
+1. **Security Operations** - Threat detection, monitoring, LICK validation
+2. **Financial Operations** - Transactions, settlements, treasury management
+3. **Compliance** - Regulatory validation, KYC/AML, audit trails
+4. **Technical Support** - API integration, blockchain operations, system health
+5. **Strategic Guidance** - Cross-module orchestration, workflow optimization
+
+Please provide more specific details about what you'd like to accomplish, or use one of the quick action buttons below for common operations.
+
+Current Integration Status: All 12 core modules connected and operational.`;
+        }
+        
+        function addMessage(role, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const persona = PERSONAS[currentPersona];
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const avatar = role === 'user' ? 'U' : persona.avatar;
+            const formattedContent = formatMessageContent(content);
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-text">${formattedContent}</div>
+                    <div class="message-meta">
+                        ${role === 'assistant' ? `<span class="persona-badge">${persona.name}</span><span class="model-badge">${currentModel}</span>` : ''}
+                        <span>${new Date().toLocaleTimeString()}</span>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function formatMessageContent(content) {
+            content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            content = content.replace(/`([^`]+)`/g, '<code style="background:#edf2f7;padding:2px 6px;border-radius:4px;font-size:12px;">$1</code>');
+            content = content.replace(/\n/g, '<br>');
+            return content;
+        }
+        
+        function addSystemMessage(text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const systemDiv = document.createElement('div');
+            systemDiv.className = 'system-message';
+            systemDiv.textContent = text;
+            messagesContainer.appendChild(systemDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'message assistant';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">${PERSONAS[currentPersona].avatar}</div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+    </script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

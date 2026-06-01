@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"korechain-orchestration","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

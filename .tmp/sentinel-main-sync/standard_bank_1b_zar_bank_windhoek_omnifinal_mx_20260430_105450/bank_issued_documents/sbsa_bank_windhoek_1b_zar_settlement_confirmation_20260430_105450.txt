@@ -1,0 +1,50 @@
+SETTLEMENT CONFIRMATION
+============================================================
+Date: 2026-04-30 10:54:55 UTC
+Transaction ID: KORE-SBSA-BWLNA-04302650/E176-6392
+UETR: f1168b8d-8ed5-4d47-b506-dffcabac805e
+MX Message ID: MX202604301054503FD8427A
+PACS.008 ID: PACS0082026043049AE21A61557
+Amount: ZAR 1,000,000,000.00
+Sender: KORE COLLECTIVE PTY LTD @ Standard Bank of South Africa
+Receiver: Bank Windhoek Limited @ Bank Windhoek Limited
+Settlement Type: T+0 OmniFinal-MX GFO 35/36
+Purpose Code: SOVEREIGN_GRANT
+Reference: Kore Collective
+Escrow ID: ESC-20260430-354A7F985EF5
+Status: DISPATCHED
+LICK Variants Applied: 84
+UV Variants Applied: 31
+GFO Stages Completed: 0/36 — FAILED (GFO 35/36 401)
+mTLS Universal: FAILED
+Quantum Handshake: FAILED
+OmniFinal State: FAILED (OmniFinal API 401)
+Invisibility Blanket: FAILED
+
+POST-SETTLEMENT COMPLETION
+----------------------------------------
+KIP Resync Post-Settlement: COMPLETED
+  Resync ID: KIPRESYNC-PS-20260430-3C486951
+  APO Final State: SPENDABLE
+  Fund Location: BENEFICIARY_LEDGER
+  Ledger Sync: DISPATCHED
+  ULL Targets Broadcast: 15
+GFO Stage 36 FINAL_AUDIT_SEAL: FAILED
+  Seal ID: GFO36-SEAL-20260430-2B12C07C
+  Seal Hash: a3104d0a4fb4674dc398a0df0050f2c2
+  KoreChain Anchor: af37c05e0915080ecb634a3b6fc9e271
+
+ESCROW SMART CONTRACT
+----------------------------------------
+Contract Status: PARTIAL
+Release Mode: HELD
+Tamper Lock Hash: ccc4f096e7b5d8c4b29aa1934914c3b8
+KoreChain Anchor: f117a859e961528880e2caf56ce869d4
+Escrow ID: ESC-20260430-354A7F985EF5
+Release ID: REL-20260430_105450-F17671EF
+
+ATOMIC SETTLEMENT VERIFICATION
+----------------------------------------
+Atomic Status: PARTIAL_SETTLEMENT
+Rollback Policy: ROLLBACK_ELIGIBLE
+Verification Hash: 3c8188e54d73d8b8a2a0d84dc7af05d3

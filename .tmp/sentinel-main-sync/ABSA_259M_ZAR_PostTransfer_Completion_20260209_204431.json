@@ -1,0 +1,73 @@
+{
+  "operation": "POST_TRANSFER_COMPLETION_R259M_ZOLA_TAXI",
+  "transfer_id": "TX-202602092042570766",
+  "kore_id": "KORE-TXN-EF8123D9-1770669582",
+  "uetr": "95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0",
+  "vault_id": "KORE-VLT-624EAE0E-1051",
+  "results": {
+    "fund_release": {
+      "status": 200,
+      "body": "{\"success\":true,\"vaultId\":\"KORE-VLT-624EAE0E-1051\",\"releaseAmount\":0,\"currency\":\"ZAR\",\"koreId\":\"KORE-TXN-EF8123D9-1770669582\",\"timestamp\":\"2026-02-09T20:43:44.4118062Z\",\"status\":\"released\",\"message\":\"Vault funds released successfully\"}"
+    },
+    "dissolve_pairings": {
+      "status": 200,
+      "body": "{\"success\":true,\"vaultId\":\"KORE-VLT-624EAE0E-1051\",\"dissolvedPairings\":[\"card-pairings\",\"wallet-pairings\",\"bank-pairings\"],\"preservedAccounts\":[],\"koreId\":\"\",\"timestamp\":\"2026-02-09T20:43:44.4860073Z\",\"status\":\"dissolved\",\"message\":\"Vault pairings dissolved successfully\"}"
+    },
+    "master_vault_sync": {
+      "status": 404,
+      "body": ""
+    },
+    "ull_broadcast": {
+      "status": 200,
+      "body": "{\"koreId\":\"KORE-TXN-EF8123D9-1770669582\",\"status\":\"failed\",\"success\":false,\"broadcastedAt\":\"2026-02-09T20:43:44.6323911Z\",\"systemResults\":[{\"systemName\":\"KoreNetwork\",\"status\":\"broadcasted\",\"broadcastedAt\":\"2026-02-09T20:43:44.6342111Z\",\"messageId\":\"MSG-202602092043446342\",\"errorMessage\":null},{\"systemName\":\"KorePulse\",\"status\":\"broadcasted\",\"broadcastedAt\":\"2026-02-09T20:43:45.0146083Z\",\"messageId\":\"MSG-202602092043450146\",\"errorMessage\":null},{\"systemName\":\"KoreGuard\",\"status\":\"broadcasted\",\"b"
+    },
+    "reinstate_pairings": {
+      "status": 200,
+      "body": "{\"success\":true,\"vaultId\":\"KORE-VLT-624EAE0E-1051\",\"reinstatedPairings\":[\"card-pairings\",\"wallet-pairings\",\"bank-pairings\"],\"reinstateType\":\"FULL_REINSTATEMENT\",\"koreId\":\"\",\"timestamp\":\"2026-02-09T20:44:31.4684722Z\",\"status\":\"reinstated\",\"message\":\"Vault pairings reinstated successfully\"}"
+    },
+    "settlement_confirmation": {
+      "status": 401,
+      "body": ""
+    },
+    "kip_resync": {
+      "status": 500,
+      "body": ""
+    }
+  },
+  "timestamp": "2026-02-09T20:44:31.439884+00:00",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.142445+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.573467+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.858908+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.573467+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.573467+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.573467+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.573467+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

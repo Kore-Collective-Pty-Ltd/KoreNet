@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-403487ED
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260525115928-F30766E6-EMP-267344
+UETR          : 95c7a10e-fc14-43e0-9bea-8d99f60b4213
+To Account    : 1151854091
+Issued By     : Capitec Bank
+Bank Stamp    : Capitec Bank - STAMPED AND SEALED
+Connector     : 
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-05-25T17:10:55Z
+Entry Dir     : CREDIT
+Credit        : ZAR 818437.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-5B5C77B0B310
+API Seal      : SEAL-MT910-PAY-403487ED
+==============================================================================

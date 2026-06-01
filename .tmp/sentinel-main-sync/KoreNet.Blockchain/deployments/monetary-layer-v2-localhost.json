@@ -1,0 +1,26 @@
+{
+  "network": "localhost",
+  "chainId": 1337,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "treasury": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "attestor": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "collateralization_bps": 10000,
+  "legacy_fiat": {
+    "m1": "0x0000000000000000000000000000000000000000",
+    "m0": "0x0000000000000000000000000000000000000000"
+  },
+  "contracts": {
+    "ReserveAttestationRegistry": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "DissolutionClaimRegistry": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "KoreStableV2": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "KoreSovereignV2": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "MonetaryLayerV2": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+  },
+  "roles": {
+    "CONTROLLER_ROLE": "0x7b765e0e932d348852a6f810bfa1ab891e259123f02db8cdcde614c570223357",
+    "TREASURY_ROLE": "0xe1dcbdb91df27212a29bc27177c840cf2f819ecf2187432e1fac86c2dd5dfca9",
+    "ATTESTOR_ROLE": "0xa7e0cd0f2772b23ee4c329892293a6bd99d48c306b094d6d008c9a8bb8b731e4"
+  },
+  "timestamp": "2026-04-25T06:45:25.312Z"
+}

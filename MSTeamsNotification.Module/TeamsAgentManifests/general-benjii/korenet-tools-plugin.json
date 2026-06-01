@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as General Benjii (agentId: dbaca42b-7731-49d7-a7f9-9a7f594e5443). Set agentId='dbaca42b-7731-49d7-a7f9-9a7f594e5443' and senderAgentId='dbaca42b-7731-49d7-a7f9-9a7f594e5443' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-compliance-errors. Domain topics (receive events on): settlement.route.decided. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as General Benjii (agentId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823). Set agentId='4e87a6ca-db47-4fbe-ad55-f8633d2c1823' and senderAgentId='4e87a6ca-db47-4fbe-ad55-f8633d2c1823' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-compliance-errors. Domain topics (receive events on): settlement.route.decided. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

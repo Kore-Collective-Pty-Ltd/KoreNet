@@ -1,0 +1,15 @@
+apiVersion: v2
+name: korenet-ops
+description: KoreNet Ops Superstack - API, Workers, Dashboard
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - ops
+  - superstack
+  - connectors
+  - governance
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

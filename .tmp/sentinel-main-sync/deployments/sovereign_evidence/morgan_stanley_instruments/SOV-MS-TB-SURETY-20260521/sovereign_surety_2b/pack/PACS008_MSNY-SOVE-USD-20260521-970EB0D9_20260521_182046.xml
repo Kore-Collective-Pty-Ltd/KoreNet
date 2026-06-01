@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-MSNY-SOVE-USD-20260521-970EB0D9-20260521_182046</MsgId>
+      <CreDtTm>2026-05-21T18:20:46</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>c51f5bb4-3efa-4434-8e94-6321b2f74136</EndToEndId>
+        <UETR>c51f5bb4-3efa-4434-8e94-6321b2f74136</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">2000000000</IntrBkSttlmAmt>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

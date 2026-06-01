@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-MSG-0923DBF8CF66</MsgId>
+      <CreDtTm>2026-01-14T11:33:03.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>SWIFT</Cd>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>GPI-20260114-2AD6</InstrId>
+        <EndToEndId>KORE-TXN-9DF37090-26011411</EndToEndId>
+        <UETR>DC2B3F93-5FB6-42BB-BA6A-F5A68A944F58</UETR>
+        <TxId>GPI-20260114-2AD6</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>INST</Cd>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">90000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-01-14T11:33:03.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="USD">90000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+          <Nm>Citibank N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>WHITUS44</BICFI>
+          <Nm>Hancock Whitney Bank</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Citibank Treasury Account - Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <AdrLine>388 Greenwich Street, New York, NY 10013, United States</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>CITI-TREASURY-VAULT-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>WHITUS44</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Millicent Bozeman</Nm>
+        <PstlAdr>
+          <AdrLine>United States</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr><Id>0072493438</Id></Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Millicent Bozeman Personal Transfer</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-9DF37090-26011411</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

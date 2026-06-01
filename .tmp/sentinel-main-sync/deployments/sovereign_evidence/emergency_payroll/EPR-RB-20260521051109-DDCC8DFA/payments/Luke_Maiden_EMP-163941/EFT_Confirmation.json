@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "documentType": "PASA_EFT_CONFIRMATION",
+  "documentId": "EFT-CC866214",
+  "bankSide": "sender",
+  "uetr": "bac10747-94d7-42c8-a057-38fc6fdfbfe6",
+  "koreId": "EPR-EPR-RB-20260521051109-DDCC8DFA-EMP-163941",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "25120.00",
+  "currency": "EUR",
+  "beneficiaryName": "Luke Maiden",
+  "transactionRef": "IBAN-AMD-AUTO-EMP-163941",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T05:12:28Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-CC866214",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "acac47a42088414e684a96ac6c62b499ecc16f250844a3fe629af9a0bb6651e9",
+    "lickVersion": "V6"
+  },
+  "messageType": "PASA_199"
+}

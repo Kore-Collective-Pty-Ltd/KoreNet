@@ -1,0 +1,40 @@
+# Universal Node - Multi-Chain Blockchain Node
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080 50051 9090
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
+RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
+
+# Copy source code
+COPY . .
+WORKDIR "/src/UniversalBridges.Service"
+RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Install required packages
+RUN apt-get update && apt-get install -y \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set environment variables
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
+ENV ENABLE_GRPC=true
+ENV ENABLE_HTTP2=true
+ENV SERVICE_TYPE=universal-node
+ENV MULTI_CHAIN_SYNC=fast
+ENV SUPERSONIC_SYNC=enabled
+
+ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]

@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-2D643DC5
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260521144955-8BB72F9D-EMP-784656
+UETR          : da8e27ea-3c55-48d6-9514-27b93c6bc613
+To Account    : NL74INGB0005527979
+Issued By     : ING Bank The Netherlands
+Bank Stamp    : ING Bank The Netherlands - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-05-21T14:52:15Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-DA8E27EA-RCVR
+:25:NL74INGB0005527979
+:28C:00001/001
+:60F:CEUR0,00
+:61:260521C25996,00NTRFNONREF//IBAN-AMD-AUTO-EMP-784656
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-05
+     /EMP/EMP-784656
+     /T0SETTL/CONFIRMED
+:62F:CEUR25996,00
+
+Statement No  : STM950-PAY-20260521-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-B3C17310098D
+API Seal      : SEAL-MT950-PAY-2D643DC5
+==============================================================================

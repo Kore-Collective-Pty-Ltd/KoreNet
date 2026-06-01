@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-6AF61F9D",
+  "bankSide": "sender",
+  "uetr": "8dc2841d-b4af-4e4a-8b6f-b2768837bb02",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-671624",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62348851503",
+  "beneficiaryAccountNumber": "62348851503",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "822200.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Victor Mudau",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-671624",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:52:03Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6AF61F9D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f87e8cbafcddb321e0ab2d5528056a80f63d87ed589f13d165b23f2ac82f4f8b",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -1,0 +1,95 @@
+{
+  "generated": "2026-05-03T02:23:10.825324+00:00",
+  "master_workflow_id": "FNB-INF-NOMFC-GFO777-20260503_020843-A5299CAF",
+  "total_legs": 5,
+  "total_steps_passed": 50,
+  "total_steps": 50,
+  "all_passed": true,
+  "legs": {
+    "LEG-1-DRAWDOWN": {
+      "bank_docs": {
+        "pop": "POP-20260503022301-8607FD",
+        "deposit-slip": "DS-20260503022301-28734A",
+        "release-notes": "RN-20260503022302-DB543A",
+        "mt103-confirmation": "MT103-20260503022302-F67760",
+        "wire-confirmation": "WC-20260503022302-8252B1",
+        "compliance-certificate": "CC-20260503-57A5B4CC",
+        "remittance-advice": "RA-20260503022303-EF33A5",
+        "postpaymentreport": "KORE-202605030223033416"
+      },
+      "unity_view": "CC-20260503022302-LEG-1-DRAWDOWN",
+      "final_pack": "FINAL_PACK_FIRNZAJJ_The_4One7_Movement_N_20260503021025.pdf",
+      "zip": "/home/ubuntu/repos/KoreNet/per_payment_zips_20260503/LEG-1-DRAWDOWN_SOVEREIGN_PACK.zip",
+      "zip_size": 44588,
+      "file_count": 10
+    },
+    "LEG-2A-DIXON": {
+      "bank_docs": {
+        "pop": "POP-20260503022303-31B795",
+        "deposit-slip": "DS-20260503022303-AEBC79",
+        "release-notes": "RN-20260503022304-FA60C3",
+        "mt103-confirmation": "MT103-20260503022304-62007C",
+        "wire-confirmation": "WC-20260503022304-2596B1",
+        "compliance-certificate": "CC-20260503-1884FE10",
+        "remittance-advice": "RA-20260503022305-23E4A7",
+        "postpaymentreport": "KORE-202605030223053611"
+      },
+      "unity_view": "CC-20260503022304-LEG-2A-DIXON",
+      "final_pack": "FINAL_PACK_FIRNZAJJ_Dixon_Attorneys_20260503021208.pdf",
+      "zip": "/home/ubuntu/repos/KoreNet/per_payment_zips_20260503/LEG-2A-DIXON_SOVEREIGN_PACK.zip",
+      "zip_size": 44349,
+      "file_count": 10
+    },
+    "LEG-2B-BW-MAIDEN": {
+      "bank_docs": {
+        "pop": "POP-20260503022305-7EBB3F",
+        "deposit-slip": "DS-20260503022305-D46A32",
+        "release-notes": "RN-20260503022306-69B78E",
+        "mt103-confirmation": "MT103-20260503022306-6534A1",
+        "wire-confirmation": "WC-20260503022306-154AB4",
+        "compliance-certificate": "CC-20260503-B443F030",
+        "remittance-advice": "RA-20260503022307-CE199D",
+        "postpaymentreport": "KORE-202605030223073602"
+      },
+      "unity_view": "CC-20260503022306-LEG-2B-BW-MAIDEN",
+      "final_pack": "FINAL_PACK_FIRNZAJJ_BW_Maiden_20260503021351.pdf",
+      "zip": "/home/ubuntu/repos/KoreNet/per_payment_zips_20260503/LEG-2B-BW-MAIDEN_SOVEREIGN_PACK.zip",
+      "zip_size": 44413,
+      "file_count": 10
+    },
+    "LEG-2C-KORECHAIN": {
+      "bank_docs": {
+        "pop": "POP-20260503022307-8CC7A9",
+        "deposit-slip": "DS-20260503022307-BFE24E",
+        "release-notes": "RN-20260503022308-1890B9",
+        "mt103-confirmation": "MT103-20260503022308-4265F7",
+        "wire-confirmation": "WC-20260503022308-9C4029",
+        "compliance-certificate": "CC-20260503-0C3EEEB6",
+        "remittance-advice": "RA-20260503022309-FD1E0D",
+        "postpaymentreport": "KORE-202605030223093563"
+      },
+      "unity_view": "CC-20260503022308-LEG-2C-KORECHAIN",
+      "final_pack": "FINAL_PACK_FIRNZAJJ_KoreChain_Pty_Ltd_20260503021534.pdf",
+      "zip": "/home/ubuntu/repos/KoreNet/per_payment_zips_20260503/LEG-2C-KORECHAIN_SOVEREIGN_PACK.zip",
+      "zip_size": 44559,
+      "file_count": 10
+    },
+    "LEG-2D-IBUTHO": {
+      "bank_docs": {
+        "pop": "POP-20260503022309-4D9871",
+        "deposit-slip": "DS-20260503022309-E9E9C2",
+        "release-notes": "RN-20260503022310-7F2DF0",
+        "mt103-confirmation": "MT103-20260503022310-04B991",
+        "wire-confirmation": "WC-20260503022310-466AFB",
+        "compliance-certificate": "CC-20260503-E5EB0B86",
+        "remittance-advice": "RA-20260503022311-743865",
+        "postpaymentreport": "KORE-202605030223113609"
+      },
+      "unity_view": "CC-20260503022310-LEG-2D-IBUTHO",
+      "final_pack": "FINAL_PACK_FIRNZAJJ_Ibutho_Defence_Techn_20260503021716.pdf",
+      "zip": "/home/ubuntu/repos/KoreNet/per_payment_zips_20260503/LEG-2D-IBUTHO_SOVEREIGN_PACK.zip",
+      "zip_size": 44711,
+      "file_count": 10
+    }
+  }
+}

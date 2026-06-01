@@ -1,0 +1,35 @@
+bank:
+  name: "Discovery Bank Limited"
+  swiftCode: "DISCZAJJ"
+  branchCode: "679000"
+  country: "ZA"
+  currency: "ZAR"
+  jurisdiction: "SARB"
+  riskClass: "HIGH"
+  slaPostingMaxHours: 2
+  earlyEscalationEnabled: true
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "DIGITAL_RETAIL"
+  complianceLevel: "TIER_2_DIGITAL"
+  weeklyLimit: 100000000.00
+  dailyLimit: 25000000.00
+  singleTransactionLimit: 5000000.00
+  multiSigThreshold: 2
+
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+  - type: "EFT"
+    enabled: true
+  - type: "SASWITCH"
+    enabled: true
+
+regulators:
+  - "SARB"
+  - "FSCA"
+
+branding:
+  primaryColorHex: "#FF6600"
+  secondaryColorHex: "#FFFFFF"

@@ -1,0 +1,3562 @@
+{
+  "execution_id": "OMEGA-INFINITY-20251129_080847-2D867597",
+  "record_count": 79,
+  "all_spendable": true,
+  "records": [
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-DB138B64",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727372+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727376+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727378+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727380+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727383+00:00"
+    },
+    {
+      "transaction_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727389+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727391+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727393+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727395+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727398+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727402+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727404+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727406+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727408+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727410+00:00"
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "beneficiary_name": "FNB Commercial Account",
+      "account_number": "62176919896",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "uetr": "be477db5-7331-405e-8b54-e647968af669",
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727414+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727416+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727417+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727419+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727421+00:00"
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-CF8986E8",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727425+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727427+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727429+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727430+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727433+00:00"
+    },
+    {
+      "transaction_id": "OKX_50BTC_1761688046",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": "KORE-1761688046-50BTC-OKX-TRANSFER",
+      "uetr": null,
+      "original_status": "STAGED_FOR_EXECUTION",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727436+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727439+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727440+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727442+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727444+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-020D503C",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727448+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727450+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727451+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727453+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727455+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727462+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727464+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727466+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727467+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727469+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727473+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727474+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727476+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727478+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727480+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727483+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727485+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727487+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727489+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727491+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727494+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727496+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727498+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727500+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727502+00:00"
+    },
+    {
+      "transaction_id": "OKX_50BTC_UNIVERSAL_1761689032",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": "KORE-1761689032-50BTC-OKX-UNIVERSAL",
+      "uetr": null,
+      "original_status": "QUEUED_FOR_UNIVERSAL_BRIDGE",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727505+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727507+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727509+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727511+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727513+00:00"
+    },
+    {
+      "transaction_id": "S2S-1.7T-EUR-MAHKOTA-20251029212248",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727516+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727518+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727519+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727521+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727523+00:00"
+    },
+    {
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727526+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727528+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727530+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727532+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727534+00:00"
+    },
+    {
+      "transaction_id": "ESC-FARGO-Commodities-Tr-20251112-8C117E5C",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727537+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727539+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727541+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727542+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727545+00:00"
+    },
+    {
+      "transaction_id": "ESC-SM-ASSAM-20251112-C7B6CCF2",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727548+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727549+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727551+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727553+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727555+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727558+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727560+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727562+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727563+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727566+00:00"
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-02DEB0A9",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727569+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727571+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727572+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727574+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727576+00:00"
+    },
+    {
+      "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727579+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727581+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727583+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727585+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727587+00:00"
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727590+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727592+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727594+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727596+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727598+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727601+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727603+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727605+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727606+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727608+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727611+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727613+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727615+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727617+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727619+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727622+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727624+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727626+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727627+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727630+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727633+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727634+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727636+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727638+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727640+00:00"
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-7ECE9301",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727643+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727645+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727647+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727648+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727651+00:00"
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727654+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727656+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727657+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727659+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727661+00:00"
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "beneficiary_name": "FNB Commercial Account",
+      "account_number": "62176919896",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727664+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727666+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727668+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727670+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727672+00:00"
+    },
+    {
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-083D103F",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727676+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727678+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727679+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727681+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727683+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727686+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727688+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727690+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727692+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727694+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727697+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727699+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727701+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727703+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727705+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727708+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727710+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727711+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727713+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727715+00:00"
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-B3F86FE8",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727719+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727720+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727722+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727724+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727726+00:00"
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-14C35DF8",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727730+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727732+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727734+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727736+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727738+00:00"
+    },
+    {
+      "transaction_id": "ESC-SM-ASSAM-20251112-BBD75EE3",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727741+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727743+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727745+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727746+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727749+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727752+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727754+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727756+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727758+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727760+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727763+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727765+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727766+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727768+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727770+00:00"
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-A1CBD210",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727773+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727775+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727777+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727779+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727781+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-008F900F",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727784+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727786+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727787+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727789+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727791+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727794+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727796+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727798+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727800+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727802+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-C3D119D1",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727805+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727807+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727809+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727810+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727812+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727815+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727817+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727819+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727822+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727824+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "beneficiary_name": "",
+      "account_number": "",
+      "kore_id": null,
+      "uetr": null,
+      "original_status": "PENDING",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727827+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727829+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727831+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727832+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727835+00:00"
+    },
+    {
+      "transaction_id": "TXN-4DFEE507",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/14ef445a-a9c6-4e51-bd7e-ba7945194aa9",
+      "uetr": "9058bdc5-9f01-447b-ba17-c9c51f98d43d",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727838+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727840+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727841+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727843+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727845+00:00"
+    },
+    {
+      "transaction_id": "TXN-43453AEC",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/e65f64f7-4c14-4dd6-9f6d-50007a3c1a01",
+      "uetr": "3c7dc776-3a76-427c-94f3-d42287a978b9",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727849+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727850+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727852+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727854+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727856+00:00"
+    },
+    {
+      "transaction_id": "TXN-B1FD59E2",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/fb0223bf-2e27-4140-ad42-ffc814d31658",
+      "uetr": "c7d38d18-58c3-4e9d-9603-1caee578676b",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727859+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727861+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727863+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727865+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727867+00:00"
+    },
+    {
+      "transaction_id": "TXN-1A076E5E",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/4af92b27-287c-4f7e-a95d-19f1c816cad1",
+      "uetr": "a029853e-b511-4da7-975d-dad7fa7a6d5e",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727870+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727872+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727874+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727875+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727878+00:00"
+    },
+    {
+      "transaction_id": "TXN-5B0AC4E8",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/687e8559-a2da-4491-b49a-2e36764c069a",
+      "uetr": "4232c77f-cdc6-4cee-878d-9a5551ac39e8",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727881+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727882+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727884+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727886+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727888+00:00"
+    },
+    {
+      "transaction_id": "TXN-CEFD0D6B",
+      "beneficiary_name": "Dixon Attorneys",
+      "account_number": "63042640359",
+      "kore_id": "29112508/552dfe84-9331-4db2-93ea-6e0660f6dc41",
+      "uetr": "ec8c34ef-c9bb-48cd-95d7-e515b377a604",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727891+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727893+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727895+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727897+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727899+00:00"
+    },
+    {
+      "transaction_id": "TXN-B1BCA7D3",
+      "beneficiary_name": "CAPITEC ACCOUNT HOLDER",
+      "account_number": "1560706447",
+      "kore_id": "29112508/8e119260-bc78-4450-8a89-b42ffc33b1c9",
+      "uetr": "0e5039a5-93e7-4b8f-b0df-67cd5e615f53",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727902+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727904+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727906+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727907+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727909+00:00"
+    },
+    {
+      "transaction_id": "CAPITEC-ZAR-04D84121",
+      "beneficiary_name": "Sample Beneficiary",
+      "account_number": "1560706447",
+      "kore_id": "29112508/1bd448cc-383a-4005-b92f-4a38057b1b70",
+      "uetr": "712387a8-302d-47c4-9f41-7015690dd51b",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727912+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727914+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727916+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727918+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727920+00:00"
+    },
+    {
+      "transaction_id": "TXN-28851D6F",
+      "beneficiary_name": "NEDBANK ACCOUNT HOLDER",
+      "account_number": "1317594924",
+      "kore_id": "29112508/93f93825-68ab-49b0-b7d1-7049c631837e",
+      "uetr": "bdc9ca6c-ab82-4b7e-b763-7b86b37ee243",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727923+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727925+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727927+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727928+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727930+00:00"
+    },
+    {
+      "transaction_id": "ABSA_001",
+      "beneficiary_name": "ABSA ACCOUNT HOLDER",
+      "account_number": "220405328",
+      "kore_id": "29112508/d2bf49f9-1615-4509-82ca-d8a866066a1c",
+      "uetr": "361dbf29-8428-41c9-be0c-b7ca5b035eed",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727933+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727935+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727937+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727939+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727941+00:00"
+    },
+    {
+      "transaction_id": "TXN-9554FD9C",
+      "beneficiary_name": "MEDIA LAW",
+      "account_number": "138135116634",
+      "kore_id": "29112508/c28129ac-cc58-4ce3-81ee-0e4d8b23b1a5",
+      "uetr": "1fb81797-030d-44b5-8fa3-ed5c06832a15",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727944+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727946+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727948+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727949+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727952+00:00"
+    },
+    {
+      "transaction_id": "TXN-E98CA0EA",
+      "beneficiary_name": "INFINITE POWER SYSTEMS",
+      "account_number": "138135116634",
+      "kore_id": "29112508/54ace012-b523-446d-ad43-b6b0712af1bb",
+      "uetr": "5baf8822-8b74-4347-a704-283f629a60eb",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727955+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727957+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727959+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727960+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727963+00:00"
+    },
+    {
+      "transaction_id": "TXN-E653C0DC",
+      "beneficiary_name": "LUKE LY",
+      "account_number": "BE14 9670 5665 0083",
+      "kore_id": "29112508/84240c20-4583-42eb-acbc-309c70415fb4",
+      "uetr": "07077580-1a1a-4c59-b710-c5835b9617b3",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727966+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727968+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727969+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727971+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727973+00:00"
+    },
+    {
+      "transaction_id": "WISE_001",
+      "beneficiary_name": "LUKE LY",
+      "account_number": "BE14 9670 5665 0083",
+      "kore_id": "29112508/3b3c29c1-d053-4f91-85d0-db7f5c97a198",
+      "uetr": "eee16cda-3d16-400a-b194-9b1b80b5db8c",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727976+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727978+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727980+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727982+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727984+00:00"
+    },
+    {
+      "transaction_id": "WISE-Z-SHEIKH",
+      "beneficiary_name": "ZAHEER SHEIKH",
+      "account_number": "GB13TRWI23080192461400",
+      "kore_id": "29112508/99eab07b-42a6-4420-8dc8-352a5eb0058b",
+      "uetr": "2a7aea85-93e8-4aa4-9c67-7f96e457983b",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727987+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727989+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727991+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.727992+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.727995+00:00"
+    },
+    {
+      "transaction_id": "EMIRATES-5M",
+      "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account_number": "3708501517102",
+      "kore_id": "29112508/727a2bbe-92ad-4ef5-aadb-353b83f3fdb9",
+      "uetr": "3111f6d8-d8f0-4719-9def-be08f00354c3",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728004+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728006+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728007+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728009+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728012+00:00"
+    },
+    {
+      "transaction_id": "EMIRATES-19M",
+      "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account_number": "3708501517102",
+      "kore_id": "29112508/0db58207-e56a-4917-a10d-c17ace05d23b",
+      "uetr": "d8e6f178-5911-468d-9ac0-6c47e7fdc96a",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728014+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728016+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728018+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728020+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728022+00:00"
+    },
+    {
+      "transaction_id": "EMIRATES-5B",
+      "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account_number": "3708501517102",
+      "kore_id": "29112508/5950197a-fd83-4440-8c18-9b319021d969",
+      "uetr": "f5cb3963-7db2-4d19-820b-08dba9fcb1ec",
+      "original_status": "CANCELLED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728025+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728027+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728029+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728031+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728033+00:00"
+    },
+    {
+      "transaction_id": "EMIRATES-9B-ZAR",
+      "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account_number": "3708501517102",
+      "kore_id": "29112508/3def5f56-32d0-4f84-9c16-ad7c2ceb82de",
+      "uetr": "245894e2-df5d-4c85-96d5-718c5cba981c",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728036+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728038+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728040+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728041+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728044+00:00"
+    },
+    {
+      "transaction_id": "HSBC-HK-15B",
+      "beneficiary_name": "LINGLAN GROUP LIMITED",
+      "account_number": "124410986388",
+      "kore_id": "29112508/f21c469d-6866-4cd1-a31f-7c7e04cf5ec4",
+      "uetr": "bb8cf1f6-8864-43e0-97fb-b7a031819fb3",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728047+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728048+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728050+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728052+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728054+00:00"
+    },
+    {
+      "transaction_id": "BOC-HK-100M",
+      "beneficiary_name": "MSTAR BOC HK Institutional Account",
+      "account_number": "MSTAR-BOC-HK-100M-USD",
+      "kore_id": "29112508/8f0c880c-4a04-4ee5-980b-b2e3c9e33a8c",
+      "uetr": "40a4fb87-6e1b-49c7-ac71-bb83b8a06210",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728057+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728059+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728061+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728062+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728065+00:00"
+    },
+    {
+      "transaction_id": "TXN-FD4303E2",
+      "beneficiary_name": "FOUNDATION THE ONE AND ONLY STAR",
+      "account_number": "CH6108735628900000402",
+      "kore_id": "29112508/b90e848e-1c26-43c3-a20c-31bff1bc7c27",
+      "uetr": "deeef953-29b0-477f-a2fb-4307d6bddcca",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728068+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728069+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728071+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728073+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728075+00:00"
+    },
+    {
+      "transaction_id": "TXN-12A07449",
+      "beneficiary_name": "EMIRATES BANK",
+      "account_number": "EMIRATES-NBD-001",
+      "kore_id": "29112508/22f34385-78f0-4eaf-9818-adba42b8a1e1",
+      "uetr": "aa578c01-85bb-42da-b612-252375fdf19f",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728078+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728080+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728082+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728083+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728086+00:00"
+    },
+    {
+      "transaction_id": "TXN-0DC929CB",
+      "beneficiary_name": "EMIRATES BANK",
+      "account_number": "EMIRATES-NBD-002",
+      "kore_id": "29112508/78632f73-6d2b-45a8-9d44-d14d39579aae",
+      "uetr": "8c196403-5ee8-4539-a062-c0bc7f377286",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728090+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728092+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728094+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728096+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728098+00:00"
+    },
+    {
+      "transaction_id": "TXN-BCB07733",
+      "beneficiary_name": "EMIRATES BANK",
+      "account_number": "EMIRATES-NBD-003",
+      "kore_id": "29112508/f2fd4e91-3e52-440f-a184-782df397e873",
+      "uetr": "3b70cafc-aed3-41f3-b110-1a79ddfebb08",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728101+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728103+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728104+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728106+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728108+00:00"
+    },
+    {
+      "transaction_id": "TXN-A040448E",
+      "beneficiary_name": "DUBAI ISLAMIC BANK",
+      "account_number": "DIB-001",
+      "kore_id": "29112508/c47762fd-5fe3-4bcb-bb10-4785cbd26530",
+      "uetr": "6af3491b-f146-4b23-ad04-b77a166dce8e",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728111+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728113+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728115+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728117+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728119+00:00"
+    },
+    {
+      "transaction_id": "FAB_001",
+      "beneficiary_name": "HUMAID AHMED MOHAMED H. K. ALAJMANI",
+      "account_number": "1011001068117029",
+      "kore_id": "29112508/8320f306-2784-4180-bf2f-7d9562b74e6e",
+      "uetr": "f3a1983e-3e4e-46e0-b127-26cd1e01a12e",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728122+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728123+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728125+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728127+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728283+00:00"
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "beneficiary_name": "Hire One Vet",
+      "account_number": "701988997",
+      "kore_id": "29112508/8fe7a56d-1efd-4f4e-8172-6a2a258a6464",
+      "uetr": "571f84ef-7610-4581-8aff-8828fd137a04",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728289+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728291+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728293+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728295+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728297+00:00"
+    },
+    {
+      "transaction_id": "REALSUNNEX-100M-USD",
+      "beneficiary_name": "Real Sunnex",
+      "account_number": "",
+      "kore_id": "29112508/cb1d69c0-a3bb-47ee-85ac-175bfaeaf0dd",
+      "uetr": "e5d541e9-935d-4218-add9-9d22d7d29d9f",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728300+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728302+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728304+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728306+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728308+00:00"
+    },
+    {
+      "transaction_id": "REALSUNNEX-10M-USD",
+      "beneficiary_name": "Real Sunnex",
+      "account_number": "",
+      "kore_id": "29112508/9944db2c-9b9d-4242-82de-1dd4c03fb511",
+      "uetr": "2e51d240-7581-4465-a828-8317c306951b",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728311+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728313+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728315+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728317+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728319+00:00"
+    },
+    {
+      "transaction_id": "REALSUNNEX-25M-USD",
+      "beneficiary_name": "Real Sunnex",
+      "account_number": "",
+      "kore_id": "29112508/65e46d01-3251-4872-ba96-742d97edb736",
+      "uetr": "0e6c84eb-271d-435a-8f9f-ab00e421271e",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728322+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728324+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728326+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728328+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728330+00:00"
+    },
+    {
+      "transaction_id": "ABNAMRO-ESWART-10M-EUR",
+      "beneficiary_name": "E Swart",
+      "account_number": "",
+      "kore_id": "29112508/c0327d70-445c-42a0-8ea3-a494dcb28ec7",
+      "uetr": "198a025a-c836-4ee5-a02e-822673638e73",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728334+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728336+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728338+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728339+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728342+00:00"
+    },
+    {
+      "transaction_id": "LWT-TRUST-150M-ZAR",
+      "beneficiary_name": "LWT Trust",
+      "account_number": "",
+      "kore_id": "29112508/f38cdc26-69f2-4f08-bf27-968c5e2780b8",
+      "uetr": "2b2438b4-f0cb-4679-8c10-d0c1d7e50338",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728345+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728347+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728348+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728350+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728352+00:00"
+    },
+    {
+      "transaction_id": "WILLIAMS-HUNT-25M-ZAR",
+      "beneficiary_name": "Williams Hunt",
+      "account_number": "",
+      "kore_id": "29112508/32440bcb-8014-4c95-836f-fcc7e4064959",
+      "uetr": "48121c2a-68fd-4a87-b735-b06803042c80",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728355+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728357+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728359+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728361+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728363+00:00"
+    },
+    {
+      "transaction_id": "SIDDLE-NOORD-35M-ZAR",
+      "beneficiary_name": "Siddle Noord",
+      "account_number": "",
+      "kore_id": "29112508/c2ae3e47-2c01-46d5-856f-bc2036b46e26",
+      "uetr": "bcbeca39-b1fb-41e3-842a-83f6ad9167d6",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728366+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728367+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728369+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728371+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728373+00:00"
+    },
+    {
+      "transaction_id": "JERONEN-VDB-1M-ZAR",
+      "beneficiary_name": "Jeronen van der Byl",
+      "account_number": "",
+      "kore_id": "29112508/3cd16024-8986-42b3-85d5-6b4087f3bc9e",
+      "uetr": "649fca7b-f554-4e54-b26a-240eae12bbd8",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728377+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728379+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728381+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728383+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728385+00:00"
+    },
+    {
+      "transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M",
+      "beneficiary_name": "Nombulelo",
+      "account_number": "",
+      "kore_id": "29112508/885de484-046d-44dc-9ccd-e74b12dc6fc3",
+      "uetr": "d3e93d46-cc22-4a97-bfb4-d3442db8fe74",
+      "original_status": "COMPLETED",
+      "apo_pipeline": {
+        "VISIBLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728388+00:00",
+          "common_account_arrival": true,
+          "nostro_pull": false
+        },
+        "DEPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728390+00:00",
+          "ledger_merge": true
+        },
+        "AVAILABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728392+00:00",
+          "balance_confirmed": true
+        },
+        "SPENDABLE": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-11-29T08:08:47.728393+00:00",
+          "funds_released": true,
+          "client_portal_visible": true
+        }
+      },
+      "final_apo_status": "SPENDABLE",
+      "hold_overrides_applied": [
+        "fraud_hold",
+        "aml_review",
+        "treasury_lock",
+        "settlement_only",
+        "ledger_premerge",
+        "fraud_pending",
+        "aml_hold",
+        "internal_review",
+        "treasury_restriction"
+      ],
+      "enforcement_timestamp": "2025-11-29T08:08:47.728396+00:00"
+    }
+  ]
+}

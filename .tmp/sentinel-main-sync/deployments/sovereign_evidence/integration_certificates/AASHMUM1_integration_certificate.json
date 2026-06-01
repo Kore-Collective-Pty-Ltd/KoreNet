@@ -1,0 +1,11 @@
+{
+  "certificateId": "INT-CERT-AASHMUM1-40C0B031",
+  "swiftCode": "AASHMUM1",
+  "institutionName": "AFRICAN ALLIANCE STOCKBROKING HOLDINGS LIMITED",
+  "generatedAt": "2026-05-21T19:51:08.280633+00:00",
+  "ok8of8": true,
+  "gatesSignedCount": 8,
+  "correlationId": "SOV-BICDIR-AASHMUM1-8955F2A8648C",
+  "stub": true,
+  "note": "Integration certificate stub \u2014 run generate_integration_certificates for full HTML"
+}

@@ -1,0 +1,154 @@
+{
+  "timestamp": "2025-11-11T01:49:51.868893",
+  "production_mode": true,
+  "total_created": 0,
+  "total_failed": 29,
+  "created_vaults": [],
+  "failed_vaults": [
+    {
+      "type": "institutional",
+      "name": "Ghana Commercial Bank",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Standard Bank South Africa",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Emirates NBD",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Barclays UK",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "JPMorgan Chase",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Deutsche Bank",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Access Bank Nigeria",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "Kenya Commercial Bank",
+      "reason": "API request failed"
+    },
+    {
+      "type": "institutional",
+      "name": "National Bank of Egypt",
+      "reason": "API request failed"
+    },
+    {
+      "type": "sovereign",
+      "name": "South African Reserve Bank Sovereign Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "sovereign",
+      "name": "Bank of Ghana Sovereign Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "sovereign",
+      "name": "Central Bank of UAE Sovereign Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "sovereign",
+      "name": "Bank of England Sovereign Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "sovereign",
+      "name": "Federal Reserve Sovereign Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "exchange",
+      "name": "VALR Exchange Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "exchange",
+      "name": "Luno Exchange Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "exchange",
+      "name": "Binance Exchange Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "exchange",
+      "name": "Forex Exchange Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "mirror",
+      "name": "Ethereum Mirror Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "mirror",
+      "name": "Polygon Mirror Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "mirror",
+      "name": "Bitcoin Mirror Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "mirror",
+      "name": "Tron Mirror Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "ultra",
+      "name": "Ultra Vault Alpha",
+      "reason": "API request failed"
+    },
+    {
+      "type": "ultra",
+      "name": "Ultra Vault Beta",
+      "reason": "API request failed"
+    },
+    {
+      "type": "ultra",
+      "name": "Ultra Vault Gamma",
+      "reason": "API request failed"
+    },
+    {
+      "type": "system",
+      "name": "Settlement System Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "system",
+      "name": "Treasury System Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "system",
+      "name": "Compliance System Vault",
+      "reason": "API request failed"
+    },
+    {
+      "type": "system",
+      "name": "Escrow System Vault",
+      "reason": "API request failed"
+    }
+  ]
+}

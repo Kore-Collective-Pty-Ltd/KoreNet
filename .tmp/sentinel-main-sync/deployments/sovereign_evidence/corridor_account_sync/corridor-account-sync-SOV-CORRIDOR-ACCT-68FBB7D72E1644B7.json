@@ -1,0 +1,790 @@
+{
+  "correlationId": "SOV-CORRIDOR-ACCT-68FBB7D72E1644B7",
+  "timestamp": "2026-05-25T14:02:15.774643+00:00",
+  "apiBase": "https://api.korenet.cloud",
+  "sovereignHealthOk": true,
+  "nostroBulkOk": true,
+  "nostroBulkCount": 16,
+  "corridorCount": 28,
+  "withAccount": 18,
+  "stubPending": 10,
+  "registryPath": "config\\corridors\\corridor-bank-accounts.json",
+  "apply": {
+    "path": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\vaults\\sovereign-activated-corridor-vault-pairing.yaml",
+    "changeCount": 6,
+    "changes": [
+      {
+        "swift": "ABSAZAJJ",
+        "field": "account_ref",
+        "from": "4110296083",
+        "to": "4089632001",
+        "source": "open_banking_institution"
+      },
+      {
+        "swift": "ABSAZAJJ",
+        "field": "account_ref",
+        "from": "4110296083",
+        "to": "4089632001",
+        "source": "open_banking_institution"
+      },
+      {
+        "swift": "CBZAZAJJ",
+        "field": "account_ref",
+        "from": "",
+        "to": "6789101001",
+        "source": "open_banking_institution"
+      },
+      {
+        "swift": "CBZAZAJJ",
+        "field": "bic_remediation",
+        "from": "TABORAZJ",
+        "to": "CBZAZAJJ"
+      },
+      {
+        "swift": "EBILAEAD",
+        "field": "bic_remediation",
+        "from": "EABORAED",
+        "to": "EBILAEAD"
+      },
+      {
+        "swift": "TRWIGB22",
+        "field": "account_ref",
+        "from": "WISE-SPV-5B-GBP-001",
+        "to": "92461400",
+        "source": "open_banking_institution"
+      }
+    ]
+  },
+  "corridors": {
+    "ABNGZAJJ": {
+      "bank": "",
+      "accountNumber": "4105060001",
+      "currency": "ZAR",
+      "source": "config_existing",
+      "stub": false
+    },
+    "ABSAZAJJ": {
+      "bank": "Absa Bank",
+      "accountNumber": "4089632001",
+      "currency": "ZAR",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "AFRCZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "BARCGB22": {
+      "bank": "",
+      "accountNumber": "20456789",
+      "currency": "GBP",
+      "source": "config_existing",
+      "stub": false
+    },
+    "BIDVZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "BKCHCNBJ": {
+      "bank": "",
+      "accountNumber": "1560706447",
+      "currency": "CNY",
+      "source": "config_existing",
+      "stub": false
+    },
+    "BPMOIT22": {
+      "bank": "",
+      "accountNumber": "IT60X0538712900000000123456",
+      "currency": "EUR",
+      "source": "config_existing",
+      "stub": false
+    },
+    "CABLZAJJ": {
+      "bank": "",
+      "accountNumber": "1560706447",
+      "currency": "ZAR",
+      "source": "config_existing",
+      "stub": false
+    },
+    "CBZAZAJJ": {
+      "bank": "TymeBank Limited",
+      "accountNumber": "6789101001",
+      "currency": "ZAR",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "CHASUS33": {
+      "bank": "JPMorgan Chase Bank, N.A.",
+      "accountNumber": "595097828",
+      "currency": "USD",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "CITIUS33": {
+      "bank": "Citibank, N.A.",
+      "accountNumber": "10958274",
+      "currency": "USD",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "EBILAEAD": {
+      "bank": "",
+      "accountNumber": "1017889456",
+      "currency": "AED",
+      "source": "config_existing",
+      "stub": false
+    },
+    "EMLMZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "FIRNZAJJ": {
+      "bank": "First National Bank",
+      "accountNumber": "62890547123",
+      "currency": "ZAR",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "GRIDZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "HSBCHKHH": {
+      "bank": "HSBC Hong Kong",
+      "accountNumber": "124410986388",
+      "currency": "HKD",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "ITHLZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "IVESZAJJ": {
+      "bank": "Investec Bank",
+      "accountNumber": "50023258486",
+      "currency": "ZAR",
+      "source": "config_existing",
+      "stub": false
+    },
+    "LISAZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "LOYDZA2X": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "MSNYUS33": {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "accountNumber": "9401238847",
+      "currency": "USD",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "NEDSZAJJ": {
+      "bank": "Nedbank Limited",
+      "accountNumber": "19870727451",
+      "currency": "ZAR",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "REVOGB21": {
+      "bank": "Revolut Ltd",
+      "accountNumber": "REVO-SPV-5B-GBP-001",
+      "currency": "GBP",
+      "source": "config_existing",
+      "stub": false
+    },
+    "SASFZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "SBZAZAJJ": {
+      "bank": "Standard Bank of South Africa",
+      "accountNumber": "421058796",
+      "currency": "ZAR",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "SLIBZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    },
+    "TRWIGB22": {
+      "bank": "Wise Payments Limited",
+      "accountNumber": "92461400",
+      "currency": "GBP",
+      "source": "open_banking_institution",
+      "stub": false
+    },
+    "UBANZAJJ": {
+      "bank": "",
+      "accountNumber": "",
+      "currency": "ZAR",
+      "source": "stub_pending_onboarding",
+      "stub": true
+    }
+  },
+  "health": {
+    "path": "/api/v1/sovereign/stack/health",
+    "ok": true,
+    "status_code": 200,
+    "body": {
+      "success": true,
+      "service": "SovereignGlobalStack",
+      "status": "healthy",
+      "checks": {
+        "visibility": "HEALTHY",
+        "database": "connected",
+        "sovereignOverride": "armed"
+      },
+      "timestamp": "2026-05-25T14:01:43.6965714Z"
+    }
+  },
+  "nostroBulk": {
+    "ok": true,
+    "status_code": 200
+  },
+  "perSwiftSync": {
+    "ABNGZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "ABNGZAJJ",
+          "accounts": [
+            {
+              "account": "4105060001",
+              "currency": "ZAR",
+              "type": "CORPORATE_TREASURY",
+              "relationship_manager": "Thabo Mokoena",
+              "bank_officer": "Lindiwe Ndlovu"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:44.5824Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "ABSAZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "ABSAZAJJ",
+          "accounts": [
+            {
+              "account": "4110296083",
+              "currency": "ZAR",
+              "type": "NOSTRO",
+              "relationship_manager": "Francois Venter",
+              "bank_officer": "Zanele Khumalo"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:45.0124544Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "AFRCZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "AFRCZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:45.4348663Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "BARCGB22": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "BARCGB22",
+          "accounts": [
+            {
+              "account": "20456789",
+              "currency": "GBP",
+              "type": "NOSTRO",
+              "relationship_manager": "Richard Thompson",
+              "bank_officer": "Amanda Clarke"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:45.8572358Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "BIDVZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "BIDVZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:46.276727Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "BKCHCNBJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "BKCHCNBJ",
+          "accounts": [
+            {
+              "account": "1560706447",
+              "currency": "CNY",
+              "type": "NOSTRO",
+              "relationship_manager": "Wei Zhang",
+              "bank_officer": "Li Ming"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:46.692678Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "BPMOIT22": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "BPMOIT22",
+          "accounts": [
+            {
+              "account": "IT60X0538712900000000123456",
+              "currency": "EUR",
+              "type": "NOSTRO",
+              "relationship_manager": "Marco Rossi",
+              "bank_officer": "Giulia Bianchi"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:47.2185997Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "CABLZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "CABLZAJJ",
+          "accounts": [
+            {
+              "account": "1234567890",
+              "currency": "ZAR",
+              "type": "INSTITUTIONAL",
+              "relationship_manager": "Andre Botha",
+              "bank_officer": "Sipho Nkosi"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:47.6471249Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "CBZAZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "CBZAZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:48.064896Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "CHASUS33": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "CHASUS33",
+          "accounts": [
+            {
+              "account": "595097828",
+              "currency": "USD",
+              "type": "NOSTRO",
+              "relationship_manager": "James Wilson",
+              "bank_officer": "Sarah Chen"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:48.502236Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "CITIUS33": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "CITIUS33",
+          "accounts": [
+            {
+              "account": "10958274",
+              "currency": "USD",
+              "type": "NOSTRO",
+              "relationship_manager": "Michael Roberts",
+              "bank_officer": "Jennifer Lee"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:48.9229129Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "EBILAEAD": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "EBILAEAD",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:49.3343734Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "EMLMZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "EMLMZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:49.7417929Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "FIRNZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "FIRNZAJJ",
+          "accounts": [
+            {
+              "account": "62890547123",
+              "currency": "ZAR",
+              "type": "NOSTRO",
+              "relationship_manager": "Willem Pretorius",
+              "bank_officer": "Lerato Mokoena"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:50.1709991Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "GRIDZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "GRIDZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:50.5837129Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "HSBCHKHH": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "HSBCHKHH",
+          "accounts": [
+            {
+              "account": "124410986388",
+              "currency": "HKD",
+              "type": "NOSTRO",
+              "relationship_manager": "David Wong",
+              "bank_officer": "Emily Tan"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:50.9925084Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "ITHLZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "ITHLZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:51.4096365Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "IVESZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "IVESZAJJ",
+          "accounts": [
+            {
+              "account": "50023258486",
+              "currency": "ZAR",
+              "type": "VOSTRO",
+              "relationship_manager": "Johan van der Berg",
+              "bank_officer": "Thabo Molefe"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:51.8332067Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "LISAZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "LISAZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:52.2521468Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "LOYDZA2X": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "LOYDZA2X",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:52.6689836Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "MSNYUS33": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "MSNYUS33",
+          "accounts": [
+            {
+              "account": "9401238847",
+              "currency": "USD",
+              "type": "NOSTRO",
+              "relationship_manager": "Alexandra Sterling",
+              "bank_officer": "Abbas Baqueri"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:53.2295713Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "NEDSZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "NEDSZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:53.7807095Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "REVOGB21": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "REVOGB21",
+          "accounts": [
+            {
+              "account": "REVO-SPV-5B-GBP-001",
+              "currency": "GBP",
+              "type": "NOSTRO",
+              "relationship_manager": "James Hartley",
+              "bank_officer": "Sophie Clarke"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:54.3097405Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "SASFZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "SASFZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:54.7362227Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "SBZAZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "SBZAZAJJ",
+          "accounts": [
+            {
+              "account": "421058796",
+              "currency": "ZAR",
+              "type": "VOSTRO",
+              "relationship_manager": "Pieter du Plessis",
+              "bank_officer": "Nomsa Dlamini"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:55.1717209Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "SLIBZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "SLIBZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:55.6681163Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "TRWIGB22": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "TRWIGB22",
+          "accounts": [
+            {
+              "account": "92461400",
+              "currency": "GBP",
+              "type": "NOSTRO",
+              "relationship_manager": "Oliver Chen",
+              "bank_officer": "Emma Walsh"
+            }
+          ],
+          "sync_timestamp": "2026-05-25T14:01:56.1201734Z",
+          "lick_validated": true
+        }
+      }
+    },
+    "UBANZAJJ": {
+      "openBankingSync": {
+        "path": "/api/open-banking/sync/accounts",
+        "ok": true,
+        "status_code": 200,
+        "body": {
+          "status": "success",
+          "bank_swift": "UBANZAJJ",
+          "accounts": [],
+          "sync_timestamp": "2026-05-25T14:01:56.5710666Z",
+          "lick_validated": true
+        }
+      }
+    }
+  }
+}

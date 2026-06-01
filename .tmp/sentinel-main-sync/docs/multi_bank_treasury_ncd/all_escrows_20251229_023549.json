@@ -1,0 +1,92 @@
+[
+  {
+    "escrow_id": "KESF-20251229-b52954e9",
+    "escrow_type": "NCD_TREASURY_TRANSFER",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "parties": {
+      "depositor": {
+        "name": "Kore Collective Pty Ltd",
+        "kore_id": "KORE-ENT-2020118214-07",
+        "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+      },
+      "beneficiary": {
+        "name": "Dubai Islamic Bank",
+        "swift_code": "DUIBAEAD",
+        "jurisdiction": "United Arab Emirates"
+      }
+    },
+    "instrument": {
+      "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+      "ncd_id": "NCD-DUBAI-ISLAMIC-B-20251229-E621A7",
+      "isin": "AE8D0E3B6CD7",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "term_years": 5,
+      "interest_rate": 5.0
+    },
+    "settlement_policy": "T+0",
+    "required_signers": 2,
+    "signer_roles": [
+      "Treasury",
+      "Legal"
+    ],
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "ncd_certificate_issued",
+      "clearstream_registration_complete"
+    ],
+    "dispute_window_hours": 24,
+    "audit_trail": "always-on, immutable, LICK signature",
+    "blockchain_anchor": "ef2cb4018c959101af40761efde6a9e431014ea3ef6c9eea44caa9a2f71ea37b",
+    "created_at": "2025-12-29T02:35:49.138231+00:00",
+    "api_status": "ATTEMPTED",
+    "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+  },
+  {
+    "escrow_id": "KESF-20251229-ee28a653",
+    "escrow_type": "NCD_TREASURY_TRANSFER",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "parties": {
+      "depositor": {
+        "name": "Kore Collective Pty Ltd",
+        "kore_id": "KORE-ENT-2020118214-07",
+        "treasury_account": "BARC-TREASURY-KORE-COLLECTIVE"
+      },
+      "beneficiary": {
+        "name": "Emirates NBD",
+        "swift_code": "EMIRAEADXXX",
+        "jurisdiction": "United Arab Emirates"
+      }
+    },
+    "instrument": {
+      "type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+      "ncd_id": "NCD-EMIRATES-NBD-20251229-30D874",
+      "isin": "AEDD7D433056",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "term_years": 5,
+      "interest_rate": 5.0
+    },
+    "settlement_policy": "T+0",
+    "required_signers": 2,
+    "signer_roles": [
+      "Treasury",
+      "Legal"
+    ],
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "ncd_certificate_issued",
+      "clearstream_registration_complete"
+    ],
+    "dispute_window_hours": 24,
+    "audit_trail": "always-on, immutable, LICK signature",
+    "blockchain_anchor": "48ec599df7603edc6d26ea847029457fcddfc26457b56291979344d9b9fda736",
+    "created_at": "2025-12-29T02:35:49.137795+00:00",
+    "api_status": "ATTEMPTED",
+    "api_error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/escrow/create (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1018)\")))"
+  }
+]

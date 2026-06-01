@@ -1,0 +1,28 @@
+{
+  "runbook_id": "EPR-RB-20260526131718-73F9FBF5",
+  "audit_reference": "943aae81787ec2055995f1ab",
+  "execution_status": "BLOCKED",
+  "blocked_reason": "CRM roster sync failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1028)>",
+  "vault_pairing_chain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "waypoints_completed": [
+    "WP-KIP",
+    "WP-INIT"
+  ],
+  "standard_bank_vault_status": "KIP_SYNCED",
+  "kip_session_id": "KIP-STD-20260526-02F924A3",
+  "korechain_anchor": "250c379fd4e5e585fc6505895acae53ddac72b4f946cd96477bae74340203129",
+  "eft_batch_reference": "",
+  "mt199_reference": "",
+  "phases_completed": [
+    "REGISTER",
+    "KIP_ONBOARDING",
+    "INITIATE",
+    "CRM_ROSTER_SYNC"
+  ],
+  "employee_payments": [],
+  "human_bank_submission_required": false
+}

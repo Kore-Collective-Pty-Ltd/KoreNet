@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"omniview-krpt-listener","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

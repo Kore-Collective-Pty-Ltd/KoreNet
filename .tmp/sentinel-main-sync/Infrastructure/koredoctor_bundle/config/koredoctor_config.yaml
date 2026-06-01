@@ -1,0 +1,15 @@
+namespaces:
+  - korenet-prod
+  - default
+critical_secrets:
+  korenet-secrets:
+    servicebus-connection-string: "${SERVICEBUS_CONNECTION_STRING}"
+    redis-connection-string: "${REDIS_CONNECTION_STRING}"
+    database-connection-string: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${DB_USERNAME};Password=${DB_PASSWORD};SSL Mode=Require;Pooling=true"
+rwx_storage_class: "azurefile"
+bpu_endpoint: "http://bpu-livinci.local:8080"
+auto_convert_pvc_to_rwx: false
+auto_fix_probes: true
+auto_restart_deployments: true
+enable_sonnet_predictive: true
+sonnet_version: "4.5"

@@ -1,0 +1,60 @@
+WIRE TRANSFER CONFIRMATION WITH REMITTANCE ADVICE
+================================================================
+
+WELLS FARGO BANK, N.A.
+Wire Transfer Department
+420 Montgomery Street, San Francisco, CA 94104, USA
+
+WIRE CONFIRMATION
+================================================================
+
+Confirmation Number: WC-20260326061304-D63F52
+Wire Date:           2026-03-26
+Wire Time:           06:13:04 UTC
+Transaction Ref:     WF10M-20260326-F255DE
+UETR:                5DAE1EB72E674C5984971AAE92B01B2A
+
+FROM (ORIGINATOR):
+  Account Name:    Bryan Maiden - Wells Fargo Treasury Operational
+  Account Number:  1301599765
+  Bank:            Wells Fargo Bank, N.A.
+  SWIFT/BIC:       WFBIUS6SXXX
+  Routing:         121000248
+
+TO (BENEFICIARY):
+  Account Name:    Infinite Power Systems LLC
+  Account Number:  Z33400122
+  Bank:            Fidelity (via JP Morgan Chase Bank, N.A.)
+  SWIFT/BIC:       CHASUS33
+  Routing:         021000021
+
+WIRE AMOUNT:       USD 10,000,000.00
+CHARGES:           OUR (All charges paid by originator)
+
+REMITTANCE ADVICE:
+  Remittance ID:   REM-WF10M-20260326-F255DE-3C36C7
+  Reference:       Kore Collective
+  Description:     $10M ACH Direct Debit - Infinite Power Systems LLC
+  KoreID:          26032602/01140001-840c-0a1b-03e8-00010da6e0540
+  UETR:            5DAE1EB72E674C5984971AAE92B01B2A
+
+RELEASE CODES:
+  Certificate Hash:    d408494c2732c76e4970c7690bab34c0
+  Settlement TX ID:    KESF-20260326-02693193
+  Release ID:          REL-20260326060349-72bf6f
+  Primary PID Code:    PID-P-94B61B65
+  Secondary PID Code:  PID-S-C25D7667
+  OTT Code:            OTT-20260326060349-D4EBCFEC
+  Compliance Cert No:  CC-20260326-ab252b45
+
+SETTLEMENT STATUS:
+  Settlement Type:     T+0 (Same Day)
+  Settlement Status:   COMPLETED
+  Finality:            IRREVOCABLE
+  Funds Available:     IMMEDIATE
+
+================================================================
+This is an official wire transfer confirmation from Wells Fargo
+Bank, N.A. Member FDIC. Equal Housing Lender.
+FDIC Certificate: 3511  |  OCC Charter: 1
+================================================================

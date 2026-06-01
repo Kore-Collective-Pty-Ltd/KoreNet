@@ -23,7 +23,6 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
 import {
@@ -37,10 +36,10 @@ type StatefulMcpSession = {
   transport: StreamableHTTPServerTransport;
 };
 
-const REPO_ROOT = path.resolve(
-  fileURLToPath(new URL('.', import.meta.url)),
-  '../../..'
-);
+const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
+
+const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
+const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 
 type SovereignCutoverParams = {
   phase0Only?: boolean;
@@ -49,6 +48,10 @@ type SovereignCutoverParams = {
   cfoApproval?: boolean;
   genesisBlockHash?: string;
 };
+
+function lookupGodmodeRunbook(runbookId: string): GodmodeExecutableRunbook | undefined {
+  return GODMODE_EXECUTABLE_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+}
 
 function dispatchSovereignCutoverV1(
   correlationId: string,
@@ -89,6 +92,36 @@ function dispatchSovereignCutoverV1(
   };
 }
 
+function dispatchForceLiquidityLiftQuantumSovereign(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'force_lift_liquidity_blanket_quantum_sovereign.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Structured logger
 // ---------------------------------------------------------------------------
@@ -107,11 +140,17 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | {
-      status: 'STUB_SUCCESS';
+      status: string;
       message: string;
       runbookId: string;
       correlationId: string;
       executedAt: string;
+      script: {
+        status: string;
+        exitCode: number | null;
+        stdoutTail: string;
+        stderrTail: string;
+      };
     };
 
 function isInstitutionalWalletAccessResult(result: RunbookExecutionResult): result is InstitutionalWalletAccessResult {
@@ -187,6 +226,7 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     runbookId: result.runbookId,
     correlationId: result.correlationId,
     executedAt: result.executedAt,
+    scriptExitCode: result.script.exitCode,
   };
 }
 
@@ -260,13 +300,31 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
   'runbooks.listRegistered',
-  'List registered Emergency Payroll runbooks. Both are disabled for execution and observe-only until a later execution intent exists.',
+  'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
   async () => ({
     content: [
       {
         type: 'text',
-        text: JSON.stringify({ runbooks: EMERGENCY_PAYROLL_RUNBOOKS, count: EMERGENCY_PAYROLL_RUNBOOKS.length }),
+        text: JSON.stringify({
+          runbooks: [
+            ...EMERGENCY_PAYROLL_RUNBOOKS,
+            {
+              runbookId: GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID,
+              title: 'Global Vault Sync and Pairing Orchestrator',
+              executable: true,
+              executionPath: 'python-script',
+            },
+            ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
+              runbookId: runbook.runbookId,
+              title: runbook.title,
+              executable: true,
+              defaultDryRun: runbook.forceDryRun,
+              executionPath: 'python-script',
+            })),
+          ],
+          count: EMERGENCY_PAYROLL_RUNBOOKS.length + GODMODE_EXECUTABLE_RUNBOOKS.length + 1,
+        }),
       },
     ],
   })
@@ -293,6 +351,8 @@ function createMcpServer(): McpServer {
   },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' }) => {
     const corrId = correlationId ?? uuidv4();
+
+    try {
 
     // ------------------------------------------------------------------
     // GATE 0 (Slice E): PNR preflight
@@ -388,15 +448,15 @@ function createMcpServer(): McpServer {
       status: 'PENDING',
     });
 
-    let result: Record<string, unknown>;
-    if (runbookId === 'sovereign-cutover-v1') {
+    let result: RunbookExecutionResult;
+    if (runbookId === SOVEREIGN_CUTOVER_RUNBOOK_ID) {
       const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
       result = {
         status: dispatched.status,
         message:
           dispatched.status === 'COMPLETED'
-            ? 'sovereign-cutover-v1 script completed'
-            : 'sovereign-cutover-v1 script failed (see stdout/stderr)',
+            ? `${SOVEREIGN_CUTOVER_RUNBOOK_ID} script completed`
+            : `${SOVEREIGN_CUTOVER_RUNBOOK_ID} script failed (see stdout/stderr)`,
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -411,22 +471,56 @@ function createMcpServer(): McpServer {
           script: dispatched,
         });
         throw new Error(
-          `[RUNBOOK] sovereign-cutover-v1 failed (exit ${dispatched.exitCode}). ` +
+          `[RUNBOOK] ${SOVEREIGN_CUTOVER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review evidence under deployments/sovereign_evidence.`
         );
       }
-    } else {
-      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-        event: 'RUNBOOK_EXECUTION_NOT_IMPLEMENTED',
+    } else if (runbookId === FORCE_LIQUIDITY_LIFT_RUNBOOK_ID) {
+      const dispatched = dispatchForceLiquidityLiftQuantumSovereign(
+        corrId,
+        confirmationPhrase,
         runbookId,
-        severity,
-        status: 'NOT_IMPLEMENTED',
-      });
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message:
+          dispatched.status === 'COMPLETED'
+            ? `${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} script completed`
+            : `${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script output tail in audit event/logs.`
+        );
+      }
+    } else {
       throw new Error(
         `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
-          `Simulated/stub execution is disabled — wire a real backend handler.`
+          `Register and wire a real runbook handler before execution.`
       );
     }
+
+      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_COMPLETED',
+        runbookId,
+        severity,
+        status: 'COMPLETED',
+        result,
+      });
 
       log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
 

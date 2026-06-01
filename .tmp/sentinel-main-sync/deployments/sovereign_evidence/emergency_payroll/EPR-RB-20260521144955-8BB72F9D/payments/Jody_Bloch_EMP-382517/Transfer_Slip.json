@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-E3FA8F0B",
+  "bankSide": "sender",
+  "uetr": "da86cac9-2a1a-4986-88b2-e3b4d20001a7",
+  "koreId": "EPR-EPR-RB-20260521144955-8BB72F9D-EMP-382517",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1103485903",
+  "beneficiaryAccountNumber": "1103485903",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "824400.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jody Bloch",
+  "transactionRef": "RTGS-SAMOS-BATCH-EPR-RB-20260521144955-8BB72F9D-EMP-382517",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-05-21T14:51:43Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-E3FA8F0B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "99fb67f8b73b8d75fef5477649136c77349d486ad643f6dc90b413a2a7dfd123",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,46 @@
+﻿
+Name:             bitcoin-node-5fb957bcb6-wzmhg
+Service Account:  bitcoin-node
+Node:             aks-btccore2-16887548-vmss000007/10.224.1.106
+Labels:           app.kubernetes.io/instance=bitcoin-node
+                  app.kubernetes.io/name=bitcoin-node
+Status:           Pending
+Controlled By:    ReplicaSet/bitcoin-node-5fb957bcb6
+  bitcoin-node:
+    Image:          korenetsacr.azurecr.io/korenet/api:7.7.7
+    Image ID:       
+      Reason:       ContainerCreating
+    Limits:
+      korenet-secrets               Secret     Optional: false
+      korevault-integration-config  ConfigMap  Optional: true
+      ConnectionStrings__PostgresConnection:  <set to the key 
+'ConnectionStrings__SentinelDb' in secret 'korenet-secrets'>  Optional: false
+      POSTGRES_CONNECTION_STRING:             <set to the key 
+'ConnectionStrings__SentinelDb' in secret 'korenet-secrets'>  Optional: false
+      Azure__Storage__ConnectionString:       <set to the key 
+'storage-connection-string' in secret 'korenet-secrets'>         Optional: 
+false
+      Azure__Storage__ConnectionString:       <set to the key 
+'Azure__Storage__ConnectionString' in secret 'korenet-secrets'>  Optional: 
+false
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6bcrg 
+(ro)
+Volumes:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim 
+in the same namespace)
+    ClaimName:  bitcoin-node-data
+    Type:                    Projected (a volume that contains injected data 
+from multiple sources)
+    ConfigMapName:           kube-root-ca.crt
+Node-Selectors:              dedicated=bitcoin-core
+                             node.kubernetes.io/memory-pressure:NoSchedule 
+op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists 
+for 300s
+                             node.kubernetes.io/unreachable:NoExecute 
+op=Exists for 300s
+Events:                      <none>
+
+
