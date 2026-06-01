@@ -38,12 +38,9 @@ def _resolve_servicebus_connection_string() -> Optional[str]:
 SERVICEBUS_CONNECTION_STRING = _resolve_servicebus_connection_string()
 
 if not SERVICEBUS_CONNECTION_STRING or "${" in SERVICEBUS_CONNECTION_STRING:
-    logger.warning(
-        "Azure Service Bus connection string is not configured. "
-        "Set AZURE_SERVICEBUS_CONNECTION_STRING, AZURE_SERVICE_BUS_CONNECTION_STRING, "
-        "KORENET_SERVICEBUS_CONNECTION_STRING, "
-        "or SERVICEBUS_CONNECTION_STRING. "
-        "Error events will be logged and shown but NOT sent to Service Bus."
+    logger.info(
+        "Azure Service Bus connection string not present at startup; "
+        "error bus will run in log/show-only mode until a connection string is available."
     )
 
 ERROR_TOPIC_NAME = os.getenv("KORENET_ERROR_TOPIC", "korenet-errors")
@@ -180,6 +177,8 @@ class AzureServiceBusErrorEventBus:
         self._init_lock = threading.Lock()
 
     def _get_sender(self):
+        if not self._ensure_connection_string():
+            return None
         if self._sender is None:
             with self._init_lock:
                 if self._sender is None:
@@ -199,6 +198,16 @@ class AzureServiceBusErrorEventBus:
                     except Exception as e:
                         logger.error("Failed to initialize Service Bus client: %s", e)
         return self._sender
+
+    def _ensure_connection_string(self) -> bool:
+        """Resolve connection string lazily so MCP/runtime env injection works after import."""
+        if self._connection_string and "${" not in self._connection_string:
+            return True
+        resolved = _resolve_servicebus_connection_string()
+        if resolved and "${" not in resolved:
+            self._connection_string = resolved
+            return True
+        return False
 
     async def publish_error_async(self, error_event: ErrorEvent) -> None:
         """Publishes error: logs, shows, sends to Service Bus."""
@@ -243,6 +252,8 @@ class AzureServiceBusErrorEventBus:
         )
 
     async def _get_async_sender(self):
+        if not self._ensure_connection_string():
+            return None
         if self._async_sender is None:
             try:
                 from azure.servicebus.aio import ServiceBusClient as AsyncSBClient
@@ -260,6 +271,8 @@ class AzureServiceBusErrorEventBus:
         return self._async_sender
 
     async def _send_to_servicebus_async(self, error_event: ErrorEvent) -> None:
+        if not self._ensure_connection_string():
+            return
         try:
             from azure.servicebus import ServiceBusMessage
 
@@ -289,6 +302,8 @@ class AzureServiceBusErrorEventBus:
             )
 
     def _send_to_servicebus_sync(self, error_event: ErrorEvent) -> None:
+        if not self._ensure_connection_string():
+            return
         try:
             sender = self._get_sender()
             if sender:

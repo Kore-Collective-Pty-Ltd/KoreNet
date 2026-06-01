@@ -26,6 +26,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IKoreNetServiceClient, KoreNetServiceClient>();
         builder.Services.AddSingleton<ISentinelChatService, SentinelChatService>();
         builder.Services.AddSingleton<IOrchestrationService, OrchestrationService>();
+        builder.Services.AddSingleton<IInspectorGadgetService, InspectorGadgetService>();
 
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddTransient<PersonaViewModel>();
@@ -33,6 +34,7 @@ public static class MauiProgram
         builder.Services.AddTransient<VaultViewModel>();
         builder.Services.AddTransient<ChatViewModel>();
         builder.Services.AddTransient<OrchestrationViewModel>();
+        builder.Services.AddTransient<InspectorGadgetViewModel>();
 
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<PersonaPage>();
@@ -40,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddTransient<VaultPage>();
         builder.Services.AddTransient<ChatPage>();
         builder.Services.AddTransient<OrchestrationPage>();
+        builder.Services.AddTransient<InspectorGadgetPage>();
         
         builder.Services.AddTransient<KrptApprovalsPage>();
         builder.Services.AddTransient<KrptApprovalsViewModel>();
