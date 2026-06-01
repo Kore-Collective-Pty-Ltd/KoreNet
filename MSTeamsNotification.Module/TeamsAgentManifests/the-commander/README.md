@@ -1,7 +1,7 @@
 ﻿# The Commander  -  KoreNet Foundry Agent Manifest
 
 **Version**: 80.0.16
-**Bot ID / App ID**: `f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87`
+**Bot ID / App ID**: `86d9c3a6-504a-4d79-8bbb-ddbaf379df07`
 **Folder**: `the-commander`
 **Generated**: 20260526_180005
 
