@@ -3460,12 +3460,27 @@ async function dryRunPayroll() {
 }
 
 async function confirmRunPayroll() {
-  const policy = await api('/payroll/config').catch(() => ({}));
+  const [policy, railsData] = await Promise.all([
+    api('/payroll/config').catch(() => ({})),
+    api('/banking/rails').catch(() => ({ rails: [] })),
+  ]);
+
   const purpose = policy.sovereign_salary_purpose_code || 'SOV-SALARY';
   const template = policy.payslip_template || 'Payslip_Template.docx';
   const sovReg = policy.kore_sovereign_registration_number || '';
+
+  const liveRails = (railsData.rails || []).filter(r => r && (r.is_enabled !== false));
+  const railValues = [...new Set(liveRails.map(r => {
+    const rt = String(r.rail_type || r.name || '').trim().toUpperCase().replace(/[-\s]+/g, '_');
+    if (rt === 'SWIFT') return 'SWIFT_MX';
+    if (rt === 'EFT') return 'PASA_EFT';
+    return rt;
+  }).filter(Boolean))];
+  const defaultRails = railValues.length ? railValues : ['PASA_EFT','SWIFT_MX'];
+  const railOptions = defaultRails.map(rv => `<option value="${escAttr(rv)}" selected>${esc(rv)}</option>`).join('');
+
   openModal('Confirm Payroll Run', `
-    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack. Payments route to each employee's <strong>payroll currency account</strong>.</p>
+    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. By default routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong>.</p>
     <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:12px">
       <div style="font-weight:700;color:#3b82f6;margin-bottom:6px"><i class="fa-solid fa-lock"></i> Locked policy</div>
       <div class="form-grid" style="margin:0">
@@ -3477,23 +3492,55 @@ async function confirmRunPayroll() {
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
       <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
-      <div class="form-group"><label>Routing Policy</label>
-        <select id="pr-ptype" disabled style="opacity:.85;cursor:not-allowed"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX (locked)</option></select>
-      </div>
       <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
+      <div class="form-group">
+        <label><input type="checkbox" id="pr-unlock" style="width:auto;accent-color:var(--accent);margin-right:8px"/> Unlock run parameters</label>
+        <p class="field-note" style="margin-top:6px">Enable only when you need to override the default route policy for this run.</p>
+      </div>
+      <div class="form-group"><label>Routing Policy</label>
+        <select id="pr-ptype" disabled style="opacity:.85;cursor:not-allowed">
+          <option value="AUTO" selected>AUTO — ZAR EFT / non-ZAR SWIFT MX</option>
+          <option value="EFT">EFT (ZAR only)</option>
+          <option value="SWIFT_MX">SWIFT MX</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Rails (multi-select from available rails)</label>
+        <select id="pr-rails" multiple size="6">${railOptions}</select>
+        <p class="field-note">Use Ctrl/Cmd + click to select multiple rails.</p>
+      </div>
     </div>`, async () => {
+    const unlock = !!(document.getElementById('pr-unlock') && document.getElementById('pr-unlock').checked);
+    const railsEl = document.getElementById('pr-rails');
+    const selectedRails = railsEl ? Array.from(railsEl.selectedOptions).map(o => o.value).filter(Boolean) : [];
+
     const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({
       period_label: v('pr-period'),
       value_date: requiredDateValue('pr-vdate', 'Value Date'),
       payment_type: v('pr-ptype'),
+      selected_rails: selectedRails,
+      unlock_parameter: unlock,
+      purpose_code: purpose,
       run_by: v('pr-runby'),
       dry_run: false,
     })}, 90000);
     const routes = r.route_counts ? Object.entries(r.route_counts).map(([k,v]) => `${k}:${v}`).join(' / ') : 'AUTO';
     const totals = r.totals_by_currency ? Object.entries(r.totals_by_currency).map(([k,v]) => `${k} ${Number(v).toLocaleString('en-US',{minimumFractionDigits:2})}`).join(' / ') : `$${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD`;
+    if (r.purpose_code_warning) toast(r.purpose_code_warning, 'info');
     toast(`Payroll run ${r.run_ref} — ${r.total_paid} paid, ${r.total_skipped} skipped, ${totals}, routes ${routes}`, 'success');
     renderPage('payroll');
   });
+
+  const unlockEl = document.getElementById('pr-unlock');
+  const ptypeEl = document.getElementById('pr-ptype');
+  if (unlockEl && ptypeEl) {
+    unlockEl.addEventListener('change', () => {
+      ptypeEl.disabled = !unlockEl.checked;
+      ptypeEl.style.opacity = unlockEl.checked ? '1' : '.85';
+      ptypeEl.style.cursor = unlockEl.checked ? 'pointer' : 'not-allowed';
+      if (!unlockEl.checked) ptypeEl.value = 'AUTO';
+    });
+  }
 }
 
 function _bkToggleRequired() {
@@ -4682,7 +4729,10 @@ async function renderWallets() {
           <td><strong>${fmtNum(r.balance)}</strong></td>
           <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.beneficiary_id?`<span class="tag tag-sm">${r.beneficiary_id.slice(0,8)}…</span>`:'')}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
-          <td><button class="btn-icon btn-primary" title="Edit" onclick="editWallet('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+          <td>
+            <button class="btn-icon btn-primary" title="Edit" onclick="editWallet('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button class="btn-icon btn-danger" title="Delete" onclick="deleteWallet('${r.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
         </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-wallet"></i><p>No wallets yet</p></div></td></tr>'}
       </tbody>
     </table></div>
@@ -4691,16 +4741,17 @@ async function renderWallets() {
 function newWallet() {
   openModal('New Wallet', `
   <div class="form-grid">
-    <div class="form-group"><label>Type</label>
+    <div class="form-group"><label>Type *</label>
       <select id="f-wtype"><option value="CRYPTO">Crypto</option><option value="FIAT">Fiat</option><option value="MULTI">Multi-asset</option></select>
     </div>
-    <div class="form-group"><label>Network</label><input id="f-wnet" placeholder="Ethereum / Bitcoin / KoreChain"/></div>
+    <div class="form-group"><label>Network *</label><input id="f-wnet" placeholder="Ethereum / Bitcoin / KoreChain" required/></div>
     <div class="form-group"><label>Wallet Address</label><input id="f-waddr" placeholder="0x... or auto-generated"/></div>
     <div class="form-group"><label>Currency</label><input id="f-wcur" placeholder="ETH" maxlength="10"/></div>
     <div class="form-group"><label>Balance</label><input id="f-wbal" type="number" step="0.00000001" placeholder="0.00"/></div>
     <div class="form-group"><label>Beneficiary</label><input id="f-wben" list="dl-ben-wal" placeholder="Type name to search…" oninput="loadDL('dl-ben-wal','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-wal"></datalist></div>
     <div class="form-group full"><label>Label / Description</label><input id="f-wlbl" placeholder="Primary ETH wallet"/></div>
   </div>`, async () => {
+    if (!v('f-wnet')) throw new Error('Network is required');
     await api('/wallets', {method:'POST', body:JSON.stringify({
       wallet_type:v('f-wtype'), network:v('f-wnet'), wallet_address:v('f-waddr')||null,
       currency:v('f-wcur'), balance:parseFloat(v('f-wbal'))||0,
@@ -4710,26 +4761,37 @@ function newWallet() {
   });
 }
 async function editWallet(id) {
-  const r = await api(`/wallets/${id}`);
-  openModal('Edit Wallet', `
-  <div class="form-grid">
-    <div class="form-group"><label>Type</label>
-      <select id="f-wtype">${['CRYPTO','FIAT','MULTI'].map(t=>`<option value="${t}" ${r.wallet_type===t?'selected':''}>${t}</option>`).join('')}</select>
-    </div>
-    <div class="form-group"><label>Network</label><input id="f-wnet" value="${esc(r.network)}"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-wcur" value="${esc(r.currency)}" maxlength="10"/></div>
-    <div class="form-group"><label>Balance</label><input id="f-wbal" type="number" step="0.00000001" value="${r.balance||0}"/></div>
-    <div class="form-group"><label>Status</label>
-      <select id="f-wstat">${['ACTIVE','INACTIVE','LOCKED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
-    </div>
-    <div class="form-group full"><label>Label</label><input id="f-wlbl" value="${esc(r.label)}"/></div>
-  </div>`, async () => {
-    await api(`/wallets/${id}`, {method:'PUT', body:JSON.stringify({
-      wallet_type:v('f-wtype'), network:v('f-wnet'), currency:v('f-wcur'),
-      balance:parseFloat(v('f-wbal'))||0, status:v('f-wstat'), label:v('f-wlbl')
-    })});
-    toast('Wallet updated', 'success');
-  });
+  try {
+    const r = await api(`/wallets/${id}`);
+    openModal('Edit Wallet', `
+    <div class="form-grid">
+      <div class="form-group"><label>Type</label>
+        <select id="f-wtype">${['CRYPTO','FIAT','MULTI'].map(t=>`<option value="${t}" ${r.wallet_type===t?'selected':''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Network</label><input id="f-wnet" value="${esc(r.network)}"/></div>
+      <div class="form-group"><label>Currency</label><input id="f-wcur" value="${esc(r.currency)}" maxlength="10"/></div>
+      <div class="form-group"><label>Balance</label><input id="f-wbal" type="number" step="0.00000001" value="${r.balance||0}"/></div>
+      <div class="form-group"><label>Status</label>
+        <select id="f-wstat">${['ACTIVE','INACTIVE','LOCKED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="form-group full"><label>Label</label><input id="f-wlbl" value="${esc(r.label)}"/></div>
+    </div>`, async () => {
+      await api(`/wallets/${id}`, {method:'PUT', body:JSON.stringify({
+        wallet_type:v('f-wtype'), network:v('f-wnet'), currency:v('f-wcur'),
+        balance:parseFloat(v('f-wbal'))||0, status:v('f-wstat'), label:v('f-wlbl')
+      })});
+      toast('Wallet updated', 'success');
+    });
+  } catch(e) { /* api() already showed error toast */ }
+}
+
+async function deleteWallet(id) {
+  if (!confirm('Are you sure you want to delete this wallet? This action cannot be undone.')) return;
+  try {
+    await api(`/wallets/${id}`, {method:'DELETE'});
+    toast('Wallet deleted', 'success');
+    renderPage('wallets');
+  } catch(e) { /* api() already showed error toast */ }
 }
 
 // ═══════════════════════ CARDS ═══════════════════════

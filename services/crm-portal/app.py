@@ -4906,8 +4906,30 @@ def run_payroll():
     dry_run = bool(body.get("dry_run", False))
     override_ccy = body.get("currency")
 
+    raw_unlock_parameter = body.get("unlock_parameter", body.get("unlock_parameters"))
+    unlock_parameter = (
+        str(raw_unlock_parameter).strip().lower() in {"1", "true", "yes", "on"}
+        if raw_unlock_parameter is not None
+        else False
+    )
+
+    raw_selected_rails = body.get("selected_rails", body.get("rails"))
     try:
-        _reject_locked_payroll_overrides(body)
+        selected_rails = _normalize_selected_payroll_rails(raw_selected_rails)
+    except ValueError as exc:
+        return _err(str(exc))
+
+    purpose_warning = None
+    requested_purpose_code = str(body.get("purpose_code") or "").strip().upper()
+    if requested_purpose_code and requested_purpose_code != SOVEREIGN_SALARY_PURPOSE_CODE:
+        purpose_warning = (
+            f"purpose_code '{requested_purpose_code}' ignored; locked to "
+            f"{SOVEREIGN_SALARY_PURPOSE_CODE}"
+        )
+
+    sanitized_locked_body = {k: v for k, v in body.items() if k != "purpose_code"}
+    try:
+        _reject_locked_payroll_overrides(sanitized_locked_body)
     except ValueError as exc:
         return jsonify({"error": "payroll_policy_locked", "message": str(exc)}), 400
 
@@ -4976,7 +4998,12 @@ def run_payroll():
                 currency = _normalize_payroll_currency(
                     override_ccy or emp.get("currency")
                 )
-                route = _resolve_payroll_route(currency, requested_payment_type)
+                route = _resolve_payroll_route(
+                    currency,
+                    requested_payment_type,
+                    selected_rails=selected_rails,
+                    unlock_parameter=unlock_parameter,
+                )
                 payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
                 receiver_bic = emp.get("swift_bic") or ""
                 dest_account = _payroll_destination_account(emp)
@@ -5177,7 +5204,7 @@ def run_payroll():
             str(dry_run).lower(),
         )
 
-        return {
+        response = {
             "run_ref": run_ref,
             "correlation_id": correlation_id,
             "period_label": period_label,
@@ -5189,6 +5216,8 @@ def run_payroll():
             "totals_by_currency": totals_by_currency,
             "route_counts": route_counts,
             "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
+            "unlock_parameter": unlock_parameter,
+            "selected_rails": selected_rails,
             "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
             "payslip_template": payslip_template_locked,
             "payroll_policy": _payroll_locked_policy_response(),
@@ -5200,6 +5229,9 @@ def run_payroll():
             "paid": paid,
             "skipped": skipped,
         }
+        if purpose_warning:
+            response["purpose_code_warning"] = purpose_warning
+        return response
 
     try:
         return jsonify(run_async(_q(), timeout=90.0))
@@ -13375,6 +13407,23 @@ def put_wallet(wallet_id: str):
     return jsonify({"ok": True})
 
 
+@app.route("/api/wallets/<wallet_id>", methods=["DELETE"])
+def delete_wallet(wallet_id: str):
+    """Delete a wallet by ID. Returns 204 on success, 404 if not found."""
+    async def _do():
+        async with _pool.acquire() as conn:
+            result = await conn.execute(
+                "DELETE FROM crm_wallets WHERE id=$1::uuid", wallet_id
+            )
+            # Check if any rows were actually deleted
+            return result != "DELETE 0"
+
+    deleted = run_async(_do())
+    if not deleted:
+        return jsonify({"error": "Wallet not found"}), 404
+    return "", 204
+
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
@@ -15603,17 +15652,90 @@ def _normalize_payroll_currency(currency: str | None) -> str:
     return ccy
 
 
-def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") -> dict:
+def _normalize_selected_payroll_rails(raw_rails) -> list[str]:
+    if raw_rails is None:
+        return []
+    if isinstance(raw_rails, str):
+        values = [raw_rails]
+    elif isinstance(raw_rails, (list, tuple, set)):
+        values = list(raw_rails)
+    else:
+        raise ValueError("selected_rails must be an array or string")
+
+    normalized: list[str] = []
+    for item in values:
+        rail = str(item or "").strip().upper().replace("-", "_").replace(" ", "_")
+        if not rail:
+            continue
+        if rail == "SWIFT":
+            rail = "SWIFT_MX"
+        if rail == "EFT":
+            rail = "PASA_EFT"
+        if rail not in normalized:
+            normalized.append(rail)
+    return normalized
+
+
+def _resolve_payroll_route(
+    currency: str,
+    requested_payment_type: str = "AUTO",
+    *,
+    selected_rails: list[str] | None = None,
+    unlock_parameter: bool = False,
+) -> dict:
     ccy = _normalize_payroll_currency(currency)
+    requested_payment_type = (requested_payment_type or "AUTO").strip().upper()
     if requested_payment_type not in {"AUTO", "EFT", "SWIFT", "SWIFT_MX"}:
         raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
-    if ccy == "ZAR":
+
+    selected = _normalize_selected_payroll_rails(selected_rails)
+    allowed_rails = set(selected) if selected else {"PASA_EFT", "SWIFT_MX"}
+
+    if not unlock_parameter:
+        if ccy == "ZAR":
+            return {
+                "payment_type": "EFT",
+                "message_type": "EFT",
+                "rail": "PASA_EFT",
+                "settlement_type": "DOMESTIC_ZAR_EFT",
+            }
         return {
-            "payment_type": "EFT",
-            "message_type": "EFT",
-            "rail": "PASA_EFT",
-            "settlement_type": "DOMESTIC_ZAR_EFT",
+            "payment_type": "SWIFT_MX",
+            "message_type": "pacs.008.001.08",
+            "rail": "SWIFT_MX",
+            "settlement_type": "T+0_SWIFT_MX",
         }
+
+    if ccy == "ZAR":
+        if requested_payment_type in {"SWIFT", "SWIFT_MX"}:
+            if "SWIFT_MX" not in allowed_rails:
+                raise ValueError("Selected rails do not allow SWIFT_MX for ZAR payroll")
+            return {
+                "payment_type": "SWIFT_MX",
+                "message_type": "pacs.008.001.08",
+                "rail": "SWIFT_MX",
+                "settlement_type": "T+0_SWIFT_MX",
+            }
+        if "PASA_EFT" in allowed_rails:
+            return {
+                "payment_type": "EFT",
+                "message_type": "EFT",
+                "rail": "PASA_EFT",
+                "settlement_type": "DOMESTIC_ZAR_EFT",
+            }
+        if "SWIFT_MX" in allowed_rails:
+            return {
+                "payment_type": "SWIFT_MX",
+                "message_type": "pacs.008.001.08",
+                "rail": "SWIFT_MX",
+                "settlement_type": "T+0_SWIFT_MX",
+            }
+        raise ValueError("No supported payroll rails selected for ZAR")
+
+    if requested_payment_type in {"EFT"}:
+        raise ValueError("Non-ZAR payroll cannot use EFT; select SWIFT_MX")
+    if "SWIFT_MX" not in allowed_rails:
+        raise ValueError("Selected rails do not allow SWIFT_MX for non-ZAR payroll")
     return {
         "payment_type": "SWIFT_MX",
         "message_type": "pacs.008.001.08",
@@ -15873,14 +15995,15 @@ async def _log_mt199_to_db(
     raw_mt199: str,
     api_status: str,
     api_response: str,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
 ) -> None:
     """Persist MT199 log record to crm_payroll_mt199_log."""
     await conn.execute(
         """INSERT INTO crm_payroll_mt199_log
            (run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
             amount, currency, value_date, raw_mt199, narrative,
-            api_status, api_response, sovereign_compensated, stubs_emitted)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,TRUE,FALSE)
+            api_status, api_response, purpose_code, sovereign_compensated, stubs_emitted)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,TRUE,FALSE)
            ON CONFLICT (mt199_ref) DO NOTHING""",
         run_ref,
         employee_id,
@@ -15894,6 +16017,7 @@ async def _log_mt199_to_db(
         f"SALARY PRE-NOTIFICATION {employee_id} {currency} {amount:,.2f} VD={value_date}",
         api_status,
         api_response,
+        purpose_code,
     )
 
 
