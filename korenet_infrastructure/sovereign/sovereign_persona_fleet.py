@@ -338,7 +338,11 @@ class _BaseSovereignPersona(ABC):
             try:
                 self.execute()
             except Exception as _loop_exc:
-                logger.error(
+                # NOTE: module-level logger is named ``_persona_logger`` (see top of file).
+                # Using the wrong name would raise NameError out of this handler and
+                # silently kill the daemon thread — exactly the failure mode the
+                # AGENTS.md 'Universal Rules' fail-closed posture forbids.
+                _persona_logger.exception(
                     "SovereignPersonaFleet._perpetual_loop: execute() raised an exception: %s",
                     _loop_exc,
                 )
