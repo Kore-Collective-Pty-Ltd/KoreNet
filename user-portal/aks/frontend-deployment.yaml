@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dragon-crown-frontend
+  namespace: dragon-crown
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dragon-crown-frontend
+  template:
+    metadata:
+      labels:
+        app: dragon-crown-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: REPLACE_WITH_ACR/dragon-crown-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false

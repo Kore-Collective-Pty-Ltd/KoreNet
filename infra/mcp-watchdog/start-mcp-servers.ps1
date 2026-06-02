@@ -285,6 +285,18 @@ function Bootstrap-FoundryFromKoreConfigSa {
         'AZURE_OPENAI_DEPLOYMENT'
     )
 
+    $foundryEndpointMode = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
+        'FOUNDRY-ENDPOINT-MODE',
+        'FOUNDRY_ENDPOINT_MODE',
+        'AZURE-AI-FOUNDRY-MODE',
+        'AZURE_AI_FOUNDRY_MODE'
+    )
+
+    $projectApiVersion = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
+        'AZURE-AI-PROJECT-API-VERSION',
+        'AZURE_AI_PROJECT_API_VERSION'
+    )
+
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_ENDPOINT' -Value $foundryEndpoint -Source "keyvault:$vaultName" | Out-Null
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_API_KEY' -Value $foundryApiKey -Source "keyvault:$vaultName" | Out-Null
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_ENDPOINT' -Value $openAiEndpoint -Source "keyvault:$vaultName" | Out-Null
@@ -298,6 +310,16 @@ function Bootstrap-FoundryFromKoreConfigSa {
     if (-not (Is-UnsetLike $openAiDefaultDeployment)) {
         [Environment]::SetEnvironmentVariable('OPENAI_DEFAULT_DEPLOYMENT', $openAiDefaultDeployment, 'Process')
         Write-Log 'INFO' "Set OPENAI_DEFAULT_DEPLOYMENT from keyvault:$vaultName (override)"
+    }
+
+    if (-not (Is-UnsetLike $foundryEndpointMode)) {
+        [Environment]::SetEnvironmentVariable('FOUNDRY_ENDPOINT_MODE', $foundryEndpointMode, 'Process')
+        Write-Log 'INFO' "Set FOUNDRY_ENDPOINT_MODE from keyvault:$vaultName (override)"
+    }
+
+    if (-not (Is-UnsetLike $projectApiVersion)) {
+        [Environment]::SetEnvironmentVariable('AZURE_AI_PROJECT_API_VERSION', $projectApiVersion, 'Process')
+        Write-Log 'INFO' "Set AZURE_AI_PROJECT_API_VERSION from keyvault:$vaultName (override)"
     }
 }
 
@@ -358,6 +380,8 @@ function Sync-FoundrySecretsToAksSecret {
         'AZURE_OPENAI_ENDPOINT' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_ENDPOINT', 'Process')
         'AZURE_OPENAI_API_KEY' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_API_KEY', 'Process')
         'AZURE_OPENAI_API_VERSION' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_API_VERSION', 'Process')
+        'AZURE_AI_PROJECT_API_VERSION' = [Environment]::GetEnvironmentVariable('AZURE_AI_PROJECT_API_VERSION', 'Process')
+        'FOUNDRY_ENDPOINT_MODE' = [Environment]::GetEnvironmentVariable('FOUNDRY_ENDPOINT_MODE', 'Process')
         'OPENAI_DEFAULT_DEPLOYMENT' = [Environment]::GetEnvironmentVariable('OPENAI_DEFAULT_DEPLOYMENT', 'Process')
     }
 

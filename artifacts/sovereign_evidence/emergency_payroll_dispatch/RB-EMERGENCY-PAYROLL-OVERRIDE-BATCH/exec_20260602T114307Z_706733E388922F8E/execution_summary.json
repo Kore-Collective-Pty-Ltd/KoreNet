@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "status": "SUBMITTED",
+  "transportStatus": "ACCEPTED_DISPATCHED",
+  "cancelled": false,
+  "cancellationReason": null,
+  "runbookId": "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH",
+  "runbookType": "EMERGENCY_PAYROLL_OVERRIDE_BATCH",
+  "correlationId": "override-batch-msgfix-20260602-1",
+  "execId": "706733E388922F8E",
+  "timestamp": "2026-06-02T11:43:07.206083+00:00",
+  "parameters": {
+    "charges": "OUR",
+    "chargeBearer": "OUR",
+    "feeBearer": "OUR",
+    "feesChargedTo": "KORENET_OUR_ACCOUNT",
+    "valueDate": "2026-06-02",
+    "effectiveDate": "2026-06-02",
+    "amendmentScope": "LAST_12_MONTHS",
+    "amendmentType": "FEE_BEARER_AND_VALUE_DATE_UPDATE"
+  },
+  "warnings": [
+    "Override batch runbook submitted without targetBatchId/target_batch_id; request accepted, but downstream systems may require explicit batch targeting before amendment is applied."
+  ],
+  "repositoryRoot": "C:\\Code\\KoreNetFinal\\KoreNet",
+  "note": "Execution accepted and submitted for downstream payroll settlement handling (not cancelled).",
+  "auditTrail": [
+    {
+      "timestamp": "2026-06-02T11:43:07.206122+00:00",
+      "action": "EXECUTE_APPROVED",
+      "runbookId": "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH",
+      "correlationId": "override-batch-msgfix-20260602-1",
+      "outcome": "APPROVED",
+      "detail": "Emergency payroll execution accepted. ExecId: 706733E388922F8E",
+      "operatorId": "unknown"
+    }
+  ]
+}
