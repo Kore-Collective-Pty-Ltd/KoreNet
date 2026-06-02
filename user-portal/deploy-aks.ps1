@@ -42,7 +42,7 @@ docker build -t $frontendImage `
   --build-arg REACT_APP_API_URL="https://dc.korenet.cloud" `
   --build-arg REACT_APP_M365_CLIENT_ID="$M365ClientId" `
   --build-arg REACT_APP_M365_TENANT_ID="$M365TenantId" `
-  --build-arg REACT_APP_M365_REDIRECT_URI="https://dc.korenet.cloud" `
+  --build-arg REACT_APP_M365_REDIRECT_URI="https://dc.korenet.cloud/auth/callback" `
   $frontendPath
 Assert-LastExitCode "Frontend docker build"
 
@@ -54,11 +54,11 @@ Assert-LastExitCode "Frontend docker push"
 
 Write-Host "Patching AKS manifests with target images"
 (Get-Content (Join-Path $aksPath "backend-deployment.yaml")) `
-  -replace 'image:\s*.*dragon-crown-backend:[^\s]+', "          image: $backendImage" | `
+  -replace '^\s*image:\s*.*dragon-crown-backend:[^\s]+', "          image: $backendImage" | `
   Set-Content (Join-Path $aksPath "backend-deployment.yaml")
 
 (Get-Content (Join-Path $aksPath "frontend-deployment.yaml")) `
-  -replace 'image:\s*.*dragon-crown-frontend:[^\s]+', "          image: $frontendImage" | `
+  -replace '^\s*image:\s*.*dragon-crown-frontend:[^\s]+', "          image: $frontendImage" | `
   Set-Content (Join-Path $aksPath "frontend-deployment.yaml")
 
 Write-Host "Applying AKS manifests"
