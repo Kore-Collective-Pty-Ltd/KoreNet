@@ -46,8 +46,32 @@ class WebhookManager:
         # Initialize provider-specific handlers
         self._initialize_webhook_handlers()
 
-        # Start event processor
-        asyncio.create_task(self._process_webhook_events())
+        self._event_processor_task = None
+
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop and loop.is_running():
+            self._event_processor_task = loop.create_task(
+                self._process_webhook_events()
+            )
+        else:
+            self.logger.warning(
+                "No running event loop detected during webhook manager initialization; "
+                "event processor startup is deferred until start() is awaited."
+            )
+
+    async def start(self):
+        """Ensure the background webhook event processor is running."""
+
+        if self._event_processor_task is None or self._event_processor_task.done():
+            self._event_processor_task = asyncio.create_task(
+                self._process_webhook_events()
+            )
+
+        await asyncio.sleep(0)
 
     def _initialize_webhook_handlers(self):
         """Initialize webhook event handlers for all providers"""
