@@ -1102,6 +1102,8 @@ function newBeneficiary() {
     <div style="display:contents">
       <div class="form-group full" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px"><label style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Banking Details</label></div>
       <div class="form-group"><label>Account Number *</label><input id="f-acct" placeholder="1234567890"/></div>
+      <div class="form-group"><label>Routing Number</label><input id="f-routing" placeholder="021000021"/></div>
+      <div class="form-group"><label>SWIFT Code</label><input id="f-swift" placeholder="ABSAZAJJ" maxlength="11" oninput="validateBicField(this)" style="text-transform:uppercase"/></div>
       <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" placeholder="ABSAZAJJ" oninput="validateBicField(this)"/></div>
       <div id="bic-err" style="display:none;color:#e53;font-size:11px;grid-column:1/-1;margin-top:-8px"></div>
       <div class="form-group"><label>Bank Name</label><input id="f-bank" placeholder="ABSA Bank"/></div>
@@ -1116,16 +1118,22 @@ function newBeneficiary() {
   </div>`, async () => {
     const name = v('f-lname'); if(!name) throw new Error('Name required');
     const acct = v('f-acct'); if(!acct) throw new Error('Account number required');
-    const bic  = (v('f-bic')||'').trim().toUpperCase();
+    const swift = (v('f-swift')||'').trim().toUpperCase();
+    const bicInput = (v('f-bic')||'').trim().toUpperCase();
+    const bic  = swift || bicInput;
     if(bic) {
       const bicErr = validateBicClient(bic);
       if(bicErr) throw new Error(bicErr);
     }
+    const routing = (v('f-routing')||'').trim();
+    const branch = (v('f-branch')||'').trim();
     const etype = v('f-etype') || 'INDIVIDUAL';
     const isCompany = !['INDIVIDUAL'].includes(etype);
     await api('/beneficiaries', {method:'POST', body:JSON.stringify({
       name, account_number:acct, bic,
-      bank_name:v('f-bank'), branch_code:v('f-branch'),
+      swift_code:bic,
+      routing_number:routing,
+      bank_name:v('f-bank'), branch_code:routing || branch,
       country:(v('f-cc')||'ZA').toUpperCase(), currency:(v('f-cur')||'ZAR').toUpperCase(),
       beneficiary_type:etype, email:v('f-email'), phone:v('f-phone'),
       reference:v('f-ref'), tenant_id:v('f-tid'),
@@ -1158,6 +1166,8 @@ async function editBeneficiary(benId) {
   <div class="form-grid">
     <div class="form-group full"><label>Display Name *</label><input id="f-lname" value="${esc(r.name)}"/></div>
     <div class="form-group"><label>Account Number</label><input id="f-acct" value="${esc(r.account_number)}"/></div>
+    <div class="form-group"><label>Routing Number</label><input id="f-routing" value="${esc(r.routing_number||r.branch_code)}"/></div>
+    <div class="form-group"><label>SWIFT Code</label><input id="f-swift" value="${esc(r.swift_code||r.bic)}" maxlength="11" oninput="validateBicField(this)" style="text-transform:uppercase"/></div>
     <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" value="${esc(r.bic)}"/></div>
     <div class="form-group"><label>Bank Name</label><input id="f-bank" value="${esc(r.bank_name)}"/></div>
     <div class="form-group"><label>Branch Code</label><input id="f-branch" value="${esc(r.branch_code)}"/></div>
@@ -1173,10 +1183,21 @@ async function editBeneficiary(benId) {
     <div class="form-group"><label>Website</label><input id="f-web" value="${esc(r.website)}"/></div>
     <div class="form-group"><label>VAT Number</label><input id="f-vat" value="${esc(r.vat_number)}"/></div>
     <div class="form-group"><label>Registration No</label><input id="f-regno" value="${esc(r.registration_number)}"/></div>
+    <div id="bic-err" style="display:none;color:#e53;font-size:11px;grid-column:1/-1;margin-top:-8px"></div>
   </div>`, async () => {
+    const swift = (v('f-swift')||'').trim().toUpperCase();
+    const bicInput = (v('f-bic')||'').trim().toUpperCase();
+    const bic = swift || bicInput;
+    if (bic) {
+      const bicErr = validateBicClient(bic);
+      if (bicErr) throw new Error(bicErr);
+    }
+    const routing = (v('f-routing')||'').trim();
+    const branch = (v('f-branch')||'').trim();
     await api(`/beneficiaries/${benId}`, {method:'PUT', body:JSON.stringify({
-      name:v('f-lname'), account_number:v('f-acct'), bic:v('f-bic'),
-      bank_name:v('f-bank'), branch_code:v('f-branch'),
+      name:v('f-lname'), account_number:v('f-acct'), bic,
+      swift_code:bic, routing_number:routing,
+      bank_name:v('f-bank'), branch_code:routing || branch,
       country:v('f-cc'), currency:v('f-cur'), email:v('f-email'), phone:v('f-phone'),
       status:v('f-status'), contact_person:v('f-cpname'),
       contact_person_email:v('f-cpemail'), website:v('f-web'),
