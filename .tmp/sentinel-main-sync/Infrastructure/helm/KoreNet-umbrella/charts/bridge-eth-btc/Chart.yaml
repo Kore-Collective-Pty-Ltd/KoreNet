@@ -1,7 +1,0 @@
-apiVersion: v2
-name: bridge-eth-btc
-description: Bridge ETH-BTC - Ethereum to Bitcoin Cross-Chain Bridge
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: blockchain

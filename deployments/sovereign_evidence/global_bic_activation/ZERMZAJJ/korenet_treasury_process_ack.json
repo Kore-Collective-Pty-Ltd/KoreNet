@@ -1,9 +1,0 @@
-{
-  "gateType": "korenet_treasury_process_ack",
-  "description": "KoreNet Treasury process_ack (Guy Vandal Ops)",
-  "category": "human",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-korenet-treasury-process-ack-07BE91B7ECCE",
-  "evidencePath": "/app/deployments/sovereign_evidence/signoff_overrides/ZERMZAJJ/korenet_treasury_process_ack.json",
-  "attestedAtUtc": "2026-05-31T08:00:38.5496964Z"
-}

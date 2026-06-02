@@ -1,9 +1,0 @@
-{
-  "correlationId": "SOV-FNB-BW-10K-RTC-RETRY-20260526",
-  "url": "http://127.0.0.1:28084/api/v1/fnb/payments/rtc",
-  "status": 502,
-  "body": {
-    "success": false,
-    "error": "FNB OAuth credentials are not configured"
-  }
-}

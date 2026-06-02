@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "bedadfb4cde4b5defa81f77d5afdc3436980952b32c5020a6d51de4e31327235",
-  "evidence": {
-    "rail": "FEDWIRE",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T14:11:04.544392+00:00"
-  },
-  "lick_signature_hex": "5c5d9fc6dd23c5dabbd68244b3e83281a45c3b4256d1a9870f166abc81bc9ef7"
-}

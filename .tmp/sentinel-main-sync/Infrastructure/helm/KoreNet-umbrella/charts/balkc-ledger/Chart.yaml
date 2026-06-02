@@ -1,7 +1,0 @@
-apiVersion: v2
-name: balkc-ledger
-description: BALKC Ledger - Blockchain Anchored Ledger & KoreChain
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: blockchain

@@ -1,5 +1,0 @@
-{
-  "endpoint": "4.236.240.87:80",
-  "method": "fabric.kip.v1.Resync.ExecuteKipResync",
-  "error": "[Errno 2] No such file or directory: 'grpcurl'"
-}

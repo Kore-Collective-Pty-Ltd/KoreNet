@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "8125985996b92b474b6d8b444e7b134267b0f276de7b0ca72682effd6e2defbc",
-  "evidence": {
-    "rail": "CITICONNECT",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T13:47:08.112674+00:00"
-  },
-  "lick_signature_hex": "c1b5496d09940397683ea82bf30c87de8d45e32a459e6b04e2bf0d2f4bb7e593"
-}

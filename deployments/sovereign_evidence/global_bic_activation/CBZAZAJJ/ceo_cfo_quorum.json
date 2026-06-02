@@ -1,9 +1,0 @@
-{
-  "gateType": "ceo_cfo_quorum",
-  "description": "CEO + CFO quorum (treasury / emergency payroll)",
-  "category": "integration",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-ceo-cfo-quorum-4A351E6BA2A9",
-  "evidencePath": "/app/deployments/sovereign_evidence/signoff_overrides/CBZAZAJJ/ceo_cfo_quorum.json",
-  "attestedAtUtc": "2026-05-31T08:00:38.5502225Z"
-}

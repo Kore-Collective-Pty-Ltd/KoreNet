@@ -1,7 +1,0 @@
-apiVersion: v2
-name: treasury-dashboard-build
-description: Treasury Dashboard Build - Treasury Analytics Dashboard
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: vaults
