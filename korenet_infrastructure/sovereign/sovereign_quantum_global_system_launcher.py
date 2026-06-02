@@ -16,6 +16,7 @@ IS_REAL_IMPLEMENTATION = True
 VERSION = "7.7.7"
 
 import json
+import logging
 import os
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -37,17 +38,29 @@ from korenet_infrastructure.sovereign.quantum_sovereign_launcher import (
     QuantumSovereignLauncher,
 )
 
+# Module-level logger MUST be defined BEFORE the try/except below. Same
+# hazard as sentinel_autonomous.py / kors_watchdog_sentinel.py /
+# sovereign_persona_fleet.py: referencing an undefined ``logger`` symbol
+# from inside the ImportError handler raises NameError out of module load,
+# which propagates as ImportError up through any importer of
+# ``korenet_infrastructure.sovereign`` and silently breaks the whole
+# sovereign package. AGENTS.md "Universal Rules -> do not silently
+# suppress errors" forbids exactly this fail-open import behaviour.
+_sqgsl_logger = logging.getLogger(__name__)
+
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
-    logger.critical(
+    _sqgsl_logger.critical(
         "FAIL-GATE [sovereign_quantum_global_system_launcher]: event_bus_singleton import failed -- "
         "events will NOT be published. Error: %s",
         _eb_import_err,
     )
 
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        logger.error(
+        _sqgsl_logger.error(
             "FAIL-GATE [sovereign_quantum_global_system_launcher]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
             topic,
         )
@@ -221,11 +234,14 @@ class SovereignQuantumGlobalSystemLauncher:
             "evidence_path": seal["evidence_path"],
         }
 
-        _eb_publish("sovereign.global.activated", {
-            "status": GLOBAL_STATUS_ACTIVATED,
-            "certificate_id": self._certificate.certificate_id,
-            "canonical_sha256": seal["canonical_sha256"],
-        })
+        _eb_publish(
+            "sovereign.global.activated",
+            {
+                "status": GLOBAL_STATUS_ACTIVATED,
+                "certificate_id": self._certificate.certificate_id,
+                "canonical_sha256": seal["canonical_sha256"],
+            },
+        )
 
         return result
 
@@ -244,16 +260,21 @@ if __name__ == "__main__":
 
     launcher = SovereignQuantumGlobalSystemLauncher()
     result = launcher.launch()
-    print(json.dumps({
-        "status": result["status"],
-        "certificate_id": result["certificate"]["certificate_id"],
-        "quantum_nodes": result["certificate"]["quantum_node_count"],
-        "regions": result["certificate"]["region_count"],
-        "korenation_systems": result["certificate"]["korenation_system_count"],
-        "products": result["certificate"]["product_count"],
-        "global_systems": result["certificate"]["global_system_count"],
-        "canonical_sha256": result["canonical_sha256"],
-        "lick_signature_hex": result["lick_signature_hex"][:32] + "...",
-        "evidence_path": result["evidence_path"],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": result["status"],
+                "certificate_id": result["certificate"]["certificate_id"],
+                "quantum_nodes": result["certificate"]["quantum_node_count"],
+                "regions": result["certificate"]["region_count"],
+                "korenation_systems": result["certificate"]["korenation_system_count"],
+                "products": result["certificate"]["product_count"],
+                "global_systems": result["certificate"]["global_system_count"],
+                "canonical_sha256": result["canonical_sha256"],
+                "lick_signature_hex": result["lick_signature_hex"][:32] + "...",
+                "evidence_path": result["evidence_path"],
+            },
+            indent=2,
+        )
+    )
     sys.exit(0)
