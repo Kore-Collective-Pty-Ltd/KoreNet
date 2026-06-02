@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-06-01T00:00:00Z",
+  "correlationId": "SOV-FNB-ENLOPROX-LBT-20260601",
+  "source": "Operator request - local book transfer runbook creation",
+  "lanes": [
+    {
+      "lane": "FNB_LOCAL_BOOK_TRANSFER",
+      "bank": "First National Bank",
+      "runbook_id": "RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601",
+      "confirmation_phrase": "CONFIRM RUNBOOK EXECUTION: RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601",
+      "operation": "fnb_local_book_transfer_enloprox_treasury_funding",
+      "source_account": "FNB_OPERATIONAL_ACCOUNT",
+      "destination_account": "62791811998",
+      "destination_entity": "ENLOPROX (PTY) LTD",
+      "amount": 29900000.0,
+      "currency": "ZAR",
+      "rail": "LOCAL_BOOK_TRANSFER",
+      "settlement_type": "T+0",
+      "settlement_priority": "IMMEDIATE",
+      "purpose": "Fuel Investment",
+      "reference": "TEST / FUEL INVESTMENT",
+      "constraints": {
+        "one_time": true,
+        "rollover": false,
+        "extension": false
+      },
+      "verification": {
+        "bank_stamp": "FNB Electronic Stamp",
+        "reference_number": "OD5Z3XWTW4P"
+      },
+      "required_post_conditions": [
+        "payment_execution_confirmed",
+        "credit_posting_confirmed",
+        "funds_immediately_usable",
+        "no_holds_or_restrictions"
+      ]
+    }
+  ]
+}

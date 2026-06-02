@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Nhlanhla_Xakaza_EMP-882899",
+  "beneficiaryId": "EMP-882899",
+  "beneficiaryName": "Nhlanhla Xakaza",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Nhlanhla_Xakaza.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:47Z"
+}

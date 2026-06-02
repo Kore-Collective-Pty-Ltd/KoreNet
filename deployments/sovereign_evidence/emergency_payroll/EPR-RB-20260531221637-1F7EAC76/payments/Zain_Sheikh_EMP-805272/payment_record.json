@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-805272",
+  "beneficiaryName": "Zain Sheikh",
+  "amount": 41350.0,
+  "currency": "GBP",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-805272",
+    "amount": 41350.0,
+    "currency": "GBP",
+    "holder": "Zain Sheikh",
+    "account": "GB47TRWI60846475421082",
+    "bic": "TRWIGB2LXXX",
+    "payable": true,
+    "email": "zainsheikh1201@gmail.com"
+  },
+  "refreshReason": "new"
+}

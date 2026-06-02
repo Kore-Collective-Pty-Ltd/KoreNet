@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Awanyo_Mensah_Vovo_EMP-670742",
+  "beneficiaryId": "EMP-670742",
+  "beneficiaryName": "Awanyo Mensah Vovo",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Awanyo_Mensah_Vovo.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:44Z"
+}
