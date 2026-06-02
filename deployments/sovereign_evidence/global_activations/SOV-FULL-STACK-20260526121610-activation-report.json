@@ -1,9 +1,0 @@
-{
-  "correlationId": "SOV-SEAL-FLEET-REVOGB21",
-  "timestamp": "2026-05-26T12:16:10.441610+00:00",
-  "apiBase": "https://api.korenet.cloud",
-  "totalCorridors": 0,
-  "successCount": 0,
-  "failCount": 0,
-  "corridors": []
-}

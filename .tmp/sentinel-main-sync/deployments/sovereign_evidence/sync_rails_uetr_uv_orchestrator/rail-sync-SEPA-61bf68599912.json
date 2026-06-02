@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "61bf68599912a10ef5b04a7683474afb3e57f4d80c909ede61af925d1e63d3d8",
-  "evidence": {
-    "rail": "SEPA",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T13:22:18.186337+00:00"
-  },
-  "lick_signature_hex": "cd105ceabbbdd8aa06240e0cf04de7c6c09e72eebbbe24579f98ded1ce2c3847"
-}

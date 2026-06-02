@@ -1,9 +1,0 @@
-{
-  "gateType": "admin_approval",
-  "description": "admin_approval (BankOnboardingOrchestrationService step 6)",
-  "category": "integration",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-admin-approval-1674CDB00DA3",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/HSBCHKHH/admin_approval.json",
-  "attestedAtUtc": "2026-05-21T14:53:26.8386033Z"
-}

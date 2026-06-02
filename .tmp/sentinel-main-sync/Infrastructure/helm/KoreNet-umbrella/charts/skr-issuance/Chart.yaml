@@ -1,7 +1,0 @@
-apiVersion: v2
-name: skr-issuance
-description: SKR Issuance - Safe Keeping Receipt Issuance Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: security
