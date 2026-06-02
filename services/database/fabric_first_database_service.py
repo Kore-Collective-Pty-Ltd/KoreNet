@@ -69,7 +69,26 @@ class FabricChannelManager:
         self.channels = {}
         self.contracts = {}
         self.contract_chaincodes = {}
+        self.fabric_enabled = hasattr(gateway, "get_network")
+        self.fabric_disabled_reason = None
+        if not self.fabric_enabled:
+            if isinstance(gateway, str):
+                self.fabric_disabled_reason = (
+                    f"Fabric gateway not initialized from config path: {gateway}"
+                )
+            elif gateway is None:
+                self.fabric_disabled_reason = "Fabric gateway is not configured"
+            else:
+                self.fabric_disabled_reason = (
+                    "Fabric gateway is not initialized with get_network support"
+                )
         self.logger = structlog.get_logger(self.__class__.__name__)
+
+        if not self.fabric_enabled:
+            self.logger.warning(
+                "FabricChannelManager running with Fabric disabled",
+                reason=self.fabric_disabled_reason,
+            )
 
     async def initialize_channels(self):
         """Initialize all Fabric channels for microservice communication"""
@@ -124,6 +143,9 @@ class FabricChannelManager:
 
     async def _resolve_contract(self, channel_name: str, chaincode_name: str):
         """Resolve and cache contract for a channel/chaincode pair."""
+        if not self.fabric_enabled:
+            raise RuntimeError(self.fabric_disabled_reason or "Fabric is disabled")
+
         existing_contract = self.contracts.get(channel_name)
         existing_chaincode = self.contract_chaincodes.get(channel_name)
 
@@ -175,6 +197,22 @@ class FabricChannelManager:
         **_: Any,
     ) -> Any:
         """Invoke a chaincode transaction on Fabric."""
+        if not self.fabric_enabled:
+            self.logger.warning(
+                "Skipping Fabric invoke because gateway is unavailable",
+                channel_name=channel_name,
+                chaincode_name=chaincode_name,
+                function_name=function_name,
+                reason=self.fabric_disabled_reason,
+            )
+            return {
+                "status": "disabled",
+                "reason": self.fabric_disabled_reason,
+                "channel_name": channel_name,
+                "chaincode_name": chaincode_name,
+                "function_name": function_name,
+            }
+
         contract = await self._resolve_contract(channel_name, chaincode_name)
         tx_args = args or []
         result = await contract.submit_transaction(function_name, *tx_args)
@@ -189,6 +227,22 @@ class FabricChannelManager:
         **_: Any,
     ) -> Any:
         """Query chaincode state from Fabric without submitting a transaction."""
+        if not self.fabric_enabled:
+            self.logger.warning(
+                "Skipping Fabric query because gateway is unavailable",
+                channel_name=channel_name,
+                chaincode_name=chaincode_name,
+                function_name=function_name,
+                reason=self.fabric_disabled_reason,
+            )
+            return {
+                "status": "disabled",
+                "reason": self.fabric_disabled_reason,
+                "channel_name": channel_name,
+                "chaincode_name": chaincode_name,
+                "function_name": function_name,
+            }
+
         contract = await self._resolve_contract(channel_name, chaincode_name)
         query_args = args or []
         result = await contract.evaluate_transaction(function_name, *query_args)
