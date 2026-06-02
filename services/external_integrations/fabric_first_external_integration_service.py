@@ -523,13 +523,19 @@ class FabricFirstExternalIntegrationService:
 
         # Check Fabric connection
         try:
-            await self.fabric_channel_manager.query_chaincode(
+            fabric_result = await self.fabric_channel_manager.query_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="GetServiceStatus",
                 args=[],
             )
-            health_status["fabric_connection"] = "healthy"
+
+            if isinstance(fabric_result, dict) and fabric_result.get("status") == "disabled":
+                health_status["fabric_connection"] = (
+                    f"disabled: {fabric_result.get('reason', 'unknown reason')}"
+                )
+            else:
+                health_status["fabric_connection"] = "healthy"
         except Exception as e:
             health_status["fabric_connection"] = f"error: {str(e)}"
 
