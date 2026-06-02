@@ -1,4 +1,0 @@
-# Redis is provided by Azure Cache for Redis (managed service).
-# Endpoint: korenet-redis.redis.cache.windows.net:6380 (SSL)
-# No local deployment required — remove this file from cluster apply if upgrading.
-

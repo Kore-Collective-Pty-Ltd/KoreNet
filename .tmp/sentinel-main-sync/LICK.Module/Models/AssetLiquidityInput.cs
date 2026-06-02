@@ -1,4 +1,0 @@
-namespace LICK.Module.Models
-{
-    public sealed record AssetLiquidityInput(string Asset, double L_t, double Beta, double Lambda);
-}

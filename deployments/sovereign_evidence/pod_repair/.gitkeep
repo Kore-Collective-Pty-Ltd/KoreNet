@@ -1,3 +1,0 @@
-# KoreNet Sovereign Evidence — Pod Repair
-# Capture before/after pod describe + events for each repair op.
-# Example: blockscout-tzdata-<sha>.json, bitcoin-supersonic-restart-<ts>.json

@@ -1,6 +1,0 @@
-apiVersion: v2
-name: validation
-description: KoreNet validation service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

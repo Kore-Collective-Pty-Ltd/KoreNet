@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "51340105044fa89dfc087128b66a1c698586182781dcd46ca9495c2a824a2b3e",
-  "evidence": {
-    "rail": "CHAPS",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T14:11:04.581579+00:00"
-  },
-  "lick_signature_hex": "fe585b5502f9a16bd35bb0b05ac881ca17309bebb84b5e70693f526cab5736f2"
-}

@@ -1,9 +1,0 @@
-{
-  "gateType": "bank_signatories",
-  "description": "Bank Signatories mandate countersignature",
-  "category": "human",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-EC6234FBAA0B",
-  "evidencePath": "/app/deployments/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_signatories.json",
-  "attestedAtUtc": "2026-05-31T08:08:12.2357361Z"
-}

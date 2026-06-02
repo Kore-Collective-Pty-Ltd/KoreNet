@@ -1,9 +1,0 @@
-{
-  "gateType": "bank_operations",
-  "description": "Bank Operations human integration signoff",
-  "category": "human",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-800A20E27AD6",
-  "evidencePath": "/app/deployments/sovereign_evidence/signoff_overrides/IVESZAJJ/bank_operations.json",
-  "attestedAtUtc": "2026-05-31T08:08:12.2351902Z"
-}

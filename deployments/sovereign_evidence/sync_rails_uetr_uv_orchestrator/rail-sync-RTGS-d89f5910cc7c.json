@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "d89f5910cc7cb8dd5870bd2c0023b6590ddc27498018d340132eb89c650b215d",
-  "evidence": {
-    "rail": "RTGS",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T13:56:33.286609+00:00"
-  },
-  "lick_signature_hex": "07923b48dca7209af7586951bea36df222561b55e906e09058e1ff435b6194a5"
-}

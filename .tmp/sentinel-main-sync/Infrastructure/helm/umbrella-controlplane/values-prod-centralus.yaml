@@ -1,6 +1,0 @@
-# values-prod-centralus.yaml — Central US cluster overrides for Umbrella Control Plane
-# Cluster: akskorenetcentral
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-centralus.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "310cacd1-3eb3-4b13-b3dd-2df1de9ecb10"
