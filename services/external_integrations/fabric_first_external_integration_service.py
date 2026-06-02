@@ -110,6 +110,7 @@ class FabricFirstExternalIntegrationService:
     async def _startup(self):
         """Perform one-time startup for provider initialization."""
 
+        await self.webhook_manager.start()
         await self._initialize_providers()
         await self._initialize_vale_bridge()
 
