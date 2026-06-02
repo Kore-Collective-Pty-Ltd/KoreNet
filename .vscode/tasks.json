@@ -4291,6 +4291,12 @@
 			"type": "shell",
 			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task logs --registry korenetsacr --run-id df1kw 2>&1 | Select-Object -Last 40",
 			"isBackground": false
+		},
+		{
+			"label": "check-az-cli-availability",
+			"type": "shell",
+			"command": "az --version",
+			"isBackground": false
 		}
 	],
 	"inputs": [

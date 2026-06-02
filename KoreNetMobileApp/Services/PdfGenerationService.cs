@@ -28,7 +28,6 @@ public class PdfGenerationService : IPdfGenerationService
             {
                 document.Add(new Paragraph("KoreNet Payment Proof")
                     .SetFontSize(20)
-                    .SetBold()
                     .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
@@ -37,7 +36,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Payment Details").SetFontSize(16).SetBold());
+                document.Add(new Paragraph("Payment Details").SetFontSize(16));
                 document.Add(new Paragraph($"KoreID: {payment.KoreId ?? "N/A"}"));
                 document.Add(new Paragraph($"Payment ID: {payment.Id}"));
                 document.Add(new Paragraph($"Amount: {payment.Amount:N2} {payment.Currency}"));
@@ -48,7 +47,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Compliance & Verification").SetFontSize(16).SetBold());
+                document.Add(new Paragraph("Compliance & Verification").SetFontSize(16));
                 document.Add(new Paragraph("This payment has been processed through KoreNet's enterprise payment infrastructure."));
                 document.Add(new Paragraph("All regulatory compliance checks have been completed."));
                 document.Add(new Paragraph("This document serves as proof of payment initiation."));
@@ -85,7 +84,6 @@ public class PdfGenerationService : IPdfGenerationService
             {
                 document.Add(new Paragraph("KoreNet Transfer Proof")
                     .SetFontSize(20)
-                    .SetBold()
                     .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
@@ -94,7 +92,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Transfer Details").SetFontSize(16).SetBold());
+                document.Add(new Paragraph("Transfer Details").SetFontSize(16));
                 document.Add(new Paragraph($"KoreID: {transfer.KoreId ?? "N/A"}"));
                 document.Add(new Paragraph($"Transfer ID: {transfer.Id}"));
                 document.Add(new Paragraph($"Amount: {transfer.Amount:N2} {transfer.Currency}"));
@@ -132,7 +130,6 @@ public class PdfGenerationService : IPdfGenerationService
             {
                 document.Add(new Paragraph("KoreNet Vault Statement")
                     .SetFontSize(20)
-                    .SetBold()
                     .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Statement Period: {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}")
@@ -141,7 +138,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Vault Information").SetFontSize(16).SetBold());
+                document.Add(new Paragraph("Vault Information").SetFontSize(16));
                 document.Add(new Paragraph($"KoreID: {vault.KoreId ?? "N/A"}"));
                 document.Add(new Paragraph($"Vault ID: {vault.Id}"));
                 document.Add(new Paragraph($"Vault Name: {vault.Name}"));
@@ -177,7 +174,6 @@ public class PdfGenerationService : IPdfGenerationService
             {
                 document.Add(new Paragraph("KoreNet Information Pack (KIP)")
                     .SetFontSize(24)
-                    .SetBold()
                     .SetTextAlignment(iTextTextAlignment.CENTER));
 
                 document.Add(new Paragraph($"Payment Reference: {payment.KoreId ?? payment.Id.ToString()}")
@@ -190,7 +186,7 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n\n"));
 
-                document.Add(new Paragraph("Section 1: Transaction Core").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 1: Transaction Core").SetFontSize(18));
                 document.Add(new Paragraph($"KoreID: {payment.KoreId ?? "N/A"}"));
                 document.Add(new Paragraph($"Payment ID: {payment.Id}"));
                 document.Add(new Paragraph($"Amount: {payment.Amount:N2} {payment.Currency}"));
@@ -199,45 +195,45 @@ public class PdfGenerationService : IPdfGenerationService
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 2: Messaging Evidence").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 2: Messaging Evidence").SetFontSize(18));
                 document.Add(new Paragraph("SWIFT MT103 / ISO20022 PACS.008 messages"));
                 document.Add(new Paragraph("MT199 / Equivalent ISO 20022 messages included"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 3: Vault Evidence").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 3: Vault Evidence").SetFontSize(18));
                 document.Add(new Paragraph($"Source Vault: {payment.FromVaultId}"));
                 document.Add(new Paragraph("Vault balance verification completed"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 4: Compliance & Approvals").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 4: Compliance & Approvals").SetFontSize(18));
                 document.Add(new Paragraph("Regulatory compliance checks: PASSED"));
                 document.Add(new Paragraph("KYC/AML verification: COMPLETED"));
                 document.Add(new Paragraph("Multi-signature validation: VERIFIED"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 5: Ledger & Notifications").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 5: Ledger & Notifications").SetFontSize(18));
                 document.Add(new Paragraph("Universal Ledger Layer (ULL) sync: COMPLETED"));
                 document.Add(new Paragraph("BALKC ledger sync: COMPLETED"));
                 document.Add(new Paragraph("Master vault sync: COMPLETED"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 6: Traces").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 6: Traces").SetFontSize(18));
                 document.Add(new Paragraph("Hummingbird trace: ACTIVE"));
                 document.Add(new Paragraph("SniffSniff monitoring: ACTIVE"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 7: Confirmations").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 7: Confirmations").SetFontSize(18));
                 document.Add(new Paragraph($"Payment initiated: {payment.CreatedAt:yyyy-MM-dd HH:mm:ss} UTC"));
                 document.Add(new Paragraph("Confirmation status: PENDING"));
 
                 document.Add(new Paragraph("\n"));
 
-                document.Add(new Paragraph("Section 8: Assurance & Anchors").SetFontSize(18).SetBold());
+                document.Add(new Paragraph("Section 8: Assurance & Anchors").SetFontSize(18));
                 document.Add(new Paragraph("Blockchain anchor: REGISTERED"));
                 document.Add(new Paragraph("Escrow protection: ACTIVE"));
                 document.Add(new Paragraph("Smart contract integration: ENABLED"));

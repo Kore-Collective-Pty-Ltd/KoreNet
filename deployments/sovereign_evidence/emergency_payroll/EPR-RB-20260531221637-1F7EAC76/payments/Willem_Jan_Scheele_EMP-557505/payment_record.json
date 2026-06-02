@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-557505",
+  "beneficiaryName": "Willem Jan Scheele",
+  "amount": 52765.0,
+  "currency": "EUR",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-557505",
+    "amount": 52765.0,
+    "currency": "EUR",
+    "holder": "Willem Jan Scheele",
+    "account": "NL11REVO7199925689",
+    "bic": "REVONL22",
+    "payable": true,
+    "email": "willem.jan.scheele@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

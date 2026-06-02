@@ -1,0 +1,69 @@
+{
+  "incident": {
+    "severity": "SEV-0",
+    "title": "Settlement freeze with emergency payroll disruption",
+    "detectedAtUtc": "2026-06-01T00:00:00Z",
+    "correlationId": "SOV-INC-SETTLEMENT-FREEZE-20260601",
+    "businessImpact": [
+      "Primary settlement path frozen",
+      "Emergency payroll no longer processing"
+    ]
+  },
+  "requiredImmediateActions": [
+    {
+      "order": 1,
+      "type": "RUNBOOK_REGISTRATION_CHECK",
+      "runbookIds": [
+        "RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+        "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH"
+      ],
+      "requiredState": {
+        "registered": true,
+        "disabledForExecution": false,
+        "eligibleOnlyAfterArming": true,
+        "executionIntentRequired": true
+      }
+    },
+    {
+      "order": 2,
+      "type": "PNR_PREFLIGHT_ARMING",
+      "required": {
+        "state": "Armed",
+        "killSwitchArmed": false,
+        "failClosed": true
+      }
+    },
+    {
+      "order": 3,
+      "type": "EXECUTION_INTENT",
+      "intent": "Restore emergency payroll lane and clear settlement freeze without broad bypass"
+    },
+    {
+      "order": 4,
+      "type": "RUNBOOK_EXECUTION",
+      "runbookPriority": [
+        "RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+        "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH"
+      ],
+      "confirmationTemplate": "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+    },
+    {
+      "order": 5,
+      "type": "POST_EXECUTION_EVIDENCE",
+      "requiredEvidence": [
+        "execution manifest + correlationId",
+        "payment execution confirmation",
+        "credit posting confirmation",
+        "immediate usability confirmation",
+        "no-hold/no-restriction confirmation",
+        "exceptions (if any)"
+      ]
+    }
+  ],
+  "errorRouting": {
+    "payment": "korenet-payment-errors",
+    "settlement": "korenet-settlement-errors",
+    "infrastructure": "korenet-infrastructure-errors",
+    "vault": "korenet-vault-errors"
+  }
+}

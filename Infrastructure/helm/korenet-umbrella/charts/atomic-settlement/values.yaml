@@ -108,7 +108,7 @@ env:
   - name: GBCC_MODE
     value: AGGRESSIVE
   - name: SETTLEMENT_RAIL_ENDPOINT
-    value: https://api.settlement.korenet.cloud/v1
+    value: https://api.korenet.cloud/api/settlement
   - name: COMPLIANCE_API_ENDPOINT
     value: https://api.korenet.cloud/api/compliance
   - name: TREASURY_ENDPOINT

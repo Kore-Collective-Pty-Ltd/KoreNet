@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Antonio_M_F_Dos_Santos_EMP-387406",
+  "beneficiaryId": "EMP-387406",
+  "beneficiaryName": "Antonio M F Dos Santos",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Antonio_M_F_Dos_Santos.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:40Z"
+}

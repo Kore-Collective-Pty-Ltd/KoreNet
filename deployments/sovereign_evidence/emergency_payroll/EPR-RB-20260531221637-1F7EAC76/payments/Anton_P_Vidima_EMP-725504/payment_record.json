@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-725504",
+  "beneficiaryName": "Anton P Vidima",
+  "amount": 818437.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-725504",
+    "amount": 818437.0,
+    "currency": "ZAR",
+    "holder": "Anton P Vidima",
+    "account": "1381442771",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "anton.p.vidima@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

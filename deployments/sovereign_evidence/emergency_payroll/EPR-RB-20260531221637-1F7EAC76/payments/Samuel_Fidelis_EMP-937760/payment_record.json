@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-937760",
+  "beneficiaryName": "Samuel Fidelis",
+  "amount": 876090.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-937760",
+    "amount": 876090.0,
+    "currency": "ZAR",
+    "holder": "Samuel Fidelis",
+    "account": "31000642041",
+    "bic": "ABNGNGLAXXX",
+    "payable": true,
+    "email": "samuel.fidelis@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

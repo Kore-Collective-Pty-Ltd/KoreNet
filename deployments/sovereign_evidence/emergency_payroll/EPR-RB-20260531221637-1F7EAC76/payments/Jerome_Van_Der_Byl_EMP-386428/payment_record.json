@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-386428",
+  "beneficiaryName": "Jerome Van Der Byl",
+  "amount": 801999.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-386428",
+    "amount": 801999.0,
+    "currency": "ZAR",
+    "holder": "Jerome Van Der Byl",
+    "account": "1935944213",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "jerome.van.der.byl@korenet.cloud"
+  },
+  "refreshReason": "new"
+}
