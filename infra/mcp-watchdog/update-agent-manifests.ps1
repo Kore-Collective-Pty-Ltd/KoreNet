@@ -12,7 +12,7 @@
 param(
     [switch]$DryRun,
     [ValidateSet('local', 'production')]
-    [string]$Profile = 'local'
+    [string]$Profile = 'production'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,11 +38,28 @@ if ($Profile -eq 'production') {
     $badServers = @()
     foreach ($serverName in $config.mcpServers.PSObject.Properties.Name) {
         $serverConfig = $config.mcpServers.$serverName
-        if ($serverConfig.url -and $serverConfig.url -match '^http://localhost') {
-            $badServers += $serverName
+        if ($serverConfig.url) {
+            if ($serverConfig.url -notmatch '^https://') {
+                $badServers += "$serverName (url must be https://)"
+            }
+            if ($serverConfig.url -match '(?i)^file://') {
+                $badServers += "$serverName (url must not be file://)"
+            }
+            if ($serverConfig.url -match '^http://localhost') {
+                $badServers += "$serverName (url must not be localhost)"
+            }
         }
-        if ($serverConfig.healthEndpoint -and $serverConfig.healthEndpoint -match '^http://localhost') {
-            $badServers += "$serverName (healthEndpoint)"
+
+        if ($serverConfig.healthEndpoint) {
+            if ($serverConfig.healthEndpoint -notmatch '^https://') {
+                $badServers += "$serverName (healthEndpoint must be https://)"
+            }
+            if ($serverConfig.healthEndpoint -match '(?i)^file://') {
+                $badServers += "$serverName (healthEndpoint must not be file://)"
+            }
+            if ($serverConfig.healthEndpoint -match '^http://localhost') {
+                $badServers += "$serverName (healthEndpoint must not be localhost)"
+            }
         }
     }
 

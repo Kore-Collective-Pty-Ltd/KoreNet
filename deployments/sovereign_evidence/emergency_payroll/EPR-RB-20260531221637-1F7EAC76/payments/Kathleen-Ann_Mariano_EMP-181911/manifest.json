@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Kathleen-Ann_Mariano_EMP-181911",
+  "beneficiaryId": "EMP-181911",
+  "beneficiaryName": "Kathleen-Ann Mariano",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Kathleen-Ann_Mariano.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:37Z"
+}

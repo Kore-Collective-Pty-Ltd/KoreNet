@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-110513",
+  "beneficiaryName": "Daniel Venges",
+  "amount": 1650000.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-110513",
+    "amount": 1650000.0,
+    "currency": "ZAR",
+    "holder": "Daniel Venges",
+    "account": "53002613917",
+    "bic": "CBZAZAJJXXX",
+    "payable": true,
+    "email": "daniel.venges@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

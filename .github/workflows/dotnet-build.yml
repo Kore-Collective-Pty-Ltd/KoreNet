@@ -149,4 +149,6 @@ jobs:
           # fail at import collection with ModuleNotFoundError. Install the small set of
           # third-party deps the eager-import chain actually requires so the test can run.
           pip install pytest requests reportlab cryptography pydantic fastapi
+          pip install -r requirements.txt
+          pip install pytest
           pytest tests/test_fail_gate_enforcer.py -q

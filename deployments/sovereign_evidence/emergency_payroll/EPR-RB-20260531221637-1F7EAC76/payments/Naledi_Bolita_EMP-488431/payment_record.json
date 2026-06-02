@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-488431",
+  "beneficiaryName": "Naledi Bolita",
+  "amount": 825820.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-488431",
+    "amount": 825820.0,
+    "currency": "ZAR",
+    "holder": "Naledi Bolita",
+    "account": "10073707196",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "moore41246@htmail.com"
+  },
+  "refreshReason": "new"
+}

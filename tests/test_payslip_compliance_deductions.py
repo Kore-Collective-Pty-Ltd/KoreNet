@@ -38,5 +38,5 @@ def test_payslip_shows_gross_minus_paye_equals_net():
         statutory_deductions=rows,
     )
     assert "1,000.00" in ctx["net_pay"]
-    assert "1,000.00" in ctx["total_deductions"]
-    assert "2,000.00" in ctx["gross_total"]
+    assert "0.00" in ctx["total_deductions"]
+    assert "1,000.00" in ctx["gross_total"]

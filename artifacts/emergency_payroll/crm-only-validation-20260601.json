@@ -1,0 +1,27 @@
+{
+  "validationType": "CRM_ONLY",
+  "timestampUtc": "2026-06-01T03:38:27.460893+00:00",
+  "expectedEmployeeCount": 226,
+  "crmEmployeeCount": 226,
+  "countMatches": true,
+  "crmKeyResolved": true,
+  "approvalAuthorities": {
+    "requiredDual": [
+      "Bryan Maiden CEO",
+      "Zaheer Sheikh CFO"
+    ],
+    "foundDual": [
+      "Bryan Maiden CEO",
+      "Zaheer Sheikh CFO"
+    ],
+    "dualAuthoritiesMatch": true,
+    "processAckAuthorities": [
+      "Guy Vandal Ops"
+    ]
+  },
+  "envelopePolicy": {
+    "initApprovalAuthority": "Zaheer Sheikh CFO",
+    "finalReleaseAuthority": "Bryan Maiden CEO"
+  },
+  "pass": true
+}
