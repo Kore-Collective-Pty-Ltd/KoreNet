@@ -1,0 +1,14 @@
+{
+  "provision_id": "CORRIDOR-PROV-20260602-FF6D4CED",
+  "success": true,
+  "checks": [
+    "hub_to_corridor.from matches FNB hub",
+    "hub_to_corridor.to matches Standard Bank corridor",
+    "direction HUB_TO_CORRIDOR defined",
+    "pairing_chain FNB -> STANDBANK -> EMPLOYEE_ACCOUNT",
+    "hub VAULT-NEM-MSNYUS33-TREASURY ACTIVE",
+    "corridor MSNYUS33_CORRIDOR provisioned"
+  ],
+  "failures": [],
+  "timestamp_utc": "2026-06-02T09:12:46Z"
+}

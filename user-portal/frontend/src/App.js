@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
+import { PublicClientApplication } from '@azure/msal-browser';
+import { MsalProvider } from '@azure/msal-react';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import WelcomePackList from './components/WelcomePackList';
 import AdminPanel from './components/AdminPanel';
+import DragonCrownPortal from './components/DragonCrownPortal';
 import { jwtDecode } from 'jwt-decode';
+import { msalConfig } from './msalConfig';
 
 const theme = createTheme({
   palette: {
@@ -18,6 +22,8 @@ const theme = createTheme({
     },
   },
 });
+
+const msalInstance = new PublicClientApplication(msalConfig);
 
 function App() {
   const [user, setUser] = useState(null);
@@ -59,27 +65,33 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Router>
-        <Routes>
-          <Route 
-            path="/login" 
-            element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} 
-          />
-          <Route 
-            path="/dashboard" 
-            element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/welcome-packs" 
-            element={user ? <WelcomePackList user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
-          />
-          <Route 
-            path="/admin" 
-            element={user && user.role === 'superadmin' ? <AdminPanel user={user} onLogout={handleLogout} /> : <Navigate to="/dashboard" />} 
-          />
-          <Route path="/" element={<Navigate to="/dashboard" />} />
-        </Routes>
-      </Router>
+      <MsalProvider instance={msalInstance}>
+        <Router>
+          <Routes>
+            <Route 
+              path="/login" 
+              element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} 
+            />
+            <Route 
+              path="/dashboard" 
+              element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
+            />
+            <Route 
+              path="/welcome-packs" 
+              element={user ? <WelcomePackList user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
+            />
+            <Route 
+              path="/dragon-crown" 
+              element={user ? <DragonCrownPortal user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
+            />
+            <Route 
+              path="/admin" 
+              element={user && user.role === 'superadmin' ? <AdminPanel user={user} onLogout={handleLogout} /> : <Navigate to="/dashboard" />} 
+            />
+            <Route path="/" element={<Navigate to="/dashboard" />} />
+          </Routes>
+        </Router>
+      </MsalProvider>
     </ThemeProvider>
   );
 }

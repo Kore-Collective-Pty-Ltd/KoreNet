@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "provision_id": "CORRIDOR-PROV-20260602-FC75753A",
+  "pairing_id": "EMERGENCY-PAYROLL-BARCLAYS-UKEU-001",
+  "hub_vault_id": "CITIUS33_USD_CORRIDOR",
+  "corridor_vault_id": "BARCGB22_CORRIDOR",
+  "hub_state": "ACTIVE",
+  "corridor_state": "ACTIVE",
+  "bank_provision_status": "",
+  "hub_to_corridor_defined": true,
+  "checks": [
+    "hub_to_corridor.from matches FNB hub",
+    "hub_to_corridor.to matches Standard Bank corridor",
+    "direction HUB_TO_CORRIDOR defined",
+    "pairing_chain FNB -> STANDBANK -> EMPLOYEE_ACCOUNT",
+    "hub CITIUS33_USD_CORRIDOR ACTIVE",
+    "corridor BARCGB22_CORRIDOR provisioned"
+  ],
+  "failures": [],
+  "evidence_pack_dir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\corridor_provision\\CORRIDOR-PROV-20260602-FC75753A"
+}

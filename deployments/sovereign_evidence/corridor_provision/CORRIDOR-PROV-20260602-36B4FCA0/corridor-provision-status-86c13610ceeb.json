@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "86c13610ceebed89a9304380458b90a491d5451eb4ff1b34e64c71e89b032d63",
+  "evidence": {
+    "bank_provision": {},
+    "corridor_vault_id": "ABSAZAJJ_CORRIDOR",
+    "provisioned": true,
+    "state": "ACTIVE"
+  },
+  "lick_signature_hex": "3bc55823616c6596f655558c1439fd82a01323ded4c5d54a5d1788586bc8f513"
+}

@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const archiver = require('archiver');
 const rateLimit = require('express-rate-limit');
+const { createPublicKey } = require('crypto');
+const { v4: uuidv4 } = require('uuid');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,6 +20,13 @@ if (!JWT_SECRET) {
 }
 
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
+const M365_TENANT_ID = process.env.M365_TENANT_ID || 'common';
+const M365_CLIENT_ID = process.env.M365_CLIENT_ID;
+const M365_ALLOWED_DOMAIN = process.env.M365_ALLOWED_DOMAIN;
+const M365_SUPERADMINS = (process.env.M365_SUPERADMINS || '')
+  .split(',')
+  .map((value) => value.trim().toLowerCase())
+  .filter(Boolean);
 
 const VALID_PACK_IDS = ['sarb', 'capitec', 'standard-bank', 'fnb', 'nedbank', 'absa', 'investec'];
 
@@ -46,6 +55,12 @@ const downloadLimiter = rateLimit({
 });
 
 const users = [];
+const withdrawalRequests = [];
+
+let microsoftOpenIdCache = null;
+let microsoftOpenIdFetchedAt = 0;
+let microsoftJwksCache = null;
+let microsoftJwksFetchedAt = 0;
 
 if (process.env.ALLOW_DEMO_USERS === 'true') {
   console.warn('WARNING: Demo users are enabled. This should only be used for development.');
@@ -96,6 +111,94 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
+const decodeJwtSegment = (segment) => {
+  const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+  return JSON.parse(Buffer.from(padded, 'base64').toString('utf8'));
+};
+
+const getMicrosoftOpenIdConfiguration = async () => {
+  const now = Date.now();
+  if (microsoftOpenIdCache && now - microsoftOpenIdFetchedAt < 60 * 60 * 1000) {
+    return microsoftOpenIdCache;
+  }
+
+  const openIdUrl = `https://login.microsoftonline.com/${M365_TENANT_ID}/v2.0/.well-known/openid-configuration`;
+  const response = await fetch(openIdUrl);
+  if (!response.ok) {
+    throw new Error('Unable to fetch Microsoft OpenID configuration');
+  }
+
+  microsoftOpenIdCache = await response.json();
+  microsoftOpenIdFetchedAt = now;
+  return microsoftOpenIdCache;
+};
+
+const getMicrosoftJwks = async () => {
+  const now = Date.now();
+  if (microsoftJwksCache && now - microsoftJwksFetchedAt < 60 * 60 * 1000) {
+    return microsoftJwksCache;
+  }
+
+  const openIdConfig = await getMicrosoftOpenIdConfiguration();
+  const response = await fetch(openIdConfig.jwks_uri);
+  if (!response.ok) {
+    throw new Error('Unable to fetch Microsoft JWKS');
+  }
+
+  microsoftJwksCache = await response.json();
+  microsoftJwksFetchedAt = now;
+  return microsoftJwksCache;
+};
+
+const verifyMicrosoftIdToken = async (idToken) => {
+  if (!M365_CLIENT_ID) {
+    throw new Error('M365_CLIENT_ID is not configured on the backend');
+  }
+
+  const tokenParts = idToken.split('.');
+  if (tokenParts.length !== 3) {
+    throw new Error('Malformed id_token');
+  }
+
+  const header = decodeJwtSegment(tokenParts[0]);
+  if (!header || header.alg !== 'RS256' || !header.kid) {
+    throw new Error('Unsupported id_token signing algorithm');
+  }
+
+  const jwks = await getMicrosoftJwks();
+  const signingKey = (jwks.keys || []).find((key) => key.kid === header.kid);
+  if (!signingKey || !Array.isArray(signingKey.x5c) || signingKey.x5c.length === 0) {
+    throw new Error('Unable to find matching signing key for id_token');
+  }
+
+  const cert = `-----BEGIN CERTIFICATE-----\n${signingKey.x5c[0]}\n-----END CERTIFICATE-----`;
+  const publicKey = createPublicKey(cert);
+
+  const issuer = `https://login.microsoftonline.com/${M365_TENANT_ID}/v2.0`;
+
+  const payload = await new Promise((resolve, reject) => {
+    jwt.verify(
+      idToken,
+      publicKey,
+      {
+        algorithms: ['RS256'],
+        issuer,
+        audience: M365_CLIENT_ID,
+      },
+      (err, decoded) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve(decoded);
+      }
+    );
+  });
+
+  return payload;
+};
+
 const requireSuperAdmin = (req, res, next) => {
   if (req.user.role !== 'superadmin') {
     return res.status(403).json({ message: 'Superadmin access required' });
@@ -136,6 +239,58 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
       bank: user.bank,
     },
   });
+});
+
+app.post('/api/auth/m365', authLimiter, async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({ message: 'idToken is required' });
+    }
+
+    const microsoftPayload = await verifyMicrosoftIdToken(idToken);
+    const email = (microsoftPayload.preferred_username || microsoftPayload.email || '').toLowerCase();
+
+    if (!email) {
+      return res.status(400).json({ message: 'Unable to resolve user email from Microsoft token' });
+    }
+
+    if (M365_ALLOWED_DOMAIN) {
+      const validDomain = email.endsWith(`@${M365_ALLOWED_DOMAIN.toLowerCase()}`);
+      if (!validDomain) {
+        return res.status(403).json({ message: 'Your Microsoft 365 account is not allowed for this portal' });
+      }
+    }
+
+    const isSuperAdmin = M365_SUPERADMINS.includes(email);
+    const role = isSuperAdmin ? 'superadmin' : 'bank_user';
+
+    const token = jwt.sign(
+      {
+        id: microsoftPayload.oid || microsoftPayload.sub,
+        email,
+        role,
+        bank: null,
+        authProvider: 'm365',
+      },
+      JWT_SECRET,
+      { algorithm: 'HS256', expiresIn: '24h' }
+    );
+
+    res.json({
+      token,
+      user: {
+        id: microsoftPayload.oid || microsoftPayload.sub,
+        email,
+        role,
+        bank: null,
+        authProvider: 'm365',
+      },
+    });
+  } catch (error) {
+    return res.status(401).json({ message: `Microsoft authentication failed: ${error.message}` });
+  }
 });
 
 app.get('/api/auth/profile', authLimiter, authenticateToken, (req, res) => {
@@ -206,12 +361,65 @@ app.get('/api/admin/stats', authenticateToken, requireSuperAdmin, (req, res) => 
       totalUsers: users.length,
       totalDownloads: 0,
       welcomePacks: 7,
+      totalDragonCrownRequests: withdrawalRequests.length,
     },
   });
 });
 
+app.post('/api/dragon-crown/withdrawals', authenticateToken, (req, res) => {
+  const { amountUsdt, destinationAddress, network, approvalReference, note } = req.body;
+
+  if (!amountUsdt || Number(amountUsdt) <= 0) {
+    return res.status(400).json({ message: 'amountUsdt must be a positive number' });
+  }
+
+  if (!destinationAddress || typeof destinationAddress !== 'string' || destinationAddress.trim().length < 10) {
+    return res.status(400).json({ message: 'destinationAddress is required and appears invalid' });
+  }
+
+  if (!network || typeof network !== 'string') {
+    return res.status(400).json({ message: 'network is required' });
+  }
+
+  const approvalValue = (approvalReference || '').trim();
+  const initialStatus = approvalValue.toUpperCase().startsWith('APP-')
+    ? 'approved_ready_for_runbook'
+    : 'submitted_pending_approval_validation';
+
+  const requestRecord = {
+    requestId: `DCW-${uuidv4()}`,
+    createdAtUtc: new Date().toISOString(),
+    requestedBy: req.user.email,
+    amountUsdt: Number(amountUsdt),
+    destinationAddress: destinationAddress.trim(),
+    network: network.trim().toUpperCase(),
+    approvalReference: approvalValue || null,
+    note: typeof note === 'string' ? note.trim() : null,
+    status: initialStatus,
+    sovereignStackGuardrail: 'No payment/settlement execution performed by this endpoint',
+  };
+
+  withdrawalRequests.unshift(requestRecord);
+
+  return res.status(201).json({
+    message: 'Dragon Crown withdrawal request submitted',
+    request: requestRecord,
+  });
+});
+
+app.get('/api/dragon-crown/withdrawals/mine', authenticateToken, (req, res) => {
+  const records = withdrawalRequests.filter((entry) => {
+    if (req.user.role === 'superadmin') {
+      return true;
+    }
+    return entry.requestedBy === req.user.email;
+  });
+
+  return res.json({ requests: records });
+});
+
 app.get('/health', (req, res) => {
-  res.json({ status: 'healthy', version: '7.7.7' });
+  res.json({ status: 'healthy', version: '7.7.7', app: 'Dragon Crown / Welcome Portal API' });
 });
 
 app.listen(PORT, () => {
