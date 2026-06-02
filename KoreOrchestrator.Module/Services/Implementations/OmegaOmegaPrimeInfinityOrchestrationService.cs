@@ -127,7 +127,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "KoreValues", Category = ModuleCategory.Integration, Endpoint = "values.korenet.cloud", Features = new List<string> { "values", "config", "settings" } },
         new KoreNetModule { Name = "Integrations", Category = ModuleCategory.Integration, Endpoint = "integrations.korenet.cloud", Features = new List<string> { "integrations", "connectors", "adapters" } },
         new KoreNetModule { Name = "Validation", Category = ModuleCategory.Integration, Endpoint = "validation.korenet.cloud", Features = new List<string> { "validation", "rules", "checks" } },
-        new KoreNetModule { Name = "KoreISO20022", Category = ModuleCategory.Integration, Endpoint = "iso20022.korenet.cloud", Features = new List<string> { "iso20022", "pacs", "pain" } },
+        new KoreNetModule { Name = "KoreISO20022", Category = ModuleCategory.Integration, Endpoint = "koreiso20022.korenet.cloud", Features = new List<string> { "iso20022", "pacs", "pain" } },
 
         new KoreNetModule { Name = "Sentinel.Persona", Category = ModuleCategory.Persona, Endpoint = "sentinel-persona.korenet.cloud", Features = new List<string> { "sentinel", "persona", "ai" } },
         new KoreNetModule { Name = "SniffSniff", Category = ModuleCategory.Persona, Endpoint = "sniffsniff.korenet.cloud", Features = new List<string> { "tracing", "detection", "forensics" } },
