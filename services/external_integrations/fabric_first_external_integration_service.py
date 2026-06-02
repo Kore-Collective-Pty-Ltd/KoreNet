@@ -92,11 +92,34 @@ class FabricFirstExternalIntegrationService:
         # Provider registry
         self.providers: Dict[str, ExternalProvider] = {}
 
-        # Initialize all providers
-        asyncio.create_task(self._initialize_providers())
+        self._startup_task = None
 
-        # Initialize Vale bridge
-        asyncio.create_task(self._initialize_vale_bridge())
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop and loop.is_running():
+            self._startup_task = loop.create_task(self._startup())
+        else:
+            self.logger.warning(
+                "No running event loop detected during initialization; "
+                "external provider startup is deferred until start() is awaited."
+            )
+
+    async def _startup(self):
+        """Perform one-time startup for provider initialization."""
+
+        await self._initialize_providers()
+        await self._initialize_vale_bridge()
+
+    async def start(self):
+        """Ensure background provider initialization has completed."""
+
+        if self._startup_task is None:
+            self._startup_task = asyncio.create_task(self._startup())
+
+        await self._startup_task
 
     async def _initialize_providers(self):
         """Initialize all external providers with Fabric routing"""
@@ -598,6 +621,7 @@ async def main():
 
     # Initialize service
     integration_service = FabricFirstExternalIntegrationService()
+    await integration_service.start()
 
     # Wait for initialization
     await asyncio.sleep(5)
