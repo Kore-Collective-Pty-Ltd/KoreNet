@@ -181,6 +181,7 @@
 !AdminPortal/**
 !requirements.txt
 !pyproject.toml
+!korenet_mtls_config.py
 !tests/
 !tests/**
 !korenet_infrastructure/

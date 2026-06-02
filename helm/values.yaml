@@ -1080,6 +1080,17 @@ korenetCloudIngress:
       serviceName: korenet-v13-api
       port: 8080
 
+    # ── PMO & Project Management (served by current API runtime) ──
+    - subdomain: pmo
+      serviceName: korenet-api
+      port: 80
+    - subdomain: project
+      serviceName: korenet-api
+      port: 80
+    - subdomain: projects
+      serviceName: korenet-api
+      port: 80
+
     # ── Portals & Dashboards ──
     - subdomain: admin
       serviceName: admin-portal

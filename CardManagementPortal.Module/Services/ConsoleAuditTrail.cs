@@ -29,6 +29,18 @@ namespace CardManagementPortal.Module.Services
             return Task.CompletedTask;
         }
 
+        public Task LogAsync(AuditEntry entry)
+        {
+            if (entry == null)
+            {
+                _logger.LogWarning("AUDIT: null AuditEntry received");
+                return Task.CompletedTask;
+            }
+
+            _logger.LogInformation("AUDIT: {Action} - {Details}", entry.Action, entry.Details);
+            return Task.CompletedTask;
+        }
+
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
             _logger.LogWarning("SECURITY: {EventType} User={UserId} Details={Details}", 
