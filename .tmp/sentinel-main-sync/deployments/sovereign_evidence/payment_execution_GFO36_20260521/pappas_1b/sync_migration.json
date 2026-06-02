@@ -1,6 +1,0 @@
-{
-  "migrationId": "20260525_sync_ledger_gates",
-  "applied": true,
-  "source": "C:\\Code\\KoreNetFinal\\KoreNet\\db\\migrations\\20260525_sync_ledger_gates.sql",
-  "seededService": "citibank-pacs008-sovereign-stack"
-}

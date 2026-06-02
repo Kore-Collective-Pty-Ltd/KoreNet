@@ -1,8 +1,0 @@
-{
-  "gateType": "bank_operations",
-  "subjectId": "TRWIGB22",
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-operations-05A48578B69A",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/TRWIGB22/bank_operations.json",
-  "sovereignStackOverride": true,
-  "attestedAtUtc": "2026-05-21T14:49:12.029991+00:00"
-}

@@ -1,7 +1,0 @@
-apiVersion: v2
-name: bridge-tron-eth
-description: Bridge TRON-ETH - TRON to Ethereum Cross-Chain Bridge
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: blockchain

@@ -1,9 +1,0 @@
-{
-  "gateType": "regulatory_sarb",
-  "description": "Regulatory (SARB) filing confirmation",
-  "category": "human",
-  "satisfied": true,
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-BB7C60D59786",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/CABLZAJJ/regulatory_sarb.json",
-  "attestedAtUtc": "2026-05-21T14:14:01.7973012Z"
-}

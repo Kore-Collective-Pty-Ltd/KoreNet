@@ -1,7 +1,0 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: korenet-copilot
-  labels:
-    app.kubernetes.io/managed-by: korenet
-    azure.workload.identity/use: "true"

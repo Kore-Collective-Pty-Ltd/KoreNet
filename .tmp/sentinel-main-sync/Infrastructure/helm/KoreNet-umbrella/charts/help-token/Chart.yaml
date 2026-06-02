@@ -1,7 +1,0 @@
-apiVersion: v2
-name: help-token
-description: HELP Token - HELP Non-Profit Token Service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-category: clientfacing

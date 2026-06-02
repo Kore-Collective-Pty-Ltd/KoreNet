@@ -1,5 +1,0 @@
-apiVersion: v2
-name: korenet-data
-description: KoreNet korenet.data service
-version: 7.7.7
-appVersion: "7.7.7"

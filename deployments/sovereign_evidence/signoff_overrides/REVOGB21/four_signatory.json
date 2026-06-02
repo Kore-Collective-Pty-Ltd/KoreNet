@@ -1,8 +1,0 @@
-{
-  "gateType": "four_signatory",
-  "subjectId": "REVOGB21",
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-four-signatory-E5AA4B9E1067",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/REVOGB21/four_signatory.json",
-  "sovereignStackOverride": true,
-  "attestedAtUtc": "2026-05-21T14:49:12.042554+00:00"
-}

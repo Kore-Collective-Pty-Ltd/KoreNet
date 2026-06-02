@@ -1,6 +1,0 @@
-# Never commit actual secret values
-*.env
-*.secret
-.env
-.env.*
-secrets.yaml

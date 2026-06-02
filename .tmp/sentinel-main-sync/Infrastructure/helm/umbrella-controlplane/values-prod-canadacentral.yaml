@@ -1,6 +1,0 @@
-# values-prod-canadacentral.yaml — Canada Central cluster overrides for Umbrella Control Plane
-# Cluster: akskoreneet-canadacentral
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-canadacentral.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "1ad1a344-812f-4bb4-8f9e-c18ab40051ad"

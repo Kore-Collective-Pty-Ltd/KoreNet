@@ -1,9 +1,0 @@
-{
-  "correlationId": "SOV-GFO36-KORE-COLLECTIVE-20260521",
-  "uetr": "73d89d4e73c94e0382aa5a464f41acb3",
-  "trn": "PREP-GROTH_600M-20260525",
-  "purposeCode": "SOV-KC-ATTORNEY-DISB",
-  "reference": "Kore Collective - Groth IOLTA escrow GFO-36 T+0 sovereign override",
-  "dryRun": true,
-  "dispatchAttempted": false
-}
