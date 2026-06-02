@@ -22,8 +22,14 @@ import database_service_pb2
 import database_service_pb2_grpc
 
 # Fabric SDK imports
-from hfc.fabric import Client
-from hfc.fabric_network import Gateway, Network, Contract
+try:
+    from hfc.fabric import Client
+    from hfc.fabric_network import Gateway, Network, Contract
+except ModuleNotFoundError:
+    Client = Any  # type: ignore[assignment]
+    Gateway = Any  # type: ignore[assignment]
+    Network = Any  # type: ignore[assignment]
+    Contract = Any  # type: ignore[assignment]
 
 # Database imports
 import asyncpg
