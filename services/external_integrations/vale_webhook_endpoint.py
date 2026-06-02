@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 # Global integration service instance
 integration_service = None
 event_loop = None
+event_loop_ready = threading.Event()
 
 
 def run_event_loop():
@@ -29,6 +30,7 @@ def run_event_loop():
     global event_loop
     event_loop = asyncio.new_event_loop()
     asyncio.set_event_loop(event_loop)
+    event_loop_ready.set()
     event_loop.run_forever()
 
 
@@ -37,7 +39,10 @@ def initialize_integration_service():
     global integration_service
 
     try:
+        event_loop_ready.wait(timeout=10)
         integration_service = FabricFirstExternalIntegrationService()
+        future = asyncio.run_coroutine_threadsafe(integration_service.start(), event_loop)
+        future.result(timeout=120)
         logger.info("Integration service initialized")
     except Exception as e:
         logger.error(f"Failed to initialize integration service: {e}")
@@ -52,7 +57,7 @@ initialize_integration_service()
 
 
 @app.route("/webhooks/vale", methods=["POST"])
-async def vale_webhook():
+def vale_webhook():
     """Webhook endpoint for Vale notifications"""
 
     try:
@@ -143,8 +148,56 @@ def vale_webhook_health():
     )
 
 
+@app.route("/health", methods=["GET"])
+@app.route("/health/live", methods=["GET"])
+def live_health():
+    """Liveness health endpoint for container/runtime monitoring."""
+
+    return (
+        jsonify(
+            {
+                "status": "healthy",
+                "service": "external-integrations",
+                "integration_service_status": (
+                    "available" if integration_service else "unavailable"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        ),
+        200,
+    )
+
+
+@app.route("/health/ready", methods=["GET"])
+def readiness_health():
+    """Readiness endpoint that reflects integration service initialization."""
+
+    if integration_service and event_loop:
+        return (
+            jsonify(
+                {
+                    "status": "ready",
+                    "service": "external-integrations",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            ),
+            200,
+        )
+
+    return (
+        jsonify(
+            {
+                "status": "not_ready",
+                "service": "external-integrations",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        ),
+        503,
+    )
+
+
 @app.route("/api/vale/payment", methods=["POST"])
-async def vale_payment_api():
+def vale_payment_api():
     """API endpoint for Vale payments"""
 
     try:
@@ -197,7 +250,7 @@ async def vale_payment_api():
 
 
 @app.route("/api/vale/transfer", methods=["POST"])
-async def vale_transfer_api():
+def vale_transfer_api():
     """API endpoint for Vale transfers"""
 
     try:
@@ -250,7 +303,7 @@ async def vale_transfer_api():
 
 
 @app.route("/api/vale/transaction/<transaction_id>", methods=["GET"])
-async def vale_transaction_status(transaction_id):
+def vale_transaction_status(transaction_id):
     """Get Vale transaction status"""
 
     try:
@@ -274,7 +327,7 @@ async def vale_transaction_status(transaction_id):
 
 
 @app.route("/api/external/health", methods=["GET"])
-async def external_integration_health():
+def external_integration_health():
     """Health check for entire external integration service"""
 
     try:
@@ -313,7 +366,7 @@ async def external_integration_health():
 
 
 @app.route("/api/external/providers", methods=["GET"])
-async def get_provider_status():
+def get_provider_status():
     """Get status of all external providers"""
 
     try:
@@ -334,7 +387,7 @@ async def get_provider_status():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5001))
+    port = int(os.environ.get("PORT", 8000))
     debug = os.environ.get("DEBUG", "false").lower() == "true"
 
     logger.info(f"Starting Vale webhook endpoint on port {port}")
