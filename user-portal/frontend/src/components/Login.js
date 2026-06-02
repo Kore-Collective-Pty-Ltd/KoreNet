@@ -75,8 +75,22 @@ function Login({ onLogin }) {
         setError('Invalid response from server after Microsoft authentication');
       }
     } catch (err) {
+      const popupErrorCode = err?.errorCode || err?.code || '';
+
+      if (popupErrorCode && /popup|interaction/i.test(popupErrorCode)) {
+        try {
+          await instance.loginRedirect(loginRequest);
+          return;
+        } catch (redirectErr) {
+          setError(redirectErr.response?.data?.message || redirectErr.message || 'Microsoft sign-in failed. Please try again.');
+          return;
+        }
+      }
+
       if (err.response) {
         setError(err.response.data?.message || 'Microsoft sign-in failed.');
+      } else if (err?.message) {
+        setError(`Microsoft sign-in failed: ${err.message}`);
       } else {
         setError('Microsoft sign-in failed. Please try again.');
       }
