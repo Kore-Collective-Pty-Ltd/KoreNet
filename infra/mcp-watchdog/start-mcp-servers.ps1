@@ -118,19 +118,85 @@ function Set-ProcessEnv-IfUnsetLike {
     return $false
 }
 
+function Resolve-AzExecutable {
+    $azCmd = Get-Command az -ErrorAction SilentlyContinue
+    if ($azCmd) { return $azCmd.Source }
+
+    $candidates = @(
+        'C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd',
+        'C:\Program Files (x86)\Microsoft SDKs\Azure\CLI2\wbin\az.cmd'
+    )
+
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+
+    return $null
+}
+
+function Invoke-AzQuiet {
+    param(
+        [string]$AzPath,
+        [string[]]$Arguments
+    )
+
+    if ([string]::IsNullOrWhiteSpace($AzPath)) {
+        return @{ ExitCode = 1; StdOut = ''; StdErr = 'az path missing' }
+    }
+
+    $quotedArgs = @()
+    foreach ($arg in $Arguments) {
+        if ($null -eq $arg) { continue }
+        if ($arg -match '[\s"]') {
+            $escaped = $arg -replace '"', '\\"'
+            $quotedArgs += '"' + $escaped + '"'
+        } else {
+            $quotedArgs += $arg
+        }
+    }
+
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $AzPath
+    $psi.Arguments = ($quotedArgs -join ' ')
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    $null = $proc.Start()
+    $stdout = $proc.StandardOutput.ReadToEnd()
+    $stderr = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+
+    return @{
+        ExitCode = $proc.ExitCode
+        StdOut = ($stdout | Out-String).Trim()
+        StdErr = ($stderr | Out-String).Trim()
+    }
+}
+
 function Get-KeyVaultSecretValue {
     param(
         [string]$VaultName,
         [string]$SecretName
     )
 
-    $az = Get-Command az -ErrorAction SilentlyContinue
+    $az = Resolve-AzExecutable
     if (-not $az) { return $null }
 
-    $value = & $az.Source keyvault secret show --vault-name $VaultName --name $SecretName --query value -o tsv 2>$null
-    if ($LASTEXITCODE -ne 0) { return $null }
+    $result = Invoke-AzQuiet -AzPath $az -Arguments @(
+        'keyvault', 'secret', 'show',
+        '--vault-name', $VaultName,
+        '--name', $SecretName,
+        '--query', 'value',
+        '-o', 'tsv',
+        '--only-show-errors'
+    )
+    if ($result.ExitCode -ne 0) { return $null }
 
-    $resolved = ($value | Out-String).Trim()
+    $resolved = ($result.StdOut | Out-String).Trim()
     if ([string]::IsNullOrWhiteSpace($resolved) -or $resolved -eq 'null') {
         return $null
     }
@@ -159,14 +225,15 @@ function Bootstrap-FoundryFromKoreConfigSa {
     $vaultName = [Environment]::GetEnvironmentVariable('KORENET_KEYVAULT_NAME', 'Process')
     if ([string]::IsNullOrWhiteSpace($vaultName)) { $vaultName = 'koreconfigsa' }
 
-    $az = Get-Command az -ErrorAction SilentlyContinue
+    $az = Resolve-AzExecutable
     if (-not $az) {
         Write-Log 'WARN' 'Azure CLI not found; skipping koreconfigsa Foundry bootstrap'
         return
     }
 
-    $accountCheck = & $az.Source account show --query id -o tsv 2>$null
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(($accountCheck | Out-String).Trim())) {
+    $accountResult = Invoke-AzQuiet -AzPath $az -Arguments @('account', 'show', '--query', 'id', '-o', 'tsv', '--only-show-errors')
+    $accountCheck = $accountResult.StdOut
+    if ($accountResult.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace(($accountCheck | Out-String).Trim())) {
         Write-Log 'WARN' 'Azure CLI is not authenticated; skipping koreconfigsa Foundry bootstrap'
         return
     }
@@ -205,10 +272,33 @@ function Bootstrap-FoundryFromKoreConfigSa {
         'api-key'
     )
 
+    $openAiApiVersion = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
+        'AZURE-OPENAI-API-VERSION',
+        'AZURE_OPENAI_API_VERSION',
+        'Azure-OpenAI-ApiVersion'
+    )
+
+    $openAiDefaultDeployment = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
+        'OPENAI-DEFAULT-DEPLOYMENT',
+        'OPENAI_DEFAULT_DEPLOYMENT',
+        'AZURE-OPENAI-DEPLOYMENT',
+        'AZURE_OPENAI_DEPLOYMENT'
+    )
+
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_ENDPOINT' -Value $foundryEndpoint -Source "keyvault:$vaultName" | Out-Null
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_API_KEY' -Value $foundryApiKey -Source "keyvault:$vaultName" | Out-Null
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_ENDPOINT' -Value $openAiEndpoint -Source "keyvault:$vaultName" | Out-Null
     Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_API_KEY' -Value $openAiApiKey -Source "keyvault:$vaultName" | Out-Null
+
+    if (-not (Is-UnsetLike $openAiApiVersion)) {
+        [Environment]::SetEnvironmentVariable('AZURE_OPENAI_API_VERSION', $openAiApiVersion, 'Process')
+        Write-Log 'INFO' "Set AZURE_OPENAI_API_VERSION from keyvault:$vaultName (override)"
+    }
+
+    if (-not (Is-UnsetLike $openAiDefaultDeployment)) {
+        [Environment]::SetEnvironmentVariable('OPENAI_DEFAULT_DEPLOYMENT', $openAiDefaultDeployment, 'Process')
+        Write-Log 'INFO' "Set OPENAI_DEFAULT_DEPLOYMENT from keyvault:$vaultName (override)"
+    }
 }
 
 function Normalize-FoundryOpenAIEnvironment {
@@ -231,8 +321,6 @@ function Normalize-FoundryOpenAIEnvironment {
         Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_API_KEY' -Value $openAiApiKey -Source 'AZURE_OPENAI_API_KEY' | Out-Null
     }
 
-    Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_API_VERSION' -Value '2025-04-01-preview' -Source 'default' | Out-Null
-    Set-ProcessEnv-IfUnsetLike -Name 'OPENAI_DEFAULT_DEPLOYMENT' -Value 'gpt-5.4-pro' -Source 'default' | Out-Null
 }
 
 function Resolve-KubectlExecutable {

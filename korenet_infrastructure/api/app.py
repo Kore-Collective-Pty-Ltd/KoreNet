@@ -317,6 +317,7 @@ class HealthResponse(BaseModel):
 # ── Application factory ──────────────────────────────────────────────
 
 from korenet_infrastructure.api.engines_router import router as engines_router
+from korenet_infrastructure.api.project_office_router import router as project_office_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
@@ -2409,6 +2410,12 @@ def create_app(
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
         virtual_card_readiness_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+
+    # PMO + Project Management module (secured under existing API auth)
+    app.include_router(
+        project_office_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
 
