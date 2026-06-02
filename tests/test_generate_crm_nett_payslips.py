@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.generate_crm_nett_payslips import generate_payslip_pack
+from Scripts.generate_crm_nett_payslips import generate_payslip_pack
 
 
 def _write_record(folder: Path, payload: dict) -> None:

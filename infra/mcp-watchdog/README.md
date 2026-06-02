@@ -47,10 +47,27 @@ Get-ScheduledTask -TaskName "KoreNet-MCP-Watchdog" | Get-ScheduledTaskInfo
 ## Configuration
 
 Edit `mcp-servers.json` to:
+
 - Change poll interval (`watchdog.pollIntervalSeconds`)
 - Adjust health timeout (`watchdog.healthTimeoutSeconds`)
 - Configure restart commands per server (`restartCommand`, `restartArgs`)
 - Add or remove servers from the `servers` array
+
+### Publishing configuration (production URLs only)
+
+When publishing MCP integration for agents, use:
+
+- `infra/mcp-watchdog/agent-mcp-integration.production.json`
+
+And run:
+
+- `pwsh infra/mcp-watchdog/update-agent-manifests.ps1 -Profile production`
+
+Before publishing, validate the production manifest:
+
+- `pwsh infra/mcp-watchdog/validate-production-manifest.ps1`
+
+This publish manifest is production-safe: it uses production MCP HTTPS URLs (`*.korenet.cloud`) and excludes localhost-only endpoint mappings.
 
 ## Log Format
 

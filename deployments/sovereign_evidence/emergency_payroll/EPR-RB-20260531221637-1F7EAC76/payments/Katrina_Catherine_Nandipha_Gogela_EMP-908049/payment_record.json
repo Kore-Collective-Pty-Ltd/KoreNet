@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-908049",
+  "beneficiaryName": "Katrina Catherine Nandipha Gogela",
+  "amount": 798600.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-908049",
+    "amount": 798600.0,
+    "currency": "ZAR",
+    "holder": "Katrina Catherine Nandipha Gogela",
+    "account": "63158164897",
+    "bic": "FRINZAJJ",
+    "payable": true,
+    "email": "katrina.catherine.nandipha.gogela@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

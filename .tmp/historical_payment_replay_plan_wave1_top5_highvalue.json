@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-06-01T00:22:51.8105443Z",
+  "strategy": "wave1-top5-highvalue",
+  "source_plan": ".tmp/historical_payment_replay_plan_deduped_highvalue.json",
+  "requires_confirmation_phrase": "CONFIRM SUBSET REEXECUTION",
+  "record_count": 5,
+  "candidate_ids": [
+    "TXN-ASTRADE-Commodities--20251112-9C3655AB",
+    "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+    "TXN-ASTRADE-Commodities--20251112-61F82568",
+    "TXN-Harishri-Precious-DM-20251112-43BD6956",
+    "TXN-Harishri-Precious-DM-20251112-8523A631"
+  ],
+  "candidate_preview": [
+    {
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-9C3655AB",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "ASTRADE Commodities RSA",
+      "reference": "ASTRADE LOC"
+    },
+    {
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-7FE0F4E1",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "ASTRADE Commodities RSA",
+      "reference": "ASTRADE LOC"
+    },
+    {
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-61F82568",
+      "amount": 1700000000.0,
+      "currency": "ZAR",
+      "beneficiary_name": "ASTRADE Commodities RSA",
+      "reference": "ASTRADE LOC"
+    },
+    {
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-43BD6956",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Harishri Precious DMCC",
+      "reference": "ASTRADE LOC"
+    },
+    {
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-8523A631",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Harishri Precious DMCC",
+      "reference": "ASTRADE LOC"
+    }
+  ],
+  "notes": "Deduped keep-first by transaction_id; top 5 by amount descending."
+}

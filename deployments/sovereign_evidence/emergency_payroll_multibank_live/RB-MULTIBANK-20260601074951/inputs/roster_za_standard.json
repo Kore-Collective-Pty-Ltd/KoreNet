@@ -1,0 +1,39 @@
+{
+  "employees": [
+    {
+      "beneficiaryId": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "ssiRef": "KORE-STD-SETTLEMENT-ZAR-001",
+      "bankBranch": "051001",
+      "destinationAccountNumber": "0000000000",
+      "destinationAccountHolder": "Payroll Beneficiary ZA",
+      "destinationBranchCode": "051001",
+      "destinationBankName": "Standard Bank",
+      "email": "payroll-za@korenet.cloud",
+      "rail": "eft"
+    }
+  ],
+  "all_employees": [
+    {
+      "beneficiaryId": "EMP-ZA-001",
+      "amount": 1.0,
+      "currency": "ZAR",
+      "country": "ZA",
+      "ssiRef": "KORE-STD-SETTLEMENT-ZAR-001",
+      "bankBranch": "051001",
+      "destinationAccountNumber": "0000000000",
+      "destinationAccountHolder": "Payroll Beneficiary ZA",
+      "destinationBranchCode": "051001",
+      "destinationBankName": "Standard Bank",
+      "email": "payroll-za@korenet.cloud",
+      "rail": "eft"
+    }
+  ],
+  "meta": {
+    "source": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\roster-proceed.json",
+    "routing_lane": "ZA_STANDARD",
+    "created_at": "2026-06-01T07:49:52.015369+00:00"
+  }
+}

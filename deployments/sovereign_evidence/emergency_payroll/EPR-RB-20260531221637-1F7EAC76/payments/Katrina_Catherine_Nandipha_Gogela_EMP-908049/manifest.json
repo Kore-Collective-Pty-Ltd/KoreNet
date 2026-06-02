@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Katrina_Catherine_Nandipha_Gogela_EMP-908049",
+  "beneficiaryId": "EMP-908049",
+  "beneficiaryName": "Katrina Catherine Nandipha Gogela",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Katrina_Catherine_Nandipha_Gogela.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:47Z"
+}

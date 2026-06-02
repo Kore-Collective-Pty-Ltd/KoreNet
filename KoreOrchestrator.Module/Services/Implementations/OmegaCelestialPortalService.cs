@@ -21,12 +21,12 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
     private const string SIGNATURE_ALGORITHM = "CRYSTALS-Dilithium-5";
 
     private static readonly string[] SupportedCurrencies = { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
-    
+
     private static readonly Dictionary<string, string> ModuleEndpoints = new()
     {
         ["KoreNet.API"] = "https://api.korenet.cloud",
         ["KoreRouter"] = "https://router.korenet.cloud",
-        ["KoreOracle"] = "https://oracle.korenet.cloud",
+        ["KoreOracle"] = "https://koreoracle.korenet.cloud",
         ["KoreNation"] = "https://nation.korenet.cloud",
         ["KoreID"] = "https://id.korenet.cloud",
         ["KorePulse"] = "https://pulse.korenet.cloud",
@@ -111,7 +111,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var status = await CheckServiceHealthAsync(serviceName, endpoint);
             serviceEndpoints[serviceName] = status;
-            
+
             switch (status.Status)
             {
                 case "HEALTHY": healthyCount++; break;
@@ -244,7 +244,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(5);
-            
+
             var response = await client.GetAsync($"{endpoint}/health");
             var isHealthy = response.IsSuccessStatusCode;
 

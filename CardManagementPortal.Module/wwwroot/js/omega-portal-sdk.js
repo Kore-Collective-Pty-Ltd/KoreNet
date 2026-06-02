@@ -2,15 +2,15 @@
  * KoreNet Omega Portal SDK v2
  * Unified client for Omega Celestial Sovereign Portal endpoints
  * Version: 7.7.7
- * 
+ *
  * Provides: Unified access to all KoreNet modules with quantum-grade security,
  * comprehensive audit logging, cross-module orchestration, QUEST integration,
  * Grandmaster capabilities, Universal/Omniversal command center, and totality mode.
- * 
+ *
  * Security Level: OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_GRANDMASTER
  * Encryption: CRYSTALS-Kyber-1024 + Post-Quantum Hybrid
  * Signatures: CRYSTALS-Dilithium-5 + Falcon-1024
- * 
+ *
  * Portal Spine v2 Features:
  * - QUEST (Quantum Universal Enterprise Security & Transactions)
  * - Grandmaster orchestration with AI-powered optimization
@@ -24,9 +24,9 @@ const OmegaPortalSDK = (() => {
     const OMEGA_API_BASE = '/api/orchestrator/omega-portal';
     const BFF_BASE = '/api/bff';
     const SDK_VERSION = '7.7.7';
-    
+
     const SUPPORTED_CURRENCIES = ['EUR', 'USD', 'ZAR', 'USDT', 'USDC', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'DOT', 'AVAX', 'MATIC'];
-    
+
     // Security levels for QUEST integration
     const SECURITY_LEVELS = {
         STANDARD: 'standard',
@@ -36,7 +36,7 @@ const OmegaPortalSDK = (() => {
         GRANDMASTER: 'grandmaster',
         OMNIVERSAL: 'omniversal'
     };
-    
+
     // Totality modes for comprehensive control
     const TOTALITY_MODES = {
         MONITORING: 'monitoring',
@@ -44,11 +44,11 @@ const OmegaPortalSDK = (() => {
         COMMAND: 'command',
         GODMODE: 'godmode'
     };
-    
+
     const MODULE_ENDPOINTS = {
         KORENET_API: 'https://api.korenet.cloud',
         KORE_ROUTER: 'https://router.korenet.cloud',
-        KORE_ORACLE: 'https://oracle.korenet.cloud',
+        KORE_ORACLE: 'https://koreoracle.korenet.cloud',
         KORE_NATION: 'https://nation.korenet.cloud',
         KORE_ID: 'https://id.korenet.cloud',
         KORE_PULSE: 'https://pulse.korenet.cloud',
@@ -79,7 +79,7 @@ const OmegaPortalSDK = (() => {
      */
     async function omegaFetch(endpoint, options = {}) {
         const url = endpoint.startsWith('http') ? endpoint : `${OMEGA_API_BASE}${endpoint}`;
-        
+
         const defaultOptions = {
             credentials: 'include',
             headers: {
@@ -89,43 +89,43 @@ const OmegaPortalSDK = (() => {
                 ...options.headers
             }
         };
-        
+
         const mergedOptions = { ...defaultOptions, ...options };
-        
+
         const maxRetries = options.retries || 3;
         const timeout = options.timeout || 30000;
-        
+
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), timeout);
-                
+
                 const response = await fetch(url, {
                     ...mergedOptions,
                     signal: controller.signal
                 });
-                
+
                 clearTimeout(timeoutId);
-                
+
                 if (response.status === 401) {
                     window.location.href = '/login.html';
                     throw new Error('Unauthorized - redirecting to login');
                 }
-                
+
                 if (response.status === 403) {
                     throw new Error('Access forbidden - insufficient permissions for omega operations');
                 }
-                
+
                 if (response.status === 404) {
                     throw new Error('Omega endpoint not found');
                 }
-                
+
                 if (response.status >= 500 && attempt < maxRetries) {
                     console.warn(`Omega API error (attempt ${attempt}/${maxRetries}), retrying...`);
                     await sleep(1000 * attempt);
                     continue;
                 }
-                
+
                 if (response.ok) {
                     const contentType = response.headers.get('content-type');
                     if (contentType && contentType.includes('application/json')) {
@@ -133,15 +133,15 @@ const OmegaPortalSDK = (() => {
                     }
                     return response;
                 }
-                
+
                 let errorMessage = `Omega request failed with status ${response.status}`;
                 try {
                     const errorData = await response.json();
                     errorMessage = errorData.message || errorData.error || errorMessage;
                 } catch (e) {}
-                
+
                 throw new Error(errorMessage);
-                
+
             } catch (error) {
                 if (error.name === 'AbortError') {
                     throw new Error('Omega request timeout - operation took too long');
@@ -542,7 +542,7 @@ const OmegaPortalSDK = (() => {
             getAutoApproveHealth().catch(() => null),
             getTreasuryStatus().catch(() => null)
         ]);
-        
+
         return {
             overview,
             health,
@@ -576,7 +576,7 @@ const OmegaPortalSDK = (() => {
             getComplianceOverview().catch(() => null),
             getTreasuryStatus().catch(() => null)
         ]);
-        
+
         return {
             overview,
             health,
@@ -647,16 +647,16 @@ const OmegaPortalSDK = (() => {
     function renderIntegrationStatusWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getCrossModuleIntegrationStatus().then(status => {
             if (!status || !status.moduleStatuses) {
                 container.innerHTML = '<div class="status-error">Failed to load integration status</div>';
                 return;
             }
-            
+
             const modules = status.moduleStatuses;
             let html = '<div class="integration-status-grid">';
-            
+
             for (const [moduleName, moduleStatus] of Object.entries(modules)) {
                 const statusClass = moduleStatus.isConnected ? 'status-connected' : 'status-disconnected';
                 const statusText = moduleStatus.isConnected ? 'Connected' : 'Disconnected';
@@ -668,7 +668,7 @@ const OmegaPortalSDK = (() => {
                     </div>
                 `;
             }
-            
+
             html += '</div>';
             container.innerHTML = html;
         }).catch(error => {
@@ -682,16 +682,16 @@ const OmegaPortalSDK = (() => {
     function renderHealthStatusWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getSystemHealth().then(health => {
             if (!health) {
                 container.innerHTML = '<div class="status-error">Failed to load health status</div>';
                 return;
             }
-            
-            const statusClass = health.overallStatus === 'HEALTHY' ? 'health-healthy' : 
+
+            const statusClass = health.overallStatus === 'HEALTHY' ? 'health-healthy' :
                                health.overallStatus === 'DEGRADED' ? 'health-degraded' : 'health-unhealthy';
-            
+
             container.innerHTML = `
                 <div class="health-status-widget ${statusClass}">
                     <div class="health-overall">
@@ -716,13 +716,13 @@ const OmegaPortalSDK = (() => {
     function renderTreasuryStatusWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getTreasuryStatus().then(treasury => {
             if (!treasury) {
                 container.innerHTML = '<div class="status-error">Failed to load treasury status</div>';
                 return;
             }
-            
+
             container.innerHTML = `
                 <div class="treasury-status-widget">
                     <div class="treasury-header">Treasury Hub Status</div>
@@ -748,13 +748,13 @@ const OmegaPortalSDK = (() => {
      */
     function formatCurrency(amount, currency = 'EUR') {
         const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-        
+
         if (isNaN(numAmount)) {
             return `${currency} 0.00`;
         }
-        
+
         const cryptoCurrencies = ['BTC', 'ETH', 'BNB', 'SOL', 'USDT', 'USDC'];
-        
+
         if (cryptoCurrencies.includes(currency)) {
             if (currency === 'BTC') {
                 return `${numAmount.toFixed(8)} BTC`;
@@ -764,7 +764,7 @@ const OmegaPortalSDK = (() => {
                 return `${numAmount.toFixed(2)} ${currency}`;
             }
         }
-        
+
         // Format large numbers with abbreviations
         if (numAmount >= 1e12) {
             return `${(numAmount / 1e12).toFixed(2)}T ${currency}`;
@@ -773,7 +773,7 @@ const OmegaPortalSDK = (() => {
         } else if (numAmount >= 1e6) {
             return `${(numAmount / 1e6).toFixed(2)}M ${currency}`;
         }
-        
+
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: currency,
@@ -811,12 +811,12 @@ const OmegaPortalSDK = (() => {
         if (refreshInterval) {
             clearInterval(refreshInterval);
         }
-        
+
         refreshInterval = setInterval(async () => {
             try {
                 const health = await getSystemHealth();
                 emit('healthUpdate', health);
-                
+
                 const integration = await getCrossModuleIntegrationStatus();
                 emit('integrationUpdate', integration);
             } catch (error) {
@@ -1094,7 +1094,7 @@ const OmegaPortalSDK = (() => {
         if (options.module) params.append('module', options.module);
         if (options.severity) params.append('severity', options.severity);
         if (options.limit) params.append('limit', options.limit);
-        
+
         return omegaFetch(`/primeval/audit?${params.toString()}`);
     }
 
@@ -1140,7 +1140,7 @@ const OmegaPortalSDK = (() => {
                 callback(error, null);
             }
         }, intervalMs);
-        
+
         return () => clearInterval(imaxInterval);
     }
 
@@ -1203,7 +1203,7 @@ const OmegaPortalSDK = (() => {
             getOmniversalStatus().catch(() => null),
             getImaxMonitoringData().catch(() => null)
         ]);
-        
+
         return {
             health,
             integration,
@@ -1285,7 +1285,7 @@ const OmegaPortalSDK = (() => {
         if (options.limit) params.append('limit', options.limit);
         if (options.offset) params.append('offset', options.offset);
         if (options.type) params.append('type', options.type);
-        
+
         return bffFetch(`/transactions/recent?${params.toString()}`).catch(() => ({
             transactions: [],
             total: 0
@@ -1329,7 +1329,7 @@ const OmegaPortalSDK = (() => {
             getPrimevalAuditTrail({ limit: 100 }).catch(() => null),
             getImaxMonitoringData().catch(() => null)
         ]);
-        
+
         return {
             overview,
             health,
@@ -1360,13 +1360,13 @@ const OmegaPortalSDK = (() => {
     function renderQuestStatusWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getQuestStatus().then(quest => {
             if (!quest) {
                 container.innerHTML = '<div class="status-error">Failed to load QUEST status</div>';
                 return;
             }
-            
+
             const statusClass = quest.status === 'ACTIVE' ? 'quest-active' : 'quest-inactive';
             container.innerHTML = `
                 <div class="quest-status-widget ${statusClass}">
@@ -1394,13 +1394,13 @@ const OmegaPortalSDK = (() => {
     function renderGrandmasterWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getGrandmasterStatus().then(gm => {
             if (!gm) {
                 container.innerHTML = '<div class="status-error">Failed to load Grandmaster status</div>';
                 return;
             }
-            
+
             container.innerHTML = `
                 <div class="grandmaster-widget">
                     <div class="gm-header">Grandmaster Orchestration</div>
@@ -1426,13 +1426,13 @@ const OmegaPortalSDK = (() => {
     function renderOmniversalWidget(containerId) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        
+
         getOmniversalStatus().then(omni => {
             if (!omni) {
                 container.innerHTML = '<div class="status-error">Failed to load Omniversal status</div>';
                 return;
             }
-            
+
             container.innerHTML = `
                 <div class="omniversal-widget">
                     <div class="omni-header">Omniversal Command Center</div>
@@ -1462,74 +1462,74 @@ const OmegaPortalSDK = (() => {
         MODULE_ENDPOINTS,
         SECURITY_LEVELS,
         TOTALITY_MODES,
-        
+
         // Core fetch
         omegaFetch,
         bffFetch,
-        
+
         // Core operations
         getPortalOverview,
         getSystemHealth,
         getAllModuleStatuses,
-        
+
         // Quantum security
         getQuantumSecurityStatus,
         validateQuantumSecurity,
-        
+
         // Global audit
         getGlobalAuditOverview,
         executeGlobalAudit,
         getAuditTrail,
-        
+
         // OneKore
         getOneKoreStatus,
         executeOneKoreOperation,
-        
+
         // KoreHQ
         getKoreHQDashboard,
         executeKoreHQOperation,
-        
+
         // KoreNation
         getKoreNationStatus,
         executeKoreNationOperation,
         validateCitizenship,
-        
+
         // Cross-module integration
         getCrossModuleIntegrationStatus,
         executeCrossModuleOperation,
-        
+
         // Treasury
         getTreasuryStatus,
         executeTreasuryOperation,
-        
+
         // Escrow
         getEscrowStatus,
         executeEscrowOperation,
-        
+
         // Router
         getRouterStatus,
         executeIntelligentRouting,
-        
+
         // Oracle
         getOracleStatus,
         getOracleData,
-        
+
         // ULL
         getULLStatus,
         broadcastToULL,
-        
+
         // Blockchain
         getBlockchainStatus,
         executeBlockchainOperation,
-        
+
         // Compliance
         getComplianceOverview,
         validateCompliance,
-        
+
         // Reports & Health
         generateOmegaReport,
         performHealthCheck,
-        
+
         // Auto-approve (internal)
         getAutoApproveOverview,
         getAutoApproveHealth,
@@ -1537,28 +1537,28 @@ const OmegaPortalSDK = (() => {
         getAutoApproveIntegration,
         getAutoApproveQuantum,
         getAutoApproveBlockchain,
-        
+
         // QUEST operations
         getQuestStatus,
         executeQuestOperation,
         validateQuestTransaction,
-        
+
         // Grandmaster operations
         getGrandmasterStatus,
         executeGrandmasterOrchestration,
         getGrandmasterRecommendations,
-        
+
         // Omniversal/Universal operations
         getOmniversalStatus,
         executeOmniversalCommand,
         getUniversalIntegrationMatrix,
         activateTotalityMode,
-        
+
         // Symbolic Passport operations
         getSymbolicPassportStatus,
         issueSymbolicPassport,
         validateSymbolicPassport,
-        
+
         // Treasury Integration Credentials
         getTreasuryIntegrationTiers,
         issueTreasuryCredentials,
@@ -1570,27 +1570,27 @@ const OmegaPortalSDK = (() => {
         // Primeval Audit operations
         getPrimevalAuditTrail,
         recordPrimevalAuditEvent,
-        
+
         // IMAX Visualization operations
         getImaxMonitoringData,
         getImaxVisualizationConfig,
         subscribeToImaxUpdates,
-        
+
         // Orchestration dashboard operations
         getIntegrationMatrix,
-        
+
         // User dashboard operations
         getTransactionVisibility,
         getAccountHealth,
         getPortfolioBalances,
         getSecurityStatus,
         getRecentTransactions,
-        
+
         // Dashboard aggregation
         getUserDashboard,
         getAdminDashboard,
         getGrandmasterDashboard,
-        
+
         // RBAC helpers
         isSuperAdmin,
         isOperations,
@@ -1598,7 +1598,7 @@ const OmegaPortalSDK = (() => {
         canAccessAdmin,
         setCurrentUser,
         getCurrentUser,
-        
+
         // UI helpers
         renderIntegrationStatusWidget,
         renderHealthStatusWidget,
@@ -1607,16 +1607,16 @@ const OmegaPortalSDK = (() => {
         renderGrandmasterWidget,
         renderOmniversalWidget,
         formatCurrency,
-        
+
         // Events
         on,
         off,
         emit,
-        
+
         // Auto-refresh
         startAutoRefresh,
         stopAutoRefresh,
-        
+
         // State
         getLastHealthCheck: () => lastHealthCheck,
         getIntegrationStatus: () => integrationStatus

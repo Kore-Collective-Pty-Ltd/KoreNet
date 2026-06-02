@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Cornelius_T_Hlatsiwayo_EMP-866958",
+  "beneficiaryId": "EMP-866958",
+  "beneficiaryName": "Cornelius T Hlatsiwayo",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Cornelius_T_Hlatsiwayo.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:47Z"
+}

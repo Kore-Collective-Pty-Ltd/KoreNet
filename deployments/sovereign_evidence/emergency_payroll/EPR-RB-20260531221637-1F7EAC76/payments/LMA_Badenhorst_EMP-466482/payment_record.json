@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-466482",
+  "beneficiaryName": "LMA Badenhorst",
+  "amount": 822100.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-466482",
+    "amount": 822100.0,
+    "currency": "ZAR",
+    "holder": "LMA Badenhorst",
+    "account": "10013507567",
+    "bic": "IVESZAJJXXX",
+    "payable": true,
+    "email": "lelanieb@protonmail.com"
+  },
+  "refreshReason": "new"
+}

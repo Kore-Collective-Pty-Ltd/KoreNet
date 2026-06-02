@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-500204",
+  "beneficiaryName": "Mazhar Iqbal",
+  "amount": 810090.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-500204",
+    "amount": 810090.0,
+    "currency": "ZAR",
+    "holder": "Mazhar Iqbal",
+    "account": "81402422818",
+    "bic": "ZERMZAJJ",
+    "payable": true,
+    "email": "mazhar.iqbal@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

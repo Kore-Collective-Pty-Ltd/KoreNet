@@ -256,9 +256,11 @@ SOURCE_TREASURY = {
     "bank_name": os.environ.get("SOURCE_BANK_NAME", _preset["bank_name"]),
     "swift_bic": os.environ.get("SOURCE_SWIFT_BIC", _preset["swift_bic"]),
     "branch_code": os.environ.get("SOURCE_BRANCH_CODE", _preset["branch_code"]),
-    "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER"),
+    "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER")
+    or _preset["account_number"],
     "account_name": os.environ.get("SOURCE_ACCOUNT_NAME", _preset["account_name"]),
-    "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER"),
+    "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER")
+    or _preset["account_holder"],
     "eft_participant": True,
     "treasury_type": "T0_SETTLEMENT",
     "treasury_label": _preset["treasury_label"],

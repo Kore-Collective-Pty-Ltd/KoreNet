@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-682523",
+  "beneficiaryName": "Manasvi Atrey",
+  "amount": 51600.0,
+  "currency": "USD",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-682523",
+    "amount": 51600.0,
+    "currency": "USD",
+    "holder": "Manasvi Atrey",
+    "account": "OM880180010650653204017",
+    "bic": "NBOMOMRXXXX",
+    "payable": true,
+    "email": "manasvi.atrey@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

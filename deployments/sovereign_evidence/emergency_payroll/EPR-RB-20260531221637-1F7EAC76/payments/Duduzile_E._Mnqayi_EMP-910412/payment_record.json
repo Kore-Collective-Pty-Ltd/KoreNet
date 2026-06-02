@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-910412",
+  "beneficiaryName": "Duduzile E. Mnqayi",
+  "amount": 801999.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-910412",
+    "amount": 801999.0,
+    "currency": "ZAR",
+    "holder": "Duduzile E. Mnqayi",
+    "account": "62180673595",
+    "bic": "FIRNZAJJ",
+    "payable": true,
+    "email": "duduzile.e.mnqayi@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

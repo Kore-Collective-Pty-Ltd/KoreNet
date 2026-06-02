@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-964152",
+  "beneficiaryName": "Matthew C Long",
+  "amount": 144626.44,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-964152",
+    "amount": 144626.44,
+    "currency": "USD",
+    "holder": "Matthew C Long",
+    "account": "898168099851",
+    "bic": "BOFAUS3NXXX",
+    "payable": true,
+    "email": "matthew@korenet.cloud"
+  },
+  "refreshReason": "new"
+}
