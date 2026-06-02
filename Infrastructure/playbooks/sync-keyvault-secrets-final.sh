@@ -18,7 +18,7 @@ echo ""
 
 # Create temporary YAML files instead of env files
 TMP_DIR=$(mktemp -d)
-trap "rm -rf $TMP_DIR" EXIT
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 echo "[INFO] Generating Kubernetes secret manifests..."
 
@@ -80,6 +80,12 @@ while IFS= read -r secret_name; do
     "WISE-API-TOKEN")
       echo "  Wise__ApiToken: $b64_value" >> "$TMP_DIR/secrets-config.yaml"
       ;;
+    "SERVICEBUS-CONNECTION-STRING"|"SERVICE-BUS-CONNECTION-STRING"|"ServiceBus-ConnectionString")
+      echo "  SERVICEBUS_CONNECTION_STRING: $b64_value" >> "$TMP_DIR/secrets-config.yaml"
+      echo "  SERVICE_BUS_CONNECTION_STRING: $b64_value" >> "$TMP_DIR/secrets-config.yaml"
+      echo "  AZURE_SERVICEBUS_CONNECTION_STRING: $b64_value" >> "$TMP_DIR/secrets-config.yaml"
+      echo "  AZURE_SERVICE_BUS_CONNECTION_STRING: $b64_value" >> "$TMP_DIR/secrets-config.yaml"
+      ;;
   esac
 done <<< "$SECRET_NAMES"
 
@@ -132,6 +138,8 @@ All production secrets are stored in Azure Key Vault `koreconfigsa` and automati
 | Stripe__WebhookSecret | STRIPE-WEBHOOK-SECRET |
 | Ovex__JwtToken | OVEX-JWT-TOKEN |
 | Wise__ApiToken | WISE-API-TOKEN |
+| SERVICEBUS_CONNECTION_STRING | SERVICEBUS-CONNECTION-STRING / SERVICE-BUS-CONNECTION-STRING |
+| SERVICE_BUS_CONNECTION_STRING | SERVICEBUS-CONNECTION-STRING / SERVICE-BUS-CONNECTION-STRING |
 
 ### Usage in Deployments
 
