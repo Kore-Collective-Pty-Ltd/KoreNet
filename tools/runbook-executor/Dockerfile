@@ -26,6 +26,7 @@ COPY --from=builder /app/dist ./dist
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
 COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
 COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
+COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
 
 USER mcpuser
 

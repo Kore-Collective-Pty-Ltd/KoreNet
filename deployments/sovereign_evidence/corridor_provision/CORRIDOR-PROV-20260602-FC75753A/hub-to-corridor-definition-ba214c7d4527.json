@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "ba214c7d4527452d587427c624e02bd4db1229b097fe3c1db3d04282d92f5801",
+  "evidence": {
+    "direction": "HUB_TO_CORRIDOR",
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "pairing_id": "EMERGENCY-PAYROLL-BARCLAYS-UKEU-001",
+    "prefund_mode": "PAYROLL_TOTAL",
+    "receiver_bic": "BARCGB22",
+    "sender_bic": "CITIUS33",
+    "settlement_mode": "T+0",
+    "to_vault_id": "BARCGB22_CORRIDOR"
+  },
+  "lick_signature_hex": "88ab59730143ff6eb7d8255177df20465af357aaa87e7b7c65529a72e186c6c3"
+}

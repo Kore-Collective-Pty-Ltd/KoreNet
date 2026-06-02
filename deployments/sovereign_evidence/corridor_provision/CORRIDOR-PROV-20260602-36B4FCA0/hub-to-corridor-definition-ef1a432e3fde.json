@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "ef1a432e3fde7a542bd458f9287fc1e417fa9c0f206ce0d19483c61014adee92",
+  "evidence": {
+    "direction": "HUB_TO_CORRIDOR",
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "pairing_id": "EMERGENCY-PAYROLL-ZA-ABSA-001",
+    "prefund_mode": "PAYROLL_TOTAL",
+    "receiver_bic": "ABSAZAJJ",
+    "sender_bic": "FIRNZAJJ",
+    "settlement_mode": "T+0",
+    "to_vault_id": "ABSAZAJJ_CORRIDOR"
+  },
+  "lick_signature_hex": "42553843bb9cb35e9ae50200be74680057348d2319c5db76a8596de29d8858db"
+}

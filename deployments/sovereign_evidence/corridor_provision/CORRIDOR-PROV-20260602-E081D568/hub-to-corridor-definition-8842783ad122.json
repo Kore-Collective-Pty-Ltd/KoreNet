@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "8842783ad122d60d8463b3c6db7fdf34bc2d9429bd32a720a7f100fcfcf38106",
+  "evidence": {
+    "direction": "HUB_TO_CORRIDOR",
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "pairing_id": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "prefund_mode": "PAYROLL_TOTAL",
+    "receiver_bic": "SBZAZAJJ",
+    "sender_bic": "FIRNZAJJ",
+    "settlement_mode": "T+0",
+    "to_vault_id": "STANDBANK_ZAR_CORRIDOR"
+  },
+  "lick_signature_hex": "bc71381275de882cfc0a1171f41566626b3b7fe1a40227c3ef8de0572cf71abc"
+}
