@@ -101,7 +101,7 @@ env:
   - name: BLOCKCHAIN_API_URL
     value: https://korechain.korenet.cloud
   - name: ORACLE_API_URL
-    value: https://oracle.korenet.cloud
+    value: https://koreoracle.korenet.cloud
   - name: SETTLEMENT_API_URL
     value: https://settlement.korenet.cloud
   - name: TREASURY_API_URL
