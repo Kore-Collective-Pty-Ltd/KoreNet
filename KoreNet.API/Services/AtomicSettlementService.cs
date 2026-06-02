@@ -608,7 +608,7 @@ namespace KoreNet.API.Services
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Submitting real settlement to {request.SettlementRail} rail");
 
                 var settlementEndpoint = Environment.GetEnvironmentVariable("SETTLEMENT_RAIL_ENDPOINT")
-                    ?? "https://api.settlement.korenet.cloud/v1";
+                    ?? "https://api.korenet.cloud/api/settlement";
 
                 var client = _httpClientFactory.CreateClient("SettlementRail");
                 var settlementPayload = new
@@ -875,7 +875,7 @@ namespace KoreNet.API.Services
 
                 // Check 4: Settlement rail reachability
                 var railEndpoint = Environment.GetEnvironmentVariable("SETTLEMENT_RAIL_ENDPOINT")
-                    ?? "https://api.settlement.korenet.cloud/v1";
+                    ?? "https://api.korenet.cloud/api/settlement";
                 var railClient = _httpClientFactory.CreateClient("SettlementRail");
 
                 try
@@ -1122,7 +1122,7 @@ namespace KoreNet.API.Services
 
                     // Re-originate payment from active treasury account with production mode
                     var settlementEndpoint = Environment.GetEnvironmentVariable("SETTLEMENT_RAIL_ENDPOINT")
-                        ?? "https://api.settlement.korenet.cloud/v1";
+                        ?? "https://api.korenet.cloud/api/settlement";
 
                     var client = _httpClientFactory.CreateClient("SettlementRail");
                     var remediationPayload = new
