@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -6,7 +5,7 @@ using System.Text.Json;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using KoreNetMobileApp.Models;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace KoreNetMobileApp.Services;
 
@@ -127,8 +126,8 @@ public class AuthenticationService : IAuthenticationService
 
         try
         {
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
+            var handler = new JsonWebTokenHandler();
+            var jwtToken = handler.ReadJsonWebToken(token);
             return jwtToken.ValidTo > DateTime.UtcNow;
         }
         catch
@@ -152,8 +151,8 @@ public class AuthenticationService : IAuthenticationService
 
         try
         {
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
+            var handler = new JsonWebTokenHandler();
+            var jwtToken = handler.ReadJsonWebToken(token);
             
             _currentUser = new UserProfile
             {

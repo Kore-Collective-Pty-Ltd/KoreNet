@@ -219,7 +219,11 @@ def build_payslip_context(
             total_benefits += float(b.get("effective_value_usd") or 0)
     total_benefits_local, _ = amount_to_payroll_currency(total_benefits, ccy)
     tax_jurisdiction = str((pay_run or {}).get("tax_jurisdiction") or "")
-    stat_summary: Dict[str, Any] = dict((pay_run or {}).get("statutory_summary") or {})
+    stat_summary: Dict[str, Any] = dict(
+        (pay_run or {}).get("statutory_summary")
+        or (pay_run or {}).get("compliance_summary")
+        or {}
+    )
     if statutory_deductions is None and (pay_run or {}).get("statutory_deductions") is None:
         try:
             from payroll_sovereign_policy import compute_payslip_statutory_deductions
@@ -290,6 +294,9 @@ def build_payslip_context(
             gross_local = float(stat_summary["gross_local"])
         else:
             gross_local = net_local + float(total_tax_added_local)
+    elif stat_summary.get("gross_local") is not None:
+        net_local = disbursement_local
+        gross_local = max(float(stat_summary["gross_local"]), net_local)
     else:
         gross_local = disbursement_local
         net_local = disbursement_local

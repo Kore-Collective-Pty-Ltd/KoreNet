@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-291442",
+  "beneficiaryName": "Connor Ford",
+  "amount": 721150.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-291442",
+    "amount": 721150.0,
+    "currency": "ZAR",
+    "holder": "Connor Ford",
+    "account": "62724981263",
+    "bic": "FIRNZAJJ",
+    "payable": true,
+    "email": "cford3339@gmail.com"
+  },
+  "refreshReason": "new"
+}

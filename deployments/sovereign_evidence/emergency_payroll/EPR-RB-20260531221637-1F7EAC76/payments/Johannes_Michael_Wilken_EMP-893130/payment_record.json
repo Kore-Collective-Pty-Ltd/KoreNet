@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-893130",
+  "beneficiaryName": "Johannes Michael Wilken",
+  "amount": 843560.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-893130",
+    "amount": 843560.0,
+    "currency": "ZAR",
+    "holder": "Johannes Michael Wilken",
+    "account": "10222767845",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "johan@wilken.co.za"
+  },
+  "refreshReason": "new"
+}

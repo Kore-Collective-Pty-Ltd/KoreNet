@@ -314,13 +314,13 @@ namespace KoreNetMobileApp.Services
         {
             return request.WorkflowType switch
             {
-                "vault-transfer$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"COMPLETED" },
-                "escrow-settlement$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SETTLED" },
-                "cross-chain-swap$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SWAPPED" },
-                "compliance-check$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"PASSED" },
-                "oracle-integration$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"INTEGRATED" },
-                "quantum-sync$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SYNCHRONIZED" },
-                "omniversal-broadcast$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"BROADCASTED" },
+                "vault-transfer" => new { TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "COMPLETED" },
+                "escrow-settlement" => new { SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "SETTLED" },
+                "cross-chain-swap" => new { SwapId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "SWAPPED" },
+                "compliance-check" => new { ComplianceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "PASSED" },
+                "oracle-integration" => new { OracleId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "INTEGRATED" },
+                "quantum-sync" => new { QuantumSyncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "SYNCHRONIZED" },
+                "omniversal-broadcast" => new { BroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "BROADCASTED" },
                 _ => new { GenericId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "EXECUTED" }
             };
         }

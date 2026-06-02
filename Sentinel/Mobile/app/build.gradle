@@ -7,6 +7,20 @@ android {
     namespace 'com.kore.sentinelnative'
     compileSdk 34
 
+    signingConfigs {
+        release {
+            if (project.hasProperty('RELEASE_STORE_FILE') &&
+                project.hasProperty('RELEASE_STORE_PASSWORD') &&
+                project.hasProperty('RELEASE_KEY_ALIAS') &&
+                project.hasProperty('RELEASE_KEY_PASSWORD')) {
+                storeFile file(project.property('RELEASE_STORE_FILE'))
+                storePassword project.property('RELEASE_STORE_PASSWORD')
+                keyAlias project.property('RELEASE_KEY_ALIAS')
+                keyPassword project.property('RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
     defaultConfig {
         applicationId "com.kore.sentinelnative"
         minSdk 21
@@ -19,7 +33,11 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            if (project.hasProperty('RELEASE_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
         }
         debug {
             debuggable true
