@@ -452,6 +452,8 @@ liquiditycard:
   enabled: true
 koresettlement:
   enabled: true
+settlement:
+  enabled: false
 korevalues:
   enabled: true
 korevaultdao:
