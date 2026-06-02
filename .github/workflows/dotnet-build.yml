@@ -140,6 +140,15 @@ jobs:
       - name: Run fail-gate enforcer tests
         run: |
           python -m pip install --upgrade pip
+          # The fail-gate enforcer test module imports
+          # `korenet_infrastructure.sovereign.fail_gate_enforcer`, which triggers
+          # `korenet_infrastructure.sovereign.__init__` (eager-imports
+          # `ecosystem_production_hardening` -> `korenet_infrastructure.services.__init__`
+          # -> `payment_remittance_aggregator_r255` -> `requests`, and downstream sovereign
+          # binder modules -> `reportlab`). The lean `pip install pytest` recipe used to
+          # fail at import collection with ModuleNotFoundError. Install the small set of
+          # third-party deps the eager-import chain actually requires so the test can run.
+          pip install pytest requests reportlab cryptography pydantic fastapi
           pip install -r requirements.txt
           pip install pytest
           pytest tests/test_fail_gate_enforcer.py -q
