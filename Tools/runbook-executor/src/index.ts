@@ -43,6 +43,12 @@ const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
+const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
+const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
+const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
+  /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
+const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
+  /^RB-EMERGENCY-PAYROLL-ZA_STANDARD-\d{14}$/;
 
 type GodmodeExecutableRunbook = {
   runbookId: string;
@@ -213,6 +219,36 @@ function dispatchFnbEnloproxLocalBookTransferRunbook(
   };
 }
 
+function dispatchEmergencyPayrollRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_emergency_payroll_dispatch.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
 function dispatchGodmodeOrchestrator(
   runbookId: string,
   correlationId: string,
@@ -296,7 +332,7 @@ function isInstitutionalWalletAccessResult(result: RunbookExecutionResult): resu
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
-    runbookId: 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0',
+    runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
     title: 'Emergency Payroll - New Run (T+0)',
     registered: true,
     disabledForExecution: resolveEmergencyRunbookDisabled(
@@ -307,7 +343,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
-    runbookId: 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH',
+    runbookId: EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID,
     title: 'Emergency Payroll - Override Existing Batch',
     registered: true,
     disabledForExecution: resolveEmergencyRunbookDisabled(
@@ -330,6 +366,15 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
 ];
 
+function isEmergencyPayrollRunbookId(runbookId: string): boolean {
+  return (
+    runbookId === EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID ||
+    runbookId === EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID ||
+    EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId) ||
+    EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN.test(runbookId)
+  );
+}
+
 function parseBooleanEnv(name: string, defaultValue: boolean): boolean {
   const raw = process.env[name];
   if (raw === undefined) return defaultValue;
@@ -349,7 +394,38 @@ function resolveEmergencyRunbookDisabled(runbookEnvName: string, defaultValue: b
 }
 
 function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
-  return EMERGENCY_PAYROLL_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+  const exact = EMERGENCY_PAYROLL_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+  if (exact) return exact;
+
+  if (EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId)) {
+    return {
+      runbookId,
+      title: 'Emergency Payroll - Morgan US/CA Lane',
+      registered: true,
+      disabledForExecution: resolveEmergencyRunbookDisabled(
+        'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_MORGAN_US_CA',
+        false
+      ),
+      eligibleOnlyAfterArming: true,
+      executionIntentRequired: true,
+    };
+  }
+
+  if (EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN.test(runbookId)) {
+    return {
+      runbookId,
+      title: 'Emergency Payroll - ZA Standard Bank Lane',
+      registered: true,
+      disabledForExecution: resolveEmergencyRunbookDisabled(
+        'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_ZA_STANDARD',
+        false
+      ),
+      eligibleOnlyAfterArming: true,
+      executionIntentRequired: true,
+    };
+  }
+
+  return undefined;
 }
 
 function hasExecutionFlag(parameters: Record<string, unknown>): boolean {
@@ -380,6 +456,57 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function primaryScriptDetail(dispatched: {
+  stdoutTail: string;
+  stderrTail: string;
+}): string {
+  const source = dispatched.stderrTail?.trim() || dispatched.stdoutTail?.trim();
+  if (!source) {
+    return 'No script diagnostic output available.';
+  }
+
+  const lines = source.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const candidate = lines.length > 0 ? lines[lines.length - 1] : source;
+  return candidate.length > 700 ? `${candidate.slice(0, 700)}…` : candidate;
+}
+
+function buildRunbookExecutionMessage(
+  runbookId: string,
+  dispatched: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }
+): string {
+  if (dispatched.status === 'COMPLETED') {
+    return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}).`;
+  }
+
+  return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}). ` +
+    `Detail: ${primaryScriptDetail(dispatched)}`;
+}
+
+function buildErrorChain(error: unknown): string[] {
+  const chain: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = error;
+
+  for (let depth = 0; depth < 12; depth++) {
+    if (current === undefined || current === null || seen.has(current)) {
+      break;
+    }
+
+    seen.add(current);
+
+    if (current instanceof Error) {
+      chain.push(current.message || current.name || 'Error');
+      current = (current as Error & { cause?: unknown }).cause;
+      continue;
+    }
+
+    chain.push(String(current));
+    break;
+  }
+
+  return chain;
 }
 
 function runbookResultLogSummary(result: RunbookExecutionResult): Record<string, unknown> {
@@ -482,6 +609,28 @@ function createMcpServer(): McpServer {
           runbooks: [
             ...EMERGENCY_PAYROLL_RUNBOOKS,
             {
+              runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
+              title: 'Emergency Payroll - Morgan US/CA Lane (timestamped)',
+              registered: true,
+              disabledForExecution: resolveEmergencyRunbookDisabled(
+                'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_MORGAN_US_CA',
+                false
+              ),
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+            },
+            {
+              runbookIdPattern: 'RB-EMERGENCY-PAYROLL-ZA_STANDARD-<yyyyMMddHHmmss>',
+              title: 'Emergency Payroll - ZA Standard Bank Lane (timestamped)',
+              registered: true,
+              disabledForExecution: resolveEmergencyRunbookDisabled(
+                'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_ZA_STANDARD',
+                false
+              ),
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+            },
+            {
               runbookId: GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID,
               title: 'Global Vault Sync and Pairing Orchestrator',
               executable: true,
@@ -495,7 +644,7 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             })),
           ],
-          count: EMERGENCY_PAYROLL_RUNBOOKS.length + GODMODE_EXECUTABLE_RUNBOOKS.length + 1,
+          count: EMERGENCY_PAYROLL_RUNBOOKS.length + GODMODE_EXECUTABLE_RUNBOOKS.length + 3,
         }),
       },
     ],
@@ -625,10 +774,7 @@ function createMcpServer(): McpServer {
       const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
       result = {
         status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${SOVEREIGN_CUTOVER_RUNBOOK_ID} script completed`
-            : `${SOVEREIGN_CUTOVER_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        message: buildRunbookExecutionMessage(SOVEREIGN_CUTOVER_RUNBOOK_ID, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -656,10 +802,7 @@ function createMcpServer(): McpServer {
       );
       result = {
         status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} script completed`
-            : `${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        message: buildRunbookExecutionMessage(FORCE_LIQUIDITY_LIFT_RUNBOOK_ID, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -688,10 +831,7 @@ function createMcpServer(): McpServer {
       );
       result = {
         status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} script completed`
-            : `${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        message: buildRunbookExecutionMessage(GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -722,10 +862,7 @@ function createMcpServer(): McpServer {
       );
       result = {
         status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} script completed`
-            : `${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        message: buildRunbookExecutionMessage(FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -745,14 +882,40 @@ function createMcpServer(): McpServer {
             `Review script stderr/stdout and evidence artifacts.`
         );
       }
+    } else if (isEmergencyPayrollRunbookId(runbookId)) {
+      const dispatched = dispatchEmergencyPayrollRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
     } else if (lookupGodmodeRunbook(runbookId)) {
       const dispatched = dispatchGodmodeOrchestrator(runbookId, corrId, parameters);
       result = {
         status: dispatched.status,
-        message:
-          dispatched.status === 'COMPLETED'
-            ? `${runbookId} script completed`
-            : `${runbookId} script failed (see stdout/stderr)`,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -811,6 +974,7 @@ function createMcpServer(): McpServer {
         status: 'FAILED',
         reason: 'DISPATCH_ERROR',
         message: failureMessage,
+        innerExceptionChain: buildErrorChain(err),
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
       });
