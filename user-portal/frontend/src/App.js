@@ -9,6 +9,7 @@ import Dashboard from './components/Dashboard';
 import WelcomePackList from './components/WelcomePackList';
 import AdminPanel from './components/AdminPanel';
 import DragonCrownPortal from './components/DragonCrownPortal';
+import AuthCallback from './components/AuthCallback';
 import { jwtDecode } from 'jwt-decode';
 import { msalConfig } from './msalConfig';
 
@@ -68,6 +69,10 @@ function App() {
       <MsalProvider instance={msalInstance}>
         <Router>
           <Routes>
+            <Route
+              path="/auth/callback"
+              element={<AuthCallback onLogin={handleLogin} />}
+            />
             <Route 
               path="/login" 
               element={user ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} 
