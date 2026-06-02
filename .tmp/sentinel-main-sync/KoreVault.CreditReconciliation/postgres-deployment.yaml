@@ -1,2 +1,0 @@
-# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL Flexible Server (managed).
-# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Use ConnectionStrings__DefaultConnection from Key Vault.

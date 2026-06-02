@@ -1,8 +1,0 @@
-{
-  "status": "BLOCKED",
-  "blockers": [
-    "API: POST /api/treasury/transfer/validate unreachable",
-    "Script rail mismatch: listed execute scripts default to WF/BoA sources; re-point to Citibank treasury operational (1095827401) before live run"
-  ],
-  "runbookId": "RB-CITI-MLG-WF-10M-USD-GFO36-T0"
-}

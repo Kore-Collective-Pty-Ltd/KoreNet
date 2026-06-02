@@ -1,6 +1,0 @@
-apiVersion: v2
-name: glcontrol-sa
-description: KoreNet.GLControl.SA service for KoreNet SA financial processing
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

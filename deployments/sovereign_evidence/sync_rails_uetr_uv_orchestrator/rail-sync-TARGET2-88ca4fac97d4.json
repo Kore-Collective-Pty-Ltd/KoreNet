@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "88ca4fac97d4772f24db3a92343b7a955658843c107d64c29c30702301ff9813",
-  "evidence": {
-    "rail": "TARGET2",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T13:56:33.306417+00:00"
-  },
-  "lick_signature_hex": "43d646d3e118a2ab8475a4b380104bf9f1d48619d90dbfd87709a74e4e130c7d"
-}

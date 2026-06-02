@@ -1,2 +1,0 @@
-NAME          READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS    IMAGES                                       SELECTOR
-korenet-api   1/1     1            1           24d   korenet-api   korenetsacr.azurecr.io/korenet/api:77.7.30   app=korenet-api

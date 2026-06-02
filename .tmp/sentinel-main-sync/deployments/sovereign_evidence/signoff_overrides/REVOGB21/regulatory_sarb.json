@@ -1,8 +1,0 @@
-{
-  "gateType": "regulatory_sarb",
-  "subjectId": "REVOGB21",
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-regulatory-sarb-27C50167E133",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/REVOGB21/regulatory_sarb.json",
-  "sovereignStackOverride": true,
-  "attestedAtUtc": "2026-05-21T14:49:12.036192+00:00"
-}

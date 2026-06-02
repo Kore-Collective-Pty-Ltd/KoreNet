@@ -1,9 +1,0 @@
-{
-  "runbookId": "RB-KRAKEN-FIAT50K-VAULT-WALLET-001",
-  "correlationId": "SOV-FIAT-KRAKEN-GRANT-20260521",
-  "transferId": "TX-202605211917218811",
-  "amount": 50000.0,
-  "currency": "USD",
-  "completedAt": "2026-05-21T19:17:22.917336+00:00",
-  "singleTransfer": true
-}
