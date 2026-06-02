@@ -75,7 +75,7 @@ while IFS= read -r secret_name; do
   SECRET_VALUES[$secret_name]=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "$secret_name" --query value -o tsv)
   
   case "$secret_name" in
-    *Connection*|*ConnectionString*)
+    *Connection*)
       SECRET_CATEGORIES[$secret_name]="database"
       ;;
     *JWT*|*Token*|*API-KEY*)
@@ -152,6 +152,10 @@ declare -A ENV_MAPPINGS=(
   ["RabbitMQ__ConnectionString"]="RabbitMQ-ConnectionString"
   ["Redis__ConnectionString"]="Redis-ConnectionString"
   ["PostgreSQL__ConnectionString"]="FabricDb-ConnectionString"
+  ["SERVICEBUS_CONNECTION_STRING"]="SERVICEBUS-CONNECTION-STRING"
+  ["SERVICE_BUS_CONNECTION_STRING"]="SERVICEBUS-CONNECTION-STRING"
+  ["AZURE_SERVICEBUS_CONNECTION_STRING"]="SERVICEBUS-CONNECTION-STRING"
+  ["AZURE_SERVICE_BUS_CONNECTION_STRING"]="SERVICEBUS-CONNECTION-STRING"
   ["JWT__SecretKey"]="JWT-SECRET-KEY"
   ["JWT__Issuer"]="JWT-ISSUER"
   ["JWT__Audience"]="JWT-AUDIENCE"
@@ -229,6 +233,10 @@ environment_mappings:
   RabbitMQ__ConnectionString: RabbitMQ-ConnectionString
   Redis__ConnectionString: Redis-ConnectionString
   PostgreSQL__ConnectionString: FabricDb-ConnectionString
+  SERVICEBUS_CONNECTION_STRING: SERVICEBUS-CONNECTION-STRING
+  SERVICE_BUS_CONNECTION_STRING: SERVICEBUS-CONNECTION-STRING
+  AZURE_SERVICEBUS_CONNECTION_STRING: SERVICEBUS-CONNECTION-STRING
+  AZURE_SERVICE_BUS_CONNECTION_STRING: SERVICEBUS-CONNECTION-STRING
   JWT__SecretKey: JWT-SECRET-KEY
   JWT__Issuer: JWT-ISSUER
   JWT__Audience: JWT-AUDIENCE
