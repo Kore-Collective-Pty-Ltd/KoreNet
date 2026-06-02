@@ -41,6 +41,8 @@ const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
+const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
+  'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 
 type GodmodeExecutableRunbook = {
   runbookId: string;
@@ -177,6 +179,40 @@ function dispatchGlobalVaultSyncPairingRunbook(
   };
 }
 
+function dispatchFnbEnloproxLocalBookTransferRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_fnb_enloprox_local_book_transfer_29_9m.py'
+  );
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
 function dispatchGodmodeOrchestrator(
   runbookId: string,
   correlationId: string,
@@ -276,6 +312,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: resolveEmergencyRunbookDisabled(
       'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_OVERRIDE_BATCH',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
+    title: 'FNB Local Book Transfer ENLOPROX 29.9M T+0 Immediate',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_29900000_20260601',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -664,6 +711,38 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `stderrTail=${JSON.stringify(stderrSnippet)} stdoutTail=${JSON.stringify(stdoutSnippet)}`
+        );
+      }
+    } else if (runbookId === FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID) {
+      const dispatched = dispatchFnbEnloproxLocalBookTransferRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message:
+          dispatched.status === 'COMPLETED'
+            ? `${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} script completed`
+            : `${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} script failed (see stdout/stderr)`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review script stderr/stdout and evidence artifacts.`
         );
       }
     } else if (lookupGodmodeRunbook(runbookId)) {

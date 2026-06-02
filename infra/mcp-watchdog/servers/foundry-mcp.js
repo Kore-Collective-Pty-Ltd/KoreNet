@@ -16,40 +16,17 @@ const SERVER_NAME = 'foundry-mcp';
 const SERVER_VERSION = '1.1.0';
 const RAW_FOUNDRY_ENDPOINT = (process.env.AZURE_AI_FOUNDRY_ENDPOINT || process.env.AZURE_OPENAI_ENDPOINT || '').replace(/\/+$/, '');
 const FOUNDRY_API_KEY = process.env.AZURE_AI_FOUNDRY_API_KEY || process.env.AZURE_OPENAI_API_KEY || '';
-const FOUNDRY_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '2025-04-01-preview';
-const FOUNDRY_API_VERSIONS = [
-  FOUNDRY_API_VERSION,
-  ...(process.env.AZURE_OPENAI_API_VERSIONS || '').split(',').map(v => v.trim()).filter(Boolean),
-  '2025-04-01-preview',
-  '2024-10-21',
-  '2024-06-01'
-].filter((v, i, arr) => arr.indexOf(v) === i);
-const PROJECT_API_VERSIONS = [
-  '',
-  ...(process.env.AZURE_AI_PROJECT_API_VERSIONS || '').split(',').map(v => v.trim()).filter(Boolean),
-  '2024-05-01-preview',
-  '2024-10-21'
-].filter((v, i, arr) => arr.indexOf(v) === i);
-const DEFAULT_DEPLOYMENT = process.env.OPENAI_DEFAULT_DEPLOYMENT || process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5.4-pro';
+const FOUNDRY_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '';
+const DEFAULT_DEPLOYMENT = process.env.OPENAI_DEFAULT_DEPLOYMENT || process.env.AZURE_OPENAI_DEPLOYMENT || '';
 const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
 const FOUNDRY_TIMEOUT_MS = Number(process.env.FOUNDRY_TIMEOUT_MS || 30000);
 
 function endpointCandidates(rawEndpoint) {
   if (!rawEndpoint) return [];
-  const candidates = [rawEndpoint.replace(/\/+$/, '')];
-  try {
-    const u = new URL(rawEndpoint);
-    if (/\/api\/projects\//i.test(u.pathname)) {
-      candidates.push(`${u.protocol}//${u.host}`);
-    }
-  } catch (_) {
-    // ignore parse errors; raw endpoint will still be tried
-  }
-  return candidates.filter((v, i, arr) => arr.indexOf(v) === i);
+  return [rawEndpoint.replace(/\/+$/, '')];
 }
 
 const FOUNDRY_ENDPOINT_CANDIDATES = endpointCandidates(RAW_FOUNDRY_ENDPOINT);
-const PROJECT_ENDPOINT_CANDIDATES = FOUNDRY_ENDPOINT_CANDIDATES.filter(e => /\/api\/projects\//i.test(e));
 
 const TOOLS = [
   { name: 'foundry.listModels', description: 'List Azure AI Foundry / OpenAI deployments', inputSchema: { type: 'object', properties: {} } },
@@ -85,6 +62,27 @@ function request(method, fullUrl, headers, body, correlationId) {
 function requireFoundry() {
   if (!FOUNDRY_ENDPOINT_CANDIDATES.length) throw new Error('AZURE_AI_FOUNDRY_ENDPOINT (or AZURE_OPENAI_ENDPOINT) is not configured');
   if (!FOUNDRY_API_KEY) throw new Error('AZURE_AI_FOUNDRY_API_KEY (or AZURE_OPENAI_API_KEY) is not configured');
+  if (!FOUNDRY_API_VERSION) throw new Error('AZURE_OPENAI_API_VERSION is not configured');
+
+  const endpoint = FOUNDRY_ENDPOINT_CANDIDATES[0];
+  if (/^REPLACE_WITH_|^<.+>$/i.test(endpoint)) {
+    throw new Error('AZURE_AI_FOUNDRY_ENDPOINT/AZURE_OPENAI_ENDPOINT contains placeholder text and must be set to a real URL');
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(endpoint);
+  } catch (_) {
+    throw new Error('AZURE_AI_FOUNDRY_ENDPOINT/AZURE_OPENAI_ENDPOINT must be a valid absolute URL');
+  }
+
+  if (!/^https?:$/.test(parsed.protocol)) {
+    throw new Error('AZURE_AI_FOUNDRY_ENDPOINT/AZURE_OPENAI_ENDPOINT must use http or https');
+  }
+
+  if (/\/api\/projects\//i.test(parsed.pathname)) {
+    throw new Error('Project-scoped endpoint detected. Set AZURE_OPENAI_ENDPOINT/AZURE_AI_FOUNDRY_ENDPOINT to an Azure OpenAI resource endpoint (for example: https://<resource>.openai.azure.com).');
+  }
 }
 
 function extractResponseText(data) {
@@ -100,40 +98,10 @@ function extractResponseText(data) {
   return null;
 }
 
-async function requestWithEndpointAndApiVersionFallback(buildPathForVersion, headers, body, correlationId) {
-  let lastErr = null;
-  for (const endpoint of FOUNDRY_ENDPOINT_CANDIDATES) {
-    for (const apiVersion of FOUNDRY_API_VERSIONS) {
-      try {
-        const fullUrl = `${endpoint}${buildPathForVersion(apiVersion)}`;
-        return await request(body ? 'POST' : 'GET', fullUrl, headers, body, correlationId);
-      } catch (err) {
-        lastErr = err;
-        const msg = String(err && err.message || '');
-        if (!/API version not supported|UnsupportedApiVersion|invalid api-version|Invalid URL/i.test(msg)) {
-          throw err;
-        }
-      }
-    }
-  }
-
-  throw new Error(`All endpoint/version combinations failed. Endpoints: ${FOUNDRY_ENDPOINT_CANDIDATES.join(', ')}. API versions: ${FOUNDRY_API_VERSIONS.join(', ')}. Last error: ${lastErr ? lastErr.message : 'unknown'}`);
-}
-
-async function requestWithProjectEndpointFallback(buildPathForVersion, headers, body, correlationId) {
-  let lastErr = null;
-  for (const endpoint of PROJECT_ENDPOINT_CANDIDATES) {
-    for (const apiVersion of PROJECT_API_VERSIONS) {
-      try {
-        const fullUrl = `${endpoint}${buildPathForVersion(apiVersion)}`;
-        return await request(body ? 'POST' : 'GET', fullUrl, headers, body, correlationId);
-      } catch (err) {
-        lastErr = err;
-      }
-    }
-  }
-
-  throw lastErr || new Error('Project endpoint fallback failed');
+async function requestFoundry(buildPathForVersion, headers, body, correlationId) {
+  const endpoint = FOUNDRY_ENDPOINT_CANDIDATES[0];
+  const fullUrl = `${endpoint}${buildPathForVersion(FOUNDRY_API_VERSION)}`;
+  return await request(body ? 'POST' : 'GET', fullUrl, headers, body, correlationId);
 }
 
 async function handleToolCall(name, args) {
@@ -142,24 +110,13 @@ async function handleToolCall(name, args) {
   switch (name) {
     case 'foundry.listModels': {
       requireFoundry();
-      try {
-        const data = await requestWithEndpointAndApiVersionFallback(
-          (apiVersion) => `/openai/deployments?api-version=${encodeURIComponent(apiVersion)}`,
-          { 'api-key': FOUNDRY_API_KEY },
-          null,
-          correlationId
-        );
-        return { correlationId, timestamp: ts, tool: name, deployments: data, api: 'openai-deployments' };
-      } catch (openAiErr) {
-        if (!PROJECT_ENDPOINT_CANDIDATES.length) throw openAiErr;
-        const projectData = await requestWithProjectEndpointFallback(
-          (apiVersion) => apiVersion ? `/models?api-version=${encodeURIComponent(apiVersion)}` : '/models',
-          { 'api-key': FOUNDRY_API_KEY },
-          null,
-          correlationId
-        );
-        return { correlationId, timestamp: ts, tool: name, deployments: projectData, api: 'project-models' };
-      }
+      const data = await requestFoundry(
+        (apiVersion) => `/openai/deployments?api-version=${encodeURIComponent(apiVersion)}`,
+        { 'api-key': FOUNDRY_API_KEY },
+        null,
+        correlationId
+      );
+      return { correlationId, timestamp: ts, tool: name, deployments: data, api: 'openai-deployments' };
     }
     case 'foundry.invoke': {
       requireFoundry();
@@ -172,58 +129,14 @@ async function handleToolCall(name, args) {
         temperature: args.temperature !== undefined ? args.temperature : 0.2,
         user: correlationId
       };
-      try {
-        const data = await requestWithEndpointAndApiVersionFallback(
-          (apiVersion) => `/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(apiVersion)}`,
-          { 'api-key': FOUNDRY_API_KEY },
-          chatBody,
-          correlationId
-        );
-        const choice = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
-        return { correlationId, timestamp: ts, tool: name, deployment, output: choice, usage: data.usage || null, api: 'chat-completions' };
-      } catch (chatErr) {
-        const chatMsg = String(chatErr && chatErr.message || '');
-        if (!/unsupported|operation is unsupported/i.test(chatMsg)) {
-          throw chatErr;
-        }
-
-        try {
-          const responsesBody = {
-            input: args.prompt,
-            max_output_tokens: args.maxTokens || 800,
-            temperature: args.temperature !== undefined ? args.temperature : 0.2,
-            user: correlationId
-          };
-
-          const responsesData = await requestWithEndpointAndApiVersionFallback(
-            (apiVersion) => `/openai/deployments/${encodeURIComponent(deployment)}/responses?api-version=${encodeURIComponent(apiVersion)}`,
-            { 'api-key': FOUNDRY_API_KEY },
-            responsesBody,
-            correlationId
-          );
-          const output = extractResponseText(responsesData);
-          return { correlationId, timestamp: ts, tool: name, deployment, output, usage: responsesData.usage || null, api: 'responses' };
-        } catch (responsesErr) {
-          if (!PROJECT_ENDPOINT_CANDIDATES.length) throw responsesErr;
-
-          const projectBody = {
-            model: deployment,
-            messages: [{ role: 'user', content: args.prompt }],
-            max_tokens: args.maxTokens || 800,
-            temperature: args.temperature !== undefined ? args.temperature : 0.2,
-            user: correlationId
-          };
-
-          const projectData = await requestWithProjectEndpointFallback(
-            (apiVersion) => apiVersion ? `/models/chat/completions?api-version=${encodeURIComponent(apiVersion)}` : '/models/chat/completions',
-            { 'api-key': FOUNDRY_API_KEY },
-            projectBody,
-            correlationId
-          );
-          const output = (projectData.choices && projectData.choices[0] && projectData.choices[0].message && projectData.choices[0].message.content) || null;
-          return { correlationId, timestamp: ts, tool: name, deployment, output, usage: projectData.usage || null, api: 'project-model-chat' };
-        }
-      }
+      const data = await requestFoundry(
+        (apiVersion) => `/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(apiVersion)}`,
+        { 'api-key': FOUNDRY_API_KEY },
+        chatBody,
+        correlationId
+      );
+      const choice = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
+      return { correlationId, timestamp: ts, tool: name, deployment, output: choice, usage: data.usage || null, api: 'chat-completions' };
     }
     case 'foundry.evalStatus': {
       if (!args.agentSlug) throw new Error('agentSlug is required');
@@ -258,7 +171,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'healthy', server: SERVER_NAME, port: PORT, foundryConfigured: !!(FOUNDRY_ENDPOINT_CANDIDATES.length && FOUNDRY_API_KEY), defaultDeployment: DEFAULT_DEPLOYMENT, endpointCandidates: FOUNDRY_ENDPOINT_CANDIDATES.length, projectEndpointCandidates: PROJECT_ENDPOINT_CANDIDATES.length, timestamp: new Date().toISOString() }));
+    res.end(JSON.stringify({ status: 'healthy', server: SERVER_NAME, port: PORT, foundryConfigured: !!(FOUNDRY_ENDPOINT_CANDIDATES.length && FOUNDRY_API_KEY && FOUNDRY_API_VERSION), defaultDeployment: DEFAULT_DEPLOYMENT || null, endpointCandidates: FOUNDRY_ENDPOINT_CANDIDATES.length, timestamp: new Date().toISOString() }));
     return;
   }
   if (req.url === '/mcp' && req.method === 'POST') {
