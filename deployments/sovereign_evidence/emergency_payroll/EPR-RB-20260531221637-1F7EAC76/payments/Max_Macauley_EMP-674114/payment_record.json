@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-674114",
+  "beneficiaryName": "Max Macauley",
+  "amount": 25987.0,
+  "currency": "GBP",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-674114",
+    "amount": 25987.0,
+    "currency": "GBP",
+    "holder": "Max Macauley",
+    "account": "GB94REVO00997099837671",
+    "bic": "REVOGB21",
+    "payable": true,
+    "email": "max.macauley@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

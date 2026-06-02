@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-436908",
+  "beneficiaryName": "Dewald Reyenders",
+  "amount": 801999.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-436908",
+    "amount": 801999.0,
+    "currency": "ZAR",
+    "holder": "Dewald Reyenders",
+    "account": "1712001653",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "dewald.reyenders@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

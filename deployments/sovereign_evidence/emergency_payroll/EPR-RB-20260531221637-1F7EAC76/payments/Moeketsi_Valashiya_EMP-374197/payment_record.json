@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-374197",
+  "beneficiaryName": "Moeketsi Valashiya",
+  "amount": 825725.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-374197",
+    "amount": 825725.0,
+    "currency": "ZAR",
+    "holder": "Moeketsi Valashiya",
+    "account": "63185973964",
+    "bic": "FIRNZAJJ",
+    "payable": true,
+    "email": "moeketsi.valashiya@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

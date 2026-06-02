@@ -28,6 +28,7 @@ public sealed class FoundryAssistantsConversationalService : IConversationalAISe
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(800);
     private const int MaxPollAttempts = 75; // ~60 seconds max wait
+    private const int MaxTransientRetries = 2;
 
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -82,25 +83,43 @@ public sealed class FoundryAssistantsConversationalService : IConversationalAISe
             return BuildUnavailableMessage(persona);
         }
 
-        try
+        for (var attempt = 1; attempt <= MaxTransientRetries; attempt++)
         {
-            var threadId = await GetOrCreateThreadAsync(conversationId, persona.AssistantId, cancellationToken);
+            try
+            {
+                var threadId = await GetOrCreateThreadAsync(conversationId, persona.AssistantId, cancellationToken);
 
-            await AddMessageAsync(threadId, "user", $"[{userName}]: {userMessage}", cancellationToken);
+                await AddMessageAsync(threadId, "user", $"[{userName}]: {userMessage}", cancellationToken);
 
-            var response = await CreateAndPollRunAsync(threadId, persona.AssistantId, cancellationToken);
+                var response = await CreateAndPollRunAsync(threadId, persona.AssistantId, cancellationToken);
 
-            _logger.LogInformation("[{Persona}] Foundry response: {Chars} chars | thread {ThreadPrefix}…",
-                persona.Name, response.Length, threadId[..Math.Min(12, threadId.Length)]);
+                _logger.LogInformation("[{Persona}] Foundry response: {Chars} chars | thread {ThreadPrefix}…",
+                    persona.Name, response.Length, threadId[..Math.Min(12, threadId.Length)]);
 
-            return response;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                if (attempt < MaxTransientRetries && IsTransientFoundryFailure(ex))
+                {
+                    _logger.LogWarning(ex,
+                        "[{Persona}] Foundry transient failure (attempt {Attempt}/{MaxAttempts}) for conversation {ConversationId}; retrying",
+                        persona.Name,
+                        attempt,
+                        MaxTransientRetries,
+                        conversationId[..Math.Min(20, conversationId.Length)]);
+
+                    await Task.Delay(TimeSpan.FromMilliseconds(500 * attempt), cancellationToken);
+                    continue;
+                }
+
+                _logger.LogError(ex, "[{Persona}] Foundry Assistants call failed for conversation {ConversationId}",
+                    persona.Name, conversationId[..Math.Min(20, conversationId.Length)]);
+                return BuildErrorMessage(persona);
+            }
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[{Persona}] Foundry Assistants call failed for conversation {ConversationId}",
-                persona.Name, conversationId[..Math.Min(20, conversationId.Length)]);
-            return BuildErrorMessage(persona);
-        }
+
+        return BuildErrorMessage(persona);
     }
 
     /// <summary>Removes the cached thread ID so the next message starts a new Foundry thread.</summary>
@@ -241,4 +260,19 @@ public sealed class FoundryAssistantsConversationalService : IConversationalAISe
 
     private static string BuildErrorMessage(AgentPersona persona)
         => $"**{persona.Name}** encountered an issue reaching Azure AI Foundry. Please try again in a moment.";
+
+    private static bool IsTransientFoundryFailure(Exception ex)
+    {
+        var message = ex.Message?.ToLowerInvariant() ?? string.Empty;
+
+        return message.Contains("cancel") ||
+               message.Contains("expired") ||
+               message.Contains("timeout") ||
+               message.Contains("temporar") ||
+               message.Contains("throttle") ||
+               message.Contains("429") ||
+               message.Contains("503") ||
+               message.Contains("502") ||
+               message.Contains("504");
+    }
 }

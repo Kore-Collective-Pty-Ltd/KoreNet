@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-555654",
+  "beneficiaryName": "Jacobus Van Der Merwe",
+  "amount": 801000.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-555654",
+    "amount": 801000.0,
+    "currency": "ZAR",
+    "holder": "Jacobus Van Der Merwe",
+    "account": "10139516946",
+    "bic": "SBZAZAJJ",
+    "payable": true,
+    "email": "mr.jacobus.van.der.merwe@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

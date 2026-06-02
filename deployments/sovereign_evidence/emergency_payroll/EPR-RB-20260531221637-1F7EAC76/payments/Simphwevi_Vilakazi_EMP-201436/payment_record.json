@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-201436",
+  "beneficiaryName": "Simphwevi Vilakazi",
+  "amount": 825725.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-201436",
+    "amount": 825725.0,
+    "currency": "ZAR",
+    "holder": "Simphwevi Vilakazi",
+    "account": "1314011209",
+    "bic": "CABLZAJJ",
+    "payable": true,
+    "email": "simphwevi.vilakazi@korenet.cloud"
+  },
+  "refreshReason": "new"
+}
