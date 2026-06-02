@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
              x:Class="KoreNetMobileApp.Views.DashboardPage"
              x:DataType="viewmodel:DashboardViewModel"
              Title="Dashboard">
@@ -45,7 +46,7 @@
                 <Label Text="Recent Vaults" FontSize="18" FontAttributes="Bold" />
                 <CollectionView ItemsSource="{Binding RecentVaults}">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="model:Vault">
                             <Frame Padding="10" Margin="5">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <VerticalStackLayout Grid.Column="0">
@@ -62,7 +63,7 @@
                 <Label Text="Recent Payments" FontSize="18" FontAttributes="Bold" />
                 <CollectionView ItemsSource="{Binding RecentPayments}">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="model:Payment">
                             <Frame Padding="10" Margin="5">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <VerticalStackLayout Grid.Column="0">
@@ -70,7 +71,7 @@
                                         <Label Text="{Binding ToAddress}" FontSize="12" />
                                         <Label Text="{Binding Status}" FontSize="12" />
                                     </VerticalStackLayout>
-                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2} {1}', StringFormat='{0} {1}'}" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{}{0:N2}'}" FontAttributes="Bold" VerticalOptions="Center" />
                                 </Grid>
                             </Frame>
                         </DataTemplate>

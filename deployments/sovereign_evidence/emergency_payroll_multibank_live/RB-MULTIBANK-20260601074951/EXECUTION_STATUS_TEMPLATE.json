@@ -1,0 +1,44 @@
+{
+  "envelopeId": "RB-MULTIBANK-20260601074951",
+  "status": "PENDING",
+  "updatedAtUtc": "<ISO8601>",
+  "operator": "<name-or-service-principal>",
+  "notes": "No-reply execution path",
+  "lanes": [
+    {
+      "lane": "MORGAN_US_CA",
+      "runbookId": "RB-EMERGENCY-PAYROLL-MORGAN_US_CA-20260601074951",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-MORGAN_US_CA-20260601074951",
+      "executionStatus": "PENDING",
+      "executedAtUtc": null,
+      "correlationId": null,
+      "manifestPath": null,
+      "reconciliationProofPath": null,
+      "exceptionPath": null
+    },
+    {
+      "lane": "ZA_STANDARD",
+      "runbookId": "RB-EMERGENCY-PAYROLL-ZA_STANDARD-20260601074951",
+      "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-ZA_STANDARD-20260601074951",
+      "executionStatus": "PENDING",
+      "executedAtUtc": null,
+      "correlationId": null,
+      "manifestPath": null,
+      "reconciliationProofPath": null,
+      "exceptionPath": null
+    }
+  ],
+  "requiredEvidence": [
+    "execution manifest (status + UTC timestamp)",
+    "correlationId",
+    "settlement/reconciliation proof",
+    "exception payloads (if any)"
+  ],
+  "escalation": {
+    "ifNoArtifactWithinMinutes": 10,
+    "targets": [
+      "on-call commander",
+      "Sentinel bridge"
+    ]
+  }
+}

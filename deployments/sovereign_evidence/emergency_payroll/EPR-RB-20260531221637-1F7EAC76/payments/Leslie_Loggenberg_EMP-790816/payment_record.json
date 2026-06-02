@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-790816",
+  "beneficiaryName": "Leslie Loggenberg",
+  "amount": 416890.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-790816",
+    "amount": 416890.0,
+    "currency": "ZAR",
+    "holder": "Leslie Loggenberg",
+    "account": "1908398726",
+    "bic": "CABLZAJJ",
+    "payable": true,
+    "email": "leslie.loggenberg@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

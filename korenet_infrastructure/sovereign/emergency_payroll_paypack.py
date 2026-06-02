@@ -215,6 +215,29 @@ def _payroll_live_bank_docs_enabled(env: Dict[str, str]) -> bool:
     return _env_bool(env, "PAYROLL_LIVE_BANK_DOCS", True)
 
 
+def _payroll_strict_no_fallbacks(env: Dict[str, str]) -> bool:
+    """Strict mode: no synthetic docs and no per-payment fallback/continue semantics."""
+    return (
+        _env_bool(env, "PAYROLL_NO_FALLBACKS", False)
+        or _env_bool(env, "NO_STUBS", False)
+        or _env_bool(env, "PRODUCTION_MODE", False)
+    )
+
+
+def _safe_filename(value: str) -> str:
+    safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", str(value or "").strip())
+    safe = re.sub(r"\s+", "_", safe)
+    safe = re.sub(r"_+", "_", safe).strip("._")
+    return safe[:120]
+
+
+def _employee_payslip_filename(emp: Dict[str, Any]) -> str:
+    holder = str(emp.get("destinationAccountHolder") or "").strip()
+    bid = str(emp.get("beneficiaryId") or "EMPLOYEE")
+    base = _safe_filename(holder) or _safe_filename(bid) or "Employee"
+    return f"{base}.pdf"
+
+
 def production_forbids_payroll_simulation(env: Dict[str, str]) -> bool:
     """Block DRY_RUN and synthetic bank-doc success paths in production."""
     if _env_bool(env, "NO_STUBS", False) or _env_bool(env, "PRODUCTION_MODE", False):
@@ -658,6 +681,89 @@ def generate_kore_collective_payslip_pdf(
 
     doc.build(story, onFirstPage=_hf, onLaterPages=_hf)
 
+    return str(output_path)
+
+
+def generate_full_pay_pack_pdf(
+    *,
+    output_path: Path,
+    emp: Dict[str, Any],
+    pay: Dict[str, Any],
+    runbook_id: str,
+    payslip_file: str,
+    document_keys: List[str],
+    welcome_keys: List[str],
+    mt910_ref: str,
+    mt950_ref: str,
+) -> Optional[str]:
+    if not REPORTLAB_AVAILABLE:
+        return None
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    styles = getSampleStyleSheet()
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        rightMargin=18 * mm,
+        leftMargin=18 * mm,
+        topMargin=20 * mm,
+        bottomMargin=18 * mm,
+    )
+
+    title = ParagraphStyle(
+        "FullPayPackTitle",
+        parent=styles["Heading1"],
+        fontSize=14,
+        textColor=colors.HexColor("#0f315c"),
+    )
+    sub = ParagraphStyle(
+        "FullPayPackSub",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=12,
+    )
+    section = ParagraphStyle(
+        "FullPayPackSection",
+        parent=styles["Heading2"],
+        fontSize=11,
+        textColor=colors.HexColor("#1a56a0"),
+    )
+
+    holder = str(emp.get("destinationAccountHolder") or emp.get("beneficiaryId") or "Employee")
+    bid = str(emp.get("beneficiaryId") or "")
+    ccy = str(emp.get("currency") or "ZAR").upper()
+    amount = float(emp.get("amount") or 0)
+    pay_rows = [
+        ["PayPack version", PAYPACK_VERSION],
+        ["Runbook ID", runbook_id],
+        ["Employee", holder],
+        ["Employee ID", bid],
+        ["Status", str(pay.get("status") or "")],
+        ["Net pay", f"{ccy} {amount:,.2f}"],
+        ["Rail", str(pay.get("rail") or "")],
+        ["Payslip PDF", payslip_file],
+        ["MT910 ref", mt910_ref or "N/A"],
+        ["MT950 ref", mt950_ref or "N/A"],
+    ]
+    file_rows = [["Core docs", ", ".join(document_keys) or "N/A"], ["Welcome docs", ", ".join(welcome_keys) or "N/A"]]
+
+    story: List[Any] = [
+        Paragraph("<b>KORE COLLECTIVE</b>", title),
+        Paragraph("FULL PAY PACK PDF 7.7.7", title),
+        Paragraph("Sovereign emergency payroll evidence index", sub),
+        Spacer(1, 8),
+        Paragraph("<b>Payment summary</b>", section),
+        _kv_table(pay_rows, sub, "#1a56a0"),
+        Spacer(1, 8),
+        Paragraph("<b>Included artifact groups</b>", section),
+        _kv_table(file_rows, sub, "#1a56a0"),
+        Spacer(1, 8),
+        Paragraph(
+            "<i>This file is the versioned pay pack index and traceability cover for this payment folder.</i>",
+            sub,
+        ),
+    ]
+    doc.build(story)
     return str(output_path)
 
 
@@ -1163,8 +1269,11 @@ def _retrieve_payroll_swift_doc(
     stub_builder,
 ) -> Dict[str, Any]:
     """Payroll route -> generic BankBridge route -> optional synthetic fallback."""
+    routes = [payroll_route]
+    if not _payroll_strict_no_fallbacks(env):
+        routes.append(generic_route)
     return _require_bank_doc(
-        [payroll_route, generic_route],
+        routes,
         payroll_payload,
         env,
         phase,
@@ -1401,7 +1510,8 @@ def write_payment_folder(
 
 
 
-    payslip_path = folder / "Kore_Collective_Payslip.pdf"
+    payslip_file = _employee_payslip_filename(emp)
+    payslip_path = folder / payslip_file
 
     generate_kore_collective_payslip_pdf(
 
@@ -1426,6 +1536,11 @@ def write_payment_folder(
         korechain_anchor=result.korechain_anchor,
 
     )
+
+    if _payroll_strict_no_fallbacks(env) and not payslip_path.is_file():
+        raise RuntimeError(
+            f"payslip_pdf_missing_for_{bid}: reportlab/pdf generation unavailable in strict mode"
+        )
 
 
 
@@ -1754,6 +1869,24 @@ def write_payment_folder(
             folder, fallback, employee_id=bid, swift_refs=_swift_refs
         )
 
+    full_pay_pack_file = f"Full_Pay_Pack_{PAYPACK_VERSION}.pdf"
+    full_pay_pack_path = folder / full_pay_pack_file
+    generate_full_pay_pack_pdf(
+        output_path=full_pay_pack_path,
+        emp=emp,
+        pay={**pay, "rail": rail},
+        runbook_id=result.runbook_id,
+        payslip_file=payslip_file,
+        document_keys=sorted(doc_files.keys()),
+        welcome_keys=sorted(welcome_docs.keys()),
+        mt910_ref=str(mt910_data.get("documentId") or ""),
+        mt950_ref=str(mt950_data.get("documentId") or ""),
+    )
+    if _payroll_strict_no_fallbacks(env) and not full_pay_pack_path.is_file():
+        raise RuntimeError(
+            f"full_pay_pack_pdf_missing_for_{bid}: reportlab/pdf generation unavailable in strict mode"
+        )
+
 
 
     manifest = {
@@ -1770,7 +1903,9 @@ def write_payment_folder(
 
         "documents": doc_files,
 
-        "payslip": "Kore_Collective_Payslip.pdf",
+        "payslip": payslip_file if payslip_path.is_file() else None,
+
+        "fullPayPackPdf": full_pay_pack_file if full_pay_pack_path.is_file() else None,
 
         "welcomeLetter": welcome_docs,
 
@@ -1967,6 +2102,8 @@ def generate_per_payment_paypacks(
 
         workers = min(workers, int(env.get("PAYROLL_LIVE_BANK_DOCS_WORKERS", "6")))
 
+    strict_mode = _payroll_strict_no_fallbacks(env)
+
 
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -1980,7 +2117,8 @@ def generate_per_payment_paypacks(
                 index_rows.append(fut.result())
 
             except Exception as exc:
-
+                if strict_mode:
+                    raise RuntimeError(f"per_payment_paypack_failed: {exc}") from exc
                 logger.warning("PayPack folder failed: %s", exc)
 
 
@@ -2087,7 +2225,8 @@ def write_excluded_payment_folder(
 
 
 
-    payslip_path = folder / "Kore_Collective_Payslip.pdf"
+    payslip_file = _employee_payslip_filename(emp)
+    payslip_path = folder / payslip_file
 
     generate_kore_collective_payslip_pdf(
 
@@ -2111,6 +2250,20 @@ def write_excluded_payment_folder(
 
         korechain_anchor=result.korechain_anchor,
 
+    )
+
+    full_pay_pack_file = f"Full_Pay_Pack_{PAYPACK_VERSION}.pdf"
+    full_pay_pack_path = folder / full_pay_pack_file
+    generate_full_pay_pack_pdf(
+        output_path=full_pay_pack_path,
+        emp=emp,
+        pay=pay,
+        runbook_id=result.runbook_id,
+        payslip_file=payslip_file,
+        document_keys=["exclusionNotice"],
+        welcome_keys=[],
+        mt910_ref="",
+        mt950_ref="",
     )
 
 
@@ -2169,7 +2322,9 @@ def write_excluded_payment_folder(
 
         "documents": {"exclusionNotice": {"txt": notice_path.name}},
 
-        "payslip": "Kore_Collective_Payslip.pdf" if payslip_path.is_file() else None,
+        "payslip": payslip_file if payslip_path.is_file() else None,
+
+        "fullPayPackPdf": full_pay_pack_file if full_pay_pack_path.is_file() else None,
 
         "generatedAtUtc": _utc_now(),
 

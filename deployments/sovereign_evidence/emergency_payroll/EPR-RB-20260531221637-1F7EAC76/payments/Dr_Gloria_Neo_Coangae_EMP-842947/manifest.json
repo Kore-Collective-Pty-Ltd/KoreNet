@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Dr_Gloria_Neo_Coangae_EMP-842947",
+  "beneficiaryId": "EMP-842947",
+  "beneficiaryName": "Dr Gloria Neo Coangae",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Dr_Gloria_Neo_Coangae.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:46Z"
+}

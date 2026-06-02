@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-776165",
+  "beneficiaryName": "Jan Willem de Boer",
+  "amount": 52334.0,
+  "currency": "EUR",
+  "rail": "IBAN_AMD",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-776165",
+    "amount": 52334.0,
+    "currency": "EUR",
+    "holder": "Jan Willem de Boer",
+    "account": "NL27RABO0353021660",
+    "bic": "RABONL2U",
+    "payable": true,
+    "email": "jan.willem.de.boer@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

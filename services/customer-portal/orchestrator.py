@@ -4,20 +4,21 @@ KoreNet Portal Orchestrator
 Comprehensive cross-module integration with AI/ML, personas, and smart contracts
 """
 
-import os
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
-import requests
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import requests
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KOREROUTER_URL = os.getenv("KOREROUTER_URL", "https://router.korenet.cloud/api/v1")
-ORACLE_URL = os.getenv("ORACLE_URL", "https://oracle.korenet.cloud/api/v1")
+ORACLE_URL = os.getenv("ORACLE_URL", "https://koreoracle.korenet.cloud/api/v1")
 SETTLEMENT_URL = os.getenv("SETTLEMENT_URL", "https://settlement.korenet.cloud/api/v1")
 SYMBOLIC_URL = os.getenv("SYMBOLIC_URL", "https://symbolic.korenet.cloud/api/v1")
 PASSPORT_URL = os.getenv("PASSPORT_URL", "https://passport.korenet.cloud/api/v1")

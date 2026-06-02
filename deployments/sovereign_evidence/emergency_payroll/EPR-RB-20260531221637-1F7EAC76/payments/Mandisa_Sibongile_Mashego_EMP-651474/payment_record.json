@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-651474",
+  "beneficiaryName": "Mandisa Sibongile Mashego",
+  "amount": 818675.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-651474",
+    "amount": 818675.0,
+    "currency": "ZAR",
+    "holder": "Mandisa Sibongile Mashego",
+    "account": "62561077150",
+    "bic": "FIRNZAJJ",
+    "payable": true,
+    "email": "mandisa@themillholdings.co.za"
+  },
+  "refreshReason": "new"
+}
