@@ -8,6 +8,7 @@ Kill-switch is the ONLY gate. Full autonomy — no stubs, no placeholders, no si
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -15,20 +16,34 @@ from typing import Any, Dict, List, Optional
 
 VERSION = "7.7.7"
 
+# Module-level logger MUST be defined BEFORE the try/except below — the
+# previous version referenced an undefined ``logger`` symbol from inside the
+# import-error handler, which would raise NameError on every import where
+# event_bus_singleton was unavailable (e.g. CI without fastapi installed).
+# That NameError propagated as an ImportError up through any importer of
+# ``korenet_infrastructure.sovereign`` and silently broke every downstream
+# package import — exactly the failure mode AGENTS.md 'Universal Rules'
+# (do not silently suppress errors) forbids.
+_kors_logger = logging.getLogger(__name__)
+
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
-    logger.critical(
+    _kors_logger.critical(
         "FAIL-GATE [kors_watchdog_sentinel]: event_bus_singleton import failed -- "
         "events will NOT be published. Error: %s",
         _eb_import_err,
     )
 
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        logger.error(
+        _kors_logger.error(
             "FAIL-GATE [kors_watchdog_sentinel]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
             topic,
         )
+
+
 KILL_SWITCH_CODE = "WATCHDOG-KILL-OVERRIDE-SUPREME"
 
 MONITORED_SYSTEMS = [
@@ -361,19 +376,29 @@ class KORSWatchdogSentinel:
                 }
             )
         # Publish to sovereign event bus (Azure Service Bus → Teams)
-        _eb_publish("watchdog-events", {
-            "event_type": f"WATCHDOG_{msg_type}",
-            "system_id": self.system_id,
-            "msg_type": msg_type,
-            "severity": "WARNING" if "VIOLATION" in msg_type or "ALERT" in msg_type else "INFO",
-            "sovereign_version": VERSION,
-        })
-        _eb_publish("control-plane-events", {
-            "event_type": f"WATCHDOG_{msg_type}",
-            "system": "KORS_WATCHDOG",
-            "msg_type": msg_type,
-            "severity": "INFO",
-        })
+        _eb_publish(
+            "watchdog-events",
+            {
+                "event_type": f"WATCHDOG_{msg_type}",
+                "system_id": self.system_id,
+                "msg_type": msg_type,
+                "severity": (
+                    "WARNING"
+                    if "VIOLATION" in msg_type or "ALERT" in msg_type
+                    else "INFO"
+                ),
+                "sovereign_version": VERSION,
+            },
+        )
+        _eb_publish(
+            "control-plane-events",
+            {
+                "event_type": f"WATCHDOG_{msg_type}",
+                "system": "KORS_WATCHDOG",
+                "msg_type": msg_type,
+                "severity": "INFO",
+            },
+        )
 
     def get_dashboard(self) -> Dict[str, Any]:
         healthy = sum(1 for c in self.health_checks.values() if c.status == "HEALTHY")
