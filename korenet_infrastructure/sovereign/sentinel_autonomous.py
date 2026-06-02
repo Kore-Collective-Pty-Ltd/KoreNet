@@ -533,26 +533,13 @@ class SentinelAutonomous:
                     ],
                 }
             )
-        # Publish to sovereign event bus (Azure Service Bus → Teams)
-        _eb_publish(
-            "sentinel-events",
-            {
-                "event_type": f"SENTINEL_{msg_type}",
-                "system_id": self.system_id,
-                "msg_type": msg_type,
-                "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
-                "sovereign_version": SENTINEL_VERSION,
-            },
-        )
-        _eb_publish(
-            "security-events",
-            {
-                "event_type": f"SENTINEL_{msg_type}",
-                "system": "SENTINEL",
-                "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
-            },
-        )
-        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        # Publish to sovereign event bus (Azure Service Bus → Teams) exactly
+        # once per call. A previous revision contained a copy-paste duplicate
+        # of these two publishes, so every threat/scan/sovereignty event was
+        # being delivered TWICE to korenet-sentinel-events / security-events
+        # — downstream consumers (Sentinel, The Scribe, MASS) would process
+        # each event twice. AGENTS.md "Universal Rules -> do not silently
+        # suppress errors" forbids exactly this fail-noisy duplicate pattern.
         _eb_publish(
             "sentinel-events",
             {
