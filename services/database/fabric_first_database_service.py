@@ -62,6 +62,7 @@ class FabricChannelManager:
         self.gateway = gateway
         self.channels = {}
         self.contracts = {}
+        self.contract_chaincodes = {}
         self.logger = structlog.get_logger(self.__class__.__name__)
 
     async def initialize_channels(self):
@@ -100,6 +101,7 @@ class FabricChannelManager:
 
                 self.channels[channel_name] = network
                 self.contracts[channel_name] = contract
+                self.contract_chaincodes[channel_name] = config["chaincode"]
 
                 self.logger.info(
                     "Initialized Fabric channel",
@@ -113,6 +115,78 @@ class FabricChannelManager:
                     error=str(e),
                 )
                 raise
+
+    async def _resolve_contract(self, channel_name: str, chaincode_name: str):
+        """Resolve and cache contract for a channel/chaincode pair."""
+        existing_contract = self.contracts.get(channel_name)
+        existing_chaincode = self.contract_chaincodes.get(channel_name)
+
+        if existing_contract is not None and existing_chaincode == chaincode_name:
+            return existing_contract
+
+        if not hasattr(self.gateway, "get_network"):
+            raise RuntimeError(
+                "Fabric gateway is not initialized with get_network support"
+            )
+
+        network = self.channels.get(channel_name)
+        if network is None:
+            network = await self.gateway.get_network(channel_name)
+            self.channels[channel_name] = network
+
+        contract = network.get_contract(chaincode_name)
+        self.contracts[channel_name] = contract
+        self.contract_chaincodes[channel_name] = chaincode_name
+        return contract
+
+    @staticmethod
+    def _decode_fabric_result(result: Any) -> Any:
+        """Best-effort decode of Fabric response payloads."""
+        if result is None:
+            return None
+
+        if isinstance(result, (bytes, bytearray)):
+            decoded = result.decode("utf-8")
+            try:
+                return json.loads(decoded)
+            except json.JSONDecodeError:
+                return decoded
+
+        if isinstance(result, str):
+            try:
+                return json.loads(result)
+            except json.JSONDecodeError:
+                return result
+
+        return result
+
+    async def invoke_chaincode(
+        self,
+        channel_name: str,
+        chaincode_name: str,
+        function_name: str,
+        args: Optional[List[str]] = None,
+        **_: Any,
+    ) -> Any:
+        """Invoke a chaincode transaction on Fabric."""
+        contract = await self._resolve_contract(channel_name, chaincode_name)
+        tx_args = args or []
+        result = await contract.submit_transaction(function_name, *tx_args)
+        return self._decode_fabric_result(result)
+
+    async def query_chaincode(
+        self,
+        channel_name: str,
+        chaincode_name: str,
+        function_name: str,
+        args: Optional[List[str]] = None,
+        **_: Any,
+    ) -> Any:
+        """Query chaincode state from Fabric without submitting a transaction."""
+        contract = await self._resolve_contract(channel_name, chaincode_name)
+        query_args = args or []
+        result = await contract.evaluate_transaction(function_name, *query_args)
+        return self._decode_fabric_result(result)
 
     async def invoke_microservice_function(
         self,
