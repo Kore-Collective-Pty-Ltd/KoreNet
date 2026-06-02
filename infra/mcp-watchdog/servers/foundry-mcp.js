@@ -17,6 +17,9 @@ const SERVER_VERSION = '1.1.0';
 const RAW_FOUNDRY_ENDPOINT = (process.env.AZURE_AI_FOUNDRY_ENDPOINT || process.env.AZURE_OPENAI_ENDPOINT || '').replace(/\/+$/, '');
 const FOUNDRY_API_KEY = process.env.AZURE_AI_FOUNDRY_API_KEY || process.env.AZURE_OPENAI_API_KEY || '';
 const FOUNDRY_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '';
+const PROJECT_API_VERSION = process.env.AZURE_AI_PROJECT_API_VERSION || '';
+const ENDPOINT_MODE_RAW = (process.env.FOUNDRY_ENDPOINT_MODE || process.env.AZURE_FOUNDRY_ENDPOINT_MODE || 'openai').trim().toLowerCase();
+const ENDPOINT_MODE = ENDPOINT_MODE_RAW === 'openai' || ENDPOINT_MODE_RAW === 'project' ? ENDPOINT_MODE_RAW : null;
 const DEFAULT_DEPLOYMENT = process.env.OPENAI_DEFAULT_DEPLOYMENT || process.env.AZURE_OPENAI_DEPLOYMENT || '';
 const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
 const FOUNDRY_TIMEOUT_MS = Number(process.env.FOUNDRY_TIMEOUT_MS || 30000);
@@ -62,7 +65,7 @@ function request(method, fullUrl, headers, body, correlationId) {
 function requireFoundry() {
   if (!FOUNDRY_ENDPOINT_CANDIDATES.length) throw new Error('AZURE_AI_FOUNDRY_ENDPOINT (or AZURE_OPENAI_ENDPOINT) is not configured');
   if (!FOUNDRY_API_KEY) throw new Error('AZURE_AI_FOUNDRY_API_KEY (or AZURE_OPENAI_API_KEY) is not configured');
-  if (!FOUNDRY_API_VERSION) throw new Error('AZURE_OPENAI_API_VERSION is not configured');
+  if (!ENDPOINT_MODE) throw new Error('FOUNDRY_ENDPOINT_MODE must be set to either "openai" or "project"');
 
   const endpoint = FOUNDRY_ENDPOINT_CANDIDATES[0];
   if (/^REPLACE_WITH_|^<.+>$/i.test(endpoint)) {
@@ -80,8 +83,18 @@ function requireFoundry() {
     throw new Error('AZURE_AI_FOUNDRY_ENDPOINT/AZURE_OPENAI_ENDPOINT must use http or https');
   }
 
-  if (/\/api\/projects\//i.test(parsed.pathname)) {
-    throw new Error('Project-scoped endpoint detected. Set AZURE_OPENAI_ENDPOINT/AZURE_AI_FOUNDRY_ENDPOINT to an Azure OpenAI resource endpoint (for example: https://<resource>.openai.azure.com).');
+  if (ENDPOINT_MODE === 'openai') {
+    if (!FOUNDRY_API_VERSION) throw new Error('AZURE_OPENAI_API_VERSION is not configured');
+    if (/\/api\/projects\//i.test(parsed.pathname)) {
+      throw new Error('Project-scoped endpoint detected while FOUNDRY_ENDPOINT_MODE=openai. Use an Azure OpenAI resource endpoint (for example: https://<resource>.openai.azure.com), or switch to FOUNDRY_ENDPOINT_MODE=project.');
+    }
+  }
+
+  if (ENDPOINT_MODE === 'project') {
+    if (!PROJECT_API_VERSION) throw new Error('AZURE_AI_PROJECT_API_VERSION is not configured');
+    if (!/\/api\/projects\//i.test(parsed.pathname)) {
+      throw new Error('Project mode requires a project-scoped endpoint (for example: https://<host>/api/projects/<project-name>).');
+    }
   }
 }
 
@@ -100,7 +113,8 @@ function extractResponseText(data) {
 
 async function requestFoundry(buildPathForVersion, headers, body, correlationId) {
   const endpoint = FOUNDRY_ENDPOINT_CANDIDATES[0];
-  const fullUrl = `${endpoint}${buildPathForVersion(FOUNDRY_API_VERSION)}`;
+  const apiVersion = ENDPOINT_MODE === 'project' ? PROJECT_API_VERSION : FOUNDRY_API_VERSION;
+  const fullUrl = `${endpoint}${buildPathForVersion(apiVersion)}`;
   return await request(body ? 'POST' : 'GET', fullUrl, headers, body, correlationId);
 }
 
@@ -111,32 +125,47 @@ async function handleToolCall(name, args) {
     case 'foundry.listModels': {
       requireFoundry();
       const data = await requestFoundry(
-        (apiVersion) => `/openai/deployments?api-version=${encodeURIComponent(apiVersion)}`,
+        (apiVersion) => ENDPOINT_MODE === 'project'
+          ? `/models?api-version=${encodeURIComponent(apiVersion)}`
+          : `/openai/deployments?api-version=${encodeURIComponent(apiVersion)}`,
         { 'api-key': FOUNDRY_API_KEY },
         null,
         correlationId
       );
-      return { correlationId, timestamp: ts, tool: name, deployments: data, api: 'openai-deployments' };
+      return { correlationId, timestamp: ts, tool: name, deployments: data, api: ENDPOINT_MODE === 'project' ? 'project-models' : 'openai-deployments', mode: ENDPOINT_MODE };
     }
     case 'foundry.invoke': {
       requireFoundry();
       if (!args.prompt) throw new Error('prompt is required');
       const deployment = args.deployment || DEFAULT_DEPLOYMENT;
       if (!deployment) throw new Error('deployment is required (or OPENAI_DEFAULT_DEPLOYMENT/AZURE_OPENAI_DEPLOYMENT must be set)');
-      const chatBody = {
-        messages: [{ role: 'user', content: args.prompt }],
-        max_tokens: args.maxTokens || 800,
-        temperature: args.temperature !== undefined ? args.temperature : 0.2,
-        user: correlationId
-      };
+
+      const isProjectMode = ENDPOINT_MODE === 'project';
+      const chatBody = isProjectMode
+        ? {
+            model: deployment,
+            messages: [{ role: 'user', content: args.prompt }],
+            max_tokens: args.maxTokens || 800,
+            temperature: args.temperature !== undefined ? args.temperature : 0.2,
+            user: correlationId
+          }
+        : {
+            messages: [{ role: 'user', content: args.prompt }],
+            max_tokens: args.maxTokens || 800,
+            temperature: args.temperature !== undefined ? args.temperature : 0.2,
+            user: correlationId
+          };
+
       const data = await requestFoundry(
-        (apiVersion) => `/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(apiVersion)}`,
+        (apiVersion) => isProjectMode
+          ? `/models/chat/completions?api-version=${encodeURIComponent(apiVersion)}`
+          : `/openai/deployments/${encodeURIComponent(deployment)}/chat/completions?api-version=${encodeURIComponent(apiVersion)}`,
         { 'api-key': FOUNDRY_API_KEY },
         chatBody,
         correlationId
       );
       const choice = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || null;
-      return { correlationId, timestamp: ts, tool: name, deployment, output: choice, usage: data.usage || null, api: 'chat-completions' };
+      return { correlationId, timestamp: ts, tool: name, deployment, output: choice, usage: data.usage || null, api: isProjectMode ? 'project-chat-completions' : 'chat-completions', mode: ENDPOINT_MODE };
     }
     case 'foundry.evalStatus': {
       if (!args.agentSlug) throw new Error('agentSlug is required');
@@ -171,7 +200,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'healthy', server: SERVER_NAME, port: PORT, foundryConfigured: !!(FOUNDRY_ENDPOINT_CANDIDATES.length && FOUNDRY_API_KEY && FOUNDRY_API_VERSION), defaultDeployment: DEFAULT_DEPLOYMENT || null, endpointCandidates: FOUNDRY_ENDPOINT_CANDIDATES.length, timestamp: new Date().toISOString() }));
+    res.end(JSON.stringify({ status: 'healthy', server: SERVER_NAME, port: PORT, endpointMode: ENDPOINT_MODE || 'invalid', foundryConfigured: !!(FOUNDRY_ENDPOINT_CANDIDATES.length && FOUNDRY_API_KEY && ((ENDPOINT_MODE === 'project' && PROJECT_API_VERSION) || (ENDPOINT_MODE === 'openai' && FOUNDRY_API_VERSION))), defaultDeployment: DEFAULT_DEPLOYMENT || null, endpointCandidates: FOUNDRY_ENDPOINT_CANDIDATES.length, openAiApiVersion: FOUNDRY_API_VERSION || null, projectApiVersion: PROJECT_API_VERSION || null, timestamp: new Date().toISOString() }));
     return;
   }
   if (req.url === '/mcp' && req.method === 'POST') {

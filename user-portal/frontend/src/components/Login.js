@@ -9,14 +9,19 @@ import {
   Alert,
 } from '@mui/material';
 import axios from 'axios';
+import { useMsal } from '@azure/msal-react';
+import MicrosoftIcon from '@mui/icons-material/Microsoft';
+import { loginRequest } from '../msalConfig';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
 
 function Login({ onLogin }) {
+  const { instance } = useMsal();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [m365Loading, setM365Loading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,6 +49,39 @@ function Login({ onLogin }) {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleMicrosoftSignIn = async () => {
+    setError('');
+    setM365Loading(true);
+
+    try {
+      const loginResponse = await instance.loginPopup(loginRequest);
+      const idToken = loginResponse?.idToken;
+
+      if (!idToken) {
+        setError('Microsoft authentication did not return an id token');
+        return;
+      }
+
+      const response = await axios.post(`${API_BASE_URL}/api/auth/m365`, {
+        idToken,
+      });
+
+      if (response.data.token) {
+        onLogin(response.data.token);
+      } else {
+        setError('Invalid response from server after Microsoft authentication');
+      }
+    } catch (err) {
+      if (err.response) {
+        setError(err.response.data?.message || 'Microsoft sign-in failed.');
+      } else {
+        setError('Microsoft sign-in failed. Please try again.');
+      }
+    } finally {
+      setM365Loading(false);
     }
   };
 
@@ -104,6 +142,16 @@ function Login({ onLogin }) {
               disabled={loading}
             >
               {loading ? 'Signing In...' : 'Sign In'}
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
+              startIcon={<MicrosoftIcon />}
+              sx={{ mb: 1 }}
+              disabled={m365Loading}
+              onClick={handleMicrosoftSignIn}
+            >
+              {m365Loading ? 'Connecting Microsoft 365...' : 'Sign In with Microsoft 365'}
             </Button>
           </Box>
 
