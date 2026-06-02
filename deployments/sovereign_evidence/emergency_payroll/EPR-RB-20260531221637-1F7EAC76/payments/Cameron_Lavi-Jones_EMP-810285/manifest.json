@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Cameron_Lavi-Jones_EMP-810285",
+  "beneficiaryId": "EMP-810285",
+  "beneficiaryName": "Cameron Lavi-Jones",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Cameron_Lavi-Jones.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:46Z"
+}

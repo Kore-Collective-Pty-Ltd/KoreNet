@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-015",
+  "beneficiaryName": "Michael Joseph Iuliuicci",
+  "amount": 75543.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-015",
+    "amount": 75543.0,
+    "currency": "USD",
+    "holder": "Michael Joseph Iuliuicci",
+    "account": "458148146692943",
+    "bic": "TRWIUS35XX",
+    "payable": true,
+    "email": "michael.iuliuicci@korenet.cloud"
+  },
+  "refreshReason": "new"
+}

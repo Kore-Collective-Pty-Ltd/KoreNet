@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "Innocent_Mabaso_EMP-569101",
+  "beneficiaryId": "EMP-569101",
+  "beneficiaryName": "Innocent Mabaso",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "Innocent_Mabaso.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:42Z"
+}

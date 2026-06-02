@@ -1,0 +1,16 @@
+{
+  "version": "7.7.7",
+  "folderName": "CBB_Mahlati_EMP-516825",
+  "beneficiaryId": "EMP-516825",
+  "beneficiaryName": "CBB Mahlati",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "status": "NOT_DISBURSED",
+  "documents": {
+    "exclusionNotice": {
+      "txt": "Payroll_Exclusion_Notice.txt"
+    }
+  },
+  "payslip": "CBB_Mahlati.pdf",
+  "fullPayPackPdf": "Full_Pay_Pack_7.7.7.pdf",
+  "generatedAtUtc": "2026-06-01T04:49:42Z"
+}

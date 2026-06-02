@@ -26,7 +26,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IBlockchainService, BlockchainService>();
         builder.Services.AddSingleton<IEscrowService, EscrowService>();
         builder.Services.AddSingleton<IPdfGenerationService, PdfGenerationService>();
-        builder.Services.AddHttpClient();
+        builder.Services.AddSingleton<HttpClient>();
         
         // Enhanced Ecosystem Integration Services (v7.7.7)
         builder.Services.AddSingleton<EcosystemGatewayService>();

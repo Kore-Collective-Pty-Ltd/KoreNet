@@ -130,3 +130,49 @@ python Scripts/request_morgan_stanley_rm_bo_welcome.py --correlation-id SOV-MS-O
 
 - BO: Abbas Baqueri - `BANK-OFFICER-MS-001`
 
+## Emergency Payroll No-Reply Repair (2026-06-01)
+
+Use this path when Ops cannot reply in Teams but execution must proceed under doctrine.
+
+### Source envelope (authoritative)
+
+- `deployments/sovereign_evidence/emergency_payroll_multibank_live/RB-MULTIBANK-20260601074951/runbook_plan.json`
+- `deployments/sovereign_evidence/emergency_payroll_multibank_live/RB-MULTIBANK-20260601074951/OPS_NO_REPLY_EXECUTION_DIRECTIVE.txt`
+- `deployments/sovereign_evidence/emergency_payroll_multibank_live/RB-MULTIBANK-20260601074951/EXECUTION_STATUS_TEMPLATE.json`
+
+### Valid runbooks from envelope
+
+- Morgan lane: `RB-EMERGENCY-PAYROLL-MORGAN_US_CA-20260601074951`
+- ZA Standard lane: `RB-EMERGENCY-PAYROLL-ZA_STANDARD-20260601074951`
+
+### Required confirmation phrases (exact)
+
+- `CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-MORGAN_US_CA-20260601074951`
+- `CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-ZA_STANDARD-20260601074951`
+
+### No-reply execution directive (paste into Ops channel)
+
+```text
+NO REPLY REQUIRED — EXECUTION DIRECTIVE
+
+Execute emergency payroll lane(s) via runbook executor using exact phrase matching.
+If successful, drop execution evidence artifacts under:
+deployments/sovereign_evidence/emergency_payroll_multibank_live/RB-MULTIBANK-20260601074951/
+
+Required artifacts:
+1) execution manifest (status + UTC timestamp)
+2) correlationId
+3) settlement/reconciliation proof
+4) exception payloads (if any)
+
+If no artifact appears within 10 minutes, escalate to on-call commander and Sentinel bridge.
+```
+
+### Fail-closed checks before live-fire
+
+1. Confirmation phrase must match runbook ID exactly.
+2. PNR preflight must be armed (`state=Armed`, `killSwitchArmed=false`).
+3. If preflight fails/unreachable, execution must be rejected and escalated.
+
+
+

@@ -564,6 +564,20 @@ payments = {}
 vaults = {}
 
 
+def _raise_stub_disabled(endpoint: str) -> None:
+    """Fail-closed response for legacy/demo handlers that must not serve synthetic data."""
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "error": "STUB_ENDPOINT_DISABLED",
+            "message": f"Endpoint {endpoint} is disabled until backed by production implementation",
+            "endpoint": endpoint,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "request_id": str(uuid4()),
+        },
+    )
+
+
 # Utility Functions
 def generate_token() -> str:
     """Generate a simple JWT-like token"""
@@ -600,86 +614,13 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
 @app.post("/auth/login", response_model=AuthResponse, tags=["Authentication"])
 async def login_user(request: LoginRequest):
     """Authenticate user and return JWT token"""
-
-    # Demo authentication - replace with real authentication
-    if request.username == "demo" and request.password == "password123":
-        user_id = uuid4()
-        access_token = generate_token()
-        refresh_token = generate_token()
-
-        # Store token info
-        auth_tokens[access_token] = {
-            "user_id": user_id,
-            "username": request.username,
-            "permissions": [
-                "payments:read",
-                "payments:write",
-                "vaults:read",
-                "vaults:write",
-                "trade_finance:read",
-                "trade_finance:write",
-                "trade_finance:approve",
-            ],
-            "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
-        }
-
-        return AuthResponse(
-            access_token=access_token,
-            refresh_token=refresh_token,
-            user_id=user_id,
-            permissions=[
-                "payments:read",
-                "payments:write",
-                "vaults:read",
-                "vaults:write",
-                "trade_finance:read",
-                "trade_finance:write",
-                "trade_finance:approve",
-            ],
-        )
-
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials"
-    )
+    _raise_stub_disabled("/auth/login")
 
 
 @app.post("/auth/refresh", response_model=AuthResponse, tags=["Authentication"])
 async def refresh_token(request: RefreshRequest):
     """Refresh JWT token using refresh token"""
-
-    # Demo refresh - replace with real token refresh logic
-    access_token = generate_token()
-    user_id = uuid4()
-
-    auth_tokens[access_token] = {
-        "user_id": user_id,
-        "username": "demo",
-        "permissions": [
-            "payments:read",
-            "payments:write",
-            "vaults:read",
-            "vaults:write",
-            "trade_finance:read",
-            "trade_finance:write",
-            "trade_finance:approve",
-        ],
-        "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
-    }
-
-    return AuthResponse(
-        access_token=access_token,
-        refresh_token=request.refresh_token,
-        user_id=user_id,
-        permissions=[
-            "payments:read",
-            "payments:write",
-            "vaults:read",
-            "vaults:write",
-            "trade_finance:read",
-            "trade_finance:write",
-            "trade_finance:approve",
-        ],
-    )
+    _raise_stub_disabled("/auth/refresh")
 
 
 # Payment Endpoints
@@ -896,66 +837,13 @@ async def get_payments_history(
 @app.post("/settlement/calculate", tags=["Settlement"])
 async def calculate_settlement(request: dict, user: dict = Depends(verify_token)):
     """Calculate net settlement for a batch of transactions"""
-
-    # Demo settlement calculation
-    batch_id = request.get("batch_id")
-    transactions = request.get("transactions", [])
-
-    # Calculate net settlements
-    net_settlements = {}
-    total_volume = 0
-
-    for tx in transactions:
-        sender = tx.get("sender_account")
-        receiver = tx.get("receiver_account")
-        amount = tx.get("amount", 0)
-
-        # Update sender (debit)
-        if sender not in net_settlements:
-            net_settlements[sender] = 0
-        net_settlements[sender] -= amount
-
-        # Update receiver (credit)
-        if receiver not in net_settlements:
-            net_settlements[receiver] = 0
-        net_settlements[receiver] += amount
-
-        total_volume += amount
-
-    # Format response
-    net_settlement_list = []
-    for account, net_amount in net_settlements.items():
-        if net_amount != 0:
-            net_settlement_list.append(
-                {
-                    "account": account,
-                    "net_amount": abs(net_amount),
-                    "currency": "USD",
-                    "settlement_type": "CREDIT" if net_amount > 0 else "DEBIT",
-                }
-            )
-
-    return {
-        "batch_id": batch_id,
-        "net_settlements": net_settlement_list,
-        "total_volume": total_volume,
-        "transaction_count": len(transactions),
-    }
+    _raise_stub_disabled("/settlement/calculate")
 
 
 @app.post("/settlement/execute", tags=["Settlement"])
 async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
     """Execute settlement on blockchain"""
-
-    settlement_id = uuid4()
-
-    # Demo blockchain execution
-    return {
-        "settlement_id": settlement_id,
-        "status": "PROCESSING",
-        "blockchain_tx_hash": hashlib.sha256(str(settlement_id).encode()).hexdigest(),
-        "estimated_confirmation": datetime.now(timezone.utc) + timedelta(minutes=10),
-    }
+    _raise_stub_disabled("/settlement/execute")
 
 
 # Vault Endpoints
@@ -1026,100 +914,26 @@ async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
 @app.get("/open-banking/accounts", tags=["OpenBanking"])
 async def get_accounts(user: dict = Depends(verify_token)):
     """Get list of bank accounts (Open Banking API)"""
-
-    # Demo Open Banking response
-    return {
-        "accounts": [
-            {
-                "account_id": "12345678",
-                "iban": "GB12ABCD12345678901234",
-                "currency": "GBP",
-                "account_type": "Personal",
-                "account_sub_type": "CurrentAccount",
-                "nickname": "Main Account",
-                "account": [
-                    {
-                        "scheme_name": "UK.OBIE.IBAN",
-                        "identification": "GB12ABCD12345678901234",
-                        "name": "Main Account",
-                    }
-                ],
-            }
-        ]
-    }
+    _raise_stub_disabled("/open-banking/accounts")
 
 
 @app.get("/open-banking/accounts/{account_id}/balance", tags=["OpenBanking"])
 async def get_account_balance(account_id: str, user: dict = Depends(verify_token)):
     """Get balance for specific account (Open Banking API)"""
-
-    return {
-        "account_id": account_id,
-        "balance": [
-            {
-                "account_id": account_id,
-                "amount": {"amount": "5000.00", "currency": "GBP"},
-                "credit_debit_indicator": "Credit",
-                "type": "InterimAvailable",
-                "date_time": datetime.now(timezone.utc).isoformat(),
-            }
-        ],
-    }
+    _raise_stub_disabled("/open-banking/accounts/{account_id}/balance")
 
 
 # Compliance Endpoints
 @app.post("/compliance/aml-check", tags=["Compliance"])
 async def aml_check(request: dict, user: dict = Depends(verify_token)):
     """Perform Anti-Money Laundering screening"""
-
-    # Demo AML check
-    risk_score = min(100, max(0, hash(request.get("customer_id", "")) % 101))
-
-    if risk_score < 30:
-        risk_level = "LOW"
-        status = "APPROVED"
-    elif risk_score < 70:
-        risk_level = "MEDIUM"
-        status = "APPROVED"
-    elif risk_score < 90:
-        risk_level = "HIGH"
-        status = "MANUAL_REVIEW"
-    else:
-        risk_level = "CRITICAL"
-        status = "REJECTED"
-
-    return {
-        "check_id": str(uuid4()),
-        "risk_score": risk_score,
-        "risk_level": risk_level,
-        "status": status,
-        "alerts": [] if status == "APPROVED" else ["High risk transaction detected"],
-    }
+    _raise_stub_disabled("/compliance/aml-check")
 
 
 @app.post("/compliance/sanctions-check", tags=["Compliance"])
 async def sanctions_check(request: dict, user: dict = Depends(verify_token)):
     """Perform sanctions list screening"""
-
-    # Demo sanctions check
-    entity_name = request.get("entity_name", "")
-
-    # Simple check for demo purposes
-    if "sanctioned" in entity_name.lower():
-        return {
-            "check_id": str(uuid4()),
-            "status": "MATCH",
-            "matches": [
-                {
-                    "list_name": "OFAC SDN List",
-                    "entity_name": entity_name,
-                    "match_score": 0.95,
-                    "additional_info": "Exact name match",
-                }
-            ],
-        }
-
-    return {"check_id": str(uuid4()), "status": "CLEAR", "matches": []}
+    _raise_stub_disabled("/compliance/sanctions-check")
 
 
 # Monitoring Endpoints
@@ -1168,8 +982,7 @@ async def create_webhook(request: dict, user: dict = Depends(verify_token)):
 @app.get("/webhooks", tags=["Webhooks"])
 async def list_webhooks(user: dict = Depends(verify_token)):
     """List all webhook subscriptions"""
-
-    return {"webhooks": []}  # Demo empty list
+    _raise_stub_disabled("/webhooks")
 
 
 # Error Handlers

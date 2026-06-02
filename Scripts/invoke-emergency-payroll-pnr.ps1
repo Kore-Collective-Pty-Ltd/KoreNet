@@ -39,7 +39,10 @@ param(
     [string]$ProcessAckBy = "Guy Vandal Ops",
     [string]$ApiBaseUrl = $(if ($env:KORENET_API_URL) { $env:KORENET_API_URL } else { "http://localhost:5000" }),
     [string]$BearerToken = $(if ($env:SENTINEL_BEARER) { $env:SENTINEL_BEARER } else { "" }),
-    [switch]$ConfirmTeamsPosted
+    [switch]$ConfirmTeamsPosted,
+
+    [ValidateRange(1, 100000)]
+    [int]$EmployeeCountOverride = 0
 )
 
 Set-StrictMode -Version Latest
@@ -63,8 +66,25 @@ function Invoke-PnrApi {
     return Invoke-RestMethod @params
 }
 
+function Get-ManifestEmployeeCount {
+    param([string]$ManifestPath)
+    try {
+        if (-not (Test-Path $ManifestPath)) { return $null }
+        $manifest = Get-Content -Path $ManifestPath -Raw | ConvertFrom-Json
+        if ($null -ne $manifest.employeeCount) {
+            $count = [int]$manifest.employeeCount
+            if ($count -gt 0) { return $count }
+        }
+    }
+    catch {
+        return $null
+    }
+    return $null
+}
+
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $templatePath = Join-Path $repoRoot "config\pnr\emergency-payroll-roster-template.json"
+$manifestPath = Join-Path $repoRoot "config\sovereign\payroll-employee-treaty-manifest.json"
 
 switch ($Action) {
     "halt-template" {
@@ -117,9 +137,17 @@ Cross-post to Liquidity channel if international payments present.
         if (-not $TicketId -or -not $ApprovedBy) { throw "-TicketId and -ApprovedBy required" }
         $release = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$TicketId"
         $totals = ($release.totalAmountByCurrency.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ", "
+        $manifestCount = Get-ManifestEmployeeCount -ManifestPath $manifestPath
+        $employeeCount = if ($EmployeeCountOverride -gt 0) {
+            $EmployeeCountOverride
+        } elseif ($manifestCount -gt 0) {
+            $manifestCount
+        } else {
+            [int]$release.employeeCount
+        }
         $body = @{
             approvedBy         = $ApprovedBy
-            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($release.batchName) + $totals + Count $($release.employeeCount) + ValueDate $($release.payrollRunDate)"
+            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($release.batchName) + $totals + Count $employeeCount + ValueDate $($release.payrollRunDate)"
         }
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/approve" -Body $body
         Write-Host ($r | ConvertTo-Json -Depth 6)
@@ -199,15 +227,23 @@ Cross-post to Liquidity channel if international payments present.
         Write-Host "Ticket: $tid" -ForegroundColor Green
         $rel = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$tid"
         $totals = ($rel.totalAmountByCurrency.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ", "
+        $manifestCount = Get-ManifestEmployeeCount -ManifestPath $manifestPath
+        $employeeCount = if ($EmployeeCountOverride -gt 0) {
+            $EmployeeCountOverride
+        } elseif ($manifestCount -gt 0) {
+            $manifestCount
+        } else {
+            [int]$rel.employeeCount
+        }
         foreach ($approvalRef in $approvalRefs) {
             Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/approve" -Body @{
                 approvedBy        = $approvalRef
-                approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($rel.batchName) + $totals + Count $($rel.employeeCount) + ValueDate $($rel.payrollRunDate)"
+                approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($rel.batchName) + $totals + Count $employeeCount + ValueDate $($rel.payrollRunDate)"
             } | Out-Null
         }
         Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/payslips/delivery" -Body @{
             deliveryMethod = "portal"
-            successCount   = $rel.employeeCount
+            successCount   = $employeeCount
             portalReference = "ESS-PORTAL-$tid"
         } | Out-Null
         Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/send" | Out-Null

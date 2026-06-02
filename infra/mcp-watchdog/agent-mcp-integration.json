@@ -4,7 +4,7 @@
   "description": "MCP tool integration manifest for 37 production KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
   "mcpServers": {
     "korenet-mcp": {
-      "url": "http://localhost:9091/mcp",
+      "url": "https://mcp-korenet.korenet.cloud/mcp",
       "tools": [
         "korenet.getSettlementTotals",
         "korenet.getPendingSettlements",
@@ -12,7 +12,7 @@
         "korenet.getExceptionSummary",
         "korenet.getSlaStatus"
       ],
-      "healthEndpoint": "http://localhost:9091/health",
+      "healthEndpoint": "https://mcp-korenet.korenet.cloud/health",
       "applyToAgents": "all",
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
@@ -41,12 +41,12 @@
       }
     },
     "korenet-fleet-topology-mcp": {
-      "url": "http://localhost:9091/mcp",
+      "url": "https://mcp-korenet.korenet.cloud/mcp",
       "tools": [
         "korenet.getFleetTopology",
         "korenet.getAgentHeartbeats"
       ],
-      "healthEndpoint": "http://localhost:9091/health",
+      "healthEndpoint": "https://mcp-korenet.korenet.cloud/health",
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
@@ -86,11 +86,16 @@
       }
     },
     "eventbus-mcp": {
-      "url": "http://localhost:9092/mcp",
+      "url": "https://mcp-eventbus.korenet.cloud/mcp",
       "tools": [
-        "eventbus.publish"
+        "eventbus.publish",
+        "eventbus.peek",
+        "eventbus.receive",
+        "eventbus.complete",
+        "eventbus.abandon",
+        "eventbus.deadletter"
       ],
-      "healthEndpoint": "http://localhost:9092/health",
+      "healthEndpoint": "https://mcp-eventbus.korenet.cloud/health",
       "applyToAgents": "all",
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
@@ -119,11 +124,11 @@
       }
     },
     "graph-mcp": {
-      "url": "http://localhost:9093/mcp",
+      "url": "https://mcp-graph.korenet.cloud/mcp",
       "tools": [
         "msgraph.postTeamsMessage"
       ],
-      "healthEndpoint": "http://localhost:9093/health",
+      "healthEndpoint": "https://mcp-graph.korenet.cloud/health",
       "applyToAgents": "all",
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
@@ -152,12 +157,12 @@
       }
     },
     "runbook-mcp": {
-      "url": "http://localhost:9094/mcp",
+      "url": "https://mcp-runbook-executor.korenet.cloud/mcp",
       "tools": [
         "runbooks.execute",
         "runbooks.listRunbooks"
       ],
-      "healthEndpoint": "http://localhost:9094/health",
+      "healthEndpoint": "https://mcp-runbook-executor.korenet.cloud/health",
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
@@ -193,6 +198,53 @@
           "X-KoreNet-Nonce"
         ]
       }
+    },
+    "payments-mcp": {
+      "url": "https://mcp-payments.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-payments.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "settlement-mcp": {
+      "url": "https://mcp-settlement.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-settlement.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "ull-mcp": {
+      "url": "https://mcp-ull.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-ull.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "koreoracle-mcp": {
+      "url": "https://mcp-koreoracle.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-koreoracle.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "escrow-smart-contracts-mcp": {
+      "url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-escrow-smart-contracts.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "atomic-settlement-mcp": {
+      "url": "https://mcp-atomic-settlement.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-atomic-settlement.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "control-plane-mcp": {
+      "url": "https://mcp-control-plane.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-control-plane.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "github-mcp": {
+      "url": "https://mcp-github.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-github.korenet.cloud/health",
+      "applyToAgents": [
+        "sovereign-cloud",
+        "copilot-prime",
+        "the-commander",
+        "korenet-fleet",
+        "inspector-gadget",
+        "the-scribe"
+      ]
     },
     "azure-mcp": {
       "type": "stdio",
@@ -231,7 +283,7 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "C:\\Code\\KoreNet\\KoreNet"
+        "C:\\Code\\KoreNetFinal\\KoreNet"
       ],
       "applyToAgents": [
         "sovereign-cloud",
@@ -335,6 +387,20 @@
       "tools": ["foundry.listModels", "foundry.invoke", "foundry.evalStatus"],
       "healthEndpoint": "http://localhost:9112/health",
       "applyToAgents": "all"
+    },
+    "microsoft-sentinel": {
+      "type": "http",
+      "url": "https://sentinel.microsoft.com/mcp/data-exploration",
+      "healthEndpoint": "https://sentinel.microsoft.com/mcp/data-exploration",
+      "applyToAgents": [
+        "sentinel",
+        "inspector-gadget",
+        "mass",
+        "frontliners",
+        "the-commander",
+        "copilot-prime",
+        "sovereign-cloud"
+      ]
     }
   },
   "agentProfiles": {
@@ -357,6 +423,7 @@
         "korenet-mcp",
         "eventbus-mcp",
         "graph-mcp",
+        "microsoft-sentinel",
         "memory",
         "sequential-thinking",
         "fabric-proxy-mcp"
@@ -389,6 +456,7 @@
         "korenet-mcp",
         "eventbus-mcp",
         "graph-mcp",
+        "microsoft-sentinel",
         "filesystem",
         "memory",
         "sequential-thinking",
