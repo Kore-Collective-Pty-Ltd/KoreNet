@@ -660,40 +660,91 @@
             }
         }
 
-        // Simulate live logs (in production, this would be a WebSocket or SSE connection)
-        setInterval(() => {
-            const logLevels = ['INFO', 'WARNING', 'ERROR'];
-            const logMessages = [
-                'Payment processed successfully',
-                'Database connection pool exhausted',
-                'API request completed',
-                'Cache miss for key',
-                'Settlement finalized',
-                'FX rate updated'
-            ];
+        // Live audit-log feed. Polls the BFF audit endpoint
+        // (bff/monitoring/audit -> KorePulseAPI /api/audit) every 5 seconds
+        // and appends rows we haven't already shown. A previous version of
+        // this file generated random {INFO,WARNING,ERROR} entries from a
+        // 6-message fake corpus -- operators were seeing fabricated alert
+        // text and treating it as real, which violates AGENTS.md "no
+        // simulations, stubs, or placeholders" and is exactly the failure
+        // mode the Universal Rules forbid.
+        //
+        // The feed is best-effort: if the BFF returns non-2xx (or no claims
+        // are present yet for an unauthenticated visitor), the catch logs
+        // and continues -- it never falls back to a synthetic generator.
+        let lastSeenAuditId = null;
 
-            const level = logLevels[Math.floor(Math.random() * logLevels.length)];
-            const message = logMessages[Math.floor(Math.random() * logMessages.length)];
-            const timestamp = new Date().toISOString();
+        function renderAuditEntry(entry) {
+            // KorePulseAPI returns either {id, timestamp, level, message, ...}
+            // or a serialized envelope with {createdAt, severity, body}. Accept both.
+            const ts = entry.timestamp || entry.createdAt || entry.time || new Date().toISOString();
+            const rawLevel = (entry.level || entry.severity || 'INFO').toString().toUpperCase();
+            // Normalize to the 3 filter buckets the UI already supports.
+            const level = rawLevel.startsWith('ERR') || rawLevel === 'CRITICAL' || rawLevel === 'FATAL'
+                ? 'ERROR'
+                : rawLevel.startsWith('WARN')
+                    ? 'WARNING'
+                    : 'INFO';
+            const message = entry.message || entry.body || entry.summary || JSON.stringify(entry);
+            const color = level === 'ERROR' ? 'var(--kore-error)'
+                : level === 'WARNING' ? 'var(--kore-warning)'
+                : 'var(--kore-success)';
+            // Escape the message at insert time to prevent stored XSS via
+            // KorePulse payloads (the upstream is a system source, but the
+            // log feed renders verbatim into the DOM so we must not trust
+            // its contents at this layer).
+            const safeMessage = String(message)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return `<span style="color: var(--kore-gray-500);">[${ts}]</span> ` +
+                   `<span style="color: ${color};">[${level}]</span> ${safeMessage}`;
+        }
 
-            const logEntry = `<span style="color: var(--kore-gray-500);">[${timestamp}]</span> <span style="color: ${
-                level === 'ERROR' ? 'var(--kore-error)' :
-                level === 'WARNING' ? 'var(--kore-warning)' : 'var(--kore-success)'
-            };">[${level}]</span> ${message}`;
+        async function pollAuditLog() {
+            try {
+                const data = await KoreCore.bffFetchSafe('/monitoring/audit?limit=25');
+                // The endpoint returns either an array of entries or an
+                // object {auditLogs: [...]} depending on whether KorePulseAPI
+                // was reachable -- handle both.
+                const entries = Array.isArray(data)
+                    ? data
+                    : (data && Array.isArray(data.auditLogs) ? data.auditLogs : []);
 
-            logsBuffer.push(logEntry);
+                let appended = false;
+                // KorePulseAPI returns newest-first; iterate oldest-first
+                // so logsBuffer ends up in chronological order.
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    const entry = entries[i];
+                    const entryId = entry.id || entry.correlationId || `${entry.timestamp || ''}::${entry.message || ''}`;
+                    if (entryId && entryId === lastSeenAuditId) continue;
+                    logsBuffer.push(renderAuditEntry(entry));
+                    appended = true;
+                }
+                if (entries.length > 0) {
+                    const newest = entries[0];
+                    lastSeenAuditId = newest.id || newest.correlationId || `${newest.timestamp || ''}::${newest.message || ''}`;
+                }
 
-            // Keep only last 100 logs
-            if (logsBuffer.length > 100) {
-                logsBuffer.shift();
+                // Keep only last 100 logs.
+                while (logsBuffer.length > 100) {
+                    logsBuffer.shift();
+                }
+
+                // Update display if on logs tab.
+                const logsTab = document.getElementById('tab-logs');
+                if (appended && logsTab && logsTab.classList.contains('active')) {
+                    filterLogs();
+                }
+            } catch (error) {
+                // Do NOT fall back to a synthetic feed -- fail-CLOSED.
+                console.error('Audit log polling error:', error);
             }
+        }
 
-            // Update display if on logs tab
-            const logsTab = document.getElementById('tab-logs');
-            if (logsTab.classList.contains('active')) {
-                filterLogs();
-            }
-        }, 3000); // Add new log every 3 seconds
+        // Kick off immediately, then poll every 5 seconds.
+        pollAuditLog();
+        setInterval(pollAuditLog, 5000);
 
         // Setup tab switching
         document.querySelectorAll('.tab').forEach(tab => {
