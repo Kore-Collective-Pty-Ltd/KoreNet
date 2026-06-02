@@ -35,7 +35,7 @@ public class CardPortalBFFController : ControllerBase
     private HttpClient CreateAuthenticatedClient(string clientName)
     {
         var client = _httpClientFactory.CreateClient(clientName);
-        
+
         // Forward the Authorization header from the incoming request to the downstream service
         var authHeader = HttpContext.Request.Headers["Authorization"].ToString();
         if (!string.IsNullOrWhiteSpace(authHeader))
@@ -45,7 +45,7 @@ public class CardPortalBFFController : ControllerBase
                 client.DefaultRequestHeaders.Authorization = headerValue;
             }
         }
-        
+
         return client;
     }
 
@@ -64,12 +64,12 @@ public class CardPortalBFFController : ControllerBase
             );
 
             var content = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 return Content(content, "application/json");
             }
-            
+
             return StatusCode((int)response.StatusCode, content);
         }
         catch (Exception ex)
@@ -94,11 +94,11 @@ public class CardPortalBFFController : ControllerBase
             );
 
             var content = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var data = JsonSerializer.Deserialize<JsonElement>(content);
-                
+
                 if (data.TryGetProperty("sessionToken", out var tokenProp))
                 {
                     var sessionToken = tokenProp.GetString();
@@ -112,14 +112,14 @@ public class CardPortalBFFController : ControllerBase
                             Path = "/",
                             MaxAge = TimeSpan.FromDays(7)
                         });
-                        
+
                         _logger.LogInformation("Set authentication cookie for user activation");
                     }
                 }
-                
+
                 return Content(content, "application/json");
             }
-            
+
             return StatusCode((int)response.StatusCode, content);
         }
         catch (Exception ex)
@@ -144,11 +144,11 @@ public class CardPortalBFFController : ControllerBase
             );
 
             var content = await response.Content.ReadAsStringAsync();
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var data = JsonSerializer.Deserialize<JsonElement>(content);
-                
+
                 if (data.TryGetProperty("token", out var tokenProp) || data.TryGetProperty("sessionToken", out tokenProp))
                 {
                     var token = tokenProp.GetString();
@@ -162,14 +162,14 @@ public class CardPortalBFFController : ControllerBase
                             Path = "/",
                             MaxAge = TimeSpan.FromDays(7)
                         });
-                        
+
                         _logger.LogInformation("Set authentication cookie for user login");
                     }
                 }
-                
+
                 return Content(content, "application/json");
             }
-            
+
             return StatusCode((int)response.StatusCode, content);
         }
         catch (Exception ex)
@@ -200,7 +200,7 @@ public class CardPortalBFFController : ControllerBase
         var email = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
         var issuer = User.Claims.FirstOrDefault(c => c.Type == "iss")?.Value;
         var audience = User.Claims.FirstOrDefault(c => c.Type == "aud")?.Value;
-        
+
         return Ok(new
         {
             authenticated = User.Identity?.IsAuthenticated ?? false,
@@ -222,7 +222,7 @@ public class CardPortalBFFController : ControllerBase
         try
         {
             _logger.LogInformation("Fetching managed cards for {OwnerEmail}", ownerEmail);
-            
+
             // Whitelist of allowed owner emails for anonymous access
             var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
             if (!allowedOwners.Contains(ownerEmail.ToLower()))
@@ -231,10 +231,10 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
-            
+
             // Fetch all cards and filter by owner metadata
             var response = await client.GetAsync("/v1/cards");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("KoreCard API error: {StatusCode}", response.StatusCode);
@@ -243,7 +243,7 @@ public class CardPortalBFFController : ControllerBase
 
             var content = await response.Content.ReadAsStringAsync();
             var allCards = JsonSerializer.Deserialize<JsonElement>(content);
-            
+
             // Filter cards by owner email in metadata
             var managedCards = new List<object>();
             if (allCards.ValueKind == JsonValueKind.Array)
@@ -251,43 +251,43 @@ public class CardPortalBFFController : ControllerBase
                 foreach (var card in allCards.EnumerateArray())
                 {
                     bool isManaged = false;
-                    
+
                     // Check metadata for ownerEmail or managedBy
                     if (card.TryGetProperty("metadata", out var metadata))
                     {
-                        if (metadata.TryGetProperty("ownerEmail", out var ownerProp) && 
+                        if (metadata.TryGetProperty("ownerEmail", out var ownerProp) &&
                             ownerProp.GetString()?.ToLower() == ownerEmail.ToLower())
                         {
                             isManaged = true;
                         }
-                        else if (metadata.TryGetProperty("managedBy", out var managedByProp) && 
+                        else if (metadata.TryGetProperty("managedBy", out var managedByProp) &&
                                  managedByProp.GetString()?.ToLower() == ownerEmail.ToLower())
                         {
                             isManaged = true;
                         }
-                        else if (metadata.TryGetProperty("portalAccess", out var portalProp) && 
+                        else if (metadata.TryGetProperty("portalAccess", out var portalProp) &&
                                  portalProp.GetString()?.ToLower() == ownerEmail.ToLower())
                         {
                             isManaged = true;
                         }
                     }
-                    
+
                     // Also check holderKoreId
-                    if (card.TryGetProperty("holderKoreId", out var holderProp) && 
+                    if (card.TryGetProperty("holderKoreId", out var holderProp) &&
                         holderProp.GetString()?.ToLower() == ownerEmail.ToLower())
                     {
                         isManaged = true;
                     }
-                    
+
                     if (isManaged)
                     {
                         managedCards.Add(card);
                     }
                 }
             }
-            
-            return Ok(new { 
-                cards = managedCards, 
+
+            return Ok(new {
+                cards = managedCards,
                 count = managedCards.Count,
                 ownerEmail = ownerEmail,
                 accessType = "anonymous",
@@ -311,7 +311,7 @@ public class CardPortalBFFController : ControllerBase
         try
         {
             _logger.LogInformation("Fetching card {CardId} for owner {OwnerEmail}", cardId, ownerEmail);
-            
+
             // Whitelist of allowed owner emails for anonymous access
             var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
             if (!allowedOwners.Contains(ownerEmail.ToLower()))
@@ -320,7 +320,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
-            
+
             // Get card details
             var cardResponse = await client.GetAsync($"/v1/cards/{cardId}");
             if (!cardResponse.IsSuccessStatusCode)
@@ -330,39 +330,39 @@ public class CardPortalBFFController : ControllerBase
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            
+
             // Verify ownership
             bool isOwner = false;
             if (card.TryGetProperty("metadata", out var metadata))
             {
-                if (metadata.TryGetProperty("ownerEmail", out var ownerProp) && 
+                if (metadata.TryGetProperty("ownerEmail", out var ownerProp) &&
                     ownerProp.GetString()?.ToLower() == ownerEmail.ToLower())
                 {
                     isOwner = true;
                 }
-                else if (metadata.TryGetProperty("managedBy", out var managedByProp) && 
+                else if (metadata.TryGetProperty("managedBy", out var managedByProp) &&
                          managedByProp.GetString()?.ToLower() == ownerEmail.ToLower())
                 {
                     isOwner = true;
                 }
-                else if (metadata.TryGetProperty("portalAccess", out var portalProp) && 
+                else if (metadata.TryGetProperty("portalAccess", out var portalProp) &&
                          portalProp.GetString()?.ToLower() == ownerEmail.ToLower())
                 {
                     isOwner = true;
                 }
             }
-            
+
             if (!isOwner)
             {
                 return Forbid();
             }
-            
+
             // Generate fresh DCVV
             string? dcvv = null;
             string? dcvvExpires = null;
             try
             {
-                var cvvResponse = await client.PostAsync($"/v1/cards/{cardId}/security/dcvv", 
+                var cvvResponse = await client.PostAsync($"/v1/cards/{cardId}/security/dcvv",
                     new StringContent("{}", Encoding.UTF8, "application/json"));
                 if (cvvResponse.IsSuccessStatusCode)
                 {
@@ -378,7 +378,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 _logger.LogWarning(cvvEx, "Failed to generate DCVV for card {CardId}", cardId);
             }
-            
+
             return Ok(new {
                 card = card,
                 dcvv = dcvv,
@@ -411,12 +411,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"KoreCard API error: {response.StatusCode}");
-                
+
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     return Ok(new { cards = new object[] { } });
                 }
-                
+
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch cards" });
             }
 
@@ -595,7 +595,7 @@ public class CardPortalBFFController : ControllerBase
                 return Forbid();
             }
 
-            var cvvResponse = await koreCardClient.PostAsync($"/v1/cards/{cardId}/security/dcvv", 
+            var cvvResponse = await koreCardClient.PostAsync($"/v1/cards/{cardId}/security/dcvv",
                 new StringContent("{}", Encoding.UTF8, "application/json"));
 
             if (!cvvResponse.IsSuccessStatusCode)
@@ -626,8 +626,8 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { 
-                    error = "Authentication required", 
+                return Unauthorized(new {
+                    error = "Authentication required",
                     message = "Please log in to activate your card",
                     code = "AUTH_REQUIRED"
                 });
@@ -638,8 +638,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (!cardResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { 
-                    error = "Card not found", 
+                return NotFound(new {
+                    error = "Card not found",
                     message = $"Card {cardId} does not exist or has been deleted",
                     code = "CARD_NOT_FOUND"
                 });
@@ -647,15 +647,15 @@ public class CardPortalBFFController : ControllerBase
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            
+
             string? cardEmail = null;
             if (card.TryGetProperty("cardholderEmail", out var emailProp1)) cardEmail = emailProp1.GetString();
             else if (card.TryGetProperty("holderKoreId", out var emailProp2)) cardEmail = emailProp2.GetString();
 
             if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
             {
-                return StatusCode(403, new { 
-                    error = "Access denied", 
+                return StatusCode(403, new {
+                    error = "Access denied",
                     message = "You do not have permission to activate this card",
                     code = "FORBIDDEN"
                 });
@@ -678,7 +678,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 var errorContent = await activateResponse.Content.ReadAsStringAsync();
                 _logger.LogError("Card activation failed {StatusCode}: {Error}", activateResponse.StatusCode, errorContent);
-                
+
                 var errorMessage = activateResponse.StatusCode switch
                 {
                     System.Net.HttpStatusCode.BadRequest => "Invalid activation request",
@@ -686,9 +686,9 @@ public class CardPortalBFFController : ControllerBase
                     System.Net.HttpStatusCode.Gone => "Card has expired and cannot be activated",
                     _ => "Failed to activate card"
                 };
-                
-                return StatusCode((int)activateResponse.StatusCode, new { 
-                    error = errorMessage, 
+
+                return StatusCode((int)activateResponse.StatusCode, new {
+                    error = errorMessage,
                     details = errorContent,
                     code = $"ACTIVATION_ERROR_{(int)activateResponse.StatusCode}"
                 });
@@ -698,7 +698,7 @@ public class CardPortalBFFController : ControllerBase
 
             var result = await activateResponse.Content.ReadAsStringAsync();
             var activatedCard = JsonSerializer.Deserialize<JsonElement>(result);
-            
+
             return Ok(new {
                 success = true,
                 message = "Card activated successfully",
@@ -709,8 +709,8 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error activating card {cardId}");
-            return StatusCode(500, new { 
-                error = "Internal server error", 
+            return StatusCode(500, new {
+                error = "Internal server error",
                 message = "An unexpected error occurred while activating your card",
                 code = "INTERNAL_ERROR"
             });
@@ -780,8 +780,8 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { 
-                    error = "Authentication required", 
+                return Unauthorized(new {
+                    error = "Authentication required",
                     message = "Please log in to update card limits",
                     code = "AUTH_REQUIRED"
                 });
@@ -789,8 +789,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (request.DailyLimit.HasValue && request.DailyLimit.Value < 0)
             {
-                return BadRequest(new { 
-                    error = "Invalid daily limit", 
+                return BadRequest(new {
+                    error = "Invalid daily limit",
                     message = "Daily limit must be a positive number",
                     code = "INVALID_DAILY_LIMIT"
                 });
@@ -798,8 +798,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (request.MonthlyLimit.HasValue && request.MonthlyLimit.Value < 0)
             {
-                return BadRequest(new { 
-                    error = "Invalid monthly limit", 
+                return BadRequest(new {
+                    error = "Invalid monthly limit",
                     message = "Monthly limit must be a positive number",
                     code = "INVALID_MONTHLY_LIMIT"
                 });
@@ -807,8 +807,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (request.TransactionLimit.HasValue && request.TransactionLimit.Value < 0)
             {
-                return BadRequest(new { 
-                    error = "Invalid transaction limit", 
+                return BadRequest(new {
+                    error = "Invalid transaction limit",
                     message = "Transaction limit must be a positive number",
                     code = "INVALID_TRANSACTION_LIMIT"
                 });
@@ -819,8 +819,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (!cardResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { 
-                    error = "Card not found", 
+                return NotFound(new {
+                    error = "Card not found",
                     message = $"Card {cardId} does not exist",
                     code = "CARD_NOT_FOUND"
                 });
@@ -828,15 +828,15 @@ public class CardPortalBFFController : ControllerBase
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            
+
             string? cardEmail = null;
             if (card.TryGetProperty("cardholderEmail", out var emailProp1)) cardEmail = emailProp1.GetString();
             else if (card.TryGetProperty("holderKoreId", out var emailProp2)) cardEmail = emailProp2.GetString();
 
             if (cardEmail != userEmail && !User.IsInRole("SuperAdmin"))
             {
-                return StatusCode(403, new { 
-                    error = "Access denied", 
+                return StatusCode(403, new {
+                    error = "Access denied",
                     message = "You do not have permission to update limits for this card",
                     code = "FORBIDDEN"
                 });
@@ -863,9 +863,9 @@ public class CardPortalBFFController : ControllerBase
             {
                 var errorContent = await limitsResponse.Content.ReadAsStringAsync();
                 _logger.LogError("Failed to update card limits {StatusCode}: {Error}", limitsResponse.StatusCode, errorContent);
-                
-                return StatusCode((int)limitsResponse.StatusCode, new { 
-                    error = "Failed to update limits", 
+
+                return StatusCode((int)limitsResponse.StatusCode, new {
+                    error = "Failed to update limits",
                     details = errorContent,
                     code = $"LIMITS_UPDATE_ERROR_{(int)limitsResponse.StatusCode}"
                 });
@@ -875,7 +875,7 @@ public class CardPortalBFFController : ControllerBase
 
             var result = await limitsResponse.Content.ReadAsStringAsync();
             var updatedLimits = JsonSerializer.Deserialize<JsonElement>(result);
-            
+
             return Ok(new {
                 success = true,
                 message = "Card limits updated successfully",
@@ -885,8 +885,8 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error updating limits for card {cardId}");
-            return StatusCode(500, new { 
-                error = "Internal server error", 
+            return StatusCode(500, new {
+                error = "Internal server error",
                 message = "An unexpected error occurred while updating card limits",
                 code = "INTERNAL_ERROR"
             });
@@ -962,11 +962,11 @@ public class CardPortalBFFController : ControllerBase
 
             var supportedCurrencies = new[] { "USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
             var currency = request.Currency?.ToUpper() ?? "USD";
-            
+
             if (!supportedCurrencies.Contains(currency))
             {
-                return BadRequest(new { 
-                    error = "Unsupported currency", 
+                return BadRequest(new {
+                    error = "Unsupported currency",
                     message = $"Currency '{currency}' is not supported. Supported currencies: {string.Join(", ", supportedCurrencies)}",
                     code = "INVALID_CURRENCY",
                     supportedCurrencies = supportedCurrencies
@@ -975,28 +975,28 @@ public class CardPortalBFFController : ControllerBase
 
             if (request.SpendingLimit.HasValue && request.SpendingLimit.Value < 0)
             {
-                return BadRequest(new { 
-                    error = "Invalid spending limit", 
+                return BadRequest(new {
+                    error = "Invalid spending limit",
                     message = "Spending limit must be a positive number",
                     code = "INVALID_LIMIT"
                 });
             }
 
             var koreCardClient = CreateAuthenticatedClient("KoreCardAPI");
-            
+
             var isPhysical = request.CardType?.ToLower().Contains("physical") ?? false;
             var endpoint = isPhysical ? "/v1/cards/issue/physical" : "/v1/cards/issue/virtual";
-            
+
             // Validate shipping address for physical cards
             if (isPhysical && string.IsNullOrWhiteSpace(request.ShippingAddress))
             {
-                return BadRequest(new { 
-                    error = "Shipping address required", 
+                return BadRequest(new {
+                    error = "Shipping address required",
                     message = "Physical cards require a shipping address",
                     code = "SHIPPING_ADDRESS_REQUIRED"
                 });
             }
-            
+
             // Build request body based on card type with Omega Celestial Ultra security
             object requestBody;
             if (isPhysical)
@@ -1040,7 +1040,7 @@ public class CardPortalBFFController : ControllerBase
                 };
             }
 
-            _logger.LogInformation("Requesting {CardType} card for {Email} in {Currency} via {Endpoint}", 
+            _logger.LogInformation("Requesting {CardType} card for {Email} in {Currency} via {Endpoint}",
                 isPhysical ? "physical" : "virtual", userEmail, currency, endpoint);
 
             var response = await koreCardClient.PostAsync(
@@ -1052,7 +1052,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("KoreCard API error {StatusCode}: {Error}", response.StatusCode, errorContent);
-                
+
                 var errorMessage = response.StatusCode switch
                 {
                     System.Net.HttpStatusCode.BadRequest => "Invalid card request parameters",
@@ -1063,9 +1063,9 @@ public class CardPortalBFFController : ControllerBase
                     System.Net.HttpStatusCode.ServiceUnavailable => "Card issuance service temporarily unavailable",
                     _ => "Failed to request card"
                 };
-                
-                return StatusCode((int)response.StatusCode, new { 
-                    error = errorMessage, 
+
+                return StatusCode((int)response.StatusCode, new {
+                    error = errorMessage,
                     details = errorContent,
                     code = $"CARD_REQUEST_ERROR_{(int)response.StatusCode}"
                 });
@@ -1075,7 +1075,7 @@ public class CardPortalBFFController : ControllerBase
 
             var result = await response.Content.ReadAsStringAsync();
             var cardData = JsonSerializer.Deserialize<JsonElement>(result);
-            
+
             return Ok(new {
                 success = true,
                 message = $"Successfully requested {(isPhysical ? "physical" : "virtual")} card in {currency}",
@@ -1085,8 +1085,8 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error requesting card");
-            return StatusCode(500, new { 
-                error = "Internal server error", 
+            return StatusCode(500, new {
+                error = "Internal server error",
                 message = "An unexpected error occurred while requesting your card",
                 code = "INTERNAL_ERROR"
             });
@@ -1137,7 +1137,7 @@ public class CardPortalBFFController : ControllerBase
 
             var result = await response.Content.ReadAsStringAsync();
             var authResult = JsonSerializer.Deserialize<JsonElement>(result);
-            
+
             await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
 
             return Ok(new
@@ -1170,9 +1170,9 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            
+
             var consentsResponse = await apiClient.GetAsync($"open-banking/consents?userId={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!consentsResponse.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Failed to fetch consents: {StatusCode}", consentsResponse.StatusCode);
@@ -1181,19 +1181,19 @@ public class CardPortalBFFController : ControllerBase
 
             var consentsContent = await consentsResponse.Content.ReadAsStringAsync();
             var consentsData = JsonSerializer.Deserialize<JsonElement>(consentsContent);
-            
+
             if (!consentsData.TryGetProperty("consents", out var consentsArray))
             {
                 return Ok(new { banks = new object[] { } });
             }
 
             var banks = new List<object>();
-            
+
             foreach (var consent in consentsArray.EnumerateArray())
             {
                 var consentId = consent.GetProperty("consent_id").GetString();
                 var status = consent.GetProperty("status").GetString();
-                
+
                 if (status != "Authorized")
                 {
                     continue;
@@ -1208,16 +1208,16 @@ public class CardPortalBFFController : ControllerBase
                 {
                     var accountsContent = await accountsResponse.Content.ReadAsStringAsync();
                     var accountsData = JsonSerializer.Deserialize<JsonElement>(accountsContent);
-                    
+
                     if (accountsData.TryGetProperty("accounts", out var accountsArray))
                     {
                         foreach (var account in accountsArray.EnumerateArray())
                         {
                             banks.Add(new
                             {
-                                id = account.TryGetProperty("Id", out var id) ? id.GetString() : 
+                                id = account.TryGetProperty("Id", out var id) ? id.GetString() :
                                      account.TryGetProperty("ProviderAccountId", out var provId) ? provId.GetString() : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                                name = account.TryGetProperty("Name", out var name) ? name.GetString() : 
+                                name = account.TryGetProperty("Name", out var name) ? name.GetString() :
                                        account.TryGetProperty("DisplayName", out var dn) ? dn.GetString() : "Bank Account",
                                 account_number = account.TryGetProperty("AccountNumber", out var an) ? an.GetString() : null,
                                 sort_code = account.TryGetProperty("SortCode", out var sc) ? sc.GetString() : null,
@@ -1327,8 +1327,8 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                return Unauthorized(new { 
-                    error = "Authentication required", 
+                return Unauthorized(new {
+                    error = "Authentication required",
                     message = "Please log in to pair cards to vaults",
                     code = "AUTH_REQUIRED"
                 });
@@ -1336,8 +1336,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (string.IsNullOrEmpty(request.CardId))
             {
-                return BadRequest(new { 
-                    error = "Card ID required", 
+                return BadRequest(new {
+                    error = "Card ID required",
                     message = "Please provide a valid card ID",
                     code = "MISSING_CARD_ID"
                 });
@@ -1348,8 +1348,8 @@ public class CardPortalBFFController : ControllerBase
 
             if (!cardResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { 
-                    error = "Card not found", 
+                return NotFound(new {
+                    error = "Card not found",
                     message = $"Card {request.CardId} does not exist",
                     code = "CARD_NOT_FOUND"
                 });
@@ -1357,7 +1357,7 @@ public class CardPortalBFFController : ControllerBase
 
             var cardData = await cardResponse.Content.ReadAsStringAsync();
             var card = JsonSerializer.Deserialize<JsonElement>(cardData);
-            
+
             string? cardType = null;
             if (card.TryGetProperty("metadata", out var metadata) && metadata.TryGetProperty("cardType", out var cardTypeProp))
             {
@@ -1366,11 +1366,11 @@ public class CardPortalBFFController : ControllerBase
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var vaultResponse = await apiClient.GetAsync($"/api/vaults/{vaultId}");
-            
+
             if (!vaultResponse.IsSuccessStatusCode)
             {
-                return NotFound(new { 
-                    error = "Vault not found", 
+                return NotFound(new {
+                    error = "Vault not found",
                     message = $"Vault {vaultId} does not exist",
                     code = "VAULT_NOT_FOUND"
                 });
@@ -1400,7 +1400,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Failed to pair card to vault {StatusCode}: {Error}", response.StatusCode, errorContent);
-                
+
                 var errorMessage = response.StatusCode switch
                 {
                     System.Net.HttpStatusCode.BadRequest => "Invalid pairing request",
@@ -1408,9 +1408,9 @@ public class CardPortalBFFController : ControllerBase
                     System.Net.HttpStatusCode.Forbidden => "Card type not compatible with this vault",
                     _ => "Failed to pair card to vault"
                 };
-                
-                return StatusCode((int)response.StatusCode, new { 
-                    error = errorMessage, 
+
+                return StatusCode((int)response.StatusCode, new {
+                    error = errorMessage,
                     details = errorContent,
                     code = $"PAIRING_ERROR_{(int)response.StatusCode}"
                 });
@@ -1420,7 +1420,7 @@ public class CardPortalBFFController : ControllerBase
 
             var result = await response.Content.ReadAsStringAsync();
             var pairingData = JsonSerializer.Deserialize<JsonElement>(result);
-            
+
             return Ok(new {
                 success = true,
                 message = "Card successfully paired to vault",
@@ -1431,8 +1431,8 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error pairing card to vault {vaultId}");
-            return StatusCode(500, new { 
-                error = "Internal server error", 
+            return StatusCode(500, new {
+                error = "Internal server error",
                 message = "An unexpected error occurred while pairing card to vault",
                 code = "INTERNAL_ERROR"
             });
@@ -1529,11 +1529,34 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    private string GetEmailFromClaims()
+    private string? GetEmailFromClaims()
     {
-        // Default email for unauthenticated requests - portal is hardcoded for bryan@korenet.cloud
-        const string defaultEmail = "bryan@korenet.cloud";
-        
+        // Resolve the caller's email from JWT claims. Returns null (NOT a
+        // hard-coded default) when no email claim is present so that callers
+        // fail-CLOSED with HTTP 401.
+        //
+        // The previous implementation silently fell back to
+        // "bryan@korenet.cloud" whenever User.Claims contained no email,
+        // which created two real exploit paths:
+        //
+        //   1. Any BFF route reachable without a valid JWT (misconfigured
+        //      [Authorize] attribute, anonymous internal proxy hop, etc.)
+        //      would run under the CEO's identity by default. Upstream
+        //      KoreCardAPI / KoreVaultAPI / KorePulseAPI calls would then
+        //      operate on Bryan Maiden's accounts on behalf of any unauth
+        //      visitor.
+        //   2. Token tampering / claim stripping no longer fails-closed --
+        //      a forged token without an email claim would still pass
+        //      authorization and silently impersonate the CEO.
+        //
+        // This is exactly the failure mode AGENTS.md "Universal Rules ->
+        // do not silently suppress errors / fail closed on any validation
+        // failure" forbids. Callers already perform
+        // `if (string.IsNullOrEmpty(userEmail)) return Unauthorized(...)`,
+        // so returning null wires those callers into the correct 401 path.
+        //
+        // NOTE for new endpoints: ALWAYS check for null/empty before using
+        // the result. Do NOT reintroduce a default-email fallback.
         var claimTypes = new[]
         {
             "email",
@@ -1553,9 +1576,10 @@ public class CardPortalBFFController : ControllerBase
             }
         }
 
-        // Return default email for unauthenticated requests
-        _logger.LogInformation("No email claim found, using default email: {DefaultEmail}", defaultEmail);
-        return defaultEmail;
+        _logger.LogWarning(
+            "GetEmailFromClaims: no email claim present on caller (User.Identity.IsAuthenticated={IsAuthenticated}); returning null so caller fails closed",
+            User?.Identity?.IsAuthenticated);
+        return null;
     }
 
     private async Task LogAuditEvent(string eventType, string cardId, string userEmail)
@@ -1602,12 +1626,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"Quantum API error: {response.StatusCode}");
-                
+
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     return Ok(new { accounts = new object[] { } });
                 }
-                
+
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch accounts" });
             }
 
@@ -1670,12 +1694,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"Quantum API error: {response.StatusCode}");
-                
+
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     return Ok(new { vaults = new object[] { } });
                 }
-                
+
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch vaults" });
             }
 
@@ -1830,7 +1854,7 @@ public class CardPortalBFFController : ControllerBase
             string? currency = null;
             string? last4 = null;
             string? holderKoreId = null;
-            
+
             try
             {
                 var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
@@ -1840,7 +1864,7 @@ public class CardPortalBFFController : ControllerBase
                 {
                     var cardData = await cardResponse.Content.ReadAsStringAsync();
                     card = JsonSerializer.Deserialize<JsonElement>(cardData);
-                    
+
                     if (card.HasValue)
                     {
                         if (card.Value.TryGetProperty("cardNetwork", out var networkProp))
@@ -1883,67 +1907,67 @@ public class CardPortalBFFController : ControllerBase
                 last4 = last4,
                 balance = balance ?? 0m,
                 currency = currency ?? "USD",
-                
+
                 // 3D Secure Configuration
-                threeDSecure = new 
-                { 
-                    enabled = true, 
+                threeDSecure = new
+                {
+                    enabled = true,
                     otpDeliveryMethod = "email",
                     version = "2.2",
                     challengePreference = "no_preference",
                     exemptionTypes = new[] { "low_value", "trusted_beneficiary", "recurring" }
                 },
-                
+
                 // Funding Source Configuration
-                fundingSource = new 
-                { 
-                    vaultId = card?.TryGetProperty("pairedVault", out var vault) == true ? vault.GetString() : null, 
+                fundingSource = new
+                {
+                    vaultId = card?.TryGetProperty("pairedVault", out var vault) == true ? vault.GetString() : null,
                     isPrimaryFunding = true,
                     autoReload = new { enabled = false, threshold = 100m, amount = 500m }
                 },
-                
+
                 // Enhanced Limits with Military-Grade Controls
-                limits = new 
-                { 
-                    dailyLimit = 1000000m, 
-                    weeklyLimit = 5000000m, 
-                    monthlyLimit = 20000000m, 
+                limits = new
+                {
+                    dailyLimit = 1000000m,
+                    weeklyLimit = 5000000m,
+                    monthlyLimit = 20000000m,
                     perTransactionLimit = 500000m,
                     atmDailyLimit = 50000m,
                     internationalLimit = 10000000m,
                     onlineLimit = 10000000m
                 },
-                
+
                 // Channel Controls
-                channels = new 
-                { 
-                    ecommerce = true, 
-                    atm = true, 
-                    pos = true, 
+                channels = new
+                {
+                    ecommerce = true,
+                    atm = true,
+                    pos = true,
                     contactless = true,
                     international = true,
                     online = true,
                     recurring = true,
                     walletPay = true
                 },
-                
+
                 // Advanced Controls
-                controls = new 
-                { 
-                    velocityLimits = new 
-                    { 
+                controls = new
+                {
+                    velocityLimits = new
+                    {
                         maxTransactionsPerHour = 100,
                         maxTransactionsPerDay = 500,
                         maxAmountPerHour = 100000m
-                    }, 
-                    geoBlocking = new 
-                    { 
+                    },
+                    geoBlocking = new
+                    {
                         enabled = false,
                         blockedCountries = new string[] { },
                         allowedCountries = new[] { "ALL" }
-                    }, 
-                    merchantCategoryBlocking = new 
-                    { 
+                    },
+                    merchantCategoryBlocking = new
+                    {
                         enabled = false,
                         blockedCategories = new string[] { }
                     },
@@ -1955,7 +1979,7 @@ public class CardPortalBFFController : ControllerBase
                         aiPowered = true
                     }
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -1976,17 +2000,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -1995,7 +2019,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -2015,7 +2039,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
                 integration = new
                 {
@@ -2071,7 +2095,7 @@ public class CardPortalBFFController : ControllerBase
                     globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     koreMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
-                
+
                 // Final Enhancement Metadata
                 finalEnhancement = new
                 {
@@ -2084,7 +2108,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumReady = true,
                     omniversalAccess = true
                 },
-                
+
                 // Notifications
                 notifications = new
                 {
@@ -2094,7 +2118,7 @@ public class CardPortalBFFController : ControllerBase
                     limitAlerts = true,
                     deliveryMethod = "email_and_push"
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -2330,9 +2354,9 @@ public class CardPortalBFFController : ControllerBase
             var query = $"/api/v1/logs?userEmail={userEmail}&limit={limit}";
             if (!string.IsNullOrEmpty(context)) query += $"&context={context}";
             if (!string.IsNullOrEmpty(entityId)) query += $"&entityId={entityId}";
-            
+
             var response = await koreNetClient.GetAsync(query);
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { logs = new object[] { } });
@@ -2362,7 +2386,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             var logEntry = new
             {
                 context = request.Context,
@@ -2394,7 +2418,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    
+
     /// <summary>
     /// Get Bank Account Settings.
     /// </summary>
@@ -2429,22 +2453,22 @@ public class CardPortalBFFController : ControllerBase
                 holderKoreId = userEmail,
                 accountType = "checking",
                 accountStatus = "ACTIVE",
-                
+
                 // Enhanced Limits with Military-Grade Controls
-                limits = new 
-                { 
-                    dailyLimit = 5000000m, 
-                    weeklyLimit = 25000000m, 
+                limits = new
+                {
+                    dailyLimit = 5000000m,
+                    weeklyLimit = 25000000m,
                     monthlyLimit = 100000000m,
                     perTransactionLimit = 2500000m,
                     internationalLimit = 50000000m,
                     instantTransferLimit = 1000000m
                 },
-                
+
                 // Notifications Configuration
-                notifications = new 
-                { 
-                    enabled = true, 
+                notifications = new
+                {
+                    enabled = true,
                     email = userEmail,
                     sms = true,
                     push = true,
@@ -2453,35 +2477,35 @@ public class CardPortalBFFController : ControllerBase
                     securityAlerts = true,
                     deliveryMethod = "email_sms_push"
                 },
-                
+
                 // Allowed Recipients and Beneficiaries
                 allowedRecipients = new string[] { },
                 trustedBeneficiaries = new string[] { },
-                
+
                 // Advanced Controls
-                controls = new 
-                { 
-                    requireApproval = false, 
+                controls = new
+                {
+                    requireApproval = false,
                     enableFraudDetection = true,
-                    velocityLimits = new 
-                    { 
+                    velocityLimits = new
+                    {
                         maxTransactionsPerHour = 100,
                         maxTransactionsPerDay = 500,
                         maxAmountPerHour = 500000m
                     },
-                    geoBlocking = new 
-                    { 
+                    geoBlocking = new
+                    {
                         enabled = false,
                         blockedCountries = new string[] { },
                         allowedCountries = new[] { "ALL" }
                     },
-                    merchantCategoryBlocking = new 
-                    { 
+                    merchantCategoryBlocking = new
+                    {
                         enabled = false,
                         blockedCategories = new string[] { }
                     }
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -2501,17 +2525,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -2520,7 +2544,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -2540,7 +2564,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
                 integration = new
                 {
@@ -2580,7 +2604,7 @@ public class CardPortalBFFController : ControllerBase
                     // Global Mesh
                     globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
-                
+
                 // Banking Features
                 features = new
                 {
@@ -2595,7 +2619,7 @@ public class CardPortalBFFController : ControllerBase
                     realTimePayments = true,
                     batchPayments = true
                 },
-                
+
                 // Final Enhancement Metadata
                 finalEnhancement = new
                 {
@@ -2608,7 +2632,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumReady = true,
                     omniversalAccess = true
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -2684,7 +2708,7 @@ public class CardPortalBFFController : ControllerBase
                 holderKoreId = userEmail,
                 walletType = "multi_chain",
                 walletStatus = "ACTIVE",
-                
+
                 // Supported Networks
                 networks = new[]
                 {
@@ -2696,7 +2720,7 @@ public class CardPortalBFFController : ControllerBase
                     new { network = "solana", symbol = "SOL", enabled = true, address = $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44) },
                     new { network = "avalanche", symbol = "AVAX", enabled = true, address = $"0x{Guid.NewGuid():N}" }
                 },
-                
+
                 // Supported Tokens
                 tokens = new[]
                 {
@@ -2707,35 +2731,35 @@ public class CardPortalBFFController : ControllerBase
                     new { symbol = "DAI", network = "ethereum", enabled = true },
                     new { symbol = "WBTC", network = "ethereum", enabled = true }
                 },
-                
+
                 // Whitelist Configuration
                 whitelist = new string[] { },
                 whitelistEnabled = false,
-                
+
                 // Enhanced Limits with Military-Grade Controls
-                limits = new 
-                { 
-                    dailyLimit = 100000000m, 
-                    weeklyLimit = 500000000m, 
+                limits = new
+                {
+                    dailyLimit = 100000000m,
+                    weeklyLimit = 500000000m,
                     monthlyLimit = 2000000000m,
                     perTransactionLimit = 50000000m,
                     btcDailyLimit = 1000m,
                     ethDailyLimit = 10000m
                 },
-                
+
                 // Network Configuration
-                networkConfig = new 
-                { 
-                    preferred = "ethereum", 
+                networkConfig = new
+                {
+                    preferred = "ethereum",
                     maxGasFee = 500m,
                     gasStrategy = "optimal",
                     slippageTolerance = 0.5m,
                     mevProtection = true
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
-                security = new 
-                { 
+                security = new
+                {
                     requireConfirmations = new { btc = 3, eth = 12, trx = 19 },
                     enableMultiSig = true,
                     multiSigThreshold = 2,
@@ -2758,17 +2782,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -2777,7 +2801,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -2797,7 +2821,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
                 integration = new
                 {
@@ -2836,7 +2860,7 @@ public class CardPortalBFFController : ControllerBase
                     // Global Mesh
                     globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
-                
+
                 // DeFi Features
                 defi = new
                 {
@@ -2848,7 +2872,7 @@ public class CardPortalBFFController : ControllerBase
                     swapEnabled = true,
                     bridgeEnabled = true
                 },
-                
+
                 // Notifications
                 notifications = new
                 {
@@ -2858,7 +2882,7 @@ public class CardPortalBFFController : ControllerBase
                     networkAlerts = true,
                     deliveryMethod = "email_sms_push"
                 },
-                
+
                 // Final Enhancement Metadata
                 finalEnhancement = new
                 {
@@ -2871,7 +2895,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumReady = true,
                     omniversalAccess = true
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -2996,7 +3020,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
             var response = await pulseClient.GetAsync("/api/monitoring/summary");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { services = new object[] { }, overallHealth = "unknown" });
@@ -3036,9 +3060,9 @@ public class CardPortalBFFController : ControllerBase
             var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
             var query = $"/api/audit?userEmail={userEmail}&limit={limit}";
             if (!string.IsNullOrEmpty(cardId)) query += $"&cardId={cardId}";
-            
+
             var response = await pulseClient.GetAsync(query);
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { auditLogs = new object[] { } });
@@ -3070,7 +3094,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var routerClient = _httpClientFactory.CreateClient("KoreRouterAPI");
             var response = await routerClient.GetAsync("/api/routes/active");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { routes = new object[] { }, failoverState = "unknown" });
@@ -3104,7 +3128,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var oracleClient = _httpClientFactory.CreateClient("OracleAPI");
             var response = await oracleClient.GetAsync($"/api/fx?base={baseCurrency}&quote={quoteCurrency}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch FX rates" });
@@ -3191,7 +3215,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var vaultClient = _httpClientFactory.CreateClient("KoreVaultAPI");
             var response = await vaultClient.GetAsync($"/api/crypto/transfer/{transferId}/status");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return StatusCode((int)response.StatusCode, new { error = "Transfer not found" });
@@ -3237,7 +3261,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 holderKoreId = userEmail,
                 paymentStatus = "ACTIVE",
-                
+
                 // Supported Payment Methods
                 paymentMethods = new
                 {
@@ -3246,7 +3270,7 @@ public class CardPortalBFFController : ControllerBase
                     crypto = new { enabled = true, networks = new[] { "Bitcoin", "Ethereum", "Tron", "BSC", "Polygon", "Solana" } },
                     wallets = new { enabled = true, providers = new[] { "Wise", "PayPal", "Stripe", "ApplePay", "GooglePay" } }
                 },
-                
+
                 // Supported Currencies
                 currencies = new
                 {
@@ -3254,18 +3278,18 @@ public class CardPortalBFFController : ControllerBase
                     crypto = new[] { "BTC", "ETH", "USDT", "USDC", "BNB", "SOL", "TRX", "MATIC", "AVAX", "DAI" },
                     stablecoins = new[] { "USDT", "USDC", "DAI", "BUSD", "TUSD" }
                 },
-                
+
                 // Enhanced Limits with Military-Grade Controls
-                limits = new 
-                { 
-                    dailyLimit = 50000000m, 
-                    weeklyLimit = 250000000m, 
+                limits = new
+                {
+                    dailyLimit = 50000000m,
+                    weeklyLimit = 250000000m,
                     monthlyLimit = 1000000000m,
                     perTransactionLimit = 25000000m,
                     instantTransferLimit = 5000000m,
                     internationalLimit = 100000000m
                 },
-                
+
                 // Payment Rails Configuration
                 rails = new
                 {
@@ -3277,7 +3301,7 @@ public class CardPortalBFFController : ControllerBase
                     mastercardSend = new { enabled = true, status = "active", settlementTime = "Instant" },
                     blockchain = new { enabled = true, status = "active", settlementTime = "Network dependent" }
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -3299,17 +3323,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -3318,7 +3342,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -3338,7 +3362,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
@@ -3360,7 +3384,7 @@ public class CardPortalBFFController : ControllerBase
                     koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
                     sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
-                
+
                 // Payment Features
                 features = new
                 {
@@ -3379,7 +3403,7 @@ public class CardPortalBFFController : ControllerBase
                     mt103Generation = true,
                     complianceTracking = true
                 },
-                
+
                 // Notifications
                 notifications = new
                 {
@@ -3390,7 +3414,7 @@ public class CardPortalBFFController : ControllerBase
                     complianceAlerts = true,
                     deliveryMethod = "email_sms_push"
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -3524,7 +3548,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
             var response = await escrowClient.GetAsync($"/api/contracts/{contractId}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return StatusCode((int)response.StatusCode, new { error = "Contract not found" });
@@ -3608,7 +3632,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
             var response = await koreCardClient.GetAsync($"/v1/cards/{cardId}/production/status");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { status = "unknown", steps = new object[] { } });
@@ -3680,7 +3704,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
             var response = await koreCardClient.GetAsync($"/v1/delivery/track/{trackingNumber}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { status = "unknown", trackingNumber = trackingNumber });
@@ -3717,10 +3741,10 @@ public class CardPortalBFFController : ControllerBase
 
             var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
             var response = await pulseClient.GetAsync("/api/ops-center/summary");
-            
+
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { 
+                return Ok(new {
                     workflowStates = new object[] { },
                     pairingExceptions = new object[] { },
                     stuckDeliveries = new object[] { },
@@ -3763,7 +3787,7 @@ public class CardPortalBFFController : ControllerBase
 
             var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
             var response = await settlementClient.GetAsync($"/api/postpaymentreport?uetr={uetr}&pid={pid}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return StatusCode((int)response.StatusCode, new { error = "Failed to generate post-payment report" });
@@ -3802,7 +3826,7 @@ public class CardPortalBFFController : ControllerBase
 
             var treasuryClient = _httpClientFactory.CreateClient("KoreTreasuryAPI");
             var response = await treasuryClient.GetAsync("/api/liquidity/summary");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { balances = new object[] { }, totalLiquidity = 0m });
@@ -3839,7 +3863,7 @@ public class CardPortalBFFController : ControllerBase
 
             var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
             var response = await settlementClient.GetAsync("/api/rails/status");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { rails = new object[] { } });
@@ -3874,26 +3898,26 @@ public class CardPortalBFFController : ControllerBase
             // Try to fetch identity and sovereign status from services
             JsonElement? identity = null;
             JsonElement? sovereign = null;
-            
+
             try
             {
                 var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
                 var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
-                
+
                 var identityTask = koreIdClient.GetAsync($"/api/identity/{Uri.EscapeDataString(userEmail)}");
                 var sovereignTask = koreNationClient.GetAsync($"/api/sovereign/status/{Uri.EscapeDataString(userEmail)}");
-                
+
                 await Task.WhenAll(identityTask, sovereignTask);
-                
+
                 var identityResponse = await identityTask;
                 var sovereignResponse = await sovereignTask;
-                
+
                 if (identityResponse.IsSuccessStatusCode)
                 {
                     var identityContent = await identityResponse.Content.ReadAsStringAsync();
                     identity = JsonSerializer.Deserialize<JsonElement>(identityContent);
                 }
-                
+
                 if (sovereignResponse.IsSuccessStatusCode)
                 {
                     var sovereignContent = await sovereignResponse.Content.ReadAsStringAsync();
@@ -3911,7 +3935,7 @@ public class CardPortalBFFController : ControllerBase
             var lickSignature = $"LICK-PASSPORT-{passportId}-{lickTimestamp:X}";
             var uvSignature = $"UV-{Guid.NewGuid():N}";
             var sentinelTrace = Guid.NewGuid().ToString();
-            
+
             var passport = new
             {
                 // Passport Identity
@@ -3919,7 +3943,7 @@ public class CardPortalBFFController : ControllerBase
                 passportKoreId = passportId,
                 email = userEmail,
                 holderKoreId = userEmail,
-                
+
                 // Identity Information
                 identity = identity.HasValue ? (object)identity.Value : new
                 {
@@ -3929,7 +3953,7 @@ public class CardPortalBFFController : ControllerBase
                     biometricEnabled = true,
                     mfaEnabled = true
                 },
-                
+
                 // Sovereign Status
                 sovereign = sovereign.HasValue ? (object)sovereign.Value : new
                 {
@@ -3938,7 +3962,7 @@ public class CardPortalBFFController : ControllerBase
                     jurisdiction = "global",
                     level = "PrimeSovereignInfinityPlusPlusPlus"
                 },
-                
+
                 // Passport Classification
                 classification = new
                 {
@@ -3948,7 +3972,7 @@ public class CardPortalBFFController : ControllerBase
                     clearance = "top_secret_cosmic",
                     accessLevel = "unlimited"
                 },
-                
+
                 // Universal Access Permissions
                 universalAccess = new
                 {
@@ -3958,46 +3982,46 @@ public class CardPortalBFFController : ControllerBase
                     banking = true,
                     crypto = true,
                     treasury = true,
-                    
+
                     // Governance & Compliance
                     governance = true,
                     compliance = true,
                     audit = true,
-                    
+
                     // Infrastructure
                     escrow = true,
                     oracle = true,
                     router = true,
                     pulse = true,
                     nation = true,
-                    
+
                     // Advanced Features
                     blockchain = true,
                     smartContracts = true,
                     atomicSwap = true,
                     crossChain = true,
-                    
+
                     // Expert Systems
                     koreNow = true,
                     koreHQ = true,
                     koreSafe = true,
                     koreGuard = true,
                     sentinel = true,
-                    
+
                     // Settlement & Payments
                     settlement = true,
                     ull = true,
                     balk = true,
                     swift = true,
                     sepa = true,
-                    
+
                     // Identity & Verification
                     koreId = true,
                     biometric = true,
                     kyc = true,
                     aml = true
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -4016,17 +4040,17 @@ public class CardPortalBFFController : ControllerBase
                     mfaRequired = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -4035,7 +4059,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -4055,7 +4079,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration - Omega Celestial Sovereign
                 integration = new
                 {
@@ -4075,7 +4099,7 @@ public class CardPortalBFFController : ControllerBase
                     swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
                     sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
-                
+
                 // Passport Validity
                 validity = new
                 {
@@ -4084,7 +4108,7 @@ public class CardPortalBFFController : ControllerBase
                     status = "ACTIVE",
                     renewable = true
                 },
-                
+
                 // Capabilities
                 capabilities = new
                 {
@@ -4094,10 +4118,10 @@ public class CardPortalBFFController : ControllerBase
                     networks = new[] { "Visa", "Mastercard", "Amex", "Swift", "SEPA", "Blockchain" },
                     jurisdictions = new[] { "ALL" }
                 },
-                
+
                 timestamp = DateTime.UtcNow
             };
-            
+
             return Ok(passport);
         }
         catch (Exception ex)
@@ -4129,7 +4153,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
-            
+
             var registrationData = new
             {
                 email = userEmail,
@@ -4140,21 +4164,21 @@ public class CardPortalBFFController : ControllerBase
                 omniversalAccess = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await koreNationClient.PostAsync(
                 "/api/sovereign/register",
                 new StringContent(JsonSerializer.Serialize(registrationData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Sovereign registration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to register sovereign identity", details = errorContent });
             }
-            
+
             await LogAuditEvent("SOVEREIGN_REGISTERED", userEmail, $"Type: {request.SovereignType}, Jurisdiction: {request.Jurisdiction}");
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -4199,9 +4223,9 @@ public class CardPortalBFFController : ControllerBase
                 FetchModuleData("Governance", "GovernanceAPI", "/api/governance/status"),
                 FetchModuleData("Compliance", "ComplianceAPI", $"/api/compliance/status?email={Uri.EscapeDataString(userEmail)}")
             };
-            
+
             var results = await Task.WhenAll(tasks);
-            
+
             var integration = new
             {
                 email = userEmail,
@@ -4216,7 +4240,7 @@ public class CardPortalBFFController : ControllerBase
                 crossIntegrated = results.All(r => r.success),
                 timestamp = DateTime.UtcNow
             };
-            
+
             return Ok(integration);
         }
         catch (Exception ex)
@@ -4232,14 +4256,14 @@ public class CardPortalBFFController : ControllerBase
         {
             var client = _httpClientFactory.CreateClient(clientName);
             var response = await client.GetAsync(endpoint);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
                 var data = JsonSerializer.Deserialize<JsonElement>(content);
                 return (moduleName, data, true);
             }
-            
+
             return (moduleName, null, false);
         }
         catch
@@ -4269,7 +4293,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var syncRequest = new
             {
                 email = userEmail,
@@ -4279,21 +4303,21 @@ public class CardPortalBFFController : ControllerBase
                 omniversal = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/orchestration/sync",
                 new StringContent(JsonSerializer.Serialize(syncRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Module sync failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to sync modules", details = errorContent });
             }
-            
+
             await LogAuditEvent("MODULES_SYNCED", userEmail, "Full omniversal sync");
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -4334,7 +4358,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 holderKoreId = userEmail,
                 orchestrationStatus = "ACTIVE",
-                
+
                 // Orchestration Modules
                 modules = new
                 {
@@ -4352,7 +4376,7 @@ public class CardPortalBFFController : ControllerBase
                     koreGovernance = new { enabled = true, status = "active", description = "Governance and voting" },
                     koreHQ = new { enabled = true, status = "active", description = "Command and control center" }
                 },
-                
+
                 // Blockchain Integration
                 blockchain = new
                 {
@@ -4364,7 +4388,7 @@ public class CardPortalBFFController : ControllerBase
                     solana = new { enabled = true, status = "active", nodeStatus = "synced" },
                     avalanche = new { enabled = true, status = "active", nodeStatus = "synced" }
                 },
-                
+
                 // Smart Contracts
                 smartContracts = new
                 {
@@ -4374,7 +4398,7 @@ public class CardPortalBFFController : ControllerBase
                     governance = new { enabled = true, status = "active" },
                     treasury = new { enabled = true, status = "active" }
                 },
-                
+
                 // Bridges
                 bridges = new
                 {
@@ -4385,7 +4409,7 @@ public class CardPortalBFFController : ControllerBase
                     crossChainBridge = new { enabled = true, status = "active" },
                     fiatCryptoBridge = new { enabled = true, status = "active" }
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -4406,17 +4430,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -4425,7 +4449,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -4445,7 +4469,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
@@ -4462,7 +4486,7 @@ public class CardPortalBFFController : ControllerBase
                     koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
                     sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
-                
+
                 // Orchestration Features
                 features = new
                 {
@@ -4479,7 +4503,7 @@ public class CardPortalBFFController : ControllerBase
                     predictiveAnalytics = true,
                     automatedReconciliation = true
                 },
-                
+
                 // Monitoring
                 monitoring = new
                 {
@@ -4490,7 +4514,7 @@ public class CardPortalBFFController : ControllerBase
                     tracing = true,
                     dashboards = true
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -4530,7 +4554,7 @@ public class CardPortalBFFController : ControllerBase
             var orchestrationId = $"KORE-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var orchestrationRequest = new
             {
                 orchestrationId = orchestrationId,
@@ -4552,21 +4576,21 @@ public class CardPortalBFFController : ControllerBase
                 },
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/orchestration/execute",
                 new StringContent(JsonSerializer.Serialize(orchestrationRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("ORCHESTRATION_EXECUTED", userEmail, $"Type: {orchestrationRequest.orchestrationType}");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             await LogAuditEvent("ORCHESTRATION_EXECUTED", userEmail, $"Type: {orchestrationRequest.orchestrationType}");
-            
+
             return Ok(new
             {
                 success = true,
@@ -4636,7 +4660,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var routerClient = _httpClientFactory.CreateClient("KoreRouterAPI");
-            
+
             var routingRequest = new
             {
                 email = userEmail,
@@ -4646,19 +4670,19 @@ public class CardPortalBFFController : ControllerBase
                 failoverEnabled = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await routerClient.PostAsync(
                 "/api/router/intelligent",
                 new StringContent(JsonSerializer.Serialize(routingRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("INTELLIGENT_ROUTING", userEmail, "AI-powered routing executed");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             return Ok(new
             {
                 success = true,
@@ -4702,7 +4726,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var oracleClient = _httpClientFactory.CreateClient("KoreOracleAPI");
-            
+
             var enrichmentRequest = new
             {
                 email = userEmail,
@@ -4710,19 +4734,19 @@ public class CardPortalBFFController : ControllerBase
                 enrichmentLevel = "comprehensive",
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await oracleClient.PostAsync(
                 "/api/oracle/enrich",
                 new StringContent(JsonSerializer.Serialize(enrichmentRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("ORACLE_ENRICHMENT", userEmail, "Data enrichment executed");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             return Ok(new
             {
                 success = true,
@@ -4765,7 +4789,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
-            
+
             var passportRequest = new
             {
                 email = userEmail,
@@ -4775,19 +4799,19 @@ public class CardPortalBFFController : ControllerBase
                 omniversalCapabilities = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await koreIdClient.PostAsync(
                 "/api/passport/sovereign/issue",
                 new StringContent(JsonSerializer.Serialize(passportRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("SOVEREIGN_PASSPORT_ISSUED", userEmail, "Sovereign passport issued");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             return Ok(new
             {
                 success = true,
@@ -4832,7 +4856,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
-            
+
             var escrowRequest = new
             {
                 email = userEmail,
@@ -4845,19 +4869,19 @@ public class CardPortalBFFController : ControllerBase
                 contractType = "Multisig Escrow with on-chain anchor",
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await escrowClient.PostAsync(
                 "/api/escrow/create",
                 new StringContent(JsonSerializer.Serialize(escrowRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("ESCROW_CREATED", userEmail, $"Amount: {escrowRequest.amount} {escrowRequest.currency}");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             var escrowId = $"ESCROW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             return Ok(new
             {
@@ -4907,13 +4931,13 @@ public class CardPortalBFFController : ControllerBase
 
             var blockchainClient = _httpClientFactory.CreateClient("BlockchainAPI");
             var response = await blockchainClient.GetAsync("/api/blockchain/status");
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             return Ok(new
             {
                 success = true,
@@ -4964,7 +4988,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var koreNowClient = _httpClientFactory.CreateClient("KoreNowAPI");
-            
+
             var instantRequest = new
             {
                 email = userEmail,
@@ -4974,19 +4998,19 @@ public class CardPortalBFFController : ControllerBase
                 fastTrackValidation = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await koreNowClient.PostAsync(
                 "/api/korenow/instant",
                 new StringContent(JsonSerializer.Serialize(instantRequest), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("KORENOW_INSTANT", userEmail, "Instant processing executed");
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             return Ok(new
             {
                 success = true,
@@ -5115,7 +5139,7 @@ public class CardPortalBFFController : ControllerBase
 
             var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
             var response = await koreIdClient.GetAsync($"/api/access/universal/{Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new
@@ -5140,7 +5164,7 @@ public class CardPortalBFFController : ControllerBase
                     militaryGrade = false
                 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5173,7 +5197,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
-            
+
             var productionWorkflow = new
             {
                 cardId = cardId,
@@ -5192,21 +5216,21 @@ public class CardPortalBFFController : ControllerBase
                 realDataOnly = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await koreCardClient.PostAsync(
                 $"/v1/cards/{cardId}/production/comprehensive",
                 new StringContent(JsonSerializer.Serialize(productionWorkflow), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Comprehensive production workflow failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to run comprehensive production workflow", details = errorContent });
             }
-            
+
             await LogAuditEvent("COMPREHENSIVE_PRODUCTION_EXECUTED", cardId, userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -5239,12 +5263,12 @@ public class CardPortalBFFController : ControllerBase
 
             var blockchainClient = _httpClientFactory.CreateClient("BlockchainAPI");
             var response = await blockchainClient.GetAsync($"/api/blockchain/status?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { status = "unavailable", blocks = 0, transactions = 0, peers = 0 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5277,12 +5301,12 @@ public class CardPortalBFFController : ControllerBase
 
             var quantumClient = _httpClientFactory.CreateClient("QuantumAPI");
             var response = await quantumClient.GetAsync($"/api/quantum/status?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { status = "unavailable", quantumReady = false, entanglementActive = false });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5315,12 +5339,12 @@ public class CardPortalBFFController : ControllerBase
 
             var koreNowClient = _httpClientFactory.CreateClient("KoreNowAPI");
             var response = await koreNowClient.GetAsync($"/api/realtime/status?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { realtime = false, latency = 0, throughput = 0 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5353,12 +5377,12 @@ public class CardPortalBFFController : ControllerBase
 
             var payLockXClient = _httpClientFactory.CreateClient("PayLockXAPI");
             var response = await payLockXClient.GetAsync($"/api/security/status?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { secured = false, locks = 0, escrows = 0 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5391,12 +5415,12 @@ public class CardPortalBFFController : ControllerBase
 
             var fraudClient = _httpClientFactory.CreateClient("FraudDetectionAPI");
             var response = await fraudClient.GetAsync($"/api/fraud/analysis?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { riskScore = 0, alerts = new object[] { }, blocked = 0 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -5429,7 +5453,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var workflowData = new
             {
                 email = userEmail,
@@ -5439,21 +5463,21 @@ public class CardPortalBFFController : ControllerBase
                 expertLevel = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/orchestrator/execute",
                 new StringContent(JsonSerializer.Serialize(workflowData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Orchestrator workflow execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to execute orchestrator workflow", details = errorContent });
             }
-            
+
             await LogAuditEvent("ORCHESTRATOR_WORKFLOW_EXECUTED", request.WorkflowType ?? "unknown", userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -5499,9 +5523,9 @@ public class CardPortalBFFController : ControllerBase
                 FetchDashboardModule("blockchain", "BlockchainAPI", "/api/blockchain/summary"),
                 FetchDashboardModule("fraud", "FraudDetectionAPI", $"/api/fraud/summary?email={Uri.EscapeDataString(userEmail)}")
             };
-            
+
             var results = await Task.WhenAll(tasks);
-            
+
             var dashboard = new
             {
                 email = userEmail,
@@ -5514,7 +5538,7 @@ public class CardPortalBFFController : ControllerBase
                     data = r.data
                 }).ToList()
             };
-            
+
             return Ok(dashboard);
         }
         catch (Exception ex)
@@ -5530,14 +5554,14 @@ public class CardPortalBFFController : ControllerBase
         {
             var client = _httpClientFactory.CreateClient(clientName);
             var response = await client.GetAsync(endpoint);
-            
+
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
                 var data = JsonSerializer.Deserialize<JsonElement>(content);
                 return (moduleName, data);
             }
-            
+
             return (moduleName, null);
         }
         catch
@@ -5576,7 +5600,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 holderKoreId = userEmail,
                 bondStatus = "ACTIVE",
-                
+
                 // Supported Bond Types
                 bondTypes = new[]
                 {
@@ -5589,13 +5613,13 @@ public class CardPortalBFFController : ControllerBase
                     new { type = "zero_coupon", description = "Zero Coupon Bonds", enabled = true, minAmount = 1000m, maxAmount = 10000000000m },
                     new { type = "callable", description = "Callable Bonds", enabled = true, minAmount = 10000m, maxAmount = 10000000000m }
                 },
-                
+
                 // Supported Currencies
                 currencies = new[] { "USD", "EUR", "GBP", "ZAR", "CHF", "JPY", "AUD", "CAD", "SGD", "AED" },
-                
+
                 // Enhanced Limits with Military-Grade Controls
-                limits = new 
-                { 
+                limits = new
+                {
                     minIssuanceAmount = 1000m,
                     maxIssuanceAmount = 1000000000000m,
                     minMaturityDays = 30,
@@ -5603,7 +5627,7 @@ public class CardPortalBFFController : ControllerBase
                     minInterestRate = 0.0m,
                     maxInterestRate = 50.0m
                 },
-                
+
                 // Interest Rate Configuration
                 interestRates = new
                 {
@@ -5611,7 +5635,7 @@ public class CardPortalBFFController : ControllerBase
                     floatingRate = new { enabled = true, benchmark = "SOFR", spread = 0.5m },
                     zeroCoupon = new { enabled = true, discountRate = true }
                 },
-                
+
                 // Maturity Options
                 maturityOptions = new
                 {
@@ -5620,7 +5644,7 @@ public class CardPortalBFFController : ControllerBase
                     longTerm = new { enabled = true, minYears = 10, maxYears = 30 },
                     perpetual = new { enabled = true, callable = true }
                 },
-                
+
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
@@ -5641,17 +5665,17 @@ public class CardPortalBFFController : ControllerBase
                     zeroTrustEnabled = true,
                     aiPoweredSecurity = true
                 },
-                
+
                 // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
                 lickAuthentication = new
                 {
                     enabled = true,
                     level = "OmegaCelestialSovereign",
-                    variants = new[] { 
+                    variants = new[] {
                         // Core LICK variants
                         "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
                         // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
                         // Universal variants
                         "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
                         // Omega Celestial variants
@@ -5660,7 +5684,7 @@ public class CardPortalBFFController : ControllerBase
                         // Sovereign variants
                         "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
                     },
-                    uvVariants = new[] { 
+                    uvVariants = new[] {
                         "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
                         "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
                     },
@@ -5680,7 +5704,7 @@ public class CardPortalBFFController : ControllerBase
                     quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
                     sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
                 },
-                
+
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
@@ -5699,7 +5723,7 @@ public class CardPortalBFFController : ControllerBase
                     koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
                     sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
-                
+
                 // Bond Features
                 features = new
                 {
@@ -5716,7 +5740,7 @@ public class CardPortalBFFController : ControllerBase
                     certificateGeneration = true,
                     releaseCodeGeneration = true
                 },
-                
+
                 // Notifications
                 notifications = new
                 {
@@ -5727,7 +5751,7 @@ public class CardPortalBFFController : ControllerBase
                     complianceAlerts = true,
                     deliveryMethod = "email_sms_push"
                 },
-                
+
                 timestamp = DateTime.UtcNow
             });
         }
@@ -5739,7 +5763,7 @@ public class CardPortalBFFController : ControllerBase
     }
 
     // ==================== Bonds Portal Endpoints ====================
-    
+
     /// <summary>
     /// Get Bonds.
     /// </summary>
@@ -5799,7 +5823,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            
+
             await LogAuditEvent("BOND_CREATED", bondId, userEmail);
 
             return Ok(new
@@ -6219,7 +6243,7 @@ public class CardPortalBFFController : ControllerBase
             var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
 
             var governanceClient = _httpClientFactory.CreateClient("GovernanceAPI");
-            
+
             var bondData = new
             {
                 bondId = bondId,
@@ -6243,22 +6267,22 @@ public class CardPortalBFFController : ControllerBase
                 },
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await governanceClient.PostAsync(
                 "/api/bonds/issue",
                 new StringContent(JsonSerializer.Serialize(bondData), Encoding.UTF8, "application/json")
             );
-            
+
             if (response.IsSuccessStatusCode)
             {
                 await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
                 var result = await response.Content.ReadAsStringAsync();
                 return Content(result, "application/json");
             }
-            
+
             // Return comprehensive bond issuance response even if governance API is unavailable
             await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
-            
+
             return Ok(new
             {
                 success = true,
@@ -6329,18 +6353,18 @@ public class CardPortalBFFController : ControllerBase
 
             var pulseClient = _httpClientFactory.CreateClient("KorePulseAPI");
             var response = await pulseClient.GetAsync($"/api/monitoring/advanced?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new 
-                { 
-                    monitoring = "unavailable", 
+                return Ok(new
+                {
+                    monitoring = "unavailable",
                     metrics = new object[] { },
                     alerts = new object[] { },
                     health = "unknown"
                 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6373,7 +6397,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var settlementClient = _httpClientFactory.CreateClient("SettlementAPI");
-            
+
             var settlementData = new
             {
                 initiator = userEmail,
@@ -6386,21 +6410,21 @@ public class CardPortalBFFController : ControllerBase
                 militaryGrade = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await settlementClient.PostAsync(
                 "/api/settlement/execute",
                 new StringContent(JsonSerializer.Serialize(settlementData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Settlement execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to execute settlement", details = errorContent });
             }
-            
+
             await LogAuditEvent("SETTLEMENT_EXECUTED", $"{request.Amount} {request.Currency}", userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -6439,9 +6463,9 @@ public class CardPortalBFFController : ControllerBase
                 FetchDashboardModule("balances", "KoreNetAPI", $"/api/banking/balances?email={Uri.EscapeDataString(userEmail)}"),
                 FetchDashboardModule("statements", "KoreNetAPI", $"/api/banking/statements?email={Uri.EscapeDataString(userEmail)}")
             };
-            
+
             var results = await Task.WhenAll(tasks);
-            
+
             var banking = new
             {
                 email = userEmail,
@@ -6454,7 +6478,7 @@ public class CardPortalBFFController : ControllerBase
                     data = r.data
                 }).ToList()
             };
-            
+
             return Ok(banking);
         }
         catch (Exception ex)
@@ -6486,7 +6510,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var orchestrationData = new
             {
                 initiator = userEmail,
@@ -6498,21 +6522,21 @@ public class CardPortalBFFController : ControllerBase
                 crossModuleIntegration = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/military/orchestrate",
                 new StringContent(JsonSerializer.Serialize(orchestrationData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Military orchestration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to execute military orchestration", details = errorContent });
             }
-            
+
             await LogAuditEvent("MILITARY_ORCHESTRATION", request.Operation ?? "unknown", userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -6545,12 +6569,12 @@ public class CardPortalBFFController : ControllerBase
 
             var korePayClient = _httpClientFactory.CreateClient("KorePayAPI");
             var response = await korePayClient.GetAsync($"/api/payments/global?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { payments = new object[] { }, total = 0, pending = 0, completed = 0 });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6589,9 +6613,9 @@ public class CardPortalBFFController : ControllerBase
                 FetchDashboardModule("paymentLedger", "KorePayAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}"),
                 FetchDashboardModule("settlementLedger", "SettlementAPI", $"/api/ledger?email={Uri.EscapeDataString(userEmail)}")
             };
-            
+
             var results = await Task.WhenAll(tasks);
-            
+
             var ledger = new
             {
                 email = userEmail,
@@ -6604,7 +6628,7 @@ public class CardPortalBFFController : ControllerBase
                     entries = r.data
                 }).ToList()
             };
-            
+
             return Ok(ledger);
         }
         catch (Exception ex)
@@ -6636,12 +6660,12 @@ public class CardPortalBFFController : ControllerBase
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var response = await koreNetClient.GetAsync($"/api/kesf/status?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { kesf = "unavailable", funds = 0, allocations = new object[] { } });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6674,12 +6698,12 @@ public class CardPortalBFFController : ControllerBase
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var response = await koreNetClient.GetAsync($"/api/onekore/unified?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { unified = false, modules = new object[] { }, integration = "unavailable" });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6712,12 +6736,12 @@ public class CardPortalBFFController : ControllerBase
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var response = await koreNetClient.GetAsync($"/api/korehq/command?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { command = "unavailable", operations = new object[] { }, status = "offline" });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6750,12 +6774,12 @@ public class CardPortalBFFController : ControllerBase
 
             var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
             var response = await koreNationClient.GetAsync($"/api/nation/sovereign?email={Uri.EscapeDataString(userEmail)}");
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return Ok(new { sovereign = false, citizenship = "none", rights = new object[] { } });
             }
-            
+
             var content = await response.Content.ReadAsStringAsync();
             return Content(content, "application/json");
         }
@@ -6788,7 +6812,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var transactionData = new
             {
                 initiator = userEmail,
@@ -6799,21 +6823,21 @@ public class CardPortalBFFController : ControllerBase
                 expertLevel = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/transactions/orchestrate",
                 new StringContent(JsonSerializer.Serialize(transactionData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Transaction orchestration failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to orchestrate transactions", details = errorContent });
             }
-            
+
             await LogAuditEvent("TRANSACTIONS_ORCHESTRATED", $"{request.Transactions?.Count ?? 0} transactions", userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -6867,9 +6891,9 @@ public class CardPortalBFFController : ControllerBase
                 FetchDashboardModule("blockchain", "BlockchainAPI", "/api/blockchain/summary"),
                 FetchDashboardModule("quantum", "QuantumAPI", "/api/quantum/status")
             };
-            
+
             var results = await Task.WhenAll(tasks);
-            
+
             var omniversal = new
             {
                 email = userEmail,
@@ -6887,7 +6911,7 @@ public class CardPortalBFFController : ControllerBase
                 totalModules = results.Length,
                 integratedModules = results.Count(r => r.data != null)
             };
-            
+
             return Ok(omniversal);
         }
         catch (Exception ex)
@@ -6919,7 +6943,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
-            
+
             var executionData = new
             {
                 initiator = userEmail,
@@ -6932,21 +6956,21 @@ public class CardPortalBFFController : ControllerBase
                 omniversal = true,
                 timestamp = DateTime.UtcNow
             };
-            
+
             var response = await orchestratorClient.PostAsync(
                 "/api/cross-module/execute",
                 new StringContent(JsonSerializer.Serialize(executionData), Encoding.UTF8, "application/json")
             );
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Cross-module execution failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return StatusCode((int)response.StatusCode, new { error = "Failed to execute cross-module operation", details = errorContent });
             }
-            
+
             await LogAuditEvent("CROSS_MODULE_EXECUTED", request.Action ?? "unknown", userEmail);
-            
+
             var result = await response.Content.ReadAsStringAsync();
             return Content(result, "application/json");
         }
@@ -7019,7 +7043,7 @@ public class CardPortalBFFController : ControllerBase
             };
 
             var results = await Task.WhenAll(healthTasks);
-            
+
             var servicesByCategory = results
                 .GroupBy(r => r.category)
                 .ToDictionary(
@@ -7366,7 +7390,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var gatewayClient = _httpClientFactory.CreateClient("KoreCardGatewayAPI");
             gatewayClient.Timeout = TimeSpan.FromSeconds(5);
-            
+
             bool gatewayHealthy = false;
             try
             {
@@ -7416,7 +7440,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var swiftClient = _httpClientFactory.CreateClient("SwiftBridgeAPI");
             swiftClient.Timeout = TimeSpan.FromSeconds(5);
-            
+
             bool swiftHealthy = false;
             try
             {
@@ -7427,7 +7451,7 @@ public class CardPortalBFFController : ControllerBase
 
             var isoClient = _httpClientFactory.CreateClient("KoreISO20022API");
             isoClient.Timeout = TimeSpan.FromSeconds(5);
-            
+
             bool isoHealthy = false;
             try
             {
@@ -7501,7 +7525,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var ualClient = _httpClientFactory.CreateClient("UALAPI");
             ualClient.Timeout = TimeSpan.FromSeconds(5);
-            
+
             bool ualHealthy = false;
             try
             {
@@ -7556,7 +7580,7 @@ public class CardPortalBFFController : ControllerBase
         {
             var ullClient = _httpClientFactory.CreateClient("ULLAPI");
             ullClient.Timeout = TimeSpan.FromSeconds(5);
-            
+
             bool ullHealthy = false;
             try
             {
