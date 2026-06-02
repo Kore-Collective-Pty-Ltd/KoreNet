@@ -11,7 +11,7 @@ metadata:
     region: usa
 data:
   bankCount: "1"
-  edgeImage: nginx:1.27-alpine
+  edgeImage: korenetsacr.azurecr.io/edge-gateway-<bank-slug>:77.7.40
   upstreamCaSecret: regional-edge-upstream-ca
 ---
 apiVersion: v1
@@ -573,7 +573,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-citibank-ny:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -680,7 +680,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-bofa:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -787,7 +787,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-jpmorgan:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -894,7 +894,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-truist:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1001,7 +1001,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-bnymellon:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1108,7 +1108,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: korenetsacr.azurecr.io/edge-gateway-wellsfargo:77.7.40
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

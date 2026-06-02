@@ -1,0 +1,46 @@
+{
+  "success": true,
+  "status": "SUBMITTED",
+  "runbookId": "RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601",
+  "correlationId": "runbook-299m-20260602-1",
+  "execId": "C5AC8D5EE4EE1247",
+  "timestamp": "2026-06-02T10:26:06.054491+00:00",
+  "operation": "fnb_local_book_transfer_enloprox_treasury_funding",
+  "settlement": {
+    "rail": "LOCAL_BOOK_TRANSFER",
+    "settlement_type": "T+0",
+    "priority": "IMMEDIATE"
+  },
+  "transaction": {
+    "amount": 29900000.0,
+    "currency": "ZAR",
+    "purpose": "Fuel Investment",
+    "reference": "TEST / FUEL INVESTMENT"
+  },
+  "source": {
+    "account": "FNB_OPERATIONAL_ACCOUNT"
+  },
+  "destination": {
+    "entity": "ENLOPROX (PTY) LTD",
+    "account": "62791811998",
+    "swift": "FIRNZAJJ",
+    "branchCode": "220629"
+  },
+  "verification": {
+    "bank_stamp": "FNB Electronic Stamp",
+    "reference_number": "OD5Z3XWTW4P"
+  },
+  "parameters": {},
+  "note": "Execution accepted and submitted for downstream settlement handling.",
+  "auditTrail": [
+    {
+      "timestamp": "2026-06-02T10:26:06.054517+00:00",
+      "action": "EXECUTE_APPROVED",
+      "runbookId": "RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601",
+      "correlationId": "runbook-299m-20260602-1",
+      "outcome": "APPROVED",
+      "detail": "Runbook execution accepted. ExecId: C5AC8D5EE4EE1247",
+      "operatorId": "unknown"
+    }
+  ]
+}

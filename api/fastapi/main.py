@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Depends, status, Header
+import base64
+import json
+
+from fastapi import FastAPI, HTTPException, Depends, status, Header, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -438,7 +441,7 @@ except Exception as e:
     logger.warning(f"⚠️ Could not load Global Passport endpoints: {e}")
 
 # Security
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 # Middleware
 app.add_middleware(
@@ -564,6 +567,43 @@ payments = {}
 vaults = {}
 
 
+def _get_lick_key_bytes() -> bytes:
+    secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("LICK__HmacKey")
+    )
+    if not secret:
+        return b""
+    try:
+        return base64.b64decode(secret, validate=True)
+    except Exception:
+        return secret.encode("utf-8")
+
+
+def _validate_lick_signature(body_bytes: bytes, sig: str, timestamp: str, key_bytes: bytes) -> bool:
+    if not key_bytes or not sig or not timestamp:
+        return False
+
+    try:
+        ts_int = int(timestamp)
+        now = int(time.time())
+        if abs(now - ts_int) > 300:
+            return False
+    except (ValueError, TypeError):
+        return False
+
+    try:
+        body_dict = json.loads(body_bytes) if body_bytes else {}
+        canonical = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
+    except (json.JSONDecodeError, TypeError):
+        canonical = "{}"
+
+    message = f"{canonical}\n{timestamp}"
+    expected_sig = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected_sig, sig)
+
+
 def _raise_stub_disabled(endpoint: str) -> None:
     """Fail-closed response for legacy/demo handlers that must not serve synthetic data."""
     raise HTTPException(
@@ -584,8 +624,43 @@ def generate_token() -> str:
     return hashlib.sha256(f"{time.time()}:{uuid4()}".encode()).hexdigest()
 
 
-def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
-    """Verify JWT token"""
+async def verify_token(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+) -> dict:
+    """Verify JWT token or LICK HMAC signature."""
+    lick_sig = request.headers.get("x-lick-sig", "")
+    lick_ts = request.headers.get("x-lick-ts", "")
+    if lick_sig and lick_ts:
+        lick_key = _get_lick_key_bytes()
+        if lick_key and _validate_lick_signature(
+            body_bytes=await request.body(),
+            sig=lick_sig,
+            timestamp=lick_ts,
+            key_bytes=lick_key,
+        ):
+            return {
+                "user_id": "lick-service-account",
+                "username": "lick-hmac",
+                "role": "admin",
+                "permissions": [
+                    "payments:write",
+                    "payments:read",
+                    "settlement:execute",
+                    "settlement:read",
+                    "user:manage",
+                    "monitor:read",
+                    "audit:read",
+                ],
+                "auth_method": "lick",
+            }
+
+    if not credentials:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authenticated",
+        )
+
     token = credentials.credentials
 
     if token not in auth_tokens:
@@ -594,6 +669,14 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) 
         )
 
     return auth_tokens[token]
+
+
+try:
+    from korenet_infrastructure.api.project_office_router import router as project_office_router
+    app.include_router(project_office_router, dependencies=[Depends(verify_token)])
+    logger.info("✅ PMO & Project Management endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load PMO & Project Management endpoints: {e}")
 
 
 def create_error_response(error: str, message: str, code: int) -> JSONResponse:

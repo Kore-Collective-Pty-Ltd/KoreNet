@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "e46bd0bb4a8d60b8bdbc37471e89f13df077d1020bd64895dd1f47cbbed7b334",
+  "evidence": {
+    "direction": "HUB_TO_CORRIDOR",
+    "from_vault_id": "VAULT-NEM-MSNYUS33-TREASURY",
+    "pairing_id": "EMERGENCY-PAYROLL-MORGAN-USCA-001",
+    "prefund_mode": "PAYROLL_TOTAL",
+    "receiver_bic": "MSNYUS33",
+    "sender_bic": "MSNYUS33",
+    "settlement_mode": "T+0",
+    "to_vault_id": "MSNYUS33_CORRIDOR"
+  },
+  "lick_signature_hex": "02772dd23d88d3728cc23c8f27637889b00ee9962776b4a6cfff794304d3b500"
+}
