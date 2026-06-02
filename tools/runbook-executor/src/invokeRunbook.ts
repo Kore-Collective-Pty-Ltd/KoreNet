@@ -4,12 +4,25 @@ import { randomUUID } from 'node:crypto';
 
 type CliArgs = {
   endpoint: string;
+  fallbackEndpoint?: string;
   runbookId: string;
   confirmationPhrase: string;
   correlationId: string;
   severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   parameters: Record<string, unknown>;
 };
+
+type InvokeSuccess = {
+  endpoint: string;
+  runbookId: string;
+  correlationId: string;
+  result: unknown;
+};
+
+function isTransientSessionError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  return /Session not found|streamable http error/i.test(msg);
+}
 
 function parseArgs(argv: string[]): CliArgs {
   const args = new Map<string, string>();
@@ -37,6 +50,9 @@ function parseArgs(argv: string[]): CliArgs {
     positionals[0] ??
     process.env['RUNBOOK_MCP_ENDPOINT'] ??
     'http://localhost:9094/mcp';
+  const fallbackEndpoint =
+    args.get('fallback-endpoint') ??
+    process.env['RUNBOOK_MCP_FALLBACK_ENDPOINT'];
   const runbookId = args.get('runbook-id') ?? positionals[1];
   if (!runbookId) {
     throw new Error('Missing required --runbook-id');
@@ -69,6 +85,7 @@ function parseArgs(argv: string[]): CliArgs {
 
   return {
     endpoint,
+    fallbackEndpoint,
     runbookId,
     confirmationPhrase,
     correlationId,
@@ -77,15 +94,13 @@ function parseArgs(argv: string[]): CliArgs {
   };
 }
 
-async function main(): Promise<void> {
-  const cli = parseArgs(process.argv.slice(2));
-
+async function invokeRunbookOnce(cli: CliArgs, endpoint: string): Promise<InvokeSuccess> {
   const client = new Client({
     name: 'runbook-invoker',
     version: '1.0.0',
   });
 
-  const transport = new StreamableHTTPClientTransport(new URL(cli.endpoint));
+  const transport = new StreamableHTTPClientTransport(new URL(endpoint));
 
   await client.connect(transport);
 
@@ -107,21 +122,48 @@ async function main(): Promise<void> {
       },
     });
 
-    process.stdout.write(
-      JSON.stringify(
-        {
-          endpoint: cli.endpoint,
-          runbookId: cli.runbookId,
-          correlationId: cli.correlationId,
-          result,
-        },
-        null,
-        2
-      ) + '\n'
-    );
+    return {
+      endpoint,
+      runbookId: cli.runbookId,
+      correlationId: cli.correlationId,
+      result,
+    };
   } finally {
     await transport.close();
   }
+}
+
+async function main(): Promise<void> {
+  const cli = parseArgs(process.argv.slice(2));
+  const endpointsToTry = [cli.endpoint, cli.fallbackEndpoint].filter(
+    (value, index, arr): value is string => Boolean(value) && arr.indexOf(value) === index
+  );
+
+  let lastError: unknown;
+  for (let i = 0; i < endpointsToTry.length; i += 1) {
+    const endpoint = endpointsToTry[i];
+    const shouldRetrySameEndpoint = i === 0;
+
+    try {
+      const output = await invokeRunbookOnce(cli, endpoint);
+      process.stdout.write(JSON.stringify(output, null, 2) + '\n');
+      return;
+    } catch (error: unknown) {
+      lastError = error;
+
+      if (shouldRetrySameEndpoint && isTransientSessionError(error)) {
+        try {
+          const output = await invokeRunbookOnce(cli, endpoint);
+          process.stdout.write(JSON.stringify(output, null, 2) + '\n');
+          return;
+        } catch (retryError: unknown) {
+          lastError = retryError;
+        }
+      }
+    }
+  }
+
+  throw lastError;
 }
 
 main().catch((error: unknown) => {
