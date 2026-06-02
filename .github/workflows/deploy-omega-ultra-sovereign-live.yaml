@@ -57,6 +57,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate production MCP manifest safety
+        shell: pwsh
+        run: |
+          ./infra/mcp-watchdog/validate-production-manifest.ps1
+
+      - name: Verify production MCP manifest generation
+        shell: pwsh
+        run: |
+          ./infra/mcp-watchdog/update-agent-manifests.ps1 -Profile production -DryRun
+
       - name: Azure Login
         uses: azure/login@v2
         with:

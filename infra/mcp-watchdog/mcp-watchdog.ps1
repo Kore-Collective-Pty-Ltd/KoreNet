@@ -114,7 +114,7 @@ function Test-McpHealth {
     foreach ($url in @($HealthUrl, $McpUrl)) {
         if (-not $url) { continue }
         try {
-            $resp = Invoke-WebRequest -Uri $url -Method GET -TimeoutSec $TimeoutSeconds -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $url -Method GET -TimeoutSec $TimeoutSeconds -UseBasicParsing -SkipHttpErrorCheck -ErrorAction Stop
             if ($resp.StatusCode -ge 200 -and $resp.StatusCode -lt 500) {
                 return @{ Healthy = $true; StatusCode = $resp.StatusCode; Url = $url }
             }
@@ -160,9 +160,34 @@ function Invoke-McpRestart {
             Write-Host "  ✗ Docker restart error: $_  — trying fallback" -ForegroundColor Yellow
         }
     }
+    elseif ($command) {
+        # Primary restart for non-docker strategies (node / cli)
+        try {
+            $workDir = $Server.workingDirectory
+            if ($workDir) {
+                $proc = Start-Process -FilePath $command -ArgumentList $args_ -WorkingDirectory $workDir -PassThru -NoNewWindow
+            }
+            else {
+                $proc = Start-Process -FilePath $command -ArgumentList $args_ -PassThru -NoNewWindow
+            }
+
+            Start-Sleep -Seconds 3
+
+            if (-not $proc.HasExited) {
+                Write-Host "  ✓ Primary process started for '$name' (PID: $($proc.Id))" -ForegroundColor Green
+                return @{ Success = $true; Method = "$strategy"; Output = "PID $($proc.Id)" }
+            }
+
+            Write-Host "  ✗ Primary process exited immediately (code $($proc.ExitCode)), trying fallback" -ForegroundColor Yellow
+        }
+        catch {
+            Write-Host "  ✗ Primary restart error: $_  — trying fallback" -ForegroundColor Yellow
+        }
+    }
 
     # Fallback restart (npx / CLI)
-    if ($Server.fallbackRestartCommand) {
+    $hasFallback = ($Server.PSObject.Properties.Name -contains 'fallbackRestartCommand') -and [bool]$Server.fallbackRestartCommand
+    if ($hasFallback) {
         try {
             $fallbackCmd  = $Server.fallbackRestartCommand
             $fallbackArgs = $Server.fallbackRestartArgs
@@ -204,6 +229,16 @@ function Publish-ErrorEvent {
 
     if (-not $Endpoint) { return }
 
+    # Safety gate: EventBus endpoint must be HTTPS and never file://
+    if ($Endpoint -match '(?i)^file://') {
+        Write-Host "  ⚠ Refusing EventBus publish: file:// endpoint is not allowed ($Endpoint)" -ForegroundColor DarkYellow
+        return
+    }
+    if ($Endpoint -notmatch '^https://') {
+        Write-Host "  ⚠ Refusing EventBus publish: endpoint must use https:// ($Endpoint)" -ForegroundColor DarkYellow
+        return
+    }
+
     $payload = @{
         correlationId = $CorrelationId
         severity      = $Severity
@@ -224,14 +259,25 @@ function Publish-ErrorEvent {
     }
 
     try {
+        $headers = @{}
+        if ($env:KORENET_MCP_JWT) {
+            $headers['Authorization'] = "Bearer $($env:KORENET_MCP_JWT)"
+        }
+
         Invoke-RestMethod -Uri $Endpoint -Method POST `
             -Body $payload -ContentType "application/json" `
+            -Headers $headers `
             -TimeoutSec 10 -ErrorAction Stop | Out-Null
         Write-Host "  ✓ Error event published to $Topic" -ForegroundColor DarkGreen
     }
     catch {
         # EventBus itself may be down — log locally only, don't throw
-        Write-Host "  ⚠ Could not publish to EventBus ($Endpoint): $_" -ForegroundColor DarkYellow
+        if ($_.Exception.Message -match '401') {
+            Write-Host "  ⚠ EventBus publish unauthorized at $Endpoint (set KORENET_MCP_JWT for authenticated publish)" -ForegroundColor DarkYellow
+        }
+        else {
+            Write-Host "  ⚠ Could not publish to EventBus ($Endpoint): $_" -ForegroundColor DarkYellow
+        }
     }
 }
 
@@ -368,7 +414,7 @@ do {
                 -Severity "CRITICAL" `
                 -Topic $topic `
                 -ErrorCode "${errorCode}_ESCALATED" `
-                -Message "$name: $attempt consecutive failures, restart threshold exceeded — manual intervention required" `
+                -Message "${name}: $attempt consecutive failures, restart threshold exceeded — manual intervention required" `
                 -Context $context `
                 -DryRun ([bool]$DryRun)
         }

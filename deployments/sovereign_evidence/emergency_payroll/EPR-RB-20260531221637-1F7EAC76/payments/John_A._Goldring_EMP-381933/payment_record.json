@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-381933",
+  "beneficiaryName": "John A. Goldring",
+  "amount": 55980.0,
+  "currency": "USD",
+  "rail": "SWIFT_MX",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-381933",
+    "amount": 55980.0,
+    "currency": "USD",
+    "holder": "John A. Goldring",
+    "account": "446053706973",
+    "bic": "BOFAUS3N",
+    "payable": true,
+    "email": "jgoldring@blackrennaissanceglobal.com"
+  },
+  "refreshReason": "new"
+}

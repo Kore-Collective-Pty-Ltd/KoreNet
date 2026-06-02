@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
              x:Class="KoreNetMobileApp.Views.VaultPage"
              x:DataType="viewmodel:VaultViewModel"
              Title="Vaults">
@@ -16,7 +17,7 @@
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Vaults}" SelectionMode="Single" SelectedItem="{Binding SelectedVault}">
             <CollectionView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="model:Vault">
                     <Frame Padding="15" Margin="5" BackgroundColor="White">
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                             <Label Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />

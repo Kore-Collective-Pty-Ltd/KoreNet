@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-951788",
+  "beneficiaryName": "Liezl Saunders",
+  "amount": 800090.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-951788",
+    "amount": 800090.0,
+    "currency": "ZAR",
+    "holder": "Liezl Saunders",
+    "account": "080393861",
+    "bic": "SBZAZAJJXXX",
+    "payable": true,
+    "email": "liezl.saunders@gmail.com"
+  },
+  "refreshReason": "new"
+}

@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "generated_at": "2026-06-01T00:04:11.435202+00:00",
+    "record_count": 0,
+    "totals_by_status": {},
+    "totals_by_currency": {}
+  },
+  "filters": {
+    "status": [
+      "COMPLETED"
+    ],
+    "currency": [],
+    "rail": [],
+    "min_amount": null,
+    "max_amount": null,
+    "contains": "LARA"
+  },
+  "records": []
+}
