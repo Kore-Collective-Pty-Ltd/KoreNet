@@ -37,7 +37,7 @@ ENDPOINTS = {
     "treasury": "https://treasury.korenet.cloud/health",
     "settlement": "https://settlement.korenet.cloud/health",
     "bridge": "https://bridge.korenet.cloud/health",
-    "oracle": "https://oracle.korenet.cloud/health",
+    "oracle": "https://koreoracle.korenet.cloud/health",
     "router": "https://router.korenet.cloud/health",
 }
 

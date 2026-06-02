@@ -56,7 +56,7 @@ public partial class VaultViewModel : ObservableObject
     {
         _keyVaultService = keyVaultService;
         _triggerService = triggerService;
-        LoadVaultData();
+        _ = LoadVaultData();
         LoadRecentActivity();
     }
 

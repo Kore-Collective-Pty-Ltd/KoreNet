@@ -117,6 +117,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/koresettlement
   condition: koresettlement.enabled
+- name: settlement
+  version: 7.7.7
+  repository: file://./charts/settlement
+  condition: settlement.enabled
 - name: korevalues
   version: 7.7.7
   repository: file://./charts/korevalues

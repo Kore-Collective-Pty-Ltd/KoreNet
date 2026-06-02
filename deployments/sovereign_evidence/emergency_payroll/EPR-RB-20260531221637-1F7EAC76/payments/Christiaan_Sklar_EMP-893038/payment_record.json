@@ -1,0 +1,23 @@
+{
+  "payPackVersion": "7.7.7",
+  "beneficiaryId": "EMP-893038",
+  "beneficiaryName": "Christiaan Sklar",
+  "amount": 481198.0,
+  "currency": "ZAR",
+  "rail": "SAMOS_RTGS",
+  "status": "NOT_DISBURSED",
+  "exclusionReason": "Regenerated (new): awaiting settlement in evidence pack.",
+  "runbookId": "EPR-RB-20260531221637-1F7EAC76",
+  "korechainAnchor": "",
+  "crmSnapshot": {
+    "beneficiaryId": "EMP-893038",
+    "amount": 481198.0,
+    "currency": "ZAR",
+    "holder": "Christiaan Sklar",
+    "account": "1875220133",
+    "bic": "CABLZAJJXXX",
+    "payable": true,
+    "email": "sklar0306@gmail.com"
+  },
+  "refreshReason": "new"
+}

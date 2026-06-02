@@ -56,4 +56,9 @@
         ContentTemplate="{DataTemplate local:MonitorsPage}"
         Route="MonitorsPage" />
 
+    <ShellContent
+        Title="Inspector Gadget"
+        ContentTemplate="{DataTemplate local:InspectorGadgetPage}"
+        Route="InspectorGadgetPage" />
+
 </Shell>

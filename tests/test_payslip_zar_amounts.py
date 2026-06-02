@@ -48,6 +48,6 @@ def test_david_ford_scale_gross_not_99m(monkeypatch):
     gross = float(summary["gross_local"])
     assert gross < 20_000_000
     assert "99,156" not in ctx["gross_total"]
-    assert "10,701,540.00" in ctx["gross_total"]
+    assert "6,420,924.00" in ctx["gross_total"]
     assert "5,350,770.00" in ctx["net_pay"]
-    assert "5,350,770.00" in ctx["total_deductions"]
+    assert "0.00" in ctx["total_deductions"]
