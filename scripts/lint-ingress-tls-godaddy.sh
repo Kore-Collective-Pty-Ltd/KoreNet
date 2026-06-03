@@ -7,9 +7,19 @@ cd "$ROOT"
 FORBIDDEN='wildcard-korenet-cloud-tls|korenet-wildcard-cloud-tls|wildcardcloudcert[^-]|secretName: korenetcloud|crm-portal-tls|ncd-portal-tls'
 ALLOW='wildcardcloudcert-fullchain|wildcardvipcert'
 
-shopt -s globstar nullglob
+scan_files() {
+  if [[ "${GITHUB_EVENT_NAME:-}" == "pull_request" ]]; then
+    git diff --name-only HEAD^1 HEAD^2 \
+      | grep -E '^(services|ops/ingress|Infrastructure/k8s|Infrastructure/helm/korenet-umbrella/charts)/.*\.ya?ml$' \
+      | grep -vE '(^|/)(helm-manifests|rendered.*|generated-manifests)(/|\.|$)' || true
+  else
+    find services ops/ingress Infrastructure/k8s Infrastructure/helm/korenet-umbrella/charts \( -name '*.yaml' -o -name '*.yml' \) -type f 2>/dev/null
+  fi
+}
+
 fail=0
 while IFS= read -r f; do
+  [[ -z "$f" ]] && continue
   [[ "$f" == *helm-manifests.yaml* ]] && continue
   [[ "$f" == *rendered*.yaml* ]] && continue
   [[ "$f" == *generated-manifests* ]] && continue
@@ -22,7 +32,7 @@ while IFS= read -r f; do
     echo "FORBIDDEN cert-manager on CRM/NCD ingress: $f" >&2
     fail=1
   fi
-done < <(find services ops/ingress Infrastructure/k8s Infrastructure/helm/korenet-umbrella/charts -name '*.yaml' -o -name '*.yml' 2>/dev/null)
+done < <(scan_files)
 
 if [[ "$fail" -ne 0 ]]; then
   echo "Use secretName: wildcardcloudcert-fullchain (GoDaddy complete_chain.crt)." >&2
