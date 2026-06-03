@@ -966,7 +966,7 @@ async function renderBeneficiaries(reset) {
             ${r.lei_code ? `<div style="font-size:10px;color:var(--text-muted)">LEI: ${r.lei_code}</div>` : ''}
             ${r.vat_number ? `<div style="font-size:10px;color:var(--text-muted)">VAT: ${r.vat_number}</div>` : ''}
           </td>
-          <td><code style="font-size:11px">${r.bic||'—'}</code></td>
+          <td><code style="font-size:11px">${r.swift_code||r.bic||'—'}</code></td>
           <td><code style="font-size:11px">${r.account_number||''}</code></td>
           <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.bank_name||''}</td>
           <td>${r.country||''}</td>
@@ -1028,7 +1028,8 @@ async function viewBeneficiary(benId) {
     <div>
       <strong>Banking</strong>
       <div class="form-group"><label>Account No</label><code>${r.account_number||'—'}</code></div>
-      <div class="form-group"><label>BIC / SWIFT</label><code>${r.bic||'—'}</code></div>
+      <div class="form-group"><label>BIC / SWIFT</label><code>${r.swift_code||r.bic||'—'}</code></div>
+      <div class="form-group"><label>Routing Number</label><code>${r.routing_number||'—'}</code></div>
       <div class="form-group"><label>Bank</label>${r.bank_name||'—'}</div>
       <div class="form-group"><label>Branch Code</label>${r.branch_code||'—'}</div>
     </div>
@@ -1131,9 +1132,9 @@ function newBeneficiary() {
     const isCompany = !['INDIVIDUAL'].includes(etype);
     await api('/beneficiaries', {method:'POST', body:JSON.stringify({
       name, account_number:acct, bic,
-      swift_code:bic,
+      swift_code:swift || bicInput,
       routing_number:routing,
-      bank_name:v('f-bank'), branch_code:routing || branch,
+      bank_name:v('f-bank'), branch_code:branch,
       country:(v('f-cc')||'ZA').toUpperCase(), currency:(v('f-cur')||'ZAR').toUpperCase(),
       beneficiary_type:etype, email:v('f-email'), phone:v('f-phone'),
       reference:v('f-ref'), tenant_id:v('f-tid'),
@@ -1166,9 +1167,9 @@ async function editBeneficiary(benId) {
   <div class="form-grid">
     <div class="form-group full"><label>Display Name *</label><input id="f-lname" value="${esc(r.name)}"/></div>
     <div class="form-group"><label>Account Number</label><input id="f-acct" value="${esc(r.account_number)}"/></div>
-    <div class="form-group"><label>Routing Number</label><input id="f-routing" value="${esc(r.routing_number||r.branch_code)}"/></div>
+    <div class="form-group"><label>Routing Number</label><input id="f-routing" value="${esc(r.routing_number||'')}"/></div>
     <div class="form-group"><label>SWIFT Code</label><input id="f-swift" value="${esc(r.swift_code||r.bic)}" maxlength="11" oninput="validateBicField(this)" style="text-transform:uppercase"/></div>
-    <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" value="${esc(r.bic)}"/></div>
+    <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" value="${esc(r.bic||r.swift_code)}" oninput="validateBicField(this)"/></div>
     <div class="form-group"><label>Bank Name</label><input id="f-bank" value="${esc(r.bank_name)}"/></div>
     <div class="form-group"><label>Branch Code</label><input id="f-branch" value="${esc(r.branch_code)}"/></div>
     <div class="form-group"><label>Country</label><input id="f-cc" value="${esc(r.country)}" maxlength="2"/></div>
@@ -1196,8 +1197,8 @@ async function editBeneficiary(benId) {
     const branch = (v('f-branch')||'').trim();
     await api(`/beneficiaries/${benId}`, {method:'PUT', body:JSON.stringify({
       name:v('f-lname'), account_number:v('f-acct'), bic,
-      swift_code:bic, routing_number:routing,
-      bank_name:v('f-bank'), branch_code:routing || branch,
+      swift_code:swift || bicInput, routing_number:routing,
+      bank_name:v('f-bank'), branch_code:branch,
       country:v('f-cc'), currency:v('f-cur'), email:v('f-email'), phone:v('f-phone'),
       status:v('f-status'), contact_person:v('f-cpname'),
       contact_person_email:v('f-cpemail'), website:v('f-web'),
