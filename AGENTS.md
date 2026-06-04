@@ -15,6 +15,33 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 
 ---
 
+## Fleet Standardization Baseline (Option 3)
+
+The repository-standard rollout mode for broad fleet work is now:
+
+- **Delivery target:** all fleet agents plus service apps
+- **Implementation strategy:** hybrid shared core + service-specific adapters
+- **Tenant scope:** multi-tenant platform and tenant provisioning
+
+Canonical artifacts:
+
+- `config/fleet/service-inventory.option3.yaml`
+- `config/fleet/hybrid-shared-contract.option3.yaml`
+- `config/fleet/service-adapter-profiles.option3.yaml`
+
+All agents should treat those files as the source of truth for:
+
+- service names, aliases, domains, and expected root/health posture
+- shared observability, deployment, and tenant requirements
+- which services require adapters instead of one-size-fits-all behavior
+- concrete adapter probe and rollout expectations for each fleet wave
+
+When a fleet-wide change is proposed, agents must prefer the shared core defined
+in the hybrid contract and only introduce per-service or per-agent adapters when
+the inventory or contract explicitly identifies a domain-specific difference.
+
+---
+
 ## Agent Fleet
 
 | Agent | File | Role |

@@ -132,6 +132,17 @@ public class PersonaResponse
     public TimeSpan ProcessingTime { get; set; }
 }
 
+public class PersonaCoverageReport
+{
+    public int TotalPersonas { get; set; }
+    public int ImplementedHandlers { get; set; }
+    public int ConfiguredEndpoints { get; set; }
+    public List<string> MissingImplementations { get; set; } = new();
+    public List<string> MissingEndpointMappings { get; set; } = new();
+    public bool IsFullyImplemented => MissingImplementations.Count == 0;
+    public bool IsFullyMapped => MissingEndpointMappings.Count == 0;
+}
+
 public class BlockchainTransactionResult
 {
     public long Timestamp { get; set; } = 0;
