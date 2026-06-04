@@ -223,7 +223,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Approvals.Core", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Approvals.Infrastructure", "src\modules\KoreNet.Approvals\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj", "{C635B8A9-065F-42A1-919D-DD8F780DE81E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EdgeNode.Service", "EdgeNode.Service\EdgeNode.Service.csproj", "{ED6E0001-BANK-EDGE-N0DE-KORECOLLECTIV}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EdgeNode.Service", "EdgeNode.Service\EdgeNode.Service.csproj", "{D5D18F28-521B-29D7-13BF-1E07547F9C95}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.API.Tests", "KoreNet.API.Tests\KoreNet.API.Tests.csproj", "{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -1303,6 +1305,18 @@ Global
 		{C635B8A9-065F-42A1-919D-DD8F780DE81E}.Release|x64.Build.0 = Release|Any CPU
 		{C635B8A9-065F-42A1-919D-DD8F780DE81E}.Release|x86.ActiveCfg = Release|Any CPU
 		{C635B8A9-065F-42A1-919D-DD8F780DE81E}.Release|x86.Build.0 = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|x64.Build.0 = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Debug|x86.Build.0 = Debug|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|x64.ActiveCfg = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|x64.Build.0 = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|x86.ActiveCfg = Release|Any CPU
+		{A8A23DE7-DB2C-4E18-9AA9-AED4F07B1E9B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
