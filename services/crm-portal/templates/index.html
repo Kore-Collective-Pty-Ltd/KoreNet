@@ -2692,9 +2692,29 @@ function newVostro() {
 }
 
 // ═══════════════════════ USERS ═══════════════════════
+// Fetch the full payroll roster across pages so the employee list and the
+// row-derived KPIs (payable / no-bank counts) reflect every employee, not just
+// the first page. The /api/payroll page size is capped server-side (500), so a
+// single request silently truncates once headcount exceeds that cap.
+async function fetchAllPayrollEmployees() {
+  const pageSize = 500;
+  const first = await api(`/payroll?limit=${pageSize}&page=1`);
+  const employees = first.employees || [];
+  const total = Number(first.total) || employees.length;
+  let page = 2;
+  while (employees.length < total) {
+    const next = await api(`/payroll?limit=${pageSize}&page=${page}`);
+    const batch = next.employees || [];
+    if (!batch.length) break;
+    employees.push(...batch);
+    page += 1;
+  }
+  return { ...first, employees, data: employees };
+}
+
 async function renderPayroll() {
   const [data, runsData, summaryData, cardData, fundingData, payrollPolicy] = await Promise.all([
-    api('/payroll?limit=200'),
+    fetchAllPayrollEmployees(),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
