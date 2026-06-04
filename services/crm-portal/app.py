@@ -467,7 +467,9 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
     name                    TEXT NOT NULL,
     account_number          TEXT,
     bic                     TEXT,
+    swift_code              TEXT,
     bank_name               TEXT,
+    routing_number          TEXT,
     branch_code             TEXT,
     -- INDIVIDUAL | COMPANY | INSTITUTION | GOVERNMENT | TRUST | PARTNERSHIP | CRYPTO_WALLET | BANK_PROFILE | NOSTRO_ACCOUNT | LEDGER_ACCOUNT
     beneficiary_type        TEXT DEFAULT 'INDIVIDUAL',
@@ -517,6 +519,8 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
 
 -- Migration: add new columns to existing crm_beneficiaries tables
 DO $$ BEGIN
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS swift_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS routing_number TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;
@@ -2394,6 +2398,7 @@ def list_beneficiaries():
         if q:
             clauses.append(
                 f"(b.name ILIKE ${i} OR b.account_number ILIKE ${i} OR b.bic ILIKE ${i} "
+                f"OR b.swift_code ILIKE ${i} OR b.routing_number ILIKE ${i} "
                 f"OR b.registration_number ILIKE ${i} OR b.legal_name ILIKE ${i} "
                 f"OR b.trading_name ILIKE ${i} OR b.lei_code ILIKE ${i} "
                 f"OR b.email ILIKE ${i} OR b.contact_person_email ILIKE ${i})"
@@ -2457,6 +2462,11 @@ def create_beneficiary():
     bic_ok, bic_err = validate_bic(bic)
     if not bic_ok:
         return _err(bic_err, 422)
+    swift_code = (body.get("swift_code") or bic).strip().upper()
+    swift_ok, swift_err = validate_bic(swift_code)
+    if not swift_ok:
+        return _err(swift_err, 422)
+    bic_value = bic or swift_code
 
     # Validate LEI if provided (20-char alphanumeric)
     lei = (body.get("lei_code") or "").strip().upper()
@@ -2476,8 +2486,8 @@ def create_beneficiary():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_beneficiaries
-                   (beneficiary_id, contact_id, name, account_number, bic, bank_name,
-                    branch_code, beneficiary_type, status, country, currency,
+                   (beneficiary_id, contact_id, name, account_number, bic, swift_code, bank_name,
+                    routing_number, branch_code, beneficiary_type, status, country, currency,
                     email, phone, reference, tenant_id, screening_status,
                     legal_name, trading_name, registration_number, vat_number, lei_code,
                     company_type, incorporation_country, incorporation_date,
@@ -2485,16 +2495,18 @@ def create_beneficiary():
                     first_name, last_name, id_number, id_type, date_of_birth, nationality,
                     secondary_email, secondary_phone, website,
                     contact_person, contact_person_email, contact_person_phone, contact_person_role)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,
-                           $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,
-                           $29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,
+                       $19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,
+                       $31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43)
                    RETURNING *""",
                 beneficiary_id,
                 contact_id,
                 name,
                 account_number,
-                bic,
+                bic_value,
+                swift_code or None,
                 body.get("bank_name", ""),
+                body.get("routing_number"),
                 body.get("branch_code", ""),
                 body.get("beneficiary_type", "INDIVIDUAL"),
                 body.get("status", "ACTIVE"),
@@ -2593,6 +2605,13 @@ def update_beneficiary(ben_id):
         if not bic_ok:
             return _err(bic_err, 422)
         body["bic"] = (body["bic"] or "").strip().upper()
+    if "swift_code" in body:
+        swift_ok, swift_err = validate_bic((body["swift_code"] or "").strip().upper())
+        if not swift_ok:
+            return _err(swift_err, 422)
+        body["swift_code"] = (body["swift_code"] or "").strip().upper()
+        if not body.get("bic"):
+            body["bic"] = body["swift_code"]
 
     # LEI validation if being updated
     if "lei_code" in body and body["lei_code"]:
@@ -2605,7 +2624,9 @@ def update_beneficiary(ben_id):
         "name",
         "account_number",
         "bic",
+        "swift_code",
         "bank_name",
+        "routing_number",
         "branch_code",
         "beneficiary_type",
         "status",
@@ -3487,6 +3508,9 @@ def export_entity(entity):
                 "email",
                 "phone",
                 "bic",
+                "swift_code",
+                "routing_number",
+                "branch_code",
                 "country",
                 "screening_status",
                 "created_at",
@@ -12604,6 +12628,15 @@ def put_contact(contact_id: str):
 @app.route("/api/beneficiaries/<ben_id>", methods=["PUT"])
 def put_beneficiary(ben_id: str):
     data = request.get_json(force=True) or {}
+    bic = (data.get("bic") or "").strip().upper()
+    bic_ok, bic_err = validate_bic(bic)
+    if not bic_ok:
+        return _err(bic_err, 422)
+    swift_code = (data.get("swift_code") or bic).strip().upper()
+    swift_ok, swift_err = validate_bic(swift_code)
+    if not swift_ok:
+        return _err(swift_err, 422)
+    bic_value = bic or swift_code
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -12615,15 +12648,17 @@ def put_beneficiary(ben_id: str):
                 return None
             await conn.execute(
                 """UPDATE crm_beneficiaries SET
-                   name=$1,account_number=$2,bic=$3,bank_name=$4,branch_code=$5,
-                   country=$6,currency=$7,email=$8,phone=$9,status=$10,
-                   contact_person=$11,contact_person_email=$12,website=$13,
-                   vat_number=$14,registration_number=$15,updated_at=NOW()
-                   WHERE id=$16""",
+                   name=$1,account_number=$2,bic=$3,swift_code=$4,bank_name=$5,routing_number=$6,branch_code=$7,
+                   country=$8,currency=$9,email=$10,phone=$11,status=$12,
+                   contact_person=$13,contact_person_email=$14,website=$15,
+                   vat_number=$16,registration_number=$17,updated_at=NOW()
+                   WHERE id=$18""",
                 data.get("name"),
                 data.get("account_number"),
-                data.get("bic"),
+                bic_value,
+                swift_code or None,
                 data.get("bank_name"),
+                data.get("routing_number"),
                 data.get("branch_code"),
                 data.get("country"),
                 data.get("currency"),
@@ -13535,7 +13570,7 @@ def get_wallets():
             rows = await conn.fetch(
                 f"""SELECT w.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
                     FROM crm_wallets w
-                    LEFT JOIN crm_beneficiaries b ON b.id=w.beneficiary_id
+                    LEFT JOIN crm_beneficiaries b ON b.id::text = w.beneficiary_id
                     WHERE {where}
                     ORDER BY w.created_at DESC LIMIT ${i}""",
                 *params,
