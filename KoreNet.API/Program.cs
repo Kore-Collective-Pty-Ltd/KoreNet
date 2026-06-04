@@ -3070,6 +3070,7 @@ app.UseAuthentication();
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
+               !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
@@ -3291,6 +3292,21 @@ static bool IsTransferEndpoint(HttpContext context)
     return (context.Request.Path.StartsWithSegments("/api/transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/transfer")) &&
            context.Request.Method == HttpMethods.Post;
+}
+
+static bool IsPublicAuthPath(HttpContext context)
+{
+    var path = context.Request.Path;
+
+    return path.StartsWithSegments("/api/auth/login") ||
+           path.StartsWithSegments("/api/auth/m365") ||
+           path.StartsWithSegments("/api/auth/status") ||
+           path.StartsWithSegments("/api/ssoauth/login") ||
+           path.StartsWithSegments("/api/ssoauth/callback") ||
+           path.StartsWithSegments("/api/ssoauth/validate-token") ||
+           path.StartsWithSegments("/api/ssoauth/health") ||
+           path.StartsWithSegments("/api/ssoauth/readiness") ||
+           path.StartsWithSegments("/api/ssoauth/metrics");
 }
 
 static bool IsPrivateIP(IPAddress ip)

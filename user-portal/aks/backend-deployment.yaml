@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: korenetsacr.azurecr.io/dragon-crown-backend:v20260602200927
+          image: korenetsacr.azurecr.io/dragon-crown-backend:v20260603-portal-escalations-omega-ultra
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3001

@@ -25,6 +25,7 @@ from typing import Any, Dict
 
 NEW_RUN_ID = "RB-EMERGENCY-PAYROLL-NEW-RUN-T0"
 OVERRIDE_BATCH_ID = "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH"
+CRM_INITIATED_ID = "RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03"
 MORGAN_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$")
 ZA_STANDARD_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-ZA_STANDARD-\d{14}$")
 
@@ -48,6 +49,8 @@ def classify_runbook(runbook_id: str) -> str:
         return "EMERGENCY_PAYROLL_NEW_RUN"
     if runbook_id == OVERRIDE_BATCH_ID:
         return "EMERGENCY_PAYROLL_OVERRIDE_BATCH"
+    if runbook_id == CRM_INITIATED_ID:
+        return "EMERGENCY_PAYROLL_CRM_INITIATED"
     if MORGAN_PATTERN.match(runbook_id):
         return "EMERGENCY_PAYROLL_MORGAN_US_CA"
     if ZA_STANDARD_PATTERN.match(runbook_id):
@@ -57,6 +60,33 @@ def classify_runbook(runbook_id: str) -> str:
 
 def expected_confirmation(runbook_id: str) -> str:
     return f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
+
+
+def cancellation_intent_error(parameters: Dict[str, Any]) -> Dict[str, Any]:
+    cancel_keys = [
+        "cancelAllPayments",
+        "cancel_all_payments",
+        "cancelPayrollRun",
+        "cancel_payroll_run",
+        "cancel",
+        "isCancel",
+        "is_cancel",
+    ]
+    requested = [key for key in cancel_keys if bool(parameters.get(key))]
+    if not requested:
+        return {"errorMessage": None, "innerException": None}
+
+    return {
+        "errorMessage": (
+            "Cancellation was requested, but this dispatcher is execution-only and does not perform cancellation. "
+            "Use an approved dedicated cancellation runbook."
+        ),
+        "innerException": {
+            "type": "NotSupportedError",
+            "code": "CANCELLATION_NOT_SUPPORTED_BY_DISPATCHER",
+            "requestedParameters": requested,
+        },
+    }
 
 
 def main() -> int:
@@ -110,12 +140,14 @@ def main() -> int:
             "ZA Standard lane runbook accepted; include corridor/lane parameters for explicit routing metadata."
         )
 
+    cancel_intent = cancellation_intent_error(parameters)
+
     execution_summary = {
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": False,
-        "cancellationReason": None,
+        "errorMessage": cancel_intent["errorMessage"],
+        "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
         "runbookType": runbook_type,
         "correlationId": correlation_id,
@@ -145,8 +177,8 @@ def main() -> int:
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": False,
-        "cancellationReason": None,
+        "errorMessage": cancel_intent["errorMessage"],
+        "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
         "runbookType": runbook_type,
         "correlationId": correlation_id,
