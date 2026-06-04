@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using KoreNet.Config.Options;
+using KoreNet.Common.Constants;
+using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Teams.Services;
 using Xunit;
 
@@ -8,32 +11,34 @@ namespace KoreNet.Teams.Tests.Services;
 public class TeamsRoutingPolicyTests
 {
     private readonly TeamsRoutingPolicy _routingPolicy;
-    private readonly TeamsOptions _options;
 
     public TeamsRoutingPolicyTests()
     {
-        _options = new TeamsOptions
+        var options = new TeamsOptions
         {
             Graph = new TeamsGraphOptions
             {
-                TeamId = "team-123",
-                Channels = new TeamsChannelOptions
+                TeamId = "team-123"
+            },
+            ChannelRouting = new TeamsChannelRoutingOptions
+            {
+                OpsChannelId = "channel-ops",
+                TreasuryChannelId = "channel-treasury",
+                ComplianceChannelId = "channel-compliance",
+                BankEscalationsChannelId = "channel-bank-escalations",
+                AllowedBanks = new[] { "FNB", "CAPITEC", "ABSA", "STANDARDBANK", "NEDBANK" },
+                BankChannels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                 {
-                    Ops = "channel-ops",
-                    Treasury = "channel-treasury",
-                    Compliance = "channel-compliance",
-                    BankEscalations = "channel-bank-escalations",
-                    Fnb = "channel-fnb",
-                    Capitec = "channel-capitec",
-                    Absa = "channel-absa",
-                    StandardBank = "channel-standardbank",
-                    Nedbank = "channel-nedbank"
-                },
-                AllowListBanks = new List<string> { "FNB", "CAPITEC", "ABSA", "STANDARDBANK", "NEDBANK" }
+                    ["FNB"] = "channel-fnb",
+                    ["CAPITEC"] = "channel-capitec",
+                    ["ABSA"] = "channel-absa",
+                    ["STANDARDBANK"] = "channel-standardbank",
+                    ["NEDBANK"] = "channel-nedbank"
+                }
             }
         };
 
-        _routingPolicy = new TeamsRoutingPolicy(Options.Create(_options));
+        _routingPolicy = new TeamsRoutingPolicy(Options.Create(options), NullLogger<TeamsRoutingPolicy>.Instance);
     }
 
     [Theory]
@@ -42,58 +47,68 @@ public class TeamsRoutingPolicyTests
     [InlineData("ABSA", "channel-absa")]
     [InlineData("STANDARDBANK", "channel-standardbank")]
     [InlineData("NEDBANK", "channel-nedbank")]
-    public void GetChannelForBank_ReturnsCorrectBankChannel(string bank, string expectedChannel)
+    public void GetRoutingForBankEscalation_ReturnsCorrectBankChannel(string bank, string expectedChannel)
     {
-        var result = _routingPolicy.GetChannelForBank(bank);
-        Assert.Equal(expectedChannel, result);
+        var result = _routingPolicy.GetRoutingForBankEscalation(bank);
+        Assert.Equal(expectedChannel, result.ChannelId);
+        Assert.Equal("team-123", result.TeamId);
     }
 
     [Theory]
     [InlineData("fnb", "channel-fnb")]
     [InlineData("Fnb", "channel-fnb")]
     [InlineData("capitec", "channel-capitec")]
-    public void GetChannelForBank_IsCaseInsensitive(string bank, string expectedChannel)
+    public void GetRoutingForBankEscalation_IsCaseInsensitive(string bank, string expectedChannel)
     {
-        var result = _routingPolicy.GetChannelForBank(bank);
-        Assert.Equal(expectedChannel, result);
+        var result = _routingPolicy.GetRoutingForBankEscalation(bank);
+        Assert.Equal(expectedChannel, result.ChannelId);
     }
 
     [Theory]
     [InlineData("UNKNOWN_BANK")]
     [InlineData("BARCLAYS")]
     [InlineData("")]
-    public void GetChannelForBank_ReturnsFallbackForUnknownBank(string bank)
+    public void GetRoutingForBankEscalation_ReturnsFallbackForUnknownBank(string bank)
     {
-        var result = _routingPolicy.GetChannelForBank(bank);
-        Assert.Equal("channel-bank-escalations", result);
+        var result = _routingPolicy.GetRoutingForBankEscalation(bank);
+        Assert.Equal("channel-bank-escalations", result.ChannelId);
+        Assert.False(result.IsBankSpecific);
     }
 
     [Fact]
-    public void GetOpsChannel_ReturnsOpsChannel()
+    public void GetOpsChannelRouting_ReturnsOpsChannel()
     {
-        var result = _routingPolicy.GetOpsChannel();
-        Assert.Equal("channel-ops", result);
+        var result = _routingPolicy.GetOpsChannelRouting();
+        Assert.Equal("channel-ops", result.ChannelId);
     }
 
     [Fact]
-    public void GetTreasuryChannel_ReturnsTreasuryChannel()
+    public void GetTreasuryChannelRouting_ReturnsTreasuryChannel()
     {
-        var result = _routingPolicy.GetTreasuryChannel();
-        Assert.Equal("channel-treasury", result);
+        var result = _routingPolicy.GetTreasuryChannelRouting();
+        Assert.Equal("channel-treasury", result.ChannelId);
     }
 
     [Fact]
-    public void GetComplianceChannel_ReturnsComplianceChannel()
+    public void GetComplianceChannelRouting_ReturnsComplianceChannel()
     {
-        var result = _routingPolicy.GetComplianceChannel();
-        Assert.Equal("channel-compliance", result);
+        var result = _routingPolicy.GetComplianceChannelRouting();
+        Assert.Equal("channel-compliance", result.ChannelId);
     }
 
     [Fact]
-    public void GetTeamId_ReturnsConfiguredTeamId()
+    public void GetRoutingForEvent_ComplianceEvent_RoutesComplianceChannel()
     {
-        var result = _routingPolicy.GetTeamId();
-        Assert.Equal("team-123", result);
+        var evt = new KoreNetEventDto
+        {
+            EventType = TeamsConstants.EventTypes.ComplianceHoldApplied,
+            Severity = TeamsConstants.Severity.Warn,
+            Bank = "FNB"
+        };
+
+        var result = _routingPolicy.GetRoutingForEvent(evt);
+        Assert.Equal("channel-compliance", result.ChannelId);
+        Assert.Equal("team-123", result.TeamId);
     }
 
     [Theory]

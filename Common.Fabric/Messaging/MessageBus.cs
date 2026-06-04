@@ -41,7 +41,9 @@ namespace Common.Fabric.Messaging
             //                         AdditionalConnectionStringConfigKeys so callers
             //                         that still set them keep working
             //                       env AZURE_SERVICEBUS_CONNECTION_STRING /
+            //                           AZURE_SERVICE_BUS_CONNECTION_STRING /
             //                           SERVICEBUS_CONNECTION_STRING /
+            //                           SERVICE_BUS_CONNECTION_STRING /
             //                           MessageBus__ServiceBusConnectionString /
             //                           ConnectionStrings__ServiceBus /
             //                           ServiceBus__ConnectionString
@@ -72,7 +74,9 @@ namespace Common.Fabric.Messaging
                     ConnectionStringEnvVars = new[]
                     {
                         "AZURE_SERVICEBUS_CONNECTION_STRING",
+                        "AZURE_SERVICE_BUS_CONNECTION_STRING",
                         "SERVICEBUS_CONNECTION_STRING",
+                        "SERVICE_BUS_CONNECTION_STRING",
                         "MessageBus__ServiceBusConnectionString",
                         "ConnectionStrings__ServiceBus",
                         "ServiceBus__ConnectionString",
@@ -102,7 +106,8 @@ namespace Common.Fabric.Messaging
                         + "connection string resolved). Refusing to start in offline mode outside "
                         + "of Development. Set SERVICE_BUS_NAMESPACE_FQDN (preferred) or one of "
                         + "the managed ConnectionString keys (e.g. MessageBus:ServiceBusConnectionString, "
-                        + "ConnectionStrings:ServiceBus, AZURE_SERVICEBUS_CONNECTION_STRING).";
+                        + "ConnectionStrings:ServiceBus, AZURE_SERVICEBUS_CONNECTION_STRING, "
+                        + "SERVICE_BUS_CONNECTION_STRING).";
                     logger.LogCritical(msg);
                     throw new InvalidOperationException(msg);
                 }

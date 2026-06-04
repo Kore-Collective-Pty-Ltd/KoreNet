@@ -27,6 +27,8 @@ const M365_SUPERADMINS = (process.env.M365_SUPERADMINS || '')
   .split(',')
   .map((value) => value.trim().toLowerCase())
   .filter(Boolean);
+const OMEGA_ULTRA_MODE = (process.env.OMEGA_ULTRA_MODE || 'enabled').toLowerCase() !== 'disabled';
+const OMEGA_ULTRA_VARIANT = process.env.OMEGA_ULTRA_VARIANT || 'omega_ultra_prime_infinity';
 
 const VALID_PACK_IDS = ['sarb', 'capitec', 'standard-bank', 'fnb', 'nedbank', 'absa', 'investec'];
 
@@ -56,6 +58,8 @@ const downloadLimiter = rateLimit({
 
 const users = [];
 const withdrawalRequests = [];
+const applicationRequests = [];
+const escalationRequests = [];
 
 let microsoftOpenIdCache = null;
 let microsoftOpenIdFetchedAt = 0;
@@ -205,6 +209,32 @@ const requireSuperAdmin = (req, res, next) => {
   }
   next();
 };
+
+const summarizeStatuses = (records, statusSelector = (record) => record.status) => {
+  const byStatus = records.reduce((accumulator, record) => {
+    const key = statusSelector(record) || 'unknown';
+    accumulator[key] = (accumulator[key] || 0) + 1;
+    return accumulator;
+  }, {});
+
+  return {
+    total: records.length,
+    byStatus,
+  };
+};
+
+const getOmegaUltraProfile = () => ({
+  mode: OMEGA_ULTRA_MODE ? 'enabled' : 'disabled',
+  variant: OMEGA_ULTRA_VARIANT,
+  sovereign: true,
+  capabilities: [
+    'escalation_intake',
+    'monitoring_enrichment',
+    'm365_domain_guardrail',
+    'lick_omega_ultra_variant',
+  ],
+  guardrail: 'No payment or settlement execution is performed by this service',
+});
 
 app.post('/api/auth/login', authLimiter, async (req, res) => {
   const { email, password } = req.body;
@@ -361,9 +391,56 @@ app.get('/api/admin/stats', authenticateToken, requireSuperAdmin, (req, res) => 
       totalUsers: users.length,
       totalDownloads: 0,
       welcomePacks: 7,
+      totalDragonCrownApplications: applicationRequests.length,
       totalDragonCrownRequests: withdrawalRequests.length,
     },
   });
+});
+
+app.post('/api/dragon-crown/applications', authenticateToken, (req, res) => {
+  const { applicationType, institution, requestedAmountUsdt, note } = req.body;
+
+  if (!applicationType || typeof applicationType !== 'string' || !applicationType.trim()) {
+    return res.status(400).json({ message: 'applicationType is required' });
+  }
+
+  if (!institution || typeof institution !== 'string' || !institution.trim()) {
+    return res.status(400).json({ message: 'institution is required' });
+  }
+
+  if (!requestedAmountUsdt || Number(requestedAmountUsdt) <= 0) {
+    return res.status(400).json({ message: 'requestedAmountUsdt must be a positive number' });
+  }
+
+  const applicationRecord = {
+    applicationId: `DCA-${uuidv4()}`,
+    createdAtUtc: new Date().toISOString(),
+    requestedBy: req.user.email,
+    applicationType: applicationType.trim(),
+    institution: institution.trim(),
+    requestedAmountUsdt: Number(requestedAmountUsdt),
+    note: typeof note === 'string' ? note.trim() : null,
+    status: 'submitted_pending_review',
+    sovereignStackGuardrail: 'No payment/settlement execution performed by this endpoint',
+  };
+
+  applicationRequests.unshift(applicationRecord);
+
+  return res.status(201).json({
+    message: 'Dragon Crown application submitted',
+    application: applicationRecord,
+  });
+});
+
+app.get('/api/dragon-crown/applications/mine', authenticateToken, (req, res) => {
+  const records = applicationRequests.filter((entry) => {
+    if (req.user.role === 'superadmin') {
+      return true;
+    }
+    return entry.requestedBy === req.user.email;
+  });
+
+  return res.json({ applications: records });
 });
 
 app.post('/api/dragon-crown/withdrawals', authenticateToken, (req, res) => {
@@ -418,8 +495,99 @@ app.get('/api/dragon-crown/withdrawals/mine', authenticateToken, (req, res) => {
   return res.json({ requests: records });
 });
 
+app.post('/api/dragon-crown/escalations', authenticateToken, (req, res) => {
+  const { referenceType, referenceId, severity, reason } = req.body;
+
+  const normalizedReferenceType = typeof referenceType === 'string' ? referenceType.trim().toLowerCase() : '';
+  if (!normalizedReferenceType || !['application', 'withdrawal', 'general'].includes(normalizedReferenceType)) {
+    return res.status(400).json({ message: 'referenceType must be one of: application, withdrawal, general' });
+  }
+
+  const normalizedSeverity = typeof severity === 'string' ? severity.trim().toUpperCase() : '';
+  if (!normalizedSeverity || !['L1', 'L2', 'L3', 'L4'].includes(normalizedSeverity)) {
+    return res.status(400).json({ message: 'severity must be one of: L1, L2, L3, L4' });
+  }
+
+  const normalizedReason = typeof reason === 'string' ? reason.trim() : '';
+  if (!normalizedReason) {
+    return res.status(400).json({ message: 'reason is required' });
+  }
+
+  const normalizedReferenceId = typeof referenceId === 'string' ? referenceId.trim() : '';
+  if (normalizedReferenceType !== 'general' && !normalizedReferenceId) {
+    return res.status(400).json({ message: 'referenceId is required for application and withdrawal escalations' });
+  }
+
+  const escalationRecord = {
+    escalationId: `DCE-${uuidv4()}`,
+    createdAtUtc: new Date().toISOString(),
+    requestedBy: req.user.email,
+    referenceType: normalizedReferenceType,
+    referenceId: normalizedReferenceId || null,
+    severity: normalizedSeverity,
+    reason: normalizedReason,
+    status: 'submitted_pending_review',
+    sovereignStackGuardrail: 'Escalation intake only. No payment/settlement execution performed by this endpoint',
+  };
+
+  escalationRequests.unshift(escalationRecord);
+
+  return res.status(201).json({
+    message: 'Dragon Crown escalation submitted',
+    escalation: escalationRecord,
+  });
+});
+
+app.get('/api/dragon-crown/escalations/mine', authenticateToken, (req, res) => {
+  const records = escalationRequests.filter((entry) => {
+    if (req.user.role === 'superadmin') {
+      return true;
+    }
+    return entry.requestedBy === req.user.email;
+  });
+
+  return res.json({ escalations: records });
+});
+
+app.get('/api/dragon-crown/omega-ultra-profile', authenticateToken, (req, res) => {
+  return res.json({
+    generatedAtUtc: new Date().toISOString(),
+    profile: getOmegaUltraProfile(),
+  });
+});
+
+app.get('/api/dragon-crown/monitoring', authenticateToken, requireSuperAdmin, (req, res) => {
+  const applicationsSummary = summarizeStatuses(applicationRequests);
+  const withdrawalsSummary = summarizeStatuses(withdrawalRequests);
+  const escalationsSummary = summarizeStatuses(escalationRequests);
+
+  return res.json({
+    generatedAtUtc: new Date().toISOString(),
+    monitoring: {
+      applications: {
+        ...applicationsSummary,
+        recent: applicationRequests.slice(0, 10),
+      },
+      withdrawalRequests: {
+        ...withdrawalsSummary,
+        recent: withdrawalRequests.slice(0, 10),
+      },
+      escalations: {
+        ...escalationsSummary,
+        recent: escalationRequests.slice(0, 10),
+      },
+      omegaUltra: getOmegaUltraProfile(),
+    },
+  });
+});
+
 app.get('/health', (req, res) => {
-  res.json({ status: 'healthy', version: '7.7.7', app: 'Dragon Crown / Welcome Portal API' });
+  res.json({
+    status: 'healthy',
+    version: '7.7.7',
+    app: 'Dragon Crown / Welcome Portal API',
+    omegaUltra: getOmegaUltraProfile(),
+  });
 });
 
 app.listen(PORT, () => {
