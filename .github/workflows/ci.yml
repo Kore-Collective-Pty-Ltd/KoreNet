@@ -1,11 +1,10 @@
 ﻿name: CI
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  push:
+    branches: [ main, master, 'remediation/*', 'feature/*' ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -117,7 +116,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: fs
           scan-ref: .

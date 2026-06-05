@@ -67,7 +67,7 @@ jobs:
 
       - name: Run Trivy vulnerability scanner
         continue-on-error: true
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -787,6 +787,7 @@ jobs:
 
       - name: Notification to Teams (Success)
         if: success()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
@@ -805,6 +806,7 @@ jobs:
 
       - name: Notification to Teams (Failure)
         if: failure()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
