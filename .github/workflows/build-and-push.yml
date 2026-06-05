@@ -442,9 +442,18 @@ jobs:
             
             # Check if container image exists for services that need it
             VERSION="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+
+            # Resolve image repository: prefer modules.json entry to avoid /korenet/ prefix mismatch
+            IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"$RELEASE\") | .image" modules.json 2>/dev/null || echo "")
+            if [[ -n "$IMAGE_FROM_MODULES" && "$IMAGE_FROM_MODULES" != "null" ]]; then
+              IMAGE_REPO="$IMAGE_FROM_MODULES"
+            else
+              IMAGE_REPO="${{ env.REGISTRY }}/korenet/$RELEASE"
+            fi
+
             if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse|koreid|korevalues|stripehook|koredoctor|stablecoin|lick|mesh|atomicswap|bitcoin-node|charts|common-fabric|compliance|controlcenter|docs|flashloan|flashmint|governance|isdo|keymanager|korebridge|korehq|koreledger|korenow|koreoracle|korerouter|koretunnel|korevault-master|paylockx-monitor|quest|security|smartcontract|treasury|unify)$ ]]; then
-              echo "Verifying container image exists for $RELEASE"
-              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:$VERSION > /dev/null 2>&1; then
+              echo "Verifying container image exists for $RELEASE at $IMAGE_REPO:$VERSION"
+              if ! docker manifest inspect "$IMAGE_REPO:$VERSION" > /dev/null 2>&1; then
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
               fi
             fi
@@ -454,7 +463,7 @@ jobs:
               --namespace $NAMESPACE \
               --create-namespace \
               --values $CHART_DIR/values.yaml \
-              --set image.repository=${{ env.REGISTRY }}/korenet/$RELEASE \
+              --set image.repository=$IMAGE_REPO \
               --set image.tag=$VERSION \
               --timeout 20m \
               --wait \
