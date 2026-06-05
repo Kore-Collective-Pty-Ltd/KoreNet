@@ -265,6 +265,7 @@ jobs:
     
     steps:
       - name: Send Teams notification
+        continue-on-error: true
         run: |
           STATUS="${{ needs.deploy-helm.result }}"
           if [ "$STATUS" == "success" ]; then

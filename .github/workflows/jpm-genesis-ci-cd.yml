@@ -91,6 +91,7 @@ jobs:
 
       - name: Notify Teams - Build Complete
         if: always()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
@@ -300,6 +301,7 @@ jobs:
 
       - name: Notify Teams - Deployment Complete
         if: always()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
@@ -349,6 +351,7 @@ jobs:
 
       - name: Notify Teams - Azure Resources Deployed
         if: always()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
