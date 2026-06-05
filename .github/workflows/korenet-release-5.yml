@@ -26,8 +26,8 @@ env:
   ACR_LOGIN: korenetsacr.azurecr.io
 
   # IMPORTANT: umbrella + module chart paths
-  UMBRELLA_DIR: /Infrastructure/helm/korenet-umbrella
-  MODULES_CHARTS_DIR: /Infrastructure/helm/korenet-umbrella/charts
+  UMBRELLA_DIR: Infrastructure/helm/korenet-umbrella
+  MODULES_CHARTS_DIR: Infrastructure/helm/korenet-umbrella/charts
 
   # AZURE_* secrets (as you requested)
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -257,7 +257,7 @@ jobs:
           kubectl get pods -n "${{ env.NS }}" -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
             | sort -u > running_images.txt
 
-      - name: Post-deploy: check all on target tag
+      - name: "Post-deploy: check all on target tag"
         run: |
           TAG="${{ github.event.inputs.tag || '77777.7.7' }}"
           if grep -v ":${TAG}$" running_images.txt; then
@@ -265,18 +265,8 @@ jobs:
           else
             echo "All running images are on ${TAG}"
           fi
-
-      - name: Post-deploy: check all on target tag
-        env:
-          TAG: ${{ github.event.inputs.tag || '77777.7.7' }}
-        run: |
-          if grep -v ":${TAG}$" running_images.txt; then
-            echo "::warning::Found images not on ${TAG}"
-          else
-            echo "All running images are on ${TAG}"
-          fi
     
-      - name: Post-deploy: no simulation flags
+      - name: "Post-deploy: no simulation flags"
         run: |
           kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
             | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1' \
