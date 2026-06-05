@@ -44,10 +44,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: oracle.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - koreoracle.korenet.cloud
+    - oracle.korenet.cloud
   backend:
     service:
       name: '{{ include "koreoracle.fullname" . }}'
