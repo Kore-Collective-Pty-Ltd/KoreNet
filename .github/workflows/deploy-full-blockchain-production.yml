@@ -312,6 +312,7 @@ jobs:
             "cryptohost.korenet.cloud"
             "btc.korenet.cloud"
             "globalmesh.korenet.cloud"
+            "oracle.korenet.cloud"
           )
 
           for domain in "${blockchain_domains[@]}"; do
