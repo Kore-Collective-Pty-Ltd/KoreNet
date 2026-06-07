@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using KoreNet.API.Controllers;
 
+using KoreNet.API.Models;
+
 namespace KoreNet.API.Handlers
 {
     public interface ITransferHandler
@@ -12,6 +14,8 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request);
         Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
         Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers);
+        Task<TransferResult> ProcessLickExtractionAsync(LickExtractionCommand command);
+        Task<TransferResult> ProcessFundTreasuryFromVaultAsync(FundTreasuryFromVaultCommand command);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
         Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
@@ -44,6 +48,7 @@ namespace KoreNet.API.Handlers
         public string ToAddress { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
         public TransferSignature[] Signatures { get; set; } = Array.Empty<TransferSignature>();
         public string TransferType { get; set; } = string.Empty;

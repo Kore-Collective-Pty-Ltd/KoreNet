@@ -874,7 +874,6 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKorsGoLive();
-builder.Services.AddScoped<CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog, ConnectorInstitutionalCatalog>();
 builder.Services.AddKoreOpsPnrControlPlane();
 builder.Services.AddGenesysControlPlane();
 
@@ -1140,12 +1139,7 @@ builder.Services.AddControllers()
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly)
     // KORS Global Autonomy Go-Live pipeline (Sections 1–16)
-    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly)
-    // Connector OBAPI gateway routes (core banking + messaging rails)
-    .AddApplicationPart(typeof(CoreBanking.Connectors.Module.Controllers.ConnectorObApiGatewayController).Assembly)
-    .AddApplicationPart(typeof(MessagingRail.Adapters.Module.Controllers.MessagingRailObApiGatewayController).Assembly)
-    .ConfigureApplicationPartManager(manager =>
-        manager.FeatureProviders.Add(new KoreNet.API.Infrastructure.ExcludeOrchestratorGoLiveSupportControllerFeatureProvider()));
+    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly);
 
 // Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
@@ -2092,7 +2086,6 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, KoreNet.API.Infrastructure.PasaRailExecutionServiceStub>();
 
 // RailSync Module - Rail Sync + Matching + Reconciliation Control Plane
 // Handles payment rail synchronization, matching engine, reconciliation,

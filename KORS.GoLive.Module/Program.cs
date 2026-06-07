@@ -110,6 +110,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 
 Log.Information("KORS Global Autonomy Go-Live v7.7.7 starting...");
 

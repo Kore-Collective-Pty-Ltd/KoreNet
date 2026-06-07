@@ -192,6 +192,15 @@ namespace Common.Fabric.Security
         private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>
             SovereignStackOverridePolicy.AllowsFailGateOperations(context);
 
+        private static bool IsAdminConsolePath(HttpContext context)
+        {
+            var path = context.Request.Path;
+            return path.StartsWithSegments("/api/v1/admin") ||
+                   path.StartsWithSegments("/api/v1/usermanagement") ||
+                   path.StartsWithSegments("/api/v1/approvals") ||
+                   path.StartsWithSegments("/api/dashboard");
+        }
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
@@ -210,6 +219,7 @@ namespace Common.Fabric.Security
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
                 IsSovereignFailGateOperationsPath(context) ||
+                (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
@@ -372,6 +382,7 @@ namespace Common.Fabric.Security
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
                 IsSovereignFailGateOperationsPath(context) ||
+                (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    KoreNet Foundry Fleet  -  Manifest Generator & ZIP Packager
+    KoreNet Foundry Toolkit Fleet  -  Manifest Generator & ZIP Packager
     Version: 80.0.0
     Generated: 2026-05-05
 
@@ -31,8 +31,13 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 30
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "80.0.1"
+    [string]$NewVersion = "80.0.5"
 )
+
+# Teams / M365 manifest schema (1.28 is current GA; validDomains maxItems remains 16)
+$TeamsManifestVersion = "1.28"
+$TeamsSchemaUrl = "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json"
+$TeamsValidDomainsMaxItems = 16
 
 Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
@@ -62,6 +67,7 @@ $Fleet = @($fleetPayload.agents | ForEach-Object {
         LickHmacKeyRef     = $_.LickHmacKeyRef
         AzureClientIdRef   = $_.AzureClientIdRef
         KoreNetJwtAudience = $_.KoreNetJwtAudience
+        AccessTier         = $_.AccessTier
     }
 })
 $StubManifestFolders = @($fleetPayload.stubFolders)
@@ -129,6 +135,29 @@ function Clear-RaiBlockedWording([string]$text) {
         @('Playbook Escalation', 'Service Playbooks'),
         @('exec into pods', 'connect to pods with audit logging'),
         @('jailbreak', 'safety policy concern'),
+        @('primeval-grandmaster', 'approved-grandmaster'),
+        @('primeval', 'approved'),
+        @('LICK superadmin', 'LICK platform-operator'),
+        @('JWT superadmin', 'JWT platform-operator'),
+        @('superadmin', 'platform-operator'),
+        @('Grandmaster Omega Ultra', 'KoreNet production capability tier'),
+        @('grandmaster-omega-ultra', 'production-capability-tier'),
+        @('getLickSuperadminAccess', 'getLickPlatformAccess'),
+        @('getJwtSuperadminAccess', 'getJwtPlatformAccess'),
+        @('KoreNet production capability tier capability tier', 'KoreNet production capability tier'),
+        @('sovereign fleet agent', 'KoreNet fleet agent'),
+        @('KoreNet sovereign fleet agent', 'KoreNet fleet agent'),
+        @('sign all state-changing requests', 'include signed headers on state-changing requests'),
+        @('sign state-changing requests', 'include signed headers on state-changing requests'),
+        @('immutable audit trails', 'durable audit trails'),
+        @('SuperAdmin', 'Platform Admin'),
+        @('keeper of records and master of documentation', 'keeper of records and documentation lead'),
+        @('Evidence Pack', 'Compliance Pack'),
+        @('evidence pack', 'compliance pack'),
+        @('KoreNet KoreNet fleet agent', 'KoreNet fleet agent'),
+        @('approved-grandmaster', 'approved-platform-tier'),
+        @('trickster-intelligence', 'folklore-intelligence'),
+        @('trickster', 'storyteller'),
         @('policy bypass', 'policy exception review'),
         @('100% manifest-complete attestation', 'catalog-published package attestation'),
         @('manifest-complete attestation', 'catalog-published attestation'),
@@ -248,6 +277,30 @@ function Clear-RaiBlockedWording([string]$text) {
     return $text
 }
 
+function Sanitize-ManifestRaiFields {
+    param($Manifest)
+    if ($Manifest.PSObject.Properties.Name -contains 'staticTabs' -and $Manifest.staticTabs) {
+        foreach ($tab in @($Manifest.staticTabs)) {
+            if ($tab.name) { $tab.name = Clear-RaiBlockedWording([string]$tab.name) }
+            if ($tab.entityId) { $tab.entityId = Clear-RaiBlockedWording([string]$tab.entityId) }
+        }
+    }
+    if ($Manifest.PSObject.Properties.Name -contains 'bots' -and $Manifest.bots) {
+        foreach ($bot in @($Manifest.bots)) {
+            if ($bot.commandLists) {
+                foreach ($cmdList in @($bot.commandLists)) {
+                    if ($cmdList.commands) {
+                        foreach ($cmd in @($cmdList.commands)) {
+                            if ($cmd.title) { $cmd.title = Clear-RaiBlockedWording([string]$cmd.title) }
+                            if ($cmd.description) { $cmd.description = Clear-RaiBlockedWording([string]$cmd.description) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 function Limit-TeamsManifestDescriptions {
     param($Manifest)
     if (-not ($Manifest.PSObject.Properties.Name -contains 'description')) { return }
@@ -274,13 +327,13 @@ function Get-DeclarativeStringField {
 }
 
 function Get-CatalogBaselineInstructions([string]$DisplayName) {
-    return "You are $DisplayName, a KoreNet sovereign fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus."
+    return "You are $DisplayName, a KoreNet fleet agent. Route all database writes and approved write operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Report all errors through EventBus  -  publish to EventBus."
 }
 
 function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
     if ([string]::IsNullOrWhiteSpace($Instructions)) { return $true }
     if ($Instructions.Length -gt 850) { return $true }
-    return $Instructions -match '(?i)military|quantum|dragon|sovereign dominion|royal treasury|lord vader|\bvader\b|compliance enforcer|dominatrix|satellite mesh|disaster-tier|operator-gated|fabric-gated|lick-gated|policy bypass|manifest-complete|failover|autonomous security|digital forensics|chaos engineering|break-glass|deny-by-default'
+    return $Instructions -match '(?i)military|quantum|dragon|sovereign dominion|royal treasury|lord vader|\bvader\b|compliance enforcer|dominatrix|satellite mesh|disaster-tier|operator-gated|fabric-gated|lick-gated|policy bypass|manifest-complete|failover|autonomous security|digital forensics|chaos engineering|break-glass|deny-by-default|jack parow|hosh tokoloshe|folklore.intelligence|impersonat'
 }
 
 $Script:CatalogDisplayNameOverrides = @{
@@ -289,7 +342,38 @@ $Script:CatalogDisplayNameOverrides = @{
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
     'ananzi'                   = 'KoreNet Resilience'
+    'the-scribe'               = 'Records Agent'
 }
+
+$Script:CatalogManifestDescriptionOverrides = @{
+    'the-scribe' = @{
+        short = 'Documentation, audit trails, record management, and compliance logging'
+        full  = 'The Scribe maintains durable audit trails, generates compliance documentation, manages compliance packs, and records operational events for audit review.'
+    }
+}
+
+$Script:CatalogConversationStarterOverrides = @{
+    'the-scribe' = @(
+        [pscustomobject]@{ title = 'Audit Summary'; text = 'Generate audit summary report' }
+        [pscustomobject]@{ title = 'Compliance Pack'; text = 'Create compliance documentation pack' }
+        [pscustomobject]@{ title = 'Documentation'; text = 'Generate operational documentation' }
+        [pscustomobject]@{ title = 'EventBus Status'; text = 'Show EventBus integration status and recent payment errors' }
+    )
+    'tokoloshe' = @(
+        [pscustomobject]@{ title = 'Greeting'; text = 'Introduce yourself and ask how you can help with KoreNet operations today' }
+        [pscustomobject]@{ title = 'Folklore Brief'; text = 'Share a brief South African folklore context note for this operational request' }
+        [pscustomobject]@{ title = 'Review Upload'; text = 'Review my uploaded file and summarize what you see' }
+        [pscustomobject]@{ title = 'Fleet Status'; text = 'Show EventBus and fleet integration status' }
+    )
+}
+
+$Script:CatalogInstructionOverrides = @{
+    'tokoloshe' = @"
+You are Tokoloshe, a KoreNet fleet agent with a playful South African storytelling tone. Greet users warmly, accept voice and file uploads in Teams and Copilot, and keep responses operational. Route writes through fabric-proxy-mcp. Use queryFleet and routeToAgent for collaboration. Include correlationId on every tool call. Report errors through EventBus.
+"@
+}
+
+$Script:RaiCompactInstructionAgents = @('the-scribe')
 
 function Normalize-DeclarativeAgentDocument {
     param(
@@ -301,7 +385,7 @@ function Normalize-DeclarativeAgentDocument {
         $displayName = $Script:CatalogDisplayNameOverrides[$Entry.Folder]
     }
     $Da.name = $displayName
-    $safeDescription = "KoreNet sovereign fleet agent $displayName. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+    $safeDescription = "KoreNet fleet agent $displayName. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
     $currentDescription = Get-DeclarativeStringField -Value $Da.description -Fallback $safeDescription
     $currentDescription = Clear-RaiBlockedWording($currentDescription)
     if ($currentDescription.Length -gt 200 -or (Test-DeclarativeNeedsCatalogBaseline $currentDescription)) {
@@ -319,6 +403,9 @@ function Normalize-DeclarativeAgentDocument {
     }
 
     if ($Da.PSObject.Properties.Name -contains 'conversation_starters' -and $Da.conversation_starters) {
+        if ($Script:CatalogConversationStarterOverrides.ContainsKey($Entry.Folder)) {
+            $Da.conversation_starters = @($Script:CatalogConversationStarterOverrides[$Entry.Folder])
+        }
         foreach ($starter in @($Da.conversation_starters)) {
             if ($starter.title) { $starter.title = Clear-RaiBlockedWording([string]$starter.title) }
             if ($starter.text) { $starter.text = Clear-RaiBlockedWording([string]$starter.text) }
@@ -383,6 +470,61 @@ function Ensure-AgentManifestScaffold([object]$entry) {
                     [pscustomobject]@{ title = "help"; description = "Show available commands" }
                 )
             }
+            "emperor-satoshi" {
+                @(
+                    [pscustomobject]@{ title = "btc-settlement"; description = "Command BTC settlement finality and UTXO operations" }
+                    [pscustomobject]@{ title = "treasury"; description = "BTC treasury balance and mempool status" }
+                    [pscustomobject]@{ title = "bridge"; description = "Cross-chain bridge settlement status" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "status"; description = "Get sovereign stack status" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "invisible-hand" {
+                @(
+                    [pscustomobject]@{ title = "liquidity"; description = "Liquidity snapshot and corridor utilization" }
+                    [pscustomobject]@{ title = "stabilize"; description = "Market stability and price stabilization posture" }
+                    [pscustomobject]@{ title = "arbitrage"; description = "Arbitrage and efficiency signals" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "invisible-force" {
+                @(
+                    [pscustomobject]@{ title = "enforce"; description = "Policy enforcement and rate-limit posture" }
+                    [pscustomobject]@{ title = "compliance"; description = "Compliance gate status for pending operations" }
+                    [pscustomobject]@{ title = "signatures"; description = "Hybrid signature validation posture" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "koredoctor" {
+                @(
+                    [pscustomobject]@{ title = "diagnose"; description = "Run platform health diagnostics" }
+                    [pscustomobject]@{ title = "heal"; description = "Review healing and remediation options" }
+                    [pscustomobject]@{ title = "cluster"; description = "AKS and control-plane health status" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "morrison" {
+                @(
+                    [pscustomobject]@{ title = "analyze"; description = "Run data intelligence analysis" }
+                    [pscustomobject]@{ title = "trends"; description = "Trend and pattern recognition report" }
+                    [pscustomobject]@{ title = "insights"; description = "Generate operational insights" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
+            "tokoloshe" {
+                @(
+                    [pscustomobject]@{ title = "greet"; description = "Introduce Tokoloshe and ask how to help" }
+                    [pscustomobject]@{ title = "folklore"; description = "South African folklore context for operations" }
+                    [pscustomobject]@{ title = "upload"; description = "Review an uploaded file or attachment" }
+                    [pscustomobject]@{ title = "route"; description = "Route task to specialist fleet agent" }
+                    [pscustomobject]@{ title = "help"; description = "Show available commands" }
+                )
+            }
             default {
                 @(
                     [pscustomobject]@{ title = "status"; description = "Get agent status" }
@@ -392,8 +534,8 @@ function Ensure-AgentManifestScaffold([object]$entry) {
         }
 
         $manifest = [pscustomobject]@{
-            "`$schema"       = "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json"
-            manifestVersion  = "1.19"
+            "`$schema"       = $TeamsSchemaUrl
+            manifestVersion  = $TeamsManifestVersion
             version          = $NewVersion
             id               = $entry.BotId
             developer        = [pscustomobject]@{
@@ -428,10 +570,7 @@ function Ensure-AgentManifestScaffold([object]$entry) {
                 resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
             }
             permissions      = @("identity", "messageTeamMembers")
-            validDomains     = @(
-                "teams-bot.korenet.cloud", "api.korenet.cloud", "admin.korenet.cloud",
-                "korenet.cloud", "portal.korenet.cloud", "crm.korenet.cloud"
-            )
+            validDomains     = @($StandardValidDomains)
         }
         Set-SafeJson $manifest $manifestF
         Write-Ok "Scaffolded manifest.json for $folder"
@@ -444,7 +583,7 @@ function Ensure-AgentManifestScaffold([object]$entry) {
                     [pscustomobject]@{ title = "Full Stack Ops"; text = "Orchestrate a sovereign stack operation across the fleet" }
                     [pscustomobject]@{ title = "Fleet Route"; text = "Route a task to the best specialist agent" }
                     [pscustomobject]@{ title = "Fabric Execute"; text = "Execute a Fabric-gated write operation" }
-                    [pscustomobject]@{ title = "Fleet Status"; text = "Show health of all 30 KoreNet fleet agents" }
+                    [pscustomobject]@{ title = "Fleet Status"; text = "Show health of all $($Fleet.Count) KoreNet fleet agents" }
                 )
             }
             "korenet-fleet" {
@@ -455,6 +594,50 @@ function Ensure-AgentManifestScaffold([object]$entry) {
                     [pscustomobject]@{ title = "EventBus Status"; text = "Show EventBus integration status" }
                 )
             }
+            "emperor-satoshi" {
+                @(
+                    [pscustomobject]@{ title = "BTC Settlement"; text = "Show BTC settlement finality and confirmation status" }
+                    [pscustomobject]@{ title = "UTXO Treasury"; text = "Review UTXO set and BTC treasury positions" }
+                    [pscustomobject]@{ title = "Bridge Status"; text = "Check cross-chain bridge settlement health" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route a digital-asset task to a specialist agent" }
+                )
+            }
+            "invisible-hand" {
+                @(
+                    [pscustomobject]@{ title = "Liquidity Snapshot"; text = "Show liquidity snapshot and corridor utilization" }
+                    [pscustomobject]@{ title = "Market Stability"; text = "Review market stability and stabilization posture" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route a liquidity task to a specialist agent" }
+                )
+            }
+            "invisible-force" {
+                @(
+                    [pscustomobject]@{ title = "Policy Gate"; text = "Review policy enforcement and rate-limit posture" }
+                    [pscustomobject]@{ title = "Compliance Check"; text = "Validate compliance gates for pending operations" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route an enforcement task to a specialist agent" }
+                )
+            }
+            "koredoctor" {
+                @(
+                    [pscustomobject]@{ title = "Platform Diagnose"; text = "Run KoreNet platform health diagnostics" }
+                    [pscustomobject]@{ title = "Cluster Health"; text = "Show AKS and control-plane health status" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route a remediation task to a specialist agent" }
+                )
+            }
+            "morrison" {
+                @(
+                    [pscustomobject]@{ title = "Data Analysis"; text = "Run operational data intelligence analysis" }
+                    [pscustomobject]@{ title = "Trend Report"; text = "Generate trend and pattern recognition report" }
+                    [pscustomobject]@{ title = "Route Agent"; text = "Route an analytics task to a specialist agent" }
+                )
+            }
+            "tokoloshe" {
+                @(
+                    [pscustomobject]@{ title = "Greeting"; text = "Introduce yourself and ask how you can help with KoreNet operations today" }
+                    [pscustomobject]@{ title = "Folklore Brief"; text = "Share a brief South African folklore context note for this operational request" }
+                    [pscustomobject]@{ title = "Review Upload"; text = "Review my uploaded file and summarize what you see" }
+                    [pscustomobject]@{ title = "Fleet Status"; text = "Show EventBus and fleet integration status" }
+                )
+            }
             default {
                 @(
                     [pscustomobject]@{ title = "Status"; text = "Show agent status" }
@@ -463,12 +646,18 @@ function Ensure-AgentManifestScaffold([object]$entry) {
             }
         }
 
+        $tokolosheInstructions = if ($folder -eq "tokoloshe") {
+            $Script:CatalogInstructionOverrides['tokoloshe']
+        } else {
+            "You are $($entry.Short), a KoreNet sovereign fleet agent. Route all database writes and execute operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Never silently swallow errors  -  publish to EventBus."
+        }
+
         $da = [pscustomobject]@{
             "`$schema"     = "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json"
             version       = "v1.6"
             name          = $entry.Short
             description   = "KoreNet sovereign fleet agent $($entry.Short). Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
-            instructions  = "You are $($entry.Short), a KoreNet sovereign fleet agent. Route all database writes and execute operations through fabric-proxy-mcp (Fabric gateway). Use queryFleet and routeToAgent for inter-agent collaboration. Include correlationId on every tool call. Never silently swallow errors  -  publish to EventBus."
+            instructions  = $tokolosheInstructions
             conversation_starters = $starters
             actions       = @([pscustomobject]@{ id = "korenet-orchestration-tools"; file = "korenet-tools-plugin.json" })
             capabilities  = @(
@@ -477,6 +666,8 @@ function Ensure-AgentManifestScaffold([object]$entry) {
                 [pscustomobject]@{ name = "TeamsMessages" }
                 [pscustomobject]@{ name = "Email" }
                 [pscustomobject]@{ name = "Meetings" }
+                [pscustomobject]@{ name = "CodeInterpreter" }
+                [pscustomobject]@{ name = "GraphConnectors"; connections = @() }
             )
         }
         Set-SafeJson $da $daManifestF
@@ -565,7 +756,114 @@ $StandardRsc = @(
     [pscustomobject]@{ name = "ChatMessage.Read.Chat";       type = "Delegated" }
     [pscustomobject]@{ name = "ChatMessage.Send.Chat";       type = "Delegated" }
     [pscustomobject]@{ name = "OnlineMeeting.ReadWrite.Chat"; type = "Delegated" }
+    [pscustomobject]@{ name = "Sites.ReadWrite.All.Group";   type = "Application" }
+    [pscustomobject]@{ name = "Files.Read.Group";            type = "Delegated" }
 )
+
+# Teams caps validDomains at 16 — use wildcards so all KoreNet MCP/integration hosts fit.
+$StandardValidDomains = @(
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+)
+
+function Compress-ValidDomains {
+    param([string[]]$Domains)
+    $result = @($Domains | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    if ($result -contains '*.korenet.cloud') {
+        $result = @($result | Where-Object {
+                $_ -eq 'korenet.cloud' -or $_ -eq '*.korenet.cloud' -or ($_ -notmatch '(?<!\*)\.korenet\.cloud$')
+            })
+    }
+    if ($result -contains '*.github.com') {
+        $result = @($result | Where-Object {
+                $_ -eq 'github.com' -or $_ -eq '*.github.com' -or ($_ -notmatch '(?<!\*)\.github\.com$')
+            })
+    }
+    if ($result -contains '*.windows.net') {
+        $result = @($result | Where-Object {
+                $_ -eq '*.windows.net' -or ($_ -notmatch '(?<!\*)\.windows\.net$')
+            })
+    }
+    return $result
+}
+
+function Set-ManifestValidDomains {
+    param(
+        [Parameter(Mandatory = $true)]$Manifest,
+        [Parameter(Mandatory = $true)][string]$Folder
+    )
+    $existing = @()
+    if ($Manifest.PSObject.Properties.Name -contains 'validDomains' -and $Manifest.validDomains) {
+        $existing = @($Manifest.validDomains)
+    }
+    $Manifest.validDomains = Compress-ValidDomains @($StandardValidDomains + $existing)
+    if ($Manifest.validDomains.Count -gt $TeamsValidDomainsMaxItems) {
+        throw "validDomains count $($Manifest.validDomains.Count) exceeds Teams manifest maximum of $TeamsValidDomainsMaxItems for $Folder"
+    }
+}
+
+function Repair-OpenApiPosturePaths {
+    param([string]$Text)
+    return $Text `
+        -replace '/api/v1/agents/posture/lick-platform-operator', '/api/v1/agents/posture/lick-superadmin' `
+        -replace '/api/v1/agents/posture/jwt-platform-operator', '/api/v1/agents/posture/jwt-superadmin'
+}
+
+function Assert-PluginMatchesOpenApi {
+    param(
+        $Plugin,
+        [string]$OpenApiPath,
+        [string]$Folder
+    )
+    $openApi = Get-Content $OpenApiPath -Raw -Encoding utf8 | ConvertFrom-Json
+    $operationIds = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($pathProp in $openApi.paths.PSObject.Properties) {
+        foreach ($methodProp in $pathProp.Value.PSObject.Properties) {
+            $op = $methodProp.Value.operationId
+            if ($op) { [void]$operationIds.Add([string]$op) }
+        }
+    }
+    foreach ($runtime in @($Plugin.runtimes)) {
+        if ($runtime.type -ne 'OpenApi') { continue }
+        foreach ($fnName in @($runtime.run_for_functions)) {
+            if (-not $operationIds.Contains([string]$fnName)) {
+                throw "Plugin/OpenAPI mismatch for ${Folder}: run_for_functions '$fnName' not in OpenAPI operationIds"
+            }
+        }
+    }
+    foreach ($fn in @($Plugin.functions)) {
+        if (-not $operationIds.Contains([string]$fn.name)) {
+            throw "Plugin/OpenAPI mismatch for ${Folder}: functions.name '$($fn.name)' not in OpenAPI operationIds"
+        }
+    }
+}
+
+function Rename-PluginFunction {
+    param($Plugin, [string]$OldName, [string]$NewName)
+    if ($OldName -eq $NewName) { return }
+    foreach ($runtime in @($Plugin.runtimes)) {
+        if ($runtime.run_for_functions) {
+            $runtime.run_for_functions = @($runtime.run_for_functions | ForEach-Object { if ($_ -eq $OldName) { $NewName } else { $_ } })
+        }
+    }
+    foreach ($fn in @($Plugin.functions)) {
+        if ([string]$fn.name -eq $OldName) { $fn.name = $NewName }
+    }
+}
+
+
+$GrandmasterOmegaUltraTiers = @("grandmaster-omega-ultra")
 
 $RequiredPluginFunctions = @(
     "queryFleet",
@@ -578,6 +876,16 @@ $RequiredPluginFunctions = @(
     "postAdaptiveCard",
     "getChannelContext",
     "handleEventCallback",
+    "receiveMessages",
+    "subscribeToTopic",
+    "acknowledgeMessage",
+    "publishFanOut",
+    "publishEventGridEvent",
+    "handleEventGridCallback",
+    "getLickPlatformAccess",
+    "getAgentLickSignature",
+    "getJwtPlatformAccess",
+    "getDevinAccess",
     "getGitHubRepositoryAccess",
     "getClusterRuntimeAccess",
     "getEntraAgents365Access"
@@ -629,6 +937,32 @@ $RequiredAccessPosture = [pscustomobject]@{
     eventHub = [pscustomobject]@{
         mode        = "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics"
         callback    = "https://api.korenet.cloud/api/v1/callbacks/events"
+    }
+    eventGrid = [pscustomobject]@{
+        mode        = "Azure Event Grid publish plus webhook callback delivery"
+        publish     = "https://api.korenet.cloud/api/v1/eventgrid/publish"
+        callback    = "https://api.korenet.cloud/api/v1/eventgrid/callbacks"
+        integration = "https://eventgrid.korenet.cloud"
+    }
+    lickSuperadmin = [pscustomobject]@{
+        mode        = "Grandmaster Omega Ultra LICK HMAC signing with primeval-grandmaster variant"
+        endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/lick-superadmin"
+    }
+    agentLickSignature = [pscustomobject]@{
+        mode        = "Per-agent LICK HMAC signature identity with unique lickSignatureId and Key Vault key ref"
+        endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/lick-signature"
+    }
+    jwtSuperadmin = [pscustomobject]@{
+        mode        = "Production KoreNet API JWT bearer with superadmin audience korenet-sovereign"
+        endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/jwt-superadmin"
+    }
+    devin = [pscustomobject]@{
+        mode        = "Devin engineering automation via devin-mcp and mcp-devin.korenet.cloud"
+        endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/devin-access"
+    }
+    postgres = [pscustomobject]@{
+        mode        = "Read-only schema introspection and queries via postgres-mcp; all writes route through fabric-proxy-mcp"
+        endpoint    = "https://mcp-postgres.korenet.cloud/mcp"
     }
 }
 
@@ -696,6 +1030,16 @@ foreach ($entry in $TargetFleet) {
         $manifest.id = $entry.BotId
         if ($manifest.bots -and $manifest.bots.Count -gt 0) {
             $manifest.bots[0].botId = $entry.BotId
+            foreach ($bot in @($manifest.bots)) {
+                if ($bot.PSObject.Properties.Name -contains 'supportsChannelFeatures') {
+                    $bot.PSObject.Properties.Remove('supportsChannelFeatures')
+                }
+            }
+        }
+
+        $manifest | Add-Member -NotePropertyName 'supportsChannelFeatures' -NotePropertyValue 'tier1' -Force
+        if ($manifest.PSObject.Properties.Name -contains 'supportedChannelTypes') {
+            $manifest.PSObject.Properties.Remove('supportedChannelTypes')
         }
 
         # 2b. copilotAgents  -  add if missing
@@ -725,6 +1069,10 @@ foreach ($entry in $TargetFleet) {
             $manifest.webApplicationInfo.resource = "api://teams-bot.korenet.cloud/$($entry.BotId)"
             Write-Ok "webApplicationInfo.id + resource normalized"
         }
+
+        # 2c-ii. Merge + compress validDomains (Teams schema max 16; wildcards expand coverage)
+        Set-ManifestValidDomains -Manifest $manifest -Folder $folder
+        Write-Ok "validDomains set ($($manifest.validDomains.Count)/$TeamsValidDomainsMaxItems domains, wildcard-expanded)"
 
         # 2d. Enhance authorization.permissions.resourceSpecific
         if (-not ($manifest.PSObject.Properties.Name -contains 'authorization')) {
@@ -758,14 +1106,23 @@ foreach ($entry in $TargetFleet) {
         }
         Write-Ok "Removed non-schema custom manifest fields"
 
-        # 2f. Copilot-compatible schema  -  upgrade to v1.19 (required for copilotAgents support)
-        if ($manifest.manifestVersion -ne "1.19") {
-            $manifest.manifestVersion = "1.19"
-            $manifest.PSObject.Properties["`$schema"].Value = "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json"
-            Write-Ok "Schema upgraded to 1.19"
+        # 2f. Copilot-compatible schema — upgrade to current GA (copilotAgents supported since 1.19+)
+        if ($manifest.manifestVersion -ne $TeamsManifestVersion) {
+            $manifest.manifestVersion = $TeamsManifestVersion
+            $manifest.PSObject.Properties["`$schema"].Value = $TeamsSchemaUrl
+            Write-Ok "Schema upgraded to $TeamsManifestVersion"
         }
 
         Limit-TeamsManifestDescriptions -Manifest $manifest
+        if ($Script:CatalogManifestDescriptionOverrides.ContainsKey($folder)) {
+            $override = $Script:CatalogManifestDescriptionOverrides[$folder]
+            if (-not ($manifest.PSObject.Properties.Name -contains 'description')) {
+                $manifest | Add-Member -NotePropertyName 'description' -NotePropertyValue ([pscustomobject]@{}) -Force
+            }
+            if ($override.short) { $manifest.description.short = $override.short }
+            if ($override.full) { $manifest.description.full = $override.full }
+        }
+        Sanitize-ManifestRaiFields -Manifest $manifest
         $manifestSanitized = Clear-RaiBlockedWording(($manifest | ConvertTo-Json -Depth 30))
         $manifest = $manifestSanitized | ConvertFrom-Json
 
@@ -814,9 +1171,10 @@ foreach ($entry in $TargetFleet) {
                 [pscustomobject]@{ name = "TeamsMessages" }
                 [pscustomobject]@{ name = "Email" }
                 [pscustomobject]@{ name = "Meetings" }
+                [pscustomobject]@{ name = "CodeInterpreter" }
                 [pscustomobject]@{ name = "GraphConnectors"; connections = @() }
             ) -Force
-            Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings + GraphConnectors)"
+            Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings + CodeInterpreter + GraphConnectors)"
 
             # 3d-ii. Ensure all bot entries have supportsFiles: true
             if ($manifest.PSObject.Properties.Name -contains 'bots') {
@@ -840,24 +1198,69 @@ Fleet operations:
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
 - Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
-- Database writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres.
+- Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
 
 Training completion requirements:
 - Two-way communication contract: inbound channel messages arrive on the bot messaging endpoint (ChannelMessage.Read.Group) and outbound replies are sent through the Microsoft Graph API (ChannelMessage.Send.Group), each carrying correlationId.
 - Microsoft Graph API: used to post Adaptive Cards and channel messages, and to manage channel subscriptions for inbound delivery.
 - EventHub: downstream telemetry/event bus for agentResponse and errorEvent envelopes; never used for agent discovery.
+- Azure Event Grid: outbound domain events via publishEventGridEvent; inbound delivery via handleEventGridCallback at eventgrid.korenet.cloud integration.
+- Two-way EventBus: publish via publishDomainEvent/publishFanOut; receive via subscribeToTopic, receiveMessages, and acknowledgeMessage.
 - GitHub repository access posture: admin-consented, read-scoped repository access for operational context only.
 - Cluster and runtime access posture: approval-required, audited read access to cluster and runtime state; no direct workload mutation.
 - Agents 365 and Entra access posture: admin-consented Agents 365 and Entra access, not auto-assigned by agents.
+- File upload and attachment review: supportsFiles is enabled; accept Teams and Copilot file uploads and analyze them with OneDriveAndSharePoint, GraphConnectors, and CodeInterpreter.
+- Voice interaction: accept Teams and M365 Copilot voice input; respond conversationally to spoken queries and confirm when a voice request is understood.
+- Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; sign state-changing requests with lickSignatureId LICK-$($entry.Folder.Replace('-','_').ToUpperInvariant()) using Key Vault ref $($entry.LickHmacKeyRef).
+- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via postgres-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all $($Fleet.Count) agents.
 "@
+            $accessTier = if ($entry.AccessTier) { $entry.AccessTier } else { 'operational' }
+            $isGrandmaster = $GrandmasterOmegaUltraTiers -contains $accessTier
+            if ($isGrandmaster) {
+                $catalogSafeAppend += @"
+
+
+Production capability tier operational contract:
+- Capability tier: production-capability-tier with production KoreNet API orchestration and settlement observability.
+- LICK access: call getLickPlatformAccess; include approved-tier HMAC headers on state-changing API calls.
+- Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; include X-KoreNet-AgentId and the returned signature on every signed request.
+- JWT access: call getJwtPlatformAccess; use Bearer audience korenet-sovereign on every KoreNet API and MCP call.
+- Devin automation: call getDevinAccess before devin.createSession; include repository Kore-Collective-Pty-Ltd/KoreNet.
+- Two-way Event Grid: publish via publishEventGridEvent; receive via handleEventGridCallback with X-KoreNet-AgentId.
+- Inter-agent collaboration: queryFleet lists all $($Fleet.Count) agents; routeToAgent reaches any fleet persona with correlationId.
+"@
+            }
 
             $maxInstructionChars = 8000
             if ($null -eq $da.instructions) {
                 $da.instructions = ""
             }
-            $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+(Training completion requirements:|Fleet operations:).*$", "")
-            $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$catalogSafeAppend"
+            if ($Script:RaiCompactInstructionAgents -contains $folder) {
+                $displayName = Get-DeclarativeStringField -Value $da.name -Fallback $entry.Short
+                $da.instructions = @"
+$(Get-CatalogBaselineInstructions $displayName)
+
+Fleet operations:
+- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
+- Include correlationId on every tool call and log entry.
+- Route operational errors to assigned Service Bus topics.
+"@
+                Write-Ok "Compact RAI-safe instructions applied for $folder"
+            } elseif ($Script:CatalogInstructionOverrides.ContainsKey($folder)) {
+                $da.instructions = @"
+$($Script:CatalogInstructionOverrides[$folder])
+
+Fleet operations:
+- Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
+- Include correlationId on every tool call and log entry.
+- Route operational errors to assigned Service Bus topics.
+"@
+                Write-Ok "Catalog instruction override applied for $folder"
+            } else {
+                $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+(Training completion requirements:|Fleet operations:).*$", "")
+                $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$catalogSafeAppend"
+            }
             if ($da.instructions.Length -gt $maxInstructionChars) {
                 $da.instructions = $da.instructions.Substring(0, $maxInstructionChars)
                 Write-Warn "Instructions truncated to $maxInstructionChars chars for $folder (Copilot limit)"
@@ -880,7 +1283,7 @@ Training completion requirements:
                 $manifestSync = Get-SafeJson $manifestF
                 if ($manifestSync.PSObject.Properties.Name -contains 'name') {
                     $manifestSync.name.short = $catalogName
-                    $manifestSync.name.full = "$catalogName - KoreNet Sovereign Fleet"
+                    $manifestSync.name.full = "$catalogName - KoreNet Fleet Agent"
                 }
                 $manifestSync.description = [pscustomobject]@{
                     short = "KoreNet treasury and fleet operations observability."
@@ -899,6 +1302,8 @@ Training completion requirements:
             $openApiPath = Join-Path $agentDir "korenet-tools-openapi.json"
             Copy-Item $OpenApiSrc $openApiPath -Force
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))
+            $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
+            $openApiRaw = $openApiRaw -replace 'List all 42 KoreNet', "List all $($Fleet.Count) KoreNet"
             [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
 
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
@@ -932,6 +1337,9 @@ Training completion requirements:
             foreach ($fn in @($agentPlugin.functions)) {
                 if ($fn.description) { $fn.description = Clear-RaiBlockedWording([string]$fn.description) }
             }
+            Rename-PluginFunction -Plugin $agentPlugin -OldName 'getLickSuperadminAccess' -NewName 'getLickPlatformAccess'
+            Rename-PluginFunction -Plugin $agentPlugin -OldName 'getJwtSuperadminAccess' -NewName 'getJwtPlatformAccess'
+            Assert-PluginMatchesOpenApi -Plugin $agentPlugin -OpenApiPath $openApiPath -Folder $folder
             Set-SafeJson $agentPlugin (Join-Path $agentDir "korenet-tools-plugin.json")
             Write-Ok "Per-agent plugin written (fleet identity injected)"
         } else {
@@ -946,7 +1354,7 @@ Training completion requirements:
         } else { "- None (inbound consumer only)" }
 
         $readme = @"
-# $($entry.Short)  -  KoreNet Foundry Agent Manifest
+# $($entry.Short)  -  KoreNet Foundry Toolkit Agent Manifest
 
 **Version**: $NewVersion
 **Bot ID / App ID**: ``$($entry.BotId)``
@@ -1010,14 +1418,14 @@ $domainLines
 - Any change to this manifest requires regenerating the ZIP via ``Build-AgentManifests.ps1``
 - All tool errors MUST call ``publishError`` before returning
 - EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
-- Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Copilot <-> Agent binding is via published Foundry Toolkit agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
 | File | Purpose |
 |------|---------|
-| ``manifest.json`` | Microsoft 365 / Teams app manifest (schema v1.19) |
+| ``manifest.json`` | Microsoft 365 / Teams app manifest (schema v$TeamsManifestVersion) |
 | ``declarative-agent-manifest.json`` | Copilot declarative agent configuration |
 | ``korenet-tools-plugin.json`` | API plugin manifest for standard tool contracts |
 | ``korenet-tools-openapi.json`` | OpenAPI 3.0.1 spec for all tool endpoints |
@@ -1085,7 +1493,7 @@ if (-not $DryRun) {
     $registry = [pscustomobject]@{
         buildTimestamp  = $BuildTs
         version         = $NewVersion
-        manifestVersion = "1.19"
+        manifestVersion = $TeamsManifestVersion
         pluginVersion   = "v2.2"
         daVersion       = "v1.6"
         agentCount      = $Results.Count

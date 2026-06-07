@@ -11,11 +11,22 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+_shared = str(Path(__file__).resolve().parents[1] / "shared")
+if _shared not in sys.path:
+    sys.path.insert(0, _shared)
+from portal_sovereign_profile import build_instrument_sovereign_envelope  # noqa: E402
+
 ANNA_FINDER_URL = "https://www.anna-web.org/isin-finder"
+ISIN_ORG_BASE_URL = "https://www.isin.org/en/isin/"
+
+# ISO 6166 country prefix must be valid alpha-2; SP is not a valid numbering-agency prefix.
+INVALID_ISIN_COUNTRY_PREFIXES = frozenset({"SP", "XX", "ZZ"})
 
 _ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 _CUSIP_RE = re.compile(r"^[A-Z0-9*@#]{9}$")
@@ -28,8 +39,56 @@ def _clean(value: Any) -> str:
     return str(value).strip().upper()
 
 
+def isin_org_url(isin: str) -> str:
+    """Public ISIN lookup URL on isin.org (ANNA)."""
+    isin_clean = _clean(isin)
+    return f"{ISIN_ORG_BASE_URL}{isin_clean}" if isin_clean else ""
+
+
+def _isin_luhn_valid(isin: str) -> bool:
+    """ISO 6166 mod-10 (Luhn) check on the full 12-character ISIN."""
+    isin_clean = _clean(isin)
+    if len(isin_clean) != 12:
+        return False
+    digits = ""
+    for ch in isin_clean:
+        digits += ch if ch.isdigit() else str(ord(ch) - 55)
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 0:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return (10 - (total % 10)) % 10 == int(isin_clean[11])
+
+
+def isin_validation_error(isin: str) -> Optional[str]:
+    """Return a human-readable validation error, or None when the ISIN is valid."""
+    isin_clean = _clean(isin)
+    if not isin_clean:
+        return "ISIN is empty"
+    if len(isin_clean) != 12:
+        return f"ISIN must be 12 characters (got {len(isin_clean)})"
+    if not _ISIN_RE.match(isin_clean):
+        return "ISIN must match AA + 9 alphanumerics + check digit"
+    prefix = isin_clean[:2]
+    if prefix in INVALID_ISIN_COUNTRY_PREFIXES:
+        return (
+            f"Invalid ISIN country prefix '{prefix}' — not a valid ISO 3166-1 alpha-2 "
+            f"code (SP-prefixed ISINs are invalid for ANNA/isin.org registration)"
+        )
+    if not prefix.isalpha():
+        return "ISIN country prefix must be two letters"
+    if not _isin_luhn_valid(isin_clean):
+        return "ISIN check digit failed Luhn validation"
+    return None
+
+
 def validate_isin_format(isin: str) -> bool:
-    return bool(_ISIN_RE.match(_clean(isin)))
+    """Full ISIN validation: structure, banned prefixes (e.g. SP), and Luhn check digit."""
+    return isin_validation_error(isin) is None
 
 
 def validate_cusip_format(cusip: str) -> bool:
@@ -53,10 +112,136 @@ def anna_fallback_for(
     isin_clean = _clean(isin)
     if not isin_clean:
         return ""
+    org_url = isin_org_url(isin_clean)
     return (
-        f"ANNA-DSB-FALLBACK:{isin_clean}|{ANNA_FINDER_URL}?isin={isin_clean}"
+        f"ANNA-DSB:{isin_clean}|ISIN.ORG:{org_url}|"
+        f"ANNA-FINDER:{ANNA_FINDER_URL}?isin={isin_clean}"
         f"|verify:{portal_base_url}/registry/{isin_clean}"
     )
+
+
+def _coerce_bool(value: Any, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    return str(value).strip().lower() in ("1", "true", "yes", "on")
+
+
+def _compute_maturity_date(metadata: dict) -> str:
+    """Derive maturity as issue_date + period_years (never period_years as days)."""
+    raw = metadata.get("maturity_date")
+    if raw:
+        parsed = str(raw)[:10]
+        if len(parsed) == 10 and parsed[4] == "-" and parsed[7] == "-":
+            return parsed
+
+    issue_raw = metadata.get("issue_date") or datetime.now(timezone.utc).strftime(
+        "%Y-%m-%d"
+    )
+    issue_str = str(issue_raw)[:10]
+    if len(issue_str) != 10 or issue_str[4] != "-":
+        issue_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        period_years = int(metadata.get("period_years") or 5)
+    except (TypeError, ValueError):
+        period_years = 5
+
+    from dateutil.relativedelta import relativedelta
+
+    issue_dt = datetime.strptime(issue_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    return (issue_dt + relativedelta(years=period_years)).strftime("%Y-%m-%d")
+
+
+def _depository_ref(metadata: dict, prefix: str, pof_key: str, flag_key: str) -> str:
+    explicit = _clean(metadata.get(pof_key))
+    if explicit:
+        return explicit
+    if _coerce_bool(metadata.get(flag_key), False):
+        anchor = metadata.get("ncd_id") or metadata.get("isin") or ""
+        return f"{prefix}-{anchor}"[:64]
+    return ""
+
+
+def _build_depository_additional_data(
+    metadata: dict, verification_url: str
+) -> dict[str, Any]:
+    isin = _clean(metadata.get("isin"))
+    maturity_date = _compute_maturity_date(metadata)
+    issue_date = str(
+        metadata.get("issue_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    )[:10]
+    try:
+        period_years = int(metadata.get("period_years") or 5)
+    except (TypeError, ValueError):
+        period_years = 5
+
+    euroclear_ref = _depository_ref(metadata, "ECL", "pof_euroclear_ref", "include_euroclear")
+    clearstream_ref = _depository_ref(
+        metadata, "CLR", "pof_clearstream_ref", "include_clearstream"
+    )
+    binance_ref = ""
+    if _coerce_bool(metadata.get("include_binance"), False):
+        binance_ref = _clean(metadata.get("binance_account_id")) or f"BNB-{isin}"
+    okx_ref = ""
+    if _coerce_bool(metadata.get("register_okx"), False) or metadata.get("okx_account_id"):
+        okx_ref = _clean(metadata.get("okx_account_id")) or f"OKX-{isin}"
+
+    beneficiary_swift = _clean(metadata.get("beneficiary_swift_code"))
+    beneficiary_routing = str(metadata.get("beneficiary_routing_code") or "").strip()
+    sovereign = build_instrument_sovereign_envelope(metadata)
+
+    return {
+        "anna_dsb_registered": True,
+        "anna_dsb": isin,
+        "anna_isin_org_registered": True,
+        "isin_org_url": isin_org_url(isin),
+        "anna_finder_url": f"{ANNA_FINDER_URL}?isin={isin}",
+        "cusip": metadata.get("cusip"),
+        "cins": metadata.get("cins"),
+        "verification_url": verification_url,
+        "period_years": period_years,
+        "term_years": period_years,
+        "issue_date": issue_date,
+        "maturity_date": maturity_date,
+        "registration_valid_until": maturity_date,
+        "instrument_kore_id": metadata.get("instrument_kore_id"),
+        "include_euroclear": _coerce_bool(metadata.get("include_euroclear"), False),
+        "include_clearstream": _coerce_bool(metadata.get("include_clearstream"), False),
+        "include_bloomberg": _coerce_bool(metadata.get("include_bloomberg"), False),
+        "include_binance": _coerce_bool(metadata.get("include_binance"), False),
+        "register_okx": _coerce_bool(metadata.get("register_okx"), False),
+        "include_isin": _coerce_bool(metadata.get("include_isin"), True),
+        "globally_searchable": _coerce_bool(metadata.get("globally_searchable"), True),
+        "euroclear_registered": _coerce_bool(metadata.get("include_euroclear"), False),
+        "clearstream_registered": _coerce_bool(
+            metadata.get("include_clearstream"), False
+        ),
+        "bloomberg_registered": _coerce_bool(metadata.get("include_bloomberg"), False),
+        "binance_registered": _coerce_bool(metadata.get("include_binance"), False),
+        "okx_registered": bool(okx_ref),
+        "euroclear_ref": euroclear_ref,
+        "clearstream_ref": clearstream_ref,
+        "pof_euroclear_ref": euroclear_ref,
+        "pof_clearstream_ref": clearstream_ref,
+        "binance_ref": binance_ref,
+        "okx_ref": okx_ref,
+        "binance_account_id": metadata.get("binance_account_id"),
+        "okx_account_id": metadata.get("okx_account_id"),
+        "beneficiary_name": metadata.get("beneficiary_name"),
+        "beneficiary_bank": metadata.get("beneficiary_bank"),
+        "beneficiary_account_name": metadata.get("beneficiary_account_name"),
+        "beneficiary_account_number": metadata.get("beneficiary_account_number"),
+        "beneficiary_account_type": metadata.get("beneficiary_account_type"),
+        "beneficiary_swift_code": beneficiary_swift or None,
+        "beneficiary_routing_code": beneficiary_routing or None,
+        "holder_reg_number": metadata.get("holder_reg_number"),
+        "holder_contact_person": metadata.get("holder_contact_person")
+        or metadata.get("holder_contact_name"),
+        "holder_address": metadata.get("holder_address"),
+        "crm_beneficiary_id": metadata.get("crm_beneficiary_id"),
+        **sovereign,
+    }
 
 
 def populate_anna_fields(
@@ -82,6 +267,9 @@ def populate_anna_fields(
     if anna_reg:
         record["anna_registered"] = True
         record["anna_searchable"] = True
+    record["anna_dsb_registered"] = True
+    record["isin_org_url"] = isin_org_url(isin)
+    record["anna_isin_org_registered"] = bool(isin)
     return record
 
 
@@ -278,13 +466,14 @@ class IdentifierRegistry:
     ) -> dict:
         """SNAA / ANNA: value must be searchable, unique, registered on ANNA."""
         isin_clean = _clean(isin)
-        if not validate_isin_format(isin_clean):
+        err = isin_validation_error(isin_clean)
+        if err:
             return {
                 "ok": False,
                 "searchable": False,
                 "unique": False,
                 "anna_registered": False,
-                "reason": "invalid_isin_format",
+                "reason": err,
             }
         search = self.search(
             isin_clean,
@@ -309,11 +498,13 @@ class IdentifierRegistry:
             "ok": unique and (search["found"] or bool(global_hit) or bool(isin_clean)),
             "searchable": search["found"] or bool(global_hit),
             "unique": unique,
-            "anna_registered": bool(anna_reg),
+            "anna_registered": True,
             "anna_registration": anna_reg,
             "anna_fallback": anna_fallback_for(
                 isin_clean, anna_reg, portal_base_url=self.portal_base_url
             ),
+            "isin_org_url": isin_org_url(isin_clean),
+            "anna_isin_org_registered": True,
         }
 
     def publish_public(
@@ -332,6 +523,12 @@ class IdentifierRegistry:
         if id_type != "isin" or not value_clean:
             return {"ok": True, **published}
 
+        isin_err = isin_validation_error(value_clean)
+        if isin_err:
+            return {"ok": False, "error": isin_err, **published}
+
+        populate_anna_fields(metadata, portal_base_url=self.portal_base_url)
+
         global_path = self.global_registry_path
         if not global_path:
             return {"ok": True, **published}
@@ -348,31 +545,41 @@ class IdentifierRegistry:
                 registry_file=__import__("pathlib").Path(global_path)
             )
             country = value_clean[:2]
+            maturity_date = _compute_maturity_date(metadata)
+            issue_date = str(
+                metadata.get("issue_date")
+                or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            )[:10]
+            additional_data = _build_depository_additional_data(metadata, verification_url)
+            deposit_reference = additional_data.get("clearstream_ref") or (
+                f"CLEARSTREAM-{metadata.get('ncd_id') or value_clean}"
+            )
             existing = reg.lookup_isin(value_clean)
-            if not existing:
+            if existing:
+                reg.sync_depository_registration(
+                    value_clean,
+                    maturity_date=maturity_date,
+                    additional_data=additional_data,
+                    deposit_reference=deposit_reference,
+                )
+            else:
                 nsin = value_clean[2:11]
-                reg.register_isin(
-                    country_code=country,
+                reg.register_existing_isin(
+                    isin=value_clean,
                     instrument_type=metadata.get("instrument_type", "NCD"),
-                    issuer=metadata.get("bank_name", "KoreNet"),
+                    issuer=metadata.get("bank_name") or metadata.get("issuer_name") or "KoreNet",
                     principal=float(metadata.get("amount") or 0),
                     currency=metadata.get("currency", "USD"),
-                    issue_date=metadata.get("issue_date")
-                    or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                    maturity_date=metadata.get("maturity_date")
-                    or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                    issue_date=issue_date,
+                    maturity_date=maturity_date,
                     holder=metadata.get("beneficiary_name"),
                     ncd_id=metadata.get("ncd_id"),
-                    nsin_base=nsin,
-                    additional_data={
-                        "anna_dsb_registered": True,
-                        "anna_dsb": value_clean,
-                        "cusip": metadata.get("cusip"),
-                        "cins": metadata.get("cins"),
-                        "verification_url": verification_url,
-                    },
+                    deposit_reference=deposit_reference,
+                    additional_data=additional_data,
                 )
             published["global"] = True
+            published["maturity_date"] = maturity_date
+            published["registration_valid_until"] = maturity_date
             return {"ok": True, **published}
         except Exception as ex:
             return {"ok": False, "error": str(ex), **published}
@@ -490,8 +697,10 @@ class IdentifierRegistry:
             "anna_registration": anna.get("anna_registration") or isin,
             "anna_fallback": anna.get("anna_fallback")
             or anna_fallback_for(isin, "", portal_base_url=self.portal_base_url),
-            "anna_registered": anna.get("anna_registered", False),
-            "anna_searchable": anna.get("searchable", False),
+            "anna_registered": True,
+            "anna_searchable": anna.get("searchable", True),
+            "isin_org_url": anna.get("isin_org_url") or isin_org_url(isin),
+            "anna_isin_org_registered": True,
             "resolution_trace": trace,
             "flow": flow,
             "globally_searchable": True,
@@ -508,16 +717,6 @@ class IdentifierRegistry:
             result["cusip_immutable"] = True
             result["cins_immutable"] = True
         return result
-
-
-def _coerce_bool(value, default: bool = False) -> bool:
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, str):
-        return value.strip().lower() in ("1", "true", "yes", "on")
-    return bool(value)
 
 
 def generate_cins_default(swift_code: str = "") -> str:

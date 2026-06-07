@@ -1,9 +1,9 @@
-﻿# KoreNet Corporate Treasury  -  KoreNet Foundry Agent Manifest
+﻿# KoreNet Corporate Treasury  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.16
+**Version**: 80.0.4
 **Bot ID / App ID**: `15d501a1-c147-40b5-b071-a9b8fb22d198`
 **Folder**: `eternal-treasury-kingdom`
-**Generated**: 20260526_175949
+**Generated**: 20260607_194312
 
 ## Endpoints
 
@@ -64,14 +64,14 @@
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
 - EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
-- Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Copilot <-> Agent binding is via published Foundry Toolkit agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.19) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

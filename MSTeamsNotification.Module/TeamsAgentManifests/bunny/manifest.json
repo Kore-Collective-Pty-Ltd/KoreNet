@@ -1,7 +1,7 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.19",
-  "version": "80.0.15",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "80.0.4",
   "id": "7432b262-e0b0-4e5e-9116-f932e20dbb62",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -120,21 +120,18 @@
     "messageTeamMembers"
   ],
   "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
     "korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "portal.korenet.cloud",
-    "crm.korenet.cloud",
-    "banking.korenet.cloud",
+    "*.korenet.cloud",
     "login.microsoftonline.com",
     "graph.microsoft.com",
-    "github.com",
-    "api.github.com",
     "management.azure.com",
-    "servicebus.windows.net",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
     "eventhubs.azure.net"
   ],
   "authorization": {
@@ -201,6 +198,7 @@
       }
     ]
   },
+  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {

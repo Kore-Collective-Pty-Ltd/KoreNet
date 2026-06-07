@@ -5,6 +5,7 @@ import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
 import { configService } from '../services/configService';
+import { SovereignTierBadge } from './SovereignTierBadge';
 
 interface TreasuryHubProps {
   user: {
@@ -88,7 +89,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
             <span className="badge universal">🌐 Universal</span>
             <span className="badge symbolic">🧠 Symbolic AI</span>
             <span className={`badge nvidia ${nvidiaStatus}`}>
-              <Cpu size={14} /> NVIDIA Foundry {nvidiaStatus === 'online' ? '✓' : '✗'}
+              <Cpu size={14} /> NVIDIA Foundry Toolkit {nvidiaStatus === 'online' ? '✓' : '✗'}
             </span>
           </div>
         </div>
@@ -193,7 +194,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
           <span>🌍 Global Orchestration</span>
           <span>⚡ Ultra Performance</span>
           <span>🎯 World Expert</span>
-          <span>♾️ Omniversal Omega777</span>
+          <SovereignTierBadge />
         </div>
       </div>
     </div>
