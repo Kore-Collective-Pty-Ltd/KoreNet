@@ -1,4 +1,4 @@
-name: Deploy Omega Ultra Sovereign Stack (Live)
+name: Omega Ultra Live Deploy
 
 on:
   push:
@@ -67,6 +67,11 @@ jobs:
         run: |
           ./infra/mcp-watchdog/update-agent-manifests.ps1 -Profile production -DryRun
 
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -78,11 +83,12 @@ jobs:
               "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
             }
 
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ env.RESOURCE_GROUP }}
-          cluster-name: ${{ github.event.inputs.cluster_target || 'akskoreneet' }}
+      - name: Get AKS credentials and convert for Azure AD
+        run: |
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
 
       - name: Install Helm
         uses: azure/setup-helm@v4
