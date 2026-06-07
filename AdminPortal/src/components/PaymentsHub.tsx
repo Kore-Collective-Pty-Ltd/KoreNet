@@ -8,6 +8,7 @@ import {
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
+import { SovereignTierBadge } from './SovereignTierBadge';
 import { configService } from '../services/configService';
 
 interface PaymentsHubProps {
@@ -114,7 +115,7 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = () => {
             <span className="badge universal"><Globe size={12} /> Universal</span>
             <span className="badge symbolic"><Brain size={12} /> Symbolic AI</span>
             <span className={`badge nvidia ${nvidiaStatus}`}>
-              <Cpu size={12} /> NVIDIA Foundry {nvidiaStatus === 'online' ? <CheckCircle size={12} /> : nvidiaStatus === 'loading' ? '…' : '✗'}
+              <Cpu size={12} /> NVIDIA Foundry Toolkit {nvidiaStatus === 'online' ? <CheckCircle size={12} /> : nvidiaStatus === 'loading' ? '…' : '✗'}
             </span>
           </div>
         </div>
@@ -237,6 +238,7 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = () => {
           <span><Globe size={12} /> Global Orchestration</span>
           <span><BarChart3 size={12} /> Real-Time Analytics</span>
           <span><Zap size={12} /> Ultra Performance</span>
+          <SovereignTierBadge />
         </div>
       </div>
     </div>

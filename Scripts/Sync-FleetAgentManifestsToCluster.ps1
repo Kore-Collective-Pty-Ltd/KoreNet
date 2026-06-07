@@ -50,6 +50,14 @@ try {
 
     Sync-ManifestTarToPod -PodName $pod -StagingDir $staging
 
+    $registryJson = Join-Path $root 'MSTeamsNotification.Module\fleet-registry.json'
+    $expectedCount = '43'
+    if (Test-Path $registryJson) {
+        try {
+            $expectedCount = [string]((Get-Content $registryJson -Raw | ConvertFrom-Json).agentCount)
+        } catch { }
+    }
+
     $patch = @{
         spec = @{
             template = @{
@@ -59,7 +67,7 @@ try {
                             name = $Container
                             env  = @(
                                 @{ name = 'Fleet__ManifestsRoot'; value = $MountPath }
-                                @{ name = 'Fleet__ExpectedAgentCount'; value = '37' }
+                                @{ name = 'Fleet__ExpectedAgentCount'; value = $expectedCount }
                             )
                         }
                     )

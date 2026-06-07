@@ -51,52 +51,51 @@ export const UserManagement: React.FC<UserManagementProps> = ({
     onUserAction('Viewing user management');
   }, [onUserAction]);
 
-  useEffect(() => {
+  const reloadUsers = useCallback(async () => {
     const token = localStorage.getItem('korenet_admin_token') || user.id;
+    setIsLoading(true);
+    setLoadError('');
 
-    const loadUsers = async () => {
-      setIsLoading(true);
-      setLoadError('');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/usermanagement/users`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/usermanagement/users`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        });
-
-        if (!response.ok) {
-          throw new Error('Live user directory is not available from the API');
-        }
-
-        const payload = await response.json();
-        const liveUsers = Array.isArray(payload) ? payload : payload.users;
-
-        if (!Array.isArray(liveUsers)) {
-          throw new Error('Live user directory returned an invalid payload');
-        }
-
-        setUsers(liveUsers.map((entry: any) => ({
-          id: String(entry.id ?? entry.email ?? entry.username ?? crypto.randomUUID()),
-          username: entry.username ?? entry.email ?? 'unknown',
-          email: entry.email ?? '',
-          role: entry.role ?? 'Unknown',
-          status: (entry.status ?? 'inactive') as ManagedUser['status'],
-          lastLogin: entry.lastLogin ? new Date(entry.lastLogin) : new Date(0),
-          koreId: entry.koreId ?? '',
-          vipAddress: entry.vipAddress ?? '',
-          permissions: Array.isArray(entry.permissions) ? entry.permissions : [],
-          mfaEnabled: Boolean(entry.mfaEnabled),
-        })));
-      } catch (error) {
-        console.error('Failed to load live user directory:', error);
-        setUsers([]);
-        setLoadError(error instanceof Error ? error.message : 'Failed to load live user directory');
-      } finally {
-        setIsLoading(false);
+      if (!response.ok) {
+        throw new Error('Live user directory is not available from the API');
       }
-    };
 
-    loadUsers();
+      const payload = await response.json();
+      const liveUsers = Array.isArray(payload) ? payload : payload.users;
+
+      if (!Array.isArray(liveUsers)) {
+        throw new Error('Live user directory returned an invalid payload');
+      }
+
+      setUsers(liveUsers.map((entry: any) => ({
+        id: String(entry.id ?? entry.email ?? entry.username ?? crypto.randomUUID()),
+        username: entry.username ?? entry.email ?? 'unknown',
+        email: entry.email ?? '',
+        role: entry.role ?? 'Unknown',
+        status: (entry.status ?? 'inactive') as ManagedUser['status'],
+        lastLogin: entry.lastLogin ? new Date(entry.lastLogin) : new Date(0),
+        koreId: entry.koreId ?? '',
+        vipAddress: entry.vipAddress ?? '',
+        permissions: Array.isArray(entry.permissions) ? entry.permissions : [],
+        mfaEnabled: Boolean(entry.mfaEnabled),
+      })));
+    } catch (error) {
+      console.error('Failed to load live user directory:', error);
+      setUsers([]);
+      setLoadError(error instanceof Error ? error.message : 'Failed to load live user directory');
+    } finally {
+      setIsLoading(false);
+    }
   }, [user.id]);
+
+  useEffect(() => {
+    reloadUsers();
+  }, [reloadUsers]);
 
   const filteredUsers = users.filter(u => {
     const matchesSearch = u.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -106,22 +105,69 @@ export const UserManagement: React.FC<UserManagementProps> = ({
   });
 
   const handleCreateUser = () => {
-    setLoadError('Live user creation is not wired to a supported admin directory endpoint yet.');
-    onUserAction('Attempted to create user');
+    setLoadError('');
+    setIsCreatingUser(true);
+    onUserAction('Opening create user form');
   };
 
-  const handleSubmitNewUser = useCallback(() => {
-    setLoadError('Live user creation is not wired to a supported admin directory endpoint yet.');
-    setIsCreatingUser(false);
-  }, [newUsername, newEmail, newRole, newMfa, onUserAction]);
+  const handleSubmitNewUser = useCallback(async () => {
+    const token = localStorage.getItem('korenet_admin_token') || user.id;
+    setLoadError('');
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/usermanagement/users`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          username: newUsername.trim(),
+          email: newEmail.trim(),
+          role: newRole,
+          mfaEnabled: newMfa,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create user in live directory');
+      }
+
+      setNewUsername('');
+      setNewEmail('');
+      setNewRole('Operator');
+      setNewMfa(false);
+      setIsCreatingUser(false);
+      onUserAction(`Created user: ${newEmail.trim()}`);
+      await reloadUsers();
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Failed to create user');
+    }
+  }, [newUsername, newEmail, newRole, newMfa, onUserAction, reloadUsers, user.id]);
 
   const handleEditUser = (userId: string) => {
     onUserAction(`Editing user: ${userId}`);
   };
 
-  const handleDeleteUser = (userId: string) => {
-    setLoadError('Live user deletion is not wired to a supported admin directory endpoint yet.');
-    onUserAction(`Attempted to delete user: ${userId}`);
+  const handleDeleteUser = async (userId: string) => {
+    const token = localStorage.getItem('korenet_admin_token') || user.id;
+    setLoadError('');
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/usermanagement/users/${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to deactivate user in live directory');
+      }
+
+      onUserAction(`Deactivated user: ${userId}`);
+      await reloadUsers();
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Failed to deactivate user');
+    }
   };
 
   const getStatusColor = (status: string) => {
