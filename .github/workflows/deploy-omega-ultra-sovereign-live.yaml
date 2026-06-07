@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy-omega-ultra-sovereign-live.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/values-prod.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/values-prod-tls.yaml'
       - 'Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh'
       - 'k8s/Patch-AllIngressesTlsCert.ps1'
       - 'scripts/omega_ultra_sovereign_ecosystem_orchestrator.py'
