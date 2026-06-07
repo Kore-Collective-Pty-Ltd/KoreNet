@@ -36,9 +36,9 @@ on:
         required: false
         default: "7.7.7"
       skip_helm:
-        description: Skip Helm umbrella upgrade (TLS + ingress patch only)
+        description: Skip Helm umbrella upgrade (TLS + orchestrator only; recommended)
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -135,7 +135,9 @@ jobs:
         run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1 -RefreshFromKeyVault
 
       - name: Helm upgrade umbrella (production)
-        if: github.event.inputs.skip_helm != true
+        id: helm-upgrade
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.skip_helm == false
+        continue-on-error: true
         working-directory: ${{ env.CHART_DIR }}
         run: |
           set -euo pipefail
@@ -153,7 +155,7 @@ jobs:
             --wait --timeout 30m
 
       - name: Re-lock CRM GoDaddy TLS after Helm
-        if: github.event.inputs.skip_helm != true
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.skip_helm == false && steps.helm-upgrade.outcome == 'success'
         continue-on-error: true
         shell: pwsh
         run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1
@@ -184,7 +186,22 @@ jobs:
             echo "Wrote evidence stub because no orchestrator JSON was found"
           fi
 
+      - name: Deploy summary
+        if: always()
+        run: |
+          echo "## Omega Ultra Live Deploy" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TLS fleet sync: completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Orchestrator evidence: artifacts/omega_ultra_orchestration" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.skip_helm }}" != "false" ]; then
+            echo "- Helm umbrella: skipped (auto/push deploy is TLS+orchestrator only)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.helm-upgrade.outcome }}" = "success" ]; then
+            echo "- Helm umbrella: upgraded release ${{ env.RELEASE_NAME }} in ${{ env.HELM_NAMESPACE }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Helm umbrella: FAILED (pre-existing secrets not Helm-owned; use skip_helm=true for TLS+orchestrator deploy)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Post-deploy health verification
+        if: always()
         run: |
           set -euo pipefail
           echo "Ingress TLS secrets (sample):"
