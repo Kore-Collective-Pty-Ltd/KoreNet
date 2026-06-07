@@ -258,6 +258,21 @@ class EmergencyPayrollCrmClient:
             return False
         return self._env.get("PAYROLL_REQUIRE_CRM", "1").strip().lower() in ("1", "true", "yes")
 
+    def _resolve_page_size(
+        self,
+        *,
+        env_key: str = "PAYROLL_CRM_PAGE_SIZE",
+        default: int = 500,
+        min_value: int = 1,
+        max_value: int = 500,
+    ) -> int:
+        raw = str(self._env.get(env_key, str(default))).strip()
+        try:
+            value = int(raw)
+        except ValueError:
+            value = default
+        return max(min_value, min(max_value, value))
+
     def fetch_payroll_roster_from_crm(
         self,
         *,
@@ -270,7 +285,7 @@ class EmergencyPayrollCrmClient:
 
         Returns employees (execution set) and all_employees (full CRM set for case sync).
         """
-        page_size = min(200, int(self._env.get("PAYROLL_CRM_PAGE_SIZE", "200")))
+        page_size = self._resolve_page_size()
         status_filter = self._env.get("PAYROLL_CRM_STATUS", status)
         all_rows: List[Dict[str, Any]] = []
         page = 1
@@ -494,8 +509,9 @@ class EmergencyPayrollCrmClient:
         if api_key:
             headers["X-KoreNet-Service-Key"] = api_key
             headers["X-API-Key"] = api_key
-        bearer = self._env.get("SENTINEL_BEARER", "")
-        if bearer:
+        bearer = (self._env.get("SENTINEL_BEARER") or "").strip()
+        # Only attach Bearer when it looks like a JWT — raw API keys must not shadow service-key auth.
+        if bearer.count(".") >= 2:
             headers["Authorization"] = f"Bearer {bearer}"
         return headers
 

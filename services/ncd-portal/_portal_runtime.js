@@ -39,6 +39,7 @@ async function submitNCD(e) {
     if (el) data[cb] = el.checked;
   });
   data.cis_ref = (form.querySelector('[name="cis_ref"]') || {}).value || '';
+  data.include_isin = true;
   data.amount = parseFloat(data.amount);
   data.period_years = parseInt(data.period_years);
   data.coupon_rate = parseFloat(data.coupon_rate);
@@ -137,7 +138,129 @@ var _instrBadge = {
 var _registryData = [];
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
-var _registryFiltered = [];
+var _registryLoaded = false;
+var _gridState = {};
+function _gridHeaderLabel(th) {
+  return (th.textContent || '').replace(/[▲▼]/g, '').trim();
+}
+function _gridIsActionColumn(th, idx, total) {
+  var label = _gridHeaderLabel(th);
+  if (!label || label === '—' || label === '-') return true;
+  if (/^actions?$/i.test(label)) return true;
+  if (idx === total - 1 && label.length <= 2) return true;
+  return false;
+}
+function applyGridFilters(tblId) {
+  var tbl = document.getElementById(tblId);
+  if (!tbl) return;
+  var globalQ = (tbl._gridGlobalQ || '').toLowerCase();
+  var colFilters = {};
+  tbl.querySelectorAll('.grid-col-filter').forEach(function(inp) {
+    var v = (inp.value || '').trim().toLowerCase();
+    if (v) colFilters[parseInt(inp.getAttribute('data-col'), 10)] = v;
+  });
+  tbl.querySelectorAll('tbody tr:not(.group-header-row)').forEach(function(r) {
+    var show = true;
+    if (globalQ && r.textContent.toLowerCase().indexOf(globalQ) < 0) show = false;
+    if (show) {
+      for (var colIdx in colFilters) {
+        if (!colFilters.hasOwnProperty(colIdx)) continue;
+        var cell = r.cells[parseInt(colIdx, 10)];
+        if (!cell || cell.textContent.toLowerCase().indexOf(colFilters[colIdx]) < 0) {
+          show = false;
+          break;
+        }
+      }
+    }
+    r.style.display = show ? '' : 'none';
+  });
+}
+function sortGridColumn(tblId, colIdx) {
+  var tbl = document.getElementById(tblId);
+  if (!tbl) return;
+  var tbody = tbl.querySelector('tbody');
+  if (!tbody) return;
+  var state = _gridState[tblId] = _gridState[tblId] || { sortCol: null, sortDir: 'asc' };
+  if (state.sortCol === colIdx) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  else { state.sortCol = colIdx; state.sortDir = 'asc'; }
+  var headerRow = tbl.querySelector('thead tr:first-child');
+  if (headerRow) {
+    Array.prototype.forEach.call(headerRow.cells, function(th, i) {
+      th.classList.remove('grid-sort-asc', 'grid-sort-desc');
+      if (i === state.sortCol) th.classList.add(state.sortDir === 'asc' ? 'grid-sort-asc' : 'grid-sort-desc');
+    });
+  }
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr:not(.group-header-row)'));
+  rows.sort(function(a, b) {
+    var ta = ((a.cells[colIdx] && a.cells[colIdx].textContent) || '').trim();
+    var tb = ((b.cells[colIdx] && b.cells[colIdx].textContent) || '').trim();
+    var na = parseFloat(ta.replace(/[^0-9.-]/g, ''));
+    var nb = parseFloat(tb.replace(/[^0-9.-]/g, ''));
+    var cmp;
+    if (!isNaN(na) && !isNaN(nb) && /\d/.test(ta) && /\d/.test(tb)) cmp = na - nb;
+    else cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
+    return state.sortDir === 'asc' ? cmp : -cmp;
+  });
+  rows.forEach(function(r) { tbody.appendChild(r); });
+  applyGridFilters(tblId);
+}
+function initSortableFilterGrid(tbl) {
+  if (!tbl || tbl.dataset.gridEnhanced) return;
+  var thead = tbl.querySelector('thead');
+  var tbody = tbl.querySelector('tbody');
+  if (!thead || !tbody) return;
+  var headerRow = thead.querySelector('tr');
+  if (!headerRow || thead.querySelector('.grid-filter-row')) return;
+  if (!tbl.id) tbl.id = 'grid-' + Math.random().toString(36).slice(2, 10);
+  tbl.dataset.gridEnhanced = '1';
+  if (!tbl.classList.contains('data-grid')) tbl.classList.add('data-grid');
+  _gridState[tbl.id] = { sortCol: null, sortDir: 'asc' };
+  var colCount = headerRow.cells.length;
+  Array.prototype.forEach.call(headerRow.cells, function(th, idx) {
+    if (_gridIsActionColumn(th, idx, colCount)) {
+      th.classList.add('grid-no-sort');
+      return;
+    }
+    th.classList.add('grid-sortable');
+    th.title = 'Click to sort by ' + _gridHeaderLabel(th);
+    th.addEventListener('click', function() { sortGridColumn(tbl.id, idx); });
+  });
+  var filterRow = document.createElement('tr');
+  filterRow.className = 'grid-filter-row';
+  Array.prototype.forEach.call(headerRow.cells, function(th, idx) {
+    var cell = document.createElement('th');
+    if (th.classList.contains('grid-no-sort')) {
+      cell.innerHTML = '';
+    } else {
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'grid-col-filter';
+      inp.setAttribute('data-col', String(idx));
+      inp.placeholder = 'Filter ' + _gridHeaderLabel(th);
+      inp.addEventListener('input', function() { applyGridFilters(tbl.id); });
+      cell.appendChild(inp);
+    }
+    filterRow.appendChild(cell);
+  });
+  thead.appendChild(filterRow);
+}
+function enhanceAllGrids(root) {
+  if (!root) return;
+  root.querySelectorAll('table').forEach(function(tbl) {
+    if (tbl.dataset.gridSkip) return;
+    initSortableFilterGrid(tbl);
+  });
+}
+function syncRegistryGlobalFilter() {
+  var wrap = document.getElementById('registry-content');
+  if (!wrap) return;
+  var q = ((document.getElementById('registry-search') || {}).value || '').toLowerCase().trim();
+  wrap.querySelectorAll('table').forEach(function(t) {
+    if (!t.id) return;
+    t._gridGlobalQ = q;
+    applyGridFilters(t.id);
+  });
+}
 function packAgeSeconds(m) {
   var ts = m.pack_created_at;
   if (!ts) return 999999;
@@ -168,9 +291,8 @@ async function loadRegistry() {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
     }
-    var q = (document.getElementById('registry-search') || {}).value || '';
-    _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
-    renderRegistry(_registryFiltered);
+    _registryLoaded = true;
+    applyRegistryView();
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
   }
@@ -273,18 +395,19 @@ async function loadAnalytics() {
       /* 3-column bottom grid */
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127974; NOTIONAL BY CURRENCY</h3>'
-      + (fvRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + (fvRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>CCY</th><th style="text-align:right">Notional</th></tr></thead><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#9989; STATUS BREAKDOWN</h3>'
-      + (scRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + (scRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>Status</th><th style="text-align:right">Count</th><th>Share</th></tr></thead><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
-      + (issuerRows ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
+      + (issuerRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
          : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
       + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></div>'
       + '</div>'
       + '</div>'
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
+    enhanceAllGrids(wrap);
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
   }
@@ -306,32 +429,27 @@ function _aKpi(label, val, color) {
     + '<div style="font-size:22px;font-weight:700;color:' + color + '">' + escHtml(String(val)) + '</div>'
     + '</div>';
 }
-function matchesSearch(m, q) {
-  if ((m.ncd_id||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.isin||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.cusip||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.bank_name||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.beneficiary_name||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.currency||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.cins||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.uetr||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.escrow_id||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.instrument_kore_id||'').toLowerCase().indexOf(q) >= 0) return true;
-  if (m.include_euroclear && 'euroclear'.indexOf(q) >= 0) return true;
-  if (m.include_clearstream && 'clearstream'.indexOf(q) >= 0) return true;
-  if (m.include_bloomberg && 'bloomberg'.indexOf(q) >= 0) return true;
-  if (m.include_binance && 'binance'.indexOf(q) >= 0) return true;
-  if ((m.register_okx || m.okx_account_id) && 'okx'.indexOf(q) >= 0) return true;
-  if ((m.binance_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.okx_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
-  if ((m.bond_token_wallet||'').toLowerCase().indexOf(q) >= 0) return true;
-  if (m.settle_standard_bank && 'standard bank'.indexOf(q) >= 0) return true;
-  return false;
+function applyRegistryView() {
+  if (!_registryLoaded) { loadRegistry(); return; }
+  renderRegistry(_registryData);
 }
-function filterRegistry(query) {
-  if (!_registryData.length) { loadRegistry(); return; }
-  var q = query.toLowerCase().trim();
-  renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q); }) : _registryData);
+function filterRegistry() {
+  var wrap = document.getElementById('registry-content');
+  if (wrap && wrap.querySelector('table[data-grid-enhanced]')) {
+    syncRegistryGlobalFilter();
+    return;
+  }
+  if (!_registryLoaded) { loadRegistry(); return; }
+  applyRegistryView();
+}
+function clearRegistryFilters() {
+  var search = document.getElementById('registry-search');
+  if (search) search.value = '';
+  var wrap = document.getElementById('registry-content');
+  if (wrap) {
+    wrap.querySelectorAll('.grid-col-filter').forEach(function(inp) { inp.value = ''; });
+  }
+  syncRegistryGlobalFilter();
 }
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -360,8 +478,9 @@ function renderRegistry(instruments) {
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
-    html += '<table class="reg-table"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
-    items.slice().reverse().forEach(function(m) {
+    html += '<table class="reg-table data-grid"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+    var displayItems = items.slice().reverse();
+    displayItems.forEach(function(m) {
       var del = m.delivery_method || 'SWIFT';
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
@@ -435,6 +554,8 @@ function renderRegistry(instruments) {
     html += '</tbody></table></div>';
   });
   wrap.innerHTML = html;
+  enhanceAllGrids(wrap);
+  syncRegistryGlobalFilter();
 }
 async function reprintNcd(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
@@ -534,7 +655,71 @@ function _editIdRow(field, label, m, idsLocked) {
     + ' onchange="applyEditIdentifierLocks()"> Lock ' + label + ' (immutable)</label>'
     + repairBtn + '</div>';
 }
+function _editBeneficiaryModel(m) {
+  var o = Object.assign({}, m || {});
+  if (!o.holder_contact_person && o.holder_contact_name) o.holder_contact_person = o.holder_contact_name;
+  if (!o.holder_contact_name && o.holder_contact_person) o.holder_contact_name = o.holder_contact_person;
+  return o;
+}
+function _setEditField(name, value) {
+  var el = document.getElementById('edit-' + name);
+  if (el) el.value = value == null ? '' : String(value);
+}
+function applyCrmBeneficiaryToEdit(b) {
+  if (!b) return;
+  var displayName = b.legal_name || b.trading_name || b.name || '';
+  _setEditField('beneficiary_name', displayName);
+  _setEditField('beneficiary_bank', b.bank_name || '');
+  _setEditField('beneficiary_account_name', b.account_name || displayName);
+  _setEditField('beneficiary_account_number', b.account_number || '');
+  _setEditField('beneficiary_swift_code', (b.swift_code || b.bic || '').toUpperCase());
+  _setEditField('beneficiary_routing_code', b.routing_number || b.routing_code || '');
+  _setEditField('holder_reg_number', b.registration_number || '');
+  _setEditField('holder_contact_person', b.contact_person || '');
+  _setEditField('holder_contact_phone', b.contact_person_phone || b.phone || '');
+  _setEditField('holder_contact_email', b.contact_person_email || b.email || '');
+  var addr = [b.registered_address, b.registered_city, b.registered_postcode, b.registered_country || b.country]
+    .filter(function(x){ return x && String(x).trim(); }).join(', ');
+  _setEditField('holder_address', addr);
+  _setEditField('crm_beneficiary_id', b.beneficiary_id || b.id || '');
+  var box = document.getElementById('edit-crm-ben-results');
+  if (box) box.innerHTML = '<span style="color:#3fb950;font-size:12px">Linked CRM entity: ' + escHtml(displayName) + '</span>';
+}
+async function editLookupCrmBeneficiary() {
+  var qEl = document.getElementById('edit-crm-ben-search');
+  var q = qEl ? qEl.value.trim() : '';
+  if (!q) { alert('Enter an entity name, registration number, SWIFT, or account to search CRM.'); return; }
+  var box = document.getElementById('edit-crm-ben-results');
+  if (box) box.innerHTML = '<span style="color:#8b949e;font-size:12px">Searching CRM...</span>';
+  try {
+    var resp = await fetch('/api/crm/beneficiary-lookup?q=' + encodeURIComponent(q) + '&limit=8');
+    var data = await resp.json();
+    var results = data.results || [];
+    if (!results.length) {
+      if (box) box.innerHTML = '<span style="color:#f85149;font-size:12px">No CRM entities found.</span>';
+      return;
+    }
+    if (results.length === 1) {
+      applyCrmBeneficiaryToEdit(results[0]);
+      return;
+    }
+    window._crmEditResults = results;
+    var html = '<div style="display:flex;flex-direction:column;gap:6px">';
+    results.forEach(function(b, idx) {
+      var label = (b.legal_name || b.trading_name || b.name || 'Entity')
+        + (b.registration_number ? ' · Reg ' + b.registration_number : '')
+        + (b.beneficiary_type ? ' · ' + b.beneficiary_type : '');
+      html += '<button type="button" class="act-btn" style="text-align:left;justify-content:flex-start" onclick="applyCrmBeneficiaryToEdit(_crmEditResults['
+        + idx + '])">' + escHtml(label) + '</button>';
+    });
+    html += '</div>';
+    if (box) box.innerHTML = html;
+  } catch(err) {
+    if (box) box.innerHTML = '<span style="color:#f85149;font-size:12px">CRM lookup failed: ' + escHtml(err.message) + '</span>';
+  }
+}
 function buildEditFormHtml(m) {
+  m = _editBeneficiaryModel(m);
   var idsLocked = !!(m.identifiers_locked || m.sovereign_certified);
   var statusLine = (m.status || 'ACTIVE')
     + (m.sovereign_certified ? ' &middot; Sovereign certified' : '')
@@ -599,7 +784,7 @@ function buildEditFormHtml(m) {
   html += _editInp('bond_token_wallet', 'Bond Token Wallet Address', 'text', m);
   html += '</div><div class="checkbox-row">' + _editChk('settle_standard_bank', 'Settle from Standard Bank Balance Sheet', m) + '</div></div>';
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
-    + _editChk('include_isin', 'ISIN Registration (Globally Searchable)', m)
+    + '<label class="checkbox-item"><input type="checkbox" id="edit-include_isin" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>'
     + _editChk('include_clearstream', 'Clearstream Registration', m)
     + _editChk('include_euroclear', 'Euroclear Registration', m)
     + _editChk('include_binance', 'Binance Registration', m)
@@ -610,7 +795,16 @@ function buildEditFormHtml(m) {
     + _editChk('immediate_put', 'Immediately Put NCD', m)
     + _editChk('tokenise_beneficiary', 'Tokenise Beneficiary Account', m)
     + '</div></div>';
-  html += '<div class="form-section"><h3>Beneficiary / Holder Details</h3><div class="form-row">';
+  html += '<div class="form-section"><h3>Beneficiary / Holder Details</h3>';
+  html += '<div class="form-row"><div style="grid-column:1/-1">';
+  html += '<label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">CRM Entity Lookup</label>';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="edit-crm-ben-search" placeholder="Search entity name, reg no, SWIFT, account..." style="flex:1;min-width:220px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">';
+  html += '<button type="button" class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="editLookupCrmBeneficiary()">Link Entity</button></div>';
+  html += '<div id="edit-crm-ben-results" style="margin-top:8px;font-size:12px">';
+  if (m.crm_beneficiary_id) html += '<span style="color:#3fb950">CRM ID: ' + escHtml(m.crm_beneficiary_id) + '</span>';
+  html += '</div></div></div>';
+  html += '<input type="hidden" id="edit-crm_beneficiary_id" value="' + escHtml(_editSafeVal(m.crm_beneficiary_id)) + '">';
+  html += '<div class="form-row">';
   html += _editInp('beneficiary_name', 'Beneficiary Name', 'text', m);
   html += _editInp('beneficiary_bank', 'Beneficiary Bank', 'text', m);
   html += '</div><div class="form-row">';
@@ -618,6 +812,9 @@ function buildEditFormHtml(m) {
   html += _editInp('beneficiary_account_number', 'Account Number', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('beneficiary_account_type', 'Account Type', 'text', m);
+  html += _editInp('beneficiary_swift_code', 'Beneficiary SWIFT/BIC', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('beneficiary_routing_code', 'Beneficiary Routing Code', 'text', m);
   html += _editInp('cis_ref', 'CIS Document Ref', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('binance_account_id', 'Binance Account ID', 'text', m);
@@ -632,13 +829,15 @@ function buildEditFormHtml(m) {
   html += _editInp('holder_contact_phone', 'Contact Phone', 'tel', m);
   html += _editInp('holder_contact_email', 'Contact Email', 'email', m);
   html += '</div><div class="form-row">';
-  html += _editInp('holder_address', 'Company Address', 'text', m, { full: true });
+  html += '<div style="grid-column:1/-1"><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Company Address</label>'
+    + '<textarea id="edit-holder_address" rows="2" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box;resize:vertical">'
+    + escHtml(_editSafeVal(m.holder_address)) + '</textarea></div>';
   html += '</div></div>';
   return html;
 }
 function populateEditForm(m) {
   if (!m) return;
-  var boolFields = ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+  var boolFields = ['callable','puttable','long_form','include_clearstream','include_euroclear',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'];
   boolFields.forEach(function(k) {
@@ -650,6 +849,8 @@ function populateEditForm(m) {
       el.checked = !!m[k];
     }
   });
+  var isinLock = document.getElementById('edit-include_isin');
+  if (isinLock) isinLock.checked = true;
   var sel = document.getElementById('edit-instrument_type');
   if (sel && m.instrument_type) sel.value = m.instrument_type;
   applyEditIdentifierLocks();
@@ -741,23 +942,31 @@ function _editChecked(id) {
 }
 async function saveInstrument() {
   if (!_editingNcdId || !_editingInstrument) return;
+  var saveBtn = document.querySelector('#edit-modal .btn-primary');
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
   var orig = _editingInstrument;
   var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
     'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
     'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes','cis_ref',
-    'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address',
+    'beneficiary_account_type','beneficiary_swift_code','beneficiary_routing_code',
+    'binance_account_id','binance_email','okx_account_id','notes','cis_ref',
+    'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email',
     'pof_euroclear_ref','pof_clearstream_ref','pof_account_ref','pof_custody_ref','pof_issuer_lei'];
   var data = { instrument_type: (document.getElementById('edit-instrument_type') || {}).value || orig.instrument_type };
   textFields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
     if (el) data[f] = el.value.trim();
   });
-  ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+  var addrEl = document.getElementById('edit-holder_address');
+  if (addrEl) data.holder_address = addrEl.value.trim();
+  var crmIdEl = document.getElementById('edit-crm_beneficiary_id');
+  if (crmIdEl) data.crm_beneficiary_id = crmIdEl.value.trim();
+  ['callable','puttable','long_form','include_clearstream','include_euroclear',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'].forEach(function(cb) {
     data[cb] = _editChecked('edit-' + cb);
   });
+  data.include_isin = true;
   var idsLocked = !!(orig.identifiers_locked || orig.sovereign_certified);
   var newIsin = ((document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
   var newCusip = ((document.getElementById('edit-cusip') || {}).value || '').trim().toUpperCase();
@@ -808,6 +1017,8 @@ async function saveInstrument() {
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE CHANGES'; }
   }
 }
 async function regeneratePack(encodedId) {

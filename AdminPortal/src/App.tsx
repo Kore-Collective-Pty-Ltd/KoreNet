@@ -15,6 +15,7 @@ import { PaymentsHub } from './components/PaymentsHub';
 import { TreasuryHub } from './components/TreasuryHub';
 import { OpsHub } from './components/OpsHub';
 import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
+import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { dashboards } from './dashboards';
 import './App.css';
@@ -61,6 +62,10 @@ const App: React.FC = () => {
       });
     }
   }, []);
+
+  const defaultAuthenticatedPath = typeof window !== 'undefined' && window.location.hostname === 'approvals.korenet.cloud'
+    ? '/dash/approvals'
+    : '/dashboard';
 
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.token) return;
@@ -281,8 +286,10 @@ const App: React.FC = () => {
                         <PaymentsHub user={authState.user!} />
                       ) : dashboard.id === 'treasury' ? (
                         <TreasuryHub user={authState.user!} />
-                      ) : dashboard.id === 'ops' ? (
+                      ) :                       dashboard.id === 'ops' ? (
                         <OpsHub user={authState.user!} />
+                      ) : dashboard.id === 'approvals' ? (
+                        <ApprovalsHub user={authState.user!} token={authState.token!} />
                       ) : (
                         <DashboardEmbed 
                           url={dashboard.url} 
@@ -301,7 +308,7 @@ const App: React.FC = () => {
                 }
               />
             ))}
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to={defaultAuthenticatedPath} replace />} />
           </Routes>
         </main>
       </div>

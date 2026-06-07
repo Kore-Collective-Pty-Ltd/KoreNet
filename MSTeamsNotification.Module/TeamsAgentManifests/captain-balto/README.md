@@ -1,9 +1,9 @@
-﻿# Captain Balto  -  KoreNet Foundry Agent Manifest
+﻿# Captain Balto  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.16
+**Version**: 80.0.4
 **Bot ID / App ID**: `03901b0d-dd4e-46d5-bacd-8d825323f448`
 **Folder**: `captain-balto`
-**Generated**: 20260526_175945
+**Generated**: 20260607_194308
 
 ## Endpoints
 
@@ -64,14 +64,14 @@
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
 - EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
-- Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Copilot <-> Agent binding is via published Foundry Toolkit agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.19) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

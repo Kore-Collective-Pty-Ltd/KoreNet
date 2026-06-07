@@ -87,7 +87,7 @@ export const sanitizeRequestPayload = (request: AIRequest, stream = false): Reco
       'koredex',          // Decentralized exchange
       'koreup',           // KoreUp operations
       'koreexchange',     // Exchange operations
-      'foundry',          // NVIDIA AI Foundry integration
+      'foundry',          // NVIDIA Foundry Toolkit integration
       'koreid',           // KoreID identity management
       'korepulse',        // KorePulse health monitoring
       'korevalues',       // KoreValues valuation
