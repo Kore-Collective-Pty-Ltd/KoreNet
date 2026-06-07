@@ -162,10 +162,49 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Kraken withdrawal: {Amount} {Asset} to key {Key}", amount, asset, key);
-                await _auditTrail.LogAsync("Kraken.Withdraw", new { txId, asset, key, amount, timestamp = DateTime.UtcNow });
+
+                if (string.IsNullOrWhiteSpace(_apiKey) || string.IsNullOrWhiteSpace(_apiSecret))
+                {
+                    throw new InvalidOperationException("Kraken API credentials not configured");
+                }
+
+                var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var krakenAsset = asset.Equals("USDT", StringComparison.OrdinalIgnoreCase) ? "USDT" : asset.ToUpperInvariant();
+                var postData = $"nonce={nonce}&asset={krakenAsset}&key={Uri.EscapeDataString(key)}&amount={amount.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                var path = "/0/private/Withdraw";
+                var signature = ComputeKrakenSignature(path, postData, nonce, _apiSecret);
+
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}{path}");
+                request.Headers.Add("API-Key", _apiKey);
+                request.Headers.Add("API-Sign", signature);
+                request.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                var response = await _httpClient.SendAsync(request);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                await _auditTrail.LogAsync("Kraken.Withdraw", new { txId, asset, key, amount, statusCode = (int)response.StatusCode, timestamp = DateTime.UtcNow });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new InvalidOperationException($"Kraken withdrawal HTTP {(int)response.StatusCode}: {responseBody}");
+                }
+
+                using var doc = JsonDocument.Parse(responseBody);
+                if (doc.RootElement.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+                {
+                    var errorMsg = errors[0].GetString() ?? "Unknown Kraken error";
+                    throw new InvalidOperationException($"Kraken error: {errorMsg}");
+                }
+
+                string? refId = null;
+                if (doc.RootElement.TryGetProperty("result", out var result) && result.TryGetProperty("refid", out var refIdElement))
+                {
+                    refId = refIdElement.GetString();
+                }
+
                 return new KrakenOrderResult
                 {
-                    TxId = txId,
+                    TxId = refId ?? txId,
                     Pair = asset.ToUpperInvariant(),
                     Type = "withdrawal",
                     OrderType = "withdraw",
