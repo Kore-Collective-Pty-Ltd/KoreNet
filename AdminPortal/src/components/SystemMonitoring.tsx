@@ -168,7 +168,7 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
           <p>Real-time monitoring of all {services.length} KoreNet services and infrastructure</p>
           <div className="header-badges">
             <span className={`badge ${nvidiaStatus === 'online' ? 'badge-nvidia' : 'badge-offline'}`}>
-              <Cpu size={14} /> {nvidiaStatus === 'online' ? 'NVIDIA Foundry ✓' : 'NVIDIA Offline'}
+              <Cpu size={14} /> {nvidiaStatus === 'online' ? 'NVIDIA Foundry Toolkit ✓' : 'NVIDIA Offline'}
             </span>
             <span className="badge badge-healthy">{healthyCount}/{services.length} Healthy</span>
             {activeAlerts.length > 0 && (

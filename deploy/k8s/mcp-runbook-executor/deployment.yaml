@@ -39,7 +39,7 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:1.1.0"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:full-20260607"
           imagePullPolicy: Always
 
           ports:

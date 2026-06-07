@@ -33,7 +33,7 @@ from functools import wraps
 
 import jwt as pyjwt
 import requests
-from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request
+from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -279,6 +279,27 @@ class KoreNetClient:
 _api = KoreNetClient()
 
 
+def _api_get_optional(
+    path: str,
+    *,
+    params: dict | None = None,
+    correlation_id: str = "",
+    default: dict | None = None,
+) -> dict:
+    """Best-effort API read — logs and returns *default* instead of failing the page."""
+    try:
+        return _api.get(path, params=params, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        slog(
+            "warn",
+            "backend_optional_unavailable",
+            path=path,
+            upstream_status=exc.upstream_status,
+            correlation_id=correlation_id,
+        )
+        return default if default is not None else {}
+
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Flask Application
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -385,6 +406,36 @@ def validate_token(token: str) -> dict | None:
     except pyjwt.InvalidTokenError as exc:
         slog("warn", "jwt_invalid", error=str(exc))
         return None
+
+
+@app.after_request
+def _sync_banking_token_from_session(response):  # type: ignore[no-untyped-def]
+    """Bridge M365/session auth into the legacy banking_token cookie."""
+    if request.path.startswith(("/health", "/ready", "/metrics", "/auth/logout")):
+        return response
+    user = session.get("user")
+    if not user or request.cookies.get("banking_token"):
+        return response
+    email = (user.get("email") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return response
+    token = generate_token(email)
+    response.set_cookie(
+        "banking_token",
+        token,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=43200,
+    )
+    slog(
+        "info",
+        "banking_token_synced",
+        email=email,
+        auth_method=user.get("auth_method"),
+        correlation_id=g.get("correlation_id", ""),
+    )
+    return response
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -699,7 +750,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
     <div class="stat-card">
       <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('â€”') }}</div>
       <div class="lbl">{{ acct.currency|default('â€”') }}</div>
-      <div class="sub">{{ acct.account_type|default(acct.type, default='Account') }}</div>
+      <div class="sub">{{ acct.account_type or acct.type or 'Account' }}</div>
     </div>
     {% else %}
     <div class="stat-card">
@@ -718,8 +769,8 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <tbody>
             {% for t in recent_txns %}
             <tr>
-              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
-              <td>{{ t.description|default(t.reference, default='â€”') }}</td>
+              <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+              <td>{{ t.description or t.reference or '—' }}</td>
               <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }} {{ t.currency|default('') }}</td>
               <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
             </tr>
@@ -750,7 +801,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
         <div class="fx-grid">
           {% for rate in fx_snapshot %}
           <div class="fx-card">
-            <div class="pair">{{ rate.pair|default(rate.currency, default='â€”') }}</div>
+            <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) or rate.currency or '—' }}</div>
             <div class="rate">{{ rate.rate|default('â€”') }}</div>
           </div>
           {% else %}
@@ -796,10 +847,10 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
       <tbody>
         {% for t in transactions %}
         <tr>
-          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='â€”') }}</td>
-          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
-          <td>{{ t.description|default('â€”') }}</td>
-          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='â€”') }}</td>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference or t.id or '—' }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+          <td>{{ t.description|default('—') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail or t.payment_rail or '—' }}</td>
           <td>{{ t.currency }}</td>
           <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
           <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
@@ -934,10 +985,10 @@ FX_TEMPLATE = """<!DOCTYPE html>
     <div class="fx-grid">
       {% for rate in fx_rates %}
       <div class="fx-card">
-        <div class="pair">{{ rate.pair|default(rate.from_currency, default='') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
-        <div class="rate">{{ rate.rate|default('â€”') }}</div>
+        <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) }}</div>
+        <div class="rate">{{ rate.rate|default('—') }}</div>
         {% if rate.updated_at or rate.timestamp %}
-        <div class="ts">{{ rate.updated_at|default(rate.timestamp, default='') }}</div>
+        <div class="ts">{{ rate.updated_at or rate.timestamp }}</div>
         {% endif %}
       </div>
       {% endfor %}
@@ -1236,16 +1287,24 @@ def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        acct_data  = _api.get(accounts_path(email), params=accounts_params(email),
-                               correlation_id=correlation_id)
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-        txn_data = _api.get(transactions_path(email),
-                            params=transactions_params(email, limit=5),
-                            correlation_id=correlation_id)
-        fx_data    = _api.get(FX_RATES, correlation_id=correlation_id,
-                               params={"limit": 6})
+        txn_data = _api.get(
+            transactions_path(email),
+            params=transactions_params(email, limit=5),
+            correlation_id=correlation_id,
+        )
     except KoreNetAPIError as exc:
         return _api_error(exc)
+    fx_data = _api_get_optional(
+        FX_RATES,
+        correlation_id=correlation_id,
+        params={"limit": 6},
+    )
     return render_template_string(
         DASHBOARD_TEMPLATE,
         active="dashboard",
@@ -1392,10 +1451,10 @@ def transfer_submit():
 def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
-        fx_data   = _api.get(FX_RATES, correlation_id=correlation_id)
         curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
+    fx_data = _api_get_optional(FX_RATES, correlation_id=correlation_id)
     return render_template_string(
         FX_TEMPLATE,
         active="fx",

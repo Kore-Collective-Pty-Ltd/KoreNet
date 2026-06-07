@@ -33,10 +33,13 @@ from korenet_infrastructure.sovereign.emergency_payroll_config import (
 from korenet_infrastructure.sovereign.emergency_payroll_crm import EmergencyPayrollCrmClient
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (
     RAIL_IBAN_AMD,
+    RAIL_PASA,
     RAIL_SAMOS_RTGS,
     RAIL_SWIFT_MX,
     batch_manifest,
+    build_hub_to_corridor_pasa_payload,
     build_iban_amd_payload,
+    build_pasa_payload,
     build_samos_rtgs_payload,
     build_swift_mx_payload,
     is_za_domestic_rail,
@@ -469,7 +472,7 @@ class EmergencyPayrollOrchestrator:
         total_zar: float,
     ) -> EmergencyPayrollOrchestrationResult:
         za_employees, intl_employees, iban_amd_employees = split_roster_by_channel(roster)
-        result.pasa_batch_reference = f"RTGS-SAMOS-BATCH-{result.runbook_id}"
+        result.pasa_batch_reference = f"PASA-BATCH-{result.runbook_id}"
         result.swift_mx_batch_reference = f"SWIFT-MX-BATCH-{result.runbook_id}"
         result.iban_amd_batch_reference = f"IBAN-AMD-BATCH-{result.runbook_id}"
         result.eft_batch_reference = result.pasa_batch_reference
@@ -534,6 +537,17 @@ class EmergencyPayrollOrchestrator:
                     "settlement_id": settlement.settlement_id,
                     "amount_zar": prefund_zar,
                     "prefund_mode": hub_def.prefund_mode if hub_def else "PAYROLL_TOTAL",
+                    "sender_bic": (hub_def.sender_bic if hub_def else None) or self._primary.bic,
+                    "receiver_bic": (hub_def.receiver_bic if hub_def else None) or self._corridor.bic,
+                    "pasa_payload": build_hub_to_corridor_pasa_payload(
+                        runbook_id=result.runbook_id,
+                        settlement_id=settlement.settlement_id,
+                        amount_zar=prefund_zar,
+                        sender_bic=(hub_def.sender_bic if hub_def else None) or self._primary.bic or "FIRNZAJJ",
+                        receiver_bic=(hub_def.receiver_bic if hub_def else None) or self._corridor.bic or "SBZAZAJJ",
+                        source_account=str(self._primary.account_ref or ""),
+                        destination_account=str(self._corridor.account_ref or ""),
+                    ),
                 },
             )
             phases.append("HUB_TO_CORRIDOR")
@@ -614,7 +628,7 @@ class EmergencyPayrollOrchestrator:
                 "rtgs-samos-batch-manifest",
                 batch_manifest(
                     result.pasa_batch_reference,
-                    RAIL_SAMOS_RTGS,
+                    RAIL_PASA,
                     za_employees,
                     result.runbook_id,
                 ),
@@ -1033,7 +1047,17 @@ class EmergencyPayrollOrchestrator:
                 source_ssi=self._primary.ssi_ref,
                 source_bic=self._primary.bic or "FIRNZAJJ",
             )
-        return build_samos_rtgs_payload(
+        if rail == RAIL_SAMOS_RTGS:
+            return build_samos_rtgs_payload(
+                emp,
+                batch_ref,
+                result.runbook_id,
+                source_account=self._primary.account_ref,
+                source_holder=self._primary.entity or "The 4one7 Movement NPO",
+                source_ssi=self._primary.ssi_ref,
+                source_bic=self._primary.bic or "FIRNZAJJ",
+            )
+        return build_pasa_payload(
             emp,
             batch_ref,
             result.runbook_id,
@@ -1072,9 +1096,15 @@ class EmergencyPayrollOrchestrator:
                 require_api=require_api,
             )
             ref_key = "transactionId"
-        else:
+        elif rail == RAIL_SAMOS_RTGS:
             ok, data, detail = self._waypoints._api_samos_rtgs(
                 {"batch_ref": batch_ref, "beneficiary_id": bid, "rtgs_payload": payload},
+                require_api=require_api,
+            )
+            ref_key = "rtgsReference"
+        else:
+            ok, data, detail = self._waypoints._api_pasa_nodedesk(
+                {"batch_ref": batch_ref, "beneficiary_id": bid, "pasa_payload": payload},
                 require_api=require_api,
             )
             ref_key = "rtgsReference"
@@ -1120,9 +1150,9 @@ class EmergencyPayrollOrchestrator:
         return (
             f"NON-VALUE PAYROLL PRE-ADVICE - EMERGENCY BATCH {result.runbook_id}\n"
             f"Payments: {count} | Total ZAR: {total_zar:.2f}\n"
-            f"ZA RTGS over SAMOS from FNB: {len(za_employees)} | SWIFT MX intl: {len(intl_employees)}\n"
+            f"ZA PASA (sender pays, value today): {len(za_employees)} | SWIFT MX intl: {len(intl_employees)}\n"
             f"Source: {self._primary.entity} FNB {self._primary.account_ref} ({self._primary.ssi_ref})\n"
-            f"RTGS-SAMOS batch: {result.pasa_batch_reference} | SWIFT batch: {result.swift_mx_batch_reference}\n"
+            f"PASA batch: {result.pasa_batch_reference} | SWIFT batch: {result.swift_mx_batch_reference}\n"
             f"Value date: T+0"
         )
 

@@ -251,6 +251,10 @@ M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", 
 # Payroll pagination defaults / limits (kept strict to protect API latency).
 PAYROLL_DEFAULT_PAGE_SIZE = 100
 PAYROLL_MAX_PAGE_SIZE = 500
+PAYROLL_MAX_EMPLOYEES = max(
+    1,
+    int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(PAYROLL_MAX_PAGE_SIZE))),
+)
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
@@ -546,6 +550,7 @@ DO $$ BEGIN
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_email TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_phone TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_role TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
 END $$;
 
 -- Bank accounts linked to beneficiaries
@@ -866,6 +871,7 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
 END $$;
 
 -- Emergency payroll sovereign cases (PNR orchestration anchor)
@@ -2494,10 +2500,11 @@ def create_beneficiary():
                     registered_address, registered_city, registered_postcode, registered_country,
                     first_name, last_name, id_number, id_type, date_of_birth, nationality,
                     secondary_email, secondary_phone, website,
-                    contact_person, contact_person_email, contact_person_phone, contact_person_role)
+                    contact_person, contact_person_email, contact_person_phone, contact_person_role,
+                    beneficial_holder)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,
                        $19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,
-                       $31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43)
+                       $31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44)
                    RETURNING *""",
                 beneficiary_id,
                 contact_id,
@@ -2545,6 +2552,7 @@ def create_beneficiary():
                 body.get("contact_person_email"),
                 body.get("contact_person_phone"),
                 body.get("contact_person_role"),
+                body.get("beneficial_holder"),
             )
         return _serialize_row(row)
 
@@ -2666,6 +2674,7 @@ def update_beneficiary(ben_id):
         "contact_person_email",
         "contact_person_phone",
         "contact_person_role",
+        "beneficial_holder",
     ]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -4435,6 +4444,8 @@ def _payroll_locked_policy_response() -> dict:
             "payroll_template_locked": True,
             "sovereign_salary_purpose_code_locked": True,
             "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "payroll_max_employees": PAYROLL_MAX_EMPLOYEES,
+            "payroll_max_page_size": PAYROLL_MAX_PAGE_SIZE,
             "payslip_template": "Payslip_Template.docx",
             "payslip_calculation_basis": "crm_captured_net_tax_on_top",
             "payslip_tax_on_net_rate": os.environ.get(
@@ -4446,6 +4457,15 @@ def _payroll_locked_policy_response() -> dict:
             ),
             "kore_collective_company_registration": KORE_COLLECTIVE_REGISTRATION,
         }
+
+
+def _payroll_employee_cap_meta(total: int) -> dict:
+    remaining = max(0, PAYROLL_MAX_EMPLOYEES - int(total or 0))
+    return {
+        "employee_cap": PAYROLL_MAX_EMPLOYEES,
+        "employee_cap_remaining": remaining,
+        "employee_cap_reached": int(total or 0) >= PAYROLL_MAX_EMPLOYEES,
+    }
 
 
 def _reject_locked_payroll_overrides(body: dict) -> None:
@@ -4643,9 +4663,25 @@ def list_payroll_employees():
             "page_size": page_size,
             "data": data,
             "employees": data,
+            **_payroll_employee_cap_meta(int(total or 0)),
         }
 
     return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/<employee_id>", methods=["GET"])
+def get_payroll_employee(employee_id: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+        return _serialize_row(row) if row else None
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(result)
 
 
 @app.route("/api/payroll", methods=["POST"])
@@ -4670,15 +4706,38 @@ def create_payroll_employee():
         email = body.get("email") or f"{slug}@korenet.cloud"
         username = body.get("username") or slug
         async with _pool.acquire() as conn:
+            existing = await conn.fetchval(
+                "SELECT 1 FROM crm_payroll_employees WHERE employee_id=$1", emp_id
+            )
+            if not existing:
+                total = await conn.fetchval(
+                    "SELECT COUNT(*)::int FROM crm_payroll_employees"
+                )
+                if int(total or 0) >= PAYROLL_MAX_EMPLOYEES:
+                    return {
+                        "error": "employee_cap_reached",
+                        "message": (
+                            f"CRM payroll employee cap reached ({PAYROLL_MAX_EMPLOYEES}). "
+                            "Deactivate or remove an employee before adding a new one."
+                        ),
+                        **_payroll_employee_cap_meta(int(total or 0)),
+                    }
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
                    (employee_id, full_name, position, department, salary_usd, currency,
-                    email, username, status, start_date, notes, recovery_email, physical_address)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+                    email, username, status, start_date, notes, recovery_email, physical_address,
+                    account_number, bank_name, branch_code, swift_bic, beneficial_holder)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
                    ON CONFLICT (employee_id) DO UPDATE
                    SET full_name=$2, position=$3, department=$4, salary_usd=$5,
                        currency=$6, email=$7, username=$8, status=$9, start_date=$10,
-                       notes=$11, recovery_email=$12, physical_address=$13, updated_at=NOW()
+                       notes=$11, recovery_email=$12, physical_address=$13,
+                       account_number=COALESCE(EXCLUDED.account_number, crm_payroll_employees.account_number),
+                       bank_name=COALESCE(EXCLUDED.bank_name, crm_payroll_employees.bank_name),
+                       branch_code=COALESCE(EXCLUDED.branch_code, crm_payroll_employees.branch_code),
+                       swift_bic=COALESCE(EXCLUDED.swift_bic, crm_payroll_employees.swift_bic),
+                       beneficial_holder=COALESCE(EXCLUDED.beneficial_holder, crm_payroll_employees.beneficial_holder),
+                       updated_at=NOW()
                    RETURNING *""",
                 emp_id,
                 raw_name,
@@ -4693,6 +4752,11 @@ def create_payroll_employee():
                 body.get("notes"),
                 (body.get("recovery_email") or "").strip() or None,
                 (body.get("physical_address") or "").strip() or None,
+                (body.get("account_number") or "").strip() or None,
+                (body.get("bank_name") or "").strip() or None,
+                (body.get("branch_code") or body.get("routing_code") or "").strip() or None,
+                (body.get("swift_bic") or body.get("swift_code") or "").strip().upper() or None,
+                (body.get("beneficial_holder") or raw_name).strip() or None,
             )
             # Also upsert into crm_m365_users so they appear in the Users page
             await conn.execute(
@@ -4716,7 +4780,7 @@ def create_payroll_employee():
             )
             # Auto-enrol new ACTIVE employees in every ALL-eligibility benefit
             # scheme and seed the standard $5M USD KoreOne Black card load so
-            # anyone added beyond the original 200-seed cap still receives the
+            # anyone added beyond the original seed cohort still receives the
             # full Kore Collective benefits + card package.
             if (row["status"] or "").upper() == "ACTIVE":
                 await conn.execute(
@@ -4742,6 +4806,8 @@ def create_payroll_employee():
         return _serialize_row(row)
 
     result = run_async(_q())
+    if isinstance(result, dict) and result.get("error") == "employee_cap_reached":
+        return jsonify(result), 409
     # Trigger welcome email asynchronously (non-blocking)
     _send_welcome_background(result.get("employee_id", ""))
     return jsonify(result), 201
@@ -4772,6 +4838,11 @@ def update_payroll_employee(employee_id: str):
                        m365_object_id=COALESCE($11, m365_object_id),
                        recovery_email=COALESCE($12, recovery_email),
                        physical_address=COALESCE($13, physical_address),
+                       account_number=COALESCE($14, account_number),
+                       bank_name=COALESCE($15, bank_name),
+                       branch_code=COALESCE($16, branch_code),
+                       swift_bic=COALESCE($17, swift_bic),
+                       beneficial_holder=COALESCE($18, beneficial_holder),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -4795,7 +4866,123 @@ def update_payroll_employee(employee_id: str):
                     if "physical_address" in body
                     else None
                 ),
+                (
+                    (body.get("account_number") or "").strip() or None
+                    if "account_number" in body
+                    else None
+                ),
+                (
+                    (body.get("bank_name") or "").strip() or None
+                    if "bank_name" in body
+                    else None
+                ),
+                (
+                    (body.get("branch_code") or body.get("routing_code") or "").strip()
+                    or None
+                    if ("branch_code" in body or "routing_code" in body)
+                    else None
+                ),
+                (
+                    (body.get("swift_bic") or body.get("swift_code") or "")
+                    .strip()
+                    .upper()
+                    or None
+                    if ("swift_bic" in body or "swift_code" in body)
+                    else None
+                ),
+                (
+                    (body.get("beneficial_holder") or "").strip() or None
+                    if "beneficial_holder" in body
+                    else None
+                ),
             )
+            if updated and any(
+                k in body
+                for k in (
+                    "account_number",
+                    "bank_name",
+                    "branch_code",
+                    "routing_code",
+                    "swift_bic",
+                    "swift_code",
+                    "beneficial_holder",
+                )
+            ):
+                holder = (
+                    (body.get("beneficial_holder") or updated["beneficial_holder"] or updated["full_name"])
+                    .strip()
+                )
+                swift = (
+                    (body.get("swift_bic") or body.get("swift_code") or updated["swift_bic"] or "")
+                    .strip()
+                    .upper()
+                )
+                branch = (
+                    body.get("branch_code")
+                    or body.get("routing_code")
+                    or updated["branch_code"]
+                    or ""
+                )
+                acct = (body.get("account_number") or updated["account_number"] or "").strip()
+                bank = (body.get("bank_name") or updated["bank_name"] or "").strip()
+                ben_row = await conn.fetchrow(
+                    "SELECT id FROM crm_beneficiaries WHERE email=$1",
+                    dict(updated)["email"],
+                )
+                if not ben_row:
+                    ben_id_text = f"BEN-{dict(updated)['employee_id'].lower()}"
+                    ben_row = await conn.fetchrow(
+                        """INSERT INTO crm_beneficiaries
+                           (beneficiary_id, name, beneficial_holder, account_number, bank_name,
+                            branch_code, bic, swift_code, currency, beneficiary_type, status, email,
+                            first_name, last_name)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)
+                           ON CONFLICT (beneficiary_id) DO UPDATE
+                           SET name=EXCLUDED.name,
+                               beneficial_holder=EXCLUDED.beneficial_holder,
+                               account_number=EXCLUDED.account_number,
+                               bank_name=EXCLUDED.bank_name,
+                               branch_code=EXCLUDED.branch_code,
+                               bic=EXCLUDED.bic,
+                               swift_code=EXCLUDED.swift_code,
+                               updated_at=NOW()
+                           RETURNING id""",
+                        ben_id_text,
+                        dict(updated)["full_name"],
+                        holder,
+                        acct,
+                        bank,
+                        branch,
+                        swift,
+                        swift or None,
+                        dict(updated)["currency"] or "USD",
+                        dict(updated)["email"],
+                        dict(updated)["full_name"].split()[0]
+                        if dict(updated)["full_name"]
+                        else "",
+                        dict(updated)["full_name"].split()[-1]
+                        if dict(updated)["full_name"]
+                        else "",
+                    )
+                else:
+                    await conn.execute(
+                        """UPDATE crm_beneficiaries
+                           SET beneficial_holder=$2, account_number=$3, bank_name=$4,
+                               branch_code=$5, bic=$6, swift_code=$7, updated_at=NOW()
+                           WHERE id=$1""",
+                        ben_row["id"],
+                        holder,
+                        acct,
+                        bank,
+                        branch,
+                        swift,
+                        swift or None,
+                    )
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET beneficiary_id=$2 WHERE employee_id=$1",
+                    employee_id,
+                    ben_row["id"],
+                )
         return _serialize_row(updated)
 
     result = run_async(_q())
@@ -4849,23 +5036,27 @@ def update_payroll_bank(employee_id: str):
                 ben_id_text = f"BEN-{dict(row)['employee_id'].lower()}"
                 ben_row = await conn.fetchrow(
                     """INSERT INTO crm_beneficiaries
-                       (beneficiary_id, name, account_number, bank_name, branch_code,
-                        bic, currency, beneficiary_type, status, email,
+                       (beneficiary_id, name, beneficial_holder, account_number, bank_name, branch_code,
+                        bic, swift_code, currency, beneficiary_type, status, email,
                         first_name, last_name)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,'INDIVIDUAL','ACTIVE',$8,$9,$10)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)
                        ON CONFLICT (beneficiary_id) DO UPDATE
                        SET account_number=EXCLUDED.account_number,
+                           beneficial_holder=EXCLUDED.beneficial_holder,
                            bank_name=EXCLUDED.bank_name,
                            branch_code=EXCLUDED.branch_code,
                            bic=EXCLUDED.bic,
+                           swift_code=EXCLUDED.swift_code,
                            updated_at=NOW()
                        RETURNING id""",
                     ben_id_text,
                     dict(row)["full_name"],
+                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
                     body.get("swift_bic", ""),
+                    body.get("swift_bic", "") or None,
                     body.get("currency", "USD"),
                     dict(row)["email"],
                     dict(row)["full_name"].split()[0] if dict(row)["full_name"] else "",
@@ -4878,14 +5069,16 @@ def update_payroll_bank(employee_id: str):
             else:
                 await conn.execute(
                     """UPDATE crm_beneficiaries
-                       SET account_number=$2, bank_name=$3, branch_code=$4,
-                           bic=$5, currency=$6, updated_at=NOW()
+                       SET beneficial_holder=$2, account_number=$3, bank_name=$4, branch_code=$5,
+                           bic=$6, swift_code=$7, currency=$8, updated_at=NOW()
                        WHERE id=$1""",
                     ben_row["id"],
+                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
                     body.get("swift_bic", ""),
+                    body.get("swift_bic", "") or None,
                     body.get("currency", "USD"),
                 )
             ben_uuid = ben_row["id"]
@@ -5655,20 +5848,21 @@ def export_payroll_roster_for_sovereign():
             "page": page,
             "page_size": page_size,
             "employees": data,
+            **_payroll_employee_cap_meta(int(total or 0)),
         }
 
     return jsonify(run_async(_q()))
 
 
 @app.route("/api/payroll/backfill/benefits-and-cards", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin")
+@require_role("admin", "superadmin", "crm_admin", "service")
 def backfill_payroll_benefits_and_cards():
     """Repair ACTIVE employees missing ALL-eligibility benefits or the initial
     KoreOne Black card load.
 
     Idempotent: uses ``ON CONFLICT DO NOTHING`` so re-running is safe. Intended
-    to recover the cohort that was added after the original 200-employee seed
-    cap and therefore never received the auto-enrol step.
+    to recover employees added after the auto-enrol seed and therefore missing
+    benefits or card loads (supports up to the 500-employee CRM cap).
     """
     correlation_id = uuid.uuid4().hex
     sovereign_stack = _payroll_sovereign_stack(correlation_id)
@@ -12651,8 +12845,8 @@ def put_beneficiary(ben_id: str):
                    name=$1,account_number=$2,bic=$3,swift_code=$4,bank_name=$5,routing_number=$6,branch_code=$7,
                    country=$8,currency=$9,email=$10,phone=$11,status=$12,
                    contact_person=$13,contact_person_email=$14,website=$15,
-                   vat_number=$16,registration_number=$17,updated_at=NOW()
-                   WHERE id=$18""",
+                   vat_number=$16,registration_number=$17,beneficial_holder=$18,updated_at=NOW()
+                   WHERE id=$19""",
                 data.get("name"),
                 data.get("account_number"),
                 bic_value,
@@ -12670,6 +12864,7 @@ def put_beneficiary(ben_id: str):
                 data.get("website"),
                 data.get("vat_number"),
                 data.get("registration_number"),
+                data.get("beneficial_holder"),
                 row["id"],
             )
             return True
@@ -15469,12 +15664,23 @@ def import_instruments_from_isin_registry():
                     status = rec.get("status") or "REGISTERED"
                     cusip = si.get("cusip") or rec.get("cusip") or ""
                     bloomberg_ticker = (
-                        si.get("bloomberg_ticker")
+                        si.get("bloomberg")
+                        or si.get("bloomberg_ticker")
                         or additional.get("bloomberg_ticker")
                         or ""
                     )
-                    euroclear_isin = si.get("euroclear_ref") or ""
-                    clearstream_isin = si.get("clearstream_ref") or ""
+                    euroclear_isin = (
+                        si.get("euroclear")
+                        or si.get("euroclear_ref")
+                        or additional.get("euroclear_ref")
+                        or ""
+                    )
+                    clearstream_isin = (
+                        si.get("clearstream")
+                        or si.get("clearstream_ref")
+                        or additional.get("clearstream_ref")
+                        or ""
+                    )
 
                     await conn.execute(
                         """INSERT INTO crm_instruments
@@ -15792,6 +15998,133 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     except Exception:
         pass
     return {}
+
+
+def _crm_ncd_registry_fallback_path() -> str:
+    repo_root = os.environ.get(
+        "KORENET_REPO_ROOT",
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
+    )
+    return os.environ.get(
+        "NCD_REGISTRY_FALLBACK",
+        os.path.join(repo_root, "_full_ncd_registry.json"),
+    )
+
+
+def _crm_fetch_ncd_instruments() -> list:
+    """Load NCD instruments from portal API, falling back to bundled registry file."""
+    data = _crm_ncd_get("/api/instruments", timeout=120)
+    items = data.get("instruments") or []
+    if items:
+        return items
+    path = _crm_ncd_registry_fallback_path()
+    if os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                raw = json.load(handle)
+            if isinstance(raw, list):
+                log.info(
+                    "ncd-sync: loaded %d instruments from fallback %s", len(raw), path
+                )
+                return raw
+        except Exception as exc:  # noqa: BLE001
+            log.warning("ncd-sync: fallback registry read failed: %s", exc)
+    return []
+
+
+async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
+    """Upsert NCD portal instruments into crm_instruments."""
+    import datetime as _dt
+
+    upserted, errors = 0, []
+    async with _pool.acquire() as conn:
+        for item in items:
+            try:
+                instrument_id = item.get("ncd_id") or item.get("isin")
+                if not instrument_id:
+                    continue
+                _md_str = item.get("maturity_date")
+                _md = None
+                if _md_str:
+                    try:
+                        _md = _dt.date.fromisoformat(str(_md_str)[:10])
+                    except ValueError:
+                        _md = None
+                notes_parts = []
+                if item.get("linked_ncd_id"):
+                    notes_parts.append(f"linked_ncd_id={item['linked_ncd_id']}")
+                if item.get("instrument_kore_id"):
+                    notes_parts.append(f"kore_id={item['instrument_kore_id']}")
+                if item.get("source"):
+                    notes_parts.append(f"source={item['source']}")
+                notes = "; ".join(notes_parts) or item.get("notes")
+                name = (
+                    item.get("name")
+                    or f"NCD-{item.get('bank_name', '')}-{item.get('currency', '')}-{item.get('amount', '')}"
+                ).strip("-")
+                await conn.execute(
+                    """INSERT INTO crm_instruments
+                       (instrument_id, instrument_type, name, isin, currency,
+                        face_value, coupon_rate, maturity_date, issuer,
+                        cusip, cins, status, sovereign_certified, omega777_id,
+                        is_globally_searchable, notes, created_at, updated_at)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,NOW(),NOW())
+                       ON CONFLICT (instrument_id) DO UPDATE SET
+                         name=EXCLUDED.name,
+                         isin=EXCLUDED.isin,
+                         currency=EXCLUDED.currency,
+                         face_value=EXCLUDED.face_value,
+                         coupon_rate=EXCLUDED.coupon_rate,
+                         maturity_date=EXCLUDED.maturity_date,
+                         issuer=EXCLUDED.issuer,
+                         cusip=EXCLUDED.cusip,
+                         cins=EXCLUDED.cins,
+                         status=EXCLUDED.status,
+                         sovereign_certified=EXCLUDED.sovereign_certified,
+                         omega777_id=EXCLUDED.omega777_id,
+                         is_globally_searchable=EXCLUDED.is_globally_searchable,
+                         notes=EXCLUDED.notes,
+                         updated_at=NOW()""",
+                    instrument_id,
+                    item.get("instrument_type") or "NCD",
+                    name,
+                    item.get("isin"),
+                    item.get("currency"),
+                    float(item.get("amount") or item.get("face_value") or 0),
+                    float(item.get("coupon_rate") or 0),
+                    _md,
+                    item.get("bank_name") or item.get("issuer"),
+                    item.get("cusip"),
+                    item.get("cins"),
+                    item.get("status", "ACTIVE"),
+                    bool(item.get("sovereign_certified")),
+                    item.get("omega777_id"),
+                    bool(item.get("globally_searchable", True)),
+                    notes,
+                )
+                upserted += 1
+            except Exception as exc:  # noqa: BLE001
+                errors.append(str(exc))
+    return upserted, errors
+
+
+def _crm_sync_ncd_instruments_blocking() -> dict:
+    items = _crm_fetch_ncd_instruments()
+    if not items:
+        return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
+    upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
+    _crm_audit_log(
+        "NCD_INSTRUMENTS_SYNCED",
+        "crm-portal",
+        {"fetched": len(items), "upserted": upserted, "errors": len(errors)},
+    )
+    return {
+        "ok": True,
+        "fetched": len(items),
+        "upserted": upserted,
+        "errors": errors[:10],
+        "error_count": len(errors),
+    }
 
 
 # â”€â”€ Payroll MT199 Pre-notification Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -17189,79 +17522,30 @@ def api_ncd_instruments():
 
 @app.route("/api/ncd/import", methods=["POST"])
 def api_ncd_import():
-    """Import NCD instruments into the CRM instruments table (background)."""
+    """Import/sync all NCD instruments into CRM (portal API or registry file fallback)."""
+    result = _crm_sync_ncd_instruments_blocking()
+    status = 200 if result.get("ok") else 503
+    return jsonify({"success": result.get("ok", False), **result}), status
+
+
+@app.route("/api/sync/ncd-instruments", methods=["POST"])
+def api_sync_ncd_instruments():
+    """Full sync of NCD portal instruments into CRM."""
+    result = _crm_sync_ncd_instruments_blocking()
+    status = 200 if result.get("ok") else 503
+    return jsonify(result), status
+
+
+@app.route("/api/ncd/import-async", methods=["POST"])
+def api_ncd_import_async():
+    """Import NCD instruments into CRM in the background."""
     import threading
 
     def _run_import():
-        # Brief delay to ensure pool is ready if this fires on first request
         import time as _time
 
         _time.sleep(2)
-
-        try:
-            data = _crm_ncd_get("/api/instruments")
-        except Exception as exc:  # noqa: BLE001
-            log.error("ncd-import: failed to fetch instruments: %s", exc)
-            return
-        ncd_instruments = data.get("instruments", [])
-
-        async def _upsert(items):
-            upserted, errors = 0, []
-            async with _pool.acquire() as conn:
-                for item in items:
-                    try:
-                        import datetime as _dt
-
-                        _md_str = item.get("maturity_date")
-                        _md = _dt.date.fromisoformat(_md_str) if _md_str else None
-                        await conn.execute(
-                            """INSERT INTO crm_instruments
-                               (instrument_id, instrument_type, name, isin, currency,
-                                face_value, coupon_rate, maturity_date, issuer,
-                                status, sovereign_certified, omega777_id, notes, created_at)
-                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
-                               ON CONFLICT (instrument_id) DO UPDATE SET
-                               status=EXCLUDED.status, sovereign_certified=EXCLUDED.sovereign_certified,
-                               omega777_id=EXCLUDED.omega777_id""",
-                            item.get("ncd_id"),
-                            "NCD",
-                            f"NCD-{item.get('bank_name','')}-{item.get('currency','')}-{item.get('amount','')}",
-                            item.get("isin"),
-                            item.get("currency"),
-                            float(item.get("amount", 0)),
-                            float(item.get("coupon_rate") or 0),
-                            _md,
-                            item.get("bank_name"),
-                            item.get("status", "ACTIVE"),
-                            bool(item.get("sovereign_certified")),
-                            item.get("omega777_id"),
-                            item.get("notes"),
-                        )
-                        upserted += 1
-                    except Exception as e:
-                        errors.append(str(e))
-            return upserted, errors
-
-        try:
-            upserted, errors = run_async(_upsert(ncd_instruments), timeout=120.0)
-        except Exception as exc:  # noqa: BLE001
-            log.error("ncd-import: upsert failed: %s", exc)
-            return
-
-        _crm_audit_log(
-            "NCD_INSTRUMENTS_IMPORTED",
-            "crm-portal",
-            {
-                "fetched": len(ncd_instruments),
-                "upserted": upserted,
-            },
-        )
-        log.info(
-            "ncd-import complete: fetched=%d upserted=%d errors=%d",
-            len(ncd_instruments),
-            upserted,
-            len(errors),
-        )
+        _crm_sync_ncd_instruments_blocking()
 
     threading.Thread(target=_run_import, daemon=True, name="ncd-import").start()
     return (

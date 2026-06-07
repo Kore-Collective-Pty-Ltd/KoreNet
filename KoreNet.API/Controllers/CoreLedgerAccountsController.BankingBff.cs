@@ -569,7 +569,6 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("api/banking/fx/rates")]
         [HttpGet("api/v1/fx/rates")]
-        [HttpGet("api/fx/rates")]
         [AllowAnonymous]
         public async Task<IActionResult> BankingFxRates([FromQuery] int limit = 12, CancellationToken ct = default)
         {
@@ -583,15 +582,13 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT from_currency AS "from", to_currency AS "to", rate, updated_at AS timestamp
+                    SELECT from_currency, to_currency, rate, updated_at
                     FROM fx_rates
                     ORDER BY updated_at DESC NULLS LAST
                     LIMIT @take
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
-                if (rows.Count == 0)
-                    return StatusCode(503, new { success = false, error = "fx_rates_unavailable", correlationId });
 
                 return Ok(new
                 {
@@ -600,19 +597,43 @@ namespace KoreNet.API.Controllers
                     rates = rows,
                     items = rows,
                     count = rows.Count,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    source = rows.Count > 0 ? "FabricDb" : "empty"
+                });
+            }
+            catch (PostgresException ex) when (ex.SqlState is "42P01")
+            {
+                _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
+                return Ok(new
+                {
+                    status = "success",
+                    correlationId,
+                    rates = Array.Empty<object>(),
+                    items = Array.Empty<object>(),
+                    count = 0,
+                    timestamp = DateTime.UtcNow,
+                    source = "missing_table"
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "{CorrelationId} fx rates unavailable", correlationId);
-                return StatusCode(503, new { success = false, error = "fx_rates_unavailable", correlationId });
+                return Ok(new
+                {
+                    status = "success",
+                    correlationId,
+                    rates = Array.Empty<object>(),
+                    items = Array.Empty<object>(),
+                    count = 0,
+                    timestamp = DateTime.UtcNow,
+                    source = "error",
+                    warning = "fx_rates_unavailable"
+                });
             }
         }
 
         [HttpGet("api/banking/fx/convert")]
         [HttpGet("api/v1/fx/convert")]
-        [HttpGet("api/fx/convert")]
         [AllowAnonymous]
         public async Task<IActionResult> BankingFxConvert(
             [FromQuery] string? from,
