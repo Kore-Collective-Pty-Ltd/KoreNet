@@ -6,15 +6,15 @@
 #
 # Background
 # ----------
-# The `default/korenet-api` ingress on the prod AKS cluster (`akskoreneet`,
+# The `korenet/korenet-api` ingress on the prod AKS cluster (`akskoreneet`,
 # subscription `5ebb02ce-...` aka "Microsoft Azure Sponsorship") enforces
 # nginx mTLS via:
 #
-#   nginx.ingress.kubernetes.io/auth-tls-secret: default/ca-secret
+#   nginx.ingress.kubernetes.io/auth-tls-secret: korenet/ca-secret
 #   nginx.ingress.kubernetes.io/auth-tls-verify-client: on
 #   nginx.ingress.kubernetes.io/auth-tls-verify-depth: 2
 #
-# The `default/ca-secret` is a manually-managed Kubernetes Secret with no
+# The `korenet/ca-secret` is a manually-managed Kubernetes Secret with no
 # Helm / SecretProviderClass / GitOps source-of-truth in the repo. The only
 # way to update it is `kubectl create secret … --dry-run=client | kubectl
 # apply -f -`, which means any operator who runs `kubectl create secret
@@ -33,8 +33,8 @@
 #
 # What's in the bundle
 # --------------------
-#   1. KoreNet Issuing CA G1
-#      Source: welcome-packs/vector-zulu/certificates/korenet-issuing-ca.crt
+#   1. KoreNet Issuing CA G1 (vz-clean.crt)
+#      Source: welcome-packs/vector-zulu/certificates/vz-clean.crt
 #      Signs: Vector Zulu (vector.korenet.cloud), and any other tenant
 #      partner whose mTLS leaf is issued by the KoreNet PKI.
 #
@@ -60,13 +60,13 @@
 #
 # Verify
 # ------
-#   kubectl -n default get secret ca-secret -o jsonpath='{.data.ca\.crt}' \
+#   kubectl -n korenet get secret ca-secret -o jsonpath='{.data.ca\.crt}' \
 #     | base64 -d | openssl crl2pkcs7 -nocrl -certfile /dev/stdin \
 #     | openssl pkcs7 -print_certs -noout
 #   # expect both 'CN = KoreNet Issuing CA G1' AND
 #   #             'CN = korenet-superadmin-universal'
 #
-#   openssl verify -CAfile <(kubectl -n default get secret ca-secret \
+#   openssl verify -CAfile <(kubectl -n korenet get secret ca-secret \
 #       -o jsonpath='{.data.ca\.crt}' | base64 -d) \
 #       welcome-packs/vector-zulu/certificates/vector-zulu-client.crt
 #   # expect: ... OK
@@ -74,10 +74,10 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CA_G1="${REPO_ROOT}/welcome-packs/vector-zulu/certificates/korenet-issuing-ca.crt"
+CA_G1="${REPO_ROOT}/welcome-packs/vector-zulu/certificates/vz-clean.crt"
 VAULT_NAME="${KORENET_KEYVAULT:-koreconfigsa}"
 UNIVERSAL_CERT_NAME="${KORENET_UNIVERSAL_CERT:-superadmin-universal-tls}"
-SECRET_NS="${KORENET_CA_SECRET_NS:-default}"
+SECRET_NS="${KORENET_CA_SECRET_NS:-korenet}"
 SECRET_NAME="${KORENET_CA_SECRET_NAME:-ca-secret}"
 DRY_RUN=""
 
