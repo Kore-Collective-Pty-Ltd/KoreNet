@@ -3,6 +3,7 @@ interface RuntimeConfig {
   consoleTier?: string;
   consoleDisplayName?: string;
   m365CertificationEnabled?: boolean;
+  m365AuthEnabled?: boolean;
   mlPredictionsEndpoint: string;
   aiTriageEndpoint: string;
   nvidiaFoundryEndpoint: string;
@@ -60,6 +61,7 @@ class ConfigService {
         consoleTier: 'primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit',
         consoleDisplayName: 'World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit',
         m365CertificationEnabled: true,
+        m365AuthEnabled: true,
         mlPredictionsEndpoint: 'https://api.korenet.cloud/api/v1/admin/ml/predictions',
         aiTriageEndpoint: 'https://api.korenet.cloud/api/v1/admin/ai/triage',
         nvidiaFoundryEndpoint: 'https://korerouter.korenet.cloud/api/nvidia/foundry',
