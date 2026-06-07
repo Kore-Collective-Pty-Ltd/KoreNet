@@ -110,9 +110,8 @@ jobs:
         shell: pwsh
         run: pwsh -File k8s/Patch-AllIngressesTlsCert.ps1
 
-      - name: Lock CRM GoDaddy TLS (isolated secret)
-        shell: pwsh
-        run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1 -RefreshFromKeyVault
+      - name: Prepare orchestration evidence directory
+        run: mkdir -p artifacts/omega_ultra_orchestration
 
       - name: Run Omega Ultra orchestrator (parallel x repeat)
         env:
@@ -125,6 +124,11 @@ jobs:
             --live-health \
             --correlation-id "${CORRELATION_ID}" \
             --evidence-dir artifacts/omega_ultra_orchestration
+
+      - name: Lock CRM GoDaddy TLS (isolated secret)
+        continue-on-error: true
+        shell: pwsh
+        run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1 -RefreshFromKeyVault
 
       - name: Helm upgrade umbrella (production)
         if: github.event.inputs.skip_helm != true
@@ -140,8 +144,35 @@ jobs:
 
       - name: Re-lock CRM GoDaddy TLS after Helm
         if: github.event.inputs.skip_helm != true
+        continue-on-error: true
         shell: pwsh
         run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1
+
+      - name: Write workflow evidence stub when orchestrator produced no files
+        if: always()
+        run: |
+          set -euo pipefail
+          EVIDENCE_DIR="artifacts/omega_ultra_orchestration"
+          if [ -z "$(find "${EVIDENCE_DIR}" -maxdepth 1 -name '*.json' -print -quit 2>/dev/null)" ]; then
+            jq -n \
+              --arg run_id "${{ github.run_id }}" \
+              --arg correlation_id "omega-ultra-live-${{ github.run_id }}" \
+              --arg conclusion "${{ job.status }}" \
+              --arg workflow "${{ github.workflow }}" \
+              --arg sha "${{ github.sha }}" \
+              '{
+                execution_id: ("workflow-" + $run_id),
+                success: false,
+                stub: true,
+                reason: "orchestrator_did_not_persist_evidence",
+                correlationId: $correlation_id,
+                workflow: $workflow,
+                job_status: $conclusion,
+                commit: $sha,
+                timestamp: (now | strftime("%Y-%m-%dT%H:%M:%SZ"))
+              }' > "${EVIDENCE_DIR}/workflow-${{ github.run_id }}-stub.json"
+            echo "Wrote evidence stub because no orchestrator JSON was found"
+          fi
 
       - name: Post-deploy health verification
         run: |
