@@ -24,6 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - uses: azure/login@v2
         with:
           creds: |
@@ -34,10 +41,11 @@ jobs:
               "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
             }
 
-      - uses: azure/aks-set-context@v4
-        with:
-          resource-group: korenetprod
-          cluster-name: akskoreneet
+      - name: Get AKS credentials and convert for Azure AD
+        run: |
+          az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
 
       - name: Register vz-clean.crt in korenet/ca-secret
         run: bash scripts/apply_vector_zulu_mtls_trust.sh
