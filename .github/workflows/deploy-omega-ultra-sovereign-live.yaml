@@ -134,13 +134,19 @@ jobs:
         if: github.event.inputs.skip_helm != true
         working-directory: ${{ env.CHART_DIR }}
         run: |
-          helm dependency update || true
+          set -euo pipefail
+          helm dependency update
           helm upgrade --install ${{ env.RELEASE_NAME }} . \
             --namespace korenet \
+            --create-namespace \
+            --values values.yaml \
+            --values values-prod.yaml \
+            --values values-prod-tls.yaml \
             --values prod-values-akskoreneet.yaml \
             --set global.version="${{ github.event.inputs.image_tag || '7.7.7' }}" \
             --set global.omegaUltra=true \
-            --atomic --wait --timeout 30m
+            --rollback-on-failure \
+            --wait --timeout 30m
 
       - name: Re-lock CRM GoDaddy TLS after Helm
         if: github.event.inputs.skip_helm != true
