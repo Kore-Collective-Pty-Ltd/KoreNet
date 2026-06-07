@@ -23,3 +23,23 @@ data:
 
   # Enable MCP StreamableHTTP transport on /mcp (same port as HEALTH_PORT)
   MCP_HTTP_ENABLED: "true"
+
+  # Sovereign tier activation (world expert enterprise military primeval grandmaster omega ultra apex quantum global audit)
+  WORLD_MODE: "true"
+  EXPERT_MODE: "true"
+  ENTERPRISE_MODE: "true"
+  MILITARY_MODE: "true"
+  AUDIT_MODE: "true"
+  QUANTUM_MODE: "true"
+  PRIMEVAL_MODE: "true"
+  GRANDMASTER_MODE: "true"
+  APEX_SOVEREIGN_MODE: "true"
+  OMEGA_ULTRA_PRIME_INFINITY_ENABLED: "true"
+  QUANTUM_GLOBAL_AUDIT: "true"
+  QUANTUM_GLOBAL_AUDIT_ENABLED: "true"
+  ORCHESTRATION_LEVEL: "Military"
+  PRODUCTION_MODE: "true"
+  NO_MOCKS: "true"
+  NO_STUBS: "true"
+  NO_SIMULATION: "true"
+  BLOCKCHAIN_MODE: "PRODUCTION"

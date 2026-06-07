@@ -59,6 +59,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | Captain Balto | `.github/agents/captain-balto.agent.md` | Arctic expedition commander — frontier treasury, out-of-territory payment routing |
 | Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
+| Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
 | General Benjii | `.github/agents/general-benjii.agent.md` | Q.U.E.S.T. operator quorum commander — Kore Nation campaign authority |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
@@ -70,7 +71,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
-| Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry model operations alongside LiVinci Codex |
+| Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
@@ -83,6 +84,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | The Oracle | `.github/agents/the-oracle.agent.md` | Predictive analytics — ML risk forecasting, settlement outcome prediction, routing optimisation |
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
+| Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
 
 ---
 
@@ -194,6 +196,13 @@ READ  : koreoracle.getGasPrice          (ULL cost forecasting input)
 READ  : koreoracle.verifyDataIntegrity  (LICK signature verification)
 READ  : koreoracle.getDataProvenance    (source → ULL anchor → ledger proof)
 READ  : koreoracle.getHealth
+
+# PostgreSQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
+# No DDL, DML, or stored-procedure execution. All queries go through the postgres-mcp server.
+READ  : postgres.query          (read-only SELECT; no DDL/DML/stored-procedure execution)
+READ  : postgres.listSchemas    (schema enumeration)
+READ  : postgres.listTables     (table enumeration within a schema)
+READ  : postgres.describeTable  (column and index metadata)
 
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
@@ -392,6 +401,32 @@ treasury-routing agents that consume rate / market / provenance data:
 - The Tart             (real-time analytics)
 - LiVinci Codex        (ML feature pipelines)
 - Benjii               (quantum financial architecture)
+
+Any other agent that needs these tools must add them to its own `.agent.md`
+in a separate PR.
+
+---
+
+## PostgreSQL MCP Tools
+
+The `postgres.*` READ tools expose the KoreNet PostgreSQL persistence layer (via `KoreNet.Persistence.Postgres`)
+over MCP. All queries are **read-only** — no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
+Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
+
+### Authorized PostgreSQL Consumer Agents
+
+The `postgres-mcp` tools are available to engineering and operational-intelligence agents that need
+schema or data context for SITREP reports, audit evidence, or code generation:
+
+- Sovereign Cloud
+- Copilot Prime
+- The Oracle           (data-driven risk forecasting)
+- Inspector Gadget     (compliance evidence queries)
+- The Scribe           (immutable audit trail queries)
+- The Commander        (tactical orchestration context)
+- LiVinci Codex        (ML feature pipeline queries)
+- The Tart             (real-time analytics)
+- KoreNet Fleet Intel  (operational reporting)
 
 Any other agent that needs these tools must add them to its own `.agent.md`
 in a separate PR.

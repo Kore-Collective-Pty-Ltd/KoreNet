@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: masterprompt-fix-20260607f
+  tag: golive-phases-20260607b
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -167,7 +167,7 @@ env:
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
   - name: Fleet__ExpectedAgentCount
-    value: '28'
+    value: '43'
   - name: Fleet__HeartbeatStaleSeconds
     value: '300'
   - name: Orchestration__Cards__EnableValidation

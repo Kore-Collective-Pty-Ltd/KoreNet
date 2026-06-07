@@ -28,11 +28,14 @@ rails:
   domestic:
     country: ZA
     currency: ZAR
-    # SA local payroll: RTGS settlement over SAMOS clearing, T+0 value date.
-    rail: SAMOS_RTGS
-    settlementMethod: RTGS
-    clearingSystem: SAMOS
+    # SA local payroll: PASA node-desk crossing; sender pays charges; value/execution today (T+0).
+    rail: PASA
+    settlementMethod: PASA
+    clearingSystem: PASA
     settlementCycle: T+0
+    chargeBearer: DEBT
+    feeBearer: OUR
+    senderPaysFullValue: true
   international:
     rail: SWIFT_MX_pacs.008
   ibanAmd:
