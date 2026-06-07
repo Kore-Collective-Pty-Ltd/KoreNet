@@ -149,10 +149,16 @@ if [ -n "${DRY_RUN}" ]; then
 fi
 
 echo "==> Applying ${SECRET_NS}/${SECRET_NAME}"
+if ! kubectl cluster-info &>/dev/null; then
+    echo "ERROR: kubectl has no cluster context. Run:" >&2
+    echo "  az aks get-credentials -g korenetprod -n akskoreneet" >&2
+    exit 1
+fi
+
 kubectl -n "${SECRET_NS}" create secret generic "${SECRET_NAME}" \
     --from-file=ca.crt="${MERGED}" \
     --dry-run=client -o yaml \
-    | kubectl apply -f -
+    | kubectl apply --validate=false -f -
 
 echo
 echo "==> DONE. Restart ingress-nginx to reload the trust bundle:"
