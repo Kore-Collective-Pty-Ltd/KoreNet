@@ -149,7 +149,7 @@ if [ -n "${DRY_RUN}" ]; then
 fi
 
 echo "==> Applying ${SECRET_NS}/${SECRET_NAME}"
-if ! kubectl cluster-info &>/dev/null; then
+if ! kubectl config current-context &>/dev/null; then
     echo "ERROR: kubectl has no cluster context. Run:" >&2
     echo "  az aks get-credentials -g korenetprod -n akskoreneet" >&2
     exit 1
