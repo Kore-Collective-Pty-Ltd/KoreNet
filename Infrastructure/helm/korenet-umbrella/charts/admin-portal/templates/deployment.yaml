@@ -162,7 +162,7 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
           - name: config
-            mountPath: /usr/share/nginx/html/config.json
+            mountPath: /app/static/config.json
             subPath: config.json
           - name: nginx-cache
             mountPath: /var/cache/nginx
