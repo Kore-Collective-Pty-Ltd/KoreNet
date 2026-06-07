@@ -48,7 +48,8 @@ permissions:
 env:
   RESOURCE_GROUP: korenetprod
   CHART_DIR: Infrastructure/helm/korenet-umbrella
-  RELEASE_NAME: korenet-production
+  RELEASE_NAME: korenet
+  HELM_NAMESPACE: default
   REGISTRY: korenetsacr.azurecr.io
 
 jobs:
@@ -140,7 +141,7 @@ jobs:
           set -euo pipefail
           helm dependency update
           helm upgrade --install ${{ env.RELEASE_NAME }} . \
-            --namespace korenet \
+            --namespace ${{ env.HELM_NAMESPACE }} \
             --create-namespace \
             --values values.yaml \
             --values values-prod.yaml \
