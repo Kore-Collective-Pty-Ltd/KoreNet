@@ -917,73 +917,129 @@ namespace KoreNet.API.Handlers
                 }
 
                 await _vaultHandler.UpdateBalanceAsync(vaultId, -amount);
-                var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+                var vaultCreditedBack = false;
 
-                string? bridgeRoute = null;
-                var valeBridge = _serviceProvider.GetService<IValeLiquidityBridgeService>();
-                if (valeBridge != null)
+                try
                 {
-                    var bridgeResult = await valeBridge.RouteThroughLiquidityBridgeAsync(vaultId, amount, asset);
-                    if (bridgeResult.Success)
+                    var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+
+                    var payout = await TryFundTreasuryOnChainAsync(amount, treasuryAddress, vaultId, asset);
+                    if (!payout.Success)
                     {
-                        bridgeRoute = bridgeResult.Route;
+                        await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
+                        vaultCreditedBack = true;
+                        return await FailFundTreasuryAsync(transferId, vaultId, amount, payout.Error ?? "Treasury funding payout failed");
                     }
-                    else
+
+                    await _auditTrail.LogAsync("FundTreasuryFromVaultCompleted", new
                     {
-                        await _auditTrail.LogAsync("FundTreasuryValeBridgeWarning", new
-                        {
-                            transferId,
-                            vaultId,
-                            amount,
-                            asset,
-                            error = bridgeResult.Error,
-                            correlationId = command.CorrelationId
-                        });
+                        transferId,
+                        vaultId,
+                        amount,
+                        asset,
+                        treasuryAddress,
+                        payoutRoute = payout.Network,
+                        extractionResult,
+                        blockchainTxId = payout.TransactionId,
+                        correlationId = command.CorrelationId,
+                        signers,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    return new TransferResult
+                    {
+                        Success = true,
+                        TransferId = transferId,
+                        BlockchainTxId = payout.TransactionId,
+                        ExternalAddress = treasuryAddress,
+                        ExtractionResult = extractionResult,
+                        Message = $"Treasury funded from vault via {payout.Network}"
+                    };
+                }
+                catch (Exception ex)
+                {
+                    if (!vaultCreditedBack)
+                    {
+                        await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
                     }
+
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, ex.Message);
                 }
-
-                var payout = await TryExecuteUsdtErc20PayoutAsync(amount, treasuryAddress);
-                if (!payout.Success)
-                {
-                    await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
-                    return await FailFundTreasuryAsync(transferId, vaultId, amount, payout.Error ?? "Treasury funding payout failed");
-                }
-
-                await _auditTrail.LogAsync("FundTreasuryFromVaultCompleted", new
-                {
-                    transferId,
-                    vaultId,
-                    amount,
-                    asset,
-                    treasuryAddress,
-                    bridgeRoute,
-                    extractionResult,
-                    blockchainTxId = payout.TransactionId,
-                    correlationId = command.CorrelationId,
-                    signers,
-                    timestamp = DateTime.UtcNow
-                });
-
-                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
-                { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
-
-                return new TransferResult
-                {
-                    Success = true,
-                    TransferId = transferId,
-                    BlockchainTxId = payout.TransactionId,
-                    ExternalAddress = treasuryAddress,
-                    ExtractionResult = extractionResult,
-                    Message = bridgeRoute != null
-                        ? $"Treasury funded via Vale bridge ({bridgeRoute})"
-                        : "Treasury funded from vault"
-                };
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("FundTreasuryFromVaultError", new { transferId, vaultId, amount, error = ex.Message });
                 throw;
             }
+        }
+
+        private async Task<BlockchainTransactionResult> TryFundTreasuryOnChainAsync(
+            double amount,
+            string treasuryAddress,
+            string vaultId,
+            string asset)
+        {
+            var ovex = await _blockchainService.CreateOvexErc20TransferAsync(asset, amount, treasuryAddress);
+            if (ovex.Success)
+            {
+                return ovex;
+            }
+
+            await _auditTrail.LogAsync("FundTreasuryOvexAttemptFailed", new
+            {
+                vaultId,
+                amount,
+                treasuryAddress,
+                error = ovex.Error
+            });
+
+            var krakenService = _serviceProvider.GetService<IKrakenService>();
+            if (krakenService != null)
+            {
+                try
+                {
+                    var withdrawalKey = _configuration["Kraken:TreasuryWithdrawalKey"]
+                        ?? _configuration["Kraken:WithdrawalKey"]
+                        ?? "Ak";
+                    var krakenResult = await krakenService.WithdrawAsync(asset, withdrawalKey, (decimal)amount);
+                    if (krakenResult.Status is "pending" or "closed" or "success")
+                    {
+                        await _auditTrail.LogAsync("FundTreasuryKrakenWithdrawInitiated", new
+                        {
+                            vaultId,
+                            amount,
+                            treasuryAddress,
+                            withdrawalKey,
+                            krakenTxId = krakenResult.TxId
+                        });
+
+                        return new BlockchainTransactionResult
+                        {
+                            Success = true,
+                            TransactionId = krakenResult.TxId,
+                            Network = "kraken_withdrawal",
+                            ToAddress = treasuryAddress,
+                            Amount = amount,
+                            Currency = asset
+                        };
+                    }
+                }
+                catch (Exception ex)
+                {
+                    await _auditTrail.LogAsync("FundTreasuryKrakenAttemptFailed", new
+                    {
+                        vaultId,
+                        amount,
+                        treasuryAddress,
+                        error = ex.Message
+                    });
+                }
+            }
+
+            return await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, treasuryAddress);
         }
 
         private async Task<TransferResult> FailFundTreasuryAsync(string transferId, string vaultId, double amount, string error)
