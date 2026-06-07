@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: deploy-20260607-primeval-omega-ultra
+  tag: m365-auth-20260607
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
