@@ -51,16 +51,45 @@ const App: React.FC = () => {
   const signalRRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('korenet_admin_token');
-    const userData = localStorage.getItem('korenet_admin_user');
-    
-    if (token && userData) {
-      setAuthState({
-        isAuthenticated: true,
-        user: JSON.parse(userData),
-        token
-      });
-    }
+    const bootstrapAuth = async () => {
+      const token = localStorage.getItem('korenet_admin_token');
+      const userData = localStorage.getItem('korenet_admin_user');
+      if (token && userData) {
+        setAuthState({
+          isAuthenticated: true,
+          user: JSON.parse(userData),
+          token
+        });
+        return;
+      }
+
+      try {
+        const response = await fetch('/auth/session', { credentials: 'include' });
+        if (!response.ok) return;
+        const sessionAuth = await response.json();
+        if (!sessionAuth?.token) return;
+
+        const user: User = {
+          id: sessionAuth.userId || sessionAuth.email,
+          username: sessionAuth.username || sessionAuth.email?.split('@')[0] || 'admin',
+          email: sessionAuth.email || '',
+          role: sessionAuth.role || 'admin',
+          permissions: sessionAuth.permissions || [],
+        };
+
+        localStorage.setItem('korenet_admin_token', sessionAuth.token);
+        localStorage.setItem('korenet_admin_user', JSON.stringify(user));
+        setAuthState({
+          isAuthenticated: true,
+          user,
+          token: sessionAuth.token,
+        });
+      } catch {
+        // Password login or explicit M365 sign-in required
+      }
+    };
+
+    bootstrapAuth();
   }, []);
 
   const defaultAuthenticatedPath = typeof window !== 'undefined' && window.location.hostname === 'approvals.korenet.cloud'
@@ -175,6 +204,7 @@ const App: React.FC = () => {
       token: null
     });
     setLastUserAction('User logged out');
+    window.location.href = '/auth/logout';
   };
 
   const handleAISuggestion = async (suggestion: string) => {

@@ -8,6 +8,7 @@ using Dapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using Sentinel.LedgerFinality.Enums;
 
 namespace KoreNet.API.Controllers
 {
@@ -721,21 +722,44 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = OpenFabricConnection();
+                var senderBank = (_configuration["BankingBff:SenderBankCode"]
+                                  ?? Environment.GetEnvironmentVariable("BANKING_BFF_SENDER_BANK")
+                                  ?? "KORENET").Trim();
+                var receiverBank = (_configuration["BankingBff:ReceiverBankCode"]
+                                    ?? Environment.GetEnvironmentVariable("BANKING_BFF_RECEIVER_BANK")
+                                    ?? "KORENETHQ").Trim();
+                var accountType = "RETAIL";
+                var railType = string.IsNullOrWhiteSpace(corridor) ? "internal" : corridor.Trim();
+                var initiatedState = (int)LedgerState.INITIATED;
                 var sql = """
                     INSERT INTO ledger_finality.transactions
-                        ("Id", "Corridor", "AmountMinorUnits", "Currency", "Uetr", "CurrentState", "CreatedAt", "UpdatedAt", "RailType")
+                        ("Id", "KoreId", "Uetr", "CurrentState", "StateVersion",
+                         "AmountMinorUnits", "Currency", "SenderBankCode", "ReceiverBankCode",
+                         "Corridor", "AccountType", "RailType",
+                         "InitiatedAt", "IsInViolation", "IsFrozen", "EscalationTier",
+                         "CreatedAt", "UpdatedAt")
                     VALUES
-                        (gen_random_uuid(), @corridor, (@amount * 100)::bigint, @currency, @reference, 'INITIATED', NOW() AT TIME ZONE 'utc', NOW() AT TIME ZONE 'utc', @corridor)
+                        (gen_random_uuid(), @koreId, @reference, @initiatedState, 1,
+                         (@amount * 100)::bigint, @currency, @senderBank, @receiverBank,
+                         @corridor, @accountType, @railType,
+                         NOW() AT TIME ZONE 'utc', false, false, 0,
+                         NOW() AT TIME ZONE 'utc', NOW() AT TIME ZONE 'utc')
                     RETURNING "Id" AS id, "Corridor" AS corridor, ("AmountMinorUnits"::numeric / 100.0) AS amount,
                               "Currency" AS currency, "Uetr" AS reference, "CurrentState" AS status, "CreatedAt" AS created_at
                     """;
 
                 var row = await conn.QuerySingleAsync(sql, new
                 {
-                    corridor,
+                    koreId = reference,
+                    corridor = railType,
                     amount,
                     currency,
-                    reference
+                    reference,
+                    initiatedState,
+                    senderBank,
+                    receiverBank,
+                    accountType,
+                    railType
                 }, commandTimeout: 30);
 
                 _logger.LogInformation(
