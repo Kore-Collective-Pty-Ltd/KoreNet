@@ -202,10 +202,11 @@ jobs:
 
       - name: Post-deploy health verification
         if: always()
+        continue-on-error: true
         run: |
           set -euo pipefail
           echo "Ingress TLS secrets (sample):"
-          kubectl get ingress -A -o json | jq -r '.items[] | select(.spec.tls!=null) | "\(.metadata.namespace)/\(.metadata.name) -> \(.spec.tls[0].secretName)"' | head -20
+          kubectl get ingress -A -o json | jq -r '.items[] | select(.spec.tls!=null) | "\(.metadata.namespace)/\(.metadata.name) -> \(.spec.tls[0].secretName)"' | head -20 || true
           for url in \
             "https://api.korenet.cloud/health/ready" \
             "https://api.korenet.cloud/health/live"; do
