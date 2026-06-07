@@ -1,4 +1,4 @@
-# Primary production AKS cluster (akskoreneet) — Helm value overlay.
+# Primary production AKS cluster (akskoreneet) Helm value overlay.
 # Used by Omega Ultra Live Deploy and Omniversal umbrella workflows.
 
 global:
