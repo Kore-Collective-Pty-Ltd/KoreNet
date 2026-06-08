@@ -48,7 +48,7 @@ $AuthUrlAnnotations = @{
 } + $CommonAnnotations
 
 $MtlsAnnotations = @{
-    "nginx.ingress.kubernetes.io/auth-tls-secret"                  = "default/korenet-client-mtls"
+    "nginx.ingress.kubernetes.io/auth-tls-secret"                  = "korenet/korenet-client-mtls"
     "nginx.ingress.kubernetes.io/auth-tls-verify-client"           = "optional"
     "nginx.ingress.kubernetes.io/auth-tls-verify-depth"            = "2"
     "nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream" = "true"
@@ -96,7 +96,6 @@ $PortalM365Names = @(
     "exchange-dashboard",
     "vault-dashboard",
     "korevault-master",
-    "koresafe",
     "kma"
 )
 
