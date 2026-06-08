@@ -1,0 +1,36 @@
+{
+  "tenantId": "korenet-production",
+  "armingClass": "SOVEREIGN",
+  "domains": [
+    "Support",
+    "Dev",
+    "Payment",
+    "Release"
+  ],
+  "correlationId": "6e4a538b-6ee3-4358-8e08-6a27e780de1b",
+  "signature": "BM-CEO-SOVEREIGN-2026-05-17",
+  "signedBy": {
+    "name": "Bryan Maiden",
+    "role": "Chief Executive Officer",
+    "authority": "Non-Delegable"
+  },
+  "eventType": "pnr.go_live.armed",
+  "armingId": "PNR-GOLIVE-20260608224122",
+  "causationId": "46c6b0f6-013e-43d8-b5eb-d9e156cdd87a",
+  "armedAtUtc": "2026-06-08T20:41:22.9188692Z",
+  "operatingLaw": [
+    "FAIL-CLOSED",
+    "VISIBLE",
+    "AUDITABLE",
+    "REVOCABLE"
+  ],
+  "shadowAttestation": {
+    "completed": true,
+    "unverifiedReleases": 0,
+    "crmAnchoringPercent": 100,
+    "teamsVisibilityPercent": 100,
+    "silentApprovals": 0,
+    "unapprovedPayments": 0
+  },
+  "signedDate": "2026-05-17"
+}

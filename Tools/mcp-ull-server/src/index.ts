@@ -273,6 +273,45 @@ app.get('/readyz', (_req, res) => {
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 
+function ensureStreamableMcpAcceptHeader(req: Request): void {
+  const rawAccept = req.headers['accept'];
+  const values = Array.isArray(rawAccept)
+    ? rawAccept.flatMap((value) => value.split(','))
+    : typeof rawAccept === 'string'
+      ? rawAccept.split(',')
+      : [];
+
+  const normalized = values
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+
+  const hasJson = normalized.some((value) => value.includes('application/json'));
+  const hasEventStream = normalized.some((value) => value.includes('text/event-stream'));
+
+  if (hasJson && hasEventStream) {
+    return;
+  }
+
+  const merged = Array.from(new Set([...values.map((value) => value.trim()).filter(Boolean), 'application/json', 'text/event-stream']));
+  const normalizedAccept = merged.join(', ');
+
+  req.headers['accept'] = normalizedAccept;
+
+  const rawHeaders = req.rawHeaders;
+  let acceptPatched = false;
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    if (rawHeaders[i]?.toLowerCase() === 'accept') {
+      rawHeaders[i + 1] = normalizedAccept;
+      acceptPatched = true;
+      break;
+    }
+  }
+
+  if (!acceptPatched) {
+    rawHeaders.push('accept', normalizedAccept);
+  }
+}
+
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
@@ -280,6 +319,7 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
+        ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         next(err);
