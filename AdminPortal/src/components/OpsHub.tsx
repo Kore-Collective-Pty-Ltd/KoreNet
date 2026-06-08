@@ -5,6 +5,7 @@ import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, AITriage } from '../services/mlApiClient';
 import { configService } from '../services/configService';
+import { SovereignTierBadge } from './SovereignTierBadge';
 
 interface OpsHubProps {
   user: {
@@ -47,9 +48,9 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
   const [runbookStatus, setRunbookStatus] = useState<Record<string, 'idle' | 'running' | 'success' | 'error'>>({});
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [clusters, setClusters] = useState<ClusterRegion[]>([
-    { name: 'we', label: 'West Europe', pods: 22, healthy: 22, status: 'healthy', latency: 12 },
-    { name: 'eus', label: 'East US', pods: 17, healthy: 17, status: 'healthy', latency: 23 },
-    { name: 'aus', label: 'Australia', pods: 0, healthy: 0, status: 'offline', latency: 0 },
+    { name: 'WE', label: 'West Europe', pods: 0, healthy: 0, status: 'loading', latency: 0 },
+    { name: 'EUS', label: 'East US', pods: 0, healthy: 0, status: 'loading', latency: 0 },
+    { name: 'AUS', label: 'Australia', pods: 0, healthy: 0, status: 'loading', latency: 0 },
   ]);
 
   const loadAITriage = useCallback(async () => {
@@ -159,6 +160,7 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
     { id: 'verify', label: 'Verify', category: 'Security' },
     { id: 'lick', label: 'LICK', category: 'Security' },
     { id: 'certification', label: 'Certification', category: 'Security' },
+    { id: 'm365-certification', label: 'M365 Certification', category: 'Security' },
     { id: 'sentinel', label: 'Sentinel', category: 'Security' },
     { id: 'koreid', label: 'KoreID', category: 'Security' },
     // Operations
@@ -274,7 +276,7 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
             <span className="badge universal">🌐 Universal</span>
             <span className="badge symbolic">🧠 Symbolic AI</span>
             <span className={`badge nvidia ${nvidiaStatus}`}>
-              <Cpu size={14} /> NVIDIA Foundry {nvidiaStatus === 'online' ? '✓' : '✗'}
+              <Cpu size={14} /> NVIDIA Foundry Toolkit {nvidiaStatus === 'online' ? '✓' : '✗'}
             </span>
           </div>
         </div>
@@ -443,7 +445,7 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
           <span>🌍 Global Orchestration</span>
           <span>⚡ Ultra Performance</span>
           <span>🎯 World Expert</span>
-          <span>♾️ Omniversal Omega777</span>
+          <SovereignTierBadge />
         </div>
       </div>
     </div>

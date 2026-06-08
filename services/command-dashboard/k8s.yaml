@@ -20,7 +20,7 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: command-dashboard
+      app.kubernetes.io/name: command-dashboard
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -30,6 +30,7 @@ spec:
     metadata:
       labels:
         app: command-dashboard
+        app.kubernetes.io/name: command-dashboard
         version: "7.7.7"
         azure.workload.identity/use: "true"
     spec:
@@ -51,6 +52,16 @@ spec:
         env:
         - name: KORENET_API_URL
           value: "http://korenet-api.default.svc.cluster.local:8080"
+        - name: AUTH_REQUIRE_M365_DOMAIN
+          value: "korenet.cloud"
+        - name: OMEGA_ULTRA_MODE
+          value: "enabled"
+        - name: OMEGA_ULTRA_VARIANT
+          value: "omega_ultra_prime_infinity"
+        - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
         # Shared Flask portal session secret. All replicas MUST sign the
         # session cookie with the same key so the OAuth `auth_state`
         # round-trip survives load-balanced delivery. korenet_auth.py
@@ -128,7 +139,7 @@ metadata:
 spec:
   type: ClusterIP
   selector:
-    app: command-dashboard
+    app.kubernetes.io/name: command-dashboard
   ports:
   - name: http
     port: 8080
@@ -156,9 +167,20 @@ spec:
   tls:
   - hosts:
     - command.korenet.cloud
+    - ops.korenet.cloud
     secretName: wildcardcloudcert
   rules:
   - host: command.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: command-dashboard
+            port:
+              number: 8080
+  - host: ops.korenet.cloud
     http:
       paths:
       - path: /

@@ -15,6 +15,9 @@ foreach ($ctx in $contexts) {
     try {
         $yaml = kubectl create secret generic servicebus-connection `
             --from-literal="SERVICEBUS_CONNECTION_STRING=$SbConn" `
+            --from-literal="SERVICE_BUS_CONNECTION_STRING=$SbConn" `
+            --from-literal="AZURE_SERVICEBUS_CONNECTION_STRING=$SbConn" `
+            --from-literal="AZURE_SERVICE_BUS_CONNECTION_STRING=$SbConn" `
             --namespace korenet --context $ctx `
             --dry-run=client -o yaml 2>&1
         

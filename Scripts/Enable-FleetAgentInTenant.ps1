@@ -31,7 +31,8 @@ param(
     [string]$Agent,
     [string[]]$UserPrincipalName = @(),
     [switch]$SkipPolicy,
-    [switch]$SkipInstall
+    [switch]$SkipInstall,
+    [switch]$SkipGraphAuth
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,18 +45,10 @@ $externalId = [string]$manifest.id
 $displayName = [string]$manifest.name.short
 
 function Ensure-GraphSession {
-    $scopes = @(
-        'AppCatalog.Read.All',
-        'TeamsAppInstallation.ReadWriteForUser',
-        'User.Read.All'
-    )
-    Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
-    $ctx = Get-MgContext -ErrorAction SilentlyContinue
-    $ok = $ctx -and ($scopes | ForEach-Object { $ctx.Scopes -contains $_ -or $ctx.Scopes -contains "https://graph.microsoft.com/$_" } | Where-Object { -not $_ }).Count -eq 0
-    if (-not $ok) {
-        Write-Host "Graph sign-in required (device code)." -ForegroundColor Yellow
-        Connect-MgGraph -Scopes ($scopes -join ',') -UseDeviceAuthentication -NoWelcome
-    }
+    if ($SkipGraphAuth) { return }
+    $connectScript = Join-Path $PSScriptRoot 'Connect-FleetGraphSession.ps1'
+    if (-not (Test-Path $connectScript)) { throw "Missing $connectScript" }
+    & $connectScript -Mode Enable
 }
 
 function Get-CatalogTeamsApp {
@@ -77,37 +70,32 @@ function Get-CatalogTeamsApp {
     return $null
 }
 
+. (Join-Path $PSScriptRoot 'FleetTeamsAppAvailability.ps1')
+
 function Add-AppToGlobalPermissionPolicy {
-    param([string]$ManifestAppId)
+    param(
+        [string]$ManifestAppId,
+        [string]$TeamsAppId,
+        [string[]]$Targets,
+        [string]$InstallVersion
+    )
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         Write-Host '[WARN] MicrosoftTeams module not installed; skipping permission policy update.' -ForegroundColor Yellow
         Write-Host '       Install-Module MicrosoftTeams -Scope CurrentUser' -ForegroundColor DarkGray
-        Write-Host '       Or in Teams Admin Center: Manage apps > KoreNet Prime > Availability > assign users/groups' -ForegroundColor DarkGray
+        Write-Host '       Or in Teams Admin Center: Manage apps > assign Users and groups' -ForegroundColor DarkGray
         return $false
     }
-    Import-Module MicrosoftTeams -ErrorAction Stop
     try {
-        $session = Get-PSSession | Where-Object { $_.ConfigurationName -eq 'Microsoft.Exchange' -or $_.Name -match 'Teams' } | Select-Object -First 1
-        if (-not $session) {
-            Write-Host 'Connecting Microsoft Teams admin (same tenant as Graph)...' -ForegroundColor Gray
-            Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
-        }
+        return Add-FleetAppTenantAvailability `
+            -TeamsAppId $TeamsAppId `
+            -ManifestAppId $ManifestAppId `
+            -UserPrincipalName $Targets `
+            -InstallVersion $InstallVersion
     } catch {
-        Write-Host "[WARN] Connect-MicrosoftTeams failed: $($_.Exception.Message)" -ForegroundColor Yellow
-        return $false
+        Write-Host "[WARN] App availability update failed: $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host '       Continuing with personal-scope Graph install.' -ForegroundColor DarkGray
+        return [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
     }
-
-    $policy = Get-CsTeamsAppPermissionPolicy -Identity Global
-    $allowed = @($policy.AllowedApps)
-    if ($allowed -contains $ManifestAppId) {
-        Write-Host "  [OK] Global permission policy already allows $ManifestAppId" -ForegroundColor Green
-        return $true
-    }
-
-    $newAllowed = @($allowed + $ManifestAppId) | Select-Object -Unique
-    Set-CsTeamsAppPermissionPolicy -Identity Global -AllowedApps $newAllowed -ErrorAction Stop
-    Write-Host "  [OK] Added $ManifestAppId to Global Teams app permission policy ($($newAllowed.Count) allowed apps)" -ForegroundColor Green
-    return $true
 }
 
 function Install-AppForUser {
@@ -130,6 +118,10 @@ function Install-AppForUser {
             Write-Host "  [SKIP] Already installed for $Upn" -ForegroundColor DarkYellow
             return $true
         }
+        if ($msg -match 'BadRequest') {
+            Write-Host "  [WARN] Graph personal install not supported for this app (ACM tenant). User assignment via Teams admin is already applied." -ForegroundColor DarkYellow
+            return $true
+        }
         Write-Host "  [FAIL] Install for ${Upn}: $msg" -ForegroundColor Red
         return $false
     }
@@ -148,12 +140,29 @@ $pub = @($catalogApp.appDefinitions | Where-Object { $_.publishingState -eq 'pub
 Write-Host "Catalog: teamsAppId=$teamsAppId externalId=$externalId displayName=$($catalogApp.displayName)" -ForegroundColor Gray
 Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor Gray
 
+$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1 -ExpandProperty version)
+if (-not $publishedVersion) { $publishedVersion = [string]$manifest.version }
+
+$policyResult = [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
 if (-not $SkipPolicy) {
-    Write-Host "`n[1/2] Updating Global app permission policy..." -ForegroundColor Yellow
-    $null = Add-AppToGlobalPermissionPolicy -ManifestAppId $externalId
+    Write-Host "`n[1/2] Updating app availability (ACM or legacy policy)..." -ForegroundColor Yellow
+    $policyTargets = @($UserPrincipalName)
+    if ($policyTargets.Count -eq 0) {
+        $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
+        $policyTargets = @([string]$me.userPrincipalName)
+    }
+    $policyResult = Add-AppToGlobalPermissionPolicy `
+        -ManifestAppId $externalId `
+        -TeamsAppId $teamsAppId `
+        -Targets $policyTargets `
+        -InstallVersion $publishedVersion
 }
 
 if (-not $SkipInstall) {
+    if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+        Write-Host "`n[2/2] Skipping Graph personal install (ACM assignment + install pin already applied)." -ForegroundColor DarkGray
+        Write-Host "       Allow ~15 minutes, then check Copilot > Agents or Teams > Built for your org." -ForegroundColor DarkGray
+    } else {
     Write-Host "`n[2/2] Installing in personal scope..." -ForegroundColor Yellow
     $targets = @($UserPrincipalName)
     if ($targets.Count -eq 0) {
@@ -165,6 +174,7 @@ if (-not $SkipInstall) {
         if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn) { $installed++ }
     }
     Write-Host "Installed for $installed/$($targets.Count) user(s)." -ForegroundColor Cyan
+    }
 }
 
 Write-Host @"

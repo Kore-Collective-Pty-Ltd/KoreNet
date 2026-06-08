@@ -307,6 +307,7 @@ def main() -> int:
         "blocked_reason": result.blocked_reason,
         "kip_session_id": result.kip_session_id,
         "korechain_anchor": result.korechain_anchor,
+        "5_korechain_anchor": result.korechain_anchor,
         "phases_completed": result.phases_completed,
         "waypoints_completed": result.waypoints_completed,
         "human_bank_submission_required": result.human_bank_submission_required,

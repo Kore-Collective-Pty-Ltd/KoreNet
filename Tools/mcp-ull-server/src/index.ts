@@ -200,9 +200,18 @@ async function handleMcpHttpRequest(
   res: Response
 ): Promise<void> {
   const sessionId = req.header('mcp-session-id');
+  const isInitialize = req.method === 'POST' && isInitializeRequestBody(req.body);
   let session: StatefulMcpSession | undefined;
 
   if (sessionId) {
+    if (isInitialize) {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: 'Invalid Request: initialize is only allowed without Mcp-Session-Id' },
+        id: null,
+      });
+      return;
+    }
     session = sessions.get(sessionId);
     if (!session) {
       res.status(404).json({
@@ -212,7 +221,7 @@ async function handleMcpHttpRequest(
       });
       return;
     }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+  } else if (isInitialize) {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
@@ -241,7 +250,20 @@ async function handleMcpHttpRequest(
     return;
   }
 
-  await session.transport.handleRequest(req, res, req.body);
+  try {
+    await session.transport.handleRequest(req, res, req.body);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes('Already connected to a transport')) {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: 'Invalid Request: session is already initialized' },
+        id: null,
+      });
+      return;
+    }
+    throw err;
+  }
 }
 
 const app = express();

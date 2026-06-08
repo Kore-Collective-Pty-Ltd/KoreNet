@@ -78,7 +78,6 @@ nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.lo
 nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
 nginx.ingress.kubernetes.io/auth-snippet: |
   proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
-  proxy_set_header X-Real-IP $remote_addr;
   proxy_set_header X-Original-URI $request_uri;
 nginx.ingress.kubernetes.io/enable-modsecurity: "true"
 nginx.ingress.kubernetes.io/modsecurity-snippet: |
@@ -90,6 +89,7 @@ nginx.ingress.kubernetes.io/limit-rps: "50"
 nginx.ingress.kubernetes.io/limit-connections: "20"
 nginx.ingress.kubernetes.io/ssl-redirect: "true"
 nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+korenet.cloud/zero-trust: "enabled"
 nginx.ingress.kubernetes.io/configuration-snippet: |
   set $corr_id $http_x_correlation_id;
   if ($corr_id = "") { set $corr_id $request_id; }

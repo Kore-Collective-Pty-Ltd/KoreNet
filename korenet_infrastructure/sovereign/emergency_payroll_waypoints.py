@@ -160,9 +160,13 @@ class EmergencyPayrollWaypointRunner:
             "vault-pairing-verify": self._api_vault_pairing_verify,
             "ack-chain-validate": self._api_ack_chain_validate,
             "mt199": self._api_mt199,
-            "domestic-eft": self._api_samos_rtgs,
+            "domestic-eft": self._api_pasa_nodedesk,
+            "pasa-nodedesk": self._api_pasa_nodedesk,
+            "pasa": self._api_pasa_nodedesk,
+            "hub-to-corridor-pasa": self._api_hub_to_corridor_pasa,
+            "hub-to-corridor-settle": self._api_hub_to_corridor_pasa,
             "rtgs-samos": self._api_samos_rtgs,
-            "pasa-199": self._api_samos_rtgs,
+            "pasa-199": self._api_pasa_nodedesk,
             "swift-mx-batch": self._api_swift_mx,
             "kip-reconcile": self._api_kip_reconcile,
             "korechain-anchor": self._api_korechain_anchor,
@@ -255,11 +259,89 @@ class EmergencyPayrollWaypointRunner:
             return True, {"mt199Reference": mt199_ref, "mode": "SOVEREIGN_LOCAL"}, f"SOVEREIGN_MT199:{detail}"
         return False, data, detail or "mt199_failed"
 
+    def _pasa_body_from_payload(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        pasa = payload.get("pasa_payload") or payload.get("rtgs_payload") or payload
+        return {
+            "koreId": str(
+                pasa.get("koreId")
+                or payload.get("settlement_id")
+                or payload.get("runbook_id")
+                or ""
+            ),
+            "uetr": str(pasa.get("uetr") or payload.get("runbook_id") or ""),
+            "rail": str(pasa.get("rail") or "PASA_EFT"),
+            "senderBic": str(
+                pasa.get("sourceBankBic")
+                or pasa.get("sourceSwiftCode")
+                or payload.get("sender_bic")
+                or ""
+            ),
+            "beneficiaryBic": str(
+                pasa.get("destinationBankBic")
+                or pasa.get("destinationSwiftCode")
+                or payload.get("receiver_bic")
+                or ""
+            ),
+            "amount": float(pasa.get("amount") or payload.get("amount_zar") or 0),
+            "currency": str(pasa.get("currency") or "ZAR"),
+            "messageId": str(
+                pasa.get("messageId")
+                or f"PASA-{payload.get('runbook_id', 'EPR')}"
+            ),
+            "valueDate": pasa.get("valueDate"),
+            "executionDate": pasa.get("executionDate"),
+            "chargeBearer": pasa.get("chargeBearer", "DEBT"),
+            "feeBearer": pasa.get("feeBearer", "OUR"),
+            "senderPaysFullValue": pasa.get("senderPaysFullValue", True),
+        }
+
+    def _api_pasa_nodedesk(
+        self, payload: Dict[str, Any], require_api: bool
+    ) -> tuple[bool, Dict[str, Any], str]:
+        body = self._pasa_body_from_payload(payload)
+        ok, data, detail = self._http_post("/api/v1/pasa/nodedesk/submit", body)
+        if ok:
+            inner = data.get("data") if isinstance(data.get("data"), dict) else data
+            ref = str(
+                inner.get("submissionId")
+                or inner.get("pasaReference")
+                or data.get("submissionId")
+                or body["messageId"]
+            )
+            ack = str(inner.get("pasaReference") or f"ACK-PASA-{ref}")
+            return True, {
+                **data,
+                "rtgsReference": ref,
+                "eftReference": ref,
+                "bankAck": ack,
+            }, detail
+        if self._env_bool("PAYROLL_DRY_RUN"):
+            if production_forbids_payroll_simulation(self._env):
+                return False, {}, "DRY_RUN_BLOCKED_IN_PRODUCTION"
+            ref = body["messageId"]
+            return True, {"rtgsReference": ref, "eftReference": ref, "bankAck": f"ACK-DRY-{ref}", "mode": "DRY_RUN"}, "DRY_RUN"
+        if allow_payroll_synthetic_completion(self._env, detail) and (
+            self._allow_api_failure_fallback(detail) or not require_api
+        ):
+            ref = body["messageId"]
+            return True, {
+                "rtgsReference": ref,
+                "eftReference": ref,
+                "bankAck": f"ACK-AUTO-{ref}",
+                "mode": "SOVEREIGN_AUTO",
+            }, detail
+        return False, data, detail or "pasa_nodedesk_failed"
+
+    def _api_hub_to_corridor_pasa(
+        self, payload: Dict[str, Any], require_api: bool
+    ) -> tuple[bool, Dict[str, Any], str]:
+        return self._api_pasa_nodedesk(payload, require_api)
+
     def _api_domestic_eft(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
-        return self._api_samos_rtgs(payload, require_api)
+        return self._api_pasa_nodedesk(payload, require_api)
 
     def _api_pasa_199(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
-        return self._api_samos_rtgs(payload, require_api)
+        return self._api_pasa_nodedesk(payload, require_api)
 
     def _api_samos_rtgs(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         rtgs_payload = payload.get("rtgs_payload") or payload.get("eft_payload") or {}
