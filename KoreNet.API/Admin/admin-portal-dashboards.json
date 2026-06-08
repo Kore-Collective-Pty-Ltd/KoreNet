@@ -1,7 +1,7 @@
 [
   { "id": "treasury", "url": "https://treasury.korenet.cloud" },
   { "id": "payments", "url": "https://payments.korenet.cloud" },
-  { "id": "settlement", "url": "https://settlement.korenet.cloud" },
+  { "id": "settlement", "url": "https://settlements.korenet.cloud" },
   { "id": "ledger", "url": "https://ledger.korenet.cloud" },
   { "id": "bonds", "url": "https://bonds.korenet.cloud" },
   { "id": "vaults", "url": "https://vaults.korenet.cloud" },

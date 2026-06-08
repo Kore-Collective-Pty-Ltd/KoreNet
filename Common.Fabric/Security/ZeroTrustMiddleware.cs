@@ -221,6 +221,8 @@ namespace Common.Fabric.Security
                 IsSovereignFailGateOperationsPath(context) ||
                 (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/ready") ||
+                context.Request.Path.StartsWithSegments("/live") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
@@ -384,6 +386,8 @@ namespace Common.Fabric.Security
                 IsSovereignFailGateOperationsPath(context) ||
                 (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/ready") ||
+                context.Request.Path.StartsWithSegments("/live") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||

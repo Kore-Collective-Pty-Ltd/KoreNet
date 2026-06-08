@@ -24,6 +24,9 @@ param(
     [string]$ConfirmationPhrase = "",
     [switch]$Phase0Only,
     [switch]$ExecutePhase2,
+    [switch]$ExecutePhase3,
+    [switch]$Phase3Only,
+    [switch]$ApplyClusterPatches,
     [switch]$CeoApproval,
     [switch]$CfoApproval,
     [string]$GenesisBlockHash = "",
@@ -50,6 +53,9 @@ $pythonCli = @(
 )
 if ($Phase0Only) { $pythonCli += "--phase0-only" }
 if ($ExecutePhase2) { $pythonCli += "--execute-phase2" }
+if ($ExecutePhase3) { $pythonCli += "--execute-phase3" }
+if ($Phase3Only) { $pythonCli += "--phase3-only" }
+if ($ApplyClusterPatches) { $env:SOVEREIGN_CUTOVER_APPLY_CLUSTER_PATCHES = "1" }
 if ($CeoApproval) { $pythonCli += "--ceo-approval" }
 if ($CfoApproval) { $pythonCli += "--cfo-approval" }
 if ($GenesisBlockHash) { $pythonCli += "--genesis-block-hash", $GenesisBlockHash }

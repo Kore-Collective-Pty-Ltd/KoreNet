@@ -357,6 +357,88 @@ class EmergencyPayrollCrmClient:
             return {"success": False, "detail": detail, "provisioned": []}
         return {"success": True, "detail": detail, **data}
 
+    def activate_koreone_sovereign_stack(
+        self,
+        employee_ids: List[str],
+        *,
+        actor: str = "EmergencyPayrollOrchestrator",
+        runbook_id: str = "",
+        human_ack_id: str = "",
+        correlation_id: str = "",
+        dry_run: bool = False,
+        batch_size: int = 8,
+    ) -> Dict[str, Any]:
+        ids = [str(x).strip() for x in employee_ids if str(x).strip()]
+        if not ids:
+            return {"success": False, "detail": "employee_ids required"}
+
+        batch_size = max(1, int(batch_size or 8))
+        merged_counts = {
+            "card_loads_activated": 0,
+            "crm_cards_linked": 0,
+            "fabric_records_synced": 0,
+            "fabric_sync_errors": 0,
+            "skipped": 0,
+        }
+        merged_card_loads: List[Dict[str, Any]] = []
+        merged_crm_cards: List[Dict[str, Any]] = []
+        merged_skipped: List[Dict[str, Any]] = []
+        sovereign_stack: Dict[str, Any] = {}
+        last_detail = ""
+
+        for offset in range(0, len(ids), batch_size):
+            chunk = ids[offset : offset + batch_size]
+            payload = {
+                "employee_ids": chunk,
+                "actor": actor,
+                "runbook_id": runbook_id,
+                "human_ack_id": human_ack_id,
+                "correlation_id": correlation_id or f"EPR-CARDS-{offset:04d}",
+                "dry_run": dry_run,
+            }
+            ok, data, detail = self._http_post(
+                "/api/payroll/cards/activate-sovereign-stack",
+                payload,
+                base=self.payroll_api_base(),
+                timeout=180,
+            )
+            last_detail = detail
+            if not ok:
+                logger.warning(
+                    "CRM sovereign card activation batch failed (%d-%d): %s",
+                    offset,
+                    offset + len(chunk),
+                    detail,
+                )
+                return {
+                    "success": False,
+                    "detail": detail,
+                    "batch_offset": offset,
+                    "counts": merged_counts,
+                }
+
+            counts = data.get("counts") or {}
+            for key in merged_counts:
+                merged_counts[key] += int(counts.get(key) or 0)
+            merged_card_loads.extend(data.get("card_loads") or [])
+            merged_crm_cards.extend(data.get("crm_cards_linked") or [])
+            merged_skipped.extend(data.get("skipped") or [])
+            if data.get("sovereign_stack"):
+                sovereign_stack = data["sovereign_stack"]
+
+        return {
+            "success": True,
+            "detail": last_detail or "OK",
+            "mode": "batched",
+            "batch_size": batch_size,
+            "employee_ids_requested": len(ids),
+            "sovereign_stack": sovereign_stack,
+            "counts": merged_counts,
+            "card_loads": merged_card_loads,
+            "crm_cards_linked": merged_crm_cards,
+            "skipped": merged_skipped,
+        }
+
     def sync_emergency_payroll_case(
         self,
         *,
@@ -534,7 +616,7 @@ class EmergencyPayrollCrmClient:
             return False, {}, str(exc)
 
     def _http_post(
-        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None
+        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
     ) -> tuple[bool, Dict[str, Any], str]:
         root = (base or self.endpoint()).rstrip("/")
         url = path if path.startswith("http") else f"{root}/{path.lstrip('/')}"
@@ -545,7 +627,7 @@ class EmergencyPayrollCrmClient:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode()
                 data = json.loads(raw) if raw else {}
                 if resp.status < 200 or resp.status >= 300:
