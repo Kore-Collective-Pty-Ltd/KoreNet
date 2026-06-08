@@ -2,8 +2,8 @@ apiVersion: v2
 name: korebtc-node
 description: KoreBTC sovereign Bitcoin Core signet node (federation-gated PoW)
 type: application
-version: 1.0.0
-appVersion: "27.0"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - bitcoin
   - signet
