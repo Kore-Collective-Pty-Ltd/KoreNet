@@ -84,10 +84,18 @@ data:
               "fingerprint": "88:55:18:DA:EA:81:2B:F9:D3:79:CD:24:11:37:73:35:B9:B2:5E:94",
               "subject": "CN=KoreNet-SuperAdmin-Universal,O=KoreNet,OU=Security,C=ZA,ST=Gauteng,L=Sandton",
               "notAfter": "2028-05-04"
+            },
+            {
+              "name": "vector-zulu-mtls",
+              "role": "superadmin",
+              "fingerprint": "26:A0:E4:DC:B1:69:83:92:43:E8:94:52:9E:D5:E9:FD:A9:ED:58:73",
+              "subject": "ops@vector.korenet.cloud",
+              "tenantId": "vector-zulu",
+              "notAfter": "2027-05-24"
             }
           ]
         },
-        "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16", "102.33.32.40/32", "20.110.217.128/32"],
+        "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16", "102.33.32.40/32", "20.110.217.128/32", "20.110.146.47/32"],
         "AllowedIPs": [
           "52.183.72.253",
           "197.184.78.168",
@@ -114,7 +122,8 @@ data:
           "10.224.0.0/16",
           "10.0.0.0/16",
           "102.33.32.40",
-          "20.110.217.128"
+          "20.110.217.128",
+          "20.110.146.47"
         ]
       },
       "BridgeClusters": [
