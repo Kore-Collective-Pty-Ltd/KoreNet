@@ -3,45 +3,71 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = ROOT / "MSTeamsNotification.Module" / "TeamsAgentManifests"
 MAIN_MANIFEST = ROOT / "MSTeamsNotification.Module" / "TeamsAppManifest" / "manifest.json"
+TEAMS_VALID_DOMAINS_MAX_ITEMS = 16
 
-# Teams manifest 1.19 allows at most 16 validDomains entries.
+# Wildcard entries expand coverage while staying within the Teams 16-item cap.
 CANONICAL_VALID_DOMAINS = [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
     "korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "portal.korenet.cloud",
-    "crm.korenet.cloud",
-    "banking.korenet.cloud",
+    "*.korenet.cloud",
     "login.microsoftonline.com",
     "graph.microsoft.com",
-    "github.com",
-    "api.github.com",
     "management.azure.com",
-    "servicebus.windows.net",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
     "eventhubs.azure.net",
 ]
 
+_KORENET_SUB = re.compile(r"(?<!\*)\.korenet\.cloud$")
+_GITHUB_SUB = re.compile(r"(?<!\*)\.github\.com$")
+_WINDOWS_SUB = re.compile(r"(?<!\*)\.windows\.net$")
 
-def merge_domains(domains: list[str]) -> list[str]:
+
+def compress_domains(domains: list[str]) -> list[str]:
     seen: set[str] = set()
     merged: list[str] = []
-    for d in CANONICAL_VALID_DOMAINS:
-        if d not in seen:
-            seen.add(d)
-            merged.append(d)
-    for d in domains:
-        if d not in seen and len(merged) < 16:
-            seen.add(d)
-            merged.append(d)
-    return merged[:16]
+    for domain in domains:
+        if not domain or domain in seen:
+            continue
+        seen.add(domain)
+        merged.append(domain)
+
+    if "*.korenet.cloud" in seen:
+        merged = [
+            d
+            for d in merged
+            if d in {"korenet.cloud", "*.korenet.cloud"} or not _KORENET_SUB.search(d)
+        ]
+    if "*.github.com" in seen:
+        merged = [
+            d
+            for d in merged
+            if d in {"github.com", "*.github.com"} or not _GITHUB_SUB.search(d)
+        ]
+    if "*.windows.net" in seen:
+        merged = [d for d in merged if d == "*.windows.net" or not _WINDOWS_SUB.search(d)]
+
+    return merged
+
+
+def merge_domains(domains: list[str]) -> list[str]:
+    merged = compress_domains(CANONICAL_VALID_DOMAINS + list(domains))
+    if len(merged) > TEAMS_VALID_DOMAINS_MAX_ITEMS:
+        raise ValueError(
+            f"validDomains count {len(merged)} exceeds Teams maximum "
+            f"{TEAMS_VALID_DOMAINS_MAX_ITEMS}"
+        )
+    return merged
 
 
 def patch_manifest(path: Path) -> bool:

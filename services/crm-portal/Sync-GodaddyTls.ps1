@@ -22,17 +22,33 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $RepoRoot
 
+function Get-PythonCommand {
+    if (Get-Command python3 -ErrorAction SilentlyContinue) { return "python3" }
+    if (Get-Command python -ErrorAction SilentlyContinue) { return "python" }
+    throw "python3/python not found on PATH"
+}
+
+function Get-TempDirectory {
+    if (-not [string]::IsNullOrWhiteSpace($env:TEMP)) { return $env:TEMP }
+    if (-not [string]::IsNullOrWhiteSpace($env:TMPDIR)) { return $env:TMPDIR }
+    return "/tmp"
+}
+
 function Build-ChainFromKeyVault {
-    $tmpPfx = Join-Path $env:TEMP "korenetcloud-crm.pfx.b64"
-    if (Test-Path $tmpPfx) { Remove-Item $tmpPfx -Force }
+    $tmpPfx = Join-Path (Get-TempDirectory) "korenetcloud-crm.pfx.b64"
+    if (Test-Path -LiteralPath $tmpPfx) { Remove-Item -LiteralPath $tmpPfx -Force }
     az keyvault secret download `
         --vault-name koreconfigsa `
         --name korenetcloud2a355947-4abf-421a-88e0-80df83a72a94 `
         --file $tmpPfx | Out-Null
-    python -c @"
+    if (-not (Test-Path -LiteralPath $tmpPfx)) {
+        throw "Key Vault download failed: $tmpPfx not created"
+    }
+    $py = Get-PythonCommand
+    & $py -c @"
 import base64, sys
 from pathlib import Path
 from cryptography import x509
@@ -68,17 +84,20 @@ print('refreshed', leaf.subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_N
 "@
 }
 
-if ($RefreshFromKeyVault) {
-    Write-Host "Refreshing GoDaddy material from Key Vault..." -ForegroundColor Cyan
-    Build-ChainFromKeyVault
-}
-
 $certFile = Join-Path $RepoRoot "complete_chain.crt"
 $keyFile = Join-Path $RepoRoot "infra/agent-identity/mtls-cache/godaddy-korenetcloud.key"
-if (-not (Test-Path $certFile)) {
+
+if ($RefreshFromKeyVault -and -not (Test-Path -LiteralPath $certFile)) {
+    Write-Host "Refreshing GoDaddy material from Key Vault..." -ForegroundColor Cyan
+    Build-ChainFromKeyVault
+} elseif ($RefreshFromKeyVault) {
+    Write-Host "complete_chain.crt already present; skipping Key Vault refresh" -ForegroundColor DarkGray
+}
+
+if (-not (Test-Path -LiteralPath $certFile)) {
     throw "complete_chain.crt missing at repo root. Run with -RefreshFromKeyVault after az login."
 }
-if (-not (Test-Path $keyFile)) {
+if (-not (Test-Path -LiteralPath $keyFile)) {
     throw "Private key missing at $keyFile. Run with -RefreshFromKeyVault."
 }
 

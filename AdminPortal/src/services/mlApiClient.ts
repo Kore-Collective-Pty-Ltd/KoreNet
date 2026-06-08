@@ -61,14 +61,16 @@ class MLApiClient {
     this.abortController = new AbortController();
 
     try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('korenet_admin_token') : null;
       const response = await fetch(config.mlPredictionsEndpoint, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Accept': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         signal: this.abortController.signal,
-        credentials: 'omit' // Don't send credentials for cross-origin
+        credentials: 'omit'
       });
 
       if (!response.ok) {
@@ -101,11 +103,13 @@ class MLApiClient {
     this.abortController = new AbortController();
 
     try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('korenet_admin_token') : null;
       const response = await fetch(config.aiTriageEndpoint, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Accept': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         signal: this.abortController.signal,
         credentials: 'omit'

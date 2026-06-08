@@ -1,5 +1,5 @@
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/lickcli
   tag: 20260429-live1
   pullPolicy: Always
 replicaCount: 1
@@ -11,7 +11,7 @@ service:
   grpcPort: 50051
   signalrPort: 8081
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
