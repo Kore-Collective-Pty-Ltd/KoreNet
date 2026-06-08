@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Treasury.SA.Core</name>
+    </assembly>
+    <members>
+        <member name="F:KoreNet.Treasury.SA.Core.Entities.LiquidityState.ApprovedInfinitySenderBanks">
+            <summary>
+            Approved sender banks for Infinity fund-sourced payments.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Treasury.SA.Core.Entities.LiquidityState.NostroAccountMappings">
+            <summary>
+            Nostro account mappings for each approved sender bank.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Treasury.SA.Core.Entities.LiquidityState.TreasuryAccountMappings">
+            <summary>
+            Treasury account mappings for each approved sender bank.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Core.Entities.LiquidityState.DepositInfinityFunds(System.Decimal,System.String,System.String,System.String)">
+            <summary>
+            Moves withdrawn Infinity funds into the treasury account for this bank.
+            Infinity funds are tracked separately and prioritized over Available funds.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Core.Entities.LiquidityState.AllocateWithInfinityPriority(System.Decimal,System.String)">
+            <summary>
+            Allocates funds for a payment, drawing from Infinity funds first before Available.
+            Returns the amount sourced from Infinity funds vs Available funds.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Core.Entities.LiquidityState.ReleaseAllocation(System.Decimal,System.Decimal,System.String)">
+            <summary>
+            Releases previously allocated funds back from Reserved to Infinity/Available.
+            This is the compensating operation for AllocateWithInfinityPriority when
+            the settlement rail fails or rejects the payment.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Core.Entities.LiquidityState.GetNostroAccount">
+            <summary>
+            Gets the nostro account for the current bank. Fails closed if not configured.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Core.Entities.LiquidityState.GetTreasuryAccount">
+            <summary>
+            Gets the treasury account for the current bank. Fails closed if not configured.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Treasury.SA.Core.Entities.LiquidityState.HasInfinityFunds">
+            <summary>
+            Returns true if this state has Infinity funds available for payment sourcing.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Treasury.SA.Core.Entities.LiquidityState.TotalLiquidity">
+            <summary>
+            Returns the total available liquidity (Infinity + Available).
+            </summary>
+        </member>
+    </members>
+</doc>
