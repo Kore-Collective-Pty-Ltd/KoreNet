@@ -62,6 +62,43 @@ def expected_confirmation(runbook_id: str) -> str:
     return f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
 
 
+def cancellation_intent_error(parameters: Dict[str, Any]) -> Dict[str, Any]:
+    cancel_keys = [
+        "cancelAllPayments",
+        "cancel_all_payments",
+        "cancelPayrollRun",
+        "cancel_payroll_run",
+        "cancel",
+        "isCancel",
+        "is_cancel",
+    ]
+    requested = [key for key in cancel_keys if bool(parameters.get(key))]
+    if not requested:
+        return {
+            "cancelled": False,
+            "cancellationReason": None,
+            "detail": None,
+            "errorMessage": None,
+            "innerException": None,
+        }
+
+    detail = (
+        "Cancellation was requested, but this dispatcher is execution-only and does not perform cancellation. "
+        "Use an approved dedicated cancellation runbook."
+    )
+    return {
+        "cancelled": True,
+        "cancellationReason": "CANCELLATION_NOT_SUPPORTED_BY_DISPATCHER",
+        "detail": detail,
+        "errorMessage": detail,
+        "innerException": {
+            "type": "NotSupportedError",
+            "code": "CANCELLATION_NOT_SUPPORTED_BY_DISPATCHER",
+            "requestedParameters": requested,
+        },
+    }
+
+
 def main() -> int:
     repo_root = Path(os.getenv("REPO_ROOT", Path(__file__).resolve().parents[1]))
     writable_root = Path(os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR", "/tmp/sovereign_evidence"))
@@ -113,12 +150,17 @@ def main() -> int:
             "ZA Standard lane runbook accepted; include corridor/lane parameters for explicit routing metadata."
         )
 
+    cancel_intent = cancellation_intent_error(parameters)
+
     execution_summary = {
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": False,
-        "cancellationReason": None,
+        "cancelled": cancel_intent["cancelled"],
+        "cancellationReason": cancel_intent["cancellationReason"],
+        "detail": cancel_intent["detail"],
+        "errorMessage": cancel_intent["errorMessage"],
+        "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
         "runbookType": runbook_type,
         "correlationId": correlation_id,
@@ -148,8 +190,11 @@ def main() -> int:
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
-        "cancelled": False,
-        "cancellationReason": None,
+        "cancelled": cancel_intent["cancelled"],
+        "cancellationReason": cancel_intent["cancellationReason"],
+        "detail": cancel_intent["detail"],
+        "errorMessage": cancel_intent["errorMessage"],
+        "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
         "runbookType": runbook_type,
         "correlationId": correlation_id,

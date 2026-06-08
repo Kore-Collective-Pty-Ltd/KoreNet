@@ -74,13 +74,23 @@ def cancellation_intent_error(parameters: Dict[str, Any]) -> Dict[str, Any]:
     ]
     requested = [key for key in cancel_keys if bool(parameters.get(key))]
     if not requested:
-        return {"errorMessage": None, "innerException": None}
+        return {
+            "cancelled": False,
+            "cancellationReason": None,
+            "detail": None,
+            "errorMessage": None,
+            "innerException": None,
+        }
 
+    detail = (
+        "Cancellation was requested, but this dispatcher is execution-only and does not perform cancellation. "
+        "Use an approved dedicated cancellation runbook."
+    )
     return {
-        "errorMessage": (
-            "Cancellation was requested, but this dispatcher is execution-only and does not perform cancellation. "
-            "Use an approved dedicated cancellation runbook."
-        ),
+        "cancelled": True,
+        "cancellationReason": "CANCELLATION_NOT_SUPPORTED_BY_DISPATCHER",
+        "detail": detail,
+        "errorMessage": detail,
         "innerException": {
             "type": "NotSupportedError",
             "code": "CANCELLATION_NOT_SUPPORTED_BY_DISPATCHER",
@@ -146,6 +156,9 @@ def main() -> int:
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
+        "cancelled": cancel_intent["cancelled"],
+        "cancellationReason": cancel_intent["cancellationReason"],
+        "detail": cancel_intent["detail"],
         "errorMessage": cancel_intent["errorMessage"],
         "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
@@ -177,6 +190,9 @@ def main() -> int:
         "success": True,
         "status": "SUBMITTED",
         "transportStatus": "ACCEPTED_DISPATCHED",
+        "cancelled": cancel_intent["cancelled"],
+        "cancellationReason": cancel_intent["cancellationReason"],
+        "detail": cancel_intent["detail"],
         "errorMessage": cancel_intent["errorMessage"],
         "innerException": cancel_intent["innerException"],
         "runbookId": runbook_id,
