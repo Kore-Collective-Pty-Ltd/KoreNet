@@ -145,6 +145,16 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+            - name: KORENET_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel

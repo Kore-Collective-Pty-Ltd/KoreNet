@@ -3,6 +3,7 @@ import { Users, Shield, Activity, AlertTriangle, TrendingUp, Database, Server, G
 import { useNavigate } from 'react-router-dom';
 import { configService } from '../services/configService';
 import { dashboards } from '../dashboards';
+import { SovereignTierBadge } from './SovereignTierBadge';
 
 interface User {
   id: string;
@@ -609,10 +610,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
       {/* Footer */}
       <div className="dashboard-footer">
         <span><Brain size={14} /> AI Orchestration Active</span>
-        <span><Cpu size={14} /> NVIDIA Foundry Integrated</span>
+        <span><Cpu size={14} /> NVIDIA Foundry Toolkit</span>
         <span><Globe size={14} /> 3-Region Cluster</span>
         <span><Heart size={14} /> {metrics.systemHealth}% Health</span>
-        <span>♾️ Omniversal Omega777</span>
+        <SovereignTierBadge />
       </div>
     </div>
   );
