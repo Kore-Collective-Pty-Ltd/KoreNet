@@ -10,7 +10,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert-fullchain
+  - secretName: wildcardcloudcert
     hosts:
     - bitcoin.korenet.cloud
 helmInstance: korenet-akskoreneet

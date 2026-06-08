@@ -1,6 +1,6 @@
 {
   "version": "7.7.7",
-  "orchestrationTier": "omega-ultra-infinity-prime",
+  "orchestrationTier": "primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit",
   "authLayers": ["m365-entra-jwt", "kore-passport", "lick-hmac", "mtls"],
   "auditTiers": [
     "SYMBOLIC", "OMEGA", "ULTRA", "INFINITY", "MILITARY", "GRANDMASTER",

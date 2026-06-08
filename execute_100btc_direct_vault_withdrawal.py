@@ -16,7 +16,7 @@ import requests
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 OVEX_JWT_TOKEN = os.getenv(
     "OVEX_JWT_TOKEN",
-    os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")),
+    os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER"),
 )
 
 FIDELITY_VAULT_ID = "kore-ai-fidelity-vault-primary"

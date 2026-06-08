@@ -101,7 +101,7 @@ env:
   - name: BLOCKCHAIN_API_URL
     value: https://korechain.korenet.cloud
   - name: ORACLE_API_URL
-    value: https://oracle.korenet.cloud
+    value: https://koreoracle.korenet.cloud
   - name: SETTLEMENT_API_URL
     value: https://settlement.korenet.cloud
   - name: TREASURY_API_URL
@@ -380,8 +380,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

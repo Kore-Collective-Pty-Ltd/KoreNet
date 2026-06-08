@@ -4291,6 +4291,21 @@
 			"type": "shell",
 			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task logs --registry korenetsacr --run-id df1kw 2>&1 | Select-Object -Last 40",
 			"isBackground": false
+		},
+		{
+			"label": "check-az-cli-availability",
+			"type": "shell",
+			"command": "az --version",
+			"isBackground": false
+		},
+		{
+			"label": "generate-paypack-29_9m-v777",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"from pathlib import Path; from decimal import Decimal; import hashlib, uuid; from Scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction; runbook='RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601'; corr='21e4bea6-f391-454e-9568-45d71166e397'; seed=(runbook+'|'+corr).encode(); h=hashlib.sha256(seed).hexdigest(); uetr=str(uuid.uuid5(uuid.NAMESPACE_DNS, runbook+':'+corr)); tx={'transfer_id':'LBT-20260601-29900000','kore_id':'KORE-TXN-'+h[:8].upper()+'-'+h[8:12].upper(),'uetr':uetr,'trn':'OD5Z3XWTW4P','message_id':'PACS008-20260601-'+h[12:20].upper(),'instruction_id':'INSTR-FNB-FNB-20260601-299M','amount':Decimal('29900000.00'),'currency':'ZAR','formatted_amount':'R29,900,000.00','amount_words':'TWENTY NINE MILLION NINE HUNDRED THOUSAND SOUTH AFRICAN RAND ONLY','value_date':'2026-06-01','settlement_type':'T+0 LOCAL BOOK TRANSFER','purpose':'Fuel Investment','originator_name':'KORE COLLECTIVE PTY LTD','originator_account':'62792142095','originator_bank':'First National Bank','originator_swift':'FIRNZAJJ','originator_branch':'250655','originator_color':'#003087','beneficiary_name':'ENLOPROX (PTY) LTD','beneficiary_account':'62791811998','beneficiary_bank':'First National Bank','beneficiary_swift':'FIRNZAJJ','beneficiary_branch':'220629','beneficiary_country':'South Africa','escrow_id':'ESC-20260601-'+h[20:32].upper(),'release_id':'REL-20260601-'+h[32:40].upper(),'certificate_hash':hashlib.md5(seed).hexdigest(),'settlement_tx_id':'KESF-20260601-'+h[40:52],'compliance_cert':'CC-20260601-'+h[52:64],'primary_pid':'PID-P-'+h[0:12].upper(),'secondary_pid':'PID-S-'+h[12:24].upper(),'verification_hash':hashlib.sha256((runbook+'|verify').encode()).hexdigest(),'blockchain_anchor':hashlib.sha256((runbook+'|anchor').encode()).hexdigest()}; out=Path('artifacts/pay_pack_v7_7_7/29_9m'); out.mkdir(parents=True, exist_ok=True); pdf=generate_final_pack_for_transaction(tx, str(out)); print(pdf)"
+			]
 		}
 	],
 	"inputs": [

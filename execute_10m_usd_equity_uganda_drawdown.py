@@ -41,7 +41,7 @@ EQUITY_UGANDA_ACCOUNT = {
 
 def get_auth_token():
     """Get production authentication token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+    token = (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")) or os.getenv(
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:

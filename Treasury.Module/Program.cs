@@ -32,6 +32,8 @@ builder.Services.AddSwaggerGen(c =>
 // Add module services
 builder.Services.AddScoped<ITreasuryService, TreasuryService>();
 builder.Services.AddScoped<ITreasuryCryptoService, TreasuryCryptoService>();
+builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
+builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
 builder.Services.AddHttpClient("FabricData", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
@@ -74,6 +76,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+app.UseMiddleware<ZeroTrustMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();

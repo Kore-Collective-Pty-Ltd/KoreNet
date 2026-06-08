@@ -284,6 +284,36 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: bot-secret-the-commander
+  - name: BOT_SECRET_EMPERORSATOSHI
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-emperor-satoshi
+  - name: BOT_SECRET_INVISIBLEFORCE
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-invisible-force
+  - name: BOT_SECRET_INVISIBLEHAND
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-invisible-hand
+  - name: BOT_SECRET_KOREDOCTOR
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-koredoctor
+  - name: BOT_SECRET_MORRISON
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-morrison
+  - name: BOT_SECRET_TOKOLOSHE
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-tokoloshe
 resources:
   limits:
     cpu: 1000m

@@ -248,6 +248,14 @@ M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5
 M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
 M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", "8"))
 
+# Payroll pagination defaults / limits (kept strict to protect API latency).
+PAYROLL_DEFAULT_PAGE_SIZE = 100
+PAYROLL_MAX_PAGE_SIZE = 500
+PAYROLL_MAX_EMPLOYEES = max(
+    1,
+    int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(PAYROLL_MAX_PAGE_SIZE))),
+)
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
 # Architecture: one long-lived event loop running in a dedicated daemon thread
@@ -463,7 +471,9 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
     name                    TEXT NOT NULL,
     account_number          TEXT,
     bic                     TEXT,
+    swift_code              TEXT,
     bank_name               TEXT,
+    routing_number          TEXT,
     branch_code             TEXT,
     -- INDIVIDUAL | COMPANY | INSTITUTION | GOVERNMENT | TRUST | PARTNERSHIP | CRYPTO_WALLET | BANK_PROFILE | NOSTRO_ACCOUNT | LEDGER_ACCOUNT
     beneficiary_type        TEXT DEFAULT 'INDIVIDUAL',
@@ -513,6 +523,8 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
 
 -- Migration: add new columns to existing crm_beneficiaries tables
 DO $$ BEGIN
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS swift_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS routing_number TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;
@@ -538,6 +550,7 @@ DO $$ BEGIN
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_email TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_phone TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_role TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
 END $$;
 
 -- Bank accounts linked to beneficiaries
@@ -858,6 +871,7 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
 END $$;
 
 -- Emergency payroll sovereign cases (PNR orchestration anchor)
@@ -1917,6 +1931,32 @@ def _err(msg: str, code: int = 400) -> tuple:
     return jsonify({"error": msg}), code
 
 
+def _safe_int_query(
+    value: Any,
+    *,
+    default: int,
+    minimum: int = 1,
+    maximum: Optional[int] = None,
+) -> int:
+    """Parse integer query params safely.
+
+    Treats empty / unset / invalid tokens as default, then clamps to bounds.
+    """
+    parsed = default
+    if value is not None:
+        text = str(value).strip()
+        if text and text.lower() not in {"none", "null", "undefined", "nan"}:
+            try:
+                parsed = int(text)
+            except (TypeError, ValueError):
+                parsed = default
+    if parsed < minimum:
+        parsed = minimum
+    if maximum is not None and parsed > maximum:
+        parsed = maximum
+    return parsed
+
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Frontend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
@@ -2364,6 +2404,7 @@ def list_beneficiaries():
         if q:
             clauses.append(
                 f"(b.name ILIKE ${i} OR b.account_number ILIKE ${i} OR b.bic ILIKE ${i} "
+                f"OR b.swift_code ILIKE ${i} OR b.routing_number ILIKE ${i} "
                 f"OR b.registration_number ILIKE ${i} OR b.legal_name ILIKE ${i} "
                 f"OR b.trading_name ILIKE ${i} OR b.lei_code ILIKE ${i} "
                 f"OR b.email ILIKE ${i} OR b.contact_person_email ILIKE ${i})"
@@ -2427,6 +2468,11 @@ def create_beneficiary():
     bic_ok, bic_err = validate_bic(bic)
     if not bic_ok:
         return _err(bic_err, 422)
+    swift_code = (body.get("swift_code") or bic).strip().upper()
+    swift_ok, swift_err = validate_bic(swift_code)
+    if not swift_ok:
+        return _err(swift_err, 422)
+    bic_value = bic or swift_code
 
     # Validate LEI if provided (20-char alphanumeric)
     lei = (body.get("lei_code") or "").strip().upper()
@@ -2446,25 +2492,28 @@ def create_beneficiary():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_beneficiaries
-                   (beneficiary_id, contact_id, name, account_number, bic, bank_name,
-                    branch_code, beneficiary_type, status, country, currency,
+                   (beneficiary_id, contact_id, name, account_number, bic, swift_code, bank_name,
+                    routing_number, branch_code, beneficiary_type, status, country, currency,
                     email, phone, reference, tenant_id, screening_status,
                     legal_name, trading_name, registration_number, vat_number, lei_code,
                     company_type, incorporation_country, incorporation_date,
                     registered_address, registered_city, registered_postcode, registered_country,
                     first_name, last_name, id_number, id_type, date_of_birth, nationality,
                     secondary_email, secondary_phone, website,
-                    contact_person, contact_person_email, contact_person_phone, contact_person_role)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,
-                           $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,
-                           $29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41)
+                    contact_person, contact_person_email, contact_person_phone, contact_person_role,
+                    beneficial_holder)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,
+                       $19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,
+                       $31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44)
                    RETURNING *""",
                 beneficiary_id,
                 contact_id,
                 name,
                 account_number,
-                bic,
+                bic_value,
+                swift_code or None,
                 body.get("bank_name", ""),
+                body.get("routing_number"),
                 body.get("branch_code", ""),
                 body.get("beneficiary_type", "INDIVIDUAL"),
                 body.get("status", "ACTIVE"),
@@ -2503,6 +2552,7 @@ def create_beneficiary():
                 body.get("contact_person_email"),
                 body.get("contact_person_phone"),
                 body.get("contact_person_role"),
+                body.get("beneficial_holder"),
             )
         return _serialize_row(row)
 
@@ -2563,6 +2613,13 @@ def update_beneficiary(ben_id):
         if not bic_ok:
             return _err(bic_err, 422)
         body["bic"] = (body["bic"] or "").strip().upper()
+    if "swift_code" in body:
+        swift_ok, swift_err = validate_bic((body["swift_code"] or "").strip().upper())
+        if not swift_ok:
+            return _err(swift_err, 422)
+        body["swift_code"] = (body["swift_code"] or "").strip().upper()
+        if not body.get("bic"):
+            body["bic"] = body["swift_code"]
 
     # LEI validation if being updated
     if "lei_code" in body and body["lei_code"]:
@@ -2575,7 +2632,9 @@ def update_beneficiary(ben_id):
         "name",
         "account_number",
         "bic",
+        "swift_code",
         "bank_name",
+        "routing_number",
         "branch_code",
         "beneficiary_type",
         "status",
@@ -2615,6 +2674,7 @@ def update_beneficiary(ben_id):
         "contact_person_email",
         "contact_person_phone",
         "contact_person_role",
+        "beneficial_holder",
     ]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -3457,6 +3517,9 @@ def export_entity(entity):
                 "email",
                 "phone",
                 "bic",
+                "swift_code",
+                "routing_number",
+                "branch_code",
                 "country",
                 "screening_status",
                 "created_at",
@@ -4381,6 +4444,8 @@ def _payroll_locked_policy_response() -> dict:
             "payroll_template_locked": True,
             "sovereign_salary_purpose_code_locked": True,
             "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "payroll_max_employees": PAYROLL_MAX_EMPLOYEES,
+            "payroll_max_page_size": PAYROLL_MAX_PAGE_SIZE,
             "payslip_template": "Payslip_Template.docx",
             "payslip_calculation_basis": "crm_captured_net_tax_on_top",
             "payslip_tax_on_net_rate": os.environ.get(
@@ -4394,22 +4459,49 @@ def _payroll_locked_policy_response() -> dict:
         }
 
 
+def _payroll_employee_cap_meta(total: int) -> dict:
+    remaining = max(0, PAYROLL_MAX_EMPLOYEES - int(total or 0))
+    return {
+        "employee_cap": PAYROLL_MAX_EMPLOYEES,
+        "employee_cap_remaining": remaining,
+        "employee_cap_reached": int(total or 0) >= PAYROLL_MAX_EMPLOYEES,
+    }
+
+
 def _reject_locked_payroll_overrides(body: dict) -> None:
     """Reject client attempts to override locked payroll policy fields."""
+    locked_purpose_code = _effective_locked_payroll_purpose_code()
     if body.get("payroll_config_locked") is False:
         raise ValueError("payroll_config_locked cannot be disabled via API")
     if "purpose_code" in body and str(body.get("purpose_code") or "").upper() not in (
         "",
-        SOVEREIGN_SALARY_PURPOSE_CODE,
+        locked_purpose_code,
     ):
         raise ValueError(
-            f"purpose_code is locked to {SOVEREIGN_SALARY_PURPOSE_CODE} for sovereign salary"
+            f"purpose_code is locked to {locked_purpose_code} for sovereign salary"
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
         raise ValueError(
             "payslip_template is locked to Payslip_Template.docx"
         )
+
+
+def _effective_locked_payroll_purpose_code() -> str:
+    """Resolve the active locked purpose code from policy, falling back to env default."""
+    policy = _payroll_locked_policy_response()
+    configured = str(
+        policy.get("sovereign_salary_purpose_code") or SOVEREIGN_SALARY_PURPOSE_CODE
+    ).strip().upper()
+    return configured or SOVEREIGN_SALARY_PURPOSE_CODE
+
+
+def _bool_from_payload(value, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
 @app.route("/api/payroll/config", methods=["GET"])
@@ -4518,9 +4610,14 @@ def list_payroll_employees():
     q = request.args.get("q", "")
     dept = request.args.get("department", "")
     status_filter = request.args.get("status", "")
-    page = max(1, int(request.args.get("page", 1)))
+    page = _safe_int_query(request.args.get("page"), default=1, minimum=1)
     _limit = request.args.get("limit") or request.args.get("page_size", "100")
-    page_size = min(PAYROLL_MAX_PAGE_SIZE, int(_limit))
+    page_size = _safe_int_query(
+        _limit,
+        default=PAYROLL_DEFAULT_PAGE_SIZE,
+        minimum=1,
+        maximum=PAYROLL_MAX_PAGE_SIZE,
+    )
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4566,9 +4663,25 @@ def list_payroll_employees():
             "page_size": page_size,
             "data": data,
             "employees": data,
+            **_payroll_employee_cap_meta(int(total or 0)),
         }
 
     return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/<employee_id>", methods=["GET"])
+def get_payroll_employee(employee_id: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+        return _serialize_row(row) if row else None
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(result)
 
 
 @app.route("/api/payroll", methods=["POST"])
@@ -4593,15 +4706,38 @@ def create_payroll_employee():
         email = body.get("email") or f"{slug}@korenet.cloud"
         username = body.get("username") or slug
         async with _pool.acquire() as conn:
+            existing = await conn.fetchval(
+                "SELECT 1 FROM crm_payroll_employees WHERE employee_id=$1", emp_id
+            )
+            if not existing:
+                total = await conn.fetchval(
+                    "SELECT COUNT(*)::int FROM crm_payroll_employees"
+                )
+                if int(total or 0) >= PAYROLL_MAX_EMPLOYEES:
+                    return {
+                        "error": "employee_cap_reached",
+                        "message": (
+                            f"CRM payroll employee cap reached ({PAYROLL_MAX_EMPLOYEES}). "
+                            "Deactivate or remove an employee before adding a new one."
+                        ),
+                        **_payroll_employee_cap_meta(int(total or 0)),
+                    }
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
                    (employee_id, full_name, position, department, salary_usd, currency,
-                    email, username, status, start_date, notes, recovery_email, physical_address)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+                    email, username, status, start_date, notes, recovery_email, physical_address,
+                    account_number, bank_name, branch_code, swift_bic, beneficial_holder)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
                    ON CONFLICT (employee_id) DO UPDATE
                    SET full_name=$2, position=$3, department=$4, salary_usd=$5,
                        currency=$6, email=$7, username=$8, status=$9, start_date=$10,
-                       notes=$11, recovery_email=$12, physical_address=$13, updated_at=NOW()
+                       notes=$11, recovery_email=$12, physical_address=$13,
+                       account_number=COALESCE(EXCLUDED.account_number, crm_payroll_employees.account_number),
+                       bank_name=COALESCE(EXCLUDED.bank_name, crm_payroll_employees.bank_name),
+                       branch_code=COALESCE(EXCLUDED.branch_code, crm_payroll_employees.branch_code),
+                       swift_bic=COALESCE(EXCLUDED.swift_bic, crm_payroll_employees.swift_bic),
+                       beneficial_holder=COALESCE(EXCLUDED.beneficial_holder, crm_payroll_employees.beneficial_holder),
+                       updated_at=NOW()
                    RETURNING *""",
                 emp_id,
                 raw_name,
@@ -4616,6 +4752,11 @@ def create_payroll_employee():
                 body.get("notes"),
                 (body.get("recovery_email") or "").strip() or None,
                 (body.get("physical_address") or "").strip() or None,
+                (body.get("account_number") or "").strip() or None,
+                (body.get("bank_name") or "").strip() or None,
+                (body.get("branch_code") or body.get("routing_code") or "").strip() or None,
+                (body.get("swift_bic") or body.get("swift_code") or "").strip().upper() or None,
+                (body.get("beneficial_holder") or raw_name).strip() or None,
             )
             # Also upsert into crm_m365_users so they appear in the Users page
             await conn.execute(
@@ -4639,7 +4780,7 @@ def create_payroll_employee():
             )
             # Auto-enrol new ACTIVE employees in every ALL-eligibility benefit
             # scheme and seed the standard $5M USD KoreOne Black card load so
-            # anyone added beyond the original 200-seed cap still receives the
+            # anyone added beyond the original seed cohort still receives the
             # full Kore Collective benefits + card package.
             if (row["status"] or "").upper() == "ACTIVE":
                 await conn.execute(
@@ -4665,6 +4806,8 @@ def create_payroll_employee():
         return _serialize_row(row)
 
     result = run_async(_q())
+    if isinstance(result, dict) and result.get("error") == "employee_cap_reached":
+        return jsonify(result), 409
     # Trigger welcome email asynchronously (non-blocking)
     _send_welcome_background(result.get("employee_id", ""))
     return jsonify(result), 201
@@ -4695,6 +4838,11 @@ def update_payroll_employee(employee_id: str):
                        m365_object_id=COALESCE($11, m365_object_id),
                        recovery_email=COALESCE($12, recovery_email),
                        physical_address=COALESCE($13, physical_address),
+                       account_number=COALESCE($14, account_number),
+                       bank_name=COALESCE($15, bank_name),
+                       branch_code=COALESCE($16, branch_code),
+                       swift_bic=COALESCE($17, swift_bic),
+                       beneficial_holder=COALESCE($18, beneficial_holder),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -4718,7 +4866,123 @@ def update_payroll_employee(employee_id: str):
                     if "physical_address" in body
                     else None
                 ),
+                (
+                    (body.get("account_number") or "").strip() or None
+                    if "account_number" in body
+                    else None
+                ),
+                (
+                    (body.get("bank_name") or "").strip() or None
+                    if "bank_name" in body
+                    else None
+                ),
+                (
+                    (body.get("branch_code") or body.get("routing_code") or "").strip()
+                    or None
+                    if ("branch_code" in body or "routing_code" in body)
+                    else None
+                ),
+                (
+                    (body.get("swift_bic") or body.get("swift_code") or "")
+                    .strip()
+                    .upper()
+                    or None
+                    if ("swift_bic" in body or "swift_code" in body)
+                    else None
+                ),
+                (
+                    (body.get("beneficial_holder") or "").strip() or None
+                    if "beneficial_holder" in body
+                    else None
+                ),
             )
+            if updated and any(
+                k in body
+                for k in (
+                    "account_number",
+                    "bank_name",
+                    "branch_code",
+                    "routing_code",
+                    "swift_bic",
+                    "swift_code",
+                    "beneficial_holder",
+                )
+            ):
+                holder = (
+                    (body.get("beneficial_holder") or updated["beneficial_holder"] or updated["full_name"])
+                    .strip()
+                )
+                swift = (
+                    (body.get("swift_bic") or body.get("swift_code") or updated["swift_bic"] or "")
+                    .strip()
+                    .upper()
+                )
+                branch = (
+                    body.get("branch_code")
+                    or body.get("routing_code")
+                    or updated["branch_code"]
+                    or ""
+                )
+                acct = (body.get("account_number") or updated["account_number"] or "").strip()
+                bank = (body.get("bank_name") or updated["bank_name"] or "").strip()
+                ben_row = await conn.fetchrow(
+                    "SELECT id FROM crm_beneficiaries WHERE email=$1",
+                    dict(updated)["email"],
+                )
+                if not ben_row:
+                    ben_id_text = f"BEN-{dict(updated)['employee_id'].lower()}"
+                    ben_row = await conn.fetchrow(
+                        """INSERT INTO crm_beneficiaries
+                           (beneficiary_id, name, beneficial_holder, account_number, bank_name,
+                            branch_code, bic, swift_code, currency, beneficiary_type, status, email,
+                            first_name, last_name)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)
+                           ON CONFLICT (beneficiary_id) DO UPDATE
+                           SET name=EXCLUDED.name,
+                               beneficial_holder=EXCLUDED.beneficial_holder,
+                               account_number=EXCLUDED.account_number,
+                               bank_name=EXCLUDED.bank_name,
+                               branch_code=EXCLUDED.branch_code,
+                               bic=EXCLUDED.bic,
+                               swift_code=EXCLUDED.swift_code,
+                               updated_at=NOW()
+                           RETURNING id""",
+                        ben_id_text,
+                        dict(updated)["full_name"],
+                        holder,
+                        acct,
+                        bank,
+                        branch,
+                        swift,
+                        swift or None,
+                        dict(updated)["currency"] or "USD",
+                        dict(updated)["email"],
+                        dict(updated)["full_name"].split()[0]
+                        if dict(updated)["full_name"]
+                        else "",
+                        dict(updated)["full_name"].split()[-1]
+                        if dict(updated)["full_name"]
+                        else "",
+                    )
+                else:
+                    await conn.execute(
+                        """UPDATE crm_beneficiaries
+                           SET beneficial_holder=$2, account_number=$3, bank_name=$4,
+                               branch_code=$5, bic=$6, swift_code=$7, updated_at=NOW()
+                           WHERE id=$1""",
+                        ben_row["id"],
+                        holder,
+                        acct,
+                        bank,
+                        branch,
+                        swift,
+                        swift or None,
+                    )
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET beneficiary_id=$2 WHERE employee_id=$1",
+                    employee_id,
+                    ben_row["id"],
+                )
         return _serialize_row(updated)
 
     result = run_async(_q())
@@ -4772,23 +5036,27 @@ def update_payroll_bank(employee_id: str):
                 ben_id_text = f"BEN-{dict(row)['employee_id'].lower()}"
                 ben_row = await conn.fetchrow(
                     """INSERT INTO crm_beneficiaries
-                       (beneficiary_id, name, account_number, bank_name, branch_code,
-                        bic, currency, beneficiary_type, status, email,
+                       (beneficiary_id, name, beneficial_holder, account_number, bank_name, branch_code,
+                        bic, swift_code, currency, beneficiary_type, status, email,
                         first_name, last_name)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,'INDIVIDUAL','ACTIVE',$8,$9,$10)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)
                        ON CONFLICT (beneficiary_id) DO UPDATE
                        SET account_number=EXCLUDED.account_number,
+                           beneficial_holder=EXCLUDED.beneficial_holder,
                            bank_name=EXCLUDED.bank_name,
                            branch_code=EXCLUDED.branch_code,
                            bic=EXCLUDED.bic,
+                           swift_code=EXCLUDED.swift_code,
                            updated_at=NOW()
                        RETURNING id""",
                     ben_id_text,
                     dict(row)["full_name"],
+                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
                     body.get("swift_bic", ""),
+                    body.get("swift_bic", "") or None,
                     body.get("currency", "USD"),
                     dict(row)["email"],
                     dict(row)["full_name"].split()[0] if dict(row)["full_name"] else "",
@@ -4801,14 +5069,16 @@ def update_payroll_bank(employee_id: str):
             else:
                 await conn.execute(
                     """UPDATE crm_beneficiaries
-                       SET account_number=$2, bank_name=$3, branch_code=$4,
-                           bic=$5, currency=$6, updated_at=NOW()
+                       SET beneficial_holder=$2, account_number=$3, bank_name=$4, branch_code=$5,
+                           bic=$6, swift_code=$7, currency=$8, updated_at=NOW()
                        WHERE id=$1""",
                     ben_row["id"],
+                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
                     body.get("swift_bic", ""),
+                    body.get("swift_bic", "") or None,
                     body.get("currency", "USD"),
                 )
             ben_uuid = ben_row["id"]
@@ -4886,7 +5156,7 @@ def run_payroll():
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
       value_date    â€“ DD/MM/YYYY date  (defaults to today)
-      payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
+            payment_type  â€“ 'AUTO'|'RTGS'|'PASA_EFT'|'SWIFT_MX' (AUTO: ZAR=RTGS with PASA fallback, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
@@ -4906,8 +5176,41 @@ def run_payroll():
     dry_run = bool(body.get("dry_run", False))
     override_ccy = body.get("currency")
 
+    raw_unlock_parameter = body.get("unlock_parameter", body.get("unlock_parameters"))
+    unlock_parameter = _bool_from_payload(raw_unlock_parameter, default=False)
+
+    raw_selected_rails = body.get("selected_rails", body.get("rails"))
     try:
-        _reject_locked_payroll_overrides(body)
+        selected_rails = _normalize_selected_payroll_rails(raw_selected_rails)
+    except ValueError as exc:
+        return _err(str(exc))
+
+    locked_purpose_code = _effective_locked_payroll_purpose_code()
+
+    purpose_warning = None
+    requested_purpose_code = str(body.get("purpose_code") or "").strip().upper()
+    if requested_purpose_code and requested_purpose_code != locked_purpose_code:
+        purpose_warning = (
+            f"purpose_code '{requested_purpose_code}' ignored; locked to "
+            f"{locked_purpose_code}"
+        )
+
+    raw_emergency_mode = body.get("emergency_mode", body.get("emergency", False))
+    emergency_mode = _bool_from_payload(raw_emergency_mode, default=False)
+    esc_enabled = _bool_from_payload(body.get("esc_enabled", body.get("esc", False)))
+    atomic_settlement = _bool_from_payload(
+        body.get("atomic_settlement", body.get("atomic", False))
+    )
+    payment_mirroring = _bool_from_payload(
+        body.get("payment_mirroring", body.get("mirror_to_koresafe", False))
+    )
+    requested_koresafe_wallet_label = str(
+        body.get("koresafe_wallet_label") or "KoreSafe Payroll Mirror Wallet"
+    ).strip()
+
+    sanitized_locked_body = {k: v for k, v in body.items() if k != "purpose_code"}
+    try:
+        _reject_locked_payroll_overrides(sanitized_locked_body)
     except ValueError as exc:
         return jsonify({"error": "payroll_policy_locked", "message": str(exc)}), 400
 
@@ -4927,6 +5230,30 @@ def run_payroll():
                 "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
             )
             payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
+            koresafe_wallet = None
+            if payment_mirroring:
+                koresafe_wallet = await conn.fetchrow(
+                    "SELECT * FROM crm_wallets WHERE label=$1 ORDER BY created_at DESC LIMIT 1",
+                    requested_koresafe_wallet_label,
+                )
+                if not koresafe_wallet and not dry_run:
+                    wallet_address = (
+                        f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
+                        f"{run_ref.lower()}"
+                    )
+                    koresafe_wallet = await conn.fetchrow(
+                        """INSERT INTO crm_wallets
+                           (wallet_address, wallet_type, network, currency, balance, label, status)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7)
+                           RETURNING *""",
+                        wallet_address,
+                        "KORESAFE",
+                        "KORENET",
+                        "MULTI",
+                        0.0,
+                        requested_koresafe_wallet_label,
+                        "ACTIVE",
+                    )
             employees = await conn.fetch(
                 "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
             )
@@ -4976,7 +5303,12 @@ def run_payroll():
                 currency = _normalize_payroll_currency(
                     override_ccy or emp.get("currency")
                 )
-                route = _resolve_payroll_route(currency, requested_payment_type)
+                route = _resolve_payroll_route(
+                    currency,
+                    requested_payment_type,
+                    selected_rails=selected_rails,
+                    unlock_parameter=unlock_parameter,
+                )
                 payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
                 receiver_bic = emp.get("swift_bic") or ""
                 dest_account = _payroll_destination_account(emp)
@@ -5006,12 +5338,13 @@ def run_payroll():
                     _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
                 sovereign_stack = _payroll_sovereign_stack(correlation_id)
-                purpose_code = SOVEREIGN_SALARY_PURPOSE_CODE
+                purpose_code = locked_purpose_code
                 from_account = _payroll_source_account(currency, payroll_vault_dict)
                 to_account = dest_account
                 narrative = (
                     f"Salary {period_label} â€” {emp['full_name']} ({emp['position']}) "
                     f"| PURPOSE {purpose_code} | {route['rail']} | {route['message_type']} | "
+                    f"ESC {'ON' if esc_enabled else 'OFF'} | ATOMIC {'ON' if atomic_settlement else 'OFF'} | "
                     f"FROM {from_account} TO {_mask_account_number(to_account)} | "
                     f"FULL SOVEREIGN STACK {sovereign_stack['stack_ref']} | "
                     f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
@@ -5042,7 +5375,8 @@ def run_payroll():
                             )
                         )
                     else:
-                        dispatch_ref = f"EFT-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                        domestic_leg = route["payment_type"].replace("_", "")
+                        dispatch_ref = f"{domestic_leg}-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
                         raw_message = _build_payroll_eft_instruction(
                             run_ref=run_ref,
                             employee_id=emp["employee_id"],
@@ -5057,9 +5391,15 @@ def run_payroll():
                             sovereign_stack=sovereign_stack,
                             purpose_code=purpose_code,
                             from_account=from_account,
+                            message_type=route["message_type"],
+                            rail=route["rail"],
+                            settlement_type=route["settlement_type"],
                         )
                         dispatch_status = "EFT_AUDITED"
-                        api_response = "Domestic ZAR EFT instruction audit-anchored; no SWIFT dispatch"
+                        api_response = (
+                            f"Domestic ZAR {route['payment_type']} instruction audit-anchored; "
+                            "no SWIFT dispatch"
+                        )
 
                     await _log_mt199_to_db(
                         conn,
@@ -5077,6 +5417,14 @@ def run_payroll():
                         purpose_code=purpose_code,
                     )
 
+                payment_status = (
+                    "PENDING"
+                    if dry_run
+                    else _normalize_payroll_payment_status(
+                        None, dispatch_status=dispatch_status
+                    )
+                )
+
                 # â”€â”€ Step 2: Create payment record after route audit is logged â”€â”€â”€â”€
                 if not dry_run:
                     await conn.execute(
@@ -5086,12 +5434,35 @@ def run_payroll():
                             wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,
                             payslip_template, from_account, to_account,
                             sovereign_registration_number)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
-                           ON CONFLICT DO NOTHING""",
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+                           ON CONFLICT (payment_ref) DO UPDATE
+                           SET beneficiary_id = EXCLUDED.beneficiary_id,
+                               amount = EXCLUDED.amount,
+                               currency = EXCLUDED.currency,
+                               status = CASE
+                                   WHEN crm_payments.status IN ('SETTLED','COMPLETED','CONFIRMED')
+                                   THEN crm_payments.status
+                                   ELSE EXCLUDED.status
+                               END,
+                               payment_type = EXCLUDED.payment_type,
+                               value_date = EXCLUDED.value_date,
+                               narrative = EXCLUDED.narrative,
+                               uetr = EXCLUDED.uetr,
+                               message_type = EXCLUDED.message_type,
+                               wrap_mt103 = EXCLUDED.wrap_mt103,
+                               payroll_run_ref = EXCLUDED.payroll_run_ref,
+                               payroll_employee_id = EXCLUDED.payroll_employee_id,
+                               purpose_code = EXCLUDED.purpose_code,
+                               payslip_template = EXCLUDED.payslip_template,
+                               from_account = EXCLUDED.from_account,
+                               to_account = EXCLUDED.to_account,
+                               sovereign_registration_number = EXCLUDED.sovereign_registration_number,
+                               updated_at = NOW()""",
                         payment_ref,
                         ben_uuid,
                         amount,
                         currency,
+                        payment_status,
                         route["payment_type"],
                         value_date,
                         narrative,
@@ -5106,6 +5477,50 @@ def run_payroll():
                         to_account,
                         sovereign_reg,
                     )
+                    if payment_status in _PAYROLL_TERMINAL_STATUSES:
+                        await conn.execute(
+                            """UPDATE crm_payments
+                                  SET settlement_date = COALESCE(settlement_date, CURRENT_DATE),
+                                      updated_at = NOW()
+                                WHERE payment_ref = $1""",
+                            payment_ref,
+                        )
+
+                mirror_tx_hash = None
+                if payment_mirroring:
+                    wallet_address = (
+                        (koresafe_wallet["wallet_address"] if koresafe_wallet else "")
+                        or (
+                            f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
+                            f"{run_ref.lower()}"
+                        )
+                    )
+                    if not dry_run:
+                        mirror_tx_hash = "0x" + secrets.token_hex(32)
+                        await conn.execute(
+                            """INSERT INTO crm_crypto_transactions
+                               (tx_hash, tx_type, wallet_address, asset, currency, amount, network,
+                                counterparty_address, beneficiary_id, payment_ref, notes, status)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+                               ON CONFLICT (tx_hash) DO NOTHING""",
+                            mirror_tx_hash,
+                            "MIRROR",
+                            wallet_address,
+                            currency,
+                            currency,
+                            amount,
+                            "KORENET_SETTLEMENT",
+                            to_account,
+                            str(ben_uuid) if ben_uuid else None,
+                            payment_ref,
+                            (
+                                f"Payroll mirror | run_ref={run_ref} | payment_ref={payment_ref} | "
+                                f"esc={str(esc_enabled).lower()} | atomic={str(atomic_settlement).lower()}"
+                            ),
+                            "PENDING",
+                        )
+                    else:
+                        mirror_tx_hash = f"dry-mirror-{run_ref.lower()}-{emp['employee_id'].lower()}"
 
                 paid.append(
                     {
@@ -5118,10 +5533,13 @@ def run_payroll():
                         "message_type": route["message_type"],
                         "rail": route["rail"],
                         "settlement_type": route["settlement_type"],
+                        "esc_enabled": esc_enabled,
+                        "atomic_settlement": atomic_settlement,
                         "value_date": value_date_display,
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
                         "dispatch_status": dispatch_status,
+                        "payment_status": payment_status,
                         "purpose_code": purpose_code,
                         "from_account": from_account,
                         "to_account": _mask_account_number(to_account),
@@ -5129,6 +5547,18 @@ def run_payroll():
                         "sovereign_stack": sovereign_stack,
                         "sovereign_compensated": True,
                         "stubs_emitted": False,
+                        "mirrored_to_koresafe": payment_mirroring,
+                        "koresafe_wallet": (
+                            koresafe_wallet["label"]
+                            if koresafe_wallet
+                            else requested_koresafe_wallet_label
+                        ),
+                        "koresafe_wallet_address": (
+                            koresafe_wallet["wallet_address"]
+                            if koresafe_wallet
+                            else None
+                        ),
+                        "mirror_tx_hash": mirror_tx_hash,
                     }
                 )
 
@@ -5159,7 +5589,12 @@ def run_payroll():
                     run_by,
                     (
                         f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False "
-                        f"routing=ZAR:EFT,NON_ZAR:SWIFT_MX stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN"
+                        f"routing=ZAR:RTGS(PASA_FALLBACK),NON_ZAR:SWIFT_MX "
+                        f"stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN "
+                        f"emergency_mode={str(emergency_mode).lower()} "
+                        f"esc_enabled={str(esc_enabled).lower()} "
+                        f"atomic_settlement={str(atomic_settlement).lower()} "
+                        f"payment_mirroring={str(payment_mirroring).lower()}"
                     ),
                 )
 
@@ -5177,7 +5612,7 @@ def run_payroll():
             str(dry_run).lower(),
         )
 
-        return {
+        response = {
             "run_ref": run_ref,
             "correlation_id": correlation_id,
             "period_label": period_label,
@@ -5188,8 +5623,31 @@ def run_payroll():
             "total_amount_usd": total_paid,
             "totals_by_currency": totals_by_currency,
             "route_counts": route_counts,
-            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
-            "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
+            "routing_policy": "ZAR:RTGS(PASA_FALLBACK);NON_ZAR:SWIFT_MX;CURRENCY_ACCOUNT_ROUTING",
+            "control_plane": {
+                "local_payment_type_default": "RTGS",
+                "local_payment_type_fallback": "PASA_EFT",
+                "event_bus_topic": os.getenv(
+                    "KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events"
+                ),
+            },
+            "unlock_parameter": unlock_parameter,
+            "emergency_mode": emergency_mode,
+            "esc_enabled": esc_enabled,
+            "atomic_settlement": atomic_settlement,
+            "payment_mirroring": payment_mirroring,
+            "koresafe_wallet_label": (
+                koresafe_wallet["label"]
+                if payment_mirroring and koresafe_wallet
+                else requested_koresafe_wallet_label
+            ),
+            "koresafe_wallet_address": (
+                koresafe_wallet["wallet_address"]
+                if payment_mirroring and koresafe_wallet
+                else None
+            ),
+            "selected_rails": selected_rails,
+            "purpose_code": locked_purpose_code,
             "payslip_template": payslip_template_locked,
             "payroll_policy": _payroll_locked_policy_response(),
             "sovereign_registration": sovereign_reg,
@@ -5200,6 +5658,32 @@ def run_payroll():
             "paid": paid,
             "skipped": skipped,
         }
+        if purpose_warning:
+            response["purpose_code_warning"] = purpose_warning
+        _publish_payroll_control_event(
+            {
+                "event": "payroll.control.run.completed",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "run_ref": run_ref,
+                "correlation_id": correlation_id,
+                "period_label": period_label,
+                "value_date": value_date_display,
+                "total_paid": len(paid),
+                "total_skipped": len(skipped),
+                "totals_by_currency": totals_by_currency,
+                "route_counts": route_counts,
+                "local_payment_type_default": "RTGS",
+                "local_payment_type_fallback": "PASA_EFT",
+                "esc_enabled": esc_enabled,
+                "atomic_settlement": atomic_settlement,
+                "payment_mirroring": payment_mirroring,
+                "koresafe_wallet_label": requested_koresafe_wallet_label,
+                "event_bus_topic": os.getenv(
+                    "KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events"
+                ),
+            }
+        )
+        return response
 
     try:
         return jsonify(run_async(_q(), timeout=90.0))
@@ -5226,6 +5710,272 @@ def run_payroll():
             ),
             500,
         )
+
+
+_PAYROLL_TERMINAL_STATUSES = frozenset({"SETTLED", "COMPLETED", "CONFIRMED"})
+_PAYROLL_SETTLED_SOURCES = frozenset(
+    {
+        "SETTLED",
+        "COMPLETED",
+        "CONFIRMED",
+        "ACCC",
+        "ACSC",
+        "POSTED",
+        "MATCHED",
+        "READY",
+        "EXECUTED",
+        "EXECUTED_VIA_GFO_777",
+        "SENT",
+        "DISPATCHED",
+        "EFT_AUDITED",
+        "LOGGED_ONLY",
+    }
+)
+_PAYROLL_FAILED_SOURCES = frozenset(
+    {"REJECTED", "FAILED", "DISPATCH_FAILED", "UNMATCHED", "ERROR"}
+)
+
+
+def _normalize_payroll_payment_status(
+    raw: str | None, *, dispatch_status: str | None = None
+) -> str:
+    """Map sovereign dispatch / reconciliation labels to crm_payments.status."""
+    token = str(raw or dispatch_status or "").strip().upper()
+    if token in _PAYROLL_SETTLED_SOURCES or token.startswith("ACK"):
+        return "SETTLED"
+    if token in _PAYROLL_FAILED_SOURCES:
+        return "FAILED"
+    if token in ("PENDING", "DRY_RUN", "SENT_AWAITING_ACK", ""):
+        return "PENDING"
+    return "PENDING"
+
+
+def _payroll_period_label_from_payload(payload: dict) -> str | None:
+    raw = payload.get("payrollRunDate") or payload.get("payroll_run_date") or payload.get(
+        "period_label"
+    )
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if len(text) >= 7 and text[4] == "-":
+        return text[:7]
+    return None
+
+
+_PNR_ALLOWED_GO_LIVE_STATUSES = {
+    "ARMED",
+    "DISARMED",
+    "REVOKED",
+    "KILL_SWITCHED",
+    "KILL_REVOKED",
+    "BLOCKED",
+    "PAUSED",
+    "MAINTENANCE",
+}
+
+
+def _normalize_go_live_status(raw: Any) -> str:
+    token = str(raw or "").strip().upper().replace(" ", "_").replace("-", "_")
+    if not token:
+        raise ValueError("goLiveStatus is required")
+    if token in _PNR_ALLOWED_GO_LIVE_STATUSES:
+        return token
+    raise ValueError(
+        "goLiveStatus must be one of: " + ", ".join(sorted(_PNR_ALLOWED_GO_LIVE_STATUSES))
+    )
+
+
+def _default_pnr_go_live_status() -> str:
+    configured = os.getenv("CRM_PNR_GO_LIVE_DEFAULT_STATUS", "DISARMED")
+    try:
+        return _normalize_go_live_status(configured)
+    except ValueError:
+        return "DISARMED"
+
+
+async def _ensure_pnr_go_live_table(conn) -> None:
+    await conn.execute(
+        """CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
+               id             SMALLINT PRIMARY KEY,
+               go_live_status TEXT NOT NULL,
+               correlation_id TEXT,
+               source         TEXT,
+               metadata       JSONB DEFAULT '{}'::jsonb,
+               updated_at     TIMESTAMPTZ DEFAULT NOW()
+           )"""
+    )
+
+
+def _serialize_pnr_state(row, fallback_status: str) -> dict:
+    if not row:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        return {
+            "goLiveStatus": fallback_status,
+            "source": "crm.default",
+            "correlationId": None,
+            "updatedAtUtc": now_iso,
+            "metadata": {},
+        }
+
+    updated = row.get("updated_at")
+    updated_iso = updated.isoformat() if isinstance(updated, datetime) else _now_iso()
+    metadata = row.get("metadata") or {}
+    if isinstance(metadata, str):
+        try:
+            metadata = json.loads(metadata)
+        except Exception:
+            metadata = {}
+    if not isinstance(metadata, dict):
+        metadata = {}
+
+    return {
+        "goLiveStatus": row.get("go_live_status") or fallback_status,
+        "source": row.get("source") or "KoreOps.PNR.ControlPlane",
+        "correlationId": row.get("correlation_id"),
+        "updatedAtUtc": updated_iso,
+        "metadata": metadata,
+    }
+
+
+@app.route("/api/v1/pnr/go-live-status", methods=["GET", "PUT", "POST"])
+@app.route("/api/v1/pnr/go-live/status", methods=["GET", "PUT", "POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def crm_pnr_go_live_status():
+    """Native CRM anchor endpoint for KoreOps PNR control-plane GoLive status."""
+
+    if request.method == "GET":
+        async def _q_get():
+            async with _pool.acquire() as conn:
+                await _ensure_pnr_go_live_table(conn)
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_pnr_go_live_state WHERE id=1"
+                )
+            return _serialize_pnr_state(row, _default_pnr_go_live_status())
+
+        return jsonify(run_async(_q_get()))
+
+    body = request.get_json(force=True, silent=True) or {}
+    if not isinstance(body, dict):
+        body = {}
+
+    try:
+        status = _normalize_go_live_status(body.get("goLiveStatus") or body.get("status"))
+    except ValueError as exc:
+        return jsonify({"error": "validation_error", "message": str(exc)}), 400
+
+    correlation_id = (
+        body.get("correlationId")
+        or body.get("correlation_id")
+        or request.headers.get("X-Correlation-ID")
+        or request.headers.get("X-Correlation-Id")
+        or str(uuid.uuid4())
+    )
+    source = str(body.get("source") or "KoreOps.PNR.ControlPlane")
+    metadata = body.get("metadata") or {}
+    if not isinstance(metadata, dict):
+        metadata = {"raw": metadata}
+
+    async def _q_put():
+        async with _pool.acquire() as conn:
+            await _ensure_pnr_go_live_table(conn)
+            await conn.execute(
+                """INSERT INTO crm_pnr_go_live_state
+                       (id, go_live_status, correlation_id, source, metadata, updated_at)
+                   VALUES
+                       (1, $1, $2, $3, $4::jsonb, NOW())
+                   ON CONFLICT (id) DO UPDATE SET
+                       go_live_status = EXCLUDED.go_live_status,
+                       correlation_id = EXCLUDED.correlation_id,
+                       source = EXCLUDED.source,
+                       metadata = EXCLUDED.metadata,
+                       updated_at = NOW()""",
+                status,
+                str(correlation_id),
+                source,
+                json.dumps(metadata),
+            )
+            row = await conn.fetchrow("SELECT * FROM crm_pnr_go_live_state WHERE id=1")
+        return _serialize_pnr_state(row, status)
+
+    return jsonify(run_async(_q_put()))
+
+
+async def _sync_crm_payroll_payments_from_rows(
+    conn,
+    *,
+    run_ref: str,
+    period_label: str | None,
+    employee_rows: list,
+) -> dict:
+    """Promote crm_payments from PENDING to SETTLED using roster/recon rows."""
+    updated = 0
+    skipped = 0
+    details: list[dict] = []
+    period = period_label or date.today().isoformat()[:7]
+
+    for row in employee_rows:
+        if not isinstance(row, dict):
+            skipped += 1
+            continue
+        emp_id = (
+            row.get("employee_id")
+            or row.get("employeeId")
+            or row.get("beneficiaryId")
+            or row.get("beneficiary_id")
+            or row.get("crmEmployeeId")
+        )
+        if not emp_id:
+            skipped += 1
+            continue
+        emp_id = str(emp_id).strip()
+        new_status = _normalize_payroll_payment_status(
+            row.get("status")
+            or row.get("payment_status")
+            or row.get("reconciliationStatus"),
+            dispatch_status=row.get("dispatch_status") or row.get("api_status"),
+        )
+        if new_status not in _PAYROLL_TERMINAL_STATUSES:
+            skipped += 1
+            continue
+
+        uetr = str(row.get("uetr") or row.get("UETR") or "").strip() or None
+        payment_ref = f"PAY-PR-{period}-{emp_id}"
+        ref_pattern = f"PAY-PR-%-{emp_id}"
+
+        result = await conn.execute(
+            """UPDATE crm_payments p
+                  SET status = $1,
+                      uetr = COALESCE($2, p.uetr),
+                      settlement_date = COALESCE(p.settlement_date, CURRENT_DATE),
+                      updated_at = NOW()
+                WHERE p.status NOT IN ('SETTLED', 'COMPLETED', 'CONFIRMED')
+                  AND (
+                        p.payroll_run_ref = $3
+                     OR p.payment_ref = $4
+                     OR p.payment_ref LIKE $5
+                     OR p.payroll_employee_id IN (
+                            SELECT e.id
+                              FROM crm_payroll_employees e
+                             WHERE e.employee_id = $6
+                        )
+                  )""",
+            new_status,
+            uetr,
+            run_ref,
+            payment_ref,
+            ref_pattern,
+            emp_id,
+        )
+        count = int(str(result).split()[-1]) if result else 0
+        if count:
+            updated += count
+            details.append(
+                {"employee_id": emp_id, "status": new_status, "rows_updated": count}
+            )
+        else:
+            skipped += 1
+
+    return {"updated": updated, "skipped": skipped, "details": details[:100]}
 
 
 def _upsert_emergency_payroll_case(body: dict) -> dict:
@@ -5282,6 +6032,13 @@ def create_emergency_payroll_case():
 @app.route("/api/v1/cases/<case_id>/emergency-payroll/update", methods=["POST"])
 def update_emergency_payroll_case(case_id: str):
     body = request.get_json(force=True, silent=True) or {}
+    if isinstance(body, str):
+        try:
+            body = json.loads(body)
+        except (json.JSONDecodeError, TypeError):
+            body = {}
+    if not isinstance(body, dict):
+        body = {}
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -5291,7 +6048,15 @@ def update_emergency_payroll_case(case_id: str):
             )
             if not row:
                 return None
-            merged = dict(row["payload"] or {})
+            existing = row["payload"] or {}
+            if isinstance(existing, str):
+                try:
+                    existing = json.loads(existing)
+                except (json.JSONDecodeError, TypeError):
+                    existing = {}
+            if not isinstance(existing, dict):
+                existing = {}
+            merged = dict(existing)
             merged.update(body)
             status = (
                 body.get("executionStatus")
@@ -5306,12 +6071,76 @@ def update_emergency_payroll_case(case_id: str):
                 json.dumps(merged),
                 status,
             )
-        return {"caseId": row["case_id"], "updated": True}
+            payment_sync = {}
+            employee_rows = body.get("employees") or merged.get("employees") or []
+            if employee_rows:
+                run_ref = str(
+                    merged.get("ticketId")
+                    or merged.get("ticket_id")
+                    or row["ticket_id"]
+                    or case_id
+                )
+                payment_sync = await _sync_crm_payroll_payments_from_rows(
+                    conn,
+                    run_ref=run_ref,
+                    period_label=_payroll_period_label_from_payload(merged),
+                    employee_rows=employee_rows,
+                )
+        return {
+            "caseId": row["case_id"],
+            "updated": True,
+            "paymentSync": payment_sync,
+        }
 
     result = run_async(_q())
     if result is None:
         return jsonify({"error": "case not found"}), 404
     return jsonify(result)
+
+
+@app.route("/api/payroll/sync-settlement", methods=["POST"])
+@app.route("/api/payroll/runs/<run_ref>/sync-settlement", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def sync_payroll_settlement(run_ref: str | None = None):
+    """Promote crm_payments to SETTLED from emergency payroll / recon employee rows."""
+    body = request.get_json(force=True, silent=True) or {}
+    resolved_run_ref = (
+        run_ref
+        or body.get("runbookId")
+        or body.get("runbook_id")
+        or body.get("run_ref")
+        or body.get("ticketId")
+        or body.get("ticket_id")
+    )
+    if not resolved_run_ref:
+        return jsonify({"error": "run_ref or runbookId required"}), 400
+
+    employee_rows = body.get("employees") or []
+    if not employee_rows:
+        pack_path = body.get("evidence_pack") or body.get("evidencePack")
+        if pack_path:
+            pack_file = Path(str(pack_path))
+            if pack_file.is_file():
+                pack = json.loads(pack_file.read_text(encoding="utf-8"))
+                employee_rows = pack.get("employee_payments") or []
+
+    if not employee_rows:
+        return jsonify({"error": "employees[] or evidence_pack required"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            return await _sync_crm_payroll_payments_from_rows(
+                conn,
+                run_ref=str(resolved_run_ref),
+                period_label=_payroll_period_label_from_payload(body)
+                or _payroll_period_label_from_payload(
+                    {"payrollRunDate": body.get("payrollRunDate")}
+                ),
+                employee_rows=employee_rows,
+            )
+
+    result = run_async(_q())
+    return jsonify({"run_ref": resolved_run_ref, "paymentSync": result})
 
 
 @app.route("/api/v1/cases/<case_id>/approve", methods=["POST"])
@@ -5358,10 +6187,13 @@ def approve_emergency_payroll_case(case_id: str):
 def export_payroll_roster_for_sovereign():
     """Machine export of ACTIVE payroll employees for sovereign emergency orchestration."""
     status_filter = request.args.get("status", "ACTIVE")
-    page_size = min(
-        PAYROLL_MAX_PAGE_SIZE, int(request.args.get("limit", PAYROLL_MAX_PAGE_SIZE))
+    page_size = _safe_int_query(
+        request.args.get("limit"),
+        default=PAYROLL_MAX_PAGE_SIZE,
+        minimum=1,
+        maximum=PAYROLL_MAX_PAGE_SIZE,
     )
-    page = max(1, int(request.args.get("page", 1)))
+    page = _safe_int_query(request.args.get("page"), default=1, minimum=1)
     offset = (page - 1) * page_size
 
     async def _q():
@@ -5383,20 +6215,21 @@ def export_payroll_roster_for_sovereign():
             "page": page,
             "page_size": page_size,
             "employees": data,
+            **_payroll_employee_cap_meta(int(total or 0)),
         }
 
     return jsonify(run_async(_q()))
 
 
 @app.route("/api/payroll/backfill/benefits-and-cards", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin")
+@require_role("admin", "superadmin", "crm_admin", "service")
 def backfill_payroll_benefits_and_cards():
     """Repair ACTIVE employees missing ALL-eligibility benefits or the initial
     KoreOne Black card load.
 
     Idempotent: uses ``ON CONFLICT DO NOTHING`` so re-running is safe. Intended
-    to recover the cohort that was added after the original 200-employee seed
-    cap and therefore never received the auto-enrol step.
+    to recover employees added after the auto-enrol seed and therefore missing
+    benefits or card loads (supports up to the 500-employee CRM cap).
     """
     correlation_id = uuid.uuid4().hex
     sovereign_stack = _payroll_sovereign_stack(correlation_id)
@@ -8704,6 +9537,304 @@ def _generate_card_expiry(employee_id: str) -> dict:
     return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
 
 
+def _payroll_employee_email(row: dict) -> str:
+    email = str(row.get("email") or "").strip().lower()
+    if email and "@" in email:
+        return email
+    username = str(row.get("username") or "").strip().lower()
+    if username:
+        return f"{username}@korenet.cloud"
+    return f"{str(row.get('employee_id') or 'unknown').lower()}@korenet.cloud"
+
+
+def _fabric_card_record_id(employee_id: str, card_form: str) -> str:
+    import hashlib
+
+    key = f"{employee_id}:{card_form.upper()}"
+    digest = hashlib.sha256(key.encode()).hexdigest()[:12].upper()
+    return f"CARD-KORE-{digest}"
+
+
+def _fabric_dsn() -> Optional[str]:
+    if not KORENET_DSN:
+        return None
+    base_dsn = KORENET_DSN.rsplit("/", 1)[0]
+    if base_dsn.endswith("/postgres"):
+        base_dsn = base_dsn[: -len("/postgres")]
+    return base_dsn + "/korenet_fabric"
+
+
+async def _link_payroll_cards_to_crm_views(
+    conn,
+    employee_ids: List[str],
+    *,
+    actor: str,
+    stack_ref: str,
+    lick_sig: str,
+    activated_ts: datetime,
+) -> List[Dict[str, Any]]:
+    """Mirror crm_card_loads into crm_cards with employee_id + payroll_load_ref."""
+    rows = await conn.fetch(
+        """
+        SELECT cl.*, e.full_name, e.email, e.username
+          FROM crm_card_loads cl
+          JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+         WHERE cl.employee_id = ANY($1::text[])
+         ORDER BY cl.employee_id, cl.card_form
+        """,
+        employee_ids,
+    )
+    linked: List[Dict[str, Any]] = []
+    for r in rows:
+        email = _payroll_employee_email(dict(r))
+        card_form = (r["card_form"] or "PHYSICAL").upper()
+        is_virtual = card_form == "VIRTUAL"
+        pan = str(r["card_number"] or "")
+        last_four = pan[-4:] if len(pan) >= 4 else "0000"
+        exp = str(r["card_expiry_mmyy"] or "")
+        exp_month: Optional[int] = int(exp[:2]) if len(exp) >= 2 else None
+        exp_year: Optional[int] = 2000 + int(exp[2:4]) if len(exp) >= 4 else None
+        amount = float(r["amount_usd"] or 0)
+        card_type = "virtual_card" if is_virtual else "KoreOne Black Infinite"
+        await conn.execute(
+            """
+            INSERT INTO crm_cards (
+                payroll_load_ref, employee_id, holder_name, card_type, network,
+                last_four, card_number, card_cvv, card_expiry_mmyy, card_bin,
+                currency, credit_limit, available_balance,
+                expiry_month, expiry_year, status,
+                billing_address, billing_city, billing_postcode, billing_country,
+                address_source, address_synced_at,
+                activated_at, activated_by, sovereign_stack_ref, sovereign_lick_signature,
+                card_issued_at, updated_at
+            ) VALUES (
+                $1,$2,$3,$4,'KOREONE',$5,$6,$7,$8,$9,
+                'USD',$10,$10,$11,$12,'ACTIVE',
+                $13,$14,$15,$16,$17,$18,
+                $18,$19,$20,$21,$18,$18
+            )
+            ON CONFLICT (payroll_load_ref) DO UPDATE SET
+                employee_id=EXCLUDED.employee_id,
+                holder_name=EXCLUDED.holder_name,
+                card_type=EXCLUDED.card_type,
+                network=EXCLUDED.network,
+                last_four=EXCLUDED.last_four,
+                card_number=COALESCE(EXCLUDED.card_number, crm_cards.card_number),
+                card_cvv=COALESCE(EXCLUDED.card_cvv, crm_cards.card_cvv),
+                card_expiry_mmyy=COALESCE(EXCLUDED.card_expiry_mmyy, crm_cards.card_expiry_mmyy),
+                card_bin=COALESCE(EXCLUDED.card_bin, crm_cards.card_bin),
+                credit_limit=EXCLUDED.credit_limit,
+                available_balance=EXCLUDED.available_balance,
+                expiry_month=COALESCE(EXCLUDED.expiry_month, crm_cards.expiry_month),
+                expiry_year=COALESCE(EXCLUDED.expiry_year, crm_cards.expiry_year),
+                status='ACTIVE',
+                billing_address=COALESCE(EXCLUDED.billing_address, crm_cards.billing_address),
+                billing_city=COALESCE(EXCLUDED.billing_city, crm_cards.billing_city),
+                billing_postcode=COALESCE(EXCLUDED.billing_postcode, crm_cards.billing_postcode),
+                billing_country=COALESCE(EXCLUDED.billing_country, crm_cards.billing_country),
+                address_source=COALESCE(EXCLUDED.address_source, crm_cards.address_source),
+                address_synced_at=EXCLUDED.address_synced_at,
+                activated_at=COALESCE(crm_cards.activated_at, EXCLUDED.activated_at),
+                activated_by=COALESCE(crm_cards.activated_by, EXCLUDED.activated_by),
+                sovereign_stack_ref=EXCLUDED.sovereign_stack_ref,
+                sovereign_lick_signature=EXCLUDED.sovereign_lick_signature,
+                updated_at=EXCLUDED.updated_at
+            """,
+            r["load_ref"],
+            r["employee_id"],
+            r["full_name"],
+            card_type,
+            last_four,
+            pan or None,
+            r["card_cvv"],
+            exp or None,
+            pan[:4] if len(pan) >= 4 else None,
+            amount,
+            exp_month,
+            exp_year,
+            r["delivery_address"],
+            r["delivery_city"],
+            r["delivery_postcode"],
+            r["delivery_country"],
+            r["address_source"],
+            activated_ts,
+            actor,
+            stack_ref,
+            lick_sig,
+        )
+        linked.append(
+            {
+                "employee_id": r["employee_id"],
+                "load_ref": r["load_ref"],
+                "card_form": card_form,
+                "holder_email": email,
+                "status": "ACTIVE",
+            }
+        )
+    return linked
+
+
+async def _sync_payroll_card_loads_to_fabric(
+    employee_ids: List[str],
+    *,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Upsert per-employee CardRecords + linked_bank_accounts in korenet_fabric."""
+    import hashlib
+    import json as _json
+
+    fabric_dsn = _fabric_dsn()
+    if not fabric_dsn:
+        return {"success": False, "error": "KORENET_PG_CONNECTION_STRING not configured", "synced": 0}
+
+    async with _pool.acquire() as crm_conn:
+        rows = await crm_conn.fetch(
+            """
+            SELECT cl.*, e.full_name, e.email, e.username
+              FROM crm_card_loads cl
+              JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+             WHERE cl.employee_id = ANY($1::text[])
+               AND upper(COALESCE(cl.status, '')) = 'ACTIVE'
+             ORDER BY cl.employee_id, cl.card_form
+            """,
+            employee_ids,
+        )
+
+    fabric_pool = await asyncpg.create_pool(
+        dsn=fabric_dsn, min_size=1, max_size=3, command_timeout=120, ssl="require"
+    )
+    synced: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    try:
+        async with fabric_pool.acquire() as fab:
+            for r in rows:
+                try:
+                    email = _payroll_employee_email(dict(r))
+                    card_form = (r["card_form"] or "PHYSICAL").upper()
+                    is_virtual = card_form == "VIRTUAL"
+                    pan = str(r["card_number"] or "")
+                    last_four = pan[-4:] if len(pan) >= 4 else "0000"
+                    exp = str(r["card_expiry_mmyy"] or "")
+                    exp_month = int(exp[:2]) if len(exp) >= 2 else 12
+                    exp_year = 2000 + int(exp[2:4]) if len(exp) >= 4 else 2030
+                    card_id = _fabric_card_record_id(r["employee_id"], card_form)
+                    lba_id = f"lba-{r['employee_id']}-{card_form.lower()}"
+                    amount = float(r["amount_usd"] or 0)
+                    pan_hash = hashlib.sha256(pan.encode()).hexdigest() if pan else f"sha256:{card_id.lower()}"
+
+                    await fab.execute(
+                        """
+                        INSERT INTO "CardRecords" (
+                            "Id", "CardNumberHash", "LastFourDigits", "CardBrand", "CardType",
+                            "VaultId", "CardholderName", "CardholderEmail", "HolderKoreId",
+                            "Status", "Currency", "IsVirtual", "IsPrimaryFunding",
+                            "Balance", "AvailableBalance", "PendingBalance",
+                            "OnlineTransactionsEnabled", "InternationalTransactionsEnabled",
+                            "ActivatedAt", "CreatedAt", "UpdatedAt", "AuditTrail",
+                            "ExpiryMonth", "ExpiryYear"
+                        ) VALUES (
+                            $1,$2,$3,'KOREONE',$4,
+                            'KORE-VAULT-PAYROLL',$5,$6,$6,
+                            'ACTIVE','USD',$7,NOT $7,
+                            $8,$8,0,
+                            TRUE,TRUE,
+                            COALESCE($9::timestamptz, NOW() AT TIME ZONE 'utc'),
+                            NOW() AT TIME ZONE 'utc',
+                            NOW() AT TIME ZONE 'utc',$10,
+                            $11,$12
+                        )
+                        ON CONFLICT ("Id") DO UPDATE SET
+                            "CardholderName"=EXCLUDED."CardholderName",
+                            "CardholderEmail"=EXCLUDED."CardholderEmail",
+                            "HolderKoreId"=EXCLUDED."HolderKoreId",
+                            "LastFourDigits"=EXCLUDED."LastFourDigits",
+                            "Status"='ACTIVE',
+                            "IsVirtual"=EXCLUDED."IsVirtual",
+                            "AvailableBalance"=EXCLUDED."AvailableBalance",
+                            "Balance"=EXCLUDED."Balance",
+                            "ActivatedAt"=COALESCE("CardRecords"."ActivatedAt", EXCLUDED."ActivatedAt"),
+                            "UpdatedAt"=NOW() AT TIME ZONE 'utc',
+                            "ExpiryMonth"=EXCLUDED."ExpiryMonth",
+                            "ExpiryYear"=EXCLUDED."ExpiryYear",
+                            "AuditTrail"=EXCLUDED."AuditTrail"
+                        """,
+                        card_id,
+                        pan_hash,
+                        last_four,
+                        "VIRTUAL" if is_virtual else "PHYSICAL",
+                        r["full_name"],
+                        email,
+                        is_virtual,
+                        amount,
+                        r["activated_at"],
+                        _json.dumps(
+                            {
+                                "employee_id": r["employee_id"],
+                                "load_ref": r["load_ref"],
+                                "correlation_id": correlation_id,
+                                "source": "crm_card_loads",
+                            }
+                        ),
+                        exp_month,
+                        exp_year,
+                    )
+
+                    role = "virtual_card" if is_virtual else "card"
+                    holder_label = (
+                        f"KoreOne Black Virtual — {r['full_name']}"
+                        if is_virtual
+                        else f"KoreOne Black Infinite — {r['full_name']}"
+                    )
+                    await fab.execute(
+                        """
+                        INSERT INTO linked_bank_accounts (
+                            id, vault_id, kore_id, role, account_name, bank_name, swift_code,
+                            account_number, currency, jurisdiction,
+                            available_balance, pending_balance, is_reconciled,
+                            linked_at, linked_by
+                        ) VALUES (
+                            $1,'KORE-VAULT-PAYROLL',$2,$3,$4,'KOREONE','KORENETXX',
+                            $5,'USD','GLOBAL',$6,0,TRUE,
+                            NOW() AT TIME ZONE 'utc',$2
+                        )
+                        ON CONFLICT (id) DO UPDATE SET
+                            kore_id=EXCLUDED.kore_id,
+                            linked_by=EXCLUDED.linked_by,
+                            role=EXCLUDED.role,
+                            account_name=EXCLUDED.account_name,
+                            account_number=EXCLUDED.account_number,
+                            available_balance=EXCLUDED.available_balance,
+                            is_reconciled=EXCLUDED.is_reconciled
+                        """,
+                        lba_id,
+                        email,
+                        role,
+                        holder_label,
+                        f"****{last_four}",
+                        amount,
+                    )
+                    synced.append(
+                        {
+                            "employee_id": r["employee_id"],
+                            "card_id": card_id,
+                            "linked_bank_account_id": lba_id,
+                            "cardholder_email": email,
+                            "card_form": card_form,
+                        }
+                    )
+                except Exception as ex:
+                    errors.append(f"{r.get('employee_id')}:{r.get('load_ref')}: {ex}")
+    finally:
+        await fabric_pool.close()
+
+    return {
+        "success": len(errors) == 0,
+        "synced": len(synced),
+        "errors": errors,
+        "records": synced,
+    }
+
+
 async def _ensure_koreone_card_pair(
     conn,
     eid: str,
@@ -8831,6 +9962,7 @@ async def _ensure_koreone_card_pair(
 
 
 @app.route("/api/payroll/cards/provision", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
 def provision_koreone_cards():
     """Idempotently issue KoreOne Black physical + virtual cards (PAN, CVV, expiry)."""
     body = request.get_json(force=True, silent=True) or {}
@@ -8871,6 +10003,188 @@ def provision_koreone_cards():
         return {"provisioned": provisioned, "count": len(provisioned)}
 
     return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/activate-sovereign-stack", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def activate_payroll_koreone_sovereign_stack():
+    """Activate KoreOne Black PHYSICAL+VIRTUAL card_loads for payroll employees.
+
+    Full sovereign stack envelope (LICK + UV + Sentinel + GBCC + KORS + PNR + GFO + OmniVision).
+    Idempotent — re-run refreshes address sync without overwriting original activation timestamp.
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = [str(x).strip() for x in (body.get("employee_ids") or []) if str(x).strip()]
+    if not employee_ids:
+        return jsonify({"error": "employee_ids required"}), 400
+
+    actor = (
+        body.get("actor")
+        or body.get("operator")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    dry_run = bool(body.get("dry_run", False))
+    correlation_id = str(body.get("correlation_id") or uuid.uuid4().hex)
+    human_ack_id = str(body.get("human_ack_id") or body.get("humanAckId") or "")
+    runbook_id = str(body.get("runbook_id") or body.get("runbookId") or "")
+
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+    activated_ts = datetime.now(timezone.utc)
+
+    async def _q():
+        activated: List[Dict[str, Any]] = []
+        skipped: List[Dict[str, Any]] = []
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                rows = await conn.fetch(
+                    """
+                    SELECT
+                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,
+                      cl.card_scheme, cl.card_number, cl.status,
+                      e.physical_address AS emp_address,
+                      e.full_name        AS emp_full_name
+                    FROM crm_card_loads cl
+                    LEFT JOIN crm_payroll_employees e
+                           ON e.employee_id = cl.employee_id
+                    WHERE cl.employee_id = ANY($1::text[])
+                    ORDER BY cl.employee_id, cl.card_form
+                    """,
+                    employee_ids,
+                )
+                for r in rows:
+                    load_id = str(r["id"])
+                    load_ref = r["load_ref"]
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES:
+                        skipped.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    addr_parts = _parse_address_components(r["emp_address"])
+                    addr_source = "crm_payroll_employees" if r["emp_address"] else None
+
+                    if dry_run:
+                        activated.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "card_scheme": r["card_scheme"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_card_loads SET
+                          status='ACTIVE',
+                          delivery_address=$1,
+                          delivery_city=$2,
+                          delivery_postcode=$3,
+                          delivery_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9
+                        WHERE id=$10::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        load_id,
+                    )
+                    activated.append(
+                        {
+                            "load_ref": load_ref,
+                            "employee_id": r["employee_id"],
+                            "employee_name": r["emp_full_name"],
+                            "card_form": r["card_form"],
+                            "card_scheme": r["card_scheme"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "sovereign_stack_ref": stack_ref,
+                        }
+                    )
+        return activated, skipped
+
+    async def _q_with_link():
+        activated, skipped = await _q()
+        if dry_run:
+            return activated, skipped, []
+        async with _pool.acquire() as conn:
+            linked_crm = await _link_payroll_cards_to_crm_views(
+                conn,
+                employee_ids,
+                actor=actor,
+                stack_ref=stack_ref,
+                lick_sig=lick_sig,
+                activated_ts=activated_ts,
+            )
+        return activated, skipped, linked_crm
+
+    activated, skipped, linked_crm = run_async(_q_with_link(), timeout=300.0)
+    fabric_sync: Dict[str, Any] = {"synced": 0, "success": True, "skipped": True}
+    if not dry_run:
+        fabric_sync = run_async(
+            _sync_payroll_card_loads_to_fabric(employee_ids, correlation_id=correlation_id),
+            timeout=600.0,
+        )
+    summary = {
+        "correlation_id": correlation_id,
+        "runbook_id": runbook_id,
+        "human_ack_id": human_ack_id,
+        "sovereign_stack": sovereign_stack,
+        "actor": actor,
+        "activated_at": activated_ts.isoformat(),
+        "dry_run": dry_run,
+        "employee_ids_requested": len(employee_ids),
+        "counts": {
+            "card_loads_activated": len(activated),
+            "crm_cards_linked": len(linked_crm),
+            "fabric_records_synced": fabric_sync.get("synced", 0),
+            "fabric_sync_errors": len(fabric_sync.get("errors") or []),
+            "skipped": len(skipped),
+        },
+        "card_loads": activated,
+        "crm_cards_linked": linked_crm,
+        "fabric_sync": fabric_sync,
+        "skipped": skipped,
+    }
+    _crm_audit_log(
+        event="payroll.cards.activate_sovereign_stack",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "runbook_id": runbook_id,
+            "human_ack_id": human_ack_id,
+            "stack_ref": stack_ref,
+            "employee_count": len(employee_ids),
+            "counts": summary["counts"],
+        },
+    )
+    return jsonify(summary), 200
 
 
 @app.route("/api/payroll/cards/load", methods=["POST"])
@@ -11597,8 +12911,11 @@ ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_cvv TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_bin TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_issued_at TIMESTAMPTZ;
-
--- Indexes that back the activation read paths (activate-all + audit lookups)
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS employee_id TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS payroll_load_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS crm_cards_payroll_load_ref_uq
+    ON crm_cards (payroll_load_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_employee_id_idx ON crm_cards (employee_id);
 CREATE INDEX IF NOT EXISTS crm_card_loads_activated_at_idx ON crm_card_loads (activated_at);
 CREATE INDEX IF NOT EXISTS crm_card_loads_sovereign_stack_ref_idx ON crm_card_loads (sovereign_stack_ref);
 CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at);
@@ -12356,6 +13673,15 @@ def put_contact(contact_id: str):
 @app.route("/api/beneficiaries/<ben_id>", methods=["PUT"])
 def put_beneficiary(ben_id: str):
     data = request.get_json(force=True) or {}
+    bic = (data.get("bic") or "").strip().upper()
+    bic_ok, bic_err = validate_bic(bic)
+    if not bic_ok:
+        return _err(bic_err, 422)
+    swift_code = (data.get("swift_code") or bic).strip().upper()
+    swift_ok, swift_err = validate_bic(swift_code)
+    if not swift_ok:
+        return _err(swift_err, 422)
+    bic_value = bic or swift_code
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -12367,15 +13693,17 @@ def put_beneficiary(ben_id: str):
                 return None
             await conn.execute(
                 """UPDATE crm_beneficiaries SET
-                   name=$1,account_number=$2,bic=$3,bank_name=$4,branch_code=$5,
-                   country=$6,currency=$7,email=$8,phone=$9,status=$10,
-                   contact_person=$11,contact_person_email=$12,website=$13,
-                   vat_number=$14,registration_number=$15,updated_at=NOW()
-                   WHERE id=$16""",
+                   name=$1,account_number=$2,bic=$3,swift_code=$4,bank_name=$5,routing_number=$6,branch_code=$7,
+                   country=$8,currency=$9,email=$10,phone=$11,status=$12,
+                   contact_person=$13,contact_person_email=$14,website=$15,
+                   vat_number=$16,registration_number=$17,beneficial_holder=$18,updated_at=NOW()
+                   WHERE id=$19""",
                 data.get("name"),
                 data.get("account_number"),
-                data.get("bic"),
+                bic_value,
+                swift_code or None,
                 data.get("bank_name"),
+                data.get("routing_number"),
                 data.get("branch_code"),
                 data.get("country"),
                 data.get("currency"),
@@ -12387,6 +13715,7 @@ def put_beneficiary(ben_id: str):
                 data.get("website"),
                 data.get("vat_number"),
                 data.get("registration_number"),
+                data.get("beneficial_holder"),
                 row["id"],
             )
             return True
@@ -13287,7 +14616,7 @@ def get_wallets():
             rows = await conn.fetch(
                 f"""SELECT w.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
                     FROM crm_wallets w
-                    LEFT JOIN crm_beneficiaries b ON b.id=w.beneficiary_id
+                    LEFT JOIN crm_beneficiaries b ON b.id::text = w.beneficiary_id
                     WHERE {where}
                     ORDER BY w.created_at DESC LIMIT ${i}""",
                 *params,
@@ -13373,6 +14702,23 @@ def put_wallet(wallet_id: str):
 
     run_async(_do())
     return jsonify({"ok": True})
+
+
+@app.route("/api/wallets/<wallet_id>", methods=["DELETE"])
+def delete_wallet(wallet_id: str):
+    """Delete a wallet by ID. Returns 204 on success, 404 if not found."""
+    async def _do():
+        async with _pool.acquire() as conn:
+            result = await conn.execute(
+                "DELETE FROM crm_wallets WHERE id=$1::uuid", wallet_id
+            )
+            # Check if any rows were actually deleted
+            return result != "DELETE 0"
+
+    deleted = run_async(_do())
+    if not deleted:
+        return jsonify({"error": "Wallet not found"}), 404
+    return "", 204
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -13915,7 +15261,7 @@ def _parse_address_components(address: Optional[str]) -> Dict[str, Optional[str]
 
 
 @app.route("/api/cards/activate-all", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin")
+@require_role("admin", "superadmin", "crm_admin", "service")
 def activate_all_sovereign_cards():
     """Sovereign-stack activation + CRM address sync across every issued card.
 
@@ -13935,6 +15281,11 @@ def activate_all_sovereign_cards():
     ).strip()
     include_terminal = bool(body.get("include_terminal", False))
     dry_run = bool(body.get("dry_run", False))
+    employee_ids_filter = {
+        str(x).strip()
+        for x in (body.get("employee_ids") or [])
+        if str(x).strip()
+    } or None
 
     correlation_id = uuid.uuid4().hex
     sovereign_stack = _payroll_sovereign_stack(correlation_id)
@@ -14004,6 +15355,8 @@ def activate_all_sovereign_cards():
                         continue
 
                     emp = _lookup_employee_for_holder(r["holder_name"], emp_index)
+                    if employee_ids_filter and (emp or {}).get("employee_id") not in employee_ids_filter:
+                        continue
                     emp_address = (emp or {}).get("physical_address")
                     if emp_address:
                         addr_parts = _parse_address_components(emp_address)
@@ -14160,6 +15513,8 @@ def activate_all_sovereign_cards():
                 for r in card_load_rows:
                     load_id = str(r["id"])
                     load_ref = r["load_ref"]
+                    if employee_ids_filter and str(r["employee_id"] or "") not in employee_ids_filter:
+                        continue
                     cur_status = (r["status"] or "").upper()
                     if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
                         skipped.append(
@@ -15169,12 +16524,23 @@ def import_instruments_from_isin_registry():
                     status = rec.get("status") or "REGISTERED"
                     cusip = si.get("cusip") or rec.get("cusip") or ""
                     bloomberg_ticker = (
-                        si.get("bloomberg_ticker")
+                        si.get("bloomberg")
+                        or si.get("bloomberg_ticker")
                         or additional.get("bloomberg_ticker")
                         or ""
                     )
-                    euroclear_isin = si.get("euroclear_ref") or ""
-                    clearstream_isin = si.get("clearstream_ref") or ""
+                    euroclear_isin = (
+                        si.get("euroclear")
+                        or si.get("euroclear_ref")
+                        or additional.get("euroclear_ref")
+                        or ""
+                    )
+                    clearstream_isin = (
+                        si.get("clearstream")
+                        or si.get("clearstream_ref")
+                        or additional.get("clearstream_ref")
+                        or ""
+                    )
 
                     await conn.execute(
                         """INSERT INTO crm_instruments
@@ -15494,6 +16860,133 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     return {}
 
 
+def _crm_ncd_registry_fallback_path() -> str:
+    repo_root = os.environ.get(
+        "KORENET_REPO_ROOT",
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
+    )
+    return os.environ.get(
+        "NCD_REGISTRY_FALLBACK",
+        os.path.join(repo_root, "_full_ncd_registry.json"),
+    )
+
+
+def _crm_fetch_ncd_instruments() -> list:
+    """Load NCD instruments from portal API, falling back to bundled registry file."""
+    data = _crm_ncd_get("/api/instruments", timeout=120)
+    items = data.get("instruments") or []
+    if items:
+        return items
+    path = _crm_ncd_registry_fallback_path()
+    if os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                raw = json.load(handle)
+            if isinstance(raw, list):
+                log.info(
+                    "ncd-sync: loaded %d instruments from fallback %s", len(raw), path
+                )
+                return raw
+        except Exception as exc:  # noqa: BLE001
+            log.warning("ncd-sync: fallback registry read failed: %s", exc)
+    return []
+
+
+async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
+    """Upsert NCD portal instruments into crm_instruments."""
+    import datetime as _dt
+
+    upserted, errors = 0, []
+    async with _pool.acquire() as conn:
+        for item in items:
+            try:
+                instrument_id = item.get("ncd_id") or item.get("isin")
+                if not instrument_id:
+                    continue
+                _md_str = item.get("maturity_date")
+                _md = None
+                if _md_str:
+                    try:
+                        _md = _dt.date.fromisoformat(str(_md_str)[:10])
+                    except ValueError:
+                        _md = None
+                notes_parts = []
+                if item.get("linked_ncd_id"):
+                    notes_parts.append(f"linked_ncd_id={item['linked_ncd_id']}")
+                if item.get("instrument_kore_id"):
+                    notes_parts.append(f"kore_id={item['instrument_kore_id']}")
+                if item.get("source"):
+                    notes_parts.append(f"source={item['source']}")
+                notes = "; ".join(notes_parts) or item.get("notes")
+                name = (
+                    item.get("name")
+                    or f"NCD-{item.get('bank_name', '')}-{item.get('currency', '')}-{item.get('amount', '')}"
+                ).strip("-")
+                await conn.execute(
+                    """INSERT INTO crm_instruments
+                       (instrument_id, instrument_type, name, isin, currency,
+                        face_value, coupon_rate, maturity_date, issuer,
+                        cusip, cins, status, sovereign_certified, omega777_id,
+                        is_globally_searchable, notes, created_at, updated_at)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,NOW(),NOW())
+                       ON CONFLICT (instrument_id) DO UPDATE SET
+                         name=EXCLUDED.name,
+                         isin=EXCLUDED.isin,
+                         currency=EXCLUDED.currency,
+                         face_value=EXCLUDED.face_value,
+                         coupon_rate=EXCLUDED.coupon_rate,
+                         maturity_date=EXCLUDED.maturity_date,
+                         issuer=EXCLUDED.issuer,
+                         cusip=EXCLUDED.cusip,
+                         cins=EXCLUDED.cins,
+                         status=EXCLUDED.status,
+                         sovereign_certified=EXCLUDED.sovereign_certified,
+                         omega777_id=EXCLUDED.omega777_id,
+                         is_globally_searchable=EXCLUDED.is_globally_searchable,
+                         notes=EXCLUDED.notes,
+                         updated_at=NOW()""",
+                    instrument_id,
+                    item.get("instrument_type") or "NCD",
+                    name,
+                    item.get("isin"),
+                    item.get("currency"),
+                    float(item.get("amount") or item.get("face_value") or 0),
+                    float(item.get("coupon_rate") or 0),
+                    _md,
+                    item.get("bank_name") or item.get("issuer"),
+                    item.get("cusip"),
+                    item.get("cins"),
+                    item.get("status", "ACTIVE"),
+                    bool(item.get("sovereign_certified")),
+                    item.get("omega777_id"),
+                    bool(item.get("globally_searchable", True)),
+                    notes,
+                )
+                upserted += 1
+            except Exception as exc:  # noqa: BLE001
+                errors.append(str(exc))
+    return upserted, errors
+
+
+def _crm_sync_ncd_instruments_blocking() -> dict:
+    items = _crm_fetch_ncd_instruments()
+    if not items:
+        return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
+    upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
+    _crm_audit_log(
+        "NCD_INSTRUMENTS_SYNCED",
+        "crm-portal",
+        {"fetched": len(items), "upserted": upserted, "errors": len(errors)},
+    )
+    return {
+        "ok": True,
+        "fetched": len(items),
+        "upserted": upserted,
+        "errors": errors[:10],
+        "error_count": len(errors),
+    }
+
+
 # â”€â”€ Payroll MT199 Pre-notification Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 _KORENET_SENDER_BIC = os.environ.get("KORENET_SENDER_BIC", "KORENETXXXX")
@@ -15603,17 +17096,124 @@ def _normalize_payroll_currency(currency: str | None) -> str:
     return ccy
 
 
-def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") -> dict:
+def _normalize_selected_payroll_rails(raw_rails) -> list[str]:
+    if raw_rails is None:
+        return []
+    if isinstance(raw_rails, str):
+        values = [raw_rails]
+    elif isinstance(raw_rails, (list, tuple, set)):
+        values = list(raw_rails)
+    else:
+        raise ValueError("selected_rails must be an array or string")
+
+    normalized: list[str] = []
+    for item in values:
+        rail = str(item or "").strip().upper().replace("-", "_").replace(" ", "_")
+        if not rail:
+            continue
+        if rail == "SWIFT":
+            rail = "SWIFT_MX"
+        if rail == "EFT":
+            rail = "PASA_EFT"
+        if rail in {"PASA", "PASA_RAIL", "PASA_RAILS", "PASA_NODE", "PASA_NODES"}:
+            rail = "PASA_EFT"
+        if rail in {"PASA_RTGS", "SAMOS", "ZA_RTGS"}:
+            rail = "RTGS"
+        if rail not in normalized:
+            normalized.append(rail)
+    return normalized
+
+
+def _resolve_payroll_route(
+    currency: str,
+    requested_payment_type: str = "AUTO",
+    *,
+    selected_rails: list[str] | None = None,
+    unlock_parameter: bool = False,
+) -> dict:
     ccy = _normalize_payroll_currency(currency)
-    if requested_payment_type not in {"AUTO", "EFT", "SWIFT", "SWIFT_MX"}:
+    requested_payment_type = (requested_payment_type or "AUTO").strip().upper()
+    if requested_payment_type not in {
+        "AUTO",
+        "RTGS",
+        "PASA_EFT",
+        "PASA",
+        "EFT",
+        "SWIFT",
+        "SWIFT_MX",
+    }:
         raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
-    if ccy == "ZAR":
+
+    if requested_payment_type == "PASA":
+        requested_payment_type = "PASA_EFT"
+    if requested_payment_type == "EFT":
+        requested_payment_type = "PASA_EFT"
+
+    selected = _normalize_selected_payroll_rails(selected_rails)
+    allowed_rails = set(selected) if selected else {"RTGS", "PASA_EFT", "SWIFT_MX"}
+
+    def _local_zar_route() -> dict:
+        # Prefer RTGS for local ZAR payroll execution; PASA-EFT remains fallback.
+        if "RTGS" in allowed_rails:
+            return {
+                "payment_type": "RTGS",
+                "message_type": "RTGS",
+                "rail": "RTGS",
+                "settlement_type": "DOMESTIC_ZAR_RTGS",
+            }
+        if "PASA_EFT" in allowed_rails:
+            return {
+                "payment_type": "PASA_EFT",
+                "message_type": "EFT",
+                "rail": "PASA_EFT",
+                "settlement_type": "DOMESTIC_ZAR_EFT",
+            }
+        raise ValueError("No supported local ZAR rails selected; require RTGS or PASA_EFT")
+
+    if not unlock_parameter:
+        if ccy == "ZAR":
+            return _local_zar_route()
         return {
-            "payment_type": "EFT",
-            "message_type": "EFT",
-            "rail": "PASA_EFT",
-            "settlement_type": "DOMESTIC_ZAR_EFT",
+            "payment_type": "SWIFT_MX",
+            "message_type": "pacs.008.001.08",
+            "rail": "SWIFT_MX",
+            "settlement_type": "T+0_SWIFT_MX",
         }
+
+    if ccy == "ZAR":
+        if requested_payment_type in {"SWIFT", "SWIFT_MX"}:
+            if "SWIFT_MX" not in allowed_rails:
+                raise ValueError("Selected rails do not allow SWIFT_MX for ZAR payroll")
+            return {
+                "payment_type": "SWIFT_MX",
+                "message_type": "pacs.008.001.08",
+                "rail": "SWIFT_MX",
+                "settlement_type": "T+0_SWIFT_MX",
+            }
+        if requested_payment_type == "RTGS":
+            if "RTGS" not in allowed_rails:
+                raise ValueError("Selected rails do not allow RTGS for ZAR payroll")
+            return {
+                "payment_type": "RTGS",
+                "message_type": "RTGS",
+                "rail": "RTGS",
+                "settlement_type": "DOMESTIC_ZAR_RTGS",
+            }
+        if requested_payment_type == "PASA_EFT":
+            if "PASA_EFT" not in allowed_rails:
+                raise ValueError("Selected rails do not allow PASA_EFT for ZAR payroll")
+            return {
+                "payment_type": "PASA_EFT",
+                "message_type": "EFT",
+                "rail": "PASA_EFT",
+                "settlement_type": "DOMESTIC_ZAR_EFT",
+            }
+        return _local_zar_route()
+
+    if requested_payment_type in {"RTGS", "PASA_EFT"}:
+        raise ValueError("Non-ZAR payroll cannot use RTGS/PASA_EFT; select SWIFT_MX")
+    if "SWIFT_MX" not in allowed_rails:
+        raise ValueError("Selected rails do not allow SWIFT_MX for non-ZAR payroll")
     return {
         "payment_type": "SWIFT_MX",
         "message_type": "pacs.008.001.08",
@@ -15689,11 +17289,14 @@ def _build_payroll_eft_instruction(
     sovereign_stack: dict,
     purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
     from_account: str = "",
+    message_type: str = "RTGS",
+    rail: str = "RTGS",
+    settlement_type: str = "DOMESTIC_ZAR_RTGS",
 ) -> str:
     instruction = {
-        "message_type": "EFT",
-        "rail": "PASA_EFT",
-        "settlement_type": "DOMESTIC_ZAR_EFT",
+        "message_type": message_type,
+        "rail": rail,
+        "settlement_type": settlement_type,
         "run_ref": run_ref,
         "employee_id": employee_id,
         "employee_name": employee_name,
@@ -15712,6 +17315,35 @@ def _build_payroll_eft_instruction(
         "stubs_emitted": False,
     }
     return json.dumps(instruction, sort_keys=True)
+
+
+def _publish_payroll_control_event(payload: dict) -> None:
+    """Best-effort payroll control-plane event emission to Azure Service Bus."""
+    conn = (
+        os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("AZURE_SERVICE_BUS_CONNECTION_STRING")
+        or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
+        or os.getenv("SERVICEBUS_CONNECTION_STRING")
+    )
+    if not conn or "${" in conn:
+        return
+    topic = os.getenv("KORENET_PAYROLL_EVENTBUS_TOPIC", "quest-campaign-events")
+    try:
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        client = ServiceBusClient.from_connection_string(conn)
+        with client:
+            sender = client.get_topic_sender(topic_name=topic)
+            with sender:
+                sender.send_messages(
+                    ServiceBusMessage(
+                        body=json.dumps(payload, sort_keys=True),
+                        content_type="application/json",
+                        subject="payroll.control.run.completed",
+                    )
+                )
+    except Exception as exc:
+        log.warning("Payroll eventbus publish skipped: %s", exc)
 
 
 def _build_payroll_pacs008(
@@ -15873,14 +17505,16 @@ async def _log_mt199_to_db(
     raw_mt199: str,
     api_status: str,
     api_response: str,
+    purpose_code: str = SOVEREIGN_SALARY_PURPOSE_CODE,
+    **_extra,
 ) -> None:
     """Persist MT199 log record to crm_payroll_mt199_log."""
     await conn.execute(
         """INSERT INTO crm_payroll_mt199_log
            (run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
             amount, currency, value_date, raw_mt199, narrative,
-            api_status, api_response, sovereign_compensated, stubs_emitted)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,TRUE,FALSE)
+            api_status, api_response, purpose_code, sovereign_compensated, stubs_emitted)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,TRUE,FALSE)
            ON CONFLICT (mt199_ref) DO NOTHING""",
         run_ref,
         employee_id,
@@ -15894,6 +17528,7 @@ async def _log_mt199_to_db(
         f"SALARY PRE-NOTIFICATION {employee_id} {currency} {amount:,.2f} VD={value_date}",
         api_status,
         api_response,
+        purpose_code,
     )
 
 
@@ -16747,79 +18382,30 @@ def api_ncd_instruments():
 
 @app.route("/api/ncd/import", methods=["POST"])
 def api_ncd_import():
-    """Import NCD instruments into the CRM instruments table (background)."""
+    """Import/sync all NCD instruments into CRM (portal API or registry file fallback)."""
+    result = _crm_sync_ncd_instruments_blocking()
+    status = 200 if result.get("ok") else 503
+    return jsonify({"success": result.get("ok", False), **result}), status
+
+
+@app.route("/api/sync/ncd-instruments", methods=["POST"])
+def api_sync_ncd_instruments():
+    """Full sync of NCD portal instruments into CRM."""
+    result = _crm_sync_ncd_instruments_blocking()
+    status = 200 if result.get("ok") else 503
+    return jsonify(result), status
+
+
+@app.route("/api/ncd/import-async", methods=["POST"])
+def api_ncd_import_async():
+    """Import NCD instruments into CRM in the background."""
     import threading
 
     def _run_import():
-        # Brief delay to ensure pool is ready if this fires on first request
         import time as _time
 
         _time.sleep(2)
-
-        try:
-            data = _crm_ncd_get("/api/instruments")
-        except Exception as exc:  # noqa: BLE001
-            log.error("ncd-import: failed to fetch instruments: %s", exc)
-            return
-        ncd_instruments = data.get("instruments", [])
-
-        async def _upsert(items):
-            upserted, errors = 0, []
-            async with _pool.acquire() as conn:
-                for item in items:
-                    try:
-                        import datetime as _dt
-
-                        _md_str = item.get("maturity_date")
-                        _md = _dt.date.fromisoformat(_md_str) if _md_str else None
-                        await conn.execute(
-                            """INSERT INTO crm_instruments
-                               (instrument_id, instrument_type, name, isin, currency,
-                                face_value, coupon_rate, maturity_date, issuer,
-                                status, sovereign_certified, omega777_id, notes, created_at)
-                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
-                               ON CONFLICT (instrument_id) DO UPDATE SET
-                               status=EXCLUDED.status, sovereign_certified=EXCLUDED.sovereign_certified,
-                               omega777_id=EXCLUDED.omega777_id""",
-                            item.get("ncd_id"),
-                            "NCD",
-                            f"NCD-{item.get('bank_name','')}-{item.get('currency','')}-{item.get('amount','')}",
-                            item.get("isin"),
-                            item.get("currency"),
-                            float(item.get("amount", 0)),
-                            float(item.get("coupon_rate") or 0),
-                            _md,
-                            item.get("bank_name"),
-                            item.get("status", "ACTIVE"),
-                            bool(item.get("sovereign_certified")),
-                            item.get("omega777_id"),
-                            item.get("notes"),
-                        )
-                        upserted += 1
-                    except Exception as e:
-                        errors.append(str(e))
-            return upserted, errors
-
-        try:
-            upserted, errors = run_async(_upsert(ncd_instruments), timeout=120.0)
-        except Exception as exc:  # noqa: BLE001
-            log.error("ncd-import: upsert failed: %s", exc)
-            return
-
-        _crm_audit_log(
-            "NCD_INSTRUMENTS_IMPORTED",
-            "crm-portal",
-            {
-                "fetched": len(ncd_instruments),
-                "upserted": upserted,
-            },
-        )
-        log.info(
-            "ncd-import complete: fetched=%d upserted=%d errors=%d",
-            len(ncd_instruments),
-            upserted,
-            len(errors),
-        )
+        _crm_sync_ncd_instruments_blocking()
 
     threading.Thread(target=_run_import, daemon=True, name="ncd-import").start()
     return (

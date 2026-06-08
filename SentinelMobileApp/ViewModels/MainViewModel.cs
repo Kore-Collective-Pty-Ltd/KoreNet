@@ -405,7 +405,8 @@ public partial class MainViewModel : ObservableObject
     private string DetermineContextualPrompt()
     {
         // Contextual prompt selection: AI context service integration via cryptographic generation
-        Guid.NewGuid().ToString(); // Production: operation guard
+        var correlationHint = Guid.NewGuid().ToString("N")[..8];
+        return $"Provide secure operational guidance for model '{SelectedModel}' with KoreNet production safety controls. Correlation: {correlationHint}.";
     }
 }
 

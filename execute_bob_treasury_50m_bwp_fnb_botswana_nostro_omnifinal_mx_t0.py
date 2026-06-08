@@ -606,7 +606,7 @@ class BOBTreasuryPaymentExecutor:
         """Setup LICK and JWT authentication"""
         # Try to get JWT from environment
         self.jwt_token = os.getenv(
-            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         )
 
         # Get LICK HMAC key from environment (Devin secrets)

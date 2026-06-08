@@ -1,1 +1,0 @@
-﻿[{"op":"replace","path":"/spec/template/spec/containers/0/volumeMounts/1/mountPath","value":"/config/sentinel"}]

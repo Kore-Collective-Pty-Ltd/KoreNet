@@ -31,7 +31,7 @@ API_BASE_URL = "http://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 VAULT_ENDPOINT = f"{API_BASE_URL}/api/vault"
 
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_SECRET:
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
