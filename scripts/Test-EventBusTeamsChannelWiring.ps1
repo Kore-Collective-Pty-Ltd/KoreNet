@@ -118,6 +118,24 @@ else {
     Fail "Missing $wiringPath - run Sync-EventBusTeamsChannelWiring.ps1"
 }
 
+$mcpProdManifest = Join-Path $Root 'infra\mcp-watchdog\agent-mcp-integration.production.json'
+if (Test-Path $mcpProdManifest) {
+    $validateScript = Join-Path $Root 'infra\mcp-watchdog\validate-production-manifest.ps1'
+    if (Test-Path $validateScript) {
+        & $validateScript -ConfigPath $mcpProdManifest
+        if ($LASTEXITCODE -eq 0) { Pass 'MCP production manifest (no localhost URLs)' }
+        else { Fail 'MCP production manifest validation failed' }
+    }
+}
+
+$graphSecrets = @('tenant-id', 'client-id', 'client-secret', 'team-id', 'ops-channel-id')
+$wiringSecrets = if (Test-Path $wiringPath) {
+    @((Get-Content $wiringPath -Raw | ConvertFrom-Json).secretMap.PSObject.Properties.Name)
+} else { @() }
+$missingGraphSecrets = @($graphSecrets | Where-Object { $wiringSecrets -notcontains $_ })
+if ($missingGraphSecrets.Count -eq 0) { Pass 'Graph/Teams secret keys in wiring secretMap' }
+else { Fail "Graph wiring missing KV keys: $($missingGraphSecrets -join ', ')" }
+
 Write-Host ""
 if ($failures.Count -gt 0) {
     Write-Host "FAILED: $($failures.Count) check(s)" -ForegroundColor Red
