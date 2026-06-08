@@ -209,6 +209,18 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            // nginx auth_request subrequest: allow in-cluster gate probe without external IP allowlist.
+            if (context.Request.Path.StartsWithSegments("/api/v1/fleet/zero-trust/validate") &&
+                HttpMethods.IsGet(context.Request.Method))
+            {
+                var probe = context.Request.Headers["X-Zero-Trust-Probe"].FirstOrDefault();
+                if (string.Equals(probe, "sovereign-gate", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                var remote = context.Connection.RemoteIpAddress;
+                if (remote != null && IsInTrustedCidr(remote))
+                    return true;
+            }
+
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
                 HttpMethods.IsGet(context.Request.Method))
             {
