@@ -1,0 +1,360 @@
+{
+  "teamDisplayNames": [
+    "KoreNet",
+    "KoreNet Operations",
+    "KoreNet-Sovereign"
+  ],
+  "channels": [
+    {
+      "displayName": "Sovereign Dashboard",
+      "slug": "sovereign-dashboard",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus ledger, middleware, account, persona, registry, and accreditation events.",
+      "eventbusTopics": [
+        "ledger-events",
+        "middleware-events",
+        "account-events",
+        "persona-events",
+        "teams-events",
+        "korenet-registry-events",
+        "korenet-accreditation-events",
+        "artifact-generated"
+      ]
+    },
+    {
+      "displayName": "Vault Alerts",
+      "slug": "vault-alerts",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus vault, nostro sync, and vault error events.",
+      "eventbusTopics": [
+        "vault-events",
+        "nostro-events",
+        "korenet-vault-errors",
+        "korenet-nostro-sync"
+      ]
+    },
+    {
+      "displayName": "NCD Notifications",
+      "slug": "ncd-notifications",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus NCD lifecycle and custody notifications.",
+      "eventbusTopics": ["ncd-events"]
+    },
+    {
+      "displayName": "UETR Tracking",
+      "slug": "uetr-tracking",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus SWIFT GPI / UETR tracking events.",
+      "eventbusTopics": ["uetr-events"]
+    },
+    {
+      "displayName": "Broadcast Feed",
+      "slug": "broadcast-feed",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus broadcast and fleet-wide announcements.",
+      "eventbusTopics": ["broadcast-events", "korenet-broadcast-events"]
+    },
+    {
+      "displayName": "Compliance Reports",
+      "slug": "compliance-reports",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus compliance and regulatory reporting events.",
+      "eventbusTopics": ["compliance-events", "korenet-compliance-errors"]
+    },
+    {
+      "displayName": "Genesis Pipeline",
+      "slug": "genesis-pipeline",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus FCMO/GFO genesis pipeline orchestration.",
+      "eventbusTopics": ["fcmo-events", "gfo-events"]
+    },
+    {
+      "displayName": "Sentinel Alerts",
+      "slug": "sentinel-alerts",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus security and infrastructure error alerts.",
+      "eventbusTopics": ["security-events", "korenet-infrastructure-errors", "sentinel-alerts"]
+    },
+    {
+      "displayName": "Kors Enforcement",
+      "slug": "kors-enforcement",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus Kors enforcement and policy actions.",
+      "eventbusTopics": ["enforcement-events"]
+    },
+    {
+      "displayName": "GBCC Command",
+      "slug": "gbcc-command",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus GBCC arming, control-plane, and command events.",
+      "eventbusTopics": ["arming-transitions", "control-plane-events"]
+    },
+    {
+      "displayName": "PayShap Transactions",
+      "slug": "payshap-transactions",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus PayShap rail transaction events.",
+      "eventbusTopics": ["payshap-events"]
+    },
+    {
+      "displayName": "PASA Settlement",
+      "slug": "pasa-settlement",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus PASA settlement, clearing, and finality events.",
+      "eventbusTopics": [
+        "settlement-events",
+        "pasa-events",
+        "payment-finality",
+        "rail-events",
+        "korenet-settlement-errors",
+        "korenet-clearing-events"
+      ]
+    },
+    {
+      "displayName": "Agent Fleet Status",
+      "slug": "agent-fleet-status",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus KoreNet agent fleet health and bot events.",
+      "eventbusTopics": ["agent-fleet-events", "bot-events", "korenet-agent-events"]
+    },
+    {
+      "displayName": "Payment Errors",
+      "slug": "payment-errors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus payment failure queue � all payment errors route here.",
+      "eventbusTopics": ["korenet-payment-errors"]
+    },
+    {
+      "displayName": "Settlement Errors",
+      "slug": "settlement-errors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus settlement failure and finality issues.",
+      "eventbusTopics": ["korenet-settlement-errors"]
+    },
+    {
+      "displayName": "Compliance Errors",
+      "slug": "compliance-errors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus AML/KYC/sanctions blocks and compliance failures.",
+      "eventbusTopics": ["korenet-compliance-errors"]
+    },
+    {
+      "displayName": "Infrastructure Errors",
+      "slug": "infrastructure-errors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus rail timeouts, topology drift, and hydration failures.",
+      "eventbusTopics": ["korenet-infrastructure-errors"]
+    },
+    {
+      "displayName": "Vault Errors",
+      "slug": "vault-errors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus vault lock violations, NCD maturity, treasury seal issues.",
+      "eventbusTopics": ["korenet-vault-errors"]
+    },
+    {
+      "displayName": "Topology Sync",
+      "slug": "topology-sync",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus corridor, toggle, connector, and topology sync events.",
+      "eventbusTopics": [
+        "toggle-events",
+        "corridor-events",
+        "connector-events",
+        "corridor-updates",
+        "korenet-topology-sync"
+      ]
+    },
+    {
+      "displayName": "Nostro Sync",
+      "slug": "nostro-sync",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus nostro reconciliation and sync events.",
+      "eventbusTopics": ["nostro-events", "korenet-nostro-sync"]
+    },
+    {
+      "displayName": "Clearing House",
+      "slug": "clearing-house",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus clearing house rejections and settlement routing.",
+      "eventbusTopics": ["korenet-clearing-events"]
+    },
+    {
+      "displayName": "Registry Events",
+      "slug": "registry-events",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus institutional registry and catalog events.",
+      "eventbusTopics": ["korenet-registry-events"]
+    },
+    {
+      "displayName": "Accreditation Events",
+      "slug": "accreditation-events",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus accreditation and certification lifecycle events.",
+      "eventbusTopics": ["korenet-accreditation-events"]
+    },
+    {
+      "displayName": "Kore Nation",
+      "slug": "kore-nation",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus Kore Nation sovereign governance events."
+    },
+    {
+      "displayName": "Kore Society",
+      "slug": "kore-society",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus Kore Society membership and community events."
+    },
+    {
+      "displayName": "KoreHQ Command",
+      "slug": "korehq-command",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus KoreHQ command and executive orchestration."
+    },
+    {
+      "displayName": "Quest Discovery",
+      "slug": "quest-discovery",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus quest and discovery pipeline events."
+    },
+    {
+      "displayName": "Frontliners Ops",
+      "slug": "frontliners-ops",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus frontline operations and field dispatch events."
+    },
+    {
+      "displayName": "LIFE KORS",
+      "slug": "life-kors",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus LIFE KORS program events."
+    },
+    {
+      "displayName": "Watchdog Monitor",
+      "slug": "watchdog-monitor",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus KoreDoctor / watchdog monitoring and autoheal events."
+    },
+    {
+      "displayName": "korenet-ops",
+      "slug": "korenet-ops",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "KoreNet general operations alerts and case routing.",
+      "eventbusTopics": ["operations-events", "korenet-ops-events"]
+    },
+    {
+      "displayName": "korenet-gbcc",
+      "slug": "korenet-gbcc",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "GBCC operational command channel for Teams integration.",
+      "eventbusTopics": ["gbcc-ops-events", "gbcc-events"]
+    },
+    {
+      "displayName": "korenet-errors",
+      "slug": "korenet-errors",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Critical error and incident routing for Teams integration.",
+      "eventbusTopics": ["error-events", "forensic-events", "korenet-errors"]
+    },
+    {
+      "displayName": "korenet-paymentmirror",
+      "slug": "korenet-paymentmirror",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Payment mirror and trace visibility for Teams integration.",
+      "eventbusTopics": ["payment-mirror-events", "trace-events", "payment-trace-events"]
+    },
+    {
+      "displayName": "korenet-treasury",
+      "slug": "korenet-treasury",
+      "category": "operations",
+      "membershipType": "private",
+      "description": "Treasury approvals and KRPT notifications (restricted).",
+      "eventbusTopics": ["treasury-events", "krpt-events", "approval-events"]
+    },
+    {
+      "displayName": "korenet-compliance",
+      "slug": "korenet-compliance",
+      "category": "operations",
+      "membershipType": "private",
+      "description": "Compliance holds and regulatory notifications (restricted).",
+      "eventbusTopics": ["governance-events", "audit-events", "compliance-hold-events"]
+    },
+    {
+      "displayName": "bank-escalations",
+      "slug": "bank-escalations",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Default bank escalation pipeline channel.",
+      "eventbusTopics": ["escalation-events", "bank-escalation-events"]
+    },
+    {
+      "displayName": "bank-escalations-fnb",
+      "slug": "bank-escalations-fnb",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "FNB-specific bank escalation channel."
+    },
+    {
+      "displayName": "bank-escalations-capitec",
+      "slug": "bank-escalations-capitec",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Capitec-specific bank escalation channel."
+    },
+    {
+      "displayName": "bank-escalations-absa",
+      "slug": "bank-escalations-absa",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "ABSA-specific bank escalation channel."
+    },
+    {
+      "displayName": "bank-escalations-standardbank",
+      "slug": "bank-escalations-standardbank",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Standard Bank-specific bank escalation channel."
+    },
+    {
+      "displayName": "bank-escalations-nedbank",
+      "slug": "bank-escalations-nedbank",
+      "category": "operations",
+      "membershipType": "standard",
+      "description": "Nedbank-specific bank escalation channel."
+    }
+  ]
+}

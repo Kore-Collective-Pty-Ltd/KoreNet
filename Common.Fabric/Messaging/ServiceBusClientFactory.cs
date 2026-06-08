@@ -24,7 +24,8 @@ namespace Common.Fabric.Messaging
     ///     (and any explicit additional flat keys — required when the IConfiguration key the
     ///     deployment injects is NOT nested under the section).</description></item>
     ///   <item><description>Connection string from the configured env vars (defaults to
-    ///     <c>AZURE_SERVICEBUS_CONNECTION_STRING</c> / <c>SERVICEBUS_CONNECTION_STRING</c> /
+    ///     <c>AZURE_SERVICEBUS_CONNECTION_STRING</c> / <c>AZURE_SERVICE_BUS_CONNECTION_STRING</c> /
+    ///     <c>SERVICEBUS_CONNECTION_STRING</c> / <c>SERVICE_BUS_CONNECTION_STRING</c> /
     ///     <c>MessageBus__ServiceBusConnectionString</c>, but callers can pass a scoped list).</description></item>
     /// </list>
     /// <para>
@@ -53,7 +54,9 @@ namespace Common.Fabric.Messaging
         internal static readonly IReadOnlyList<string> DefaultConnectionStringEnvVars = new[]
         {
             "AZURE_SERVICEBUS_CONNECTION_STRING",
+            "AZURE_SERVICE_BUS_CONNECTION_STRING",
             "SERVICEBUS_CONNECTION_STRING",
+            "SERVICE_BUS_CONNECTION_STRING",
             "MessageBus__ServiceBusConnectionString",
         };
 

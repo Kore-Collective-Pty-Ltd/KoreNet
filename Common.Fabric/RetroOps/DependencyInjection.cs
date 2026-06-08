@@ -97,7 +97,9 @@ namespace Common.Fabric.RetroOps
                         ConnectionStringEnvVars = new[]
                         {
                             "RETRO_OPS_SERVICEBUS_CONNECTION_STRING",
+                            "RETRO_OPS_SERVICE_BUS_CONNECTION_STRING",
                             "RETROOPS_SERVICEBUS_CONNECTION_STRING",
+                            "RETROOPS_SERVICE_BUS_CONNECTION_STRING",
                         },
                     });
 

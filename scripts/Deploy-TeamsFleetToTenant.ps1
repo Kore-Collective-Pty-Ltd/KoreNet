@@ -61,7 +61,7 @@ function Ensure-MgGraphAppCatalogSession {
     Write-Host "Using Microsoft Graph PowerShell (not az login --scope AppCatalog..., which returns AADSTS65002)." -ForegroundColor Yellow
     Write-Host "Open https://login.microsoft.com/device and enter the code when shown (up to 10 minutes).`n" -ForegroundColor Gray
     $prevDeviceTimeout = $env:AZURE_DEVICE_CODE_TIMEOUT
-    $env:AZURE_DEVICE_CODE_TIMEOUT = '600'
+    $env:AZURE_DEVICE_CODE_TIMEOUT = '900'
     try {
         Connect-MgGraph -Scopes $requiredScope -UseDeviceAuthentication -NoWelcome -ErrorAction Stop
     }
@@ -86,6 +86,36 @@ function Get-GraphErrorDetail {
     return $detail
 }
 
+function Get-TeamsAppIdFromConflictError {
+    param([string]$Detail)
+    # Graph conflict payloads include AppId (Entra bot registration id), not teamsApps catalog id.
+    # Never use this value for appDefinitions update URLs.
+    return $null
+}
+
+function Invoke-GraphWithRetry {
+    param(
+        [scriptblock]$Action,
+        [int]$MaxAttempts = 3,
+        [string]$Label = 'Graph request'
+    )
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        try {
+            return & $Action
+        } catch {
+            $detail = Get-GraphErrorDetail -ErrorRecord $_
+            $isTimeout = $detail -match '(?i)408|Request Timeout|FailedToValidateDeclarativeCopilot'
+            if ($isTimeout -and $attempt -lt $MaxAttempts) {
+                $waitSec = [math]::Min(30, 5 * $attempt)
+                Write-Host "  [WARN] $Label - validation timeout; retry $attempt/$MaxAttempts in ${waitSec}s..." -ForegroundColor Yellow
+                Start-Sleep -Seconds $waitSec
+                continue
+            }
+            throw
+        }
+    }
+}
+
 function Get-ManifestIdFromZip {
     param([string]$ZipPath)
     $temp = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
@@ -101,7 +131,6 @@ function Get-ManifestIdFromZip {
 
 function Get-ExistingTeamsAppId {
     param([string]$ExternalId)
-    # Primary: OData filter on externalId (manifest package id).
     try {
         $filter = [uri]::EscapeDataString("externalId eq '$ExternalId'")
         $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=$filter"
@@ -128,12 +157,15 @@ function Publish-OrUpdate-TeamsAppZip {
     param(
         [string]$ZipPath,
         [string]$ExternalId,
-        [string]$DisplayLabel
+        [string]$DisplayLabel,
+        [string]$TeamsAppId
     )
-    $existingId = Get-ExistingTeamsAppId -ExternalId $ExternalId
+    $existingId = if ($TeamsAppId) { $TeamsAppId } else { Get-ExistingTeamsAppId -ExternalId $ExternalId }
     if ($existingId) {
         $uri = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$existingId/appDefinitions"
-        $null = Invoke-MgGraphRequest -Method POST -Uri $uri -InputFilePath $ZipPath -ContentType 'application/zip'
+        $null = Invoke-GraphWithRetry -Label $DisplayLabel -Action {
+            Invoke-MgGraphRequest -Method POST -Uri $uri -InputFilePath $ZipPath -ContentType 'application/zip'
+        }
         Write-Host "  [OK] $DisplayLabel - updated definition teamsAppId=$existingId externalId=$ExternalId" -ForegroundColor Green
         return [pscustomobject]@{
             success    = $true
@@ -144,10 +176,12 @@ function Publish-OrUpdate-TeamsAppZip {
         }
     }
 
-    $app = Invoke-MgGraphRequest -Method POST `
-        -Uri 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps' `
-        -InputFilePath $ZipPath `
-        -ContentType 'application/zip'
+    $app = Invoke-GraphWithRetry -Label $DisplayLabel -Action {
+        Invoke-MgGraphRequest -Method POST `
+            -Uri 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps' `
+            -InputFilePath $ZipPath `
+            -ContentType 'application/zip'
+    }
     Write-Host "  [OK] $DisplayLabel - published id=$($app.id) externalId=$($app.externalId)" -ForegroundColor Green
     return [pscustomobject]@{
         success    = $true
@@ -204,12 +238,16 @@ function Publish-TeamsAppPackage {
             return Publish-OrUpdate-TeamsAppZip -ZipPath $ZipPath -ExternalId $externalId -DisplayLabel $DisplayLabel
         } catch {
             $detail = Get-GraphErrorDetail -ErrorRecord $_
-            $isConflict = $detail -match '(?i)conflict|already exists|duplicate|same manifest'
+            $isConflict = $detail -match '(?i)conflict|already exists|duplicate|same manifest|AppDefinitionAlreadyExists'
             if ($isConflict) {
                 Write-Host "  [WARN] $DisplayLabel - publish conflict; retrying as catalog update..." -ForegroundColor Yellow
                 $existingId = Get-ExistingTeamsAppId -ExternalId $externalId
                 if ($existingId) {
-                    return Publish-OrUpdate-TeamsAppZip -ZipPath $ZipPath -ExternalId $externalId -DisplayLabel $DisplayLabel
+                    return Publish-OrUpdate-TeamsAppZip -ZipPath $ZipPath -ExternalId $externalId -DisplayLabel $DisplayLabel -TeamsAppId $existingId
+                }
+                if ($detail -match 'AppDefinitionAlreadyExists') {
+                    Write-Host "  [SKIP] $DisplayLabel - app definition already installed in tenant" -ForegroundColor DarkYellow
+                    return [pscustomobject]@{ success = $true; status = 'Skipped'; name = $DisplayLabel; error = $detail }
                 }
             }
             throw
@@ -319,7 +357,7 @@ if ($fail -gt 0) {
 
 Write-Host "`nFleet apps are in the tenant catalog (organization). Users still need policy + install to see them." -ForegroundColor Green
 Write-Host "  pwsh -File Scripts/Enable-FleetAgentInTenant.ps1 -Agent <slug>   # one agent" -ForegroundColor Gray
-Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1       # all 37 in Global policy" -ForegroundColor Gray
+Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1       # all production agents in Global policy" -ForegroundColor Gray
 
 if ($EnableInTenant -and $Agent -and $ok -gt 0) {
     $enableScript = Join-Path $PSScriptRoot 'Enable-FleetAgentInTenant.ps1'

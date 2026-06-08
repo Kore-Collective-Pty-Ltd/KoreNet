@@ -1,22 +1,35 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ExternalLink, Link2 } from 'lucide-react';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { dashboards } from '../dashboards';
+import { buildPortalHandoffUrl } from '../utils/portalHandoff';
 
 interface DashboardEmbedProps {
   url: string;
   title: string;
   dashboardId?: string;
+  token?: string | null;
+  requiresAuth?: boolean;
 }
 
-export const DashboardEmbed: React.FC<DashboardEmbedProps> = ({ url, title, dashboardId }) => {
+export const DashboardEmbed: React.FC<DashboardEmbedProps> = ({
+  url,
+  title,
+  dashboardId,
+  token,
+  requiresAuth,
+}) => {
   const navigate = useNavigate();
   const [showOrchestration, setShowOrchestration] = useState(false);
   
   const dashboard = dashboards.find(d => d.id === dashboardId);
   const orchestrationLinks = dashboard?.orchestrationLinks || [];
+  const iframeSrc = useMemo(
+    () => buildPortalHandoffUrl(url, token, requiresAuth),
+    [url, token, requiresAuth],
+  );
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
@@ -145,7 +158,7 @@ export const DashboardEmbed: React.FC<DashboardEmbedProps> = ({ url, title, dash
       )}
       
       <iframe
-        src={url}
+        src={iframeSrc}
         title={title}
         style={{ flex: 1, border: 'none', width: '100%' }}
         sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-modals"

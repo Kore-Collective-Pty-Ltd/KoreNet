@@ -17,6 +17,7 @@
 [CmdletBinding()]
 param(
     [switch]$DryRun,
+    [string[]]$Agents = @(),
     [string]$MessagingEndpoint = "https://teams-bot.korenet.cloud/api/messages",
     [string]$ResourceGroup = "korenetprod",
     [string]$RegistryYaml = ""
@@ -28,16 +29,23 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 if (-not $RegistryYaml) { $RegistryYaml = Join-Path $RepoRoot "infra\agent-registry\agents.yaml" }
 
+$agentSlugs = @(@($Agents) | ForEach-Object { [string]$_ } | Where-Object { $_ })
+$AgentFilterJson = if ($agentSlugs.Count -eq 0) { '[]' } else { (ConvertTo-Json -InputObject $agentSlugs -Compress) }
+$env:KORENET_AGENT_FILTER = $AgentFilterJson
+
 $agentsJson = python -c @"
-import json, yaml
+import json, os, yaml
 from pathlib import Path
 data = yaml.safe_load(Path(r'$RegistryYaml').read_text(encoding='utf-8'))
 agents = [a for a in data.get('agents', []) if a.get('tier') == 'production' and a.get('channels', {}).get('azureBotService')]
+filter_slugs = set(json.loads(os.environ.get('KORENET_AGENT_FILTER', '[]')))
+if filter_slugs:
+    agents = [a for a in agents if a.get('slug') in filter_slugs]
 print(json.dumps(agents))
 "@
-$agents = $agentsJson | ConvertFrom-Json
+$fleetAgents = @($agentsJson | ConvertFrom-Json)
 
-Write-Host "`n==> Azure Bot Service channel registration ($($agents.Count) agents)" -ForegroundColor Cyan
+Write-Host "`n==> Azure Bot Service channel registration ($($fleetAgents.Count) agents)" -ForegroundColor Cyan
 
 if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
     throw "Azure CLI (az) required"
@@ -59,29 +67,44 @@ $registered = 0
 $skipped = 0
 $failed = 0
 
-foreach ($agent in $agents) {
-    $slug = $agent.slug
-    $botId = $agent.botId
-    $displayName = $agent.displayName
+function Get-FleetBotName([string]$Slug) {
+    # Production bots use korenet-{slug} (legacy Register script used korenet-fleet-{slug}).
+    return "korenet-$Slug"
+}
 
-    if ($agent.PSObject.Properties.Name -contains 'botIdPendingEntra' -and $agent.botIdPendingEntra) {
+function Get-ExistingBot([string]$Slug, [string]$ResourceGroupName) {
+    foreach ($candidate in @((Get-FleetBotName $Slug), "korenet-fleet-$Slug")) {
+        $existing = az bot show --name $candidate --resource-group $ResourceGroupName -o json 2>$null | ConvertFrom-Json
+        if ($existing) {
+            return @{ Name = $candidate; Bot = $existing }
+        }
+    }
+    return $null
+}
+
+foreach ($fleetAgent in $fleetAgents) {
+    $slug = [string]$fleetAgent.slug
+    $botId = [string]$fleetAgent.botId
+    $displayName = [string]$fleetAgent.displayName
+
+    if ($fleetAgent.PSObject.Properties.Name -contains 'botIdPendingEntra' -and $fleetAgent.botIdPendingEntra) {
         Write-Host "  [skip] $slug � botIdPendingEntra" -ForegroundColor Yellow
         $skipped++
         continue
     }
 
-    $botName = "korenet-fleet-$slug"
-    Write-Host "  ? $displayName ($botId)" -ForegroundColor Gray
+    $botName = Get-FleetBotName $slug
+    Write-Host "  → $displayName ($botId)" -ForegroundColor Gray
 
     if ($DryRun) {
-        Write-Host "    [dry-run] az bot create/update + Teams channel ? $MessagingEndpoint" -ForegroundColor Yellow
+        Write-Host "    [dry-run] az bot create/update $botName + Teams channel → $MessagingEndpoint" -ForegroundColor Yellow
         $registered++
         continue
     }
 
     $appType = Get-BotAppType $botId
-    $existing = az bot show --name $botName --resource-group $ResourceGroup -o json 2>$null | ConvertFrom-Json
-    if (-not $existing) {
+    $existingBot = Get-ExistingBot -Slug $slug -ResourceGroupName $ResourceGroup
+    if (-not $existingBot) {
         $createArgs = @(
             'bot', 'create',
             '--name', $botName,
@@ -103,6 +126,7 @@ foreach ($agent in $agents) {
         }
         Write-Host "    [ok] Bot created: $botName ($appType)" -ForegroundColor Green
     } else {
+        $botName = $existingBot.Name
         az bot update `
             --name $botName `
             --resource-group $ResourceGroup `

@@ -6,7 +6,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$eps = kubectl get endpoints korenet-akskoreneet-teams-integration -n korenet -o json | ConvertFrom-Json
+$eps = kubectl get endpoints korenet-akskoreneet-teams-teams-integration -n korenet -o json | ConvertFrom-Json
 $ips = @($eps.subsets[0].addresses | ForEach-Object { $_.ip })
 if (-not $ips) { throw 'No teams-integration pod IPs found in korenet namespace' }
 

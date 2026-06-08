@@ -43,8 +43,14 @@ _SSI_REF_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 def payroll_policy_snapshot() -> dict[str, Any]:
     """Read-only policy block for API/UI."""
+    max_employees = max(
+        1,
+        int(os.environ.get("PAYROLL_MAX_EMPLOYEES", "500")),
+    )
     return {
         "payroll_config_locked": PAYROLL_CONFIG_LOCKED,
+        "payroll_max_employees": max_employees,
+        "payroll_max_page_size": max_employees,
         "payroll_template_locked": PAYSLIP_TEMPLATE_LOCKED,
         "sovereign_salary_purpose_code_locked": SOVEREIGN_SALARY_PURPOSE_CODE_LOCKED,
         "sovereign_salary_purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,

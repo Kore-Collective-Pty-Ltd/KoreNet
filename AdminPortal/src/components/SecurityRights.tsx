@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Shield, Lock, Key, Users, AlertTriangle, CheckCircle, Brain, Eye, Activity } from 'lucide-react';
+import { Shield, Lock, Key, Users, AlertTriangle, CheckCircle, Brain, Eye, Activity, RefreshCw } from 'lucide-react';
 import { InsightsPanel } from './InsightsPanel';
 import { aiClient } from '../services/aiClient';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 interface User {
   id: string;
@@ -46,80 +48,11 @@ interface AuditEvent {
 export const SecurityRights: React.FC<SecurityRightsProps> = ({
   onUserAction
 }) => {
-  const [permissions] = useState<Permission[]>([
-    { id: 'user_management', name: 'User Management', description: 'Create, edit, and delete users', category: 'Administration', riskLevel: 'high' },
-    { id: 'vault_management', name: 'Vault Management', description: 'Access and manage secure vaults', category: 'Financial', riskLevel: 'critical' },
-    { id: 'payment_approval', name: 'Payment Approval', description: 'Approve financial transactions', category: 'Financial', riskLevel: 'critical' },
-    { id: 'security_monitoring', name: 'Security Monitoring', description: 'View security logs and alerts', category: 'Security', riskLevel: 'medium' },
-    { id: 'audit_logs', name: 'Audit Logs', description: 'Access system audit trails', category: 'Compliance', riskLevel: 'medium' },
-    { id: 'system_configuration', name: 'System Configuration', description: 'Modify system settings', category: 'Administration', riskLevel: 'high' },
-    { id: 'api_access', name: 'API Access', description: 'Access to system APIs', category: 'Integration', riskLevel: 'medium' },
-    { id: 'backup_restore', name: 'Backup & Restore', description: 'Perform system backups and restores', category: 'Operations', riskLevel: 'high' },
-    { id: 'ledger_read', name: 'Ledger Read', description: 'Read-only access to ledger entries', category: 'Financial', riskLevel: 'medium' },
-    { id: 'settlement_execute', name: 'Settlement Execute', description: 'Execute settlement instructions', category: 'Financial', riskLevel: 'critical' },
-    { id: 'key_management', name: 'Key Management', description: 'Manage cryptographic keys and certificates', category: 'Security', riskLevel: 'critical' },
-    { id: 'compliance_report', name: 'Compliance Reporting', description: 'Generate and export compliance reports', category: 'Compliance', riskLevel: 'low' }
-  ]);
-
-  const [roles] = useState<Role[]>([
-    {
-      id: 'admin',
-      name: 'Administrator',
-      description: 'Full system access with all permissions',
-      permissions: ['user_management', 'vault_management', 'payment_approval', 'security_monitoring', 'audit_logs', 'system_configuration', 'api_access', 'backup_restore', 'ledger_read', 'settlement_execute', 'key_management', 'compliance_report'],
-      userCount: 2
-    },
-    {
-      id: 'vault_manager',
-      name: 'Vault Manager',
-      description: 'Manages vaults and approves payments',
-      permissions: ['vault_management', 'payment_approval', 'audit_logs', 'ledger_read', 'settlement_execute'],
-      userCount: 5
-    },
-    {
-      id: 'security_analyst',
-      name: 'Security Analyst',
-      description: 'Monitors security and reviews audit logs',
-      permissions: ['security_monitoring', 'audit_logs', 'compliance_report'],
-      userCount: 8
-    },
-    {
-      id: 'operator',
-      name: 'Operator',
-      description: 'Basic operational access',
-      permissions: ['api_access', 'ledger_read'],
-      userCount: 15
-    },
-    {
-      id: 'compliance_officer',
-      name: 'Compliance Officer',
-      description: 'Regulatory and audit compliance oversight',
-      permissions: ['audit_logs', 'compliance_report', 'security_monitoring'],
-      userCount: 3
-    },
-    {
-      id: 'settlement_desk',
-      name: 'Settlement Desk',
-      description: 'Executes and manages settlement operations',
-      permissions: ['settlement_execute', 'ledger_read', 'payment_approval'],
-      userCount: 6
-    }
-  ]);
-
-  const AUDIT_EVENTS: AuditEvent[] = [
-    { id: '1', timestamp: new Date(Date.now() - 2 * 60000), actor: 'bryan.maiden', action: 'LOGIN', target: 'AdminPortal', outcome: 'success' },
-    { id: '2', timestamp: new Date(Date.now() - 7 * 60000), actor: 'vault.manager', action: 'PERMISSION_GRANT', target: 'settlement_execute → user:hal.hirsch', outcome: 'success' },
-    { id: '3', timestamp: new Date(Date.now() - 15 * 60000), actor: 'sentinel.api', action: 'AUTH_FAILURE', target: 'API /v1/transfer', outcome: 'failure' },
-    { id: '4', timestamp: new Date(Date.now() - 23 * 60000), actor: 'security.analyst', action: 'AUDIT_EXPORT', target: 'compliance_report Q4', outcome: 'success' },
-    { id: '5', timestamp: new Date(Date.now() - 31 * 60000), actor: 'admin', action: 'ROLE_CHANGE', target: 'user:k.jones → Vault Manager', outcome: 'success' },
-    { id: '6', timestamp: new Date(Date.now() - 45 * 60000), actor: 'autoboxx.protocol', action: 'KEY_ROTATION', target: 'koreencrypt-2025-Q1', outcome: 'success' },
-    { id: '7', timestamp: new Date(Date.now() - 60 * 60000), actor: 'unknown', action: 'BRUTE_FORCE_ATTEMPT', target: 'API /auth/login', outcome: 'failure' },
-    { id: '8', timestamp: new Date(Date.now() - 72 * 60000), actor: 'bryan.maiden', action: 'MFA_ENROLLED', target: 'user:bryan.maiden', outcome: 'success' },
-    { id: '9', timestamp: new Date(Date.now() - 90 * 60000), actor: 'compliance.officer', action: 'REPORT_GENERATED', target: 'FIPS-140-3 Compliance Report', outcome: 'success' },
-    { id: '10', timestamp: new Date(Date.now() - 110 * 60000), actor: 'admin', action: 'PERMISSION_REVOKE', target: 'vault_management → user:legacy.ops', outcome: 'warning' },
-    { id: '11', timestamp: new Date(Date.now() - 130 * 60000), actor: 'system', action: 'CERT_RENEWAL', target: 'korenet-tls-2025', outcome: 'success' },
-    { id: '12', timestamp: new Date(Date.now() - 150 * 60000), actor: 'settlement.desk', action: 'SETTLEMENT_APPROVED', target: 'TXN-20260322-4471', outcome: 'success' }
-  ];
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [selectedTab, setSelectedTab] = useState('permissions');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -129,9 +62,55 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
 
+  const loadSecurityRights = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/admin/security/rights`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (!response.ok) {
+        throw new Error(`Security rights API returned ${response.status}`);
+      }
+      const data = await response.json();
+      setPermissions((data.permissions ?? []).map((p: any) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        category: p.category,
+        riskLevel: p.riskLevel,
+      })));
+      setRoles((data.roles ?? []).map((r: any) => ({
+        id: r.id,
+        name: r.name,
+        description: r.description,
+        permissions: r.permissions ?? [],
+        userCount: r.userCount ?? 0,
+      })));
+      setAuditEvents((data.auditEvents ?? []).map((e: any) => ({
+        id: e.id,
+        timestamp: new Date(e.timestamp),
+        actor: e.actor,
+        action: e.action,
+        target: e.target,
+        outcome: e.outcome,
+      })));
+    } catch (error) {
+      console.error('Failed to load security rights:', error);
+      setLoadError(error instanceof Error ? error.message : 'Failed to load security rights');
+      setPermissions([]);
+      setRoles([]);
+      setAuditEvents([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     onUserAction('Viewing security rights and permissions');
-  }, [onUserAction]);
+    loadSecurityRights();
+  }, [onUserAction, loadSecurityRights]);
 
   const runAIRiskAnalysis = useCallback(async () => {
     setIsAnalyzing(true);
@@ -140,7 +119,7 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
       const criticalPerms = permissions.filter(p => p.riskLevel === 'critical').map(p => p.name).join(', ');
       const result = await aiClient.sendMessage({
         model: 'gpt-4',
-        messages: [{ role: 'user', content: `Analyze security risk for KoreNet permissions. Critical permissions: ${criticalPerms}. Recent failures: ${AUDIT_EVENTS.filter(e => e.outcome === 'failure').length}. Provide a concise risk assessment.` }],
+        messages: [{ role: 'user', content: `Analyze security risk for KoreNet permissions. Critical permissions: ${criticalPerms}. Recent failures: ${auditEvents.filter(e => e.outcome === 'failure').length}. Provide a concise risk assessment.` }],
         context: {
           pageContext: 'security-rights-audit',
           user: {
@@ -157,7 +136,7 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
     } finally {
       setIsAnalyzing(false);
     }
-  }, [permissions]);
+  }, [permissions, auditEvents]);
 
   const filteredPermissions = permissions.filter(permission =>
     (selectedCategory === 'all' || permission.category === selectedCategory) &&
@@ -188,11 +167,20 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
           <p>Manage roles, permissions, and access control across the KoreNet ecosystem</p>
         </div>
         <div className="header-actions">
+          <button onClick={loadSecurityRights} className="btn-refresh" disabled={isLoading}>
+            <RefreshCw size={16} className={isLoading ? 'spinning' : ''} /> Refresh
+          </button>
           <button onClick={() => setShowInsights(!showInsights)} className={`btn-insights ${showInsights ? 'active' : ''}`}>
             <Brain size={16} /> AI Insights
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="error-banner">
+          <AlertTriangle size={16} /> {loadError}
+        </div>
+      )}
 
       {showInsights && (
         <InsightsPanel
@@ -337,14 +325,14 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
               <AlertTriangle className="metric-icon" />
               <div className="metric-content">
                 <h3>Security Alerts</h3>
-                <div className="metric-value">{AUDIT_EVENTS.filter(e => e.outcome === 'failure').length}</div>
+                <div className="metric-value">{auditEvents.filter(e => e.outcome === 'failure').length}</div>
               </div>
             </div>
             <div className="audit-metric">
               <Activity className="metric-icon" />
               <div className="metric-content">
                 <h3>Audit Events (24h)</h3>
-                <div className="metric-value">{AUDIT_EVENTS.length}</div>
+                <div className="metric-value">{auditEvents.length}</div>
               </div>
             </div>
           </div>
@@ -364,7 +352,7 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
               </div>
             )}
             <div className="audit-events-list">
-              {AUDIT_EVENTS.map(event => (
+              {auditEvents.map(event => (
                 <div key={event.id} className={`audit-event ${event.outcome}`}>
                   <div className="audit-event-icon">
                     {event.outcome === 'success' && <CheckCircle size={16} />}

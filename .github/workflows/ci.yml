@@ -31,6 +31,40 @@ jobs:
         run: |
           python Scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
 
+  fleet-option3-verify:
+    name: Fleet Option3 Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install verifier dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyYAML
+
+      - name: Run option3 static verifier
+        run: |
+          python Scripts/verify_fleet_option3_profiles.py --github-summary "$GITHUB_STEP_SUMMARY" > fleet-option3-verify.json
+
+      - name: Run option3 profile tests
+        run: |
+          pip install pytest
+          pytest tests/test_fleet_option3_profiles.py -q
+
+      - name: Upload option3 verifier artifact
+        if: always() && hashFiles('fleet-option3-verify.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-option3-verify
+          path: fleet-option3-verify.json
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest

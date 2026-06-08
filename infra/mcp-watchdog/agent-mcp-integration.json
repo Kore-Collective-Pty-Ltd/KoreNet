@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
-  "description": "MCP tool integration manifest for 37 production KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
+  "description": "MCP tool integration manifest for 42 production KoreNet fleet agents (see infra/agent-registry/agents.yaml)",
   "mcpServers": {
     "korenet-mcp": {
       "url": "https://mcp-korenet.korenet.cloud/mcp",
@@ -50,6 +50,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "sentinel",
         "the-scribe",
         "the-commander",
@@ -166,6 +167,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "korenet-fleet",
         "the-commander",
         "admiral-togo",
@@ -240,6 +242,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "the-commander",
         "korenet-fleet",
         "inspector-gadget",
@@ -258,6 +261,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "bryan-fury",
         "the-commander"
@@ -273,6 +277,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "the-scribe"
       ]
@@ -288,6 +293,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "the-scribe",
         "inspector-gadget"
@@ -306,7 +312,7 @@
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"],
-      "applyToAgents": ["sovereign-cloud", "copilot-prime", "ananzi", "frontliners"]
+      "applyToAgents": ["sovereign-cloud", "copilot-prime", "emperor-satoshi", "ananzi", "frontliners"]
     },
     "kubernetes": {
       "type": "stdio",
@@ -318,11 +324,13 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "bryan-fury",
         "ananzi",
         "hachiko",
-        "captain-benton"
+        "captain-benton",
+        "koredoctor"
       ]
     },
     "docker": {
@@ -335,6 +343,7 @@
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "bryan-fury"
       ]
@@ -349,14 +358,15 @@
       "applyToAgents": "all"
     },
     "fabric-proxy-mcp": {
-      "url": "http://localhost:9101/mcp",
+      "type": "http",
+      "url": "https://mcp-fabric-proxy.korenet.cloud/mcp",
       "tools": [
         "fabric.query",
         "fabric.execute",
         "fabric.confirmRoute",
         "fabric.postgresExecute"
       ],
-      "healthEndpoint": "http://localhost:9101/health",
+      "healthEndpoint": "https://mcp-fabric-proxy.korenet.cloud/health",
       "policy": {
         "writes": "fabric-only",
         "reads": "direct-or-fabric",
@@ -365,27 +375,43 @@
       "applyToAgents": "all"
     },
     "redis-mcp": {
-      "url": "http://localhost:9110/mcp",
+      "type": "http",
+      "url": "https://mcp-redis.korenet.cloud/mcp",
       "tools": ["redis.get", "redis.set", "redis.publish"],
-      "healthEndpoint": "http://localhost:9110/health",
+      "healthEndpoint": "https://mcp-redis.korenet.cloud/health",
       "applyToAgents": "all"
     },
     "devin-mcp": {
-      "url": "http://localhost:9111/mcp",
+      "type": "http",
+      "url": "https://mcp-devin.korenet.cloud/mcp",
       "tools": ["devin.createSession", "devin.getSession", "devin.postMessage"],
-      "healthEndpoint": "http://localhost:9111/health",
+      "healthEndpoint": "https://mcp-devin.korenet.cloud/health",
       "applyToAgents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "bryan-fury",
         "livinci-codex"
       ]
     },
-    "foundry-mcp": {
-      "url": "http://localhost:9112/mcp",
+    "foundry-toolkit-mcp": {
+      "type": "http",
+      "url": "https://mcp-foundry-toolkit.korenet.cloud/mcp",
       "tools": ["foundry.listModels", "foundry.invoke", "foundry.evalStatus"],
-      "healthEndpoint": "http://localhost:9112/health",
+      "healthEndpoint": "https://mcp-foundry-toolkit.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "postgres-mcp": {
+      "type": "http",
+      "url": "https://mcp-postgres.korenet.cloud/mcp",
+      "tools": [
+        "postgres.query",
+        "postgres.listSchemas",
+        "postgres.listTables",
+        "postgres.describeTable"
+      ],
+      "healthEndpoint": "https://mcp-postgres.korenet.cloud/health",
       "applyToAgents": "all"
     },
     "microsoft-sentinel": {
@@ -399,7 +425,10 @@
         "frontliners",
         "the-commander",
         "copilot-prime",
-        "sovereign-cloud"
+        "emperor-satoshi",
+        "sovereign-cloud",
+        "koredoctor",
+        "hachiko"
       ]
     }
   },
@@ -417,7 +446,11 @@
         "sniff-sniff",
         "the-tart",
         "the-oracle",
-        "mass"
+        "mass",
+        "invisible-hand",
+        "invisible-force",
+        "morrison",
+        "koredoctor"
       ],
       "mcpServers": [
         "korenet-mcp",
@@ -426,7 +459,9 @@
         "microsoft-sentinel",
         "memory",
         "sequential-thinking",
-        "fabric-proxy-mcp"
+        "fabric-proxy-mcp",
+        "postgres-mcp",
+        "redis-mcp"
       ]
     },
     "engineering": {
@@ -434,6 +469,7 @@
       "agents": [
         "sovereign-cloud",
         "copilot-prime",
+        "emperor-satoshi",
         "bob-the-builder",
         "bryan-fury",
         "korehq",
@@ -460,7 +496,9 @@
         "filesystem",
         "memory",
         "sequential-thinking",
-        "fabric-proxy-mcp"
+        "fabric-proxy-mcp",
+        "postgres-mcp",
+        "redis-mcp"
       ]
     },
     "chaos": {
@@ -475,7 +513,9 @@
         "graph-mcp",
         "memory",
         "sequential-thinking",
-        "fabric-proxy-mcp"
+        "fabric-proxy-mcp",
+        "postgres-mcp",
+        "redis-mcp"
       ]
     },
     "command": {
@@ -487,7 +527,8 @@
         "captain-balto",
         "general-benjii",
         "lord-vader",
-        "eternal-dragon-kingdom"
+        "eternal-dragon-kingdom",
+        "emperor-satoshi"
       ],
       "mcpServers": [
         "korenet-mcp",
@@ -496,8 +537,19 @@
         "runbook-mcp",
         "memory",
         "sequential-thinking",
-        "fabric-proxy-mcp"
+        "fabric-proxy-mcp",
+        "postgres-mcp",
+        "redis-mcp"
       ]
+    },
+    "grandmaster-omega-ultra": {
+      "description": "Grandmaster Omega Ultra apex agents - full stack, LICK/JWT superadmin, Event Grid, Devin, fleet routing",
+      "agents": [
+        "emperor-satoshi",
+        "sovereign-cloud",
+        "copilot-prime"
+      ],
+      "mcpServers": "all"
     }
   },
   "autostart": {
