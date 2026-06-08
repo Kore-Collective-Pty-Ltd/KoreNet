@@ -2,19 +2,19 @@
 	"servers": {
 		"korenet-mcp": {
 			"type": "http",
-			"url": "http://localhost:9091/mcp"
+			"url": "https://mcp-korenet.korenet.cloud/mcp"
 		},
 		"eventbus-mcp": {
 			"type": "http",
-			"url": "http://localhost:9092/mcp"
+			"url": "https://mcp-eventbus.korenet.cloud/mcp"
 		},
 		"graph-mcp": {
 			"type": "http",
-			"url": "http://localhost:9093/mcp"
+			"url": "https://mcp-graph.korenet.cloud/mcp"
 		},
 		"runbook-mcp": {
 			"type": "http",
-			"url": "http://localhost:9094/mcp"
+			"url": "https://mcp-runbook-executor.korenet.cloud/mcp"
 		},
 		"azure-mcp": {
 			"type": "stdio",
@@ -43,7 +43,7 @@
 			"args": [
 				"-y",
 				"@modelcontextprotocol/server-filesystem",
-				"C:\\Code\\KoreNet\\KoreNet"
+				"C:\\Code\\KoreNetFinal\\KoreNet"
 			]
 		},
 		"memory": {
@@ -86,35 +86,97 @@
 				"@modelcontextprotocol/server-sequential-thinking"
 			]
 		},
+		"payments-mcp": {
+			"type": "http",
+			"url": "https://mcp-payments.korenet.cloud/mcp"
+		},
+		"settlement-mcp": {
+			"type": "http",
+			"url": "https://mcp-settlement.korenet.cloud/mcp"
+		},
+		"ull-mcp": {
+			"type": "http",
+			"url": "https://mcp-ull.korenet.cloud/mcp"
+		},
+		"koreoracle-mcp": {
+			"type": "http",
+			"url": "https://mcp-koreoracle.korenet.cloud/mcp"
+		},
+		"escrow-smart-contracts-mcp": {
+			"type": "http",
+			"url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp"
+		},
+		"atomic-settlement-mcp": {
+			"type": "http",
+			"url": "https://mcp-atomic-settlement.korenet.cloud/mcp"
+		},
+		"control-plane-mcp": {
+			"type": "http",
+			"url": "https://mcp-control-plane.korenet.cloud/mcp"
+		},
+		"github-mcp": {
+			"type": "http",
+			"url": "https://mcp-github.korenet.cloud/mcp"
+		},
 		"fabric-proxy-mcp": {
 			"type": "http",
-			"url": "http://localhost:9101/mcp"
+			"url": "https://mcp-fabric-proxy.korenet.cloud/mcp"
 		},
 		"redis-mcp": {
 			"type": "http",
-			"url": "http://localhost:9110/mcp"
+			"url": "https://mcp-redis.korenet.cloud/mcp"
 		},
 		"devin-mcp": {
 			"type": "http",
-			"url": "http://localhost:9111/mcp"
+			"url": "https://mcp-devin.korenet.cloud/mcp"
 		},
-		"foundry-mcp": {
+		"foundry-toolkit-mcp": {
 			"type": "http",
-			"url": "http://localhost:9112/mcp"
+			"url": "https://mcp-foundry-toolkit.korenet.cloud/mcp"
 		},
-		"azure-ai-foundry": {
-			"type": "stdio",
-			"command": "C:\\Users\\BryanMaiden\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\uvx.exe",
-			"args": [
-				"--prerelease=allow",
-				"--from",
-				"git+https://github.com/azure-ai-foundry/mcp-foundry.git",
-				"run-azure-ai-foundry-mcp"
-			]
+		"postgres-mcp": {
+			"type": "http",
+			"url": "https://mcp-postgres.korenet.cloud/mcp"
 		},
 		"microsoft-sentinel": {
 			"url": "https://sentinel.microsoft.com/mcp/data-exploration",
 			"type": "http"
+		},
+		"com.microsoft/azure": {
+			"type": "stdio",
+			"command": "dnx",
+			"args": [
+				"Azure.Mcp@3.0.0-beta.6",
+				"--yes",
+				"--",
+				"server",
+				"start"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "3.0.0-beta.6"
+		},
+		"microsoft/playwright-mcp": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "0.0.1-seed"
+		},
+		"io.github.github/github-mcp-server": {
+			"type": "stdio",
+			"command": "docker",
+			"args": [
+				"run",
+				"-i",
+				"--rm",
+				"-e",
+				"GITHUB_PERSONAL_ACCESS_TOKEN=${input:token}",
+				"ghcr.io/github/github-mcp-server:1.1.2"
+			],
+			"gallery": "https://api.mcp.github.com",
+			"version": "1.1.2"
 		}
 	},
 	"inputs": [
@@ -128,6 +190,114 @@
 			"id": "postgres_connection_string",
 			"type": "promptString",
 			"description": "PostgreSQL connection string",
+			"password": true
+		},
+		{
+			"id": "azure_ai_foundry_endpoint",
+			"type": "promptString",
+			"description": "Foundry Toolkit / Azure AI Foundry endpoint (e.g. https://<resource>.openai.azure.com)",
+			"password": false
+		},
+		{
+			"id": "azure_ai_foundry_api_key",
+			"type": "promptString",
+			"description": "Foundry Toolkit / Azure AI Foundry API key",
+			"password": true
+		},
+		{
+			"id": "github_token",
+			"type": "promptString",
+			"description": "Optional: GitHub token for testing models for free with rate limits.",
+			"password": true
+		},
+		{
+			"id": "ai_search_endpoint",
+			"type": "promptString",
+			"description": "Your Azure AI Search endpoint (https://<service>.search.windows.net/). Required for knowledge tools.",
+			"password": false
+		},
+		{
+			"id": "ai_search_api_version",
+			"type": "promptString",
+			"description": "API version (defaults to 2025-03-01-preview).",
+			"password": false
+		},
+		{
+			"id": "search_auth_method",
+			"type": "promptString",
+			"description": "Authentication method: 'service-principal' or 'api-search-key'.",
+			"password": false
+		},
+		{
+			"id": "azure_tenant_id",
+			"type": "promptString",
+			"description": "Required if using service-principal auth.",
+			"password": false
+		},
+		{
+			"id": "azure_client_id",
+			"type": "promptString",
+			"description": "Required if using service-principal auth.",
+			"password": false
+		},
+		{
+			"id": "azure_client_secret",
+			"type": "promptString",
+			"description": "Required if using service-principal auth.",
+			"password": true
+		},
+		{
+			"id": "ai_search_api_key",
+			"type": "promptString",
+			"description": "Required if using api-search-key auth.",
+			"password": true
+		},
+		{
+			"id": "eval_data_dir",
+			"type": "promptString",
+			"description": "Path to JSONL datasets for evaluation tools.",
+			"password": false
+		},
+		{
+			"id": "az_openai_endpoint",
+			"type": "promptString",
+			"description": "Endpoint for text-quality evaluators (optional).",
+			"password": false
+		},
+		{
+			"id": "az_openai_api_key",
+			"type": "promptString",
+			"description": "API key for the above endpoint (optional).",
+			"password": true
+		},
+		{
+			"id": "az_openai_deployment",
+			"type": "promptString",
+			"description": "Deployment name (e.g., gpt-4o) used by evaluators (optional).",
+			"password": false
+		},
+		{
+			"id": "az_openai_api_version",
+			"type": "promptString",
+			"description": "API version for Azure OpenAI (optional).",
+			"password": false
+		},
+		{
+			"id": "ai_project_endpoint",
+			"type": "promptString",
+			"description": "Azure AI Project endpoint for agent tools (optional).",
+			"password": false
+		},
+		{
+			"id": "env_file_path",
+			"type": "promptString",
+			"description": "Path to a .env file to load (e.g., ${workspaceFolder}/.env).",
+			"password": false
+		},
+		{
+			"id": "token",
+			"type": "promptString",
+			"description": "",
 			"password": true
 		}
 	]

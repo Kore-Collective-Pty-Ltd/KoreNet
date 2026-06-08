@@ -1,8 +1,0 @@
-{
-  "gateType": "bank_officers_2ofn",
-  "subjectId": "REVOGB21",
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-officers-2ofn-EFA21BB226CB",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/REVOGB21/bank_officers_2ofn.json",
-  "sovereignStackOverride": true,
-  "attestedAtUtc": "2026-05-21T14:49:12.045425+00:00"
-}

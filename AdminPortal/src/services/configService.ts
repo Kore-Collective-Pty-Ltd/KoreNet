@@ -1,4 +1,9 @@
 interface RuntimeConfig {
+  apiBaseUrl?: string;
+  consoleTier?: string;
+  consoleDisplayName?: string;
+  m365CertificationEnabled?: boolean;
+  m365AuthEnabled?: boolean;
   mlPredictionsEndpoint: string;
   aiTriageEndpoint: string;
   nvidiaFoundryEndpoint: string;
@@ -52,8 +57,13 @@ class ConfigService {
       console.error('Failed to load runtime config:', error);
       
       this.config = {
-        mlPredictionsEndpoint: 'https://korerouter.korenet.cloud/api/ml/predictions',
-        aiTriageEndpoint: 'https://korerouter.korenet.cloud/api/ai/triage',
+        apiBaseUrl: 'https://api.korenet.cloud',
+        consoleTier: 'primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit',
+        consoleDisplayName: 'World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit',
+        m365CertificationEnabled: true,
+        m365AuthEnabled: true,
+        mlPredictionsEndpoint: 'https://api.korenet.cloud/api/v1/admin/ml/predictions',
+        aiTriageEndpoint: 'https://api.korenet.cloud/api/v1/admin/ai/triage',
         nvidiaFoundryEndpoint: 'https://korerouter.korenet.cloud/api/nvidia/foundry',
         personasEndpoint: 'https://korerouter.korenet.cloud/api/personas',
         orchestrationEndpoint: 'https://orchestration.korenet.cloud/api/orchestrate',

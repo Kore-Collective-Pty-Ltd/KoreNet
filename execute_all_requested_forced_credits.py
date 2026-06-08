@@ -317,7 +317,7 @@ if not hmac_key:
         else:
             self.hmac_key_bytes = hashlib.sha256(b"KORENET_LICK_HMAC_SECRET").digest()
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not self.jwt_token:
             jwt_secret = os.environ["JWT_SECRET"]
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)

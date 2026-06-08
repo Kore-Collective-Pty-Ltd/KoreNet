@@ -1,0 +1,8 @@
+KoreNet read-only register audit findings:
+- [WARN] african-ai-legacy-stubs: FIX_KORENET_REGISTER_STRATEGY_v777.md ù african-ai-engine:2.0.3 at line 25
+- [WARN] african-ai-legacy-stubs: FIX_KORENET_REGISTER_STRATEGY_v777.md ù african-ai-engine:2.0.3 at line 76
+- [WARN] african-ai-legacy-stubs: FIX_KORENET_REGISTER_STRATEGY_v777.md ù african-ai-engine:2.0.3 at line 77
+- [WARN] african-ai-legacy-stubs: FIX_KORENET_REGISTER_STRATEGY_v777.md ù african-ai-engine:2.0.3 at line 78
+- [WARN] african-ai-legacy-stubs: fix-korenet-register.ps1 ù african-ai-engine:2.0.3 at line 86
+- [WARN] african-ai-legacy-stubs: reports/korenet-readonly-register-2026-06-02.md ù african-ai-engine:2.0.3 at line 13
+- [WARN] african-ai-legacy-stubs: reports/korenet-readonly-register-2026-06-02.md ù african-ai-engine:2.0.3 at line 82

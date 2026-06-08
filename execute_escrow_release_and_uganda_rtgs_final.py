@@ -32,7 +32,7 @@ OPENBANKING_URL = os.getenv(
 
 def get_auth_token():
     """Retrieve production token with better error handling"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.error("Missing KORENET_PROD_TOKEN environment variable")
         logger.info("To obtain token, run:")

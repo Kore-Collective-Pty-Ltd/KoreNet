@@ -18,7 +18,7 @@ KEY_FILE = "korenet-client-key.pem"
 
 # Load JWT token and LICK key from environment
 JWT_TOKEN = (
-    os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     or open("superadmin_jwt_token.txt").read().strip()
 )
 BRYAN_LICK_KEY = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"  # From Azure Key Vault

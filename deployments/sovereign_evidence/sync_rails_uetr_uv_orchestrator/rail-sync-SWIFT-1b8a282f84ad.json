@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "1b8a282f84ad1083b255c555f62577624d02d6b15e022b7a1cb115a7d1bfdce7",
-  "evidence": {
-    "rail": "SWIFT",
-    "status": "SYNCED",
-    "synced_at": "2026-05-26T13:47:08.036721+00:00"
-  },
-  "lick_signature_hex": "9c79c09f8b488d726aaa69bc2f4282c43e07184c9f3dea5ab706fa9875acc640"
-}

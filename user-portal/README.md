@@ -8,8 +8,10 @@ The KoreNet Welcome Pack User Portal is a comprehensive web application that pro
 
 - **Role-Based Access Control**: Regular users can only view their own bank's welcome packs, while superadmin users have access to all packs
 - **Secure Authentication**: JWT-based authentication with bcrypt password hashing
+- **Microsoft 365 Authentication**: Entra ID sign-in support for enterprise access
 - **Download Management**: Secure download of welcome pack ZIP files
 - **Admin Panel**: Superadmin users can manage users and view system statistics
+- **Dragon Crown Portal**: Submit and track approved USDT withdrawal requests (submission/tracking only; no direct settlement execution)
 - **Responsive Design**: Material-UI based responsive interface
 
 ## Architecture
@@ -74,6 +76,10 @@ PORT=3001
 JWT_SECRET=your-secure-random-jwt-secret-here-min-32-chars
 NODE_ENV=production
 FRONTEND_ORIGIN=http://localhost:3000
+M365_TENANT_ID=common
+M365_CLIENT_ID=your-entra-app-client-id
+M365_ALLOWED_DOMAIN=korenet.cloud
+M365_SUPERADMINS=admin@korenet.cloud,ops@korenet.cloud
 ALLOW_DEMO_USERS=true
 ADMIN_PASSWORD_HASH=$2a$12$...
 CAPITEC_PASSWORD_HASH=$2a$12$...
@@ -82,6 +88,10 @@ CAPITEC_PASSWORD_HASH=$2a$12$...
 **Required Environment Variables:**
 - `JWT_SECRET` - **REQUIRED**. Secure random string for JWT signing (minimum 32 characters recommended)
 - `FRONTEND_ORIGIN` - Frontend URL for CORS (default: http://localhost:3000)
+- `M365_CLIENT_ID` - Entra app client ID used to validate M365 login
+- `M365_TENANT_ID` - Entra tenant ID (default: common)
+- `M365_ALLOWED_DOMAIN` - Optional domain restriction for M365 logins
+- `M365_SUPERADMINS` - Comma-separated emails to elevate as superadmin
 - `ALLOW_DEMO_USERS` - Set to `true` to enable demo users for development (default: false)
 - `ADMIN_PASSWORD_HASH` - **REQUIRED** when ALLOW_DEMO_USERS=true. Bcrypt hash for admin user
 - `CAPITEC_PASSWORD_HASH` - **REQUIRED** when ALLOW_DEMO_USERS=true. Bcrypt hash for Capitec user
@@ -132,6 +142,7 @@ For production use, disable demo users and implement proper user management with
 ### Authentication
 
 - `POST /api/auth/login` - User login
+- `POST /api/auth/m365` - Microsoft 365 login (idToken exchange)
 - `GET /api/auth/profile` - Get user profile (authenticated)
 
 ### Welcome Packs
@@ -142,6 +153,11 @@ For production use, disable demo users and implement proper user management with
 
 - `GET /api/admin/users` - Get all users
 - `GET /api/admin/stats` - Get system statistics
+
+### Dragon Crown (Authenticated)
+
+- `POST /api/dragon-crown/withdrawals` - Submit USDT withdrawal request
+- `GET /api/dragon-crown/withdrawals/mine` - List own requests (superadmin sees all)
 
 ### Health Check
 
@@ -199,6 +215,26 @@ npm start
 ```
 
 Deploy to your Node.js hosting platform (Azure App Service, AWS, etc.).
+
+## Run on AKS (`dc.korenet.cloud`)
+
+Deployment assets are provided under `user-portal/aks/` and include:
+
+- Namespace, ConfigMap, Deployment, Service, and Ingress manifests
+- `secret.example.yaml` for required sensitive values
+- `deploy-aks.ps1` to build, push, patch image tags, and apply manifests
+
+### AKS quick-start
+
+1. Copy `user-portal/aks/secret.example.yaml` to `user-portal/aks/secret.yaml` and set values.
+2. Ensure DNS for `dc.korenet.cloud` points to your ingress controller public IP.
+3. Ensure TLS secret `dc-korenet-cloud-tls` exists in namespace `dragon-crown`.
+4. Run deploy script:
+	- `./user-portal/deploy-aks.ps1 -AcrName <yourAcrName> -ImageTag v1 -M365ClientId <entraClientId> -M365TenantId <tenantOrCommon>`
+
+### Security guardrail
+
+Dragon Crown endpoints only submit and track requests. They do **not** execute live payment/settlement operations.
 
 ## Docker Deployment
 

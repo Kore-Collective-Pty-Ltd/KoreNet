@@ -38,18 +38,44 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: KORE_LICK_HMAC_KEY
-        - name: REDIS_CONNECTION_STRING
+              optional: true
+        - name: REDIS_HOST
+          value: "korenet-redis.redis.cache.windows.net"
+        - name: REDIS_PORT
+          value: "6380"
+        - name: RABBITMQ_HOST
+          value: "korenet-rabbitmq.korenet-prod.svc.cluster.local"
+        - name: RABBITMQ_PORT
+          value: "5672"
+        - name: RABBITMQ_USER
           valueFrom:
             secretKeyRef:
               name: korenet-backend-secrets
-              key: REDIS_CONNECTION_STRING
+              key: rabbitmq-user
+              optional: true
+        - name: RABBITMQ_PASS
+          valueFrom:
+            secretKeyRef:
+              name: korenet-backend-secrets
+              key: rabbitmq-password
+              optional: true
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: azure-redis-secret
+              key: password
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korenet-backend-secrets
-              key: ServiceBus-ConnectionString
+              name: servicebus-connection
+              key: SERVICEBUS_CONNECTION_STRING
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: servicebus-connection
+              key: SERVICE_BUS_CONNECTION_STRING
         - name: POSTGRES_HOST
-          value: "korenetprog.postgres.database.azure.com"
+          value: "korenet-postgresql.korenet-prod.svc.cluster.local"
         - name: POSTGRES_PORT
           value: "5432"
         - name: POSTGRES_DB
@@ -61,6 +87,11 @@ spec:
             secretKeyRef:
               name: korenet-backend-secrets
               key: postgres-password
+              optional: true
+        - name: REDIS_SSL
+          value: "true"
+        - name: KORENET_USE_LIVE_RATES
+          value: "true"
         resources:
           requests:
             memory: "256Mi"

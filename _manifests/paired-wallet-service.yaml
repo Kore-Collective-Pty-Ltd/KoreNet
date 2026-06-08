@@ -108,6 +108,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
+            # Azure Service Bus wiring (MessageBus.cs reads any of these env
+            # vars via ConnectionStringEnvVars). Without these the constructor
+            # now refuses to start outside Development; in Production the
+            # service must publish to korenet-* topics (no offline mode).
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-servicebus-secret
+                  key: AZURE_SERVICEBUS_CONNECTION_STRING
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-servicebus-secret
+                  key: ConnectionStrings__ServiceBus
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-servicebus-secret
+                  key: AzureServiceBus__ConnectionString
           livenessProbe:
             tcpSocket:
               port: 50051

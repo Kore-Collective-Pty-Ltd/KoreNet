@@ -339,12 +339,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Provision fleet SAIB bundles in parallel")
     parser.add_argument("--workers", type=int, default=20, help="Max parallel workers (default 20)")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of agents (default all production)")
+    parser.add_argument(
+        "--only",
+        default=None,
+        help="Comma-separated agent slugs to provision (default: all production)",
+    )
     parser.add_argument("--jwt-hours", type=int, default=8760, help="JWT validity hours (default 8760 = 1y)")
     parser.add_argument("--push-keyvault", action="store_true", help="Push secrets to Azure Key Vault when az CLI available")
     parser.add_argument("--vault-name", default=os.getenv("KORENET_KEYVAULT", "koreconfigsa"))
     args = parser.parse_args()
 
+    only_list = [s.strip() for s in args.only.split(",")] if args.only else None
     agents = load_production_agents(args.limit)
+    if only_list:
+        allowed = {s for s in only_list if s}
+        agents = [a for a in agents if a["slug"] in allowed]
     if not agents:
         _log("ERROR", "No production agents found", path=str(REGISTRY_YAML))
         return 1

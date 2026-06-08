@@ -39,7 +39,7 @@ def execute_transfer_via_grpc():
     if not LICK_KEY:
         raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
-    JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
     transfer_payload = {
         "sourceVaultId": "absa_sovereign",

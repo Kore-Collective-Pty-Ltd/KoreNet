@@ -37,7 +37,7 @@ VALE_VAULT_ID = "VALE-LIQUIDITY-BRIDGE"
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
         sys.exit(1)

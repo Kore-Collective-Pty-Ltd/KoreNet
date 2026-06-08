@@ -2,6 +2,7 @@
 
 Scans ALL orchestrators, launchers, and modules to enforce:
 - NO stubs
+- NO hardwired/static data
 - NO placeholders
 - NO simulators
 
@@ -68,6 +69,12 @@ BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
     "stub": "stubs",
     "not implemented": "stubs",
     "pass  #": "stubs",
+    "hardcoded": "hardwired",
+    "hard coded": "hardwired",
+    "hardwired": "hardwired",
+    "static data": "hardwired",
+    "literal data": "hardwired",
+    "fixture data": "hardwired",
     "placeholder": "placeholders",
     "todo": "placeholders",
     "fixme": "placeholders",
@@ -121,6 +128,7 @@ class ModuleValidationResult:
     module_name: str = ""
     passed: bool = True
     stubs_found: int = 0
+    hardwired_found: int = 0
     placeholders_found: int = 0
     simulators_found: int = 0
     banned_patterns_found: List[str] = field(default_factory=list)
@@ -132,6 +140,7 @@ class ModuleValidationResult:
             "module_name": self.module_name,
             "passed": self.passed,
             "stubs_found": self.stubs_found,
+            "hardwired_found": self.hardwired_found,
             "placeholders_found": self.placeholders_found,
             "simulators_found": self.simulators_found,
             "banned_patterns_found": self.banned_patterns_found,
@@ -151,6 +160,7 @@ class FailGateCertificate:
     modules_validated: int = 0
     all_passed: bool = False
     total_stubs: int = 0
+    total_hardwired: int = 0
     total_placeholders: int = 0
     total_simulators: int = 0
     production_ready: bool = False
@@ -169,6 +179,7 @@ class FailGateCertificate:
             "modules_validated": self.modules_validated,
             "all_passed": self.all_passed,
             "total_stubs": self.total_stubs,
+            "total_hardwired": self.total_hardwired,
             "total_placeholders": self.total_placeholders,
             "total_simulators": self.total_simulators,
             "production_ready": self.production_ready,
@@ -217,6 +228,7 @@ class FailGateEnforcer:
     def _scan_source(self, source: str) -> ModuleValidationResult:
         """Scan source text for banned patterns and return a validation result."""
         stubs = 0
+        hardwired = 0
         placeholders = 0
         simulators = 0
         found_patterns: List[str] = []
@@ -230,6 +242,8 @@ class FailGateEnforcer:
                 category = BANNED_PATTERN_CATEGORIES.get(matched_text.lower())
                 if category == "stubs":
                     stubs += 1
+                elif category == "hardwired":
+                    hardwired += 1
                 elif category == "placeholders":
                     placeholders += 1
                 elif category == "simulators":
@@ -239,6 +253,7 @@ class FailGateEnforcer:
         return ModuleValidationResult(
             passed=passed,
             stubs_found=stubs,
+            hardwired_found=hardwired,
             placeholders_found=placeholders,
             simulators_found=simulators,
             banned_patterns_found=found_patterns,
@@ -290,6 +305,9 @@ class FailGateEnforcer:
 
         self.all_passed = all(r.passed for r in self.validation_results.values())
         total_stubs = sum(r.stubs_found for r in self.validation_results.values())
+        total_hardwired = sum(
+            r.hardwired_found for r in self.validation_results.values()
+        )
         total_placeholders = sum(
             r.placeholders_found for r in self.validation_results.values()
         )
@@ -302,6 +320,7 @@ class FailGateEnforcer:
             "modules_validated": len(results),
             "all_passed": self.all_passed,
             "total_stubs": total_stubs,
+            "total_hardwired": total_hardwired,
             "total_placeholders": total_placeholders,
             "total_simulators": total_simulators,
             "production_ready": self.all_passed,
@@ -310,6 +329,9 @@ class FailGateEnforcer:
     def issue_certificate(self) -> FailGateCertificate:
         """Issue fail-gate certificate if all modules pass."""
         total_stubs = sum(r.stubs_found for r in self.validation_results.values())
+        total_hardwired = sum(
+            r.hardwired_found for r in self.validation_results.values()
+        )
         total_placeholders = sum(
             r.placeholders_found for r in self.validation_results.values()
         )
@@ -321,6 +343,7 @@ class FailGateEnforcer:
             modules_validated=len(self.validation_results),
             all_passed=self.all_passed,
             total_stubs=total_stubs,
+            total_hardwired=total_hardwired,
             total_placeholders=total_placeholders,
             total_simulators=total_simulators,
             production_ready=self.all_passed,
@@ -343,12 +366,16 @@ class FailGateEnforcer:
             "production_ready": self.all_passed,
             "certificate": cert.to_dict(),
             "no_stubs": cert.total_stubs == 0,
+            "no_hardwired": cert.total_hardwired == 0,
             "no_placeholders": cert.total_placeholders == 0,
             "no_simulators": cert.total_simulators == 0,
         }
 
     def get_dashboard(self) -> Dict[str, Any]:
         total_stubs = sum(r.stubs_found for r in self.validation_results.values())
+        total_hardwired = sum(
+            r.hardwired_found for r in self.validation_results.values()
+        )
         total_placeholders = sum(
             r.placeholders_found for r in self.validation_results.values()
         )
@@ -363,6 +390,7 @@ class FailGateEnforcer:
             "all_passed": self.all_passed,
             "certificate": self.certificate.to_dict() if self.certificate else None,
             "no_stubs": total_stubs == 0,
+            "no_hardwired": total_hardwired == 0,
             "no_placeholders": total_placeholders == 0,
             "no_simulators": total_simulators == 0,
         }

@@ -26,7 +26,7 @@ def test_banned_patterns_derived_from_categories():
 
 def test_all_categories_are_known():
     """Every value in BANNED_PATTERN_CATEGORIES must be a recognised bucket."""
-    valid = {"stubs", "placeholders", "simulators"}
+    valid = {"stubs", "hardwired", "placeholders", "simulators"}
     for pat, cat in BANNED_PATTERN_CATEGORIES.items():
         assert cat in valid, f"Pattern {pat!r} has unknown category {cat!r}"
 
@@ -59,6 +59,15 @@ class TestBuildPatternRegex:
 
     def test_not_implemented_matches(self):
         assert self.regex.search("raise not implemented error")
+
+    def test_hardcoded_matches(self):
+        assert self.regex.search("# hardcoded account value")
+
+    def test_hardwired_matches(self):
+        assert self.regex.search("hardwired routing")
+
+    def test_static_data_matches(self):
+        assert self.regex.search("static data payload")
 
     def test_pass_hash_matches(self):
         """'pass  #' (two spaces) should match."""
@@ -145,6 +154,7 @@ class TestScanSource:
         result = self.enforcer._scan_source(source)
         assert result.passed is True
         assert result.stubs_found == 0
+        assert result.hardwired_found == 0
         assert result.placeholders_found == 0
         assert result.simulators_found == 0
         assert result.banned_patterns_found == []
@@ -160,6 +170,12 @@ class TestScanSource:
         result = self.enforcer._scan_source(source)
         assert result.passed is False
         assert result.placeholders_found == 2
+
+    def test_hardwired_counted_correctly(self):
+        source = "# hardcoded value\nconfig uses static data\n"
+        result = self.enforcer._scan_source(source)
+        assert result.passed is False
+        assert result.hardwired_found == 2
 
     def test_placeholder_lowercase_counted(self):
         """Case-insensitive: 'todo' and 'fixme' should be counted as placeholders."""
@@ -181,13 +197,14 @@ class TestScanSource:
         assert result.simulators_found == 3
 
     def test_mixed_categories(self):
-        source = "stub function\n" "# TODO: later\n" "fake data\n"
+        source = "stub function\n" "# hardcoded value\n" "# TODO: later\n" "fake data\n"
         result = self.enforcer._scan_source(source)
         assert result.passed is False
         assert result.stubs_found == 1
+        assert result.hardwired_found == 1
         assert result.placeholders_found == 1
         assert result.simulators_found == 1
-        assert len(result.banned_patterns_found) == 3
+        assert len(result.banned_patterns_found) == 4
 
     def test_production_grade_false_when_failed(self):
         result = self.enforcer._scan_source("stub")

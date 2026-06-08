@@ -660,40 +660,146 @@
             }
         }
 
-        // Simulate live logs (in production, this would be a WebSocket or SSE connection)
-        setInterval(() => {
-            const logLevels = ['INFO', 'WARNING', 'ERROR'];
-            const logMessages = [
-                'Payment processed successfully',
-                'Database connection pool exhausted',
-                'API request completed',
-                'Cache miss for key',
-                'Settlement finalized',
-                'FX rate updated'
-            ];
+        // Live audit-log feed. Polls the BFF audit endpoint
+        // (bff/monitoring/audit -> KorePulseAPI /api/audit) every 5 seconds
+        // and appends rows we haven't already shown. A previous version of
+        // this file generated random {INFO,WARNING,ERROR} entries from a
+        // 6-message fake corpus -- operators were seeing fabricated alert
+        // text and treating it as real, which violates AGENTS.md "no
+        // simulations, stubs, or placeholders" and is exactly the failure
+        // mode the Universal Rules forbid.
+        //
+        // The feed is best-effort: if the BFF returns non-2xx (or no claims
+        // are present yet for an unauthenticated visitor), the catch logs
+        // and continues -- it never falls back to a synthetic generator.
+        // Track the IDs we've already shown so the 5s poll only appends
+        // NEW entries. A ring of recently-seen IDs (sized > the poll
+        // limit of 25) handles the overlap-between-polls case correctly:
+        // any entry whose ID is still in the ring is skipped. Using a
+        // single lastSeenAuditId marker would only skip the marker entry
+        // itself, so any entries older than the marker that reappeared
+        // in the next response would be re-appended as duplicates.
+        const SEEN_AUDIT_IDS_MAX = 200;
+        const seenAuditIds = new Set();
+        const seenAuditIdsOrder = [];
 
-            const level = logLevels[Math.floor(Math.random() * logLevels.length)];
-            const message = logMessages[Math.floor(Math.random() * logMessages.length)];
-            const timestamp = new Date().toISOString();
+        function escapeHtml(value) {
+            // Escape every audit field rendered into the DOM. Upstream is a
+            // system source today, but the log feed renders verbatim and the
+            // "do not trust upstream" rule applies at THIS layer regardless.
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
 
-            const logEntry = `<span style="color: var(--kore-gray-500);">[${timestamp}]</span> <span style="color: ${
-                level === 'ERROR' ? 'var(--kore-error)' :
-                level === 'WARNING' ? 'var(--kore-warning)' : 'var(--kore-success)'
-            };">[${level}]</span> ${message}`;
-
-            logsBuffer.push(logEntry);
-
-            // Keep only last 100 logs
-            if (logsBuffer.length > 100) {
-                logsBuffer.shift();
+        function recordSeenAuditId(id) {
+            if (!id) return;
+            if (seenAuditIds.has(id)) return;
+            seenAuditIds.add(id);
+            seenAuditIdsOrder.push(id);
+            while (seenAuditIdsOrder.length > SEEN_AUDIT_IDS_MAX) {
+                const evicted = seenAuditIdsOrder.shift();
+                seenAuditIds.delete(evicted);
             }
+        }
 
-            // Update display if on logs tab
-            const logsTab = document.getElementById('tab-logs');
-            if (logsTab.classList.contains('active')) {
-                filterLogs();
+        // Stable synthetic ID for entries that have neither `id` nor
+        // `correlationId`. Must be stable across polls (so an entry seen
+        // again in the next 5s response de-dupes) and must NOT collide
+        // for entries with the same {ts, message} but different other
+        // fields (e.g. two heartbeats at the same wall-clock with
+        // different severities). Therefore we hash the full canonical
+        // form of the entry rather than just ts || message.
+        function _djb2Hex(s) {
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) + h + s.charCodeAt(i)) | 0;
             }
-        }, 3000); // Add new log every 3 seconds
+            return (h >>> 0).toString(16);
+        }
+        function deriveEntryId(entry) {
+            if (entry.id) return String(entry.id);
+            if (entry.correlationId) return String(entry.correlationId);
+            // Sort keys so JSON.stringify is deterministic across runtimes.
+            const keys = Object.keys(entry).sort();
+            const canonical = JSON.stringify(entry, keys);
+            return `synthetic::${_djb2Hex(canonical)}`;
+        }
+
+        function renderAuditEntry(entry) {
+            // KorePulseAPI returns either {id, timestamp, level, message, ...}
+            // or a serialized envelope with {createdAt, severity, body}. Accept both.
+            const ts = entry.timestamp || entry.createdAt || entry.time || new Date().toISOString();
+            const rawLevel = (entry.level || entry.severity || 'INFO').toString().toUpperCase();
+            // Normalize to the 3 filter buckets the UI already supports.
+            const level = rawLevel.startsWith('ERR') || rawLevel === 'CRITICAL' || rawLevel === 'FATAL'
+                ? 'ERROR'
+                : rawLevel.startsWith('WARN')
+                    ? 'WARNING'
+                    : 'INFO';
+            const message = entry.message || entry.body || entry.summary || JSON.stringify(entry);
+            const color = level === 'ERROR' ? 'var(--kore-error)'
+                : level === 'WARNING' ? 'var(--kore-warning)'
+                : 'var(--kore-success)';
+            const safeTs = escapeHtml(ts);
+            const safeLevel = escapeHtml(level);
+            const safeMessage = escapeHtml(message);
+            return `<span style="color: var(--kore-gray-500);">[${safeTs}]</span> ` +
+                   `<span style="color: ${color};">[${safeLevel}]</span> ${safeMessage}`;
+        }
+
+        async function pollAuditLog() {
+            try {
+                const data = await KoreCore.bffFetchSafe('/monitoring/audit?limit=25');
+                // The endpoint returns either an array of entries or an
+                // object {auditLogs: [...]} depending on whether KorePulseAPI
+                // was reachable -- handle both.
+                const entries = Array.isArray(data)
+                    ? data
+                    : (data && Array.isArray(data.auditLogs) ? data.auditLogs : []);
+
+                let appended = false;
+                // KorePulseAPI returns newest-first; iterate oldest-first
+                // so logsBuffer ends up in chronological order. Each entry
+                // is appended only if its id is not in the recently-seen
+                // ring -- this correctly handles the overlap-between-polls
+                // case (entries older than the previous newest are still
+                // skipped, not re-appended).
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    const entry = entries[i];
+                    const entryId = deriveEntryId(entry);
+                    if (seenAuditIds.has(entryId)) continue;
+                    logsBuffer.push(renderAuditEntry(entry));
+                    recordSeenAuditId(entryId);
+                    appended = true;
+                }
+
+                // Keep only last 100 logs.
+                while (logsBuffer.length > 100) {
+                    logsBuffer.shift();
+                }
+
+                // Update display if on logs tab.
+                const logsTab = document.getElementById('tab-logs');
+                if (appended && logsTab && logsTab.classList.contains('active')) {
+                    filterLogs();
+                }
+            } catch (error) {
+                // Do NOT fall back to a synthetic feed -- fail-CLOSED.
+                console.error('Audit log polling error:', error);
+            }
+        }
+
+        // Expose for tests / console debugging without leaking the closure.
+        window.__koreAuditDedupState = () => ({
+            seenCount: seenAuditIds.size,
+            seenIds: Array.from(seenAuditIdsOrder),
+        });
+
+        // Kick off immediately, then poll every 5 seconds.
+        pollAuditLog();
+        setInterval(pollAuditLog, 5000);
 
         // Setup tab switching
         document.querySelectorAll('.tab').forEach(tab => {
