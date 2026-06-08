@@ -454,7 +454,23 @@ def main() -> int:
             pasa_batch=pack.get("eft_batch_reference", ""),
             swift_mx_batch=f"SWIFT-MX-BATCH-{runbook}",
         )
-        crm_sync = {"success": sync.success, "case_id": sync.case_id, "mode": sync.mode, "detail": sync.detail}
+        pay_sync = EmergencyPayrollCrmClient(dict(os.environ)).sync_payroll_payment_status(
+            runbook_id=runbook,
+            employee_payments=rows,
+            payroll_run_date=str(pack.get("generated_at") or "")[:10],
+        )
+        crm_sync = {
+            "success": sync.success,
+            "case_id": sync.case_id,
+            "mode": sync.mode,
+            "detail": sync.detail,
+            "payment_sync": {
+                "success": pay_sync.success,
+                "updated": pay_sync.employees_synced,
+                "detail": pay_sync.detail,
+                "mode": pay_sync.mode,
+            },
+        }
         recon["crm_sync"] = crm_sync
         recon_path.write_text(json.dumps(recon, indent=2, default=str), encoding="utf-8")
     except Exception as exc:
