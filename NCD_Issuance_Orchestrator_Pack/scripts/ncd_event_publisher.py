@@ -19,7 +19,9 @@ it under the audience that owns the signal:
 Configuration
 -------------
 
-    AZURE_SERVICEBUS_CONNECTION_STRING / KORENET_SERVICEBUS_CONNECTION_STRING
+    AZURE_SERVICEBUS_CONNECTION_STRING / AZURE_SERVICE_BUS_CONNECTION_STRING /
+    SERVICEBUS_CONNECTION_STRING / SERVICE_BUS_CONNECTION_STRING /
+    KORENET_SERVICEBUS_CONNECTION_STRING
         Primary credential. If unset, the publisher logs a warning and
         no-ops cleanly (fail-soft; the orchestrator's primary artifact is
         still the local evidence pack).
@@ -64,9 +66,18 @@ TRUTHY = {"1", "true", "TRUE", "True", "yes", "YES", "on", "ON"}
 
 
 def _connection_string() -> Optional[str]:
-    return os.environ.get("AZURE_SERVICEBUS_CONNECTION_STRING") or os.environ.get(
-        "KORENET_SERVICEBUS_CONNECTION_STRING"
+    candidates = (
+        "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "AZURE_SERVICE_BUS_CONNECTION_STRING",
+        "SERVICEBUS_CONNECTION_STRING",
+        "SERVICE_BUS_CONNECTION_STRING",
+        "KORENET_SERVICEBUS_CONNECTION_STRING",
     )
+    for key in candidates:
+        value = os.environ.get(key)
+        if value:
+            return value
+    return None
 
 
 def _resolve_topics() -> List[str]:
@@ -180,6 +191,9 @@ def publish_ncd_event(
             reason=(
                 "No Service Bus connection string "
                 "(AZURE_SERVICEBUS_CONNECTION_STRING / "
+                "AZURE_SERVICE_BUS_CONNECTION_STRING / "
+                "SERVICEBUS_CONNECTION_STRING / "
+                "SERVICE_BUS_CONNECTION_STRING / "
                 "KORENET_SERVICEBUS_CONNECTION_STRING) in env — publish skipped"
             ),
         )

@@ -113,6 +113,7 @@ LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
 JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["ELITE_INTERNAL_TOKEN"]
 FNB_PORTAL_UPLOAD_TOKEN = os.environ.get("FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN", "").strip()
+STANDARD_BANK_PORTAL_UPLOAD_TOKEN = os.environ.get("STANDARD_BANK_PORTAL_CREDENTIALS_UPLOAD_TOKEN", "").strip()
 JWT_ISSUER         = os.getenv("JWT_ISSUER",   "korenet.cloud")
 JWT_AUDIENCE       = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
@@ -1614,6 +1615,79 @@ def fnb_integration_portal():
     """Public FNB rail integration reference (URLs only — no secrets)."""
     pack = _load_fnb_integration_pack()
     return render_template_string(_FNB_INTEGRATION_TEMPLATE, pack=pack, active="integration")
+
+
+def _standard_bank_integration_pack_fallback(error: str | None = None) -> dict:
+    return {
+        "portal": "https://standardbank.edge.korenet.cloud",
+        "error": error,
+        "bank": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "channel": "HOST_TO_HOST",
+        "korenet": {
+            "apiBase": "https://api.korenet.cloud",
+            "regionalEdge": "https://standardbank.edge.korenet.cloud",
+        },
+        "oauth": {
+            "tokenUrl": "https://identity.standardbank.co.za/oauth2/token",
+            "scope": "payments accounts host_to_host",
+        },
+        "iso20022": {
+            "initiate": "https://api.korenet.cloud/api/v1/standardbank/iso20022/initiate",
+            "dispatch4one7": "https://api.korenet.cloud/api/v1/standardbank/iso20022/4one7/dispatch",
+            "liquidityBatch": "https://api.korenet.cloud/api/v1/standardbank/iso20022/h2h/liquidity-batch",
+        },
+        "webhooks": {
+            "pain002": "https://api.korenet.cloud/api/v1/standardbank/iso20022/inbound/pain002",
+            "pacs002": "https://api.korenet.cloud/api/v1/standardbank/iso20022/inbound/pacs002",
+        },
+        "omegaUltra": {
+            "orchestrateEndpoint": "https://api.korenet.cloud/api/v1/standardbank/h2h/omega-ultra/ecosystem",
+            "bankBridgeEcosystem": "https://api.korenet.cloud/api/v1/sovereign/bankbridge/omega-ultra/ecosystem",
+        },
+    }
+
+
+def _load_standard_bank_integration_pack() -> dict:
+    sources = [
+        f"{API_BASE_URL}/api/v1/standardbank/h2h/integration",
+        "https://api.korenet.cloud/api/v1/standardbank/h2h/integration",
+    ]
+    last_error: str | None = None
+    for url in sources:
+        try:
+            resp = requests.get(url, timeout=15)
+            if resp.ok:
+                return resp.json()
+            last_error = f"HTTP {resp.status_code} from {url}"
+        except Exception as exc:
+            last_error = f"{exc} ({url})"
+    return _standard_bank_integration_pack_fallback(last_error)
+
+
+@app.route("/standardbank-h2h/integration")
+def standard_bank_integration_portal():
+    return jsonify(_load_standard_bank_integration_pack())
+
+
+@app.route("/api/standardbank-h2h/credentials", methods=["POST"])
+def api_standard_bank_portal_credentials():
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    body = dict(request.get_json(silent=True) or {})
+    extra: dict[str, str] = {}
+    upload_token = request.headers.get("X-StandardBank-Portal-Credential-Token", "").strip()
+    if upload_token:
+        extra["X-StandardBank-Portal-Credential-Token"] = upload_token
+    try:
+        result = _api.post(
+            "/standardbank/h2h/credentials",
+            payload=body,
+            correlation_id=correlation_id,
+            extra_headers=extra or None,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return jsonify(result)
 
 
 @app.route("/health")

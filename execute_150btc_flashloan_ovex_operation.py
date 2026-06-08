@@ -19,7 +19,7 @@ FLASHLOAN_API_BASE = "https://flashloan.korenet.cloud"
 LICK_API_BASE = "https://lick.korenet.cloud"
 OVEX_API_BASE = "https://api.ovex.io"
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 OVEX_API_KEY = os.getenv("OVEX_API_KEY")
 OVEX_SECRET = os.getenv("OVEX_SECRET")
 

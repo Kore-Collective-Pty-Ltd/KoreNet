@@ -77,11 +77,30 @@ BANKS: Dict[str, BankSpec] = {
         connector_module="korenet_infrastructure.banking_rails.morgan_stanley_connector",
         connector_class="MorganStanleyConnector",
         credentials=[
-            CredentialSpec("MORGAN_STANLEY_CLIENT_ID", ("MORGAN-STANLEY-CLIENT-ID",)),
             CredentialSpec(
-                "MORGAN_STANLEY_CLIENT_SECRET", ("MORGAN-STANLEY-CLIENT-SECRET",)
+                "MORGAN_STANLEY_CLIENT_ID",
+                (
+                    "MORGAN-STANLEY-CLIENT-ID",
+                    "SOVEREIGN-9401238847-CLIENT-ID",
+                    "SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-ID",
+                ),
             ),
-            CredentialSpec("MORGAN_STANLEY_API_KEY", ("MORGAN-STANLEY-API-KEY",)),
+            CredentialSpec(
+                "MORGAN_STANLEY_CLIENT_SECRET",
+                (
+                    "MORGAN-STANLEY-CLIENT-SECRET",
+                    "SOVEREIGN-9401238847-CLIENT-SECRET",
+                    "SOVEREIGN-SOV-MSNYUS33-9401238847-CLIENT-SECRET",
+                ),
+            ),
+            CredentialSpec(
+                "MORGAN_STANLEY_API_KEY",
+                (
+                    "MORGAN-STANLEY-API-KEY",
+                    "SOVEREIGN-9401238847-API-KEY-ID",
+                    "SOVEREIGN-SOV-MSNYUS33-9401238847-API-KEY-ID",
+                ),
+            ),
             CredentialSpec(
                 "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET",
                 ("MORGAN-STANLEY-OPERATOR-APPROVAL-SECRET",),

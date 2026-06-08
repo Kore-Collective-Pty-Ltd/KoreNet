@@ -222,3 +222,8 @@ lloyds_local_book_transfer_*/
 *secret*.json
 *secrets*.json
 secrets.json
+
+# Transient local workspaces / generated evidence (never source of truth)
+.tmp/
+artifacts/sovereign_evidence/
+deployments/sovereign_evidence/

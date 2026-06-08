@@ -66,6 +66,10 @@ public sealed class ServiceJwtDelegatingHandler : DelegatingHandler
             var audience = _config["JwtValidation:Audience"] ?? _config["JWT:Audience"] ?? "api.korenet.cloud";
 
             byte[] keyBytes = JwtValidationOptions.GetKeyBytes(secret);
+            var signingKey = new SymmetricSecurityKey(keyBytes)
+            {
+                KeyId = JwtValidationOptions.DeriveKeyId(keyBytes)
+            };
 
             var tokenHandler = new JwtSecurityTokenHandler();
             var tokenDescriptor = new SecurityTokenDescriptor
@@ -76,13 +80,14 @@ public sealed class ServiceJwtDelegatingHandler : DelegatingHandler
                     new Claim(ClaimTypes.Name, "kors-golive-service"),
                     new Claim(ClaimTypes.Role, "superadmin"),
                     new Claim("service", "kors-golive"),
+                    new Claim("auth_time", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
                     new Claim("iat", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
                 }),
                 Expires = DateTime.UtcNow.AddHours(1),
                 Issuer = issuer,
                 Audience = audience,
                 SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(keyBytes),
+                    signingKey,
                     SecurityAlgorithms.HmacSha256Signature)
             };
 

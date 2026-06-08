@@ -116,7 +116,7 @@ SETTLEMENT_URL = os.getenv("SETTLEMENT_URL", "https://settlement.korenet.cloud")
 PULSE_URL = os.getenv("PULSE_URL", "https://pulse.korenet.cloud")
 GUARD_URL = os.getenv("GUARD_URL", "https://guard.korenet.cloud")
 ROUTER_URL = os.getenv("ROUTER_URL", "https://router.korenet.cloud")
-ORACLE_URL = os.getenv("ORACLE_URL", "https://oracle.korenet.cloud")
+ORACLE_URL = os.getenv("ORACLE_URL", "https://koreoracle.korenet.cloud")
 BRIDGE_URL = os.getenv("BRIDGE_URL", "https://bridge.korenet.cloud")
 LEDGER_URL = os.getenv("LEDGER_URL", "https://ledger.korenet.cloud")
 TREASURY_URL = os.getenv("TREASURY_URL", "https://treasury.korenet.cloud")
@@ -277,7 +277,7 @@ ALL_MODULES = [
     KoreNetModule(
         "KoreOracle.Module",
         ModuleCategory.BLOCKCHAIN,
-        "oracle.korenet.cloud",
+        "koreoracle.korenet.cloud",
         features=["oracle", "offchain", "data"],
     ),
     KoreNetModule(

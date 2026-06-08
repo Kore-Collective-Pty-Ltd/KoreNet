@@ -437,7 +437,7 @@ def execute_pain001_transfer():
         )
         logger.info(f"   Signers: {', '.join(transfer_request['signers'])}")
 
-        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
+        if not (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")):
             raise RuntimeError(
                 "KoreNet production enforcement (fail-closed): "
                 + str("⚠️ KORENET_PROD_TOKEN not available, using server-side execution")

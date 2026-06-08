@@ -28,7 +28,7 @@ fail-closed on any validation failure" policy
 (note-eeba124696ba484f8e73031b4494387e).
 
 Configuration (all environment variables, all required unless noted):
-    KORE_ORACLE_ENDPOINT         Base URL, e.g. https://oracle.korenet.cloud
+    KORE_ORACLE_ENDPOINT         Base URL, e.g. https://koreoracle.korenet.cloud
     KORE_ORACLE_API_KEY          Bearer token for Authorization header.
     KORE_ORACLE_TIMEOUT_S        Default 5.0
     KORE_ORACLE_WINDOW           Default 60  (samples)
@@ -59,6 +59,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Tuple
@@ -390,9 +391,22 @@ def _twap(samples: List[RawSample]) -> Decimal:
 # Transport abstraction (urllib by default, mockable for tests)
 
 
-class _Transport:
+class _Transport(ABC):
+    """Transport contract: GET a URL and return the response body as text.
+
+    This is the seam KoreOracle uses to swap urllib for a mock in tests. The
+    base class is a formal ABC — instantiating it directly is rejected at
+    ``__init__`` time, removing the silent-bug surface where the bare
+    ``raise NotImplementedError`` could fire deep inside a price fetch.
+    """
+
+    @abstractmethod
     def get(self, url: str, *, headers: Dict[str, str], timeout_s: float) -> str:
-        raise NotImplementedError
+        """Perform an HTTP GET and return the decoded response body.
+
+        Implementations must raise :class:`KoreOracleError` on any network /
+        decode failure (fail-closed; no silent fallback values).
+        """
 
 
 class _UrllibTransport(_Transport):

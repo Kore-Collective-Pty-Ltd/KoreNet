@@ -22,27 +22,47 @@ OUT = (
     / "values-botagents-fleet.generated.yaml"
 )
 
-# Slugs with teams-bot-{slug}-secret in Key Vault (koreconfigsa). Fleet SAIB covers all production agents.
+# Slugs with teams-bot-{slug}-secret in Key Vault (koreconfigsa). Regenerate this set when
+# Provision-RegistryAgent creates a new bot password secret.
 TEAMS_BOT_KV_SLUGS = frozenset(
     {
-        "general-benjii",
         "admiral-togo",
-        "captain-benton",
-        "king-kong",
-        "hachiko",
-        "sentinel",
-        "koremesh",
-        "mass",
         "ananzi",
-        "the-dominatrix",
-        "the-oracle",
-        "inspector-gadget",
-        "the-jurist",
         "bob-the-builder",
-        "lex",
         "bryan-fury",
+        "captain-balto",
+        "captain-benton",
+        "copilot-prime",
+        "eternal-dragon-kingdom",
+        "frontliners",
+        "general-benjii",
+        "hachiko",
+        "hardkore-team",
+        "inspector-gadget",
+        "king-kong",
+        "koremesh",
+        "lex",
+        "livinci-codex",
+        "mass",
+        "quantum-satellite-mesh",
+        "sentinel",
+        "the-commander",
+        "the-dominatrix",
+        "the-jurist",
+        "the-oracle",
+        "the-scribe",
+        "the-tart",
+        "tokoloshe",
     }
 )
+
+
+def _needs_teams_bot_secret(agent: dict) -> bool:
+    """True when this agent has a teams-bot-{slug}-secret provisioned in Key Vault."""
+    channels = agent.get("channels") or {}
+    if not channels.get("azureBotService"):
+        return False
+    return agent["slug"] in TEAMS_BOT_KV_SLUGS
 
 
 def main() -> int:
@@ -58,7 +78,7 @@ def main() -> int:
                 "slug": a["slug"],
                 "name": name,
                 "appId": a["botId"],
-                "teamsBotSecret": a["slug"] in TEAMS_BOT_KV_SLUGS,
+                "teamsBotSecret": _needs_teams_bot_secret(a),
             }
         )
     fragment = {

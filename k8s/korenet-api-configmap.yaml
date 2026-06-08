@@ -78,7 +78,7 @@ data:
         "nostro": { "host": "nostro.korenet.cloud", "port": 443, "protocol": "https" },
         "settlement": { "host": "settlement.korenet.cloud", "port": 443, "protocol": "https" },
         "router": { "host": "router.korenet.cloud", "port": 443, "protocol": "https" },
-        "iso20022": { "host": "iso20022.korenet.cloud", "port": 443, "protocol": "https" },
+        "iso20022": { "host": "koreiso20022.korenet.cloud", "port": 443, "protocol": "https" },
         "contracts": { "host": "contracts.korenet.cloud", "port": 443, "protocol": "https" },
         "cards": { "host": "cards.korenet.cloud", "port": 443, "protocol": "https" },
         "bonds": { "host": "bonds.korenet.cloud", "port": 443, "protocol": "https" },

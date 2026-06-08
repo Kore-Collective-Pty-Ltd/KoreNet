@@ -75,7 +75,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
-API_BASE_URL = "https://api.korenet.cloud/api/v1"
+API_BASE_URL = os.environ.get(
+    "KORENET_API_URL", "https://bank-api.korenet.cloud"
+).rstrip("/") + "/api/v1"
 KORECHAIN_ANCHOR_URL = "https://korechain.korenet.cloud/api/v1/anchor"
 
 # ULL Broadcast Targets
@@ -2013,7 +2015,7 @@ T+0 FEDWIRE SETTLEMENT
         from generate_superadmin_jwt_token import generate_superadmin_jwt_token  # noqa: WPS433
         import Scripts.korenet_lick_client as lick_client  # noqa: WPS433
 
-        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        api_base_url = os.getenv("KORENET_API_URL", "https://bank-api.korenet.cloud").rstrip("/") + "/api"
         jwt_token = (
             os.getenv("JWT_BEARER")
             or os.getenv("KORENET_PROD_TOKEN")

@@ -312,8 +312,12 @@ def generate_payslip_pack(
     entries: list[dict[str, Any]] = []
     pdf_count = 0
     total_by_currency: dict[str, Decimal] = {}
+    name_counts: dict[str, int] = {}
     for row in rows:
-        stem = f"{safe_filename(row.employee_name)}_{row.employee_id}"
+        base_name = safe_filename(row.employee_name)
+        seen = name_counts.get(base_name, 0)
+        name_counts[base_name] = seen + 1
+        stem = base_name if seen == 0 else f"{base_name}_{safe_filename(row.employee_id)}"
         txt_path = payslips_dir / f"{stem}.txt"
         pdf_path = payslips_dir / f"{stem}.pdf"
         txt_path.write_text(

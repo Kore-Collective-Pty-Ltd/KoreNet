@@ -6,6 +6,11 @@ metadata:
 data:
   config.json: |
     {
+      "apiBaseUrl": "{{ .Values.config.apiBaseUrl }}",
+      "consoleTier": "{{ .Values.config.consoleTier }}",
+      "consoleDisplayName": "{{ .Values.config.consoleDisplayName }}",
+      "m365CertificationEnabled": {{ .Values.config.m365CertificationEnabled }},
+      "m365AuthEnabled": {{ .Values.config.m365AuthEnabled | default true }},
       "mlPredictionsEndpoint": "{{ .Values.config.mlPredictionsEndpoint }}",
       "aiTriageEndpoint": "{{ .Values.config.aiTriageEndpoint }}",
       "nvidiaFoundryEndpoint": "{{ .Values.config.nvidiaFoundryEndpoint }}",

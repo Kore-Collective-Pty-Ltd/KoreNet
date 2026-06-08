@@ -1,9 +1,0 @@
-{
-  "canonical_sha256": "d2c89ea3a9f3e22fa98387a25b8318a9edb23ac7c4dcd91f61066abe7fc91c73",
-  "evidence": {
-    "state": "SPENDABLE",
-    "synced_at": "2026-05-26T13:56:33.503091+00:00",
-    "uv_id": "TXN-GFO36-GROTH-600M-JPM"
-  },
-  "lick_signature_hex": "06e789aa294cdf4e6506b7a38f6f3005cab017ae930001e4f0e12d4962b9d3c8"
-}

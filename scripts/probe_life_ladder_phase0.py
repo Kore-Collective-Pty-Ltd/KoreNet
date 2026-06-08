@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Run LIFE ladder Phase 0 probe (Liquidity · Identity · Finality · Evidence)."""
+"""Run LIFE ladder Phase 0 probe (Liquidity - Identity - Finality - Evidence)."""
 
 from __future__ import annotations
 

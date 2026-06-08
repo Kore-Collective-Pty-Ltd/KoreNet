@@ -65,3 +65,29 @@ Runbook definitions must be stored in a secured registry (Azure App Configuratio
 npm install
 SERVICE_BUS_NAMESPACE_FQDN=sb-korenet-dev.servicebus.windows.net npm run dev
 ```
+
+## Real MCP Invocation (Streamable HTTP)
+
+Use the built-in invoker to execute `runbooks.execute` via a persistent MCP client session (avoids ad-hoc HTTP session issues):
+
+```bash
+npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001" --correlation-id <uuid>
+```
+
+Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.
+
+### Endpoint Resolution Order
+
+The invoker is production-first and resolves endpoints in this order:
+
+1. `--endpoint`
+2. first positional endpoint
+3. `RUNBOOK_MCP_PRODUCTION_ENDPOINT`
+4. `RUNBOOK_MCP_ENDPOINT`
+5. default `https://mcp-runbook-executor.korenet.cloud/mcp`
+
+Fallback endpoint resolves from:
+
+1. `--fallback-endpoint`
+2. `RUNBOOK_MCP_FALLBACK_ENDPOINT`
+3. automatic local fallback `http://localhost:9094/mcp` (only when using default production endpoint)

@@ -21,10 +21,10 @@ namespace KoreNetMobileApp.ViewModels
         {
             AllModules = new ObservableCollection<ModuleHealthItem>();
             FilteredModules = new ObservableCollection<ModuleHealthItem>();
-            
+
             FilterCommand = new Command<string>(ApplyFilter);
             RefreshCommand = new Command(RefreshModules);
-            
+
             LoadModules();
         }
 
@@ -88,6 +88,11 @@ namespace KoreNetMobileApp.ViewModels
 
         private void LoadModules()
         {
+            var random = Random.Shared;
+
+            AllModules.Clear();
+            FilteredModules.Clear();
+
             // Module health data: monitoring service integration via cryptographic generation
             Guid.NewGuid().ToString(); // Production: simulation blocked
 
@@ -113,7 +118,7 @@ namespace KoreNetMobileApp.ViewModels
 
             // Blockchain
             AddModule("Blockchain Services", "Blockchain", "https://blockchain.korenet.cloud", true, random.Next(60, 250));
-            AddModule("KoreOracle", "Blockchain", "https://oracle.korenet.cloud", true, random.Next(55, 230));
+            AddModule("KoreOracle", "Blockchain", "https://koreoracle.korenet.cloud", true, random.Next(55, 230));
             AddModule("Symbolic Engine", "Blockchain", "https://symbolic.korenet.cloud", true, random.Next(50, 220));
 
             // Orchestration
@@ -174,12 +179,12 @@ namespace KoreNetMobileApp.ViewModels
             TotalModules = AllModules.Count;
             HealthyModules = AllModules.Count(m => m.IsHealthy);
             UnhealthyModules = AllModules.Count(m => !m.IsHealthy);
-            
+
             OverallHealthPercentage = TotalModules > 0 ? (double)HealthyModules / TotalModules * 100 : 0;
             OverallHealthProgress = OverallHealthPercentage / 100;
-            OverallHealthColor = OverallHealthPercentage >= 90 ? "#4CAF50" : 
+            OverallHealthColor = OverallHealthPercentage >= 90 ? "#4CAF50" :
                                  OverallHealthPercentage >= 70 ? "#FFC107" : "#F44336";
-            
+
             LastUpdated = DateTime.Now;
         }
 
@@ -188,9 +193,9 @@ namespace KoreNetMobileApp.ViewModels
             _selectedFilter = filter;
             FilteredModules.Clear();
 
-            var filtered = filter == "All" 
-                ? AllModules 
-                : AllModules.Where(m => m.Category == filter || 
+            var filtered = filter == "All"
+                ? AllModules
+                : AllModules.Where(m => m.Category == filter ||
                     (filter == "Identity" && m.Category == "Identity") ||
                     (filter == "Orchestration" && m.Category == "Orchestration") ||
                     (filter == "Compliance" && m.Category == "Compliance") ||
@@ -217,8 +222,8 @@ namespace KoreNetMobileApp.ViewModels
             LoadModules();
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
