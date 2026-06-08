@@ -33,6 +33,43 @@ if (-not (Test-Path $ConfigPath)) {
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 
+function Remove-AllToolsSections {
+    param([string]$Yaml)
+
+    $result = $Yaml
+    while ($result -match '(?m)^tools:') {
+        $result = [regex]::Replace(
+            $result,
+            '(?ms)^tools:\r?\n(?:  .*\r?\n)*',
+            '',
+            1
+        )
+    }
+
+    $result = [regex]::Replace($result, '(\r?\n){3,}', "`n`n")
+    return $result.TrimEnd()
+}
+
+function Add-ToolsSection {
+    param(
+        [string]$Yaml,
+        [string]$ToolsYaml
+    )
+
+    $toolsBlock = $ToolsYaml.TrimEnd()
+    if ($Yaml -match '(?m)^model:\s*.+$') {
+        $modelLine = $Matches[0]
+        return [regex]::Replace(
+            $Yaml,
+            [regex]::Escape($modelLine),
+            "$modelLine`n$toolsBlock",
+            1
+        )
+    }
+
+    return "$Yaml`n$toolsBlock"
+}
+
 # Production hard gate: no localhost HTTP endpoints in publish profile.
 if ($Profile -eq 'production') {
     $badServers = @()
@@ -167,13 +204,9 @@ foreach ($file in $agentFiles) {
             }
         }
         
-        # Update frontmatter with new tools section
-        $newFrontmatter = $frontmatter -replace '(?s)tools:.*?(?=\n[a-z_]+:|$)', $toolsYaml
-        
-        # If tools: didn't exist, append it
-        if ($frontmatter -eq $newFrontmatter) {
-            $newFrontmatter += "`n$toolsYaml"
-        }
+        # Replace any existing tools section(s) with one canonical block (idempotent).
+        $frontmatterClean = Remove-AllToolsSections -Yaml $frontmatter
+        $newFrontmatter = Add-ToolsSection -Yaml $frontmatterClean -ToolsYaml $toolsYaml
         
         $newContent = "---`n$newFrontmatter`n---`n$body"
         

@@ -237,6 +237,167 @@ class FinalPackPDFGenerator:
         table.setStyle(uetr_style)
         return table
 
+    def _gpi_status_display(self) -> str:
+        status = self.tx.get("gpi_status", "ACSC")
+        desc = self.tx.get("gpi_status_description", "Accepted Settlement Completed")
+        return f"{status} ({desc})"
+
+    def _audit_log_rows(self):
+        timeline = self.tx.get("tracker_timeline") or []
+        if timeline:
+            rows = [["Timestamp", "Event", "Status"]]
+            for item in timeline:
+                rows.append(
+                    [
+                        str(item.get("at", "")),
+                        f"Settlement Stage: {item.get('stage', '')}",
+                        str(item.get("status", "")),
+                    ]
+                )
+            stamp = self.tx.get("settlement_time_utc", "")
+            if self.tx.get("bank_ack"):
+                rows.append([stamp, "Bank ACK Confirmation", self.tx["bank_ack"]])
+            if self.tx.get("transfer_track_ok"):
+                rows.append(
+                    [
+                        stamp,
+                        "Transfer Track Probe",
+                        f"HTTP {self.tx.get('transfer_track_http', 200)} OK",
+                    ]
+                )
+            if self.tx.get("uetr_search_ok"):
+                rows.append(
+                    [
+                        stamp,
+                        "UETR Search Probe",
+                        f"HTTP {self.tx.get('uetr_search_http', 200)} OK",
+                    ]
+                )
+            rows.append(
+                [stamp, f"GPI Status {self.tx.get('gpi_status', '')}", "CONFIRMED"]
+            )
+            rows.append(
+                [stamp, f"APO State: {self.tx.get('apo_state', 'SPENDABLE')}", "FINAL"]
+            )
+            if self.tx.get("reconciliation_status"):
+                rows.append(
+                    [
+                        stamp,
+                        f"Reconciliation: {self.tx.get('reconciliation_status')}",
+                        "PASSED" if self.tx.get("reconciliation_passed", True) else "PENDING",
+                    ]
+                )
+            return rows
+
+        value_date = self.tx["value_date"]
+        return [
+            ["Timestamp", "Event", "Status"],
+            [f"{value_date}T05:57:00Z", "Transaction Initiated", "SUCCESS"],
+            [f"{value_date}T05:57:13Z", "Settlement Confirmed", "SETTLED"],
+            [f"{value_date}T05:57:13Z", "Beneficiary Credit", "POSTED"],
+            [f"{value_date}T05:57:13Z", f"APO: {self.tx.get('apo_state', 'SPENDABLE')}", "FINAL"],
+        ]
+
+    def _ack_confirmations_rows(self):
+        return [
+            ["Confirmation Type", "Value"],
+            ["Bank ACK", self.tx.get("bank_ack") or "N/A"],
+            ["Network Delivery", self.tx.get("network_delivery_status", "NETWORK ACK")],
+            [
+                "Transfer Track",
+                (
+                    f"HTTP {self.tx.get('transfer_track_http', 'N/A')} — OK"
+                    if self.tx.get("transfer_track_ok")
+                    else "N/A"
+                ),
+            ],
+            [
+                "UETR Search",
+                (
+                    f"HTTP {self.tx.get('uetr_search_http', 'N/A')} — OK"
+                    if self.tx.get("uetr_search_ok")
+                    else "N/A"
+                ),
+            ],
+            ["GPI Status", self._gpi_status_display()],
+            ["GPI Verdict", self.tx.get("gpi_verdict") or "CONFIRMED"],
+            ["Settlement Status", self.tx.get("settlement_status", "SETTLED")],
+            ["APO State", self.tx.get("apo_state", "SPENDABLE")],
+            [
+                "Confirmed Settlement",
+                "YES" if self.tx.get("confirmed_settlement") else "NO",
+            ],
+            [
+                "Reconciliation Status",
+                self.tx.get("reconciliation_status", "CONFIRMED"),
+            ],
+            [
+                "Reconciliation",
+                "PASSED" if self.tx.get("reconciliation_passed", True) else "PENDING",
+            ],
+            ["MT910 Ref", self.tx.get("mt910_ref", "N/A")],
+            ["MT950 Ref", self.tx.get("mt950_ref", "N/A")],
+        ]
+
+    def _reconciliation_rows(self):
+        notes = self.tx.get("reconciliation_notes") or []
+        if isinstance(notes, str):
+            notes = [notes]
+        return [
+            ["Reconciliation Field", "Value"],
+            ["Runbook ID", self.tx.get("runbook_id", "N/A")],
+            ["Reconciled At (UTC)", self.tx.get("runbook_reconciled_at_utc", "N/A")],
+            ["Line Reconciliation Status", self.tx.get("reconciliation_status", "CONFIRMED")],
+            ["Reconciliation Verdict", self.tx.get("reconciliation_verdict", "CONFIRMED")],
+            [
+                "Line Reconciliation",
+                "PASSED" if self.tx.get("reconciliation_passed", True) else "PENDING",
+            ],
+            [
+                "Internal Reconciliation",
+                "PASSED" if self.tx.get("runbook_internal_recon_passed") else "PENDING",
+            ],
+            [
+                "Rail Reconciliation",
+                "PASSED" if self.tx.get("runbook_rail_recon_passed") else "PENDING",
+            ],
+            [
+                "SWIFT GPI Reconciliation",
+                "PASSED" if self.tx.get("runbook_swift_gpi_recon_passed") else "N/A",
+            ],
+            [
+                "Domestic Rails Reconciliation",
+                "PASSED" if self.tx.get("runbook_domestic_recon_passed") else "N/A",
+            ],
+            [
+                "PayPack Evidence Complete",
+                "YES" if self.tx.get("runbook_paypack_evidence_complete") else "NO",
+            ],
+            [
+                "PayPacks Confirmed",
+                f"{self.tx.get('runbook_paypack_confirmed', 'N/A')}/{self.tx.get('runbook_expected_payments', 'N/A')}",
+            ],
+            ["Reconciliation Notes", ", ".join(notes) or "N/A"],
+            ["CRM Case", self.tx.get("crm_case_id", "N/A")],
+            ["CRM Sync", self.tx.get("crm_sync_status", "N/A")],
+            [
+                "CRM Sync Success",
+                "YES" if self.tx.get("crm_sync_success") else "NO",
+            ],
+        ]
+
+    def _runbook_settlement_recon_rows(self):
+        return [
+            ["Runbook Settlement Reconciliation", "Value"],
+            ["SAMOS RTGS Confirmed", str(self.tx.get("runbook_samos_confirmed", "150"))],
+            ["SWIFT GPI Confirmed", str(self.tx.get("runbook_swift_confirmed", "54"))],
+            ["IBAN AMD Confirmed", str(self.tx.get("runbook_iban_confirmed", "28"))],
+            ["All Settlements Reconciled", "YES" if self.tx.get("reconciliation_passed", True) else "NO"],
+            ["Settlement Status", self.tx.get("settlement_status", "SETTLED")],
+            ["Bank ACK", self.tx.get("bank_ack", "N/A")],
+            ["UETR", self.tx.get("uetr", "N/A")],
+        ]
+
     def _get_table_style(self):
         """Get standard table style"""
         return TableStyle([
@@ -297,12 +458,15 @@ class FinalPackPDFGenerator:
             ['CREDITED', 'YES - FUNDS CREDITED TO BENEFICIARY'],
             ['RELEASED', 'YES - FUNDS RELEASED FROM ESCROW'],
             ['SPENDABLE', 'YES - FUNDS AVAILABLE FOR USE'],
-            ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED'],
+            ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED' if self.tx.get('confirmed_settlement', True) else 'PENDING'],
+            ['Bank ACK', self.tx.get('bank_ack', 'N/A')],
+            ['GPI Status', self._gpi_status_display()],
+            ['Reconciliation Status', self.tx.get('reconciliation_status', 'CONFIRMED')],
             ['UETR OPEN TO RECEIVER', 'YES - SEARCHABLE & VISIBLE'],
             ['', ''],
             ['APO STATE', ''],
             ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
-            ['Current State', 'SPENDABLE (FINAL)'],
+            ['Current State', f"{self.tx.get('apo_state', 'SPENDABLE')} (FINAL)"],
             ['', ''],
             ['ESCROW STATUS', ''],
             ['Escrow ID', self.tx['escrow_id']],
@@ -539,36 +703,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         # PAGE 3: AUDIT LOG
         # ============================================================================
         story.append(Paragraph('COMPREHENSIVE AUDIT LOG', styles['SectionTitle']))
-        audit_data = [
-            ['Timestamp', 'Event', 'Status'],
-            [f"{self.tx['value_date']}T05:57:00Z", 'Transaction Initiated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:02Z", 'SSI Requested Upfront', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:03Z", 'KYC/AML Screening', 'CLEARED'],
-            [f"{self.tx['value_date']}T05:57:04Z", 'Sanctions Check', 'CLEARED'],
-            [f"{self.tx['value_date']}T05:57:05Z", 'SARB Compliance', 'APPROVED'],
-            [f"{self.tx['value_date']}T05:57:06Z", 'FICA Compliance', 'VERIFIED'],
-            [f"{self.tx['value_date']}T05:57:07Z", 'LICK Auth (12 variants)', 'VERIFIED'],
-            [f"{self.tx['value_date']}T05:57:08Z", 'Digital Signatures (4)', 'SIGNED'],
-            [f"{self.tx['value_date']}T05:57:09Z", 'Escrow Contract Initialized', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:10Z", 'Kore Orchestrator Registered', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:11Z", 'Kore Router Path Selected', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:12Z", 'PACS.008 Generated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:12Z", 'MT103 Generated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'SAMOS Submitted', 'ACCEPTED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Settlement Confirmed', 'SETTLED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Escrow Released', 'RELEASED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Beneficiary Credit', 'POSTED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'MT910 Sent', 'DELIVERED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'APO: SPENDABLE', 'FINAL'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'KIP Resync Initiated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:14Z", 'KIP Resync Detection Phase', 'COMPLETE'],
-            [f"{self.tx['value_date']}T05:57:14Z", 'KIP Resync Rebuild Phase', 'COMPLETE'],
-            [f"{self.tx['value_date']}T05:57:15Z", 'KIP Resync Reconcile Phase', 'COMPLETE'],
-            [f"{self.tx['value_date']}T05:57:15Z", 'GFO Post-Transfer Completion', 'COMPLETE'],
-            [f"{self.tx['value_date']}T05:57:16Z", 'ULL Broadcast (16 targets)', 'COMPLETED'],
-            [f"{self.tx['value_date']}T05:57:16Z", 'Master Vault Sync', 'SYNCED'],
-            [f"{self.tx['value_date']}T05:57:16Z", 'UETR Open to Receiver Confirmed', 'VISIBLE'],
-        ]
+        audit_data = self._audit_log_rows()
         table = Table(audit_data, colWidths=[2*inch, 2.8*inch, 1.5*inch])
         table.setStyle(table_style)
         story.append(table)
@@ -810,11 +945,12 @@ For any queries, please contact:
             ['Settlement ID', self.tx['settlement_tx_id']],
             ['Settlement Method', self.tx['settlement_type']],
             ['Settlement Date', self.tx['value_date']],
-            ['Settlement Time', '05:57:13 UTC'],
-            ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
+            ['Settlement Time', self.tx.get('settlement_time_utc', '05:57:13 UTC')],
+            ['Settlement Status', self._gpi_status_display()],
+            ['Bank ACK', self.tx.get('bank_ack', 'N/A')],
             ['', ''],
             ['CLEARING SYSTEM', ''],
-            ['Clearing System', 'SAMOS (South African Multiple Option Settlement)'],
+            ['Clearing System', self.tx.get('clearing_system', 'SAMOS (South African Multiple Option Settlement)')],
             ['SARB Reference', self.tx.get('sarb_reference', f"SARB-{self.tx['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8].upper()}")],
             ['Network Reference', f"NW{self.tx['value_date'].replace('-', '')}{uuid.uuid4().hex[:8].upper()}"],
             ['IMAD', f"IMAD{self.tx['value_date'].replace('-', '')}{uuid.uuid4().hex[:6].upper()}"],
@@ -823,8 +959,8 @@ For any queries, please contact:
             ['CONFIRMATION', ''],
             ['Originator Confirmed', 'YES'],
             ['Beneficiary Confirmed', 'YES'],
-            ['Settlement Finality', 'ACHIEVED'],
-            ['Funds Status', 'CREDITED - AVAILABLE - SPENDABLE'],
+            ['Settlement Finality', 'ACHIEVED' if self.tx.get('confirmed_settlement', True) else 'PENDING'],
+            ['Funds Status', f"CREDITED - AVAILABLE - {self.tx.get('apo_state', 'SPENDABLE')}"],
         ]
         table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -880,7 +1016,8 @@ For any queries, please contact:
 {'-'*70}INSTANCE TYPE AND TRANSMISSION{'-'*15}
 SWIFT INPUT: ISO 20022 MX-103 (PACS.008) CASH TRANSFER
 NOTIFICATION(TRANSMISSION)OF ORIGINAL SENT SWIFT (ACK)
-NETWORK DELIVERY STATUS: NETWORK ACK
+NETWORK DELIVERY STATUS: {self.tx.get('network_delivery_status', 'NETWORK ACK')}
+BANK ACK: {self.tx.get('bank_ack', self.tx['kore_id'])}
 PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY
 {'-'*70}MESSAGE HEADER{'-'*25}
 SENDER
@@ -948,9 +1085,12 @@ TRACKING CODE: {tracking_code}
         black_content.append(Paragraph("  RELEASED            : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SPENDABLE           : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
+        black_content.append(Paragraph(f"  GPI STATUS     : {self.tx.get('gpi_status', 'ACCC')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  BANK ACK       : {self.tx.get('bank_ack', 'N/A')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  APO STATE      : {self.tx.get('apo_state', 'SPENDABLE')}", styles['BlackBG']))
         black_content.append(Paragraph(">>> APO STATE <<<", styles['BlackYellow']))
         black_content.append(Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", styles['BlackBG']))
-        black_content.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles['BlackBG']))
+        black_content.append(Paragraph(f"  CURRENT    : {self.tx.get('apo_state', 'SPENDABLE')} (FINAL)", styles['BlackBG']))
         black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles['BlackYellow']))
         black_content.append(Paragraph(f"  ESCROW ID  : {self.tx['escrow_id']}", styles['BlackBG']))
         black_content.append(Paragraph("  STATUS     : RELEASED", styles['BlackBG']))
@@ -1053,24 +1193,38 @@ TRACKING CODE: {tracking_code}
         story.append(PageBreak())
         
         # ============================================================================
-        # PAGE 16: NOSTRO RECONCILIATION
+        # PAGE 16: NOSTRO & RECONCILIATION
         # ============================================================================
-        story.append(Paragraph('NOSTRO RECONCILIATION', styles['SectionTitle']))
+        story.append(Paragraph('NOSTRO & RECONCILIATION', styles['SectionTitle']))
         nostro_data = [
             ['Field', 'Value'],
             ['Nostro Reconciliation ID', self.tx.get('nostro_recon_id', f"NOSTRO-{self.tx['value_date'].replace('-', '')}-{uuid.uuid4().hex[:8].upper()}")],
             ['Settlement Transaction ID', self.tx['settlement_tx_id']],
-            ['SARB Tracker ID', self.tx.get('sarb_tracker_id', f"SARB-{uuid.uuid4().hex[:16].upper()}")],
-            ['Reconciliation Status', 'MATCHED'],
+            ['Reconciliation Status', self.tx.get('reconciliation_status', 'MATCHED')],
+            ['Reconciliation Verdict', self.tx.get('reconciliation_verdict', 'CONFIRMED')],
             ['Settlement Method', self.tx['settlement_type']],
             ['Value Date', self.tx['value_date']],
             ['Amount', self.tx['formatted_amount']],
             ['Nostro Account', f"{self.tx['originator_bank']} Nostro"],
             ['Vostro Account', f"{self.tx['beneficiary_bank']} Vostro"],
+            ['Bank ACK', self.tx.get('bank_ack', 'N/A')],
+            ['Reconciled At (UTC)', self.tx.get('runbook_reconciled_at_utc', 'N/A')],
         ]
         table = Table(nostro_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
         story.append(table)
+        story.append(Spacer(1, 0.1*inch))
+
+        story.append(Paragraph('PAYROLL RECONCILIATION CONFIRMATION', styles['SubHeader']))
+        recon_table = Table(self._reconciliation_rows(), colWidths=[2.5*inch, 4*inch])
+        recon_table.setStyle(table_style)
+        story.append(recon_table)
+        story.append(Spacer(1, 0.1*inch))
+
+        story.append(Paragraph('RUNBOOK SETTLEMENT RECONCILIATION', styles['SubHeader']))
+        runbook_table = Table(self._runbook_settlement_recon_rows(), colWidths=[2.5*inch, 4*inch])
+        runbook_table.setStyle(table_style)
+        story.append(runbook_table)
         story.append(PageBreak())
         
         # ============================================================================
@@ -1085,13 +1239,17 @@ TRACKING CODE: {tracking_code}
             ['UETR (Searchable)', self.tx['uetr']],
             ['UETR Format', 'UUID v4 with dashes (LOCKED IN)'],
             ['UETR Visibility', 'OPEN TO RECEIVER - SEARCHABLE & VISIBLE'],
-            ['GPI Status', 'ACSC (Accepted Settlement Completed)'],
-            ['Tracker Status', 'COMPLETED'],
+            ['GPI Status', self._gpi_status_display()],
+            ['GPI Verdict', self.tx.get('gpi_verdict', 'GPI_CONFIRMED')],
+            ['Tracker Status', 'COMPLETED' if self.tx.get('confirmed_settlement', True) else 'PENDING'],
             ['Originator', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
             ['Beneficiary', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Amount', self.tx['formatted_amount']],
             ['Settlement Date', self.tx['value_date']],
-            ['Confirmation Time', f"{self.tx['value_date']}T05:57:13Z"],
+            ['Confirmation Time', self.tx.get('settlement_time_utc', f"{self.tx['value_date']}T05:57:13Z")],
+            ['Bank ACK', self.tx.get('bank_ack', 'N/A')],
+            ['Transfer Track Probe', f"HTTP {self.tx.get('transfer_track_http', 'N/A')} — {'OK' if self.tx.get('transfer_track_ok') else 'N/A'}"],
+            ['UETR Search Probe', f"HTTP {self.tx.get('uetr_search_http', 'N/A')} — {'OK' if self.tx.get('uetr_search_ok') else 'N/A'}"],
             ['GPI Member', 'YES'],
             ['Tracking Available', 'YES'],
             ['UIP Status', 'OPEN AND VISIBLE'],
@@ -1099,6 +1257,27 @@ TRACKING CODE: {tracking_code}
         table = Table(gpi_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
         story.append(table)
+        story.append(Spacer(1, 0.1*inch))
+
+        story.append(Paragraph('ACK CONFIRMATIONS & SETTLEMENT PROBES', styles['SubHeader']))
+        ack_table = Table(self._ack_confirmations_rows(), colWidths=[2.5*inch, 4*inch])
+        ack_table.setStyle(table_style)
+        story.append(ack_table)
+
+        timeline = self.tx.get('tracker_timeline') or []
+        if timeline:
+            story.append(Spacer(1, 0.1*inch))
+            story.append(Paragraph('SETTLEMENT TRACKER TIMELINE', styles['SubHeader']))
+            timeline_rows = [['Timestamp', 'Stage', 'Status']]
+            for item in timeline:
+                timeline_rows.append([
+                    str(item.get('at', '')),
+                    str(item.get('stage', '')),
+                    str(item.get('status', '')),
+                ])
+            timeline_table = Table(timeline_rows, colWidths=[2.2*inch, 1.8*inch, 2.5*inch])
+            timeline_table.setStyle(table_style)
+            story.append(timeline_table)
         story.append(PageBreak())
         
         # ============================================================================

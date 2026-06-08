@@ -200,9 +200,18 @@ async function handleMcpHttpRequest(
   res: Response
 ): Promise<void> {
   const sessionId = req.header('mcp-session-id');
+  const isInitialize = req.method === 'POST' && isInitializeRequestBody(req.body);
   let session: StatefulMcpSession | undefined;
 
   if (sessionId) {
+    if (isInitialize) {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: 'Invalid Request: initialize is only allowed without Mcp-Session-Id' },
+        id: null,
+      });
+      return;
+    }
     session = sessions.get(sessionId);
     if (!session) {
       res.status(404).json({
@@ -212,7 +221,7 @@ async function handleMcpHttpRequest(
       });
       return;
     }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+  } else if (isInitialize) {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
@@ -241,7 +250,20 @@ async function handleMcpHttpRequest(
     return;
   }
 
-  await session.transport.handleRequest(req, res, req.body);
+  try {
+    await session.transport.handleRequest(req, res, req.body);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes('Already connected to a transport')) {
+      res.status(400).json({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: 'Invalid Request: session is already initialized' },
+        id: null,
+      });
+      return;
+    }
+    throw err;
+  }
 }
 
 const app = express();
@@ -251,6 +273,45 @@ app.get('/readyz', (_req, res) => {
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 
+function ensureStreamableMcpAcceptHeader(req: Request): void {
+  const rawAccept = req.headers['accept'];
+  const values = Array.isArray(rawAccept)
+    ? rawAccept.flatMap((value) => value.split(','))
+    : typeof rawAccept === 'string'
+      ? rawAccept.split(',')
+      : [];
+
+  const normalized = values
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+
+  const hasJson = normalized.some((value) => value.includes('application/json'));
+  const hasEventStream = normalized.some((value) => value.includes('text/event-stream'));
+
+  if (hasJson && hasEventStream) {
+    return;
+  }
+
+  const merged = Array.from(new Set([...values.map((value) => value.trim()).filter(Boolean), 'application/json', 'text/event-stream']));
+  const normalizedAccept = merged.join(', ');
+
+  req.headers['accept'] = normalizedAccept;
+
+  const rawHeaders = req.rawHeaders;
+  let acceptPatched = false;
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    if (rawHeaders[i]?.toLowerCase() === 'accept') {
+      rawHeaders[i + 1] = normalizedAccept;
+      acceptPatched = true;
+      break;
+    }
+  }
+
+  if (!acceptPatched) {
+    rawHeaders.push('accept', normalizedAccept);
+  }
+}
+
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
@@ -258,6 +319,7 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
+        ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         next(err);

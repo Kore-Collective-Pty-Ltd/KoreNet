@@ -1,38 +1,22 @@
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Moq;
 using KoreNet.Config.Options;
 using KoreNet.Common.Enums;
-using KoreNet.Shared.Teams.Interfaces;
-using KoreNet.Teams.Services;
 using Xunit;
 
 namespace KoreNet.Teams.Tests.Services;
 
 public class ApprovalServiceTests
 {
-    private readonly Mock<ITeamsClient> _teamsClientMock;
-    private readonly Mock<ITeamsMessageComposer> _messageComposerMock;
-    private readonly Mock<IAdaptiveCardFactory> _cardFactoryMock;
-    private readonly Mock<IAuditWriter> _auditWriterMock;
-    private readonly Mock<ILogger<ApprovalService>> _loggerMock;
     private readonly TeamsOptions _options;
 
     public ApprovalServiceTests()
     {
-        _teamsClientMock = new Mock<ITeamsClient>();
-        _messageComposerMock = new Mock<ITeamsMessageComposer>();
-        _cardFactoryMock = new Mock<IAdaptiveCardFactory>();
-        _auditWriterMock = new Mock<IAuditWriter>();
-        _loggerMock = new Mock<ILogger<ApprovalService>>();
-
         _options = new TeamsOptions
         {
-            Approval = new TeamsApprovalOptions
+            ApprovalPolicy = new TeamsApprovalPolicyOptions
             {
                 RequiredApprovers = 2,
-                RequiredGroups = new List<string> { "Treasury Exec Approvers", "Compliance Exec Approvers" },
-                ExpirationMinutes = 60
+                RequiredGroups = new[] { "Treasury Exec Approvers", "Compliance Exec Approvers" },
+                ExpirationHours = 1
             }
         };
     }
@@ -40,14 +24,14 @@ public class ApprovalServiceTests
     [Fact]
     public void RequiresDualApproval_TwoApproversRequired()
     {
-        Assert.Equal(2, _options.Approval.RequiredApprovers);
+        Assert.Equal(2, _options.ApprovalPolicy.RequiredApprovers);
     }
 
     [Fact]
     public void RequiresDualApproval_TreasuryAndComplianceGroups()
     {
-        Assert.Contains("Treasury Exec Approvers", _options.Approval.RequiredGroups);
-        Assert.Contains("Compliance Exec Approvers", _options.Approval.RequiredGroups);
+        Assert.Contains("Treasury Exec Approvers", _options.ApprovalPolicy.RequiredGroups);
+        Assert.Contains("Compliance Exec Approvers", _options.ApprovalPolicy.RequiredGroups);
     }
 
     [Fact]
@@ -59,7 +43,7 @@ public class ApprovalServiceTests
             ("Treasury Exec Approvers", TeamsApprovalDecision.Approve)
         };
 
-        var isComplete = CheckApprovalComplete(decisions, _options.Approval.RequiredGroups);
+        var isComplete = CheckApprovalComplete(decisions, _options.ApprovalPolicy.RequiredGroups);
         Assert.False(isComplete);
     }
 
@@ -72,7 +56,7 @@ public class ApprovalServiceTests
             ("Compliance Exec Approvers", TeamsApprovalDecision.Approve)
         };
 
-        var isComplete = CheckApprovalComplete(decisions, _options.Approval.RequiredGroups);
+        var isComplete = CheckApprovalComplete(decisions, _options.ApprovalPolicy.RequiredGroups);
         Assert.False(isComplete);
     }
 
@@ -86,7 +70,7 @@ public class ApprovalServiceTests
             ("Compliance Exec Approvers", TeamsApprovalDecision.Approve)
         };
 
-        var isComplete = CheckApprovalComplete(decisions, _options.Approval.RequiredGroups);
+        var isComplete = CheckApprovalComplete(decisions, _options.ApprovalPolicy.RequiredGroups);
         Assert.True(isComplete);
     }
 
@@ -161,7 +145,7 @@ public class ApprovalServiceTests
 
     private static bool CheckApprovalComplete(
         List<(string Group, TeamsApprovalDecision Decision)> decisions,
-        List<string> requiredGroups)
+        IEnumerable<string> requiredGroups)
     {
         var approvedGroups = decisions
             .Where(d => d.Decision == TeamsApprovalDecision.Approve)

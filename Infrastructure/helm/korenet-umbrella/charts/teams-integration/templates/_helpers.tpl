@@ -51,6 +51,24 @@ app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
 {{- end }}
 
 {{/*
+Key Vault CSI user-assigned identity (must match cluster KV accessor; korenet-deploy SA).
+*/}}
+{{- define "teams-integration.kvClientId" -}}
+{{- ((.Values.global | default dict).workloadIdentity | default dict).clientId | default .Values.botAgents.secretProvider.clientID | default "71ab2b92-a0c1-4c66-a3c7-868df99a822b" -}}
+{{- end }}
+
+{{/*
+Key Vault secret name for a Teams bot password (benjii uses legacy teams-benjii-secret).
+*/}}
+{{- define "teams-integration.botKvSecretName" -}}
+{{- if eq .slug "benjii" -}}
+teams-benjii-secret
+{{- else -}}
+teams-bot-{{ .slug }}-secret
+{{- end -}}
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "teams-integration.serviceAccountName" -}}

@@ -1,4 +1,4 @@
-# Overlay for AKS korenet namespace - fleet SAIB CSI + 37-agent bot registry.
+# Overlay for AKS korenet namespace - fleet SAIB CSI + 43-agent bot registry.
 # Use with values-botagents-fleet.generated.yaml (regenerate via Scripts/generate_teams_botagents_from_registry.py).
 global:
   workloadIdentity:
@@ -6,7 +6,7 @@ global:
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: fleet-comms-20260518
+  tag: sov-full-remediation-20260525c
   pullPolicy: Always
 ingress:
   enabled: true

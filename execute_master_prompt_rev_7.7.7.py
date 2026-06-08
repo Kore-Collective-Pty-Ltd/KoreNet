@@ -26,9 +26,15 @@ import requests
 from requests.exceptions import RequestException
 
 # Configuration
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/")
 LICK_SECRET = os.getenv("LICK_SECRET_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET_KEY", os.environ["JWT_SECRET"])
+JWT_SECRET = (
+    os.getenv("JWT_SECRET_KEY")
+    or os.getenv("KORENET_JWT_SECRET")
+    or os.getenv("JWT__SecretKey")
+    or os.getenv("JwtValidation__SecretKey")
+    or os.getenv("JWT_SECRET")
+)
 
 # REV 7.7.7 Constants
 CURRENT_REVISION = "7.7.7"
@@ -91,32 +97,20 @@ def generate_lick_signature(payload: str, timestamp: int) -> str:
 
 
 def generate_jwt_token() -> str:
-    """Generate superadmin JWT token for internal operations"""
+    """Generate production-compatible service JWT (matches go-live runbook pattern)."""
     import base64
 
-    header = {"alg": "HS256", "typ": "JWT"}
-    payload = {
-        "sub": "master-prompt-executor",
-        "iss": "korenet-master-prompt-7.7.7",
-        "aud": "korenet-api",
-        "exp": int(time.time()) + 3600,
-        "iat": int(time.time()),
-        "roles": ["superadmin", "treasury_commander", "gbcc_authority"],
-        "permissions": [
-            "vault:create",
-            "vault:read",
-            "vault:update",
-            "transfer:execute",
-            "transfer:approve",
-            "blockchain:production",
-            "sentinel:enforce",
-            "authority:revoke",
-            "authority:register",
-        ],
-        "principal": SOVEREIGN_PRINCIPAL,
-        "revision": CURRENT_REVISION,
-        "superadminOverride": True,
-    }
+    secret = JWT_SECRET
+    if not secret:
+        raise RuntimeError(
+            "No JWT secret in environment. Set JWT_SECRET, JWT__SecretKey, or KORENET_JWT_SECRET."
+        )
+
+    issuer = os.getenv("JwtValidation__Issuer") or os.getenv("JWT__Issuer") or "korenet.cloud"
+    audience = (
+        os.getenv("JwtValidation__Audience") or os.getenv("JWT__Audience") or "api.korenet.cloud"
+    )
+    now = int(time.time())
 
     def b64_encode(data: dict) -> str:
         return (
@@ -125,16 +119,29 @@ def generate_jwt_token() -> str:
             .decode()
         )
 
-    unsigned = f"{b64_encode(header)}.{b64_encode(payload)}"
+    kid = hashlib.sha256(secret.encode("utf-8")).digest()[:8]
+    kid_b64 = base64.urlsafe_b64encode(kid).rstrip(b"=").decode()
+    header = {"alg": "HS256", "typ": "JWT", "kid": kid_b64}
+    payload = {
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "master-prompt-executor",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "master-prompt-executor",
+        "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": "superadmin",
+        "service": "master-prompt",
+        "auth_time": str(now),
+        "iat": now,
+        "nbf": now,
+        "exp": now + 3600,
+        "iss": issuer,
+        "aud": audience,
+    }
 
-    secret = JWT_SECRET if JWT_SECRET else "korenet-jwt-internal-7.7.7"
+    unsigned = f"{b64_encode(header)}.{b64_encode(payload)}"
     signature = hmac.new(
-        (secret or "fallback-key").encode("utf-8"),
-        unsigned.encode("utf-8"),
+        secret.encode("utf-8"),
+        unsigned.encode("ascii"),
         hashlib.sha256,
     ).digest()
     sig_b64 = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
-
     return f"{unsigned}.{sig_b64}"
 
 
@@ -174,25 +181,45 @@ def api_call(
         else:
             return {"success": False, "error": f"Unsupported method: {method}"}
 
-        try:
-            response.raise_for_status()
-        except Exception:
-            pass  # Graceful handling of HTTP errors
+        body: Any = {}
+        if response.text:
+            try:
+                body = response.json()
+            except json.JSONDecodeError:
+                body = {"raw": response.text[:1000]}
+
+        http_ok = 200 <= response.status_code < 300
+        payload_ok = True
+        if isinstance(body, dict) and "success" in body:
+            payload_ok = bool(body.get("success"))
+
+        success = http_ok and payload_ok
+        error = None
+        if not http_ok:
+            error = body.get("error") if isinstance(body, dict) else response.text[:500]
+            if not error:
+                error = f"HTTP {response.status_code}"
+
         return {
-            "success": True,
-            "data": response.json() if response.text else {},
+            "success": success,
+            "data": body,
             "status_code": response.status_code,
+            "error": error,
         }
 
     except RequestException as e:
+        status_code = None
+        detail = str(e)
+        if getattr(e, "response", None) is not None:
+            status_code = e.response.status_code
+            try:
+                detail = e.response.text[:500]
+            except Exception:
+                pass
         return {
             "success": False,
-            "error": str(e),
-            "status_code": (
-                getattr(e.response, "status_code", None)
-                if hasattr(e, "response")
-                else None
-            ),
+            "error": detail,
+            "status_code": status_code,
         }
 
 
@@ -227,68 +254,38 @@ def log_operation(
 
 
 def issue_go_live_notices() -> Dict[str, Any]:
-    """Issue Go-Live notices to all 14 supported banks"""
+    """Issue Go-Live notices to all supported banks (single API call)."""
     print("\n" + "=" * 80)
-    print("OPERATION 1: ISSUING GO-LIVE NOTICES TO ALL 14 BANKS")
+    print("OPERATION 1: ISSUING GO-LIVE NOTICES TO ALL BANKS")
     print("=" * 80)
 
-    results = {
+    result = api_call("POST", "/KoreNationMasterPrompt/phase3/issue-all-golive-notices", {}, timeout=120)
+    notices = result.get("data") if isinstance(result.get("data"), list) else []
+
+    outcome = {
         "operation": "ISSUE_GO_LIVE_NOTICES",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "revision": CURRENT_REVISION,
-        "banks_notified": [],
+        "banks_notified": [
+            {
+                "bank": n.get("bankCode"),
+                "noticeId": n.get("noticeId"),
+                "success": n.get("success", True),
+            }
+            for n in notices
+            if isinstance(n, dict)
+        ],
         "banks_failed": [],
-        "total_banks": len(SUPPORTED_BANKS),
+        "total_banks": len(notices) if notices else len(SUPPORTED_BANKS),
+        "success": result.get("success", False),
+        "status_code": result.get("status_code"),
+        "error": result.get("error"),
     }
+    outcome["banks_notified_count"] = len(outcome["banks_notified"])
+    outcome["banks_failed_count"] = 0 if outcome["success"] else 1
 
-    for bank in SUPPORTED_BANKS:
-        print(f"\nIssuing Go-Live notice to {bank}...")
-
-        notice_data = {
-            "bankCode": bank,
-            "bankSwift": BANK_SWIFT_CODES.get(bank, ""),
-            "noticeType": "GO_LIVE",
-            "revision": CURRENT_REVISION,
-            "sovereignPrincipal": SOVEREIGN_PRINCIPAL,
-            "treasuryCommander": TREASURY_COMMANDER,
-            "confirmationDeadlineHours": 24,
-            "effectiveImmediately": True,
-            "authorityAddendum": {
-                "revisionSupersedes": "ALL_PRIOR",
-                "ledgerConvergenceRequired": True,
-                "sentinelEnforcementActive": True,
-                "gbccAuthorityBound": True,
-            },
-            "requestedBy": SOVEREIGN_PRINCIPAL,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
-        result = api_call("POST", "/KoreNationMasterPrompt/go-live-notice", notice_data)
-
-        if result.get("success"):
-            results["banks_notified"].append(
-                {
-                    "bank": bank,
-                    "swift": BANK_SWIFT_CODES.get(bank, ""),
-                    "noticeId": result.get("data", {}).get(
-                        "noticeId", f"NOTICE-{bank}-{uuid.uuid4().hex[:8]}"
-                    ),
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
-            )
-            print(f"  [OK] Go-Live notice issued to {bank}")
-        else:
-            results["banks_failed"].append(
-                {"bank": bank, "error": result.get("error", "Unknown error")}
-            )
-            print(f"  [FAILED] {bank}: {result.get('error', 'Unknown error')}")
-
-    results["success"] = len(results["banks_failed"]) == 0
-    results["banks_notified_count"] = len(results["banks_notified"])
-    results["banks_failed_count"] = len(results["banks_failed"])
-
-    log_operation("GO_LIVE_NOTICES", {"success": results["success"]}, results)
-    return results
+    log_operation("GO_LIVE_NOTICES", result, outcome)
+    return outcome
 
 
 # ============================================================================
@@ -304,38 +301,18 @@ def trigger_sentinel_enforcement_4b() -> Dict[str, Any]:
 
     # Transaction details for 4B to BW Maiden
     transaction_data = {
-        "koreId": f"KORE-4B-BWMAIDEN-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
-        "uetr": str(uuid.uuid4()),
-        "amount": 4000000000.00,  # 4 Billion
-        "currency": "USD",
-        "beneficiary": {
-            "name": "Bryan Wayne Maiden",
-            "identifier": SOVEREIGN_PRINCIPAL,
-        },
-        "triggerType": "LEDGER_CONVERGENCE_ENFORCEMENT",
-        "triggerReason": "Force convergence to SPENDABLE state per REV 7.7.7",
-        "enforcementLevel": "IMMEDIATE",
-        "escalationTier": "TIER_3_COMPLIANCE",
-        "requestedBy": SOVEREIGN_PRINCIPAL,
-        "revision": CURRENT_REVISION,
-        "sentinelMode": "LIVE",
-        "forceConvergence": True,
-        "targetState": "SPENDABLE",
-        "bypassHolds": True,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "RequestedBy": SOVEREIGN_PRINCIPAL,
+        "EnableTriggers": True,
+        "AutoEscalate": True,
     }
 
-    print(f"\nTransaction Details:")
-    print(f"  KoreID: {transaction_data['koreId']}")
-    print(f"  UETR: {transaction_data.get('uetr', '')}")
-    print(
-        f"  Amount: ${transaction_data['amount']:,.2f} {transaction_data['currency']}"
-    )
-    print(f"  Beneficiary: {transaction_data['beneficiary']['name']}")
-    print(f"  Target State: {transaction_data['targetState']}")
+    print("\nSentinel enforcement configuration:")
+    print(f"  RequestedBy: {SOVEREIGN_PRINCIPAL}")
+    print(f"  EnableTriggers: True")
+    print(f"  AutoEscalate: True")
 
     result = api_call(
-        "POST", "/KoreNationMasterPrompt/sentinel-enforcement", transaction_data
+        "POST", "/KoreNationMasterPrompt/phase4/sentinel-enforcement", transaction_data, timeout=120
     )
 
     enforcement_result = {
@@ -367,48 +344,18 @@ def execute_master_prompt_fnb() -> Dict[str, Any]:
     print("=" * 80)
 
     fnb_execution_data = {
-        "requestedBy": SOVEREIGN_PRINCIPAL,
-        "targetBank": "FNB",
-        "targetBankSwift": "FNBSZAJJ",
-        "revision": CURRENT_REVISION,
-        "forceConvergence": True,
-        "phases": {
-            "authorityLock": True,
-            "ledgerConvergence": True,
-            "notifications": True,
-            "sentinelEnforcement": True,
-        },
-        "fnbSpecificConfig": {
-            "riskClass": "HIGH",
-            "slaPostingMax": "6h",
-            "earlyEscalation": True,
-            "escalationTimeline": [
-                {"hours": 2, "action": "OPS_MONITOR"},
-                {"hours": 6, "action": "FORCE_WITHDRAWAL_PREP"},
-                {"hours": 12, "action": "ROUTE_DOWNGRADE"},
-                {
-                    "hours": 24,
-                    "action": "GENERATE_REGULATOR_PACK",
-                    "regulators": ["SARB", "FSCA"],
-                },
-            ],
-            "diversionEmphasis": [
-                "HOGAN_SUSPENSE_CORE_LEDGER_MISMATCH",
-                "VISIBILITY_NOT_POSTING_BREACH",
-            ],
-            "defaultAction": "EXECUTE_WITHDRAWAL_ON_SLA_BREACH",
-        },
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "RequestedBy": SOVEREIGN_PRINCIPAL,
+        "ForceConvergence": True,
     }
 
-    print(f"\nFNB Execution Configuration:")
-    print(f"  Bank: FNB (FNBSZAJJ)")
-    print(f"  Risk Class: HIGH")
-    print(f"  SLA Posting Max: 6 hours")
-    print(f"  Early Escalation: ENABLED")
-    print(f"  Default Action: EXECUTE_WITHDRAWAL_ON_SLA_BREACH")
+    print(f"\nMaster Prompt execution:")
+    print(f"  RequestedBy: {SOVEREIGN_PRINCIPAL}")
+    print(f"  ForceConvergence: True")
+    print(f"  Phases: Authority Lock -> Ledger -> Notifications -> Sentinel")
 
-    result = api_call("POST", "/KoreNationMasterPrompt/execute", fnb_execution_data)
+    result = api_call(
+        "POST", "/KoreNationMasterPrompt/execute", fnb_execution_data, timeout=300
+    )
 
     fnb_result = {
         "operation": "MASTER_PROMPT_FNB",
@@ -459,19 +406,9 @@ def revoke_legacy_authority() -> Dict[str, Any]:
     ]
 
     revocation_data = {
-        "revokeAll": True,
-        "legacySystems": legacy_systems,
-        "newAuthority": {
-            "revision": CURRENT_REVISION,
-            "sovereignPrincipal": SOVEREIGN_PRINCIPAL,
-            "treasuryCommander": TREASURY_COMMANDER,
-            "gbccAuthority": GBCC_AUTHORITY,
-        },
-        "invalidateCachedMandates": True,
-        "invalidatePriorRevisions": True,
-        "effectiveImmediately": True,
-        "requestedBy": SOVEREIGN_PRINCIPAL,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "RequestedBy": SOVEREIGN_PRINCIPAL,
+        "ForceRevocation": True,
+        "TargetSystems": legacy_systems,
     }
 
     print(f"\nRevoking authority from {len(legacy_systems)} legacy systems:")
@@ -479,7 +416,7 @@ def revoke_legacy_authority() -> Dict[str, Any]:
         print(f"  - {system}")
 
     result = api_call(
-        "POST", "/KoreNationMasterPrompt/revoke-legacy-authority", revocation_data
+        "POST", "/KoreNationMasterPrompt/phase5/revoke-legacy-authority", revocation_data
     )
 
     revocation_result = {
@@ -513,50 +450,17 @@ def promote_korenet_single_source_of_truth() -> Dict[str, Any]:
     print("=" * 80)
 
     promotion_data = {
-        "declaration": "KORENET_SINGLE_SOURCE_OF_TRUTH",
-        "revision": CURRENT_REVISION,
-        "effectiveDate": datetime.now(timezone.utc).isoformat(),
-        "sovereignPrincipal": SOVEREIGN_PRINCIPAL,
-        "treasuryCommander": TREASURY_COMMANDER,
-        "gbccAuthority": GBCC_AUTHORITY,
-        "truthSystems": {
-            "primaryLedger": "KoreLedger",
-            "universalLiquidityLedger": "ULL",
-            "settlementTruth": "SentinelEnforcement",
-            "complianceTruth": "GBCCAuthority",
-            "auditTruth": "KoreAuditTrail",
-        },
-        "subordinateSystems": [
-            "ALL_BANK_INTERNAL_LEDGERS",
-            "ALL_EXTERNAL_RECONCILIATION_SYSTEMS",
-            "ALL_LEGACY_TREASURY_SYSTEMS",
-            "ALL_PRIOR_AUTHORITY_CHAINS",
-        ],
-        "truthPrinciples": [
-            "SETTLEMENT_TRUTH_IS_STATE_DRIVEN_NOT_CALENDAR_DRIVEN",
-            "ONCE_PROVEN_DELAY_BECOMES_INSTITUTIONAL_LIABILITY",
-            "ECONOMIC_REALITY_SUPERSEDES_UI_STATE",
-            "KORENET_LEDGER_STATE_IS_AUTHORITATIVE",
-            "BANK_REPORTED_STATE_IS_SUBORDINATE",
-        ],
-        "enforcementMode": "ACTIVE",
-        "requestedBy": SOVEREIGN_PRINCIPAL,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "RequestedBy": SOVEREIGN_PRINCIPAL,
+        "BroadcastToAllSystems": True,
     }
 
-    print(f"\nPromoting KoreNet as Single Source of Truth:")
-    print(f"  Primary Ledger: KoreLedger")
-    print(f"  Universal Liquidity Ledger: ULL")
-    print(f"  Settlement Truth: SentinelEnforcement")
-    print(f"  Compliance Truth: GBCCAuthority")
-    print(f"  Enforcement Mode: ACTIVE")
-
-    print(f"\nTruth Principles:")
-    for principle in promotion_data["truthPrinciples"]:
-        print(f"  - {principle}")
+    print("\nPromoting KoreNet as Single Source of Truth:")
+    print("  BroadcastToAllSystems: True")
 
     result = api_call(
-        "POST", "/KoreNationMasterPrompt/promote-single-source-of-truth", promotion_data
+        "POST",
+        "/KoreNationMasterPrompt/phase6/promote-single-source-of-truth",
+        promotion_data,
     )
 
     promotion_result = {
@@ -568,9 +472,6 @@ def promote_korenet_single_source_of_truth() -> Dict[str, Any]:
             "promotionId", f"SSOT-{uuid.uuid4().hex[:12]}"
         ),
         "success": result.get("success", False),
-        "truthSystems": promotion_data["truthSystems"],
-        "subordinateSystems": promotion_data["subordinateSystems"],
-        "truthPrinciples": promotion_data["truthPrinciples"],
         "response": result.get("data", {}),
         "error": result.get("error") if not result.get("success") else None,
     }
@@ -671,6 +572,16 @@ def main():
     # Operation 5: Promote KoreNet as Single Source of Truth
     results["promoteSingleSource"] = promote_korenet_single_source_of_truth()
 
+    # Final status check
+    status_result = api_call("GET", "/KoreNationMasterPrompt/status")
+    results["status"] = {
+        "success": status_result.get("success", False),
+        "authorityLocked": (status_result.get("data") or {}).get("authorityLocked"),
+        "currentAuthority": (status_result.get("data") or {}).get("currentAuthority"),
+        "response": status_result.get("data", {}),
+        "error": status_result.get("error"),
+    }
+
     # Generate and print report
     report = generate_execution_report(results)
     print(report)
@@ -689,6 +600,7 @@ def main():
             results.get("masterPromptFnb", {}).get("success", False),
             results.get("revokeLegacy", {}).get("success", False),
             results.get("promoteSingleSource", {}).get("success", False),
+            results.get("status", {}).get("success", False),
         ]
     )
 

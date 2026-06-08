@@ -105,7 +105,7 @@ function Show-ExecutionPlan {
     Write-Host "  ✓ Post-Phase-3: Ingress count stable + routing correctness"
     Write-Host ""
     Write-Host "RISK MITIGATION:"
-    Write-Host "  • Parallelism: 20 workers (batch size 10-20 per phase)"
+    Write-Host "  • Parallelism: 20 workers (batch size 20 per phase)"
     Write-Host "  • Rollback: kubectl rollout undo for any failed deployment"
     Write-Host "  • Audit Trail: All changes recorded via --record"
     Write-Host "  • Health Checks: Pod readiness + endpoint verification"
