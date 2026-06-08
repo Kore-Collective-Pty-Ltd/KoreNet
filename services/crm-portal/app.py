@@ -5417,6 +5417,14 @@ def run_payroll():
                         purpose_code=purpose_code,
                     )
 
+                payment_status = (
+                    "PENDING"
+                    if dry_run
+                    else _normalize_payroll_payment_status(
+                        None, dispatch_status=dispatch_status
+                    )
+                )
+
                 # â”€â”€ Step 2: Create payment record after route audit is logged â”€â”€â”€â”€
                 if not dry_run:
                     await conn.execute(
@@ -5426,12 +5434,16 @@ def run_payroll():
                             wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,
                             payslip_template, from_account, to_account,
                             sovereign_registration_number)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
                            ON CONFLICT (payment_ref) DO UPDATE
                            SET beneficiary_id = EXCLUDED.beneficiary_id,
                                amount = EXCLUDED.amount,
                                currency = EXCLUDED.currency,
-                               status = 'PENDING',
+                               status = CASE
+                                   WHEN crm_payments.status IN ('SETTLED','COMPLETED','CONFIRMED')
+                                   THEN crm_payments.status
+                                   ELSE EXCLUDED.status
+                               END,
                                payment_type = EXCLUDED.payment_type,
                                value_date = EXCLUDED.value_date,
                                narrative = EXCLUDED.narrative,
@@ -5450,6 +5462,7 @@ def run_payroll():
                         ben_uuid,
                         amount,
                         currency,
+                        payment_status,
                         route["payment_type"],
                         value_date,
                         narrative,
@@ -5464,6 +5477,14 @@ def run_payroll():
                         to_account,
                         sovereign_reg,
                     )
+                    if payment_status in _PAYROLL_TERMINAL_STATUSES:
+                        await conn.execute(
+                            """UPDATE crm_payments
+                                  SET settlement_date = COALESCE(settlement_date, CURRENT_DATE),
+                                      updated_at = NOW()
+                                WHERE payment_ref = $1""",
+                            payment_ref,
+                        )
 
                 mirror_tx_hash = None
                 if payment_mirroring:
@@ -5518,6 +5539,7 @@ def run_payroll():
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
                         "dispatch_status": dispatch_status,
+                        "payment_status": payment_status,
                         "purpose_code": purpose_code,
                         "from_account": from_account,
                         "to_account": _mask_account_number(to_account),
@@ -5690,6 +5712,134 @@ def run_payroll():
         )
 
 
+_PAYROLL_TERMINAL_STATUSES = frozenset({"SETTLED", "COMPLETED", "CONFIRMED"})
+_PAYROLL_SETTLED_SOURCES = frozenset(
+    {
+        "SETTLED",
+        "COMPLETED",
+        "CONFIRMED",
+        "ACCC",
+        "ACSC",
+        "POSTED",
+        "MATCHED",
+        "READY",
+        "EXECUTED",
+        "EXECUTED_VIA_GFO_777",
+        "SENT",
+        "DISPATCHED",
+        "EFT_AUDITED",
+        "LOGGED_ONLY",
+    }
+)
+_PAYROLL_FAILED_SOURCES = frozenset(
+    {"REJECTED", "FAILED", "DISPATCH_FAILED", "UNMATCHED", "ERROR"}
+)
+
+
+def _normalize_payroll_payment_status(
+    raw: str | None, *, dispatch_status: str | None = None
+) -> str:
+    """Map sovereign dispatch / reconciliation labels to crm_payments.status."""
+    token = str(raw or dispatch_status or "").strip().upper()
+    if token in _PAYROLL_SETTLED_SOURCES or token.startswith("ACK"):
+        return "SETTLED"
+    if token in _PAYROLL_FAILED_SOURCES:
+        return "FAILED"
+    if token in ("PENDING", "DRY_RUN", "SENT_AWAITING_ACK", ""):
+        return "PENDING"
+    return "PENDING"
+
+
+def _payroll_period_label_from_payload(payload: dict) -> str | None:
+    raw = payload.get("payrollRunDate") or payload.get("payroll_run_date") or payload.get(
+        "period_label"
+    )
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if len(text) >= 7 and text[4] == "-":
+        return text[:7]
+    return None
+
+
+async def _sync_crm_payroll_payments_from_rows(
+    conn,
+    *,
+    run_ref: str,
+    period_label: str | None,
+    employee_rows: list,
+) -> dict:
+    """Promote crm_payments from PENDING to SETTLED using roster/recon rows."""
+    updated = 0
+    skipped = 0
+    details: list[dict] = []
+    period = period_label or date.today().isoformat()[:7]
+
+    for row in employee_rows:
+        if not isinstance(row, dict):
+            skipped += 1
+            continue
+        emp_id = (
+            row.get("employee_id")
+            or row.get("employeeId")
+            or row.get("beneficiaryId")
+            or row.get("beneficiary_id")
+            or row.get("crmEmployeeId")
+        )
+        if not emp_id:
+            skipped += 1
+            continue
+        emp_id = str(emp_id).strip()
+        new_status = _normalize_payroll_payment_status(
+            row.get("status")
+            or row.get("payment_status")
+            or row.get("reconciliationStatus"),
+            dispatch_status=row.get("dispatch_status") or row.get("api_status"),
+        )
+        if new_status not in _PAYROLL_TERMINAL_STATUSES:
+            skipped += 1
+            continue
+
+        uetr = str(row.get("uetr") or row.get("UETR") or "").strip() or None
+        payment_ref = f"PAY-PR-{period}-{emp_id}"
+        ref_pattern = f"PAY-PR-%-{emp_id}"
+
+        result = await conn.execute(
+            """UPDATE crm_payments p
+                  SET status = $1,
+                      uetr = COALESCE($2, p.uetr),
+                      settlement_date = COALESCE(p.settlement_date, CURRENT_DATE),
+                      updated_at = NOW()
+                WHERE p.status NOT IN ('SETTLED', 'COMPLETED', 'CONFIRMED')
+                  AND (
+                        p.payroll_run_ref = $3
+                     OR p.payment_ref = $4
+                     OR p.payment_ref LIKE $5
+                     OR p.payroll_employee_id IN (
+                            SELECT e.id
+                              FROM crm_payroll_employees e
+                             WHERE e.employee_id = $6
+                        )
+                  )""",
+            new_status,
+            uetr,
+            run_ref,
+            payment_ref,
+            ref_pattern,
+            emp_id,
+        )
+        count = int(str(result).split()[-1]) if result else 0
+        if count:
+            updated += count
+            details.append(
+                {"employee_id": emp_id, "status": new_status, "rows_updated": count}
+            )
+        else:
+            skipped += 1
+
+    return {"updated": updated, "skipped": skipped, "details": details[:100]}
+
+
 def _upsert_emergency_payroll_case(body: dict) -> dict:
     ticket_id = body.get("ticketId") or body.get("ticket_id")
     if not ticket_id:
@@ -5783,12 +5933,76 @@ def update_emergency_payroll_case(case_id: str):
                 json.dumps(merged),
                 status,
             )
-        return {"caseId": row["case_id"], "updated": True}
+            payment_sync = {}
+            employee_rows = body.get("employees") or merged.get("employees") or []
+            if employee_rows:
+                run_ref = str(
+                    merged.get("ticketId")
+                    or merged.get("ticket_id")
+                    or row["ticket_id"]
+                    or case_id
+                )
+                payment_sync = await _sync_crm_payroll_payments_from_rows(
+                    conn,
+                    run_ref=run_ref,
+                    period_label=_payroll_period_label_from_payload(merged),
+                    employee_rows=employee_rows,
+                )
+        return {
+            "caseId": row["case_id"],
+            "updated": True,
+            "paymentSync": payment_sync,
+        }
 
     result = run_async(_q())
     if result is None:
         return jsonify({"error": "case not found"}), 404
     return jsonify(result)
+
+
+@app.route("/api/payroll/sync-settlement", methods=["POST"])
+@app.route("/api/payroll/runs/<run_ref>/sync-settlement", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def sync_payroll_settlement(run_ref: str | None = None):
+    """Promote crm_payments to SETTLED from emergency payroll / recon employee rows."""
+    body = request.get_json(force=True, silent=True) or {}
+    resolved_run_ref = (
+        run_ref
+        or body.get("runbookId")
+        or body.get("runbook_id")
+        or body.get("run_ref")
+        or body.get("ticketId")
+        or body.get("ticket_id")
+    )
+    if not resolved_run_ref:
+        return jsonify({"error": "run_ref or runbookId required"}), 400
+
+    employee_rows = body.get("employees") or []
+    if not employee_rows:
+        pack_path = body.get("evidence_pack") or body.get("evidencePack")
+        if pack_path:
+            pack_file = Path(str(pack_path))
+            if pack_file.is_file():
+                pack = json.loads(pack_file.read_text(encoding="utf-8"))
+                employee_rows = pack.get("employee_payments") or []
+
+    if not employee_rows:
+        return jsonify({"error": "employees[] or evidence_pack required"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            return await _sync_crm_payroll_payments_from_rows(
+                conn,
+                run_ref=str(resolved_run_ref),
+                period_label=_payroll_period_label_from_payload(body)
+                or _payroll_period_label_from_payload(
+                    {"payrollRunDate": body.get("payrollRunDate")}
+                ),
+                employee_rows=employee_rows,
+            )
+
+    result = run_async(_q())
+    return jsonify({"run_ref": resolved_run_ref, "paymentSync": result})
 
 
 @app.route("/api/v1/cases/<case_id>/approve", methods=["POST"])
