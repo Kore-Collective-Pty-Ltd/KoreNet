@@ -130,7 +130,14 @@ if (-not $DryRun -and $appId) {
     }
 
     & (Join-Path $RepoRoot 'Scripts\provision_agent_identity.ps1') -AgentSlug $AgentSlug -VaultName $LickVaultName -SkipMtls
+
+    Write-Host "`nRegistering Azure Bot Service + Teams channel..." -ForegroundColor Yellow
+    & (Join-Path $RepoRoot 'Scripts\Register-AzureBotFleetChannels.ps1') -Agents $AgentSlug
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[WARN] Azure Bot registration failed for $AgentSlug — run Register-AzureBotFleetChannels.ps1 locally with MFA" -ForegroundColor Yellow
+    }
 }
 
 Write-Host "`nProvision complete for $AgentSlug (appId=$appId)" -ForegroundColor Cyan
 Write-Host "Next: pwsh -File Scripts/Deploy-TeamsFleetToTenant.ps1 -SkipBuild -CopilotProduction -Agent $AgentSlug -EnableInTenant" -ForegroundColor Gray
+Write-Host "If bot chat fails: pwsh -File Scripts/Register-AzureBotFleetChannels.ps1 -Agents $AgentSlug" -ForegroundColor Gray
