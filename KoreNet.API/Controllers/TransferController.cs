@@ -580,7 +580,7 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Fund the operational Ethereum treasury hot wallet from an institutional vault.
+        /// Fund a whitelisted USDT wallet from an institutional vault via OVEX.
         /// </summary>
         [HttpPost("fund-treasury-from-vault")]
         public async Task<IActionResult> FundTreasuryFromVault([FromBody] FundTreasuryFromVaultRequest request)
@@ -598,6 +598,7 @@ namespace KoreNet.API.Controllers
                     Amount = request.Amount,
                     Asset = string.IsNullOrWhiteSpace(request.Asset) ? "USDT" : request.Asset,
                     Signers = request.Signers ?? Array.Empty<string>(),
+                    DestinationAddress = request.DestinationAddress ?? request.TreasuryAddress,
                     TreasuryAddress = request.TreasuryAddress,
                     CorrelationId = request.CorrelationId,
                     ApprovedExecution = request.ApprovedExecution
@@ -610,7 +611,8 @@ namespace KoreNet.API.Controllers
                         success = true,
                         transferId = result.TransferId,
                         blockchainTxId = result.BlockchainTxId,
-                        treasuryAddress = result.ExternalAddress,
+                        destinationAddress = result.ExternalAddress,
+                        fundingProvider = "ovex",
                         message = result.Message,
                         extractionResult = result.ExtractionResult
                     });
@@ -5851,6 +5853,7 @@ namespace KoreNet.API.Controllers
             public double Amount { get; set; }
             public string Asset { get; set; } = "USDT";
             public string[] Signers { get; set; } = Array.Empty<string>();
+            public string? DestinationAddress { get; set; }
             public string? TreasuryAddress { get; set; }
             public string? CorrelationId { get; set; }
             public bool ApprovedExecution { get; set; } = true;

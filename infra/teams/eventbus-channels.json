@@ -18,7 +18,8 @@
         "persona-events",
         "teams-events",
         "korenet-registry-events",
-        "korenet-accreditation-events"
+        "korenet-accreditation-events",
+        "artifact-generated"
       ]
     },
     {
@@ -80,7 +81,7 @@
       "category": "eventbus",
       "membershipType": "standard",
       "description": "EventBus security and infrastructure error alerts.",
-      "eventbusTopics": ["security-events", "korenet-infrastructure-errors"]
+      "eventbusTopics": ["security-events", "korenet-infrastructure-errors", "sentinel-alerts"]
     },
     {
       "displayName": "Kors Enforcement",
@@ -134,7 +135,7 @@
       "slug": "payment-errors",
       "category": "eventbus",
       "membershipType": "standard",
-      "description": "EventBus payment failure queue — all payment errors route here.",
+      "description": "EventBus payment failure queue ï¿½ all payment errors route here.",
       "eventbusTopics": ["korenet-payment-errors"]
     },
     {
@@ -269,49 +270,56 @@
       "slug": "korenet-ops",
       "category": "operations",
       "membershipType": "standard",
-      "description": "KoreNet general operations alerts and case routing."
+      "description": "KoreNet general operations alerts and case routing.",
+      "eventbusTopics": ["operations-events", "korenet-ops-events"]
     },
     {
       "displayName": "korenet-gbcc",
       "slug": "korenet-gbcc",
       "category": "operations",
       "membershipType": "standard",
-      "description": "GBCC operational command channel for Teams integration."
+      "description": "GBCC operational command channel for Teams integration.",
+      "eventbusTopics": ["gbcc-ops-events", "gbcc-events"]
     },
     {
       "displayName": "korenet-errors",
       "slug": "korenet-errors",
       "category": "operations",
       "membershipType": "standard",
-      "description": "Critical error and incident routing for Teams integration."
+      "description": "Critical error and incident routing for Teams integration.",
+      "eventbusTopics": ["error-events", "forensic-events", "korenet-errors"]
     },
     {
       "displayName": "korenet-paymentmirror",
       "slug": "korenet-paymentmirror",
       "category": "operations",
       "membershipType": "standard",
-      "description": "Payment mirror and trace visibility for Teams integration."
+      "description": "Payment mirror and trace visibility for Teams integration.",
+      "eventbusTopics": ["payment-mirror-events", "trace-events", "payment-trace-events"]
     },
     {
       "displayName": "korenet-treasury",
       "slug": "korenet-treasury",
       "category": "operations",
       "membershipType": "private",
-      "description": "Treasury approvals and KRPT notifications (restricted)."
+      "description": "Treasury approvals and KRPT notifications (restricted).",
+      "eventbusTopics": ["treasury-events", "krpt-events", "approval-events"]
     },
     {
       "displayName": "korenet-compliance",
       "slug": "korenet-compliance",
       "category": "operations",
       "membershipType": "private",
-      "description": "Compliance holds and regulatory notifications (restricted)."
+      "description": "Compliance holds and regulatory notifications (restricted).",
+      "eventbusTopics": ["governance-events", "audit-events", "compliance-hold-events"]
     },
     {
       "displayName": "bank-escalations",
       "slug": "bank-escalations",
       "category": "operations",
       "membershipType": "standard",
-      "description": "Default bank escalation pipeline channel."
+      "description": "Default bank escalation pipeline channel.",
+      "eventbusTopics": ["escalation-events", "bank-escalation-events"]
     },
     {
       "displayName": "bank-escalations-fnb",

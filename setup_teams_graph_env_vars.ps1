@@ -73,11 +73,11 @@ Write-Host ""
 Write-Host "Step 2: Teams Team and Channel IDs" -ForegroundColor Yellow
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
 
-# Main Teams team ID (KoreNet) � synced from infra/teams/eventbus-channel-ids.json
+# Main Teams team ID (KoreNet) ? synced from infra/teams/eventbus-channel-ids.json
 $teamId = "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
 Set-KoreNetEnvVar -Name "TEAMS_TEAM_ID" -Value $teamId
 
-# Channel IDs (KoreNet team � EventBus + operations routing)
+# Channel IDs (KoreNet team ? EventBus + operations routing)
 Set-KoreNetEnvVar -Name "TEAMS_OPS_CHANNEL_ID" -Value "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2"
 Set-KoreNetEnvVar -Name "TEAMS_GBCC_CHANNEL_ID" -Value "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2"
 Set-KoreNetEnvVar -Name "TEAMS_ERRORS_CHANNEL_ID" -Value "19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2"
@@ -244,6 +244,9 @@ Write-Host "  • Current user (User scope - persists across sessions)" -Foregro
 Write-Host ""
 Write-Host "To apply to system-wide, run PowerShell as Administrator and use [EnvironmentVariableTarget]::Machine" -ForegroundColor Gray
 Write-Host ""
+
+
+
 
 
 

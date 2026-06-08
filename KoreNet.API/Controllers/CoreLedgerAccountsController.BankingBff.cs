@@ -257,45 +257,62 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT id,
-                           role AS card_type,
-                           CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
-                           currency,
-                           account_name AS holder_name,
-                           account_number AS masked_number,
-                           bank_name AS network,
-                           available_balance AS available_credit,
-                           pending_balance AS credit_limit,
-                           vault_id,
-                           linked_at,
-                           'linked_bank_accounts' AS source
-                    FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
-                      AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
+                    SELECT *
+                    FROM (
+                        SELECT id,
+                               role AS card_type,
+                               CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
+                               currency,
+                               account_name AS holder_name,
+                               account_number AS masked_number,
+                               bank_name AS network,
+                               available_balance AS available_credit,
+                               pending_balance AS credit_limit,
+                               vault_id,
+                               linked_at,
+                               NULL::text AS expiry,
+                               'linked_bank_accounts' AS source
+                        FROM linked_bank_accounts
+                        WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                          AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
 
-                    UNION ALL
+                        UNION ALL
 
-                    SELECT cr."Id" AS id,
-                           cr."CardType" AS card_type,
-                           lower(cr."Status") AS card_status,
-                           cr."Currency" AS currency,
-                           cr."CardholderName" AS holder_name,
-                           ('****' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
-                           cr."CardBrand" AS network,
-                           cr."AvailableBalance"::numeric AS available_credit,
-                           cr."PendingBalance"::numeric AS credit_limit,
-                           cr."VaultId" AS vault_id,
-                           cr."ActivatedAt" AS linked_at,
-                           'CardRecords' AS source
-                    FROM "CardRecords" cr
-                    WHERE @email <> ''
-                      AND (
-                          lower(COALESCE(cr."CardholderEmail", '')) = @email
-                          OR lower(COALESCE(cr."HolderKoreId", '')) = @email
-                      )
-
+                        SELECT cr."Id" AS id,
+                               CASE WHEN cr."IsVirtual" THEN 'virtual_card'
+                                    ELSE lower(COALESCE(cr."CardType", 'card')) END AS card_type,
+                               CASE WHEN lower(COALESCE(cr."Status", '')) IN ('active', 'activated')
+                                         OR lower(COALESCE(cr."CardBrand", '')) LIKE '%koreone%'
+                                    THEN 'active'
+                                    ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
+                               cr."Currency" AS currency,
+                               cr."CardholderName" AS holder_name,
+                               ('**** **** **** ' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                               cr."CardBrand" AS network,
+                               COALESCE(cr."MonthlyLimit", 0)::numeric AS available_credit,
+                               COALESCE(cr."DailyLimit", 0)::numeric AS credit_limit,
+                               cr."VaultId" AS vault_id,
+                               COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
+                               CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
+                                    THEN lpad(cr."ExpiryMonth"::text, 2, '0') || '/' || right(cr."ExpiryYear"::text, 2)
+                                    ELSE NULL END AS expiry,
+                               'CardRecords' AS source
+                        FROM "CardRecords" cr
+                        WHERE @email <> ''
+                          AND (
+                              lower(COALESCE(cr."CardholderEmail", '')) = @email
+                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korenet.cloud', '@korecollective.co.za')
+                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korecollective.co.za', '@korenet.cloud')
+                              OR (
+                                  lower(COALESCE(cr."CardholderName", '')) <> ''
+                                  AND lower(COALESCE(cr."CardholderName", '')) LIKE '%' || split_part(@email, '@', 1) || '%'
+                              )
+                          )
+                    ) cards
                     ORDER BY
-                        CASE WHEN card_type = 'virtual_card' THEN 0 ELSE 1 END,
+                        CASE WHEN lower(network) LIKE '%koreone%' THEN 0
+                             WHEN card_type = 'virtual_card' THEN 1
+                             ELSE 2 END,
                         linked_at DESC NULLS LAST
                     """;
 

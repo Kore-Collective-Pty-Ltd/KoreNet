@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CreditCard, ArrowUpDown, Globe, Shield, TrendingUp, FileText, DollarSign,
@@ -10,6 +10,7 @@ import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
 import { SovereignTierBadge } from './SovereignTierBadge';
 import { configService } from '../services/configService';
+import { buildPortalHandoffUrl } from '../utils/portalHandoff';
 
 interface PaymentsHubProps {
   user: {
@@ -17,11 +18,12 @@ interface PaymentsHubProps {
     role: string;
     koreId?: string;
   };
+  token?: string | null;
 }
 
 interface OrchLink { id: string; label: string; category: string; }
 
-export const PaymentsHub: React.FC<PaymentsHubProps> = () => {
+export const PaymentsHub: React.FC<PaymentsHubProps> = ({ token }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
@@ -63,18 +65,22 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = () => {
 
   const tabs = [
     { id: 'overview',     label: 'Overview',      icon: Activity,     url: 'https://payments.korenet.cloud' },
-    { id: 'transfers',    label: 'Transfers',      icon: ArrowUpDown,  url: 'https://payments.korenet.cloud/transfers' },
+    { id: 'transfers',    label: 'Transfers',      icon: ArrowUpDown,  url: 'https://payments.korenet.cloud/wire' },
     { id: 'cards',        label: 'Cards',          icon: Smartphone,   url: 'https://korecard.korenet.cloud' },
     { id: 'merchants',    label: 'Merchants',      icon: CreditCard,   url: 'https://stripe.korenet.cloud' },
     { id: 'crossborder',  label: 'Cross-Border',   icon: Globe,        url: 'https://wise.korenet.cloud' },
     { id: 'routing',      label: 'Routing',        icon: RouteIcon,    url: 'https://korerouter.korenet.cloud' },
-    { id: 'settlement',   label: 'Settlement',     icon: TrendingUp,   url: 'https://settlement.korenet.cloud' },
+    { id: 'settlement',   label: 'Settlement',     icon: TrendingUp,   url: 'https://settlements.korenet.cloud' },
     { id: 'ledger',       label: 'Ledger',         icon: FileText,     url: 'https://ledger.korenet.cloud' },
     { id: 'treasury',     label: 'Treasury',       icon: DollarSign,   url: 'https://treasury.korenet.cloud' },
     { id: 'security',     label: 'Security',       icon: Shield,       url: 'https://security.korenet.cloud' }
   ];
 
   const activeTabData = tabs.find(t => t.id === activeTab) || tabs[0];
+  const iframeSrc = useMemo(
+    () => buildPortalHandoffUrl(activeTabData.url, token, true),
+    [activeTabData.url, token],
+  );
 
   const orchestrationLinks: OrchLink[] = [
     { id: 'treasury',      label: 'Treasury',        category: 'Finance' },
@@ -195,7 +201,7 @@ export const PaymentsHub: React.FC<PaymentsHubProps> = () => {
         <div className="payments-main">
           <DashboardHealthMonitor url={activeTabData.url} dashboardId={activeTab} />
           <iframe
-            src={activeTabData.url}
+            src={iframeSrc}
             title={`Payments - ${activeTabData.label}`}
             className="payments-iframe"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"

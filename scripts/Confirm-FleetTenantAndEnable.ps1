@@ -41,6 +41,7 @@ Get-ChildItem $manifestRoot -Directory |
             $expected[$m.id] = [pscustomobject]@{
                 folder = $_.Name
                 short  = [string]$m.name.short
+                version = [string]$m.version
                 teamsAppId = $null
             }
         }
@@ -61,7 +62,8 @@ foreach ($id in $expected.Keys) {
     $meta.teamsAppId = [string]$app[0].id
     $pub = @($app[0].appDefinitions | Where-Object { $_.publishingState -eq 'published' })
     $versions = @($pub | ForEach-Object { $_.version } | Select-Object -Unique)
-    $isCurrent = ($versions -contains $currentVersion) -or (($versions | Where-Object { $_ -like '80.0.*' }).Count -gt 0)
+    $targetVersion = if ($meta.version) { $meta.version } else { $currentVersion }
+    $isCurrent = $versions -contains $targetVersion
     if ($isCurrent) { $current.Add($meta.folder) }
     else { $old.Add([pscustomobject]@{ folder = $meta.folder; versions = ($versions -join ', ') }) }
 }
