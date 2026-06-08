@@ -39,6 +39,88 @@ from korenet_infrastructure.sovereign.apac_correspondent_edge_specs import (  # 
 )
 
 
+EDGE_IMAGE_REGISTRY = "korenetsacr.azurecr.io"
+EDGE_IMAGE_TAG = "77.7.40"
+EDGE_IMAGE_TEMPLATE = f"{EDGE_IMAGE_REGISTRY}/edge-gateway-<bank-slug>:{EDGE_IMAGE_TAG}"
+
+# Canonical aliases seeded from phase1-fix-stubs.py BANK_EDGE_REPLACEMENTS.
+EDGE_IMAGE_BY_EDGE_ID = {
+  "edge-abn-amro-westeurope": "edge-gateway-abn-amro",
+  "edge-absa-southafricanorth": "edge-gateway-absa",
+  "edge-absa-uganda-eastafrica": "edge-gateway-absa-uganda",
+  "edge-african-bank-southafricanorth": "edge-gateway-african-bank",
+  "edge-anz-australiaeast": "edge-gateway-anz",
+  "edge-bank-of-america-eastus": "edge-gateway-bofa",
+  "edge-bank-of-china-chinaeast2": "edge-gateway-boc",
+  "edge-bank-of-uganda-eastafrica": "edge-gateway-bou",
+  "edge-barclays-westeurope": "edge-gateway-barclays",
+  "edge-bdo-southeastasia": "edge-gateway-bdo",
+  "edge-bidvest-southafricanorth": "edge-gateway-bidvest",
+  "edge-bny-mellon-eastus": "edge-gateway-bnymellon",
+  "edge-canada-canadacentral": "edge-gateway-canada",
+  "edge-capitec-southafricanorth": "edge-gateway-capitec",
+  "edge-citibank-ny-eastus": "edge-gateway-citibank-ny",
+  "edge-citibank-uganda-eastafrica": "edge-gateway-citibank-uganda",
+  "edge-commonwealth-bank-australiaeast": "edge-gateway-cba",
+  "edge-deutsche-bank-westeurope": "edge-gateway-deutsche",
+  "edge-dfcu-uganda-eastafrica": "edge-gateway-dfcu",
+  "edge-discovery-southafricanorth": "edge-gateway-discovery",
+  "edge-emirates-nbd-uaenorth": "edge-gateway-emirates-nbd",
+  "edge-eml-mutual-southafricanorth": "edge-gateway-eml",
+  "edge-equity-uganda-eastafrica": "edge-gateway-equity",
+  "edge-fnb-southafricanorth": "edge-gateway-fnb",
+  "edge-grindrod-southafricanorth": "edge-gateway-grindrod",
+  "edge-hsbc-hong-kong-eastasia": "edge-gateway-hsbc-hk",
+  "edge-hsbc-uk-westeurope": "edge-gateway-hsbc-uk",
+  "edge-ing-westeurope": "edge-gateway-ing",
+  "edge-investec-southafricanorth": "edge-gateway-investec",
+  "edge-ithala-southafricanorth": "edge-gateway-ithala",
+  "edge-jpmorgan-eastus": "edge-gateway-jpmorgan",
+  "edge-lloyds-westeurope": "edge-gateway-lloyds",
+  "edge-mercantile-southafricanorth": "edge-gateway-mercantile",
+  "edge-metrobank-southeastasia": "edge-gateway-metrobank",
+  "edge-mizuho-japaneast": "edge-gateway-mizuho",
+  "edge-mufg-japaneast": "edge-gateway-mufg",
+  "edge-nedbank-southafricanorth": "edge-gateway-nedbank",
+  "edge-rabobank-westeurope": "edge-gateway-rabobank",
+  "edge-rbc-canadacentral": "edge-gateway-rbc",
+  "edge-rmb-southafricanorth": "edge-gateway-rmb",
+  "edge-sasfin-southafricanorth": "edge-gateway-sasfin",
+  "edge-smbc-japaneast": "edge-gateway-smbc",
+  "edge-stanbic-uganda-eastafrica": "edge-gateway-stanbic",
+  "edge-standardbank-southafricanorth": "edge-gateway-standardbank",
+  "edge-stanlib-southafricanorth": "edge-gateway-stanlib",
+  "edge-td-bank-canadacentral": "edge-gateway-td",
+  "edge-truist-eastus": "edge-gateway-truist",
+  "edge-tymebank-southafricanorth": "edge-gateway-tyme",
+  "edge-uae-uaenorth": "edge-gateway-uae",
+  "edge-ubank-southafricanorth": "edge-gateway-ubank",
+  "edge-ubs-switzerlandnorth": "edge-gateway-ubs",
+  "edge-usa-eastus": "edge-gateway-usa",
+  "edge-wells-fargo-eastus": "edge-gateway-wellsfargo",
+  "edge-westpac-australiaeast": "edge-gateway-westpac",
+  "edge-zkb-switzerlandnorth": "edge-gateway-zkb",
+}
+
+
+def _edge_repo_from_edge_id(edge_id: str, bank_slug: str | None = None) -> str:
+  repo = EDGE_IMAGE_BY_EDGE_ID.get(edge_id)
+  if repo:
+    return repo
+  if bank_slug:
+    return f"edge-gateway-{bank_slug}"
+  parts = edge_id.split("-")
+  if len(parts) >= 4:
+    inferred_slug = "-".join(parts[1:-1])
+    return f"edge-gateway-{inferred_slug}"
+  return "edge-gateway-generic"
+
+
+def _edge_image_for_spec(spec: dict) -> str:
+  repo = _edge_repo_from_edge_id(spec["edge_id"], spec.get("bank_slug"))
+  return f"{EDGE_IMAGE_REGISTRY}/{repo}:{EDGE_IMAGE_TAG}"
+
+
 def _nginx_conf(spec: dict, production_host: str | None = None) -> str:
     edge_id = spec["edge_id"]
     slug = spec["bank_slug"]
@@ -82,8 +164,9 @@ def _docker_service(spec: dict, suffix: str = "sa") -> str:
     slug = spec["bank_slug"]
     port = spec["local_port"]
     edge_id = spec["edge_id"]
+    image = _edge_image_for_spec(spec)
     return f"""  edge-{slug}-{suffix}:
-    image: nginx:1.27-alpine
+    image: {image}
     container_name: korenet-edge-{slug}-{suffix}
     ports:
       - "{port}:8080"
@@ -132,6 +215,7 @@ def _k8s_deployment_service(
 ) -> str:
     edge_id = spec["edge_id"]
     slug = spec["bank_slug"]
+    image = _edge_image_for_spec(spec)
     bank_key = spec["bank_key"]
     bic = spec["bic"]
     branch = spec.get("branch_code", "")
@@ -162,7 +246,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: nginx:1.27-alpine
+          image: {image}
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -386,7 +470,7 @@ def main() -> int:
 services:
 """
     docker_base = """  edge-usa:
-    image: nginx:1.27-alpine
+    image: korenetsacr.azurecr.io/edge-gateway-usa:77.7.40
     container_name: korenet-edge-usa
     ports:
       - "18080:8080"
@@ -398,7 +482,7 @@ services:
     restart: unless-stopped
 
   edge-canada:
-    image: nginx:1.27-alpine
+    image: korenetsacr.azurecr.io/edge-gateway-canada:77.7.40
     container_name: korenet-edge-canada
     ports:
       - "18081:8080"
@@ -408,7 +492,7 @@ services:
     restart: unless-stopped
 
   edge-uae:
-    image: nginx:1.27-alpine
+    image: korenetsacr.azurecr.io/edge-gateway-uae:77.7.40
     container_name: korenet-edge-uae
     ports:
       - "18082:8080"
@@ -431,7 +515,7 @@ services:
         "---\n# SA bank LOCAL_EDGE gateways on akskoreneet (southafricanorth)\n"
         "# kubectl apply -f k8s-deploy/local-edge-nodes-southafrica-banks.yaml -n korenet\n",
     ]
-    k8s_parts.append("""apiVersion: v1
+    k8s_parts.append(f"""apiVersion: v1
 kind: ConfigMap
 metadata:
   name: regional-edge-routing-sa
@@ -441,7 +525,7 @@ metadata:
     region: south_africa
 data:
   bankCount: "18"
-  edgeImage: nginx:1.27-alpine
+  edgeImage: {EDGE_IMAGE_TEMPLATE}
   upstreamCaSecret: regional-edge-upstream-ca
 """)
     k8s_parts.append(
@@ -461,7 +545,7 @@ data:
         "---\n# US correspondent LOCAL_EDGE (Citibank NY) on akskoreneet (eastus)\n"
         "# kubectl apply -f k8s-deploy/local-edge-nodes-us-correspondents.yaml -n korenet\n",
     ]
-    k8s_us_parts.append("""apiVersion: v1
+    k8s_us_parts.append(f"""apiVersion: v1
 kind: ConfigMap
 metadata:
   name: regional-edge-routing-us
@@ -471,7 +555,7 @@ metadata:
     region: usa
 data:
   bankCount: "1"
-  edgeImage: nginx:1.27-alpine
+  edgeImage: {EDGE_IMAGE_TEMPLATE}
   upstreamCaSecret: regional-edge-upstream-ca
 """)
     routes_payload = _routes_json()
@@ -495,7 +579,7 @@ data:
         "---\n# APAC / Canada / MENA correspondent LOCAL_EDGE gateways\n"
         "# kubectl apply -f k8s-deploy/local-edge-nodes-apac-correspondents.yaml -n korenet\n",
     ]
-    k8s_apac_parts.append("""apiVersion: v1
+    k8s_apac_parts.append(f"""apiVersion: v1
 kind: ConfigMap
 metadata:
   name: regional-edge-routing-apac
@@ -505,7 +589,7 @@ metadata:
     region: apac
 data:
   bankCount: "0"
-  edgeImage: nginx:1.27-alpine
+  edgeImage: {EDGE_IMAGE_TEMPLATE}
   upstreamCaSecret: regional-edge-upstream-ca
 """.replace('"0"', f'"{len(apac_specs)}"'))
     if apac_specs:

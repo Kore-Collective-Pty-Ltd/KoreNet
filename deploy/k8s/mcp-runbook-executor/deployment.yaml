@@ -9,6 +9,11 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: mcp-runbook-executor
@@ -20,6 +25,8 @@ spec:
         # Required for Workload Identity injection
         azure.workload.identity/use: "true"
     spec:
+      restartPolicy: Always
+
       # Shares eventbus service account — has Service Bus Data Sender role
       serviceAccountName: mcp-eventbus-sa
 
@@ -32,7 +39,7 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:1.1.0"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:full-20260607"
           imagePullPolicy: Always
 
           ports:
@@ -43,6 +50,13 @@ spec:
           envFrom:
             - configMapRef:
                 name: mcp-common-config
+
+          env:
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: JWT_BEARER
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -89,3 +103,13 @@ spec:
           labelSelector:
             matchLabels:
               app: mcp-runbook-executor
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: mcp-runbook-executor

@@ -266,7 +266,7 @@ def _default_waypoints() -> List[Dict[str, str]]:
         {"waypoint_id": "WP-VPAIR", "phase": "VAULT_PAIRING", "agent": "VaultOrchestrator.Agent", "channel": "vault-channel", "api_step": "vault-pairing-verify"},
         {"waypoint_id": "WP-MT199", "phase": "MT199_ADVICE", "agent": "PayrollOrchestrator.Agent", "channel": "settlement-channel", "api_step": "mt199"},
         {"waypoint_id": "WP-BANK-ACK", "phase": "BANK_CHANNEL_ACK", "agent": "KIP.Agent", "channel": "settlement-channel", "api_step": "ack-chain-validate"},
-        {"waypoint_id": "WP-DISP", "phase": "DISPATCH", "agent": "PayrollOrchestrator.Agent", "channel": "settlement-channel", "api_step": "rtgs-samos"},
+        {"waypoint_id": "WP-DISP", "phase": "DISPATCH", "agent": "PayrollOrchestrator.Agent", "channel": "settlement-channel", "api_step": "pasa-nodedesk"},
         {"waypoint_id": "WP-SETT", "phase": "SETTLEMENT", "agent": "TreasuryOrchestrator.Agent", "channel": "settlement-channel"},
         {"waypoint_id": "WP-RECON", "phase": "RECONCILE", "agent": "KIP.Agent", "channel": "settlement-channel", "api_step": "kip-reconcile"},
         {"waypoint_id": "WP-AUDIT", "phase": "AUDIT", "agent": "Audit.Agent", "channel": "compliance-channel", "api_step": "korechain-anchor"},

@@ -12,21 +12,21 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// Omniversal Universal Quantum Celestial Sovereign Global Audit
 /// Infinity Omega Transcendental Passport Symbolic Prime Primeval Grandmaster
 /// Apex Sovereign Genesis Cinematic Master All-Encompassing Fix-Everything Orchestrator
-/// 
+///
 /// FINAL OMEGA-OMEGA-PRIME-INFINITY+++ CINEMATIC THEATRICAL OMNIVISION PASSPORT
 /// SYMBOLIC UNIVERSAL OMNIVERSAL KOREHQ ONEKORE KORENATION QUEST KOREID KORELEDGER
 /// ULL UBL UAL UFG KOREISO CELESTIAL SOVEREIGN QUANTUM PRIMEVAL GRANDMASTER
 /// WORLD EXPERT MILITARY OMEGA ULTRA PRIME INFINITY+++ IMAX TOTALITY
-/// 
+///
 /// This service orchestrates comprehensive cross-integration with every part, module,
 /// service, workload, interface, portal, dashboard, hub, website, and cronjob of the
 /// entire KoreNet ecosystem.
-/// 
+///
 /// Execution Pattern (Master Parallel 30x5):
 /// - Run 2 times sequentially first (warmup)
 /// - Then run 30 times in parallel, repeating 5 times (150 total parallel runs)
 /// - Final ecosystem health check + ULL broadcast
-/// 
+///
 /// Version: 7.7.7 Omega-Omega-Prime-Infinity+++ Master
 /// </summary>
 public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfinityOrchestrationService
@@ -35,7 +35,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     private readonly ILogger<OmegaOmegaPrimeInfinityOrchestrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
-    
+
     private readonly IRouterIntegrationService _routerService;
     private readonly IOracleIntegrationService _oracleService;
     private readonly ISettlementIntegrationService _settlementService;
@@ -45,7 +45,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     private readonly IPersonaValidationService _personaService;
     private readonly IKIPWorkflowService _kipService;
     private readonly IReportPackGenerationService _reportService;
-    
+
     private readonly IGlobalPassportIntegrationService _globalPassportService;
     private readonly ISymbolicIntegrationService _symbolicService;
     private readonly IQuestIntegrationService _questService;
@@ -60,7 +60,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     private readonly IRRRIntegrationService _rrrService;
     private readonly IGetBackIntegrationService _getBackService;
     private readonly IAfriCommodityNexusIntegrationService _afriCommodityNexusService;
-    
+
     private readonly IKoreNationIntegrationService _koreNationService;
     private readonly IKoreSocietyIntegrationService _koreSocietyService;
     private readonly ITreasuryIntegrationService _treasuryService;
@@ -79,27 +79,27 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "KoreNet.API", Category = ModuleCategory.Core, Endpoint = "api.korenet.cloud", Features = new List<string> { "gateway", "routing", "auth" } },
         new KoreNetModule { Name = "Fabric.Data", Category = ModuleCategory.Core, Endpoint = "fabric.korenet.cloud", Features = new List<string> { "grpc", "data", "persistence" } },
         new KoreNetModule { Name = "Common.Fabric", Category = ModuleCategory.Core, Endpoint = "fabric.korenet.cloud", Features = new List<string> { "shared", "services", "utilities" } },
-        
+
         new KoreNetModule { Name = "KoreVault", Category = ModuleCategory.Vault, Endpoint = "vault.korenet.cloud", Features = new List<string> { "vault", "multisig", "custody" } },
         new KoreNetModule { Name = "KoreVault.Master", Category = ModuleCategory.Vault, Endpoint = "vault.korenet.cloud", Features = new List<string> { "master", "aggregation", "sync" } },
         new KoreNetModule { Name = "KoreVaultDAO", Category = ModuleCategory.Vault, Endpoint = "vaultdao.korenet.cloud", Features = new List<string> { "dao", "governance", "tokenization" } },
         new KoreNetModule { Name = "KoreSafe", Category = ModuleCategory.Vault, Endpoint = "koresafe.korenet.cloud", Features = new List<string> { "safe", "custody", "protection" } },
-        
+
         new KoreNetModule { Name = "KoreSettlement", Category = ModuleCategory.Settlement, Endpoint = "settlement.korenet.cloud", Features = new List<string> { "settlement", "finality", "rails" } },
         new KoreNetModule { Name = "KoreRouter", Category = ModuleCategory.Settlement, Endpoint = "router.korenet.cloud", Features = new List<string> { "routing", "optimization", "cost" } },
         new KoreNetModule { Name = "KorePay", Category = ModuleCategory.Settlement, Endpoint = "pay.korenet.cloud", Features = new List<string> { "payments", "processing", "gateway" } },
         new KoreNetModule { Name = "Escrow", Category = ModuleCategory.Settlement, Endpoint = "escrow.korenet.cloud", Features = new List<string> { "escrow", "smartcontract", "multisig" } },
         new KoreNetModule { Name = "FX", Category = ModuleCategory.Settlement, Endpoint = "fx.korenet.cloud", Features = new List<string> { "forex", "conversion", "rates" } },
-        
+
         new KoreNetModule { Name = "KoreGuard", Category = ModuleCategory.Compliance, Endpoint = "guard.korenet.cloud", Features = new List<string> { "fraud", "aml", "kyc" } },
         new KoreNetModule { Name = "Compliance", Category = ModuleCategory.Compliance, Endpoint = "compliance.korenet.cloud", Features = new List<string> { "regulatory", "reporting", "audit" } },
         new KoreNetModule { Name = "Governance", Category = ModuleCategory.Compliance, Endpoint = "governance.korenet.cloud", Features = new List<string> { "governance", "voting", "proposals" } },
         new KoreNetModule { Name = "KCSA", Category = ModuleCategory.Compliance, Endpoint = "kcsa.korenet.cloud", Features = new List<string> { "certificates", "clearance", "validation" } },
         new KoreNetModule { Name = "UCC", Category = ModuleCategory.Compliance, Endpoint = "ucc.korenet.cloud", Features = new List<string> { "ucc", "filing", "compliance" } },
-        
+
         new KoreNetModule { Name = "KoreChain.Validators", Category = ModuleCategory.Blockchain, Endpoint = "korechain.korenet.cloud", Features = new List<string> { "validation", "consensus", "anchoring" } },
         new KoreNetModule { Name = "KoreBridge", Category = ModuleCategory.Blockchain, Endpoint = "bridge.korenet.cloud", Features = new List<string> { "crosschain", "bridging", "interop" } },
-        new KoreNetModule { Name = "KoreOracle", Category = ModuleCategory.Blockchain, Endpoint = "oracle.korenet.cloud", Features = new List<string> { "oracle", "offchain", "data" } },
+        new KoreNetModule { Name = "KoreOracle", Category = ModuleCategory.Blockchain, Endpoint = "koreoracle.korenet.cloud", Features = new List<string> { "oracle", "offchain", "data" } },
         new KoreNetModule { Name = "Stablecoin", Category = ModuleCategory.Blockchain, Endpoint = "stablecoin.korenet.cloud", Features = new List<string> { "eurc", "stablecoin", "mint" } },
         new KoreNetModule { Name = "Tokenization", Category = ModuleCategory.Blockchain, Endpoint = "tokenization.korenet.cloud", Features = new List<string> { "tokens", "nft", "assets" } },
         new KoreNetModule { Name = "AtomicSwap", Category = ModuleCategory.Blockchain, Endpoint = "atomicswap.korenet.cloud", Features = new List<string> { "swap", "atomic", "crosschain" } },
@@ -107,18 +107,18 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "FlashMint", Category = ModuleCategory.Blockchain, Endpoint = "flashmint.korenet.cloud", Features = new List<string> { "flash", "mint", "liquidity" } },
         new KoreNetModule { Name = "FlashLoan", Category = ModuleCategory.Blockchain, Endpoint = "flashloan.korenet.cloud", Features = new List<string> { "flash", "loan", "defi" } },
         new KoreNetModule { Name = "OnOffRamp", Category = ModuleCategory.Blockchain, Endpoint = "onofframp.korenet.cloud", Features = new List<string> { "onramp", "offramp", "fiat" } },
-        
+
         new KoreNetModule { Name = "KoreAI.Integration", Category = ModuleCategory.AIML, Endpoint = "ai.korenet.cloud", Features = new List<string> { "ai", "ml", "inference" } },
         new KoreNetModule { Name = "NvidiaAIFoundry.Integration", Category = ModuleCategory.AIML, Endpoint = "nvidia.korenet.cloud", Features = new List<string> { "nvidia", "gpu", "foundry" } },
         new KoreNetModule { Name = "DevinAI.Integration", Category = ModuleCategory.AIML, Endpoint = "devin.korenet.cloud", Features = new List<string> { "devin", "automation", "coding" } },
-        
+
         new KoreNetModule { Name = "KorePulse", Category = ModuleCategory.Monitoring, Endpoint = "pulse.korenet.cloud", Features = new List<string> { "monitoring", "realtime", "alerts" } },
         new KoreNetModule { Name = "SentinelLiveMonitor", Category = ModuleCategory.Monitoring, Endpoint = "sentinel.korenet.cloud", Features = new List<string> { "sentinel", "security", "monitoring" } },
         new KoreNetModule { Name = "OmniView", Category = ModuleCategory.Monitoring, Endpoint = "omniview.korenet.cloud", Features = new List<string> { "visibility", "tracking", "audit" } },
         new KoreNetModule { Name = "Monitoring", Category = ModuleCategory.Monitoring, Endpoint = "monitoring.korenet.cloud", Features = new List<string> { "metrics", "logs", "traces" } },
         new KoreNetModule { Name = "KoreDoctor", Category = ModuleCategory.Monitoring, Endpoint = "doctor.korenet.cloud", Features = new List<string> { "health", "diagnostics", "repair" } },
         new KoreNetModule { Name = "Watchdog", Category = ModuleCategory.Monitoring, Endpoint = "watchdog.korenet.cloud", Features = new List<string> { "watchdog", "alerts", "recovery" } },
-        
+
         new KoreNetModule { Name = "KoreID", Category = ModuleCategory.Integration, Endpoint = "koreid.korenet.cloud", Features = new List<string> { "identity", "koreid", "auth" } },
         new KoreNetModule { Name = "KoreLedger", Category = ModuleCategory.Integration, Endpoint = "ledger.korenet.cloud", Features = new List<string> { "ledger", "accounting", "reconciliation" } },
         new KoreNetModule { Name = "ULL", Category = ModuleCategory.Integration, Endpoint = "ull.korenet.cloud", Features = new List<string> { "ull", "broadcast", "sync" } },
@@ -127,8 +127,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "KoreValues", Category = ModuleCategory.Integration, Endpoint = "values.korenet.cloud", Features = new List<string> { "values", "config", "settings" } },
         new KoreNetModule { Name = "Integrations", Category = ModuleCategory.Integration, Endpoint = "integrations.korenet.cloud", Features = new List<string> { "integrations", "connectors", "adapters" } },
         new KoreNetModule { Name = "Validation", Category = ModuleCategory.Integration, Endpoint = "validation.korenet.cloud", Features = new List<string> { "validation", "rules", "checks" } },
-        new KoreNetModule { Name = "KoreISO20022", Category = ModuleCategory.Integration, Endpoint = "iso20022.korenet.cloud", Features = new List<string> { "iso20022", "pacs", "pain" } },
-        
+        new KoreNetModule { Name = "KoreISO20022", Category = ModuleCategory.Integration, Endpoint = "koreiso20022.korenet.cloud", Features = new List<string> { "iso20022", "pacs", "pain" } },
+
         new KoreNetModule { Name = "Sentinel.Persona", Category = ModuleCategory.Persona, Endpoint = "sentinel-persona.korenet.cloud", Features = new List<string> { "sentinel", "persona", "ai" } },
         new KoreNetModule { Name = "SniffSniff", Category = ModuleCategory.Persona, Endpoint = "sniffsniff.korenet.cloud", Features = new List<string> { "tracing", "detection", "forensics" } },
         new KoreNetModule { Name = "InspectorGadget", Category = ModuleCategory.Persona, Endpoint = "inspectorgadget.korenet.cloud", Features = new List<string> { "inspection", "analysis", "forensics" } },
@@ -137,14 +137,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "Acribe", Category = ModuleCategory.Persona, Endpoint = "acribe.korenet.cloud", Features = new List<string> { "documentation", "records", "audit" } },
         new KoreNetModule { Name = "Hummingbird", Category = ModuleCategory.Persona, Endpoint = "hummingbird.korenet.cloud", Features = new List<string> { "deeptraces", "l1-l6", "tracking" } },
         new KoreNetModule { Name = "MASS", Category = ModuleCategory.Persona, Endpoint = "mass.korenet.cloud", Features = new List<string> { "mass", "workflow", "automation" } },
-        
+
         new KoreNetModule { Name = "KoreMesh", Category = ModuleCategory.Infrastructure, Endpoint = "mesh.korenet.cloud", Features = new List<string> { "mesh", "satellite", "quantum" } },
         new KoreNetModule { Name = "KoreTunnel", Category = ModuleCategory.Infrastructure, Endpoint = "tunnel.korenet.cloud", Features = new List<string> { "tunnel", "relay", "secure" } },
         new KoreNetModule { Name = "QuantumHandshake", Category = ModuleCategory.Infrastructure, Endpoint = "quantum.korenet.cloud", Features = new List<string> { "quantum", "handshake", "encryption" } },
         new KoreNetModule { Name = "KeyManager", Category = ModuleCategory.Infrastructure, Endpoint = "keymanager.korenet.cloud", Features = new List<string> { "keys", "hsm", "rotation" } },
         new KoreNetModule { Name = "Security", Category = ModuleCategory.Infrastructure, Endpoint = "security.korenet.cloud", Features = new List<string> { "security", "encryption", "auth" } },
         new KoreNetModule { Name = "GlobalMesh", Category = ModuleCategory.Infrastructure, Endpoint = "globalmesh.korenet.cloud", Features = new List<string> { "global", "mesh", "network" } },
-        
+
         new KoreNetModule { Name = "KoreCard", Category = ModuleCategory.Card, Endpoint = "card.korenet.cloud", Features = new List<string> { "card", "issuing", "processing" } },
         new KoreNetModule { Name = "KoreCardGateway", Category = ModuleCategory.Card, Endpoint = "cardgateway.korenet.cloud", Features = new List<string> { "gateway", "networks", "routing" } },
         new KoreNetModule { Name = "KoreCardOrchestrator", Category = ModuleCategory.Card, Endpoint = "cardorchestrator.korenet.cloud", Features = new List<string> { "orchestration", "workflow", "automation" } },
@@ -153,7 +153,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "CardTokenVault", Category = ModuleCategory.Card, Endpoint = "cardtokenvault.korenet.cloud", Features = new List<string> { "tokens", "vault", "secure" } },
         new KoreNetModule { Name = "CardCorrespondence", Category = ModuleCategory.Card, Endpoint = "cardcorrespondence.korenet.cloud", Features = new List<string> { "correspondence", "notifications", "alerts" } },
         new KoreNetModule { Name = "LiquidityCard", Category = ModuleCategory.Card, Endpoint = "liquiditycard.korenet.cloud", Features = new List<string> { "liquidity", "funding", "bridge" } },
-        
+
         new KoreNetModule { Name = "KoreNation", Category = ModuleCategory.Platform, Endpoint = "korenation.korenet.cloud", Features = new List<string> { "nation", "governance", "community" } },
         new KoreNetModule { Name = "One.KoreNet", Category = ModuleCategory.Platform, Endpoint = "one.korenet.cloud", Features = new List<string> { "unified", "platform", "portal" } },
         new KoreNetModule { Name = "KoreOrchestrator", Category = ModuleCategory.Platform, Endpoint = "orchestrator.korenet.cloud", Features = new List<string> { "orchestration", "workflow", "automation" } },
@@ -163,7 +163,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "ISDO", Category = ModuleCategory.Platform, Endpoint = "isdo.korenet.cloud", Features = new List<string> { "isdo", "derivatives", "options" } },
         new KoreNetModule { Name = "KoreHQ", Category = ModuleCategory.Platform, Endpoint = "korehq.korenet.cloud", Features = new List<string> { "hq", "command", "control" } },
         new KoreNetModule { Name = "KoreNow", Category = ModuleCategory.Platform, Endpoint = "korenow.korenet.cloud", Features = new List<string> { "realtime", "instant", "processing" } },
-        
+
         new KoreNetModule { Name = "JPM", Category = ModuleCategory.External, Endpoint = "jpm.korenet.cloud", Features = new List<string> { "jpmorgan", "banking", "integration" } },
         new KoreNetModule { Name = "JPMPrimevalSource", Category = ModuleCategory.External, Endpoint = "jpmprimeval.korenet.cloud", Features = new List<string> { "primeval", "source", "data" } },
         new KoreNetModule { Name = "AzureEventGrid.Integration", Category = ModuleCategory.External, Endpoint = "eventgrid.korenet.cloud", Features = new List<string> { "azure", "events", "messaging" } },
@@ -335,7 +335,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     }
 
     public async Task<OmegaOrchestrationResponse> ExecuteOmegaOrchestrationAsync(
-        OmegaOrchestrationRequest request, 
+        OmegaOrchestrationRequest request,
         CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
@@ -515,7 +515,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 runResult.PortalsIntegrated = response.PortalIntegration?.IntegratedPortals ?? 0;
                 runResult.Errors = response.Errors;
 
-                _logger.LogInformation("Sequential run {RunNumber}/{TotalRuns} completed: Success={Success}", 
+                _logger.LogInformation("Sequential run {RunNumber}/{TotalRuns} completed: Success={Success}",
                     i, runCount, runResult.Success);
             }
             catch (Exception ex)
@@ -675,14 +675,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             // ParallelResults.Count (accounts for outer-level exceptions where TotalRunsCompleted stays 0)
             result.ParallelRunsCompleted = Math.Max(repeatingResult.TotalRunsCompleted, result.ParallelResults.Count);
 
-            _logger.LogInformation("Parallel 30x5 repeating runs completed: {Count} across {Cycles} cycles", 
+            _logger.LogInformation("Parallel 30x5 repeating runs completed: {Count} across {Cycles} cycles",
                 result.ParallelRunsCompleted, result.RepeatCyclesCompleted);
 
             result.TotalRunsCompleted = result.SequentialRunsCompleted + result.ParallelRunsCompleted;
             result.SuccessfulRuns = result.SequentialResults.Count(r => r.Success) + result.ParallelResults.Count(r => r.Success);
             result.FailedRuns = result.TotalRunsCompleted - result.SuccessfulRuns;
-            result.SuccessRate = result.TotalRunsCompleted > 0 
-                ? (double)result.SuccessfulRuns / result.TotalRunsCompleted * 100 
+            result.SuccessRate = result.TotalRunsCompleted > 0
+                ? (double)result.SuccessfulRuns / result.TotalRunsCompleted * 100
                 : 0;
 
             result.FinalHealthStatus = await GetEcosystemHealthAsync(ct);
@@ -977,16 +977,16 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 ct);
 
             // Calculate totals
-            result.TotalRunsCompleted = result.SequentialWarmupCompleted + 
+            result.TotalRunsCompleted = result.SequentialWarmupCompleted +
                 (result.RepeatingOrchestration?.TotalRunsCompleted ?? 0);
-            result.SuccessfulRuns = result.WarmupResults.Count(r => r.Success) + 
+            result.SuccessfulRuns = result.WarmupResults.Count(r => r.Success) +
                 (result.RepeatingOrchestration?.SuccessfulRuns ?? 0);
             result.FailedRuns = result.TotalRunsCompleted - result.SuccessfulRuns;
             result.OverallSuccessRate = result.TotalRunsCompleted > 0
                 ? (double)result.SuccessfulRuns / result.TotalRunsCompleted * 100
                 : 0;
 
-            result.Success = result.OverallSuccessRate >= 95 && 
+            result.Success = result.OverallSuccessRate >= 95 &&
                 (result.GlobalAudit?.AuditPassed ?? false) &&
                 (result.FixEverythingSweep?.Success ?? false);
             result.Status = result.Success ? "MASTER_COMPLETE" : "MASTER_COMPLETED_WITH_ISSUES";
@@ -1493,7 +1493,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         "MASS" => "mass.korenet.cloud",
         "Morrison" => "morrison.korenet.cloud",
         "KoreDoctor" => "doctor.korenet.cloud",
-        "KoreOracle" => "oracle.korenet.cloud",
+        "KoreOracle" => "koreoracle.korenet.cloud",
         "KoreGuard" => "guard.korenet.cloud",
         _ => $"{personaName.ToLower()}.korenet.cloud"
     };

@@ -1,9 +1,9 @@
-﻿# MASS  -  KoreNet Foundry Agent Manifest
+﻿# MASS  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.16
+**Version**: 80.0.4
 **Bot ID / App ID**: `90719879-0221-4dfa-a94e-77c815b60b17`
 **Folder**: `mass`
-**Generated**: 20260526_180000
+**Generated**: 20260607_101253
 
 ## Endpoints
 
@@ -63,14 +63,14 @@
 - Any change to this manifest requires regenerating the ZIP via `Build-AgentManifests.ps1`
 - All tool errors MUST call `publishError` before returning
 - EventHub is a downstream telemetry/event bus  -  NOT an agent discovery mechanism
-- Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Copilot <-> Agent binding is via published Foundry Toolkit agent + this manifest only
 - Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
 | File | Purpose |
 |------|---------|
-| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.19) |
+| `manifest.json` | Microsoft 365 / Teams app manifest (schema v1.28) |
 | `declarative-agent-manifest.json` | Copilot declarative agent configuration |
 | `korenet-tools-plugin.json` | API plugin manifest for standard tool contracts |
 | `korenet-tools-openapi.json` | OpenAPI 3.0.1 spec for all tool endpoints |

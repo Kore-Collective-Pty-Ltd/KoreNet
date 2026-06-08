@@ -30,7 +30,7 @@ def get_production_jwt_secret():
 
 def generate_production_superadmin_jwt():
     """Generate superadmin JWT token using production secret - or use pre-generated token"""
-    existing_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    existing_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if existing_token:
         print(f"✅ Using pre-generated superadmin JWT token from environment")
         return existing_token

@@ -23,6 +23,7 @@ import hmac
 import json
 import logging
 import os
+from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field, is_dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -109,10 +110,15 @@ class ModuleGenesisResult:
         return asdict(self)
 
 
-class BaseModuleOrchestrator:
+class BaseModuleOrchestrator(ABC):
     """Base class for real, fail-closed ecosystem-module genesis orchestrators.
 
-    Subclasses must implement _build_state() and _required_counters().
+    Subclasses must implement :meth:`_build_state` (real state, no stubs).
+    :meth:`_required_counters` is optional (defaults to empty list).
+
+    The base is a formal ABC — instantiating it directly is rejected at
+    ``__init__`` time, removing the silent-bug surface where the bare
+    ``raise NotImplementedError`` could fire deep inside ``execute()``.
     """
 
     MODULE_NAME: str = "BaseModule"
@@ -140,8 +146,15 @@ class BaseModuleOrchestrator:
         self.network = network
 
     # ── hooks ──────────────────────────────────────────────────────────────
+    @abstractmethod
     def _build_state(self) -> Dict[str, Any]:
-        raise NotImplementedError
+        """Build the canonical genesis state for this module.
+
+        Must return a non-empty dict whose sections each contribute
+        hash-chained postings (see :meth:`_flatten_postings`). Concrete
+        subclasses (ACB, AFRA, IFICH, LIFE, ProductActivationLauncher) supply
+        real evidence here — no stubs, no simulations.
+        """
 
     def _required_counters(self) -> List[str]:
         """Counter keys that must exist inside state['counters'] and be > 0."""

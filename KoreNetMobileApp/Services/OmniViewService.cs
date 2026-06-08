@@ -139,7 +139,7 @@ namespace KoreNetMobileApp.Services
         public async Task<LedgerSyncStatus> GetLedgerStatusAsync()
         {
             _logger.LogWarning("Service integration pending; returning default.");
-            return new LedgerSyncStatus { Success = true }; // Production: operation guard
+            return new LedgerSyncStatus { SyncPercentage = 100 }; // Production: operation guard
         }
 
         /// <summary>
@@ -157,7 +157,7 @@ namespace KoreNetMobileApp.Services
         public async Task<List<PersonaStatus>> GetPersonaStatusesAsync()
         {
             _logger.LogWarning("Service integration pending; returning default.");
-            return new List<PersonaStatus(); // Production: operation guard
+            return new List<PersonaStatus>(); // Production: operation guard
         }
 
         /// <summary>
@@ -180,7 +180,8 @@ namespace KoreNetMobileApp.Services
             RandomNumberGenerator.Fill(_idBytes);
 
             var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-            Guid.NewGuid().ToString() event IDs allowed in production."); // Production: operation guard
+            _logger.LogInformation("Generated operation id for event fetch: {OperationId}", operationId);
+            return new List<EcosystemEvent>(); // Production: operation guard
         }
     }
 

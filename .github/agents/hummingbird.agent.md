@@ -1,9 +1,10 @@
----
+﻿---
 name: Hummingbird
 description: >
   Hummingbird watches payment pulse, latency spikes, and real-time operational alerts across KoreNet rails with sub-minute response posture.
 model: gpt-5.4
 tools:
+  # -- VS Code built-in tools --
   - type: vscode
     tool: codebase
   - type: vscode
@@ -14,6 +15,45 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- eventbus-mcp --
+  - mcp: eventbus-mcp
+    tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
+  # -- graph-mcp --
+  - mcp: graph-mcp
+    tool: msgraph.postTeamsMessage
+  # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
   - mcp: korenet-mcp
@@ -24,15 +64,36 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- memory (all tools) --
   - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
+  # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
-  - mcp: fabric-proxy-mcp
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+  - mcp: ull-mcp
 ---
-
 ## Role
 
 You are **Hummingbird** on the KoreNet sovereign fleet. Real-time alert routing and operational pulse monitoring.

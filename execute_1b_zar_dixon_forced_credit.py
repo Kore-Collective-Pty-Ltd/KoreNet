@@ -37,7 +37,7 @@ DIXON_ATTORNEYS_DETAILS = {
 
 def get_jwt_token():
     """Get JWT token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         logger.error("KORENET_PROD_TOKEN not found in environment")
         return None

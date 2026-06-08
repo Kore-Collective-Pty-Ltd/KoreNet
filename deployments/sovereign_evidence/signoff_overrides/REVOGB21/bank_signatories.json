@@ -1,8 +1,0 @@
-{
-  "gateType": "bank_signatories",
-  "subjectId": "REVOGB21",
-  "signatureRef": "SOV-SIGNOFF-OVERRIDE-bank-signatories-3A79E3D9FCC9",
-  "evidencePath": "/tmp/korenet/sovereign_evidence/signoff_overrides/REVOGB21/bank_signatories.json",
-  "sovereignStackOverride": true,
-  "attestedAtUtc": "2026-05-21T14:49:12.033583+00:00"
-}

@@ -12,13 +12,16 @@ public partial class OrchestratorController : ControllerBase
 {
     private readonly ILogger<OrchestratorController> _logger;
     private readonly IKoreOrchestratorService _orchestrator;
+    private readonly IPersonaIntegrationService _personaIntegrationService;
 
     public OrchestratorController(
         ILogger<OrchestratorController> logger,
-        IKoreOrchestratorService orchestrator)
+        IKoreOrchestratorService orchestrator,
+        IPersonaIntegrationService personaIntegrationService)
     {
         _logger = logger;
         _orchestrator = orchestrator;
+        _personaIntegrationService = personaIntegrationService;
     }
 
     /// <summary>
@@ -110,7 +113,23 @@ public partial class OrchestratorController : ControllerBase
     [AllowAnonymous]
     public IActionResult Health()
     {
-        return Ok(new { status = "healthy", timestamp = DateTime.UtcNow });
+        var coverage = _personaIntegrationService.GetPersonaCoverageReport();
+        var healthy = coverage.IsFullyImplemented;
+
+        return healthy
+            ? Ok(new
+            {
+                status = "healthy",
+                timestamp = DateTime.UtcNow,
+                personas = coverage
+            })
+            : StatusCode(503, new
+            {
+                status = "degraded",
+                reason = "Persona implementation coverage incomplete",
+                timestamp = DateTime.UtcNow,
+                personas = coverage
+            });
     }
 
     /// <summary>
@@ -607,6 +626,16 @@ public partial class OrchestratorController
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
+    [HttpGet("persona/coverage")]
+    [AllowAnonymous]
+    public ActionResult<PersonaCoverageReport> GetPersonaCoverage()
+    {
+        var report = _personaIntegrationService.GetPersonaCoverageReport();
+        return report.IsFullyImplemented
+            ? Ok(report)
+            : StatusCode(503, report);
+    }
+
     [HttpPost("persona/orchestrate")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestratePersonaBased(
         [FromBody] PersonaOrchestrationRequest request,

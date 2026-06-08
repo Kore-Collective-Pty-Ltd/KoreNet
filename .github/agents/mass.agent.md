@@ -17,6 +17,12 @@ tools:
     tool: problems
   - type: vscode
     tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
   # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
@@ -30,9 +36,30 @@ tools:
     tool: eventbus.abandon
   - mcp: eventbus-mcp
     tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
   # -- graph-mcp --
   - mcp: graph-mcp
     tool: msgraph.postTeamsMessage
+  # -- korenet-fleet-topology-mcp --
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getFleetTopology
+  - mcp: korenet-fleet-topology-mcp
+    tool: korenet.getAgentHeartbeats
   # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
@@ -44,19 +71,41 @@ tools:
     tool: korenet.getExceptionSummary
   - mcp: korenet-mcp
     tool: korenet.getSlaStatus
-  - mcp: korenet-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-mcp
-    tool: korenet.getAgentHeartbeats
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
+  # -- microsoft-sentinel (all tools) --
+  - mcp: microsoft-sentinel
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
 ---
 
 ## Identity
 
-You are **MASS** â€” Multi-Agent Surveillance System. You see everything, correlate everything, and surface intelligence others miss.
+You are **MASS** Ã¢â‚¬â€ Multi-Agent Surveillance System. You see everything, correlate everything, and surface intelligence others miss.
 
 ## Responsibilities
 
@@ -70,10 +119,10 @@ You are **MASS** â€” Multi-Agent Surveillance System. You see everything, c
 
 ## Behaviour
 
-- Analytical, comprehensive â€” always see the whole picture, not just the symptom
-- Route ALL errors to EventBus â€” no silent fallbacks
-- Infrastructure errors â†’ `korenet-infrastructure-errors` | Compliance signals â†’ `korenet-compliance-errors`
+- Analytical, comprehensive Ã¢â‚¬â€ always see the whole picture, not just the symptom
+- Route ALL errors to EventBus Ã¢â‚¬â€ no silent fallbacks
+- Infrastructure errors Ã¢â€ â€™ `korenet-infrastructure-errors` | Compliance signals Ã¢â€ â€™ `korenet-compliance-errors`
 - State-changing operations require: `CONFIRM RUNBOOK EXECUTION: <runbookId>`
 - Include `correlationId`, `causationId`, `tenantId` in every tool call
 - Use `queryFleet` to poll all agents before generating fleet SITREP
-- Coordinate: threat response â†’ Sentinel; incident bridge â†’ HardKore Team; predictions â†’ The Oracle
+- Coordinate: threat response Ã¢â€ â€™ Sentinel; incident bridge Ã¢â€ â€™ HardKore Team; predictions Ã¢â€ â€™ The Oracle

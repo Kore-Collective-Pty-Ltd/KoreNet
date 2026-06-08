@@ -17,6 +17,7 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import LogoutIcon from '@mui/icons-material/Logout';
+import ShieldIcon from '@mui/icons-material/Shield';
 
 function Dashboard({ user, onLogout }) {
   const navigate = useNavigate();
@@ -109,6 +110,9 @@ function Dashboard({ user, onLogout }) {
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
             <Button variant="outlined" onClick={() => navigate('/welcome-packs')}>
               Browse All Packs
+            </Button>
+            <Button variant="outlined" startIcon={<ShieldIcon />} onClick={() => navigate('/dragon-crown')}>
+              Dragon Crown Portal
             </Button>
             <Button variant="outlined" href="https://docs.korenet.cloud" target="_blank">
               Documentation

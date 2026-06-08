@@ -82,7 +82,7 @@ KORECHAIN_URL = os.getenv("KORECHAIN_URL", "https://chain.korenet.cloud")
 # LICK HMAC Key - from environment or Azure Key Vault
 LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
 JWT_SECRET = os.getenv("JWT_SECRET", "")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 # Entity Configuration
 ENTITY_CONFIG = {

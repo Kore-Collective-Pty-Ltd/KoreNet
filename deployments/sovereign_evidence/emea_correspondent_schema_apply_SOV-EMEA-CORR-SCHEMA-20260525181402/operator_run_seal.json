@@ -1,9 +1,0 @@
-{
-  "correlationId": "SOV-EMEA-CORR-SCHEMA-20260525181402",
-  "sealedAt": "2026-05-25T18:14:02.455653+00:00",
-  "fullSovereign": false,
-  "blockers": [
-    "inventory: missing config files"
-  ],
-  "bankCount": 9
-}

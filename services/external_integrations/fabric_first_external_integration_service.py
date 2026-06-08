@@ -15,7 +15,10 @@ from datetime import datetime, timezone
 from enum import Enum
 import aiohttp
 import grpc
-from hfc.fabric import Client
+try:
+    from hfc.fabric import Client
+except ModuleNotFoundError:
+    Client = None  # type: ignore[assignment]
 
 from ..database.fabric_first_database_service import FabricChannelManager
 from .providers.crypto_exchanges import CryptoExchangeManager
@@ -56,7 +59,14 @@ class FabricFirstExternalIntegrationService:
         self.logger = logging.getLogger(__name__)
 
         # Initialize Fabric connection
-        self.fabric_client = Client(net_path=fabric_config_path)
+        if Client is not None:
+            self.fabric_client = Client(net_path=fabric_config_path)
+        else:
+            self.fabric_client = None
+            self.logger.warning(
+                "hfc SDK not installed; continuing without direct hfc client. "
+                "Fabric operations will use FabricChannelManager only."
+            )
         self.fabric_channel_manager = FabricChannelManager(fabric_config_path)
 
         # Initialize provider managers
@@ -82,11 +92,35 @@ class FabricFirstExternalIntegrationService:
         # Provider registry
         self.providers: Dict[str, ExternalProvider] = {}
 
-        # Initialize all providers
-        asyncio.create_task(self._initialize_providers())
+        self._startup_task = None
 
-        # Initialize Vale bridge
-        asyncio.create_task(self._initialize_vale_bridge())
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop and loop.is_running():
+            self._startup_task = loop.create_task(self._startup())
+        else:
+            self.logger.warning(
+                "No running event loop detected during initialization; "
+                "external provider startup is deferred until start() is awaited."
+            )
+
+    async def _startup(self):
+        """Perform one-time startup for provider initialization."""
+
+        await self.webhook_manager.start()
+        await self._initialize_providers()
+        await self._initialize_vale_bridge()
+
+    async def start(self):
+        """Ensure background provider initialization has completed."""
+
+        if self._startup_task is None:
+            self._startup_task = asyncio.create_task(self._startup())
+
+        await self._startup_task
 
     async def _initialize_providers(self):
         """Initialize all external providers with Fabric routing"""
@@ -513,13 +547,19 @@ class FabricFirstExternalIntegrationService:
 
         # Check Fabric connection
         try:
-            await self.fabric_channel_manager.query_chaincode(
+            fabric_result = await self.fabric_channel_manager.query_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="GetServiceStatus",
                 args=[],
             )
-            health_status["fabric_connection"] = "healthy"
+
+            if isinstance(fabric_result, dict) and fabric_result.get("status") == "disabled":
+                health_status["fabric_connection"] = (
+                    f"disabled: {fabric_result.get('reason', 'unknown reason')}"
+                )
+            else:
+                health_status["fabric_connection"] = "healthy"
         except Exception as e:
             health_status["fabric_connection"] = f"error: {str(e)}"
 
@@ -582,6 +622,7 @@ async def main():
 
     # Initialize service
     integration_service = FabricFirstExternalIntegrationService()
+    await integration_service.start()
 
     # Wait for initialization
     await asyncio.sleep(5)

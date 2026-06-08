@@ -23,12 +23,9 @@ echo ""
 
 # Create temporary directory for secrets
 TMP_DIR=$(mktemp -d)
-trap "rm -rf $TMP_DIR" EXIT
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 echo "[INFO] Fetching secret values and creating K8s manifests..."
-
-# Fetch all secrets and categorize
-declare -A DB_SECRETS AUTH_SECRETS PAYMENT_SECRETS GENERAL_SECRETS
 
 while IFS= read -r secret_name; do
   if [ -z "$secret_name" ]; then
@@ -79,6 +76,12 @@ while IFS= read -r secret_name; do
       ;;
     "OVEX-JWT-TOKEN")
       echo "Ovex__JwtToken=$value" >> "$TMP_DIR/config.env"
+      ;;
+    "SERVICEBUS-CONNECTION-STRING"|"SERVICE-BUS-CONNECTION-STRING"|"ServiceBus-ConnectionString")
+      echo "SERVICEBUS_CONNECTION_STRING=$value" >> "$TMP_DIR/config.env"
+      echo "SERVICE_BUS_CONNECTION_STRING=$value" >> "$TMP_DIR/config.env"
+      echo "AZURE_SERVICEBUS_CONNECTION_STRING=$value" >> "$TMP_DIR/config.env"
+      echo "AZURE_SERVICE_BUS_CONNECTION_STRING=$value" >> "$TMP_DIR/config.env"
       ;;
   esac
 done <<< "$SECRET_NAMES"
@@ -154,6 +157,8 @@ Standard .NET/C# configuration format used in `korenet-config`:
 | Stripe__SecretKey | STRIPE-SECRET-KEY |
 | Stripe__WebhookSecret | STRIPE-WEBHOOK-SECRET |
 | Ovex__JwtToken | OVEX-JWT-TOKEN |
+| SERVICEBUS_CONNECTION_STRING | SERVICEBUS-CONNECTION-STRING / SERVICE-BUS-CONNECTION-STRING |
+| SERVICE_BUS_CONNECTION_STRING | SERVICEBUS-CONNECTION-STRING / SERVICE-BUS-CONNECTION-STRING |
 
 ## Usage in Kubernetes Deployments
 

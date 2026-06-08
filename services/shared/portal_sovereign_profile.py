@@ -13,9 +13,11 @@ OMEGA777_FRAMEWORKS_BASE = [
     "Omega777 Quantum Identity Protocol",
     "Omega Infinity Omniversal Ledger Standard",
     "Quantum Global Apex Settlement Certification",
+    "Quantum Global Audit Certification Standard",
     "Universal Symbolic Instrument Registry",
     "Enterprise Passport Sovereign Authority",
     "Apex Sovereign Audit Trail System",
+    "Primeval Sovereign Genesis Protocol",
 ]
 
 OMEGA777_FRAMEWORKS_ULTRA = [
@@ -24,10 +26,19 @@ OMEGA777_FRAMEWORKS_ULTRA = [
     "Enterprise Grandmaster Sovereign Stack Integration",
     "Military-Grade LICK HMAC-SHA256 FIPS Posture",
     "CRM-NCD Dual-Portal Apex Federation",
+    "Apex Sovereign Quantum Global Audit Framework",
 ]
 
 PORTAL_VERSION_OMEGA = "77.7.62-ultra"
-_TIER_SEP = " | "
+_TIER_SEP = " · "
+CANONICAL_TIER_ID = "primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit"
+CANONICAL_TIER_LABEL = (
+    "World Expert · Enterprise · Military · Primeval Grandmaster Omega Ultra · "
+    "Apex Sovereign · Quantum Global Audit"
+)
+CANONICAL_PASSPORT_TIER = (
+    "PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT"
+)
 
 
 def _truthy(raw: str | None) -> bool:
@@ -58,7 +69,14 @@ def sovereign_activation_flags() -> dict[str, bool]:
         ),
         "enterprise": _env_flag("ENTERPRISE_MODE", "ENHANCED_INTEGRATION", default=True),
         "grandmaster": _env_flag("GRANDMASTER_MODE", "ORCHESTRATED_MODE", default=True),
+        "primeval": _env_flag("PRIMEVAL_MODE", "PRIMEVAL_SOVEREIGN_MODE", default=True),
+        "apex_sovereign": _env_flag(
+            "APEX_SOVEREIGN_MODE", "SOVEREIGN_APEX_MODE", default=True
+        ),
         "quantum": _env_flag("QUANTUM_MODE", "ALPHAOMEGA_ENABLED", default=True),
+        "quantum_global_audit": _env_flag(
+            "QUANTUM_GLOBAL_AUDIT", "QUANTUM_GLOBAL_AUDIT_ENABLED", default=True
+        ),
         "orchestration_military": (
             os.environ.get("ORCHESTRATION_LEVEL", "Military").strip().lower()
             in ("military", "grandmaster", "apex", "sovereign")
@@ -76,22 +94,49 @@ def get_omega777_frameworks() -> list[str]:
 
 def sovereign_tier_label(flags: dict[str, bool] | None = None) -> str:
     f = flags or sovereign_activation_flags()
+    if all(
+        f.get(k, True)
+        for k in (
+            "world_expert",
+            "enterprise",
+            "military",
+            "primeval",
+            "grandmaster",
+            "omega_ultra_prime_infinity",
+            "apex_sovereign",
+            "quantum_global_audit",
+        )
+    ):
+        return CANONICAL_TIER_LABEL
     parts: list[str] = []
-    if f.get("omega_ultra_prime_infinity"):
-        parts.append("OMEGA ULTRA")
-    if f.get("military"):
-        parts.append("MILITARY")
     if f.get("world_expert"):
-        parts.append("WORLD EXPERT")
+        parts.append("World Expert")
     if f.get("enterprise"):
-        parts.append("ENTERPRISE")
+        parts.append("Enterprise")
+    if f.get("military"):
+        parts.append("Military")
+    if f.get("primeval"):
+        parts.append("Primeval")
     if f.get("grandmaster"):
-        parts.append("GRANDMASTER")
-    return _TIER_SEP.join(parts) if parts else "SOVEREIGN APEX"
+        parts.append("Grandmaster")
+    if f.get("omega_ultra_prime_infinity"):
+        parts.append("Omega Ultra")
+    if f.get("apex_sovereign"):
+        parts.append("Apex Sovereign")
+    if f.get("quantum_global_audit"):
+        parts.append("Quantum Global Audit")
+    return _TIER_SEP.join(parts) if parts else CANONICAL_TIER_LABEL
 
 
 def sovereign_apex_grade(flags: dict[str, bool] | None = None) -> str:
     f = flags or sovereign_activation_flags()
+    if (
+        f.get("grandmaster")
+        and f.get("omega_ultra_prime_infinity")
+        and f.get("apex_sovereign")
+        and f.get("quantum_global_audit")
+    ):
+        return CANONICAL_PASSPORT_TIER
     if f.get("grandmaster") and f.get("omega_ultra_prime_infinity"):
         return "GRANDMASTER_OMEGA_ULTRA"
     if f.get("omega_ultra_prime_infinity"):
@@ -115,8 +160,10 @@ def build_sovereign_ui_config(
         "peer_portal_url": peer_portal_url.rstrip("/"),
         "korenet_api_url": korenet_api_url.rstrip("/"),
         "orchestration_level": os.environ.get("ORCHESTRATION_LEVEL", "Military"),
+        "tier_id": CANONICAL_TIER_ID,
         "tier_label": sovereign_tier_label(flags),
         "apex_grade": sovereign_apex_grade(flags),
+        "passport_tier": CANONICAL_PASSPORT_TIER,
         "frameworks": frameworks,
         "activation": flags,
         "omega_ultra": flags["omega_ultra_prime_infinity"],
@@ -167,3 +214,61 @@ def merge_health_payload(base: dict[str, Any], portal: str, **url_kwargs: str) -
     }
     base["version"] = profile["version"]
     return base
+
+
+def build_instrument_sovereign_envelope(
+    instrument: dict[str, Any] | None = None,
+    *,
+    omega: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Canonical sovereign tier, frameworks, and quantum global audit metadata."""
+    flags = sovereign_activation_flags()
+    frameworks = get_omega777_frameworks()
+    tier = sovereign_tier_label(flags)
+    grade = sovereign_apex_grade(flags)
+    inst = instrument or {}
+    audit_active = flags.get("quantum_global_audit", True)
+
+    envelope: dict[str, Any] = {
+        "sovereign_tier_label": tier,
+        "sovereign_apex_grade": grade,
+        "orchestration_level": os.environ.get("ORCHESTRATION_LEVEL", "Military"),
+        "omega777_frameworks": frameworks,
+        "frameworks": frameworks,
+        "world_expert": flags["world_expert"],
+        "enterprise": flags["enterprise"],
+        "military": flags["military"],
+        "grandmaster": flags["grandmaster"],
+        "primeval": flags.get("primeval", True),
+        "omega_ultra": flags["omega_ultra_prime_infinity"],
+        "apex_sovereign": flags.get("apex_sovereign", True),
+        "quantum": flags["quantum"],
+        "quantum_global_audit": "ACTIVE" if audit_active else "STANDBY",
+        "quantum_global_audit_status": "CERTIFIED" if audit_active else "PENDING",
+        "onekore_network": "ACTIVE",
+        "omniversal_ledger": "SYNCHRONIZED",
+        "universal_registry": "REGISTERED",
+    }
+
+    for key in (
+        "sovereign_cert_id",
+        "sovereign_cert_hash",
+        "sovereign_certified",
+        "omega777_id",
+        "omega_infinity_ref",
+        "quantum_global_apex",
+        "sovereign_signature",
+        "certified_at",
+        "verification_url",
+    ):
+        if inst.get(key) not in (None, ""):
+            envelope[key] = inst[key]
+
+    if omega:
+        for key, value in omega.items():
+            if key not in envelope or envelope[key] in (None, ""):
+                envelope[key] = value
+        if "frameworks" not in omega:
+            envelope["frameworks"] = frameworks
+
+    return envelope

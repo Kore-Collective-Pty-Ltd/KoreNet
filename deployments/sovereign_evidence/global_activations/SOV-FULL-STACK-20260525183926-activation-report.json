@@ -1,9 +1,0 @@
-{
-  "correlationId": "SOV-US-CORR-EDGE-20260521-bank-of-america",
-  "timestamp": "2026-05-25T18:39:26.917149+00:00",
-  "apiBase": "https://api.korenet.cloud",
-  "totalCorridors": 0,
-  "successCount": 0,
-  "failCount": 0,
-  "corridors": []
-}
