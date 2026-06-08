@@ -48,11 +48,19 @@ function Set-KoreNetEnvVar {
 Write-Host "Step 1: Azure AD / Microsoft Graph Configuration" -ForegroundColor Yellow
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
 
-# Azure AD Tenant & App Registration
-# NOTE: Replace these with your actual Azure AD tenant and app registration values
-$tenantId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"  # Replace with actual tenant ID
-$clientId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"  # Replace with actual client ID
-$clientSecret = New-SecureSecret -Length 48
+# Azure AD Tenant & App Registration (production KoreNet M365 tenant)
+$tenantId = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+$clientId = "ec240c51-f030-4c33-8691-55d7a9dffb0b"
+if ($env:TEAMS_CLIENT_SECRET) {
+    $clientSecret = $env:TEAMS_CLIENT_SECRET
+}
+elseif (Get-Command az -ErrorAction SilentlyContinue) {
+    $clientSecret = az keyvault secret show --vault-name koreconfigsa --name teams-client-secret --query value -o tsv 2>$null
+}
+if (-not $clientSecret) {
+    $clientSecret = New-SecureSecret -Length 48
+    Write-Warning "Using generated client secret placeholder; set TEAMS_CLIENT_SECRET or populate Key Vault teams-client-secret"
+}
 
 Set-KoreNetEnvVar -Name "AZURE_TEAMS_TENANT_ID" -Value $tenantId
 Set-KoreNetEnvVar -Name "AZURE_TEAMS_CLIENT_ID" -Value $clientId
@@ -65,34 +73,23 @@ Write-Host ""
 Write-Host "Step 2: Teams Team and Channel IDs" -ForegroundColor Yellow
 Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
 
-# Main Teams team ID (KoreNet Operations Team)
-# NOTE: Replace with actual team ID from Microsoft Teams
-$teamId = "19:abc123def456789012345678901234567890@thread.tacv2"
+# Main Teams team ID (KoreNet) ? synced from infra/teams/eventbus-channel-ids.json
+$teamId = "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
 Set-KoreNetEnvVar -Name "TEAMS_TEAM_ID" -Value $teamId
 
-# Channel IDs (replace with actual channel IDs from your Teams team)
-$channelOps = "19:ops-channel-123456789012345678901234@thread.tacv2"
-$channelTreasury = "19:treasury-channel-123456789012345678@thread.tacv2"
-$channelCompliance = "19:compliance-channel-12345678901234@thread.tacv2"
-$channelEscalations = "19:escalations-channel-1234567890123@thread.tacv2"
-$channelRetroOps = "19:retroops-channel-12345678901234567@thread.tacv2"
-
-Set-KoreNetEnvVar -Name "TEAMS_OPS_CHANNEL_ID" -Value $channelOps
-Set-KoreNetEnvVar -Name "TEAMS_TREASURY_CHANNEL_ID" -Value $channelTreasury
-Set-KoreNetEnvVar -Name "TEAMS_COMPLIANCE_CHANNEL_ID" -Value $channelCompliance
-Set-KoreNetEnvVar -Name "TEAMS_BANK_ESCALATIONS_CHANNEL_ID" -Value $channelEscalations
-Set-KoreNetEnvVar -Name "TEAMS_RETROOPS_CHANNEL_ID" -Value $channelRetroOps
-
-Write-Host ""
-Write-Host "Step 3: Bank-Specific Channel IDs" -ForegroundColor Yellow
-Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
-
-# Bank-specific escalation channels (optional - fallback to default if empty)
-Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_FNB" -Value "19:fnb-escalations-1234567890123456789@thread.tacv2"
-Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_CAPITEC" -Value "19:capitec-escalations-123456789012345@thread.tacv2"
-Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_ABSA" -Value "19:absa-escalations-1234567890123456789@thread.tacv2"
-Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_STANDARDBANK" -Value "19:standardbank-escalations-12345678901@thread.tacv2"
-Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_NEDBANK" -Value "19:nedbank-escalations-123456789012345@thread.tacv2"
+# Channel IDs (KoreNet team ? EventBus + operations routing)
+Set-KoreNetEnvVar -Name "TEAMS_OPS_CHANNEL_ID" -Value "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_GBCC_CHANNEL_ID" -Value "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_ERRORS_CHANNEL_ID" -Value "19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_PAYMENTMIRROR_CHANNEL_ID" -Value "19:944ba244359d4b2f9ecffc0cecc26b7c@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_TREASURY_CHANNEL_ID" -Value "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_COMPLIANCE_CHANNEL_ID" -Value "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_BANK_ESCALATIONS_CHANNEL_ID" -Value "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_FNB" -Value "19:eeec33b619764a81820b8b7da9af736f@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_CAPITEC" -Value "19:893b84a846d74f98bff5104faa41fea4@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_ABSA" -Value "19:47d6742054aa4bdea5b96a04fe843ada@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_STANDARDBANK" -Value "19:ebfb568497cc460e8d40a8d8ba437826@thread.tacv2"
+Set-KoreNetEnvVar -Name "TEAMS_CHANNEL_NEDBANK" -Value "19:5929de85fddc4f7c9200e7940b1aed7f@thread.tacv2"
 
 Write-Host ""
 Write-Host "Step 4: Teams Webhooks (Legacy Incoming Webhooks)" -ForegroundColor Yellow
@@ -247,3 +244,16 @@ Write-Host "  • Current user (User scope - persists across sessions)" -Foregro
 Write-Host ""
 Write-Host "To apply to system-wide, run PowerShell as Administrator and use [EnvironmentVariableTarget]::Machine" -ForegroundColor Gray
 Write-Host ""
+
+
+
+
+
+
+
+
+
+
+
+
+

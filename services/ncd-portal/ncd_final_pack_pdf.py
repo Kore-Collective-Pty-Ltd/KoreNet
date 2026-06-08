@@ -459,6 +459,10 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     instr_display = ctx["instrument_display_label"]
     instr_id_lbl = ctx["instrument_id_label"]
     ben_name = ctx.get("beneficiary_name") or "Kore Collective Pty Ltd"
+    ben_bank = ctx.get("beneficiary_bank") or ""
+    ben_swift = ctx.get("beneficiary_swift_code") or ""
+    ben_routing = ctx.get("beneficiary_routing_code") or ""
+    ben_acct = ctx.get("beneficiary_account_number") or ""
     portal = ctx.get("portal_base_url", "https://ncd.korenet.cloud")
     escrow = ctx["escrow_id"]
     custody_ref = f"CUST-{instrument_kore_id}"
@@ -532,6 +536,10 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         [],
         [
             ["Owner:", ben_name],
+            ["Holder Bank:", ben_bank or "N/A"],
+            ["Holder SWIFT/BIC:", ben_swift or "N/A"],
+            ["Holder Routing No:", ben_routing or "N/A"],
+            ["Holder Account:", ben_acct or "N/A"],
             ["Instrument:", instr_label],
             ["Principal:", f"{currency} {amount_f:,.2f}"],
             ["Ownership:", "100% Direct Beneficial"],
@@ -656,6 +664,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                         ["Debtor:", bank],
                         ["Debtor BIC:", swift],
                         ["Creditor:", ben_name],
+                        ["Creditor BIC:", ben_swift or "N/A"],
+                        ["Creditor Routing No:", ben_routing or "N/A"],
+                        ["Creditor Account:", ben_acct or "N/A"],
                     ]
                 )
             )
@@ -773,6 +784,19 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                 st["normal"],
             )
         )
+        els.append(
+            _table(
+                _id_rows(
+                    [
+                        ["Beneficial Owner:", ben_name],
+                        ["Holder Bank:", ben_bank or "N/A"],
+                        ["Holder SWIFT/BIC:", ben_swift or "N/A"],
+                        ["Holder Routing No:", ben_routing or "N/A"],
+                        ["Holder Account:", ben_acct or "N/A"],
+                    ]
+                )
+            )
+        )
         els.extend(_signatories(st, now))
         add_pdf(fn, "Proof of Funds Letter", els)
 
@@ -788,6 +812,11 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                     ["Fund location:", f"{bank} Treasury"],
                     ["Clearstream:", "CEDELULLXXX"],
                     ["Euroclear:", "MGTCBEBEECL"],
+                    ["Holder:", ben_name],
+                    ["Holder Bank:", ben_bank or "N/A"],
+                    ["Holder SWIFT/BIC:", ben_swift or "N/A"],
+                    ["Holder Routing No:", ben_routing or "N/A"],
+                    ["Holder Account:", ben_acct or "N/A"],
                 ]
             )
         )

@@ -14,6 +14,7 @@ from korenet_infrastructure.uetr import canonical_uetr, is_canonical_uetr
 IDENTIFIER_SYNC_MIGRATION_ID = "20260527_identifier_sync_searchable"
 
 _ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
+INVALID_ISIN_COUNTRY_PREFIXES = frozenset({"SP", "XX", "ZZ"})
 _CUSIP_RE = re.compile(r"^[A-Z0-9*@#]{9}$")
 _CINS_RE = re.compile(r"^[A-Z][A-Z0-9]{8}$")
 
@@ -64,8 +65,50 @@ def _clean(value: Any) -> str:
     return str(value).strip().upper()
 
 
+def _isin_luhn_valid(isin: str) -> bool:
+    """ISO 6166 mod-10 (Luhn) check on the full 12-character ISIN."""
+    isin_clean = _clean(isin)
+    if len(isin_clean) != 12:
+        return False
+    digits = ""
+    for ch in isin_clean:
+        digits += ch if ch.isdigit() else str(ord(ch) - 55)
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 0:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return (10 - (total % 10)) % 10 == int(isin_clean[11])
+
+
+def isin_validation_error(isin: str) -> str | None:
+    """Return a human-readable validation error, or None when the ISIN is valid."""
+    isin_clean = _clean(isin)
+    if not isin_clean:
+        return "ISIN is empty"
+    if len(isin_clean) != 12:
+        return f"ISIN must be 12 characters (got {len(isin_clean)})"
+    if not _ISIN_RE.match(isin_clean):
+        return "ISIN must match AA + 9 alphanumerics + check digit"
+    prefix = isin_clean[:2]
+    if prefix in INVALID_ISIN_COUNTRY_PREFIXES:
+        return (
+            f"Invalid ISIN country prefix '{prefix}' — not valid for ANNA/isin.org "
+            "(SP-prefixed ISINs are invalid)"
+        )
+    if not prefix.isalpha():
+        return "ISIN country prefix must be two letters"
+    if not _isin_luhn_valid(isin_clean):
+        return "ISIN check digit failed Luhn validation"
+    return None
+
+
 def validate_isin_format(isin: str) -> bool:
-    return bool(_ISIN_RE.match(_clean(isin)))
+    """Full ISIN validation: structure, banned prefixes (e.g. SP), and Luhn check digit."""
+    return isin_validation_error(isin) is None
 
 
 def validate_cusip_format(cusip: str) -> bool:

@@ -11,7 +11,6 @@ COPY ["KoreOrchestrator.Module/KoreOrchestrator.Module.csproj", "KoreOrchestrato
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]
 RUN dotnet restore "KoreOrchestrator.Module/KoreOrchestrator.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreOrchestrator.Module"

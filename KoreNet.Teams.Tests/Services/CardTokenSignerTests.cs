@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using KoreNet.Config.Options;
 using KoreNet.Teams.Services;
 using Xunit;
-using System.Security.Cryptography;
 
 namespace KoreNet.Teams.Tests.Services;
 
@@ -25,74 +25,74 @@ public class CardTokenSignerTests
         };
 
         _cache = new MemoryCache(new MemoryCacheOptions());
-        _signer = new CardTokenSigner(Options.Create(_options), _cache);
+        _signer = new CardTokenSigner(Options.Create(_options), NullLogger<CardTokenSigner>.Instance, _cache);
     }
 
     [Fact]
-    public void SignToken_ReturnsNonEmptyToken()
+    public void CreateToken_ReturnsNonEmptyToken()
     {
         var caseId = Guid.NewGuid();
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
 
         Assert.False(string.IsNullOrEmpty(token));
     }
 
     [Fact]
-    public void SignToken_ReturnsDifferentTokensForDifferentInputs()
+    public void CreateToken_ReturnsDifferentTokensForDifferentInputs()
     {
         var caseId1 = Guid.NewGuid();
         var caseId2 = Guid.NewGuid();
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token1 = _signer.SignToken(caseId1, action, correlationId);
-        var token2 = _signer.SignToken(caseId2, action, correlationId);
+        var token1 = _signer.CreateToken(caseId1, action, correlationId);
+        var token2 = _signer.CreateToken(caseId2, action, correlationId);
 
         Assert.NotEqual(token1, token2);
     }
 
     [Fact]
-    public void VerifyToken_ReturnsTrueForValidToken()
+    public void VerifyToken_ReturnsValidForValidToken()
     {
         var caseId = Guid.NewGuid();
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
-        var result = _signer.VerifyToken(token, caseId, action, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
+        var result = _signer.VerifyToken(token, caseId, action);
 
-        Assert.True(result);
+        Assert.True(result.IsValid);
     }
 
     [Fact]
-    public void VerifyToken_ReturnsFalseForWrongCaseId()
+    public void VerifyToken_ReturnsInvalidForWrongCaseId()
     {
         var caseId = Guid.NewGuid();
         var wrongCaseId = Guid.NewGuid();
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
-        var result = _signer.VerifyToken(token, wrongCaseId, action, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
+        var result = _signer.VerifyToken(token, wrongCaseId, action);
 
-        Assert.False(result);
+        Assert.False(result.IsValid);
     }
 
     [Fact]
-    public void VerifyToken_ReturnsFalseForWrongAction()
+    public void VerifyToken_ReturnsInvalidForWrongAction()
     {
         var caseId = Guid.NewGuid();
         var action = "trace";
         var wrongAction = "escalate";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
-        var result = _signer.VerifyToken(token, caseId, wrongAction, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
+        var result = _signer.VerifyToken(token, caseId, wrongAction);
 
-        Assert.False(result);
+        Assert.False(result.IsValid);
     }
 
     [Fact]
@@ -102,23 +102,22 @@ public class CardTokenSignerTests
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
         var tamperedToken = token + "tampered";
-        var result = _signer.VerifyToken(tamperedToken, caseId, action, correlationId);
+        var result = _signer.VerifyToken(tamperedToken, caseId, action);
 
-        Assert.False(result);
+        Assert.False(result.IsValid);
     }
 
     [Fact]
-    public void VerifyToken_ReturnsFalseForEmptyToken()
+    public void VerifyToken_ReturnsInvalidForEmptyToken()
     {
         var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = Guid.NewGuid();
 
-        var result = _signer.VerifyToken("", caseId, action, correlationId);
+        var result = _signer.VerifyToken("", caseId, action);
 
-        Assert.False(result);
+        Assert.False(result.IsValid);
     }
 
     [Fact]
@@ -128,14 +127,14 @@ public class CardTokenSignerTests
         var action = "trace";
         var correlationId = Guid.NewGuid();
 
-        var token = _signer.SignToken(caseId, action, correlationId);
+        var token = _signer.CreateToken(caseId, action, correlationId);
         
         // First verification should succeed
-        var firstResult = _signer.VerifyToken(token, caseId, action, correlationId);
-        Assert.True(firstResult);
+        var firstResult = _signer.VerifyToken(token, caseId, action);
+        Assert.True(firstResult.IsValid);
 
         // Second verification (replay) should fail
-        var secondResult = _signer.VerifyToken(token, caseId, action, correlationId);
-        Assert.False(secondResult);
+        var secondResult = _signer.VerifyToken(token, caseId, action);
+        Assert.False(secondResult.IsValid);
     }
 }

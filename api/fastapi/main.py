@@ -572,6 +572,7 @@ def _get_lick_key_bytes() -> bytes:
         os.environ.get("KORE_LICK_HMAC_KEY")
         or os.environ.get("LICK_HMAC_SECRET")
         or os.environ.get("LICK__HmacKey")
+        or os.environ.get("SENTINEL_LICK_MASTER_SECRET")
     )
     if not secret:
         return b""
@@ -579,6 +580,21 @@ def _get_lick_key_bytes() -> bytes:
         return base64.b64decode(secret, validate=True)
     except Exception:
         return secret.encode("utf-8")
+
+
+def _signature_matches(candidate_sig: str, expected_hex: str, expected_raw: bytes) -> bool:
+    sig = (candidate_sig or "").strip()
+    if not sig:
+        return False
+
+    if hmac.compare_digest(sig.lower(), expected_hex.lower()):
+        return True
+
+    try:
+        decoded = base64.b64decode(sig, validate=True)
+        return hmac.compare_digest(decoded, expected_raw)
+    except Exception:
+        return False
 
 
 def _validate_lick_signature(body_bytes: bytes, sig: str, timestamp: str, key_bytes: bytes) -> bool:
@@ -593,15 +609,46 @@ def _validate_lick_signature(body_bytes: bytes, sig: str, timestamp: str, key_by
     except (ValueError, TypeError):
         return False
 
+    canonical = "{}"
     try:
         body_dict = json.loads(body_bytes) if body_bytes else {}
         canonical = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
     except (json.JSONDecodeError, TypeError):
         canonical = "{}"
 
-    message = f"{canonical}\n{timestamp}"
-    expected_sig = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected_sig, sig)
+    body_text = body_bytes.decode("utf-8") if body_bytes else ""
+    messages = [
+        f"{canonical}\n{timestamp}",
+        f"{body_text}\n{timestamp}",
+        f"{canonical}:{timestamp}",
+        f"{body_text}:{timestamp}",
+    ]
+
+    for message in messages:
+        expected_raw = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).digest()
+        expected_hex = expected_raw.hex()
+        if _signature_matches(sig, expected_hex, expected_raw):
+            return True
+
+    return False
+
+
+def _extract_lick_auth(request: Request) -> tuple[str, str]:
+    sig = (
+        request.headers.get("x-lick-sig")
+        or request.headers.get("x-lick-signature")
+        or request.query_params.get("lick_sig")
+        or request.query_params.get("x_lick_sig")
+        or ""
+    )
+    ts = (
+        request.headers.get("x-lick-ts")
+        or request.headers.get("x-lick-timestamp")
+        or request.query_params.get("lick_ts")
+        or request.query_params.get("x_lick_ts")
+        or ""
+    )
+    return sig, ts
 
 
 def _raise_stub_disabled(endpoint: str) -> None:
@@ -629,8 +676,7 @@ async def verify_token(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ) -> dict:
     """Verify JWT token or LICK HMAC signature."""
-    lick_sig = request.headers.get("x-lick-sig", "")
-    lick_ts = request.headers.get("x-lick-ts", "")
+    lick_sig, lick_ts = _extract_lick_auth(request)
     if lick_sig and lick_ts:
         lick_key = _get_lick_key_bytes()
         if lick_key and _validate_lick_signature(
@@ -654,6 +700,20 @@ async def verify_token(
                 ],
                 "auth_method": "lick",
             }
+        logger.warning(
+            "LICK auth rejected: path=%s key_present=%s sig_len=%s ts_present=%s",
+            request.url.path,
+            bool(lick_key),
+            len(lick_sig or ""),
+            bool(lick_ts),
+        )
+    else:
+        logger.warning(
+            "LICK auth headers/query missing: path=%s has_sig=%s has_ts=%s",
+            request.url.path,
+            bool(lick_sig),
+            bool(lick_ts),
+        )
 
     if not credentials:
         raise HTTPException(

@@ -377,7 +377,7 @@ namespace KoreNet.API.Controllers
         /// Get accounts for a specific institution
         /// Route: GET /api/v1/accounts/{institution}
         /// </summary>
-        [HttpGet("api/v1/accounts/{institution}")]
+        [HttpGet("api/v1/accounts/{institution:regex(^(?!discover$).+$)}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetV1AccountsByInstitution(string institution)
         {
