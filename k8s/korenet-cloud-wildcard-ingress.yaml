@@ -16,7 +16,7 @@ metadata:
     korenet.cloud/zero-trust: "enabled"
   annotations:
     # Zero-trust — mTLS (fleet CA). Routes to korenet-api; ZeroTrustMiddleware in-process.
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/korenet-client-mtls"
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"

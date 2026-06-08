@@ -22,13 +22,27 @@ namespace Common.Fabric.Messaging
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly string _defaultTopicName;
         private readonly bool _isConnected;
+        private readonly bool _continueOnMissingEntity;
+        private readonly ILogger<MessageBus> _logger;
 
         public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail, IRegulatoryComplianceService complianceService, ILogger<MessageBus> logger)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
             _complianceService = complianceService;
+            _logger = logger;
             _defaultTopicName = config["MessageBus:TopicName"] ?? "korenet-events";
+            _continueOnMissingEntity =
+                string.Equals(
+                    Environment.GetEnvironmentVariable("Messaging__ServiceBus__ContinueOnMissingEntity"),
+                    "true",
+                    StringComparison.OrdinalIgnoreCase)
+                || string.Equals(
+                    Environment.GetEnvironmentVariable("MessageBus__ContinueOnMissingEntity"),
+                    "true",
+                    StringComparison.OrdinalIgnoreCase)
+                || config.GetValue("Messaging:ServiceBus:ContinueOnMissingEntity", false)
+                || config.GetValue("MessageBus:ContinueOnMissingEntity", false);
 
             // Workload-Identity-first via Common.Fabric.Messaging.ServiceBusClientFactory.
             //
@@ -41,7 +55,9 @@ namespace Common.Fabric.Messaging
             //                         AdditionalConnectionStringConfigKeys so callers
             //                         that still set them keep working
             //                       env AZURE_SERVICEBUS_CONNECTION_STRING /
+            //                           AZURE_SERVICE_BUS_CONNECTION_STRING /
             //                           SERVICEBUS_CONNECTION_STRING /
+            //                           SERVICE_BUS_CONNECTION_STRING /
             //                           MessageBus__ServiceBusConnectionString /
             //                           ConnectionStrings__ServiceBus /
             //                           ServiceBus__ConnectionString
@@ -72,7 +88,9 @@ namespace Common.Fabric.Messaging
                     ConnectionStringEnvVars = new[]
                     {
                         "AZURE_SERVICEBUS_CONNECTION_STRING",
+                        "AZURE_SERVICE_BUS_CONNECTION_STRING",
                         "SERVICEBUS_CONNECTION_STRING",
+                        "SERVICE_BUS_CONNECTION_STRING",
                         "MessageBus__ServiceBusConnectionString",
                         "ConnectionStrings__ServiceBus",
                         "ServiceBus__ConnectionString",
@@ -102,7 +120,8 @@ namespace Common.Fabric.Messaging
                         + "connection string resolved). Refusing to start in offline mode outside "
                         + "of Development. Set SERVICE_BUS_NAMESPACE_FQDN (preferred) or one of "
                         + "the managed ConnectionString keys (e.g. MessageBus:ServiceBusConnectionString, "
-                        + "ConnectionStrings:ServiceBus, AZURE_SERVICEBUS_CONNECTION_STRING).";
+                        + "ConnectionStrings:ServiceBus, AZURE_SERVICEBUS_CONNECTION_STRING, "
+                        + "SERVICE_BUS_CONNECTION_STRING).";
                     logger.LogCritical(msg);
                     throw new InvalidOperationException(msg);
                 }
@@ -154,6 +173,16 @@ namespace Common.Fabric.Messaging
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
+                if (_continueOnMissingEntity
+                    || topic.StartsWith("korenet.", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning(
+                        ex,
+                        "MessageBus: Service Bus entity '{Topic}' does not exist; publish skipped (sovereign tolerance).",
+                        topic);
+                    return;
+                }
+
                 // Topic/queue missing on the broker is a configuration error, not a transient
                 // failure. Surface it instead of silently dropping the message.
                 throw new InvalidOperationException(

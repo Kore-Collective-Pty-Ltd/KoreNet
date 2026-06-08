@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: full-deploy-20260608
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -54,11 +54,21 @@ ingress:
           name: admin-portal
           port:
             number: 80
+  - host: approvals.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+      backend:
+        service:
+          name: admin-portal
+          port:
+            number: 80
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - adminportal.korenet.cloud
     - admin.korenet.cloud
+    - approvals.korenet.cloud
 resources:
   limits:
     cpu: 500m
@@ -75,8 +85,13 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 config:
-  mlPredictionsEndpoint: https://korerouter.korenet.cloud/api/ml/predictions
-  aiTriageEndpoint: https://korerouter.korenet.cloud/api/ai/triage
+  apiBaseUrl: https://api.korenet.cloud
+  consoleTier: primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit
+  consoleDisplayName: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  m365CertificationEnabled: true
+  m365AuthEnabled: true
+  mlPredictionsEndpoint: https://api.korenet.cloud/api/v1/admin/ml/predictions
+  aiTriageEndpoint: https://api.korenet.cloud/api/v1/admin/ai/triage
   nvidiaFoundryEndpoint: https://korerouter.korenet.cloud/api/nvidia/foundry
   personasEndpoint: https://korerouter.korenet.cloud/api/personas
   orchestrationEndpoint: /api/orchestrator
@@ -347,8 +362,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

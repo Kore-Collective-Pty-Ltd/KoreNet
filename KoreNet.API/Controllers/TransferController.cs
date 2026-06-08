@@ -560,16 +560,69 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _transferHandler.ProcessLickExtractionAsync(
-                    request.VaultId,
-                    request.Amount,
-                    request.ExtractionType,
-                    request.Signers);
+                var result = await _transferHandler.ProcessLickExtractionAsync(new LickExtractionCommand
+                {
+                    VaultId = request.VaultId,
+                    Amount = request.Amount,
+                    ExtractionType = request.ExtractionType,
+                    Signers = request.Signers ?? Array.Empty<string>(),
+                    Asset = string.IsNullOrWhiteSpace(request.Asset) ? "USDT" : request.Asset,
+                    DestinationAddress = request.DestinationAddress,
+                    DestinationLabel = request.DestinationLabel,
+                    WhitelistProofId = request.WhitelistProofId,
+                    CorrelationId = request.CorrelationId
+                });
                 return Ok(result);
             }
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Fund a whitelisted USDT wallet from an institutional vault via OVEX.
+        /// </summary>
+        [HttpPost("fund-treasury-from-vault")]
+        public async Task<IActionResult> FundTreasuryFromVault([FromBody] FundTreasuryFromVaultRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                var result = await _transferHandler.ProcessFundTreasuryFromVaultAsync(new FundTreasuryFromVaultCommand
+                {
+                    VaultId = request.VaultId,
+                    Amount = request.Amount,
+                    Asset = string.IsNullOrWhiteSpace(request.Asset) ? "USDT" : request.Asset,
+                    Signers = request.Signers ?? Array.Empty<string>(),
+                    DestinationAddress = request.DestinationAddress ?? request.TreasuryAddress,
+                    TreasuryAddress = request.TreasuryAddress,
+                    CorrelationId = request.CorrelationId,
+                    ApprovedExecution = request.ApprovedExecution
+                });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        blockchainTxId = result.BlockchainTxId,
+                        destinationAddress = result.ExternalAddress,
+                        fundingProvider = "ovex",
+                        message = result.Message,
+                        extractionResult = result.ExtractionResult
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error, transferId = result.TransferId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
             }
         }
         /// <summary>
@@ -5787,6 +5840,23 @@ namespace KoreNet.API.Controllers
             public double Amount { get; set; }
             public string ExtractionType { get; set; } = string.Empty;
             public string[] Signers { get; set; } = Array.Empty<string>();
+            public string Asset { get; set; } = "USDT";
+            public string? DestinationAddress { get; set; }
+            public string? DestinationLabel { get; set; }
+            public string? WhitelistProofId { get; set; }
+            public string? CorrelationId { get; set; }
+        }
+
+        public class FundTreasuryFromVaultRequest
+        {
+            public string VaultId { get; set; } = string.Empty;
+            public double Amount { get; set; }
+            public string Asset { get; set; } = "USDT";
+            public string[] Signers { get; set; } = Array.Empty<string>();
+            public string? DestinationAddress { get; set; }
+            public string? TreasuryAddress { get; set; }
+            public string? CorrelationId { get; set; }
+            public bool ApprovedExecution { get; set; } = true;
         }
 
         public class HSBCVaultDissolutionRequest

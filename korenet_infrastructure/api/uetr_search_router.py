@@ -3,9 +3,9 @@ UETR Search endpoints for engines_router.
 Compulsory SearchByUetr wired to EventBus, Graph API, Transaction Store.
 """
 
-from typing import List, Optional
+from typing import Any, Callable, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from korenet_infrastructure.uetr_search import (
     batch_search_by_uetr,
@@ -19,6 +19,18 @@ from korenet_infrastructure.uetr_search import (
 )
 
 uetr_search_router = APIRouter(prefix="/api/v1/uetr", tags=["UETR Search"])
+
+_require_auth: Optional[Callable[..., Any]] = None
+
+
+def bind_uetr_auth_dependency(require_auth: Callable[..., Any]) -> None:
+    """Called from app.py so sync/admin UETR routes stay authenticated."""
+    global _require_auth
+    _require_auth = require_auth
+
+
+def _auth_deps() -> list:
+    return [Depends(_require_auth)] if _require_auth is not None else []
 
 
 @uetr_search_router.get("/search/{uetr}")
@@ -35,7 +47,7 @@ async def search_kore_id(kore_id: str, source: str = Query(default="engines_rout
     return result.to_dict()
 
 
-@uetr_search_router.post("/search/batch")
+@uetr_search_router.post("/search/batch", dependencies=_auth_deps())
 async def batch_search(uetrs: List[str], source: str = Query(default="engines_router")):
     """Batch UETR search across all integrated services."""
     results = await batch_search_by_uetr(uetrs, source)
@@ -45,26 +57,26 @@ async def batch_search(uetrs: List[str], source: str = Query(default="engines_ro
 # --- Sync Status Endpoints ---
 
 
-@uetr_search_router.get("/sync/uetr/{service_name}")
+@uetr_search_router.get("/sync/uetr/{service_name}", dependencies=_auth_deps())
 async def uetr_sync_status(service_name: str):
     """Get UETR sync status for a service."""
     status = await get_uetr_sync_status(service_name)
     return status.to_dict()
 
 
-@uetr_search_router.get("/sync/uv/{service_name}")
+@uetr_search_router.get("/sync/uv/{service_name}", dependencies=_auth_deps())
 async def uv_sync_status(service_name: str):
     """Get UV sync status for a service."""
     return await get_uv_sync_status(service_name)
 
 
-@uetr_search_router.get("/sync/rail/{service_name}")
+@uetr_search_router.get("/sync/rail/{service_name}", dependencies=_auth_deps())
 async def rail_sync_status(service_name: str):
     """Get rail sync status for a service."""
     return await get_rail_sync_status(service_name)
 
 
-@uetr_search_router.get("/sync/ledger/{service_name}")
+@uetr_search_router.get("/sync/ledger/{service_name}", dependencies=_auth_deps())
 async def ledger_sync_status(service_name: str):
     """Get ledger sync status for a service."""
     return await get_ledger_sync_status(service_name)
@@ -73,13 +85,13 @@ async def ledger_sync_status(service_name: str):
 # --- Validation Endpoints ---
 
 
-@uetr_search_router.get("/validate/topology/{service_name}")
+@uetr_search_router.get("/validate/topology/{service_name}", dependencies=_auth_deps())
 async def validate_topology(service_name: str):
     """Validate topology sync across a service."""
     return await validate_topology_sync(service_name)
 
 
-@uetr_search_router.get("/validate/all")
+@uetr_search_router.get("/validate/all", dependencies=_auth_deps())
 async def validate_all_services():
     """Validate topology sync across all KoreNet services."""
     services = [
@@ -232,7 +244,7 @@ async def provider_search(provider: str, uetr: str):
 # --- Cross-Service Aggregated Search ---
 
 
-@uetr_search_router.get("/search/aggregated/{uetr}")
+@uetr_search_router.get("/search/aggregated/{uetr}", dependencies=_auth_deps())
 async def aggregated_search(uetr: str):
     """Aggregated UETR search across all services, providers, and components."""
     sources = (

@@ -79,7 +79,7 @@ def _utc_now() -> str:
 
 
 def _db():
-    return get_database(module="persistence")
+    return get_database(module="fabric")
 
 
 def _require_real_pg() -> None:

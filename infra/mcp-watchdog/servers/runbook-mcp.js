@@ -125,6 +125,23 @@ const APPROVED_RUNBOOKS = [
     },
   },
   {
+    id:'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02',
+    name:'Ingress Wave1 Parallel-30 Production Cut',
+    description:'Execute approved Wave1 ingress dedup/remediation bundle for production-ready hosts using the prepared operator artifact set.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-INGRESS-WAVE1-P30-20260602',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        source: { type:'string', default:'wave1-production-ready' },
+        artifact: { type:'string', default:'reports/korenet-production-ready-today-wave1-combined-operator-sheet-parallel30-2026-06-02.csv' },
+        approvedExecution: { type:'boolean', default:true },
+        dryRun: { type:'boolean', default:false },
+      },
+    },
+  },
+  {
     id:'sovereign-cutover-v1',
     name:'KoreNet Sovereign Cloud Cutover',
     description:'Phase 0 LIFE ladder (L/I/F/E) + Phase 1 quorum seal + optional Phase 2 severance record. No payment execution. Fail-closed.',
@@ -156,6 +173,7 @@ const CONFIRMATION_ALIASES = {
   'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601': ['SOV-FNB-ENLOPROX-29900000-20260601'],
+  'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02': ['SOV-INGRESS-WAVE1-P30-20260602'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
 };
 

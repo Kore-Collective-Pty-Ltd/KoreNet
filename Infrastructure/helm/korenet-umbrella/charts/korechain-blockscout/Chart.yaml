@@ -6,7 +6,7 @@ description: |
   and verified contract code. Exposed at explorer.korenet.cloud with TLS.
 type: application
 version: 7.7.7
-appVersion: "6.10.1"
+appVersion: "7.7.7"
 keywords:
   - blockscout
   - explorer

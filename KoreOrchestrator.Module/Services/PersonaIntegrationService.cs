@@ -2,6 +2,7 @@ using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using Grpc.Net.Client;
 using System.Diagnostics;
+using System.Reflection;
 
 namespace KoreOrchestrator.Module.Services;
 
@@ -9,6 +10,7 @@ public interface IPersonaIntegrationService
 {
     Task<List<PersonaResponse>> ExecutePersonasAsync(List<PersonaType> personas, Dictionary<string, object> parameters, CancellationToken cancellationToken = default);
     Task<PersonaResponse> ExecutePersonaAsync(PersonaType persona, Dictionary<string, object> parameters, CancellationToken cancellationToken = default);
+    PersonaCoverageReport GetPersonaCoverageReport();
 }
 
 public class PersonaIntegrationService : IPersonaIntegrationService
@@ -16,23 +18,55 @@ public class PersonaIntegrationService : IPersonaIntegrationService
     private readonly ILogger<PersonaIntegrationService> _logger;
     private readonly IConfiguration _configuration;
     private readonly Dictionary<PersonaType, string> _personaEndpoints;
+    private readonly Dictionary<PersonaType, MethodInfo> _personaOperationMethods = new();
+    private readonly List<string> _missingPersonaImplementations = new();
+    private readonly List<string> _missingPersonaEndpointMappings = new();
 
     public PersonaIntegrationService(ILogger<PersonaIntegrationService> logger, IConfiguration configuration)
     {
         _logger = logger;
         _configuration = configuration;
-        
+
         // PRODUCTION ENFORCEMENT: All persona endpoints must be explicitly configured - no hardcoded fallbacks
         _personaEndpoints = new Dictionary<PersonaType, string>();
-        foreach (PersonaType persona in Enum.GetValues(typeof(PersonaType)))
+
+        foreach (var persona in Enum.GetValues<PersonaType>())
         {
             var configKey = $"Personas:{persona}:Endpoint";
             var envKey = $"PERSONA_{persona.ToString().ToUpperInvariant()}_ENDPOINT";
             var endpoint = _configuration[configKey] ?? Environment.GetEnvironmentVariable(envKey);
-            if (!string.IsNullOrEmpty(endpoint))
+            if (!string.IsNullOrWhiteSpace(endpoint))
             {
                 _personaEndpoints[persona] = endpoint;
             }
+            else
+            {
+                _missingPersonaEndpointMappings.Add(persona.ToString());
+            }
+
+            var methodName = $"Execute{persona}Async";
+            var method = GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (method == null)
+            {
+                _missingPersonaImplementations.Add(persona.ToString());
+                continue;
+            }
+
+            _personaOperationMethods[persona] = method;
+        }
+
+        if (_missingPersonaImplementations.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Persona handlers missing for: {string.Join(", ", _missingPersonaImplementations)}");
+        }
+
+        if (_missingPersonaEndpointMappings.Count > 0)
+        {
+            _logger.LogWarning(
+                "Persona endpoint mappings missing for {Count} personas: {Missing}",
+                _missingPersonaEndpointMappings.Count,
+                string.Join(", ", _missingPersonaEndpointMappings));
         }
     }
 
@@ -91,76 +125,42 @@ public class PersonaIntegrationService : IPersonaIntegrationService
     }
 
     private async Task<Dictionary<string, object>> ExecutePersonaOperationAsync(
-        PersonaType persona, 
-        string endpoint, 
-        Dictionary<string, object> parameters, 
+        PersonaType persona,
+        string endpoint,
+        Dictionary<string, object> parameters,
         CancellationToken cancellationToken)
     {
-        var result = new Dictionary<string, object>();
-
-        result = persona switch
+        if (!_personaOperationMethods.TryGetValue(persona, out var method))
         {
-            PersonaType.Benjii => await ExecuteBenjiiAsync(endpoint, parameters, cancellationToken),
-            PersonaType.AI => await ExecuteAIAsync(endpoint, parameters, cancellationToken),
-            PersonaType.SniffSniff => await ExecuteSniffSniffAsync(endpoint, parameters, cancellationToken),
-            PersonaType.MASS => await ExecuteMASSAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Sentinel => await ExecuteSentinelAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Hummingbird => await ExecuteHummingbirdAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreDoctor => await ExecuteKoreDoctorAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreOracle => await ExecuteKoreOracleAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KorePulse => await ExecuteKorePulseAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreRouter => await ExecuteKoreRouterAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreValues => await ExecuteKoreValuesAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreGuard => await ExecuteKoreGuardAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreSettlement => await ExecuteKoreSettlementAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreBridge => await ExecuteKoreBridgeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreNation => await ExecuteKoreNationAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreHQ => await ExecuteKoreHQAsync(endpoint, parameters, cancellationToken),
-            PersonaType.OneKore => await ExecuteOneKoreAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Supersonic => await ExecuteSupersonicAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreID => await ExecuteKoreIDAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreIdentity => await ExecuteKoreIdentityAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KorePayX => await ExecuteKorePayXAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KorePay => await ExecuteKorePayAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreLedger => await ExecuteKoreLedgerAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreNow => await ExecuteKoreNowAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Morrison => await ExecuteMorrisonAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreMesh => await ExecuteKoreMeshAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreTunnel => await ExecuteKoreTunnelAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreVaultDAO => await ExecuteKoreVaultDAOAsync(endpoint, parameters, cancellationToken),
-            PersonaType.ULL => await ExecuteULLAsync(endpoint, parameters, cancellationToken),
-            PersonaType.UniversalSettlement => await ExecuteUniversalSettlementAsync(endpoint, parameters, cancellationToken),
-            PersonaType.UniversalVisibility => await ExecuteUniversalVisibilityAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KIP => await ExecuteKIPAsync(endpoint, parameters, cancellationToken),
-            PersonaType.UPayGateway => await ExecuteUPayGatewayAsync(endpoint, parameters, cancellationToken),
-            PersonaType.UFR => await ExecuteUFRAsync(endpoint, parameters, cancellationToken),
-            PersonaType.UPR => await ExecuteUPRAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Quest => await ExecuteQuestAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Vale => await ExecuteValeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.SaharaSands => await ExecuteSaharaSandsAsync(endpoint, parameters, cancellationToken),
-            PersonaType.GetBack => await ExecuteGetBackAsync(endpoint, parameters, cancellationToken),
-            PersonaType.AfriCommodityNexus => await ExecuteAfriCommodityNexusAsync(endpoint, parameters, cancellationToken),
-            PersonaType.RRR => await ExecuteRRRAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Stablecoins => await ExecuteStablecoinsAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Symbolic => await ExecuteSymbolicAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Passport => await ExecutePassportAsync(endpoint, parameters, cancellationToken),
-            PersonaType.KoreUp => await ExecuteKoreUpAsync(endpoint, parameters, cancellationToken),
-            PersonaType.CBDCBridge => await ExecuteCBDCBridgeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.ValeLiquidityBridge => await ExecuteValeLiquidityBridgeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.QuantumBridge => await ExecuteQuantumBridgeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.BarclaysSupernode => await ExecuteBarclaysSupernodeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.CrossChainBridge => await ExecuteCrossChainBridgeAsync(endpoint, parameters, cancellationToken),
-            PersonaType.AtomicSwap => await ExecuteAtomicSwapAsync(endpoint, parameters, cancellationToken),
-            PersonaType.OpenBanking => await ExecuteOpenBankingAsync(endpoint, parameters, cancellationToken),
-            PersonaType.QuantumSecurity => await ExecuteQuantumSecurityAsync(endpoint, parameters, cancellationToken),
-            PersonaType.Watchdog => await ExecuteWatchdogAsync(endpoint, parameters, cancellationToken),
-            PersonaType.ApiKoreMesh => await ExecuteApiKoreMeshAsync(endpoint, parameters, cancellationToken),
-            PersonaType.GlobalMesh => await ExecuteGlobalMeshAsync(endpoint, parameters, cancellationToken),
-            PersonaType.QuantumHandshake => await ExecuteQuantumHandshakeAsync(endpoint, parameters, cancellationToken),
-            _ => new Dictionary<string, object> { ["error"] = $"Unknown persona type: {persona}" }
-        };
+            throw new InvalidOperationException($"No execution handler registered for persona {persona}");
+        }
 
-        return result;
+        var invocationResult = method.Invoke(this, new object[] { endpoint, parameters, cancellationToken });
+        if (invocationResult is not Task<Dictionary<string, object>> task)
+        {
+            throw new InvalidOperationException($"Invalid handler signature for persona {persona}");
+        }
+
+        return await task.ConfigureAwait(false);
+    }
+
+    public PersonaCoverageReport GetPersonaCoverageReport()
+    {
+        var allPersonas = Enum.GetValues<PersonaType>();
+        var configuredEndpoints = _personaEndpoints.Keys.Select(k => k.ToString()).ToHashSet(StringComparer.Ordinal);
+
+        return new PersonaCoverageReport
+        {
+            TotalPersonas = allPersonas.Length,
+            ImplementedHandlers = _personaOperationMethods.Count,
+            ConfiguredEndpoints = configuredEndpoints.Count,
+            MissingImplementations = _missingPersonaImplementations.OrderBy(x => x).ToList(),
+            MissingEndpointMappings = allPersonas
+                .Select(p => p.ToString())
+                .Where(name => !configuredEndpoints.Contains(name))
+                .OrderBy(x => x)
+                .ToList()
+        };
     }
 
     private async Task<Dictionary<string, object>> ExecuteKoreDoctorAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
