@@ -39,7 +39,7 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:1.1.0"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:full-20260607"
           imagePullPolicy: Always
 
           ports:
@@ -50,6 +50,13 @@ spec:
           envFrom:
             - configMapRef:
                 name: mcp-common-config
+
+          env:
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: JWT_BEARER
 
           securityContext:
             allowPrivilegeEscalation: false

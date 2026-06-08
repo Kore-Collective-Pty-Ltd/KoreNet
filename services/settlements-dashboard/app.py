@@ -812,7 +812,6 @@ def add_security_headers(response):
     from flask import g
 
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Content-Security-Policy"] = (
@@ -822,7 +821,8 @@ def add_security_headers(response):
         "img-src 'self' data: blob: https:; "
         "font-src 'self' data:; "
         "connect-src 'self' https:; "
-        "frame-ancestors 'self';"
+        "frame-ancestors 'self' https://adminportal.korenet.cloud "
+        "https://admin.korenet.cloud https://approvals.korenet.cloud;"
     )
     response.headers["Permissions-Policy"] = (
         "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"

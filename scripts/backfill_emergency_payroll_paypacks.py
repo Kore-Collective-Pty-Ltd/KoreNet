@@ -17,6 +17,13 @@ from typing import Any, Dict, List, Set
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(REPO / ".env")
+except ImportError:
+    pass
+
 _infra = types.ModuleType("korenet_infrastructure")
 _infra.__path__ = [str(REPO / "korenet_infrastructure")]
 _sovereign = types.ModuleType("korenet_infrastructure.sovereign")
@@ -127,6 +134,49 @@ def _pay_by_id(pack_dir: Path) -> Dict[str, EmployeePaymentSummary]:
     return out
 
 
+def _load_uetr_manifests(pack_dir: Path) -> dict[str, str]:
+    merged: dict[str, str] = {}
+    for name in (
+        "swift-uetr-manifest.json",
+        "samos-rtgs-uetr-manifest.json",
+        "iban-amd-uetr-manifest.json",
+    ):
+        path = pack_dir / name
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        merged.update({str(k): str(v) for k, v in (data.get("uetrs") or {}).items()})
+    return merged
+
+
+def _apply_confirmed_uetr(emp: dict, uetr_map: dict[str, str]) -> dict:
+    bid = str(emp.get("beneficiaryId", ""))
+    uetr = uetr_map.get(bid)
+    if uetr:
+        emp = dict(emp)
+        emp["uetr"] = uetr
+    return emp
+
+
+def _patch_payment_record_confirmed(rec_path: Path, *, uetr: str, bank_ack: str, eft_reference: str) -> None:
+    if not rec_path.is_file():
+        return
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["bankAck"] = bank_ack
+    rec["eftReference"] = eft_reference
+    rec["status"] = "SETTLED"
+    rec["confirmedSettlement"] = True
+    rp = rec.get("railPayload")
+    if isinstance(rp, dict) and uetr:
+        rp["uetr"] = uetr
+        if not rp.get("koreId"):
+            runbook = str(rec.get("runbookId") or "")
+            bid = str(rec.get("beneficiaryId") or "")
+            if runbook and bid:
+                rp["koreId"] = f"EPR-{runbook}-{bid}"
+    rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+
+
 def _clear_paypack_artifacts(folder: Path) -> None:
     if not folder.is_dir():
         return
@@ -142,9 +192,9 @@ def main() -> int:
     parser.add_argument("--runbook-dir", required=True)
     parser.add_argument(
         "--scope",
-        choices=("crm-missing", "payable-missing", "refresh"),
+        choices=("crm-missing", "payable-missing", "refresh", "all-settled"),
         default="refresh",
-        help="refresh=new+materially changed+forced; crm-missing=not in index",
+        help="all-settled=every line in evidence_pack; payable-missing=missing folders only",
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
@@ -175,6 +225,7 @@ def main() -> int:
     payments_root.mkdir(parents=True, exist_ok=True)
     indexed = _indexed_ids(payments_root)
     pay_by_id = _pay_by_id(pack_dir)
+    uetr_map = _load_uetr_manifests(pack_dir)
     ctx = _load_run_context(pack_dir)
     result = _result_proxy(ctx, pack_dir)
     index = load_payments_index(payments_root)
@@ -197,6 +248,16 @@ def main() -> int:
             force_name=force_name,
         )
         tag_map = dict(tags)
+    elif args.scope == "all-settled":
+        emp_map = {str(e.get("beneficiaryId", "")): e for e in all_employees}
+        targets = []
+        tag_map = {}
+        for bid in sorted(pay_by_id.keys()):
+            emp = emp_map.get(bid)
+            if not emp:
+                continue
+            targets.append(emp)
+            tag_map[bid] = "all-settled"
     else:
         targets = []
         tag_map = {}
@@ -238,6 +299,7 @@ def main() -> int:
     ok = 0
     for emp in targets:
         bid = str(emp.get("beneficiaryId", ""))
+        emp = _apply_confirmed_uetr(emp, uetr_map)
         existing = index.get(bid)
         if existing and existing.get("folder"):
             folder_name = str(existing["folder"])
@@ -291,6 +353,17 @@ def main() -> int:
                 rec["crmSnapshot"] = crm_snapshot(emp)
                 rec["refreshReason"] = reason
                 rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+                if pay is not None:
+                    uetr = uetr_map.get(bid, "")
+                    eft_ref = pay.eft_reference
+                    if pay.rail in ("SWIFT_MX", "IBAN_AMD") and uetr:
+                        eft_ref = uetr
+                    _patch_payment_record_confirmed(
+                        rec_path,
+                        uetr=uetr,
+                        bank_ack=pay.bank_ack,
+                        eft_reference=eft_ref,
+                    )
 
             new_rows.append(
                 {
@@ -309,7 +382,24 @@ def main() -> int:
         merged = merge_payments_index(payments_root, new_rows, runbook_id=ctx.runbook_id)
         print(f"Updated PAYMENTS_INDEX.json - total folders: {merged['paymentCount']}")
 
-    return 0 if ok == len(targets) else 1
+    # Evidence completeness marker
+    total_records = len(list(payments_root.rglob("payment_record.json")))
+    completeness = {
+        "runbook_id": ctx.runbook_id,
+        "generated_at_utc": __import__("datetime").datetime.now(
+            __import__("datetime").timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "expected_payments": len(pay_by_id),
+        "paypack_folders": total_records,
+        "paypack_evidence_complete": total_records >= len(pay_by_id),
+        "regenerated_this_run": ok,
+    }
+    (pack_dir / "paypack_completeness.json").write_text(
+        json.dumps(completeness, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(completeness, indent=2))
+
+    return 0 if ok == len(targets) and total_records >= len(pay_by_id) else 1
 
 
 if __name__ == "__main__":

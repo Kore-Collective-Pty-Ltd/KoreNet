@@ -202,10 +202,65 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> Health(CancellationToken ct)
         {
-            var gatewayState = _gatewayResolver.GetCurrentState();
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            try
+            {
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(8));
+
+                var diagnosis = await _koreDoctorService.DiagnoseConnectivityAsync(timeoutCts.Token);
+                var gatewayState = _gatewayResolver.GetCurrentState();
+
+                var total = diagnosis.GatewayDiagnostics.Count;
+                var healthy = diagnosis.GatewayDiagnostics.Values.Count(g => g.IsHealthy);
+                var unhealthy = total - healthy;
+                var isHealthy = total > 0 && unhealthy == 0 &&
+                                string.Equals(diagnosis.OverallStatus, "HEALTHY", StringComparison.OrdinalIgnoreCase);
+
+                var payload = new
+                {
+                    service = "KoreDoctor",
+                    success = isHealthy,
+                    status = isHealthy ? "healthy" : "degraded",
+                    diagnosisId = diagnosis.DiagnosisId,
+                    totalGateways = total,
+                    healthyGateways = healthy,
+                    unhealthyGateways = unhealthy,
+                    overallStatus = diagnosis.OverallStatus,
+                    recommendedAction = diagnosis.RecommendedAction,
+                    gatewayMode = gatewayState.Mode,
+                    activeOverrides = gatewayState.Overrides.Count,
+                    completedAt = diagnosis.CompletedAt.ToString("O"),
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
+
+                return isHealthy ? Ok(payload) : StatusCode(503, payload);
+            }
+            catch (OperationCanceledException)
+            {
+                return StatusCode(503, new
+                {
+                    service = "KoreDoctor",
+                    success = false,
+                    status = "degraded",
+                    error = "Health check timed out",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[KoreDoctor] Health check failed");
+                return StatusCode(503, new
+                {
+                    service = "KoreDoctor",
+                    success = false,
+                    status = "degraded",
+                    error = "Health check failed",
+                    detail = ex.Message,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Readiness.
@@ -217,10 +272,65 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct)
         {
-            var gatewayState = _gatewayResolver.GetCurrentState();
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            try
+            {
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(8));
+
+                var diagnosis = await _koreDoctorService.DiagnoseConnectivityAsync(timeoutCts.Token);
+                var gatewayState = _gatewayResolver.GetCurrentState();
+
+                var total = diagnosis.GatewayDiagnostics.Count;
+                var operational = diagnosis.GatewayDiagnostics.Values.Count(g => g.IsOperational);
+                var envChecks = diagnosis.EnvironmentChecks.Count;
+                var envReady = envChecks == 0 || diagnosis.EnvironmentChecks.All(e => e.IsPresent);
+
+                var isReady = total > 0 && operational == total && envReady;
+
+                var payload = new
+                {
+                    service = "KoreDoctor",
+                    ready = isReady,
+                    status = isReady ? "ready" : "not-ready",
+                    diagnosisId = diagnosis.DiagnosisId,
+                    totalGateways = total,
+                    operationalGateways = operational,
+                    environmentChecks = envChecks,
+                    environmentReady = envReady,
+                    gatewayMode = gatewayState.Mode,
+                    activeOverrides = gatewayState.Overrides.Count,
+                    completedAt = diagnosis.CompletedAt.ToString("O"),
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
+
+                return isReady ? Ok(payload) : StatusCode(503, payload);
+            }
+            catch (OperationCanceledException)
+            {
+                return StatusCode(503, new
+                {
+                    service = "KoreDoctor",
+                    ready = false,
+                    status = "not-ready",
+                    error = "Readiness check timed out",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[KoreDoctor] Readiness check failed");
+                return StatusCode(503, new
+                {
+                    service = "KoreDoctor",
+                    ready = false,
+                    status = "not-ready",
+                    error = "Readiness check failed",
+                    detail = ex.Message,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Metrics.

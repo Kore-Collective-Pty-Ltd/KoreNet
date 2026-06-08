@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using KoreNet.Config.Options;
-using KoreNet.Common.Enums;
+using KoreNet.Common.Constants;
 using KoreNet.Teams.Services;
 using Xunit;
 
@@ -9,22 +10,22 @@ namespace KoreNet.Teams.Tests.Services;
 public class RbacEvaluatorTests
 {
     private readonly RbacEvaluator _evaluator;
-    private readonly TeamsRbacOptions _options;
 
     public RbacEvaluatorTests()
     {
-        _options = new TeamsRbacOptions
+        var options = new TeamsRbacOptions
         {
-            GroupMappings = new TeamsGroupMappingsOptions
+            GroupRoleMappings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                TreasuryExecApprovers = "Treasury Exec Approvers",
-                ComplianceExecApprovers = "Compliance Exec Approvers",
-                KorenetOpsOperators = "KoreNet Ops Operators",
-                SentinelUsers = "Sentinel Users"
-            }
+                ["Treasury Exec Approvers"] = TeamsConstants.RbacRoles.ApproverTreasury,
+                ["Compliance Exec Approvers"] = TeamsConstants.RbacRoles.ApproverCompliance,
+                ["KoreNet Ops Operators"] = TeamsConstants.RbacRoles.Operator,
+                ["Sentinel Users"] = TeamsConstants.RbacRoles.SentinelExecutor
+            },
+            AllowAdminOverride = true
         };
 
-        _evaluator = new RbacEvaluator(Options.Create(_options));
+        _evaluator = new RbacEvaluator(Options.Create(options), NullLogger<RbacEvaluator>.Instance);
     }
 
     [Fact]
@@ -33,7 +34,7 @@ public class RbacEvaluatorTests
         var groups = new List<string> { "Treasury Exec Approvers" };
         var roles = _evaluator.GetRolesForGroups(groups);
 
-        Assert.Contains(TeamsRole.ApproverTreasury, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.ApproverTreasury, roles);
     }
 
     [Fact]
@@ -42,7 +43,7 @@ public class RbacEvaluatorTests
         var groups = new List<string> { "Compliance Exec Approvers" };
         var roles = _evaluator.GetRolesForGroups(groups);
 
-        Assert.Contains(TeamsRole.ApproverCompliance, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.ApproverCompliance, roles);
     }
 
     [Fact]
@@ -51,7 +52,7 @@ public class RbacEvaluatorTests
         var groups = new List<string> { "KoreNet Ops Operators" };
         var roles = _evaluator.GetRolesForGroups(groups);
 
-        Assert.Contains(TeamsRole.Operator, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.Operator, roles);
     }
 
     [Fact]
@@ -60,7 +61,7 @@ public class RbacEvaluatorTests
         var groups = new List<string> { "Sentinel Users" };
         var roles = _evaluator.GetRolesForGroups(groups);
 
-        Assert.Contains(TeamsRole.SentinelExecutor, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.SentinelExecutor, roles);
     }
 
     [Fact]
@@ -73,8 +74,8 @@ public class RbacEvaluatorTests
         };
         var roles = _evaluator.GetRolesForGroups(groups);
 
-        Assert.Contains(TeamsRole.ApproverTreasury, roles);
-        Assert.Contains(TeamsRole.Operator, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.ApproverTreasury, roles);
+        Assert.Contains(TeamsConstants.RbacRoles.Operator, roles);
     }
 
     [Fact]
@@ -90,7 +91,7 @@ public class RbacEvaluatorTests
     public void HasRole_WithMatchingRole_ReturnsTrue()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var result = _evaluator.HasRole(groups, TeamsRole.Operator);
+        var result = _evaluator.HasRole(groups, TeamsConstants.RbacRoles.Operator);
 
         Assert.True(result);
     }
@@ -99,90 +100,88 @@ public class RbacEvaluatorTests
     public void HasRole_WithoutMatchingRole_ReturnsFalse()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var result = _evaluator.HasRole(groups, TeamsRole.SentinelExecutor);
+        var result = _evaluator.HasRole(groups, TeamsConstants.RbacRoles.SentinelExecutor);
 
         Assert.False(result);
     }
 
     [Fact]
-    public void HasAnyRole_WithOneMatchingRole_ReturnsTrue()
+    public void EvaluateForAction_WithOperatorCanTrace_ReturnsAllowed()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var requiredRoles = new[] { TeamsRole.Operator, TeamsRole.SentinelExecutor };
-        var result = _evaluator.HasAnyRole(groups, requiredRoles);
+        var result = _evaluator.EvaluateForAction("actor-1", groups, "trace");
 
-        Assert.True(result);
+        Assert.True(result.Allowed);
     }
 
     [Fact]
-    public void HasAnyRole_WithNoMatchingRole_ReturnsFalse()
+    public void EvaluateForAction_UnknownGroupCannotExecute_ReturnsDenied()
     {
         var groups = new List<string> { "Unknown Group" };
-        var requiredRoles = new[] { TeamsRole.Operator, TeamsRole.SentinelExecutor };
-        var result = _evaluator.HasAnyRole(groups, requiredRoles);
+        var result = _evaluator.EvaluateForAction("actor-1", groups, "execute");
 
-        Assert.False(result);
+        Assert.False(result.Allowed);
     }
 
     [Fact]
-    public void CanApprove_WithTreasuryRole_ReturnsTrue()
+    public void IsTreasuryApprover_WithTreasuryRole_ReturnsTrue()
     {
         var groups = new List<string> { "Treasury Exec Approvers" };
-        var result = _evaluator.CanApprove(groups);
+        var result = _evaluator.IsTreasuryApprover(groups);
 
         Assert.True(result);
     }
 
     [Fact]
-    public void CanApprove_WithComplianceRole_ReturnsTrue()
+    public void IsComplianceApprover_WithComplianceRole_ReturnsTrue()
     {
         var groups = new List<string> { "Compliance Exec Approvers" };
-        var result = _evaluator.CanApprove(groups);
+        var result = _evaluator.IsComplianceApprover(groups);
 
         Assert.True(result);
     }
 
     [Fact]
-    public void CanApprove_WithOperatorRole_ReturnsFalse()
+    public void IsTreasuryApprover_WithOperatorRole_ReturnsFalse()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var result = _evaluator.CanApprove(groups);
+        var result = _evaluator.IsTreasuryApprover(groups);
 
         Assert.False(result);
     }
 
     [Fact]
-    public void CanExecute_WithSentinelRole_ReturnsTrue()
+    public void IsSentinelExecutor_WithSentinelRole_ReturnsTrue()
     {
         var groups = new List<string> { "Sentinel Users" };
-        var result = _evaluator.CanExecute(groups);
+        var result = _evaluator.IsSentinelExecutor(groups);
 
         Assert.True(result);
     }
 
     [Fact]
-    public void CanExecute_WithOperatorRole_ReturnsFalse()
+    public void IsSentinelExecutor_WithOperatorRole_ReturnsFalse()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var result = _evaluator.CanExecute(groups);
+        var result = _evaluator.IsSentinelExecutor(groups);
 
         Assert.False(result);
     }
 
     [Fact]
-    public void CanOperate_WithOperatorRole_ReturnsTrue()
+    public void IsOperator_WithOperatorRole_ReturnsTrue()
     {
         var groups = new List<string> { "KoreNet Ops Operators" };
-        var result = _evaluator.CanOperate(groups);
+        var result = _evaluator.IsOperator(groups);
 
         Assert.True(result);
     }
 
     [Fact]
-    public void CanOperate_WithApproverRole_ReturnsFalse()
+    public void IsOperator_WithApproverRole_ReturnsFalse()
     {
         var groups = new List<string> { "Treasury Exec Approvers" };
-        var result = _evaluator.CanOperate(groups);
+        var result = _evaluator.IsOperator(groups);
 
         Assert.False(result);
     }

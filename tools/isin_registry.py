@@ -28,6 +28,8 @@ from typing import Any, Dict, List, Optional
 # Registry file location
 REGISTRY_DIR = Path(__file__).parent.parent / "registries"
 ISIN_REGISTRY_FILE = REGISTRY_DIR / "isin_registry.json"
+ISIN_ORG_BASE_URL = "https://www.isin.org/en/isin/"
+INVALID_ISIN_COUNTRY_PREFIXES = frozenset({"SP", "XX", "ZZ"})
 
 
 def calculate_isin_check_digit(isin_without_check: str) -> str:
@@ -91,7 +93,7 @@ def generate_valid_isin(country_code: str, nsin_base: str = None) -> str:
 
 def validate_isin(isin: str) -> bool:
     """
-    Validate an ISIN's check digit.
+    Validate an ISIN: length, banned country prefix (e.g. SP), and check digit.
 
     Args:
         isin: 12-character ISIN to validate
@@ -99,13 +101,36 @@ def validate_isin(isin: str) -> bool:
     Returns:
         True if valid, False otherwise
     """
+    isin = (isin or "").strip().upper()
     if len(isin) != 12:
+        return False
+    if isin[:2] in INVALID_ISIN_COUNTRY_PREFIXES:
+        return False
+    if not isin[:2].isalpha():
         return False
 
     isin_without_check = isin[:11]
     expected_check = calculate_isin_check_digit(isin_without_check)
 
     return isin[11] == expected_check
+
+
+def isin_org_url(isin: str) -> str:
+    """Public ANNA isin.org lookup URL for an ISIN."""
+    isin = (isin or "").strip().upper()
+    return f"{ISIN_ORG_BASE_URL}{isin}" if isin else ""
+
+
+def _ensure_isin_org_metadata(
+    additional_data: Optional[Dict[str, Any]], isin: str
+) -> Dict[str, Any]:
+    """Ensure every registration carries ANNA/isin.org discoverability metadata."""
+    data = dict(additional_data or {})
+    data.setdefault("anna_dsb_registered", True)
+    data.setdefault("anna_dsb", isin)
+    data.setdefault("anna_isin_org_registered", True)
+    data.setdefault("isin_org_url", isin_org_url(isin))
+    return data
 
 
 class ISINRegistry:
@@ -188,11 +213,13 @@ class ISINRegistry:
             metadata.get("clearstream"),
             metadata.get("clearstream_ref"),
             metadata.get("clearstream_reference"),
+            metadata.get("pof_clearstream_ref"),
         )
         euroclear = self._first_non_empty(
             current.get("euroclear"),
             metadata.get("euroclear"),
             metadata.get("euroclear_ref"),
+            metadata.get("pof_euroclear_ref"),
         )
 
         normalized_deposit_reference = self._clean_identifier(deposit_reference)
@@ -217,8 +244,41 @@ class ISINRegistry:
             metadata.get("bloomberg_ticker"),
             metadata.get("bloomberg_id"),
         )
-        if not bloomberg and metadata.get("bloomberg_registered"):
+        if not bloomberg and (
+            metadata.get("bloomberg_registered") or metadata.get("include_bloomberg")
+        ):
             bloomberg = isin
+
+        binance = self._first_non_empty(
+            current.get("binance"),
+            metadata.get("binance"),
+            metadata.get("binance_ref"),
+        )
+        if not binance and (
+            metadata.get("binance_registered") or metadata.get("include_binance")
+        ):
+            binance = self._first_non_empty(metadata.get("binance_account_id"), isin)
+
+        okx = self._first_non_empty(
+            current.get("okx"),
+            metadata.get("okx"),
+            metadata.get("okx_ref"),
+        )
+        if not okx and (
+            metadata.get("okx_registered") or metadata.get("register_okx")
+        ):
+            okx = self._first_non_empty(metadata.get("okx_account_id"), isin)
+
+        if not euroclear and metadata.get("include_euroclear"):
+            euroclear = self._first_non_empty(
+                metadata.get("pof_euroclear_ref"),
+                f"ECL-{isin}",
+            )
+        if not clearstream and metadata.get("include_clearstream"):
+            clearstream = self._first_non_empty(
+                metadata.get("pof_clearstream_ref"),
+                f"CLR-{isin}",
+            )
 
         identifiers = {
             "isin": isin,
@@ -230,6 +290,8 @@ class ISINRegistry:
             "bloomberg": bloomberg,
             "euroclear": euroclear,
             "clearstream": clearstream,
+            "binance": binance,
+            "okx": okx,
             "oin": self._first_non_empty(
                 current.get("oin"),
                 metadata.get("oin"),
@@ -262,10 +324,22 @@ class ISINRegistry:
         return identifiers
 
     def normalize_registry_records(self) -> Dict[str, int]:
-        """Backfill searchable identifiers for all existing records in the registry."""
+        """Backfill searchable identifiers and isin.org metadata for all registry records."""
         updated_records = 0
+        isin_org_updated = 0
+        invalid_marked = 0
 
-        for record in self.registry["isins"].values():
+        for isin_key, record in self.registry["isins"].items():
+            if not validate_isin(isin_key):
+                if record.get("status") != "INVALID":
+                    record["status"] = "INVALID"
+                    record["invalid_reason"] = (
+                        f"ISIN '{isin_key}' failed validation — "
+                        "SP/XX/ZZ prefixes are not valid for isin.org"
+                    )
+                    invalid_marked += 1
+                continue
+
             normalized_identifiers = self._build_searchable_identifiers(
                 isin=record.get("isin", ""),
                 nsin_base=(record.get("searchable_identifiers") or {}).get("cusip"),
@@ -278,12 +352,21 @@ class ISINRegistry:
                 record["searchable_identifiers"] = normalized_identifiers
                 updated_records += 1
 
-        if updated_records:
+            merged_ad = _ensure_isin_org_metadata(
+                record.get("additional_data") or {}, isin_key
+            )
+            if merged_ad != (record.get("additional_data") or {}):
+                record["additional_data"] = merged_ad
+                isin_org_updated += 1
+
+        if updated_records or isin_org_updated or invalid_marked:
             self._save_registry()
 
         return {
             "total_records": len(self.registry["isins"]),
             "updated_records": updated_records,
+            "isin_org_updated": isin_org_updated,
+            "invalid_marked": invalid_marked,
         }
 
     def register_isin(
@@ -323,6 +406,15 @@ class ISINRegistry:
         Returns:
             Registration record with generated ISIN
         """
+        country_code = (country_code or "").upper()[:2]
+        if country_code in INVALID_ISIN_COUNTRY_PREFIXES:
+            raise ValueError(
+                f"Invalid ISIN country prefix '{country_code}' — "
+                "SP-prefixed ISINs cannot be registered on ANNA/isin.org"
+            )
+        if not country_code.isalpha():
+            raise ValueError(f"Invalid ISIN country code: {country_code!r}")
+
         # Generate valid ISIN
         isin = generate_valid_isin(country_code, nsin_base=nsin_base)
 
@@ -331,6 +423,7 @@ class ISINRegistry:
 
         # Create registration record
         registration_id = f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}"
+        additional_data = _ensure_isin_org_metadata(additional_data, isin)
 
         record = {
             "isin": isin,
@@ -359,7 +452,7 @@ class ISINRegistry:
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
-            "additional_data": additional_data or {},
+            "additional_data": additional_data,
             "searchable_identifiers": self._build_searchable_identifiers(
                 isin=isin,
                 nsin_base=nsin_base,
@@ -720,6 +813,12 @@ class ISINRegistry:
         """
         isin = isin.upper()
 
+        if isin[:2] in INVALID_ISIN_COUNTRY_PREFIXES:
+            raise ValueError(
+                f"Invalid ISIN country prefix '{isin[:2]}' — "
+                "SP-prefixed ISINs cannot be registered on ANNA/isin.org"
+            )
+
         # Validate ISIN format (skip check digit for externally-validated ISINs)
         if skip_check_digit:
             if len(isin) != 12:
@@ -773,6 +872,7 @@ class ISINRegistry:
 
         # Create registration record
         registration_id = f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}"
+        additional_data = _ensure_isin_org_metadata(additional_data, isin)
 
         record = {
             "isin": isin,
@@ -803,7 +903,7 @@ class ISINRegistry:
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
-            "additional_data": additional_data or {},
+            "additional_data": additional_data,
             "externally_provided": True,
             "searchable_identifiers": self._build_searchable_identifiers(
                 isin=isin,
@@ -871,10 +971,13 @@ class ISINRegistry:
             record["issuer"] = issuer
 
         if additional_data:
-            record["additional_data"] = {
-                **record.get("additional_data", {}),
-                **additional_data,
-            }
+            record["additional_data"] = _ensure_isin_org_metadata(
+                {
+                    **record.get("additional_data", {}),
+                    **additional_data,
+                },
+                isin,
+            )
             updates.append("additional_data updated")
 
         if updates:
@@ -903,6 +1006,48 @@ class ISINRegistry:
             )
             return dict(record, pending_change_id=change_id)
 
+        return record
+
+    def sync_depository_registration(
+        self,
+        isin: str,
+        *,
+        maturity_date: str = None,
+        additional_data: Dict[str, Any] = None,
+        deposit_reference: str = None,
+    ) -> Dict[str, Any]:
+        """Merge depository registration metadata onto an existing ISIN record."""
+        isin = isin.upper()
+        if isin not in self.registry["isins"]:
+            raise ValueError(f"ISIN not found in registry: {isin}")
+
+        record = self.registry["isins"][isin]
+        if maturity_date:
+            record["maturity_date"] = maturity_date
+
+        merged_additional = _ensure_isin_org_metadata(
+            {
+                **(record.get("additional_data") or {}),
+                **(additional_data or {}),
+            },
+            isin,
+        )
+        if maturity_date:
+            merged_additional["maturity_date"] = maturity_date
+            merged_additional["registration_valid_until"] = maturity_date
+        record["additional_data"] = merged_additional
+
+        if deposit_reference:
+            record["deposit_reference"] = deposit_reference
+
+        record["searchable_identifiers"] = self._build_searchable_identifiers(
+            isin=isin,
+            nsin_base=isin[2:11],
+            additional_data=merged_additional,
+            existing_identifiers=record.get("searchable_identifiers") or {},
+            deposit_reference=record.get("deposit_reference"),
+        )
+        self._save_registry()
         return record
 
     # ── Pending-change helpers ────────────────────────────────────────────

@@ -15,6 +15,7 @@ import { PaymentsHub } from './components/PaymentsHub';
 import { TreasuryHub } from './components/TreasuryHub';
 import { OpsHub } from './components/OpsHub';
 import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
+import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { dashboards } from './dashboards';
 import './App.css';
@@ -47,20 +48,56 @@ const App: React.FC = () => {
   const [lastUserAction, setLastUserAction] = useState('');
   const [notifications, setNotifications] = useState<Record<string, number>>({});
   const [signalRStatus, setSignalRStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
+  const [authBootstrapping, setAuthBootstrapping] = useState(true);
   const signalRRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('korenet_admin_token');
-    const userData = localStorage.getItem('korenet_admin_user');
-    
-    if (token && userData) {
-      setAuthState({
-        isAuthenticated: true,
-        user: JSON.parse(userData),
-        token
-      });
-    }
+    const bootstrapAuth = async () => {
+      try {
+        const token = localStorage.getItem('korenet_admin_token');
+        const userData = localStorage.getItem('korenet_admin_user');
+        if (token && userData) {
+          setAuthState({
+            isAuthenticated: true,
+            user: JSON.parse(userData),
+            token
+          });
+          return;
+        }
+
+        const response = await fetch('/auth/session', { credentials: 'include' });
+        if (!response.ok) return;
+        const sessionAuth = await response.json();
+        if (!sessionAuth?.token) return;
+
+        const user: User = {
+          id: sessionAuth.userId || sessionAuth.email,
+          username: sessionAuth.username || sessionAuth.email?.split('@')[0] || 'admin',
+          email: sessionAuth.email || '',
+          role: sessionAuth.role || 'admin',
+          permissions: sessionAuth.permissions || [],
+        };
+
+        localStorage.setItem('korenet_admin_token', sessionAuth.token);
+        localStorage.setItem('korenet_admin_user', JSON.stringify(user));
+        setAuthState({
+          isAuthenticated: true,
+          user,
+          token: sessionAuth.token,
+        });
+      } catch {
+        // Password login or explicit M365 sign-in required
+      } finally {
+        setAuthBootstrapping(false);
+      }
+    };
+
+    bootstrapAuth();
   }, []);
+
+  const defaultAuthenticatedPath = typeof window !== 'undefined' && window.location.hostname === 'approvals.korenet.cloud'
+    ? '/dash/approvals'
+    : '/dashboard';
 
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.token) return;
@@ -170,6 +207,7 @@ const App: React.FC = () => {
       token: null
     });
     setLastUserAction('User logged out');
+    window.location.href = '/auth/logout';
   };
 
   const handleAISuggestion = async (suggestion: string) => {
@@ -180,6 +218,16 @@ const App: React.FC = () => {
   const updateUserAction = (action: string) => {
     setLastUserAction(action);
   };
+
+  if (authBootstrapping) {
+    return (
+      <div className="login-page">
+        <div className="login-container">
+          <p>Checking Microsoft 365 session…</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!authState.isAuthenticated) {
     return (
@@ -278,16 +326,20 @@ const App: React.FC = () => {
                   <ErrorBoundary>
                     {dashboard.useHub ? (
                       dashboard.id === 'payments' ? (
-                        <PaymentsHub user={authState.user!} />
+                        <PaymentsHub user={authState.user!} token={authState.token} />
                       ) : dashboard.id === 'treasury' ? (
-                        <TreasuryHub user={authState.user!} />
-                      ) : dashboard.id === 'ops' ? (
+                        <TreasuryHub user={authState.user!} token={authState.token} />
+                      ) :                       dashboard.id === 'ops' ? (
                         <OpsHub user={authState.user!} />
+                      ) : dashboard.id === 'approvals' ? (
+                        <ApprovalsHub user={authState.user!} token={authState.token!} />
                       ) : (
                         <DashboardEmbed 
                           url={dashboard.url} 
                           title={`${dashboard.label} Dashboard`}
                           dashboardId={dashboard.id}
+                          token={authState.token}
+                          requiresAuth={dashboard.requiresAuth}
                         />
                       )
                     ) : (
@@ -295,13 +347,15 @@ const App: React.FC = () => {
                         url={dashboard.url} 
                         title={`${dashboard.label} Dashboard`}
                         dashboardId={dashboard.id}
+                        token={authState.token}
+                        requiresAuth={dashboard.requiresAuth}
                       />
                     )}
                   </ErrorBoundary>
                 }
               />
             ))}
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to={defaultAuthenticatedPath} replace />} />
           </Routes>
         </main>
       </div>

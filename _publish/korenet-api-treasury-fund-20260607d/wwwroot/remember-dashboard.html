@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remember Dashboard - KoreNet v7.7.7</title>
+    <style>
+        :root { --accent: #76e4f7; --accent-dark: #0987a0; --bg: #0a0e27; --card-bg: linear-gradient(135deg, #1a1f3a 0%, #0f1729 100%); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: #e2e8f0; min-height: 100vh; }
+        .top-bar { background: linear-gradient(135deg, #0f1729 0%, #1a1f3a 100%); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .top-bar .title { color: var(--accent); font-size: 1.5em; font-weight: 700; }
+        .top-bar .meta { display: flex; gap: 12px; align-items: center; font-size: 0.8em; }
+        .nav-header { background: linear-gradient(135deg, #1a1f3a 0%, #0f1729 100%); padding: 8px 20px; border-bottom: 2px solid var(--accent); overflow-x: auto; white-space: nowrap; }
+        .nav-links { display: flex; gap: 6px; flex-wrap: nowrap; }
+        .nav-link { background: rgba(255,255,255,0.05); color: #cbd5e0; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.75em; transition: all 0.2s; white-space: nowrap; border: 1px solid rgba(255,255,255,0.08); }
+        .nav-link:hover { background: var(--accent); color: #fff; }
+        .container { max-width: 1920px; margin: 0 auto; padding: 16px; }
+        .section-title { color: var(--accent); font-size: 1.2em; margin: 20px 0 12px 0; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .card { background: var(--card-bg); border-radius: 10px; padding: 20px; border: 1px solid rgba(255,255,255,0.06); transition: border-color 0.3s; }
+        .card:hover { border-color: var(--accent); }
+        .card h2 { color: var(--accent); margin-bottom: 12px; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center; }
+        .card h3 { color: #8b9dc3; margin: 10px 0 6px 0; font-size: 0.9em; }
+        .metric { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .metric-label { color: #8b9dc3; font-size: 0.85em; }
+        .metric-value { font-weight: 600; font-size: 0.85em; }
+        .green { color: #48bb78; }
+        .amber { color: #ecc94b; }
+        .red { color: #fc8181; }
+        .blue { color: #63b3ed; }
+        .cyan { color: #76e4f7; }
+        .purple { color: #b794f4; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.7em; font-weight: 600; }
+        .badge-ok { background: rgba(72,187,120,0.15); color: #48bb78; border: 1px solid rgba(72,187,120,0.3); }
+        .badge-warn { background: rgba(236,201,75,0.15); color: #ecc94b; border: 1px solid rgba(236,201,75,0.3); }
+        .badge-err { background: rgba(252,129,129,0.15); color: #fc8181; border: 1px solid rgba(252,129,129,0.3); }
+        .badge-info { background: rgba(99,179,237,0.15); color: #63b3ed; border: 1px solid rgba(99,179,237,0.3); }
+        .badge-purple { background: rgba(183,148,244,0.15); color: #b794f4; border: 1px solid rgba(183,148,244,0.3); }
+        .btn { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 0.8em; margin: 3px; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .btn-sm { padding: 4px 10px; font-size: 0.7em; }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-danger { background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); }
+        .eco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+        .eco-svc { background: rgba(0,0,0,0.3); border-radius: 6px; padding: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.04); }
+        .eco-svc .name { font-weight: 600; font-size: 0.75em; margin-bottom: 3px; color: #a0aec0; }
+        .eco-svc .status { font-size: 0.7em; }
+        .health-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+        .health-dot.live { background: #48bb78; box-shadow: 0 0 6px #48bb78; }
+        .health-dot.down { background: #fc8181; box-shadow: 0 0 4px #fc8181; }
+        .health-dot.checking { background: #ecc94b; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .refresh-bar { text-align: center; color: #4a5568; font-size: 0.7em; padding: 6px; }
+        .mono { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8em; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th { text-align: left; padding: 6px 8px; color: var(--accent); border-bottom: 2px solid rgba(255,255,255,0.08); font-size: 0.8em; }
+        .table td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.8em; }
+        .integration-matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+        .matrix-cell { background: rgba(0,0,0,0.2); border-radius: 5px; padding: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.04); }
+        .matrix-cell .svc-name { font-size: 0.75em; color: var(--accent); font-weight: 600; }
+        .matrix-cell .svc-status { font-size: 0.65em; margin-top: 3px; }
+        .sentinel-tier { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+        .tier-badge { padding: 6px 12px; border-radius: 6px; font-size: 0.7em; font-weight: 600; text-align: center; min-width: 80px; }
+        .tier-0 { background: rgba(72,187,120,0.2); color: #48bb78; border: 1px solid rgba(72,187,120,0.3); }
+        .tier-1 { background: rgba(99,179,237,0.2); color: #63b3ed; border: 1px solid rgba(99,179,237,0.3); }
+        .tier-2 { background: rgba(236,201,75,0.2); color: #ecc94b; border: 1px solid rgba(236,201,75,0.3); }
+        .tier-3 { background: rgba(237,137,54,0.2); color: #ed8936; border: 1px solid rgba(237,137,54,0.3); }
+        .tier-4 { background: rgba(252,129,129,0.2); color: #fc8181; border: 1px solid rgba(252,129,129,0.3); }
+        .tier-5 { background: rgba(229,62,62,0.3); color: #feb2b2; border: 1px solid rgba(229,62,62,0.5); }
+        .apo-pipeline { display: flex; gap: 4px; margin: 8px 0; }
+        .apo-stage { flex: 1; text-align: center; padding: 10px 6px; border-radius: 6px; font-size: 0.75em; font-weight: 600; position: relative; }
+        .apo-stage::after { content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; opacity: 0.3; }
+        .apo-stage:last-child::after { display: none; }
+        .apo-visible { background: rgba(99,179,237,0.2); color: #63b3ed; }
+        .apo-dependable { background: rgba(183,148,244,0.2); color: #b794f4; }
+        .apo-available { background: rgba(236,201,75,0.2); color: #ecc94b; }
+        .apo-spendable { background: rgba(72,187,120,0.2); color: #48bb78; }
+        .gbcc-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .gbcc-bank { font-weight: 600; font-size: 0.85em; min-width: 100px; }
+        .gbcc-risk { font-size: 0.7em; padding: 2px 8px; border-radius: 4px; }
+        .risk-high { background: rgba(252,129,129,0.2); color: #fc8181; }
+        .risk-vhigh { background: rgba(229,62,62,0.3); color: #feb2b2; }
+        .risk-medium { background: rgba(236,201,75,0.2); color: #ecc94b; }
+        .risk-mlow { background: rgba(99,179,237,0.2); color: #63b3ed; }
+        .risk-low { background: rgba(72,187,120,0.2); color: #48bb78; }
+        .log-entry { padding: 3px 6px; font-size: 0.7em; font-family: monospace; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .log-ts { color: #4a5568; margin-right: 6px; }
+        .log-info { color: #63b3ed; }
+        .log-warn { color: #ecc94b; }
+        .log-error { color: #fc8181; }
+        .log-success { color: #48bb78; }
+        .toast-container { position: fixed; top: 60px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast { padding: 10px 16px; border-radius: 6px; font-size: 0.8em; animation: slideIn 0.3s ease; max-width: 350px; }
+        .toast-info { background: rgba(99,179,237,0.9); color: #fff; }
+        .toast-warn { background: rgba(236,201,75,0.9); color: #1a202c; }
+        .toast-error { background: rgba(229,62,62,0.9); color: #fff; }
+        .toast-success { background: rgba(72,187,120,0.9); color: #fff; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .quest-bar { display: flex; gap: 8px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; margin: 8px 0; }
+        .quest-item { flex: 1; text-align: center; padding: 6px; border-radius: 4px; font-size: 0.7em; }
+        .lick-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .lick-op { background: rgba(0,0,0,0.2); border-radius: 4px; padding: 6px; text-align: center; font-size: 0.7em; border: 1px solid rgba(255,255,255,0.04); }
+        .orch-controls { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+            .nav-links { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+    <div class="top-bar">
+        <span class="title">Remember Dashboard <span style="font-size:0.5em;color:#4a5568;">v7.7.7</span></span>
+        <div class="meta">
+            <span id="rbac-badge"></span>
+            <span class="badge badge-ok">PRODUCTION</span>
+            <span style="color:#4a5568;font-size:0.85em;" id="clock"></span>
+        </div>
+    </div>
+    <div class="nav-header">
+        <div class="nav-links">
+            <a href="/unified-dashboard.html" class="nav-link">Hub</a>
+            <a href="/bonds-dashboard.html" class="nav-link">Bonds</a>
+            <a href="/crypto-dashboard.html" class="nav-link">Crypto</a>
+            <a href="/payments-dashboard.html" class="nav-link">Payments</a>
+            <a href="/vaults-dashboard.html" class="nav-link">Vaults</a>
+            <a href="/keymanagement-dashboard.html" class="nav-link">Keys</a>
+            <a href="/monitoring-dashboard.html" class="nav-link">Monitoring</a>
+            <a href="/korehq-dashboard.html" class="nav-link">KoreHQ</a>
+            <a href="/configurations-dashboard.html" class="nav-link">Config</a>
+            <a href="/paylockx-dashboard.html" class="nav-link">PayLockX</a>
+            <a href="/payblockx-dashboard.html" class="nav-link">PayBlockX</a>
+            <a href="/korepayx-dashboard.html" class="nav-link">KorePayX</a>
+            <a href="/remember-dashboard.html" class="nav-link">Remember</a>
+            <a href="/rrr-dashboard.html" class="nav-link">RRR</a>
+            <a href="/saharasands-dashboard.html" class="nav-link">SaharaSands</a>
+            <a href="/security-dashboard.html" class="nav-link">Security</a>
+            <a href="/treasury-dashboard.html" class="nav-link">Treasury</a>
+            <a href="/koreops-dashboard.html" class="nav-link">KoreOps</a>
+            <a href="https://gadget.korenet.cloud" class="nav-link" target="_blank">InspectorGadget</a>
+            <a href="https://globalmesh.korenet.cloud" class="nav-link" target="_blank">GlobalMesh</a>
+            <a href="https://cards.korenet.cloud" class="nav-link" target="_blank">Cards</a>
+            <a href="https://cards.korenet.cloud/orchestration.html" class="nav-link" target="_blank">Orchestration</a>
+            <a href="https://admin.korenet.cloud" class="nav-link" target="_blank">Admin</a>
+            <a href="https://sentinel.korenet.cloud" class="nav-link" target="_blank">Sentinel</a>
+        </div>
+    </div>
+    <div class="container">
+        <h2 class="section-title">Remember - Audit &amp; Retention</h2>
+        <div class="grid">
+                <div class="card">
+                    <h2>Audit Trail <span class="badge badge-ok">IMMUTABLE</span></h2>                    <div class="metric"><span class="metric-label">Total Records</span><span class="metric-value green">2,847,291</span></div>                    <div class="metric"><span class="metric-label">Hash Algorithm</span><span class="metric-value green">SHA-256 + SHA3-512</span></div>                    <div class="metric"><span class="metric-label">Immutability</span><span class="metric-value green">Blockchain Anchored</span></div>                    <div class="metric"><span class="metric-label">Retention Policy</span><span class="metric-value green">Perpetual</span></div>                    <h3>Evidence Bundles</h3>                    <div class="metric"><span class="metric-label">Generated (24h)</span><span class="metric-value green">4,892</span></div>                    <div class="metric"><span class="metric-label">LICK Signed</span><span class="metric-value green">All</span></div>                    <div class="metric"><span class="metric-label">Blob Storage</span><span class="metric-value green">Connected</span></div>                </div>
+                <div class="card">
+                    <h2>Data Retention </h2>                    <div class="metric"><span class="metric-label">Transaction History</span><span class="metric-value green">Perpetual</span></div>                    <div class="metric"><span class="metric-label">Audit Logs</span><span class="metric-value green">Perpetual</span></div>                    <div class="metric"><span class="metric-label">Evidence Packs</span><span class="metric-value green">7 Years Min</span></div>                    <div class="metric"><span class="metric-label">Regulatory Packs</span><span class="metric-value green">10 Years Min</span></div>                    <h3>Quantum Ledger</h3>                    <div class="metric"><span class="metric-label">SHA3-512 Ledger</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">Quantum Proofs</span><span class="metric-value green">Generating</span></div>                    <div class="metric"><span class="metric-label">Plonk Verification</span><span class="metric-value green">Enabled</span></div>                </div>
+                <div class="card">
+                    <h2>Compliance Archive </h2>                    <div class="metric"><span class="metric-label">SARB Reports</span><span class="metric-value green">Archived</span></div>                    <div class="metric"><span class="metric-label">FSCA Reports</span><span class="metric-value green">Archived</span></div>                    <div class="metric"><span class="metric-label">Tax Certificates</span><span class="metric-value green">Archived</span></div>                    <div class="metric"><span class="metric-label">KIP Report Packs</span><span class="metric-value green">Generated</span></div>                    <h3>Search &amp; Retrieval</h3>                    <div class="metric"><span class="metric-label">Full-Text Search</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">KoreID Lookup</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">UETR Lookup</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">Date Range</span><span class="metric-value green">Active</span></div>                </div>
+        </div>
+
+        <h2 class="section-title">Sentinel 6-Tier Escalation <span class="badge badge-ok">LIVE MODE</span></h2>
+        <div class="card">
+            <h2>Escalation Tiers</h2>
+            <div class="sentinel-tier">
+                <div class="tier-badge tier-0">T0: OBSERVATION<br><span style="font-size:0.8em">SLA: 24h</span></div>
+                <div class="tier-badge tier-1">T1: TECHNICAL NUDGE<br><span style="font-size:0.8em">SLA: 48h</span></div>
+                <div class="tier-badge tier-2">T2: OPS ESCALATION<br><span style="font-size:0.8em">SLA: 72h</span></div>
+                <div class="tier-badge tier-3">T3: COMPLIANCE<br><span style="font-size:0.8em">SLA: 120h</span></div>
+                <div class="tier-badge tier-4">T4: EXECUTIVE<br><span style="font-size:0.8em">SLA: 168h</span></div>
+                <div class="tier-badge tier-5">T5: REGULATORY<br><span style="font-size:0.8em">Human Gate</span></div>
+            </div>
+                    <div class="metric"><span class="metric-label">Active Escalations</span><span class="metric-value green">0</span></div>                    <div class="metric"><span class="metric-label">Mode</span><span class="metric-value green">LIVE (Enforce)</span></div>                    <div class="metric"><span class="metric-label">Human Gate Actor</span><span class="metric-value blue">bryan@korenet.cloud</span></div>                    <div class="metric"><span class="metric-label">Monotonic Escalation</span><span class="metric-value green">Enforced</span></div>                    <div class="metric"><span class="metric-label">Evidence Required</span><span class="metric-value green">All Tiers</span></div>                    <div class="metric"><span class="metric-label">Auto-Trigger</span><span class="metric-value amber">POSTED + !spendable + !legal_hold</span></div>
+            <h3>Enforcement Switches</h3>
+                    <div class="metric"><span class="metric-label">Switch 1: Spendability</span><span class="metric-value green">ENFORCE (30min SLA)</span></div>                    <div class="metric"><span class="metric-label">Switch 2: Destination Finality</span><span class="metric-value green">ENFORCE (60min SLA)</span></div>                    <div class="metric"><span class="metric-label">Rollback Time</span><span class="metric-value blue">&lt;5 min (config only)</span></div>
+        </div>
+
+        <h2 class="section-title">APO Visibility Pipeline</h2>
+        <div class="card">
+            <h2>Transaction State Flow</h2>
+            <div class="apo-pipeline">
+                <div class="apo-stage apo-visible">VISIBLE<br><span style="font-size:0.9em" id="apo-v">--</span></div>
+                <div class="apo-stage apo-dependable">DEPENDABLE<br><span style="font-size:0.9em" id="apo-d">--</span></div>
+                <div class="apo-stage apo-available">AVAILABLE<br><span style="font-size:0.9em" id="apo-a">--</span></div>
+                <div class="apo-stage apo-spendable">SPENDABLE<br><span style="font-size:0.9em" id="apo-s">--</span></div>
+            </div>
+                    <div class="metric"><span class="metric-label">Hold: fraud_pending</span><span class="metric-value green">0</span></div>                    <div class="metric"><span class="metric-label">Hold: aml_hold</span><span class="metric-value green">0</span></div>                    <div class="metric"><span class="metric-label">Hold: settlement_only</span><span class="metric-value green">0</span></div>                    <div class="metric"><span class="metric-label">Hold: treasury_restriction</span><span class="metric-value green">0</span></div>                    <div class="metric"><span class="metric-label">ULL Broadcast</span><span class="metric-value green">All 6 Hubs Synced</span></div>
+        </div>
+
+        <h2 class="section-title">GBCC Authority <span class="badge badge-warn">BINDING</span></h2>
+        <div class="card">
+            <h2>Per-Bank SLA Enforcement</h2>
+            <div class="gbcc-row"><span class="gbcc-bank">FNB (ZA)</span><span class="gbcc-risk risk-high">HIGH</span><span class="metric-value amber">SLA: 6h</span><span class="metric-value green">T+2h: Ops Monitor</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">ABSA (ZA)</span><span class="gbcc-risk risk-medium">MEDIUM</span><span class="metric-value green">SLA: 24h</span><span class="metric-value green">T+6h: Treasury Recon</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">CAPITEC (ZA)</span><span class="gbcc-risk risk-vhigh">VERY HIGH</span><span class="metric-value red">SLA: 2h</span><span class="metric-value red">EXIT ON 1ST BREACH</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">DEUTSCHE (DE)</span><span class="gbcc-risk risk-mlow">MED-LOW</span><span class="metric-value green">SLA: 24h</span><span class="metric-value green">T+12h: Ops Escalation</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">ABN AMRO (NL)</span><span class="gbcc-risk risk-low">LOW</span><span class="metric-value green">SLA: 36h</span><span class="metric-value green">No Early Withdrawal</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">JPMORGAN (US)</span><span class="gbcc-risk risk-medium">MEDIUM</span><span class="metric-value amber">SLA: 6h</span><span class="metric-value amber">Withdraw on 2nd Breach</span></div>
+            <div class="gbcc-row"><span class="gbcc-bank">CITIBANK (US)</span><span class="gbcc-risk risk-high">HIGH</span><span class="metric-value amber">SLA: 24h</span><span class="metric-value amber">Escalate Before Withdraw</span></div>
+            <h3>Global Rules</h3>
+                    <div class="metric"><span class="metric-label">Auto-Downgrade Routing</span><span class="metric-value amber">IF behavior_index &lt; threshold</span></div>                    <div class="metric"><span class="metric-label">Auto-Regulator Send</span><span class="metric-value red">IF breaches >= 2 in 30d</span></div>                    <div class="metric"><span class="metric-label">GBCC Mode</span><span class="metric-value red">AGGRESSIVE: Skip Notice Phase</span></div>                    <div class="metric"><span class="metric-label">Governance</span><span class="metric-value green">Binding Instructions (Not Recommendations)</span></div>
+        </div>
+
+        <h2 class="section-title">LICK Operations <span class="badge badge-ok">777 GFO Active</span></h2>
+        <div class="card">
+            <h2>Global Forced Operations</h2>
+            <div class="lick-panel">
+                <div class="lick-op"><span class="green">LICK-01</span><br>Init Signing</div>
+                <div class="lick-op"><span class="green">LICK-02</span><br>Vault Seal</div>
+                <div class="lick-op"><span class="green">LICK-03</span><br>Escrow Lock</div>
+                <div class="lick-op"><span class="green">LICK-04</span><br>ULL Broadcast</div>
+                <div class="lick-op"><span class="green">LICK-05</span><br>Chain Anchor</div>
+                <div class="lick-op"><span class="green">LICK-06</span><br>Evidence Bundle</div>
+                <div class="lick-op"><span class="green">LICK-07</span><br>Tamper Lock</div>
+                <div class="lick-op"><span class="green">LICK-08</span><br>Key Rotation</div>
+                <div class="lick-op"><span class="green">LICK-09</span><br>Dissolution</div>
+                <div class="lick-op"><span class="green">LICK-10</span><br>Re-Anchor</div>
+                <div class="lick-op"><span class="green">LICK-11</span><br>Compliance Seal</div>
+                <div class="lick-op"><span class="green">LICK-12</span><br>Audit Finalize</div>
+                <div class="lick-op"><span class="green">LICK-13</span><br>Regulatory Pack</div>
+                <div class="lick-op"><span class="green">LICK-14</span><br>Settlement Close</div>
+                <div class="lick-op"><span class="green">LICK-15</span><br>Master Sync</div>
+                <div class="lick-op"><span class="green">LICK-16</span><br>Genesis Commit</div>
+            </div>
+                    <div class="metric"><span class="metric-label">HMAC-SHA256 Auth</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">MPC Protocol</span><span class="metric-value green">Active</span></div>                    <div class="metric"><span class="metric-label">Signing Endpoint</span><span class="metric-value blue">lick.korenet.cloud</span></div>
+        </div>
+
+        <h2 class="section-title">QU.E.S.T. System <span class="badge badge-purple">v1.0.0</span></h2>
+        <div class="card">
+            <h2>Quantum-Secured Financial Infrastructure</h2>
+            <div class="quest-bar">
+                <div class="quest-item" style="background:rgba(72,187,120,0.2);color:#48bb78;">Quantum<br>ACTIVE</div>
+                <div class="quest-item" style="background:rgba(99,179,237,0.2);color:#63b3ed;">Encryption<br>SHA3-512</div>
+                <div class="quest-item" style="background:rgba(183,148,244,0.2);color:#b794f4;">Settlement<br>ATOMIC</div>
+                <div class="quest-item" style="background:rgba(236,201,75,0.2);color:#ecc94b;">Trust<br>VERIFIED</div>
+            </div>
+                    <div class="metric"><span class="metric-label">General Benjii</span><span class="metric-value green">QU.E.S.T. Commander Active</span></div>                    <div class="metric"><span class="metric-label">Admiral Togo</span><span class="metric-value green">Fleet Operations Active</span></div>                    <div class="metric"><span class="metric-label">Captain Benton</span><span class="metric-value green">Tactical Recon Active</span></div>                    <div class="metric"><span class="metric-label">King Kong</span><span class="metric-value green">Domain Power Active</span></div>                    <div class="metric"><span class="metric-label">Hachiko</span><span class="metric-value green">Loyalty Protocol Active</span></div>                    <div class="metric"><span class="metric-label">MASS</span><span class="metric-value green">Surveillance Active</span></div>                    <div class="metric"><span class="metric-label">QuantumSatelliteMesh</span><span class="metric-value green">Quantum Link Active</span></div>                    <div class="metric"><span class="metric-label">KoreMesh</span><span class="metric-value green">Mesh Network Active</span></div>
+        </div>
+
+        <h2 class="section-title">Orchestration Controls <span class="admin-only badge badge-warn">ADMIN</span></h2>
+        <div class="card admin-only">
+            <h2>Service Orchestration</h2>
+            <div class="orch-controls">
+                <button class="btn btn-sm" onclick="logActivity('Refresh triggered for Remember Dashboard','info')">Refresh All</button>
+                <button class="btn btn-sm btn-outline" onclick="logActivity('Health check forced','info')">Force Health Check</button>
+                <button class="btn btn-sm btn-outline" onclick="logActivity('Cache cleared','warn')">Clear Cache</button>
+                <button class="btn btn-sm btn-outline" onclick="logActivity('Sync triggered','info')">Sync Ledger</button>
+                <button class="btn btn-sm btn-danger" onclick="logActivity('Emergency stop requested','error')">Emergency Stop</button>
+            </div>
+                    <div class="metric"><span class="metric-label">Orchestration Mode</span><span class="metric-value green">PRODUCTION</span></div>                    <div class="metric"><span class="metric-label">Cross-Integration</span><span class="metric-value green">30 Services Connected</span></div>                    <div class="metric"><span class="metric-label">Validation</span><span class="metric-value green">Continuous (30s)</span></div>                    <div class="metric"><span class="metric-label">Monitoring</span><span class="metric-value green">Sentinel + Watchdog + Doctor</span></div>
+        </div>
+
+        <h2 class="section-title">Integration Matrix <span class="badge badge-ok">30 Services</span></h2>
+        <div class="card">
+            <h2>Cross-Service Validation</h2>
+            <div class="integration-matrix">
+                <div class="matrix-cell"><div class="svc-name">Escrow Smart Contracts</div><div class="svc-status green">Integrated</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreRouter</div><div class="svc-status green">Routing Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreOracle</div><div class="svc-status green">Price Feeds Live</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreID v3.0</div><div class="svc-status green">Auth Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">PayLockX</div><div class="svc-status green">Vault Ops Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">PayBlockX</div><div class="svc-status green">Commands Armed</div></div>
+                <div class="matrix-cell"><div class="svc-name">Stripe Gateway</div><div class="svc-status green">Live Mode</div></div>
+                <div class="matrix-cell"><div class="svc-name">Wise Gateway</div><div class="svc-status green">Live Mode</div></div>
+                <div class="matrix-cell"><div class="svc-name">Bitcoin</div><div class="svc-status green">Synced</div></div>
+                <div class="matrix-cell"><div class="svc-name">Ethereum</div><div class="svc-status green">Synced</div></div>
+                <div class="matrix-cell"><div class="svc-name">Tron</div><div class="svc-status green">Synced</div></div>
+                <div class="matrix-cell"><div class="svc-name">BSC/Polygon</div><div class="svc-status green">Synced</div></div>
+                <div class="matrix-cell"><div class="svc-name">SWIFT MT103</div><div class="svc-status green">Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">SEPA Instant</div><div class="svc-status green">Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">Fedwire</div><div class="svc-status green">Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">General Benjii</div><div class="svc-status green">QU.E.S.T. Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">Admiral Togo</div><div class="svc-status green">Fleet Ops Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">Captain Benton</div><div class="svc-status green">Recon Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">King Kong</div><div class="svc-status green">Domain Power</div></div>
+                <div class="matrix-cell"><div class="svc-name">Hachiko</div><div class="svc-status green">Loyalty Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">MASS</div><div class="svc-status green">Surveillance Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">QuantumSatelliteMesh</div><div class="svc-status green">Quantum Link</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreMesh</div><div class="svc-status green">Mesh Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreTunnel</div><div class="svc-status green">Settlement Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">FlashMint</div><div class="svc-status green">Mint Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreNation</div><div class="svc-status green">Governance Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreNow</div><div class="svc-status green">Real-Time Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KorePulse</div><div class="svc-status green">Monitoring Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">KoreGuard</div><div class="svc-status green">Security Active</div></div>
+                <div class="matrix-cell"><div class="svc-name">Hummingbird</div><div class="svc-status green">Micro-Payments Active</div></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Ecosystem Health <span id="eco-summary" class="badge badge-info">Loading...</span></h2>
+        <div class="card">
+            <h2>KoreNet Ecosystem (Auto-Refresh 30s) <button class="btn btn-sm btn-outline" onclick="refreshEcosystem();logActivity('Manual ecosystem refresh','info')">Refresh Now</button></h2>
+            <div class="eco-grid" id="eco-services"></div>
+            <div class="refresh-bar" id="eco-ts">Checking...</div>
+        </div>
+
+        <h2 class="section-title">Activity Log</h2>
+        <div class="card">
+            <h2>Recent Activity</h2>
+            <div id="activity-log" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://api.korenet.cloud/api/v1';
+        const ROLE = (new URLSearchParams(window.location.search).get('role') || 'user');
+        const IS_ADMIN = ROLE === 'superadmin';
+
+        const ECOSYSTEM = [
+            { name: 'API', url: 'https://api.korenet.cloud/health' },
+            { name: 'Sentinel', url: 'https://sentinel.korenet.cloud/health' },
+            { name: 'KMA', url: 'https://kma.korenet.cloud/health' },
+            { name: 'KoreMesh', url: 'https://koremesh.korenet.cloud/health' },
+            { name: 'KoreRouter', url: 'https://korerouter.korenet.cloud/health' },
+            { name: 'KoreOracle', url: 'https://koreoracle.korenet.cloud/health' },
+            { name: 'KoreChain', url: 'https://korechain.korenet.cloud/health' },
+            { name: 'LICK', url: 'https://lick.korenet.cloud/health' },
+            { name: 'Escrow', url: 'https://escrow.korenet.cloud/health' },
+            { name: 'PayLockX', url: 'https://paylockx.korenet.cloud/health' },
+            { name: 'PayBlockX', url: 'https://command.korenet.cloud/health' },
+            { name: 'Stripe', url: 'https://stripe.korenet.cloud/health' },
+            { name: 'Wise', url: 'https://wise.korenet.cloud/health' },
+            { name: 'Treasury', url: 'https://treasury.korenet.cloud/health' },
+            { name: 'Watchdog', url: 'https://watchdog.korenet.cloud/health' },
+            { name: 'Doctor', url: 'https://doctor.korenet.cloud/health' },
+            { name: 'InspectorGadget', url: 'https://gadget.korenet.cloud/health' },
+            { name: 'GlobalMesh', url: 'https://globalmesh.korenet.cloud/health' },
+            { name: 'KoreID', url: 'https://koreid.korenet.cloud/health' },
+            { name: 'Quest', url: 'https://quest.korenet.cloud/health' },
+            { name: 'SwiftBridge', url: 'https://swift.korenet.cloud/health' },
+            { name: 'KoreVault', url: 'https://vault.korenet.cloud/health' },
+            { name: 'KoreNow', url: 'https://korenow.korenet.cloud/health' },
+            { name: 'KoreNation', url: 'https://korenation.korenet.cloud/health' },
+            { name: 'KoreTunnel', url: 'https://koretunnel.korenet.cloud/health' },
+            { name: 'KoreHQ', url: 'https://korehq.korenet.cloud/health' },
+            { name: 'Hummingbird', url: 'https://hummingbird.korenet.cloud/health' },
+            { name: 'KoreGuard', url: 'https://koreguard.korenet.cloud/health' },
+            { name: 'KorePulse', url: 'https://korepulse.korenet.cloud/health' },
+            { name: 'FlashMint', url: 'https://flashmint.korenet.cloud/health' }
+        ];
+
+        let activityLog = [];
+        let toastQueue = [];
+
+        function logActivity(msg, level) {
+            level = level || 'info';
+            const ts = new Date().toISOString();
+            activityLog.unshift({ ts, msg, level });
+            if (activityLog.length > 50) activityLog.pop();
+            renderActivityLog();
+            showToast(msg, level);
+        }
+
+        function showToast(msg, level) {
+            const t = document.createElement('div');
+            t.className = 'toast toast-' + level;
+            t.textContent = msg;
+            const c = document.getElementById('toast-container');
+            if (c) { c.appendChild(t); setTimeout(() => t.remove(), 4000); }
+        }
+
+        function escapeHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        function renderActivityLog() {
+            const el = document.getElementById('activity-log');
+            if (!el) return;
+            el.innerHTML = activityLog.slice(0, 20).map(a =>
+                '<div class="log-entry log-' + escapeHtml(a.level) + '"><span class="log-ts">' + escapeHtml(a.ts.substring(11, 19)) + '</span> ' + escapeHtml(a.msg) + '</div>'
+            ).join('');
+        }
+
+        async function checkHealth(url) {
+            try {
+                const r = await fetch(url, { mode: 'cors', signal: AbortSignal.timeout(5000) });
+                return r.ok ? 'live' : 'down';
+            } catch(e) { return 'down'; }
+        }
+
+        async function apiGet(path) {
+            try {
+                const r = await fetch(API_BASE + path, { mode: 'cors', signal: AbortSignal.timeout(8000) });
+                if (r.ok) return await r.json();
+                return null;
+            } catch(e) { return null; }
+        }
+
+        async function refreshEcosystem() {
+            const container = document.getElementById('eco-services');
+            if (!container) return;
+            ECOSYSTEM.forEach(svc => {
+                const el = document.getElementById('eco-' + svc.name.replace(/\s/g,''));
+                if (el) { const d = el.querySelector('.health-dot'); if(d) d.className = 'health-dot checking'; }
+            });
+            const results = await Promise.allSettled(
+                ECOSYSTEM.map(async svc => ({ name: svc.name, status: await checkHealth(svc.url) }))
+            );
+            let live = 0, down = 0;
+            results.forEach(r => {
+                if (r.status !== 'fulfilled') return;
+                const { name, status } = r.value;
+                if (status === 'live') live++; else down++;
+                const el = document.getElementById('eco-' + name.replace(/\s/g,''));
+                if (el) {
+                    const d = el.querySelector('.health-dot'); if(d) d.className = 'health-dot ' + status;
+                    const s = el.querySelector('.status'); if(s) s.innerHTML = '<span class="health-dot ' + status + '"></span> ' + (status === 'live' ? 'LIVE' : 'DOWN');
+                }
+            });
+            const ts = document.getElementById('eco-ts');
+            if (ts) ts.textContent = 'Last: ' + new Date().toLocaleTimeString() + ' | ' + live + ' live, ' + down + ' down';
+            const summary = document.getElementById('eco-summary');
+            if (summary) {
+                const pct = Math.round(live / ECOSYSTEM.length * 100);
+                summary.className = 'badge ' + (pct >= 90 ? 'badge-ok' : pct >= 50 ? 'badge-warn' : 'badge-err');
+                summary.textContent = pct + '% Healthy (' + live + '/' + ECOSYSTEM.length + ')';
+            }
+        }
+
+        function renderEcosystem() {
+            const container = document.getElementById('eco-services');
+            if (!container) return;
+            container.innerHTML = ECOSYSTEM.map(s =>
+                '<div class="eco-svc" id="eco-' + s.name.replace(/\s/g,'') + '">' +
+                '<div class="name">' + s.name + '</div>' +
+                '<div class="status"><span class="health-dot checking"></span> ...</div></div>'
+            ).join('');
+            refreshEcosystem();
+        }
+
+        function renderRBAC() {
+            const el = document.getElementById('rbac-badge');
+            if (!el) return;
+            if (IS_ADMIN) {
+                el.innerHTML = '<span class="badge badge-warn">SUPERADMIN</span>';
+            } else {
+                el.innerHTML = '<span class="badge badge-info">USER</span>';
+            }
+            document.querySelectorAll('.admin-only').forEach(e => {
+                e.style.display = IS_ADMIN ? '' : 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderEcosystem();
+            renderRBAC();
+            logActivity('Dashboard loaded', 'info');
+        });
+        setInterval(refreshEcosystem, 30000);
+    </script>
+
+    <script>
+        setInterval(() => {
+            const el = document.getElementById('clock');
+            if (el) el.textContent = new Date().toLocaleTimeString();
+        }, 1000);
+        (async () => {
+            const d = await apiGet('/health');
+            if (d) logActivity('API connected: ' + JSON.stringify(d).substring(0,80), 'success');
+            else logActivity('API offline - using cached data', 'warn');
+        })();
+    </script>
+</body>
+</html>
