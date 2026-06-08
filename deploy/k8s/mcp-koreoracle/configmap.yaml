@@ -7,8 +7,9 @@ metadata:
     app.kubernetes.io/name: mcp-koreoracle
     app.kubernetes.io/part-of: korenet-mcp
 data:
-  # KoreOracle backend (in-cluster gRPC + HTTP service published on korenet.cloud)
-  KORE_ORACLE_ENDPOINT: "https://koreoracle.korenet.cloud"
+  # KoreOracle backend (in-cluster service endpoint).
+  KORE_ORACLE_ENDPOINT: "http://korenet-akskoreneet-koreoracle.korenet.svc.cluster.local:8080"
+  KORE_ORACLE_HEALTH_PATH: "/healthz"
 
   # PNR preflight gate (Omega Ultra fail-closed).
   # Temporary production hotfix: preflight disabled until GO-LIVE arming is restored.
