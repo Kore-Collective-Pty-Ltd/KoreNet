@@ -103,11 +103,18 @@ if ($ApplyCluster) {
         } else {
             Write-Host "  [ok] mcp-eventbus TEAMS_TEAM_ID" -ForegroundColor Green
         }
-        $topicMap = kubectl get configmap teams-eventbus-channels -n korenet-copilot -o jsonpath='{.data.topic-channel-map\.json}' 2>$null
+        $cmJson = kubectl get configmap teams-eventbus-channels -n korenet-copilot -o json 2>$null
+        $topicMap = $null
+        if ($cmJson) {
+            $cmObj = $cmJson | ConvertFrom-Json
+            $topicMap = [string]$cmObj.data.'topic-channel-map.json'
+        }
         if (-not $topicMap -or $topicMap -notmatch 'treasury-events') {
             $failures.Add('mcp-eventbus topic map missing treasury-events')
         } else {
-            Write-Host "  [ok] mcp-eventbus topic map includes treasury-events ($(@($topicMap | ConvertFrom-Json).PSObject.Properties).Count topics)" -ForegroundColor Green
+            $topicObj = $topicMap | ConvertFrom-Json
+            $topicCount = @($topicObj.PSObject.Properties).Count
+            Write-Host "  [ok] mcp-eventbus topic map includes treasury-events ($topicCount topics)" -ForegroundColor Green
         }
     } else {
         $failures.Add('mcp-eventbus pod not found')
