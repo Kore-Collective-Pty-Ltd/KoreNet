@@ -1037,9 +1037,8 @@ async function viewBeneficiary(benId) {
       <strong>Banking</strong>
       <div class="form-group"><label>Beneficial Holder</label><strong>${r.beneficial_holder||r.name||'—'}</strong></div>
       <div class="form-group"><label>Account No</label><code>${r.account_number||'—'}</code></div>
-      <div class="form-group"><label>Routing Code</label><code>${r.branch_code||r.routing_number||'—'}</code></div>
-      <div class="form-group"><label>SWIFT Code</label><code>${r.swift_code||r.bic||'—'}</code></div>
-      <div class="form-group"><label>BIC / SWIFT</label><code>${r.bic||r.swift_code||'—'}</code></div>
+      <div class="form-group"><label>BIC / SWIFT</label><code>${r.swift_code||r.bic||'—'}</code></div>
+      <div class="form-group"><label>Routing Number</label><code>${r.routing_number||'—'}</code></div>
       <div class="form-group"><label>Bank</label>${r.bank_name||'—'}</div>
     </div>
     <div>
@@ -1113,8 +1112,7 @@ function newBeneficiary() {
       <div class="form-group full" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px"><label style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Banking Details</label></div>
       <div class="form-group full"><label>Beneficial Holder</label><input id="f-holder" placeholder="Legal account holder name"/></div>
       <div class="form-group"><label>Account Number *</label><input id="f-acct" placeholder="1234567890"/></div>
-      <div class="form-group"><label>Routing Code</label><input id="f-branch" placeholder="632005"/></div>
-      <div class="form-group"><label>Routing Number (ABA)</label><input id="f-routing" placeholder="021000021"/></div>
+      <div class="form-group"><label>Routing Number</label><input id="f-routing" placeholder="021000021"/></div>
       <div class="form-group"><label>SWIFT Code</label><input id="f-swift" placeholder="ABSAZAJJ" maxlength="11" oninput="validateBicField(this)" style="text-transform:uppercase"/></div>
       <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" placeholder="ABSAZAJJ" oninput="validateBicField(this)"/></div>
       <div id="bic-err" style="display:none;color:#e53;font-size:11px;grid-column:1/-1;margin-top:-8px"></div>
@@ -1179,8 +1177,7 @@ async function editBeneficiary(benId) {
     <div class="form-group full"><label>Display Name *</label><input id="f-lname" value="${esc(r.name)}"/></div>
     <div class="form-group full"><label>Beneficial Holder</label><input id="f-holder" value="${esc(r.beneficial_holder||r.name||'')}"/></div>
     <div class="form-group"><label>Account Number</label><input id="f-acct" value="${esc(r.account_number)}"/></div>
-    <div class="form-group"><label>Routing Code</label><input id="f-branch" value="${esc(r.branch_code||'')}"/></div>
-    <div class="form-group"><label>Routing Number (ABA)</label><input id="f-routing" value="${esc(r.routing_number||'')}"/></div>
+    <div class="form-group"><label>Routing Number</label><input id="f-routing" value="${esc(r.routing_number||'')}"/></div>
     <div class="form-group"><label>SWIFT Code</label><input id="f-swift" value="${esc(r.swift_code||r.bic)}" maxlength="11" oninput="validateBicField(this)" style="text-transform:uppercase"/></div>
     <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" value="${esc(r.bic||r.swift_code)}" oninput="validateBicField(this)"/></div>
     <div class="form-group"><label>Bank Name</label><input id="f-bank" value="${esc(r.bank_name)}"/></div>
@@ -2705,9 +2702,30 @@ function newVostro() {
 }
 
 // ═══════════════════════ USERS ═══════════════════════
+// Fetch the full payroll roster across pages so the employee list and the
+// row-derived KPIs (payable / no-bank counts) reflect every employee, not just
+// the first page. The /api/payroll page size is capped server-side (500), so a
+// single request silently truncates once headcount exceeds that cap.
+async function fetchAllPayrollEmployees() {
+  const pageSize = 500;
+  const first = await api(`/payroll?limit=${pageSize}&page=1`);
+  const employees = first.employees || [];
+  const total = Number(first.total) || employees.length;
+  let page = 2;
+  while (employees.length < total) {
+    const next = await api(`/payroll?limit=${pageSize}&page=${page}`);
+    const batch = next.employees || [];
+    if (!batch.length) break;
+    employees.push(...batch);
+    page += 1;
+  }
+  return { ...first, employees, data: employees };
+}
+
 async function renderPayroll() {
   const [data, runsData, summaryData, cardData, fundingData, payrollPolicy] = await Promise.all([
     api('/payroll?limit=500'),
+    fetchAllPayrollEmployees(),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0, totals_by_currency: {} })),
