@@ -557,6 +557,55 @@ class EmergencyPayrollCrmClient:
             mode="API" if ok else "LOCAL_FALLBACK",
         )
 
+    def sync_payroll_payment_status(
+        self,
+        *,
+        runbook_id: str,
+        employee_payments: List[Dict[str, Any]],
+        payroll_run_date: str = "",
+    ) -> CrmSyncResult:
+        """Promote crm_payments rows to SETTLED from orchestration/recon evidence."""
+        payload: Dict[str, Any] = {
+            "runbookId": runbook_id,
+            "ticketId": runbook_id,
+            "employees": employee_payments,
+        }
+        if payroll_run_date:
+            payload["payrollRunDate"] = payroll_run_date
+
+        if not self.is_configured():
+            return CrmSyncResult(
+                success=False,
+                detail="CRM endpoint not configured",
+                mode="MISSING_CONFIG",
+            )
+
+        paths = (
+            f"/api/payroll/runs/{runbook_id}/sync-settlement",
+            "/api/payroll/sync-settlement",
+        )
+        last_detail = ""
+        for path in paths:
+            ok, data, detail = self._http_post(path, payload, base=self.payroll_api_base())
+            if ok:
+                sync = data.get("paymentSync") or data
+                updated = int(sync.get("updated") or 0)
+                return CrmSyncResult(
+                    success=True,
+                    case_id=str(data.get("run_ref") or runbook_id),
+                    employees_synced=updated,
+                    detail=detail or f"updated {updated} payment rows",
+                    mode="API",
+                )
+            last_detail = detail
+        return CrmSyncResult(
+            success=not self.require_success(),
+            case_id=runbook_id,
+            employees_synced=0,
+            detail=last_detail or "sync-settlement failed",
+            mode="API_FAILED",
+        )
+
     def _post_emergency_case(self, payload: Dict[str, Any]) -> tuple[bool, Dict[str, Any], str]:
         paths = (
             "/api/payroll/emergency-case",
