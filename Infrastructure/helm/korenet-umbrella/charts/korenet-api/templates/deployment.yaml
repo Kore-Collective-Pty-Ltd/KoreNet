@@ -259,6 +259,62 @@ spec:
                   optional: true
             {{- end }}
             {{- end }}
+            {{- if .Values.standardBankCredentials.enabled }}
+            {{- $sbCredSecret := .Values.standardBankCredentials.secretName }}
+            {{- $sbClientIdKey := "StandardBankApi__ClientId" }}
+            {{- $sbClientSecretKey := "StandardBankApi__ClientSecret" }}
+            {{- $sbApiKeyKey := "StandardBankApi__ApiKey" }}
+            {{- if not .Values.standardBankCredentials.useKeyVaultCsi }}
+            {{- $sbCredSecret = .Values.standardBankCredentials.fallbackSecretName }}
+            {{- $sbClientIdKey = .Values.standardBankCredentials.fallbackClientIdKey }}
+            {{- $sbClientSecretKey = .Values.standardBankCredentials.fallbackClientSecretKey }}
+            {{- $sbApiKeyKey = .Values.standardBankCredentials.fallbackApiKeyKey }}
+            {{- end }}
+            - name: StandardBankApi__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientIdKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientIdKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientSecretKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientSecretKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbApiKeyKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbApiKeyKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            {{- if and .Values.standardBankCredentials.useKeyVaultCsi .Values.standardBankCredentials.baseUrlKey }}
+            - name: StandardBankApi__BaseUrl
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__BaseUrl
+                  optional: true
+            {{- end }}
+            {{- end }}
             - name: INFURA_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -388,6 +444,11 @@ spec:
               mountPath: /mnt/fnb-credentials
               readOnly: true
             {{- end }}
+            {{- if and .Values.standardBankCredentials.enabled .Values.standardBankCredentials.useKeyVaultCsi }}
+            - name: standardbank-credentials-store
+              mountPath: /mnt/standardbank-credentials
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -430,6 +491,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-fnb-credentials
+        {{- end }}
+        {{- if and .Values.standardBankCredentials.enabled .Values.standardBankCredentials.useKeyVaultCsi }}
+        - name: standardbank-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-standardbank-credentials
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

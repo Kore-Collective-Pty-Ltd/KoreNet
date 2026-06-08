@@ -24,6 +24,7 @@ builder.Services
         options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
     });
 builder.Services.AddAuthorization();
+builder.Services.AddHealthChecks();
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -54,6 +55,8 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 app.MapGrpcReflectionService();
 app.MapGrpcService<OracleDataService>();
 

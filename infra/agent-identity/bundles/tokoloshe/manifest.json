@@ -1,0 +1,25 @@
+{
+  "agentSlug": "tokoloshe",
+  "botId": "9b804ef8-2310-428c-b105-bd9e58205019",
+  "displayName": "Tokoloshe",
+  "correlationId": "fb8e44ec-0547-4b01-a9b7-71b4bf593e15",
+  "provisionedAt": "2026-06-07T16:30:03.358440+00:00",
+  "lickSignerId": "tokoloshe",
+  "lickHmacKeyRef": "agents/tokoloshe/lick-hmac-key",
+  "jwtAudience": "korenet-sovereign",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-tokoloshe",
+  "mtlsFingerprintSha256": "6260AFCB0967A5409E97AE37C083AD779B0E7C51C67C6ACD82F1F8FD3404A046",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}
