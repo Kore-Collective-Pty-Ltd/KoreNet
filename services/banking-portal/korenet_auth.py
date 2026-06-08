@@ -664,6 +664,41 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
+    @auth_bp.route("/portal-handoff")
+    def portal_handoff():
+        """Accept admin-portal JWT via query string and establish a dashboard session."""
+        token = (request.args.get("token") or "").strip()
+        next_url = request.args.get("next", "/")
+        if not token:
+            return redirect(f"/auth/login?next={next_url}")
+
+        identity = None
+        if tenant_id and client_id:
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            if claims:
+                upn = claims.get("preferred_username", "")
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                identity = _jwt_identity(claims, "aad_jwt")
+
+        if identity is None and jwt_secret:
+            claims = _validate_korenet_jwt(token, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "korenet_jwt")
+
+        if identity is None:
+            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+
+        session["user"] = identity
+        log.info(
+            "Portal handoff OK — %s [%s]",
+            identity["email"],
+            identity["auth_method"],
+        )
+        return redirect(next_url)
+
     @auth_bp.route("/logout")
     def logout():
         user = session.pop("user", {})

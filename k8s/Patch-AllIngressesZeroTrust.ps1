@@ -91,7 +91,13 @@ $PortalM365Names = @(
     "bank-dashboard",
     "korenet-banking",
     "banking",
-    "crm-portal"
+    "crm-portal",
+    "ledger-dashboard",
+    "exchange-dashboard",
+    "vault-dashboard",
+    "korevault-master",
+    "koresafe",
+    "kma"
 )
 
 $PortalM365Annotations = @{
