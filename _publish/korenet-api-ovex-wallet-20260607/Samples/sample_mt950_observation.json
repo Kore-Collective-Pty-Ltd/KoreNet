@@ -1,0 +1,15 @@
+{
+  "transactionId": "550e8400-e29b-41d4-a716-446655440000",
+  "evidenceType": "MT950",
+  "source": "SWIFT",
+  "observedAt": "2026-01-09T08:00:00Z",
+  "payload": "ezIwOlNUTVQtMjAyNjAxMDktMDAwMX0KezI1OlVTMTIzNDU2Nzg5MDEyMzR9CnsyOEM6MS8xfQp7NjBGOkMyNjAxMDhVU0QxMDAwMDAwLDAwfQp7NjE6MjYwMTA4MDEwOEMxMDAwMDAwLDAwTlRSRkZEVy0yMDI2MDEwOC0wMDAxfQp7NjJGOkMyNjAxMDlVU0QyMDAwMDAwLDAwfQ==",
+  "contentType": "application/x-swift-mt950",
+  "externalReference": "STMT-20260109-0001",
+  "metadata": {
+    "senderBic": "CHASUS33XXX",
+    "receiverBic": "KOREZA2XXXX",
+    "messageType": "MT950",
+    "statementNumber": "1/1"
+  }
+}
