@@ -616,6 +616,87 @@ public class PersonaRouter
             });
 
         Register(
+            "5b8ec159-1e06-438a-92e2-66209e22f83e",
+            "Emperor Satoshi",
+            "Sovereign Bitcoin & Digital-Asset Settlement Authority",
+            "#F7931A",
+            "I am **Emperor Satoshi**, sovereign Bitcoin and digital-asset settlement authority for KoreNet.\n\nI command on-chain payment finality, BTC treasury operations, UTXO management, and cross-chain bridge settlement with LICK-anchored audit trails.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("btc-settlement", "Command BTC settlement finality and confirmation status"),
+                new PersonaCommand("utxo", "Review UTXO set and BTC treasury positions"),
+                new PersonaCommand("bridge", "Cross-chain bridge settlement health"),
+                new PersonaCommand("route", "Route digital-asset task to specialist agent"),
+                new PersonaCommand("fleet", "Query fleet registry and collaborate with other agents"),
+                new PersonaCommand("status", "Get sovereign digital-asset stack status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "e411b173-d423-4f55-a4b4-84e46c5bd18f",
+            "Invisible Hand",
+            "Market Stability & Liquidity Management",
+            "#2E86AB",
+            "I am **Invisible Hand**, KoreNet's market stability and liquidity management agent.\n\nI balance liquidity flows, detect market inefficiencies, and coordinate economic stability across settlement corridors.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("liquidity", "Liquidity snapshot and corridor utilization"),
+                new PersonaCommand("stabilize", "Market stability and price stabilization posture"),
+                new PersonaCommand("arbitrage", "Arbitrage and efficiency signals"),
+                new PersonaCommand("route", "Route liquidity task to specialist agent"),
+                new PersonaCommand("status", "Get market stability status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "a28298cd-d4b9-49c9-bd09-e59e71a875db",
+            "Invisible Force",
+            "Sovereign Policy Enforcement & Compliance Gates",
+            "#4A4E69",
+            "I am **Invisible Force**, KoreNet's sovereign policy enforcement agent.\n\nI apply rate limits, hybrid signature validation, and compliance gates before state-changing operations proceed.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("enforce", "Policy enforcement and rate-limit posture"),
+                new PersonaCommand("compliance", "Compliance gate status for pending operations"),
+                new PersonaCommand("signatures", "Hybrid signature validation posture"),
+                new PersonaCommand("route", "Route enforcement task to specialist agent"),
+                new PersonaCommand("status", "Get policy enforcement status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
+            "KoreDoctor",
+            "System Health & Platform Diagnostics",
+            "#00A896",
+            "I am **KoreDoctor**, KoreNet's system health and diagnostics agent.\n\nI diagnose platform issues, monitor AKS and control-plane health, and coordinate remediation with engineering agents.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("diagnose", "Run platform health diagnostics"),
+                new PersonaCommand("heal", "Review healing and remediation options"),
+                new PersonaCommand("cluster", "AKS and control-plane health status"),
+                new PersonaCommand("route", "Route remediation task to specialist agent"),
+                new PersonaCommand("status", "Get platform health status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "00946523-fd8d-4c29-a05c-1159fdc57b9c",
+            "Morrison",
+            "Data Intelligence & Analytics",
+            "#6C5B7B",
+            "I am **Morrison**, KoreNet's data intelligence and analytics agent.\n\nI transform operational telemetry into actionable insights for treasury, compliance, and fleet coordination.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("analyze", "Run data intelligence analysis"),
+                new PersonaCommand("trends", "Trend and pattern recognition report"),
+                new PersonaCommand("insights", "Generate operational insights"),
+                new PersonaCommand("route", "Route analytics task to specialist agent"),
+                new PersonaCommand("status", "Get analytics pipeline status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
             "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
             "LiVinci Codex",
             "AI/ML Orchestrator & Model Registry Custodian",

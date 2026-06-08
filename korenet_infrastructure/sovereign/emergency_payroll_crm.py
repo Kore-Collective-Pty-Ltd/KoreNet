@@ -258,6 +258,21 @@ class EmergencyPayrollCrmClient:
             return False
         return self._env.get("PAYROLL_REQUIRE_CRM", "1").strip().lower() in ("1", "true", "yes")
 
+    def _resolve_page_size(
+        self,
+        *,
+        env_key: str = "PAYROLL_CRM_PAGE_SIZE",
+        default: int = 500,
+        min_value: int = 1,
+        max_value: int = 500,
+    ) -> int:
+        raw = str(self._env.get(env_key, str(default))).strip()
+        try:
+            value = int(raw)
+        except ValueError:
+            value = default
+        return max(min_value, min(max_value, value))
+
     def fetch_payroll_roster_from_crm(
         self,
         *,
@@ -270,7 +285,7 @@ class EmergencyPayrollCrmClient:
 
         Returns employees (execution set) and all_employees (full CRM set for case sync).
         """
-        page_size = min(200, int(self._env.get("PAYROLL_CRM_PAGE_SIZE", "200")))
+        page_size = self._resolve_page_size()
         status_filter = self._env.get("PAYROLL_CRM_STATUS", status)
         all_rows: List[Dict[str, Any]] = []
         page = 1
@@ -341,6 +356,88 @@ class EmergencyPayrollCrmClient:
             logger.warning("CRM card provision failed: %s", detail)
             return {"success": False, "detail": detail, "provisioned": []}
         return {"success": True, "detail": detail, **data}
+
+    def activate_koreone_sovereign_stack(
+        self,
+        employee_ids: List[str],
+        *,
+        actor: str = "EmergencyPayrollOrchestrator",
+        runbook_id: str = "",
+        human_ack_id: str = "",
+        correlation_id: str = "",
+        dry_run: bool = False,
+        batch_size: int = 8,
+    ) -> Dict[str, Any]:
+        ids = [str(x).strip() for x in employee_ids if str(x).strip()]
+        if not ids:
+            return {"success": False, "detail": "employee_ids required"}
+
+        batch_size = max(1, int(batch_size or 8))
+        merged_counts = {
+            "card_loads_activated": 0,
+            "crm_cards_linked": 0,
+            "fabric_records_synced": 0,
+            "fabric_sync_errors": 0,
+            "skipped": 0,
+        }
+        merged_card_loads: List[Dict[str, Any]] = []
+        merged_crm_cards: List[Dict[str, Any]] = []
+        merged_skipped: List[Dict[str, Any]] = []
+        sovereign_stack: Dict[str, Any] = {}
+        last_detail = ""
+
+        for offset in range(0, len(ids), batch_size):
+            chunk = ids[offset : offset + batch_size]
+            payload = {
+                "employee_ids": chunk,
+                "actor": actor,
+                "runbook_id": runbook_id,
+                "human_ack_id": human_ack_id,
+                "correlation_id": correlation_id or f"EPR-CARDS-{offset:04d}",
+                "dry_run": dry_run,
+            }
+            ok, data, detail = self._http_post(
+                "/api/payroll/cards/activate-sovereign-stack",
+                payload,
+                base=self.payroll_api_base(),
+                timeout=180,
+            )
+            last_detail = detail
+            if not ok:
+                logger.warning(
+                    "CRM sovereign card activation batch failed (%d-%d): %s",
+                    offset,
+                    offset + len(chunk),
+                    detail,
+                )
+                return {
+                    "success": False,
+                    "detail": detail,
+                    "batch_offset": offset,
+                    "counts": merged_counts,
+                }
+
+            counts = data.get("counts") or {}
+            for key in merged_counts:
+                merged_counts[key] += int(counts.get(key) or 0)
+            merged_card_loads.extend(data.get("card_loads") or [])
+            merged_crm_cards.extend(data.get("crm_cards_linked") or [])
+            merged_skipped.extend(data.get("skipped") or [])
+            if data.get("sovereign_stack"):
+                sovereign_stack = data["sovereign_stack"]
+
+        return {
+            "success": True,
+            "detail": last_detail or "OK",
+            "mode": "batched",
+            "batch_size": batch_size,
+            "employee_ids_requested": len(ids),
+            "sovereign_stack": sovereign_stack,
+            "counts": merged_counts,
+            "card_loads": merged_card_loads,
+            "crm_cards_linked": merged_crm_cards,
+            "skipped": merged_skipped,
+        }
 
     def sync_emergency_payroll_case(
         self,
@@ -460,6 +557,55 @@ class EmergencyPayrollCrmClient:
             mode="API" if ok else "LOCAL_FALLBACK",
         )
 
+    def sync_payroll_payment_status(
+        self,
+        *,
+        runbook_id: str,
+        employee_payments: List[Dict[str, Any]],
+        payroll_run_date: str = "",
+    ) -> CrmSyncResult:
+        """Promote crm_payments rows to SETTLED from orchestration/recon evidence."""
+        payload: Dict[str, Any] = {
+            "runbookId": runbook_id,
+            "ticketId": runbook_id,
+            "employees": employee_payments,
+        }
+        if payroll_run_date:
+            payload["payrollRunDate"] = payroll_run_date
+
+        if not self.is_configured():
+            return CrmSyncResult(
+                success=False,
+                detail="CRM endpoint not configured",
+                mode="MISSING_CONFIG",
+            )
+
+        paths = (
+            f"/api/payroll/runs/{runbook_id}/sync-settlement",
+            "/api/payroll/sync-settlement",
+        )
+        last_detail = ""
+        for path in paths:
+            ok, data, detail = self._http_post(path, payload, base=self.payroll_api_base())
+            if ok:
+                sync = data.get("paymentSync") or data
+                updated = int(sync.get("updated") or 0)
+                return CrmSyncResult(
+                    success=True,
+                    case_id=str(data.get("run_ref") or runbook_id),
+                    employees_synced=updated,
+                    detail=detail or f"updated {updated} payment rows",
+                    mode="API",
+                )
+            last_detail = detail
+        return CrmSyncResult(
+            success=not self.require_success(),
+            case_id=runbook_id,
+            employees_synced=0,
+            detail=last_detail or "sync-settlement failed",
+            mode="API_FAILED",
+        )
+
     def _post_emergency_case(self, payload: Dict[str, Any]) -> tuple[bool, Dict[str, Any], str]:
         paths = (
             "/api/payroll/emergency-case",
@@ -494,8 +640,9 @@ class EmergencyPayrollCrmClient:
         if api_key:
             headers["X-KoreNet-Service-Key"] = api_key
             headers["X-API-Key"] = api_key
-        bearer = self._env.get("SENTINEL_BEARER", "")
-        if bearer:
+        bearer = (self._env.get("SENTINEL_BEARER") or "").strip()
+        # Only attach Bearer when it looks like a JWT — raw API keys must not shadow service-key auth.
+        if bearer.count(".") >= 2:
             headers["Authorization"] = f"Bearer {bearer}"
         return headers
 
@@ -518,7 +665,7 @@ class EmergencyPayrollCrmClient:
             return False, {}, str(exc)
 
     def _http_post(
-        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None
+        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
     ) -> tuple[bool, Dict[str, Any], str]:
         root = (base or self.endpoint()).rstrip("/")
         url = path if path.startswith("http") else f"{root}/{path.lstrip('/')}"
@@ -529,7 +676,7 @@ class EmergencyPayrollCrmClient:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode()
                 data = json.loads(raw) if raw else {}
                 if resp.status < 200 or resp.status >= 300:

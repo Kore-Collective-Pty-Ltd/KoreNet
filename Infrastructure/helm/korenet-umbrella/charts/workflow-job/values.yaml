@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/workflow-job
   tag: 20260429-live1
   pullPolicy: Always
 service:
@@ -25,10 +25,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: workflow.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - workflow-job.korenet.cloud
+    - workflow.korenet.cloud
 env:
   - name: LICK__HmacKey
     valueFrom:
@@ -310,8 +315,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

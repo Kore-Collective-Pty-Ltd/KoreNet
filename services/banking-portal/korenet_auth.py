@@ -410,8 +410,17 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     tenant_id = os.environ.get("AZURE_TENANT_ID", "")
     client_id = os.environ.get("AZURE_CLIENT_ID", "")
     client_secret = os.environ.get("AZURE_CLIENT_SECRET", "")
-    jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
-    service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
+    jwt_secret = (
+        os.environ.get("KORENET_JWT_SECRET")
+        or os.environ.get("JWT_SECRET_KEY")
+        or os.environ.get("JWT_SECRET")
+        or ""
+    )
+    service_key = (
+        os.environ.get("KORENET_SERVICE_SECRET")
+        or os.environ.get("KORENET_SERVICE_KEY")
+        or ""
+    )
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
@@ -655,6 +664,41 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
+    @auth_bp.route("/portal-handoff")
+    def portal_handoff():
+        """Accept admin-portal JWT via query string and establish a dashboard session."""
+        token = (request.args.get("token") or "").strip()
+        next_url = request.args.get("next", "/")
+        if not token:
+            return redirect(f"/auth/login?next={next_url}")
+
+        identity = None
+        if tenant_id and client_id:
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            if claims:
+                upn = claims.get("preferred_username", "")
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                identity = _jwt_identity(claims, "aad_jwt")
+
+        if identity is None and jwt_secret:
+            claims = _validate_korenet_jwt(token, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "korenet_jwt")
+
+        if identity is None:
+            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+
+        session["user"] = identity
+        log.info(
+            "Portal handoff OK — %s [%s]",
+            identity["email"],
+            identity["auth_method"],
+        )
+        return redirect(next_url)
+
     @auth_bp.route("/logout")
     def logout():
         user = session.pop("user", {})
@@ -812,6 +856,16 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                         401,
                     )
                 return redirect(f"/auth/login?next={path}&error=Session+expired")
+
+        # 3b. Legacy banking_token cookie (email sign-in at /login)
+        banking_cookie = request.cookies.get("banking_token", "").strip()
+        if banking_cookie and jwt_secret:
+            claims = _validate_korenet_jwt(banking_cookie, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "banking_cookie")
+                g._auth_user = identity
+                g._auth_method = identity["auth_method"]
+                return None
 
         # 4. M365 session cookie
         user = session.get("user")

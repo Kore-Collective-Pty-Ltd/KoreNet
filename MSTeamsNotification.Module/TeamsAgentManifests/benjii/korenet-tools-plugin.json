@@ -24,6 +24,16 @@
         "postAdaptiveCard",
         "getChannelContext",
         "handleEventCallback",
+        "receiveMessages",
+        "subscribeToTopic",
+        "acknowledgeMessage",
+        "publishFanOut",
+        "publishEventGridEvent",
+        "handleEventGridCallback",
+        "getLickSuperadminAccess",
+        "getAgentLickSignature",
+        "getJwtSuperadminAccess",
+        "getDevinAccess",
         "getGitHubRepositoryAccess",
         "getClusterRuntimeAccess",
         "getEntraAgents365Access"
@@ -33,7 +43,7 @@
   "functions": [
     {
       "name": "queryFleet",
-      "description": "List all 23 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active and which handles what domain, before deciding whether to delegate, collaborate, or route to a specialist agent."
+      "description": "List all KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active and which handles what domain, before deciding whether to delegate, collaborate, or route to a specialist agent."
     },
     {
       "name": "getAgentStatus",
@@ -98,6 +108,46 @@
     {
       "name": "handleEventCallback",
       "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered  -  EventHub does not auto-discover agents."
+    },
+    {
+      "name": "receiveMessages",
+      "description": "Pull pending EventBus messages for this agent from a subscribed topic. Enables two-way EventBus communication alongside publishDomainEvent."
+    },
+    {
+      "name": "subscribeToTopic",
+      "description": "Register this agent as a consumer of a Service Bus topic for inbound EventBus delivery."
+    },
+    {
+      "name": "acknowledgeMessage",
+      "description": "Complete a message received via receiveMessages using its lockToken after successful processing."
+    },
+    {
+      "name": "publishFanOut",
+      "description": "Publish one event envelope to multiple Service Bus topics in sequence or parallel."
+    },
+    {
+      "name": "publishEventGridEvent",
+      "description": "Publish a domain event to Azure Event Grid via eventgrid.korenet.cloud integration. Include correlationId and agentId."
+    },
+    {
+      "name": "handleEventGridCallback",
+      "description": "Receive Azure Event Grid webhook callbacks for inbound domain event delivery to this agent."
+    },
+    {
+      "name": "getLickSuperadminAccess",
+      "description": "Verify Grandmaster Omega Ultra LICK platform-operator HMAC signing posture including approved-grandmaster variant."
+    },
+    {
+      "name": "getAgentLickSignature",
+      "description": "Get the unique LICK signature identity and HMAC for this fleet agent. Always call with agentId set to your own botId before state-changing operations. Each agent has its own lickSignatureId and Key Vault lick-hmac-key reference."
+    },
+    {
+      "name": "getJwtSuperadminAccess",
+      "description": "Verify production KoreNet JWT platform-operator bearer posture with korenet-sovereign audience."
+    },
+    {
+      "name": "getDevinAccess",
+      "description": "Verify Devin engineering automation configuration and API reachability before devin.createSession."
     },
     {
       "name": "getGitHubRepositoryAccess",

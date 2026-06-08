@@ -65,6 +65,30 @@ spec:
             secretKeyRef:
               name: korenet-portal-auth
               key: KORENET_JWT_SECRET
+        - name: KORENET_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_SERVICE_SECRET
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AZURE_TENANT_ID
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AZURE_CLIENT_ID
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AZURE_CLIENT_SECRET
+        - name: AUTH_REQUIRE_M365_DOMAIN
+          value: "korenet.cloud"
+        - name: AUTH_BYPASS_PATHS
+          value: "/health,/metrics,/auth,/static"
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -148,10 +172,11 @@ metadata:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
     nginx.ingress.kubernetes.io/configuration-snippet: |
-      add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-      add_header X-Frame-Options "DENY" always;
-      add_header X-Content-Type-Options "nosniff" always;
-      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+      more_clear_headers X-Frame-Options;
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "Content-Security-Policy: frame-ancestors 'self' https://adminportal.korenet.cloud https://admin.korenet.cloud https://approvals.korenet.cloud";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
 spec:
   tls:
   - hosts:

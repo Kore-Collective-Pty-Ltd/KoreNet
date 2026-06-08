@@ -33,7 +33,7 @@ from functools import wraps
 
 import jwt as pyjwt
 import requests
-from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request
+from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -74,6 +74,45 @@ def slog(level: str, msg: str, **ctx: object) -> None:
     )
     record.ctx = ctx  # type: ignore[attr-defined]
     logger.handle(record)
+
+
+_ADMIN_FRAME_ANCESTORS = (
+    "'self' https://adminportal.korenet.cloud "
+    "https://admin.korenet.cloud https://approvals.korenet.cloud"
+)
+_VAULT_ROLES = frozenset({"personal_vault"})
+_WALLET_ROLES = frozenset({"koresafe_wallet", "payment_mirror", "institutional_wallet"})
+_EXTERNAL_PORTAL_LINKS = [
+    ("KoreVault", "https://vault.korenet.cloud", "Sovereign personal vault"),
+    ("KoreSafe", "https://koresafe.korenet.cloud", "Quantum-secured KoreSafe wallet"),
+    ("KMA / Payment Mirror", "https://kma.korenet.cloud", "KorePaymentMirror & money access"),
+    ("KoreVault Master", "https://korevault.korenet.cloud", "Institutional custody wallet"),
+]
+_ROLE_PORTAL_URL = {
+    "personal_vault": "https://vault.korenet.cloud",
+    "koresafe_wallet": "https://koresafe.korenet.cloud",
+    "payment_mirror": "https://kma.korenet.cloud",
+    "institutional_wallet": "https://korevault.korenet.cloud",
+}
+
+
+def _enrich_accounts(accounts: list) -> list:
+    enriched = []
+    for raw in accounts:
+        row = dict(raw)
+        role = (row.get("role") or "").strip()
+        if role in _ROLE_PORTAL_URL:
+            row["external_url"] = _ROLE_PORTAL_URL[role]
+        if role in _VAULT_ROLES:
+            row["detail_url"] = "/vaults"
+        elif role in _WALLET_ROLES:
+            row["detail_url"] = "/wallets"
+        enriched.append(row)
+    return enriched
+
+
+def _accounts_by_roles(accounts: list, roles: frozenset) -> list:
+    return [a for a in _enrich_accounts(accounts) if (a.get("role") or "") in roles]
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -279,6 +318,27 @@ class KoreNetClient:
 _api = KoreNetClient()
 
 
+def _api_get_optional(
+    path: str,
+    *,
+    params: dict | None = None,
+    correlation_id: str = "",
+    default: dict | None = None,
+) -> dict:
+    """Best-effort API read — logs and returns *default* instead of failing the page."""
+    try:
+        return _api.get(path, params=params, correlation_id=correlation_id)
+    except KoreNetAPIError as exc:
+        slog(
+            "warn",
+            "backend_optional_unavailable",
+            path=path,
+            upstream_status=exc.upstream_status,
+            correlation_id=correlation_id,
+        )
+        return default if default is not None else {}
+
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Flask Application
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -387,6 +447,36 @@ def validate_token(token: str) -> dict | None:
         return None
 
 
+@app.after_request
+def _sync_banking_token_from_session(response):  # type: ignore[no-untyped-def]
+    """Bridge M365/session auth into the legacy banking_token cookie."""
+    if request.path.startswith(("/health", "/ready", "/metrics", "/auth/logout")):
+        return response
+    user = session.get("user")
+    if not user or request.cookies.get("banking_token"):
+        return response
+    email = (user.get("email") or "").strip().lower()
+    if not email or not email_authorized(email):
+        return response
+    token = generate_token(email)
+    response.set_cookie(
+        "banking_token",
+        token,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=43200,
+    )
+    slog(
+        "info",
+        "banking_token_synced",
+        email=email,
+        auth_method=user.get("auth_method"),
+        correlation_id=g.get("correlation_id", ""),
+    )
+    return response
+
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Auth Helpers
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -411,13 +501,6 @@ def check_mtls_cert() -> str | None:
                 email = part.split("=", 1)[1].strip().lower()
                 if "@" in email and email_authorized(email):
                     return email
-        if "korenet" in dn.lower():
-            return AUTHORIZED_EMAILS[0]
-
-    if cert and "korenet" in cert.lower():
-        return AUTHORIZED_EMAILS[0]
-    if fwd and ("banking" in fwd.lower() or "korenet" in fwd.lower()):
-        return AUTHORIZED_EMAILS[0]
     return None
 
 
@@ -460,13 +543,19 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                  path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 2. IP whitelist
+        # 2. IP whitelist — network gate only; identity must come from session/JWT header.
         if check_ip_whitelist():
-            request.user_email  = AUTHORIZED_EMAILS[0]  # type: ignore[attr-defined]
-            request.auth_method = "ip_whitelist"         # type: ignore[attr-defined]
-            slog("info", "auth_ok", method="ip_whitelist", ip=_client_ip(),
-                 path=request.path, correlation_id=correlation_id)
-            return f(*args, **kwargs)
+            override_email = (
+                request.headers.get("X-Banking-User-Email")
+                or request.headers.get("X-KoreNet-User-Email")
+                or ""
+            ).strip().lower()
+            if override_email and email_authorized(override_email):
+                request.user_email = override_email  # type: ignore[attr-defined]
+                request.auth_method = "ip_whitelist"  # type: ignore[attr-defined]
+                slog("info", "auth_ok", method="ip_whitelist", email=override_email,
+                     path=request.path, correlation_id=correlation_id)
+                return f(*args, **kwargs)
 
         # 3. JWT (cookie or Bearer header)
         token = request.cookies.get("banking_token", "")
@@ -498,6 +587,111 @@ def require_auth(f):  # type: ignore[no-untyped-def]
         return redirect(f"/auth/login?next={request.path}")
 
     return decorated
+
+
+def _select_koreone_card(card_list: list, email: str) -> dict | None:
+    if not card_list:
+        return None
+    email_norm = email.strip().lower()
+    email_local = email_norm.split("@", 1)[0]
+
+    def _holder_matches(card: dict) -> bool:
+        holder = str(card.get("holder_name") or card.get("account_name") or "").lower()
+        card_email = str(card.get("cardholder_email") or card.get("email") or "").lower()
+        if card_email and card_email == email_norm:
+            return True
+        if card_email and card_email == email_norm.replace("@korenet.cloud", "@korecollective.co.za"):
+            return True
+        if email_local and holder and email_local in holder:
+            return True
+        return False
+
+    def _is_koreone(card: dict) -> bool:
+        blob = " ".join(
+            str(card.get(k, "") or "")
+            for k in ("network", "card_type", "card_brand", "holder_name", "id")
+        ).lower()
+        return "koreone" in blob
+
+    owned = [c for c in card_list if _holder_matches(c)]
+    if owned:
+        koreone_owned = [c for c in owned if _is_koreone(c)]
+        if koreone_owned:
+            # Prefer live CardRecords row over linked_bank_accounts stub.
+            for card in koreone_owned:
+                if card.get("source") == "CardRecords":
+                    return card
+            return koreone_owned[0]
+        return owned[0]
+
+    for card in card_list:
+        if _is_koreone(card) and card.get("source") == "CardRecords":
+            return card
+    for card in card_list:
+        if _is_koreone(card):
+            return card
+    for card in card_list:
+        if (card.get("card_type") or "").lower() == "virtual_card":
+            return card
+    return card_list[0] if len(card_list) == 1 else None
+
+
+def _format_card_pan(masked: str | None) -> str:
+    raw = str(masked or "").strip()
+    if not raw:
+        return "•••• •••• •••• ••••"
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) >= 4:
+        last4 = digits[-4:]
+        return f"•••• •••• •••• {last4}"
+    return raw
+
+
+def _format_card_amount(value: object, currency: str = "") -> str:
+    if value in (None, "", "Unlimited"):
+        return "Unlimited"
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if num <= 0:
+        return "Unlimited"
+    formatted = f"{num:,.2f}".rstrip("0").rstrip(".")
+    return f"{formatted} {currency}".strip()
+
+
+def _normalize_card_for_display(card: dict | None) -> dict | None:
+    if not card:
+        return None
+    status = str(card.get("status") or card.get("card_status") or "pending").lower()
+    if status in {"initialized", "activated"}:
+        status = "active"
+    network = card.get("network") or card.get("card_brand") or "Mastercard"
+    card_type = card.get("card_type") or "KoreOne Black Infinite"
+    if "koreone" in str(network).lower():
+        card_type = "KoreOne Black Infinite"
+    currency = card.get("currency") or "USD"
+    credit_limit = card.get("credit_limit")
+    available = card.get("available_credit")
+    linked_at = card.get("linked_at") or card.get("activated_at") or ""
+    if linked_at and "T" in str(linked_at):
+        linked_at = str(linked_at).replace("T", " ").replace("Z", " UTC")[:19]
+    return {
+        **card,
+        "status": status,
+        "network": network,
+        "card_type": card_type,
+        "credit_limit": _format_card_amount(credit_limit, currency),
+        "available_credit": _format_card_amount(available, currency),
+        "expiry": card.get("expiry") or "—",
+        "masked_number": _format_card_pan(card.get("masked_number")),
+        "holder_name": card.get("holder_name") or card.get("account_name"),
+        "card_id": card.get("id") or "—",
+        "vault_id": card.get("vault_id") or "—",
+        "currency": currency,
+        "linked_at": linked_at or "—",
+        "source": card.get("source") or "live",
+    }
 
 
 def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
@@ -628,6 +822,12 @@ _SIDEBAR = """<nav class="sidebar">
   <a href="/fx" {% if active=='fx' %}class="active"{% endif %}>&#9632; FX Desk</a>
   <div class="section-label">Cards &amp; Vault</div>
   <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>&#9632; KoreOne Black</a>
+  <div class="section-label">Vaults &amp; Wallets</div>
+  <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
+  <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
+  <a href="https://vault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreVault Portal</a>
+  <a href="https://koresafe.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreSafe Portal</a>
+  <a href="https://korevault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; Institutional Wallet</a>
 </nav>"""
 
 LOGIN_TEMPLATE = f"""<!DOCTYPE html>
@@ -699,7 +899,11 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
     <div class="stat-card">
       <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('â€”') }}</div>
       <div class="lbl">{{ acct.currency|default('â€”') }}</div>
-      <div class="sub">{{ acct.account_type|default(acct.type, default='Account') }}</div>
+      <div class="sub">{{ acct.account_name or acct.account_type or acct.type or acct.role or 'Account' }}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        {% if acct.detail_url %}<a href="{{ acct.detail_url }}" class="btn btn-outline" style="font-size:11px;padding:4px 10px">Details</a>{% endif %}
+        {% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size:11px;padding:4px 10px">Open Portal</a>{% endif %}
+      </div>
     </div>
     {% else %}
     <div class="stat-card">
@@ -718,8 +922,8 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <tbody>
             {% for t in recent_txns %}
             <tr>
-              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
-              <td>{{ t.description|default(t.reference, default='â€”') }}</td>
+              <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+              <td>{{ t.description or t.reference or '—' }}</td>
               <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }} {{ t.currency|default('') }}</td>
               <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
             </tr>
@@ -750,7 +954,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
         <div class="fx-grid">
           {% for rate in fx_snapshot %}
           <div class="fx-card">
-            <div class="pair">{{ rate.pair|default(rate.currency, default='â€”') }}</div>
+            <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) or rate.currency or '—' }}</div>
             <div class="rate">{{ rate.rate|default('â€”') }}</div>
           </div>
           {% else %}
@@ -759,7 +963,111 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div style="margin-top:14px"><a href="/fx" class="btn btn-outline">FX Desk</a></div>
       </div>
+      <div class="card">
+        <div class="card-title">Vaults &amp; Wallets <span class="badge badge-blue">LINKED</span></div>
+        {% for label, url, desc in portal_links %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #0d1117;gap:12px">
+          <div>
+            <div style="font-weight:500;color:#e6edf3">{{ label }}</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:2px">{{ desc }}</div>
+          </div>
+          <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="white-space:nowrap">Open</a>
+        </div>
+        {% endfor %}
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/vaults" class="btn btn-gold">Personal Vault</a>
+          <a href="/wallets" class="btn btn-outline">Wallets &amp; Mirrors</a>
+        </div>
+      </div>
     </div>
+  </div>
+</div>
+</body>
+</html>"""
+
+_VAULTS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking — Personal Vault</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Personal Vault</div>
+  <div class="page-subtitle">Sovereign vault positions linked to your KoreNet banking profile.</div>
+  <div class="card">
+    <div class="card-title">Linked Vault Accounts</div>
+    {% if vault_accounts %}
+    <table>
+      <thead><tr><th>Account</th><th>Vault ID</th><th>Balance</th><th>Currency</th><th></th></tr></thead>
+      <tbody>
+        {% for acct in vault_accounts %}
+        <tr>
+          <td>{{ acct.account_name or acct.role }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ acct.vault_id or '—' }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ acct.balance|default('—') }}</td>
+          <td>{{ acct.currency|default('—') }}</td>
+          <td>{% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">KoreVault</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">No personal vault accounts returned.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>"""
+
+_WALLETS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreNet Banking — Wallets &amp; Mirrors</title>
+<style>""" + _BASE_CSS + """</style>
+</head>
+<body>
+""" + _TOPBAR + """
+""" + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">KoreSafe &amp; Payment Mirrors</div>
+  <div class="page-subtitle">KoreSafe wallets, KorePaymentMirror, payroll mirrors, and institutional custody.</div>
+  <div class="card">
+    <div class="card-title">Linked Wallets</div>
+    {% if wallet_accounts %}
+    <table>
+      <thead><tr><th>Account</th><th>Type</th><th>Address / ID</th><th>Balance</th><th></th></tr></thead>
+      <tbody>
+        {% for acct in wallet_accounts %}
+        <tr>
+          <td>{{ acct.account_name or acct.role }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ acct.role }}</td>
+          <td style="font-size:11px;color:#8b949e;max-width:280px;word-break:break-all">{{ acct.account_number or '—' }}</td>
+          <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ acct.balance|default('—') }} {{ acct.currency|default('') }}</td>
+          <td>{% if acct.external_url %}<a href="{{ acct.external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">No wallet or mirror accounts returned.</div>
+    {% endif %}
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">External Wallet Portals</div>
+    {% for label, url, desc in portal_links %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #0d1117;gap:12px">
+      <div>
+        <div style="font-weight:500;color:#e6edf3">{{ label }}</div>
+        <div style="font-size:11px;color:#8b949e;margin-top:2px">{{ desc }}</div>
+      </div>
+      <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open</a>
+    </div>
+    {% endfor %}
   </div>
 </div>
 </body>
@@ -796,10 +1104,10 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
       <tbody>
         {% for t in transactions %}
         <tr>
-          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='â€”') }}</td>
-          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
-          <td>{{ t.description|default('â€”') }}</td>
-          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='â€”') }}</td>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference or t.id or '—' }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
+          <td>{{ t.description|default('—') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail or t.payment_rail or '—' }}</td>
           <td>{{ t.currency }}</td>
           <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
           <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
@@ -934,10 +1242,10 @@ FX_TEMPLATE = """<!DOCTYPE html>
     <div class="fx-grid">
       {% for rate in fx_rates %}
       <div class="fx-card">
-        <div class="pair">{{ rate.pair|default(rate.from_currency, default='') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
-        <div class="rate">{{ rate.rate|default('â€”') }}</div>
+        <div class="pair">{{ rate.pair or ((rate.from or rate.from_currency or '') ~ '/' ~ (rate.to or rate.to_currency or '')) }}</div>
+        <div class="rate">{{ rate.rate|default('—') }}</div>
         {% if rate.updated_at or rate.timestamp %}
-        <div class="ts">{{ rate.updated_at|default(rate.timestamp, default='') }}</div>
+        <div class="ts">{{ rate.updated_at or rate.timestamp }}</div>
         {% endif %}
       </div>
       {% endfor %}
@@ -1063,14 +1371,38 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
         <div class="korenet-brand">KORENET</div>
       </div>
       <div class="card">
-        <div class="card-title">Card Details</div>
+        <div class="card-title">Card Details <span class="badge badge-blue">LIVE</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Card ID</span>
+          <span class="row-val" style="font-size:12px">{{ card.card_id|default('—') }}</span>
+        </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
           <span class="row-key">Card Type</span>
           <span class="row-val">{{ card.card_type|default('KoreOne Black Infinite') }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
-          <span class="row-key">Network</span>
+          <span class="row-key">Network / Tier</span>
           <span class="row-val">{{ card.network|default('Mastercard') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">PAN (masked)</span>
+          <span class="row-val" style="font-family:monospace">{{ card.masked_number|default('—') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Cardholder</span>
+          <span class="row-val">{{ card.holder_name|default(user_email) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Expiry</span>
+          <span class="row-val">{{ card.expiry|default('—') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Status</span>
+          <span class="row-val" style="color:{% if card.status == 'active' %}#3fb950{% else %}#f85149{% endif %}">{{ card.status|default('—')|upper }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Currency</span>
+          <span class="row-val">{{ card.currency|default('USD') }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
           <span class="row-key">Credit Limit</span>
@@ -1078,11 +1410,19 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
           <span class="row-key">Available Credit</span>
-          <span class="row-val" style="color:#3fb950">{{ card.available_credit|default('â€”') }}</span>
+          <span class="row-val" style="color:#3fb950">{{ card.available_credit|default('—') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Linked Vault</span>
+          <span class="row-val" style="font-size:12px">{{ card.vault_id|default('—') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
+          <span class="row-key">Activated / Linked</span>
+          <span class="row-val" style="font-size:12px">{{ card.linked_at|default('—') }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0">
-          <span class="row-key">Currency</span>
-          <span class="row-val">{{ card.currency|default('Multi-currency') }}</span>
+          <span class="row-key">Data Source</span>
+          <span class="row-val" style="font-size:12px">{{ card.source|default('live') }}</span>
         </div>
       </div>
       {% else %}
@@ -1150,7 +1490,6 @@ def _before_request() -> None:
 @app.after_request
 def _after_request(response):  # type: ignore[no-untyped-def]
     response.headers["X-Content-Type-Options"]    = "nosniff"
-    response.headers["X-Frame-Options"]           = "SAMEORIGIN"
     response.headers["X-XSS-Protection"]          = "0"
     response.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
     response.headers["Content-Security-Policy"]   = (
@@ -1160,7 +1499,7 @@ def _after_request(response):  # type: ignore[no-untyped-def]
         "img-src 'self' data: blob:; "
         "font-src 'self' data:; "
         "connect-src 'self' https:; "
-        "frame-ancestors 'self';"
+        f"frame-ancestors {_ADMIN_FRAME_ANCESTORS};"
     )
     response.headers["Permissions-Policy"]        = (
         "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
@@ -1236,25 +1575,87 @@ def dashboard():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        acct_data  = _api.get(accounts_path(email), params=accounts_params(email),
-                               correlation_id=correlation_id)
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-        txn_data = _api.get(transactions_path(email),
-                            params=transactions_params(email, limit=5),
-                            correlation_id=correlation_id)
-        fx_data    = _api.get(FX_RATES, correlation_id=correlation_id,
-                               params={"limit": 6})
+        txn_data = _api.get(
+            transactions_path(email),
+            params=transactions_params(email, limit=5),
+            correlation_id=correlation_id,
+        )
     except KoreNetAPIError as exc:
         return _api_error(exc)
+    fx_data = _api_get_optional(
+        FX_RATES,
+        correlation_id=correlation_id,
+        params={"limit": 6},
+    )
     return render_template_string(
         DASHBOARD_TEMPLATE,
         active="dashboard",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        accounts=acct_data.get("accounts", acct_data.get("items", [])),
+        accounts=_enrich_accounts(acct_data.get("accounts", acct_data.get("items", []))),
         rails=rails_data.get("rails", rails_data.get("items", [])),
         recent_txns=txn_data.get("transactions", txn_data.get("items", [])),
         fx_snapshot=fx_data.get("rates", fx_data.get("items", [])),
+        portal_links=_EXTERNAL_PORTAL_LINKS,
+    )
+
+
+@app.route("/vaults")
+@require_auth
+def vaults_page():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    accounts = _accounts_by_roles(
+        acct_data.get("accounts", acct_data.get("items", [])),
+        _VAULT_ROLES,
+    )
+    return render_template_string(
+        _VAULTS_TEMPLATE,
+        active="vaults",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        vault_accounts=accounts,
+    )
+
+
+@app.route("/wallets")
+@require_auth
+def wallets_page():
+    correlation_id = g.get("correlation_id", "")
+    email = request.user_email  # type: ignore[attr-defined]
+    try:
+        acct_data = _api.get(
+            accounts_path(email),
+            params=accounts_params(email),
+            correlation_id=correlation_id,
+        )
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    accounts = _accounts_by_roles(
+        acct_data.get("accounts", acct_data.get("items", [])),
+        _WALLET_ROLES,
+    )
+    return render_template_string(
+        _WALLETS_TEMPLATE,
+        active="wallets",
+        user_email=email,
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        wallet_accounts=accounts,
+        portal_links=_EXTERNAL_PORTAL_LINKS,
     )
 
 
@@ -1392,10 +1793,10 @@ def transfer_submit():
 def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
-        fx_data   = _api.get(FX_RATES, correlation_id=correlation_id)
         curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
+    fx_data = _api_get_optional(FX_RATES, correlation_id=correlation_id)
     return render_template_string(
         FX_TEMPLATE,
         active="fx",
@@ -1417,19 +1818,13 @@ def cards():
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
-    selected = None
-    for c in card_list:
-        if (c.get("card_type") or "").lower() == "virtual_card":
-            selected = c
-            break
-    if selected is None and card_list:
-        selected = card_list[0]
+    selected = _select_koreone_card(card_list, email)
     return render_template_string(
         CARDS_TEMPLATE,
         active="cards",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        card=selected,
+        card=_normalize_card_for_display(selected),
     )
 
 
