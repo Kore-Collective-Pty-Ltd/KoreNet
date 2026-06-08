@@ -5744,6 +5744,13 @@ def create_emergency_payroll_case():
 @app.route("/api/v1/cases/<case_id>/emergency-payroll/update", methods=["POST"])
 def update_emergency_payroll_case(case_id: str):
     body = request.get_json(force=True, silent=True) or {}
+    if isinstance(body, str):
+        try:
+            body = json.loads(body)
+        except (json.JSONDecodeError, TypeError):
+            body = {}
+    if not isinstance(body, dict):
+        body = {}
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -5753,7 +5760,15 @@ def update_emergency_payroll_case(case_id: str):
             )
             if not row:
                 return None
-            merged = dict(row["payload"] or {})
+            existing = row["payload"] or {}
+            if isinstance(existing, str):
+                try:
+                    existing = json.loads(existing)
+                except (json.JSONDecodeError, TypeError):
+                    existing = {}
+            if not isinstance(existing, dict):
+                existing = {}
+            merged = dict(existing)
             merged.update(body)
             status = (
                 body.get("executionStatus")
@@ -9170,6 +9185,304 @@ def _generate_card_expiry(employee_id: str) -> dict:
     return {"mmyy": f"{mm}{yy}", "display": f"{mm}/{yy}"}
 
 
+def _payroll_employee_email(row: dict) -> str:
+    email = str(row.get("email") or "").strip().lower()
+    if email and "@" in email:
+        return email
+    username = str(row.get("username") or "").strip().lower()
+    if username:
+        return f"{username}@korenet.cloud"
+    return f"{str(row.get('employee_id') or 'unknown').lower()}@korenet.cloud"
+
+
+def _fabric_card_record_id(employee_id: str, card_form: str) -> str:
+    import hashlib
+
+    key = f"{employee_id}:{card_form.upper()}"
+    digest = hashlib.sha256(key.encode()).hexdigest()[:12].upper()
+    return f"CARD-KORE-{digest}"
+
+
+def _fabric_dsn() -> Optional[str]:
+    if not KORENET_DSN:
+        return None
+    base_dsn = KORENET_DSN.rsplit("/", 1)[0]
+    if base_dsn.endswith("/postgres"):
+        base_dsn = base_dsn[: -len("/postgres")]
+    return base_dsn + "/korenet_fabric"
+
+
+async def _link_payroll_cards_to_crm_views(
+    conn,
+    employee_ids: List[str],
+    *,
+    actor: str,
+    stack_ref: str,
+    lick_sig: str,
+    activated_ts: datetime,
+) -> List[Dict[str, Any]]:
+    """Mirror crm_card_loads into crm_cards with employee_id + payroll_load_ref."""
+    rows = await conn.fetch(
+        """
+        SELECT cl.*, e.full_name, e.email, e.username
+          FROM crm_card_loads cl
+          JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+         WHERE cl.employee_id = ANY($1::text[])
+         ORDER BY cl.employee_id, cl.card_form
+        """,
+        employee_ids,
+    )
+    linked: List[Dict[str, Any]] = []
+    for r in rows:
+        email = _payroll_employee_email(dict(r))
+        card_form = (r["card_form"] or "PHYSICAL").upper()
+        is_virtual = card_form == "VIRTUAL"
+        pan = str(r["card_number"] or "")
+        last_four = pan[-4:] if len(pan) >= 4 else "0000"
+        exp = str(r["card_expiry_mmyy"] or "")
+        exp_month: Optional[int] = int(exp[:2]) if len(exp) >= 2 else None
+        exp_year: Optional[int] = 2000 + int(exp[2:4]) if len(exp) >= 4 else None
+        amount = float(r["amount_usd"] or 0)
+        card_type = "virtual_card" if is_virtual else "KoreOne Black Infinite"
+        await conn.execute(
+            """
+            INSERT INTO crm_cards (
+                payroll_load_ref, employee_id, holder_name, card_type, network,
+                last_four, card_number, card_cvv, card_expiry_mmyy, card_bin,
+                currency, credit_limit, available_balance,
+                expiry_month, expiry_year, status,
+                billing_address, billing_city, billing_postcode, billing_country,
+                address_source, address_synced_at,
+                activated_at, activated_by, sovereign_stack_ref, sovereign_lick_signature,
+                card_issued_at, updated_at
+            ) VALUES (
+                $1,$2,$3,$4,'KOREONE',$5,$6,$7,$8,$9,
+                'USD',$10,$10,$11,$12,'ACTIVE',
+                $13,$14,$15,$16,$17,$18,
+                $18,$19,$20,$21,$18,$18
+            )
+            ON CONFLICT (payroll_load_ref) DO UPDATE SET
+                employee_id=EXCLUDED.employee_id,
+                holder_name=EXCLUDED.holder_name,
+                card_type=EXCLUDED.card_type,
+                network=EXCLUDED.network,
+                last_four=EXCLUDED.last_four,
+                card_number=COALESCE(EXCLUDED.card_number, crm_cards.card_number),
+                card_cvv=COALESCE(EXCLUDED.card_cvv, crm_cards.card_cvv),
+                card_expiry_mmyy=COALESCE(EXCLUDED.card_expiry_mmyy, crm_cards.card_expiry_mmyy),
+                card_bin=COALESCE(EXCLUDED.card_bin, crm_cards.card_bin),
+                credit_limit=EXCLUDED.credit_limit,
+                available_balance=EXCLUDED.available_balance,
+                expiry_month=COALESCE(EXCLUDED.expiry_month, crm_cards.expiry_month),
+                expiry_year=COALESCE(EXCLUDED.expiry_year, crm_cards.expiry_year),
+                status='ACTIVE',
+                billing_address=COALESCE(EXCLUDED.billing_address, crm_cards.billing_address),
+                billing_city=COALESCE(EXCLUDED.billing_city, crm_cards.billing_city),
+                billing_postcode=COALESCE(EXCLUDED.billing_postcode, crm_cards.billing_postcode),
+                billing_country=COALESCE(EXCLUDED.billing_country, crm_cards.billing_country),
+                address_source=COALESCE(EXCLUDED.address_source, crm_cards.address_source),
+                address_synced_at=EXCLUDED.address_synced_at,
+                activated_at=COALESCE(crm_cards.activated_at, EXCLUDED.activated_at),
+                activated_by=COALESCE(crm_cards.activated_by, EXCLUDED.activated_by),
+                sovereign_stack_ref=EXCLUDED.sovereign_stack_ref,
+                sovereign_lick_signature=EXCLUDED.sovereign_lick_signature,
+                updated_at=EXCLUDED.updated_at
+            """,
+            r["load_ref"],
+            r["employee_id"],
+            r["full_name"],
+            card_type,
+            last_four,
+            pan or None,
+            r["card_cvv"],
+            exp or None,
+            pan[:4] if len(pan) >= 4 else None,
+            amount,
+            exp_month,
+            exp_year,
+            r["delivery_address"],
+            r["delivery_city"],
+            r["delivery_postcode"],
+            r["delivery_country"],
+            r["address_source"],
+            activated_ts,
+            actor,
+            stack_ref,
+            lick_sig,
+        )
+        linked.append(
+            {
+                "employee_id": r["employee_id"],
+                "load_ref": r["load_ref"],
+                "card_form": card_form,
+                "holder_email": email,
+                "status": "ACTIVE",
+            }
+        )
+    return linked
+
+
+async def _sync_payroll_card_loads_to_fabric(
+    employee_ids: List[str],
+    *,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Upsert per-employee CardRecords + linked_bank_accounts in korenet_fabric."""
+    import hashlib
+    import json as _json
+
+    fabric_dsn = _fabric_dsn()
+    if not fabric_dsn:
+        return {"success": False, "error": "KORENET_PG_CONNECTION_STRING not configured", "synced": 0}
+
+    async with _pool.acquire() as crm_conn:
+        rows = await crm_conn.fetch(
+            """
+            SELECT cl.*, e.full_name, e.email, e.username
+              FROM crm_card_loads cl
+              JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+             WHERE cl.employee_id = ANY($1::text[])
+               AND upper(COALESCE(cl.status, '')) = 'ACTIVE'
+             ORDER BY cl.employee_id, cl.card_form
+            """,
+            employee_ids,
+        )
+
+    fabric_pool = await asyncpg.create_pool(
+        dsn=fabric_dsn, min_size=1, max_size=3, command_timeout=120, ssl="require"
+    )
+    synced: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    try:
+        async with fabric_pool.acquire() as fab:
+            for r in rows:
+                try:
+                    email = _payroll_employee_email(dict(r))
+                    card_form = (r["card_form"] or "PHYSICAL").upper()
+                    is_virtual = card_form == "VIRTUAL"
+                    pan = str(r["card_number"] or "")
+                    last_four = pan[-4:] if len(pan) >= 4 else "0000"
+                    exp = str(r["card_expiry_mmyy"] or "")
+                    exp_month = int(exp[:2]) if len(exp) >= 2 else 12
+                    exp_year = 2000 + int(exp[2:4]) if len(exp) >= 4 else 2030
+                    card_id = _fabric_card_record_id(r["employee_id"], card_form)
+                    lba_id = f"lba-{r['employee_id']}-{card_form.lower()}"
+                    amount = float(r["amount_usd"] or 0)
+                    pan_hash = hashlib.sha256(pan.encode()).hexdigest() if pan else f"sha256:{card_id.lower()}"
+
+                    await fab.execute(
+                        """
+                        INSERT INTO "CardRecords" (
+                            "Id", "CardNumberHash", "LastFourDigits", "CardBrand", "CardType",
+                            "VaultId", "CardholderName", "CardholderEmail", "HolderKoreId",
+                            "Status", "Currency", "IsVirtual", "IsPrimaryFunding",
+                            "Balance", "AvailableBalance", "PendingBalance",
+                            "OnlineTransactionsEnabled", "InternationalTransactionsEnabled",
+                            "ActivatedAt", "CreatedAt", "UpdatedAt", "AuditTrail",
+                            "ExpiryMonth", "ExpiryYear"
+                        ) VALUES (
+                            $1,$2,$3,'KOREONE',$4,
+                            'KORE-VAULT-PAYROLL',$5,$6,$6,
+                            'ACTIVE','USD',$7,NOT $7,
+                            $8,$8,0,
+                            TRUE,TRUE,
+                            COALESCE($9::timestamptz, NOW() AT TIME ZONE 'utc'),
+                            NOW() AT TIME ZONE 'utc',
+                            NOW() AT TIME ZONE 'utc',$10,
+                            $11,$12
+                        )
+                        ON CONFLICT ("Id") DO UPDATE SET
+                            "CardholderName"=EXCLUDED."CardholderName",
+                            "CardholderEmail"=EXCLUDED."CardholderEmail",
+                            "HolderKoreId"=EXCLUDED."HolderKoreId",
+                            "LastFourDigits"=EXCLUDED."LastFourDigits",
+                            "Status"='ACTIVE',
+                            "IsVirtual"=EXCLUDED."IsVirtual",
+                            "AvailableBalance"=EXCLUDED."AvailableBalance",
+                            "Balance"=EXCLUDED."Balance",
+                            "ActivatedAt"=COALESCE("CardRecords"."ActivatedAt", EXCLUDED."ActivatedAt"),
+                            "UpdatedAt"=NOW() AT TIME ZONE 'utc',
+                            "ExpiryMonth"=EXCLUDED."ExpiryMonth",
+                            "ExpiryYear"=EXCLUDED."ExpiryYear",
+                            "AuditTrail"=EXCLUDED."AuditTrail"
+                        """,
+                        card_id,
+                        pan_hash,
+                        last_four,
+                        "VIRTUAL" if is_virtual else "PHYSICAL",
+                        r["full_name"],
+                        email,
+                        is_virtual,
+                        amount,
+                        r["activated_at"],
+                        _json.dumps(
+                            {
+                                "employee_id": r["employee_id"],
+                                "load_ref": r["load_ref"],
+                                "correlation_id": correlation_id,
+                                "source": "crm_card_loads",
+                            }
+                        ),
+                        exp_month,
+                        exp_year,
+                    )
+
+                    role = "virtual_card" if is_virtual else "card"
+                    holder_label = (
+                        f"KoreOne Black Virtual — {r['full_name']}"
+                        if is_virtual
+                        else f"KoreOne Black Infinite — {r['full_name']}"
+                    )
+                    await fab.execute(
+                        """
+                        INSERT INTO linked_bank_accounts (
+                            id, vault_id, kore_id, role, account_name, bank_name, swift_code,
+                            account_number, currency, jurisdiction,
+                            available_balance, pending_balance, is_reconciled,
+                            linked_at, linked_by
+                        ) VALUES (
+                            $1,'KORE-VAULT-PAYROLL',$2,$3,$4,'KOREONE','KORENETXX',
+                            $5,'USD','GLOBAL',$6,0,TRUE,
+                            NOW() AT TIME ZONE 'utc',$2
+                        )
+                        ON CONFLICT (id) DO UPDATE SET
+                            kore_id=EXCLUDED.kore_id,
+                            linked_by=EXCLUDED.linked_by,
+                            role=EXCLUDED.role,
+                            account_name=EXCLUDED.account_name,
+                            account_number=EXCLUDED.account_number,
+                            available_balance=EXCLUDED.available_balance,
+                            is_reconciled=EXCLUDED.is_reconciled
+                        """,
+                        lba_id,
+                        email,
+                        role,
+                        holder_label,
+                        f"****{last_four}",
+                        amount,
+                    )
+                    synced.append(
+                        {
+                            "employee_id": r["employee_id"],
+                            "card_id": card_id,
+                            "linked_bank_account_id": lba_id,
+                            "cardholder_email": email,
+                            "card_form": card_form,
+                        }
+                    )
+                except Exception as ex:
+                    errors.append(f"{r.get('employee_id')}:{r.get('load_ref')}: {ex}")
+    finally:
+        await fabric_pool.close()
+
+    return {
+        "success": len(errors) == 0,
+        "synced": len(synced),
+        "errors": errors,
+        "records": synced,
+    }
+
+
 async def _ensure_koreone_card_pair(
     conn,
     eid: str,
@@ -9297,6 +9610,7 @@ async def _ensure_koreone_card_pair(
 
 
 @app.route("/api/payroll/cards/provision", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
 def provision_koreone_cards():
     """Idempotently issue KoreOne Black physical + virtual cards (PAN, CVV, expiry)."""
     body = request.get_json(force=True, silent=True) or {}
@@ -9337,6 +9651,188 @@ def provision_koreone_cards():
         return {"provisioned": provisioned, "count": len(provisioned)}
 
     return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/activate-sovereign-stack", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def activate_payroll_koreone_sovereign_stack():
+    """Activate KoreOne Black PHYSICAL+VIRTUAL card_loads for payroll employees.
+
+    Full sovereign stack envelope (LICK + UV + Sentinel + GBCC + KORS + PNR + GFO + OmniVision).
+    Idempotent — re-run refreshes address sync without overwriting original activation timestamp.
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = [str(x).strip() for x in (body.get("employee_ids") or []) if str(x).strip()]
+    if not employee_ids:
+        return jsonify({"error": "employee_ids required"}), 400
+
+    actor = (
+        body.get("actor")
+        or body.get("operator")
+        or g.get("user_email")
+        or g.get("api_key_name")
+        or "sovereign-operator"
+    ).strip()
+    dry_run = bool(body.get("dry_run", False))
+    correlation_id = str(body.get("correlation_id") or uuid.uuid4().hex)
+    human_ack_id = str(body.get("human_ack_id") or body.get("humanAckId") or "")
+    runbook_id = str(body.get("runbook_id") or body.get("runbookId") or "")
+
+    sovereign_stack = _payroll_sovereign_stack(correlation_id)
+    stack_ref = sovereign_stack["stack_ref"]
+    lick_sig = sovereign_stack["lick_signature"]
+    activated_ts = datetime.now(timezone.utc)
+
+    async def _q():
+        activated: List[Dict[str, Any]] = []
+        skipped: List[Dict[str, Any]] = []
+        async with _pool.acquire() as conn:
+            async with conn.transaction():
+                rows = await conn.fetch(
+                    """
+                    SELECT
+                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,
+                      cl.card_scheme, cl.card_number, cl.status,
+                      e.physical_address AS emp_address,
+                      e.full_name        AS emp_full_name
+                    FROM crm_card_loads cl
+                    LEFT JOIN crm_payroll_employees e
+                           ON e.employee_id = cl.employee_id
+                    WHERE cl.employee_id = ANY($1::text[])
+                    ORDER BY cl.employee_id, cl.card_form
+                    """,
+                    employee_ids,
+                )
+                for r in rows:
+                    load_id = str(r["id"])
+                    load_ref = r["load_ref"]
+                    cur_status = (r["status"] or "").upper()
+                    if cur_status in _CARD_TERMINAL_STATES:
+                        skipped.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "status": cur_status,
+                                "reason": f"terminal_state:{cur_status}",
+                            }
+                        )
+                        continue
+
+                    addr_parts = _parse_address_components(r["emp_address"])
+                    addr_source = "crm_payroll_employees" if r["emp_address"] else None
+
+                    if dry_run:
+                        activated.append(
+                            {
+                                "load_ref": load_ref,
+                                "employee_id": r["employee_id"],
+                                "card_form": r["card_form"],
+                                "card_scheme": r["card_scheme"],
+                                "prior_status": cur_status or None,
+                                "new_status": "ACTIVE",
+                                "dry_run": True,
+                            }
+                        )
+                        continue
+
+                    await conn.execute(
+                        """
+                        UPDATE crm_card_loads SET
+                          status='ACTIVE',
+                          delivery_address=$1,
+                          delivery_city=$2,
+                          delivery_postcode=$3,
+                          delivery_country=$4,
+                          address_source=$5,
+                          address_synced_at=$6,
+                          activated_at=COALESCE(activated_at, $6),
+                          activated_by=COALESCE(activated_by, $7),
+                          sovereign_stack_ref=$8,
+                          sovereign_lick_signature=$9
+                        WHERE id=$10::uuid
+                        """,
+                        addr_parts["line"],
+                        addr_parts["city"],
+                        addr_parts["postcode"],
+                        addr_parts["country"],
+                        addr_source,
+                        activated_ts,
+                        actor,
+                        stack_ref,
+                        lick_sig,
+                        load_id,
+                    )
+                    activated.append(
+                        {
+                            "load_ref": load_ref,
+                            "employee_id": r["employee_id"],
+                            "employee_name": r["emp_full_name"],
+                            "card_form": r["card_form"],
+                            "card_scheme": r["card_scheme"],
+                            "prior_status": cur_status or None,
+                            "new_status": "ACTIVE",
+                            "sovereign_stack_ref": stack_ref,
+                        }
+                    )
+        return activated, skipped
+
+    async def _q_with_link():
+        activated, skipped = await _q()
+        if dry_run:
+            return activated, skipped, []
+        async with _pool.acquire() as conn:
+            linked_crm = await _link_payroll_cards_to_crm_views(
+                conn,
+                employee_ids,
+                actor=actor,
+                stack_ref=stack_ref,
+                lick_sig=lick_sig,
+                activated_ts=activated_ts,
+            )
+        return activated, skipped, linked_crm
+
+    activated, skipped, linked_crm = run_async(_q_with_link(), timeout=300.0)
+    fabric_sync: Dict[str, Any] = {"synced": 0, "success": True, "skipped": True}
+    if not dry_run:
+        fabric_sync = run_async(
+            _sync_payroll_card_loads_to_fabric(employee_ids, correlation_id=correlation_id),
+            timeout=600.0,
+        )
+    summary = {
+        "correlation_id": correlation_id,
+        "runbook_id": runbook_id,
+        "human_ack_id": human_ack_id,
+        "sovereign_stack": sovereign_stack,
+        "actor": actor,
+        "activated_at": activated_ts.isoformat(),
+        "dry_run": dry_run,
+        "employee_ids_requested": len(employee_ids),
+        "counts": {
+            "card_loads_activated": len(activated),
+            "crm_cards_linked": len(linked_crm),
+            "fabric_records_synced": fabric_sync.get("synced", 0),
+            "fabric_sync_errors": len(fabric_sync.get("errors") or []),
+            "skipped": len(skipped),
+        },
+        "card_loads": activated,
+        "crm_cards_linked": linked_crm,
+        "fabric_sync": fabric_sync,
+        "skipped": skipped,
+    }
+    _crm_audit_log(
+        event="payroll.cards.activate_sovereign_stack",
+        actor=actor,
+        data={
+            "correlation_id": correlation_id,
+            "runbook_id": runbook_id,
+            "human_ack_id": human_ack_id,
+            "stack_ref": stack_ref,
+            "employee_count": len(employee_ids),
+            "counts": summary["counts"],
+        },
+    )
+    return jsonify(summary), 200
 
 
 @app.route("/api/payroll/cards/load", methods=["POST"])
@@ -12063,8 +12559,11 @@ ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_cvv TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_bin TEXT;
 ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_issued_at TIMESTAMPTZ;
-
--- Indexes that back the activation read paths (activate-all + audit lookups)
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS employee_id TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS payroll_load_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS crm_cards_payroll_load_ref_uq
+    ON crm_cards (payroll_load_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_employee_id_idx ON crm_cards (employee_id);
 CREATE INDEX IF NOT EXISTS crm_card_loads_activated_at_idx ON crm_card_loads (activated_at);
 CREATE INDEX IF NOT EXISTS crm_card_loads_sovereign_stack_ref_idx ON crm_card_loads (sovereign_stack_ref);
 CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at);
@@ -14410,7 +14909,7 @@ def _parse_address_components(address: Optional[str]) -> Dict[str, Optional[str]
 
 
 @app.route("/api/cards/activate-all", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin")
+@require_role("admin", "superadmin", "crm_admin", "service")
 def activate_all_sovereign_cards():
     """Sovereign-stack activation + CRM address sync across every issued card.
 
@@ -14430,6 +14929,11 @@ def activate_all_sovereign_cards():
     ).strip()
     include_terminal = bool(body.get("include_terminal", False))
     dry_run = bool(body.get("dry_run", False))
+    employee_ids_filter = {
+        str(x).strip()
+        for x in (body.get("employee_ids") or [])
+        if str(x).strip()
+    } or None
 
     correlation_id = uuid.uuid4().hex
     sovereign_stack = _payroll_sovereign_stack(correlation_id)
@@ -14499,6 +15003,8 @@ def activate_all_sovereign_cards():
                         continue
 
                     emp = _lookup_employee_for_holder(r["holder_name"], emp_index)
+                    if employee_ids_filter and (emp or {}).get("employee_id") not in employee_ids_filter:
+                        continue
                     emp_address = (emp or {}).get("physical_address")
                     if emp_address:
                         addr_parts = _parse_address_components(emp_address)
@@ -14655,6 +15161,8 @@ def activate_all_sovereign_cards():
                 for r in card_load_rows:
                     load_id = str(r["id"])
                     load_ref = r["load_ref"]
+                    if employee_ids_filter and str(r["employee_id"] or "") not in employee_ids_filter:
+                        continue
                     cur_status = (r["status"] or "").upper()
                     if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
                         skipped.append(

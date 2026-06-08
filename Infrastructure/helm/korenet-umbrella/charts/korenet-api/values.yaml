@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: golive-phases-20260607b
+  tag: deploy-20260608c
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -41,7 +41,43 @@ service:
 ingress:
   enabled: true
   sovereignExternal:
-    enabled: false
+    enabled: true
+    annotations: {}
+    paths:
+      - path: /api/v1/ledger
+        pathType: Prefix
+      - path: /api/v1/visibility
+        pathType: Prefix
+      - path: /api/v1/reconciliation
+        pathType: Prefix
+      - path: /api/v1/acknowledgment
+        pathType: Prefix
+      - path: /api/v1/confirmation
+        pathType: Prefix
+      - path: /api/v1/broadcast
+        pathType: Prefix
+      - path: /api/v1/settlement
+        pathType: Prefix
+      - path: /api/v1/vault
+        pathType: Prefix
+      - path: /api/v1/credit
+        pathType: Prefix
+      - path: /api/v1/compliance
+        pathType: Prefix
+      - path: /api/v1/integration
+        pathType: Prefix
+      - path: /api/v1/index
+        pathType: Prefix
+      - path: /api/v1/node
+        pathType: Prefix
+      - path: /api/v1/finalize
+        pathType: Prefix
+      - path: /api/v1/gfo
+        pathType: Prefix
+      - path: /api/v1/payments
+        pathType: Prefix
+      - path: /api/quantumhandshake
+        pathType: Prefix
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'

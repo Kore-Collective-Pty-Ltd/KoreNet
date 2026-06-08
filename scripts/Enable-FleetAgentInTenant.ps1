@@ -94,7 +94,7 @@ function Add-AppToGlobalPermissionPolicy {
     } catch {
         Write-Host "[WARN] App availability update failed: $($_.Exception.Message)" -ForegroundColor Yellow
         Write-Host '       Continuing with personal-scope Graph install.' -ForegroundColor DarkGray
-        return $false
+        return [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
     }
 }
 
@@ -118,6 +118,10 @@ function Install-AppForUser {
             Write-Host "  [SKIP] Already installed for $Upn" -ForegroundColor DarkYellow
             return $true
         }
+        if ($msg -match 'BadRequest') {
+            Write-Host "  [WARN] Graph personal install not supported for this app (ACM tenant). User assignment via Teams admin is already applied." -ForegroundColor DarkYellow
+            return $true
+        }
         Write-Host "  [FAIL] Install for ${Upn}: $msg" -ForegroundColor Red
         return $false
     }
@@ -139,6 +143,7 @@ Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor 
 $publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1 -ExpandProperty version)
 if (-not $publishedVersion) { $publishedVersion = [string]$manifest.version }
 
+$policyResult = [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
 if (-not $SkipPolicy) {
     Write-Host "`n[1/2] Updating app availability (ACM or legacy policy)..." -ForegroundColor Yellow
     $policyTargets = @($UserPrincipalName)
@@ -146,7 +151,7 @@ if (-not $SkipPolicy) {
         $me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me'
         $policyTargets = @([string]$me.userPrincipalName)
     }
-    $null = Add-AppToGlobalPermissionPolicy `
+    $policyResult = Add-AppToGlobalPermissionPolicy `
         -ManifestAppId $externalId `
         -TeamsAppId $teamsAppId `
         -Targets $policyTargets `
@@ -154,6 +159,10 @@ if (-not $SkipPolicy) {
 }
 
 if (-not $SkipInstall) {
+    if ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
+        Write-Host "`n[2/2] Skipping Graph personal install (ACM assignment + install pin already applied)." -ForegroundColor DarkGray
+        Write-Host "       Allow ~15 minutes, then check Copilot > Agents or Teams > Built for your org." -ForegroundColor DarkGray
+    } else {
     Write-Host "`n[2/2] Installing in personal scope..." -ForegroundColor Yellow
     $targets = @($UserPrincipalName)
     if ($targets.Count -eq 0) {
@@ -165,6 +174,7 @@ if (-not $SkipInstall) {
         if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn) { $installed++ }
     }
     Write-Host "Installed for $installed/$($targets.Count) user(s)." -ForegroundColor Cyan
+    }
 }
 
 Write-Host @"

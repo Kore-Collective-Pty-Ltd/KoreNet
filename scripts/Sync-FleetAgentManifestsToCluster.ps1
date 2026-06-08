@@ -7,7 +7,8 @@ param(
     [string]$Namespace = 'default',
     [string]$AppLabel = 'korenet-api',
     [string]$Container = 'korenet-api',
-    [string]$MountPath = '/tmp/fleet-manifests'
+    [string]$MountPath = '/var/tmp/fleet-manifests',
+    [string]$ManifestSubdir = 'current'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,24 +16,62 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $manifestRoot = Join-Path $root 'MSTeamsNotification.Module\TeamsAgentManifests'
 if (-not (Test-Path $manifestRoot)) { throw "Manifest root missing: $manifestRoot" }
 
+$remoteManifestRoot = "$MountPath/$ManifestSubdir"
+
+function Get-RunningPod {
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $deadline) {
+        $pods = kubectl get pods -n $Namespace -l "app=$AppLabel" -o json 2>$null | ConvertFrom-Json
+        $running = $pods.items | Where-Object { $_.status.phase -eq 'Running' } | Sort-Object {
+            [datetime]$_.metadata.creationTimestamp
+        } -Descending | Select-Object -First 1
+        if ($running) { return $running.metadata.name }
+        Start-Sleep -Seconds 3
+    }
+    throw "No Running pod with label app=$AppLabel in $Namespace within 120s"
+}
+
 function Sync-ManifestTarToPod {
     param(
         [string]$PodName,
-        [string]$StagingDir
+        [string]$StagingDir,
+        [string]$RemoteRoot
     )
+    $remoteTar = "$RemoteRoot/manifests.tar"
+    $tarFile = Join-Path $env:TEMP ("fleet-manifests-{0}.tar" -f [guid]::NewGuid().ToString('N'))
     Push-Location $StagingDir
     try {
-        tar -cf - . | kubectl exec -i -n $Namespace $PodName -c $Container -- sh -c "mkdir -p $MountPath && rm -rf ${MountPath}/* && tar -xf - -C $MountPath"
-        if ($LASTEXITCODE -ne 0) { throw "tar stream into pod failed" }
+        tar -cf $tarFile .
+        if ($LASTEXITCODE -ne 0) { throw "local tar create failed" }
+        kubectl exec -n $Namespace $PodName -c $Container -- sh -c "rm -rf '$RemoteRoot' && mkdir -p '$RemoteRoot'"
+        if ($LASTEXITCODE -ne 0) { throw "remote mkdir failed" }
+        $tarName = Split-Path -Leaf $tarFile
+        $tarDir = Split-Path -Parent $tarFile
+        Push-Location $tarDir
+        try {
+            kubectl cp $tarName "${Namespace}/${PodName}:${remoteTar}" -c $Container
+            if ($LASTEXITCODE -ne 0) { throw "kubectl cp failed" }
+        } finally {
+            Pop-Location
+        }
+        kubectl exec -n $Namespace $PodName -c $Container -- sh -c "tar -xf '$remoteTar' -C '$RemoteRoot' && rm -f '$remoteTar'"
+        if ($LASTEXITCODE -ne 0) { throw "remote tar extract failed" }
     } finally {
         Pop-Location
+        Remove-Item $tarFile -Force -ErrorAction SilentlyContinue
     }
 }
 
-$pod = kubectl get pods -n $Namespace -l "app=$AppLabel" -o jsonpath='{.items[0].metadata.name}' 2>$null
-if (-not $pod) { throw "No running pod with label app=$AppLabel in $Namespace" }
+$registryJson = Join-Path $root 'MSTeamsNotification.Module\fleet-registry.json'
+$expectedCount = '43'
+if (Test-Path $registryJson) {
+    try {
+        $expectedCount = [string]((Get-Content $registryJson -Raw | ConvertFrom-Json).agentCount)
+    } catch { }
+}
 
-Write-Host "Target pod: $Namespace/$pod" -ForegroundColor Cyan
+$currentRoot = kubectl get deploy $AppLabel -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="Fleet__ManifestsRoot")].value}' 2>$null
+$needsRollout = $currentRoot -ne $remoteManifestRoot
 
 $staging = Join-Path $env:TEMP ("fleet-manifests-{0}" -f [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging -Force | Out-Null
@@ -48,47 +87,38 @@ try {
             }
         }
 
-    Sync-ManifestTarToPod -PodName $pod -StagingDir $staging
-
-    $registryJson = Join-Path $root 'MSTeamsNotification.Module\fleet-registry.json'
-    $expectedCount = '43'
-    if (Test-Path $registryJson) {
-        try {
-            $expectedCount = [string]((Get-Content $registryJson -Raw | ConvertFrom-Json).agentCount)
-        } catch { }
-    }
-
-    $patch = @{
-        spec = @{
-            template = @{
-                spec = @{
-                    containers = @(
-                        @{
-                            name = $Container
-                            env  = @(
-                                @{ name = 'Fleet__ManifestsRoot'; value = $MountPath }
-                                @{ name = 'Fleet__ExpectedAgentCount'; value = $expectedCount }
-                            )
-                        }
-                    )
+    if ($needsRollout) {
+        Write-Host "Patching Fleet__ManifestsRoot=$remoteManifestRoot (was: $currentRoot)" -ForegroundColor Yellow
+        $patch = @{
+            spec = @{
+                template = @{
+                    spec = @{
+                        containers = @(
+                            @{
+                                name = $Container
+                                env  = @(
+                                    @{ name = 'Fleet__ManifestsRoot'; value = $remoteManifestRoot }
+                                    @{ name = 'Fleet__ExpectedAgentCount'; value = $expectedCount }
+                                )
+                            }
+                        )
+                    }
                 }
             }
-        }
-    } | ConvertTo-Json -Depth 10 -Compress
+        } | ConvertTo-Json -Depth 10 -Compress
+        $patchFile = Join-Path $env:TEMP 'korenet-api-fleet-manifests-patch.json'
+        $patch | Set-Content -Path $patchFile -Encoding utf8
+        kubectl patch deployment $AppLabel -n $Namespace --type=strategic --patch-file $patchFile | Out-Null
+        Remove-Item $patchFile -Force -ErrorAction SilentlyContinue
+        kubectl rollout status "deployment/$AppLabel" -n $Namespace --timeout=180s
+    }
 
-    $patchFile = Join-Path $env:TEMP 'korenet-api-fleet-manifests-patch.json'
-    $patch | Set-Content -Path $patchFile -Encoding utf8
-    kubectl patch deployment $AppLabel -n $Namespace --type=strategic --patch-file $patchFile | Out-Null
-    Remove-Item $patchFile -Force -ErrorAction SilentlyContinue
+    $pod = Get-RunningPod
+    Write-Host "Syncing manifests to $Namespace/$pod at $remoteManifestRoot" -ForegroundColor Cyan
+    Sync-ManifestTarToPod -PodName $pod -StagingDir $staging -RemoteRoot $remoteManifestRoot
 
-    Write-Host "Patched deployment env Fleet__ManifestsRoot=$MountPath; waiting for rollout..." -ForegroundColor Yellow
-    kubectl rollout status "deployment/$AppLabel" -n $Namespace --timeout=180s
-
-    $newPod = kubectl get pods -n $Namespace -l "app=$AppLabel" -o jsonpath='{.items[0].metadata.name}'
-    Write-Host "Re-sync after rollout to $newPod..." -ForegroundColor Gray
-    Sync-ManifestTarToPod -PodName $newPod -StagingDir $staging
-
-    Write-Host "Fleet manifests synced to cluster." -ForegroundColor Green
+    $count = kubectl exec -n $Namespace $pod -c $Container -- sh -c "find '$remoteManifestRoot' -name manifest.json | wc -l" 2>$null
+    Write-Host "Fleet manifests synced: $count manifest.json files under $remoteManifestRoot" -ForegroundColor Green
 } finally {
     Remove-Item -Path $staging -Recurse -Force -ErrorAction SilentlyContinue
 }

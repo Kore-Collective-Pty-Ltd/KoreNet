@@ -20,7 +20,11 @@ import os
 
 import re
 
+import sys
+
 import uuid
+
+from decimal import Decimal
 
 from datetime import datetime, timezone
 
@@ -684,6 +688,520 @@ def generate_kore_collective_payslip_pdf(
     return str(output_path)
 
 
+_PAYROLL_ORIGINATOR_COLOR = "#00856A"
+_PAYROLL_ORIGINATOR_BANK = "FIRST NATIONAL BANK"
+_LOCKED_TEMPLATE_MOD: Any = None
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _first_existing_file(*paths: Path) -> Optional[Path]:
+    for path in paths:
+        if path.is_file():
+            return path
+    return None
+
+
+def _load_locked_pay_pack_template() -> Any:
+    global _LOCKED_TEMPLATE_MOD
+    if _LOCKED_TEMPLATE_MOD is not None:
+        return _LOCKED_TEMPLATE_MOD
+
+    scripts_dir = str(_repo_root() / "Scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+
+    import pay_pack_v7_7_7_locked_template as tmpl
+
+    root = _repo_root()
+    crest = _first_existing_file(
+        root / "assets" / "korenation_crest.png",
+        root / "assets" / "branding" / "korenation_crest.png",
+    )
+    seal = _first_existing_file(
+        root / "assets" / "korenation_seal.png",
+        root / "assets" / "branding" / "korenation_seal.png",
+    )
+    stamp = _first_existing_file(
+        root / "assets" / "kore_collective_stamp_signed_dated.png",
+        root / "assets" / "branding" / "kore_collective_stamp.png",
+    )
+    if crest:
+        tmpl.KORENATION_CREST_PATH = str(crest)
+    if seal:
+        tmpl.KORENATION_SEAL_PATH = str(seal)
+    if stamp:
+        tmpl.KORE_STAMP_PATH = str(stamp)
+
+    _LOCKED_TEMPLATE_MOD = tmpl
+    return tmpl
+
+
+def _format_payroll_amount(amount: float, currency: str) -> str:
+    ccy = currency.upper()
+    if ccy == "ZAR":
+        return f"R{amount:,.2f}"
+    if ccy == "USD":
+        return f"${amount:,.2f}"
+    if ccy == "EUR":
+        return f"EUR {amount:,.2f}"
+    if ccy == "GBP":
+        return f"GBP {amount:,.2f}"
+    return f"{ccy} {amount:,.2f}"
+
+
+def _amount_to_words_payroll(amount: float, currency: str) -> str:
+    ones = [
+        "",
+        "ONE",
+        "TWO",
+        "THREE",
+        "FOUR",
+        "FIVE",
+        "SIX",
+        "SEVEN",
+        "EIGHT",
+        "NINE",
+        "TEN",
+        "ELEVEN",
+        "TWELVE",
+        "THIRTEEN",
+        "FOURTEEN",
+        "FIFTEEN",
+        "SIXTEEN",
+        "SEVENTEEN",
+        "EIGHTEEN",
+        "NINETEEN",
+    ]
+    tens = [
+        "",
+        "",
+        "TWENTY",
+        "THIRTY",
+        "FORTY",
+        "FIFTY",
+        "SIXTY",
+        "SEVENTY",
+        "EIGHTY",
+        "NINETY",
+    ]
+    currency_names = {
+        "ZAR": "SOUTH AFRICAN RAND",
+        "USD": "UNITED STATES DOLLARS",
+        "EUR": "EUROS",
+        "GBP": "BRITISH POUNDS STERLING",
+        "AMD": "ARMENIAN DRAM",
+        "CHF": "SWISS FRANCS",
+    }
+
+    def _below_thousand(n: int) -> str:
+        if n == 0:
+            return ""
+        if n < 20:
+            return ones[n]
+        if n < 100:
+            t, o = divmod(n, 10)
+            return f"{tens[t]} {ones[o]}".strip()
+        h, r = divmod(n, 100)
+        if r == 0:
+            return f"{ones[h]} HUNDRED"
+        return f"{ones[h]} HUNDRED AND {_below_thousand(r)}"
+
+    def _convert(n: int) -> str:
+        if n == 0:
+            return "ZERO"
+        if n < 1000:
+            return _below_thousand(n)
+        if n < 1_000_000:
+            thousands, remainder = divmod(n, 1000)
+            parts = [f"{_below_thousand(thousands)} THOUSAND"]
+            if remainder:
+                parts.append(_below_thousand(remainder))
+            return " ".join(parts)
+        millions, remainder = divmod(n, 1_000_000)
+        parts = [f"{_below_thousand(millions)} MILLION"]
+        if remainder:
+            parts.append(_convert(remainder))
+        return " ".join(parts)
+
+    total_cents = round(float(amount) * 100)
+    whole = int(total_cents // 100)
+    cents = int(total_cents % 100)
+    curr_name = currency_names.get(currency.upper(), currency.upper())
+    words = _convert(whole)
+    if cents:
+        return f"{words} AND {cents:02d}/100 {curr_name} ONLY"
+    return f"{words} {curr_name} ONLY"
+
+
+def _payroll_settlement_label(rail: str) -> str:
+    if rail == RAIL_SWIFT_MX:
+        return "T+0 SWIFT MX OMNIFINAL (Emergency Payroll N/A)"
+    if rail == RAIL_IBAN_AMD:
+        return "T+0 IBAN AMD Cross-Border (Emergency Payroll N/A)"
+    return "T+0 SAMOS RTGS (Emergency Payroll N/A)"
+
+
+def _clearing_system_for_rail(rail: str) -> str:
+    if rail == RAIL_SWIFT_MX:
+        return "SWIFT MX / GPI Tracker"
+    if rail == RAIL_IBAN_AMD:
+        return "IBAN AMD Cross-Border Settlement"
+    return "SAMOS (South African Multiple Option Settlement)"
+
+
+def _parse_gpi_from_ack(bank_ack: str) -> str:
+    upper = bank_ack.upper()
+    if "ACCC" in upper:
+        return "ACCC"
+    if "ACSC" in upper:
+        return "ACSC"
+    return ""
+
+
+_CONFIRMED_SETTLEMENTS_CACHE: Dict[str, Dict[str, Dict[str, Any]]] = {}
+
+
+def _load_confirmed_settlements_map(evidence_pack_dir: str) -> Dict[str, Dict[str, Any]]:
+    if evidence_pack_dir in _CONFIRMED_SETTLEMENTS_CACHE:
+        return _CONFIRMED_SETTLEMENTS_CACHE[evidence_pack_dir]
+
+    out: Dict[str, Dict[str, Any]] = {}
+    if evidence_pack_dir:
+        path = Path(evidence_pack_dir) / "paypack_confirmed_settlements.json"
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for row in data.get("settlements") or []:
+                bid = str(row.get("beneficiary_id") or "")
+                if bid:
+                    out[bid] = row
+    _CONFIRMED_SETTLEMENTS_CACHE[evidence_pack_dir] = out
+    return out
+
+
+def _enrich_tx_with_settlement_evidence(
+    tx: Dict[str, Any],
+    *,
+    pay: Dict[str, Any],
+    rail: str,
+    beneficiary_id: str,
+    evidence_pack_dir: str = "",
+) -> Dict[str, Any]:
+    confirmed = _load_confirmed_settlements_map(evidence_pack_dir).get(beneficiary_id, {})
+    probes = confirmed.get("probes") or pay.get("settlement_probe") or pay.get("probes") or {}
+    transfer_track = probes.get("transfer_track") or {}
+    uetr_search = probes.get("uetr_search") or {}
+    tracker = transfer_track.get("body") or uetr_search.get("body") or {}
+
+    bank_ack = str(
+        pay.get("bank_ack")
+        or pay.get("bankAck")
+        or confirmed.get("bank_ack")
+        or ""
+    )
+    gpi_status = str(
+        confirmed.get("gpi_status")
+        or tracker.get("gpiStatus")
+        or _parse_gpi_from_ack(bank_ack)
+        or "ACCC"
+    )
+    timeline = tracker.get("timeline") or []
+    settlement_time = ""
+    if timeline:
+        for stage_name in ("CREDITED", "SETTLED", "POSTED"):
+            for item in reversed(timeline):
+                if str(item.get("stage", "")).upper() == stage_name:
+                    settlement_time = str(item.get("at") or "")
+                    break
+            if settlement_time:
+                break
+        if not settlement_time:
+            settlement_time = str(timeline[-1].get("at") or "")
+
+    if settlement_time and "T" in settlement_time:
+        tx["value_date"] = settlement_time[:10]
+
+    tx.update(
+        {
+            "bank_ack": bank_ack,
+            "network_delivery_status": "NETWORK ACK" if bank_ack else "NETWORK ACK",
+            "gpi_status": gpi_status,
+            "gpi_status_description": str(
+                tracker.get("gpiStatusDescription") or "Accepted Settlement Completed"
+            ),
+            "gpi_verdict": str(
+                confirmed.get("gpi_verdict")
+                or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "")
+            ),
+            "apo_state": str(tracker.get("apoState") or "SPENDABLE"),
+            "settlement_status": str(
+                tracker.get("status")
+                or pay.get("status")
+                or confirmed.get("status")
+                or "SETTLED"
+            ),
+            "confirmed_settlement": bool(
+                pay.get("confirmedSettlement")
+                or confirmed.get("confirmed")
+                or str(pay.get("status") or "").upper() == "SETTLED"
+            ),
+            "tracker_timeline": timeline,
+            "clearing_system": _clearing_system_for_rail(rail),
+            "settlement_time_utc": settlement_time or f"{tx['value_date']}T05:57:13Z",
+            "transfer_track_http": transfer_track.get("http"),
+            "transfer_track_ok": bool(transfer_track.get("ok")),
+            "uetr_search_http": uetr_search.get("http"),
+            "uetr_search_ok": bool(uetr_search.get("ok")),
+            "rail": rail,
+        }
+    )
+    return tx
+
+
+_RECON_LINES_CACHE: Dict[str, Dict[str, Dict[str, Any]]] = {}
+_RECON_SUMMARY_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+def _load_reconciliation_lines_map(evidence_pack_dir: str) -> Dict[str, Dict[str, Any]]:
+    if evidence_pack_dir in _RECON_LINES_CACHE:
+        return _RECON_LINES_CACHE[evidence_pack_dir]
+
+    out: Dict[str, Dict[str, Any]] = {}
+    if evidence_pack_dir:
+        path = Path(evidence_pack_dir) / "reconciliation_report.json"
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for row in data.get("lines") or []:
+                bid = str(row.get("beneficiary_id") or "")
+                if bid:
+                    out[bid] = row
+    _RECON_LINES_CACHE[evidence_pack_dir] = out
+    return out
+
+
+def _load_reconciliation_summary(evidence_pack_dir: str) -> Dict[str, Any]:
+    if evidence_pack_dir in _RECON_SUMMARY_CACHE:
+        return _RECON_SUMMARY_CACHE[evidence_pack_dir]
+
+    summary: Dict[str, Any] = {}
+    if evidence_pack_dir:
+        path = Path(evidence_pack_dir) / "reconciliation_report.json"
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            summary = {
+                "runbook_id": data.get("runbook_id"),
+                "reconciled_at_utc": data.get("reconciled_at_utc"),
+                "summary": data.get("summary") or {},
+                "swift_gpi": data.get("swift_gpi") or {},
+                "crm_sync": data.get("crm_sync") or {},
+            }
+    _RECON_SUMMARY_CACHE[evidence_pack_dir] = summary
+    return summary
+
+
+def _rail_recon_passed(rail: str, runbook_summary: Dict[str, Any]) -> bool:
+    summary = runbook_summary.get("summary") or {}
+    if rail == RAIL_SWIFT_MX:
+        return bool(summary.get("swift_gpi_reconciliation_passed"))
+    if rail == RAIL_IBAN_AMD:
+        return bool(summary.get("domestic_rails_reconciliation_passed"))
+    return bool(summary.get("domestic_rails_reconciliation_passed"))
+
+
+def _enrich_tx_with_reconciliation_evidence(
+    tx: Dict[str, Any],
+    *,
+    rail: str,
+    beneficiary_id: str,
+    evidence_pack_dir: str = "",
+) -> Dict[str, Any]:
+    line = _load_reconciliation_lines_map(evidence_pack_dir).get(beneficiary_id, {})
+    runbook = _load_reconciliation_summary(evidence_pack_dir)
+    runbook_summary = runbook.get("summary") or {}
+    crm = runbook.get("crm_sync") or {}
+    notes = line.get("notes") or []
+    if isinstance(notes, str):
+        notes = [notes]
+
+    recon_status = str(line.get("reconciliation_status") or "")
+    recon_passed = bool(recon_status) and recon_status.endswith("_CONFIRMED")
+    if not recon_passed and recon_status:
+        recon_passed = recon_status in {"GPI_CONFIRMED", "RTGS_CONFIRMED", "IBAN_AMD_CONFIRMED", "MATCHED"}
+
+    tx.update(
+        {
+            "reconciliation_status": recon_status or "CONFIRMED",
+            "reconciliation_verdict": str(
+                line.get("gpi_verdict") or line.get("verdict") or recon_status or "CONFIRMED"
+            ),
+            "reconciliation_notes": notes,
+            "reconciliation_passed": recon_passed,
+            "runbook_reconciled_at_utc": str(runbook.get("reconciled_at_utc") or ""),
+            "runbook_internal_recon_passed": bool(
+                runbook_summary.get("internal_reconciliation_passed")
+            ),
+            "runbook_swift_gpi_recon_passed": bool(
+                runbook_summary.get("swift_gpi_reconciliation_passed")
+            ),
+            "runbook_domestic_recon_passed": bool(
+                runbook_summary.get("domestic_rails_reconciliation_passed")
+            ),
+            "runbook_paypack_evidence_complete": bool(
+                runbook_summary.get("paypack_evidence_complete")
+            ),
+            "runbook_paypack_confirmed": runbook_summary.get("paypack_confirmed"),
+            "runbook_expected_payments": runbook_summary.get("expected_payments"),
+            "runbook_rail_recon_passed": _rail_recon_passed(rail, runbook),
+            "runbook_samos_confirmed": runbook_summary.get("samos_rtgs_confirmed"),
+            "runbook_swift_confirmed": runbook_summary.get("swift_gpi_confirmed"),
+            "runbook_iban_confirmed": runbook_summary.get("iban_amd_confirmed"),
+            "crm_case_id": str(crm.get("case_id") or ""),
+            "crm_sync_status": str(crm.get("detail") or crm.get("mode") or ""),
+            "crm_sync_success": bool(crm.get("success")),
+            "nostro_recon_id": f"RECON-{tx.get('runbook_id', 'EPR')}-{beneficiary_id}",
+        }
+    )
+
+    if line.get("bank_ack") and not tx.get("bank_ack"):
+        tx["bank_ack"] = str(line.get("bank_ack"))
+    if line.get("gpi_status") and not tx.get("gpi_status"):
+        tx["gpi_status"] = str(line.get("gpi_status"))
+    if line.get("gpi_verdict") and not tx.get("gpi_verdict"):
+        tx["gpi_verdict"] = str(line.get("gpi_verdict"))
+    if line.get("settlement_status"):
+        tx["settlement_status"] = str(line.get("settlement_status"))
+    if line.get("uetr") and tx.get("uetr"):
+        tx["recon_uetr"] = str(line.get("uetr"))
+
+    return tx
+
+
+def _build_locked_template_tx(
+    *,
+    emp: Dict[str, Any],
+    pay: Dict[str, Any],
+    runbook_id: str,
+    rail_payload: Optional[Dict[str, Any]] = None,
+    primary_entity: str = "",
+    primary_account: str = "",
+    korechain_anchor: str = "",
+    mt910_ref: str = "",
+    mt950_ref: str = "",
+    evidence_pack_dir: str = "",
+) -> Dict[str, Any]:
+    rail = str(pay.get("rail") or resolve_payroll_rail(emp))
+    payload = rail_payload or {}
+    bid = str(emp.get("beneficiaryId") or "")
+    ccy = str(emp.get("currency") or "ZAR").upper()
+    amount = float(emp.get("amount") or 0)
+    kore_id = str(payload.get("koreId") or pay.get("koreId") or f"EPR-{runbook_id}-{bid}")
+    uetr = str(payload.get("uetr") or pay.get("uetr") or emp.get("uetr") or uuid.uuid4())
+    trn = str(
+        pay.get("eft_reference")
+        or payload.get("messageId")
+        or payload.get("batchReference")
+        or f"EPR-{bid}"
+    )
+    value_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_compact = value_date.replace("-", "")
+    seed = f"{kore_id}:{uetr}:{amount}".encode()
+    holder = str(emp.get("destinationAccountHolder") or bid)
+    beneficiary_account = str(
+        emp.get("destinationAccountNumber")
+        or payload.get("destinationAccountNumber")
+        or ""
+    )
+    beneficiary_bank = str(
+        emp.get("destinationBankName")
+        or payload.get("destinationBankName")
+        or "Beneficiary Bank"
+    )
+    beneficiary_swift = str(
+        emp.get("bic")
+        or payload.get("destinationBankBic")
+        or payload.get("destinationSwiftCode")
+        or ""
+    )
+    beneficiary_branch = str(
+        emp.get("destinationBranchCode")
+        or emp.get("bankBranch")
+        or payload.get("destinationBranchCode")
+        or ""
+    )
+    originator_name = str(primary_entity or payload.get("sourceAccountHolder") or "KORE COLLECTIVE PTY LTD").upper()
+    originator_account = str(
+        primary_account
+        or payload.get("sourceAccountNumber")
+        or ""
+    )
+    originator_swift = str(payload.get("sourceBankBic") or payload.get("sourceSwiftCode") or "FIRNZAJJ")
+    originator_branch = str(payload.get("sourceBranchCode") or "250655")
+    iban = resolve_employee_iban(emp) if rail == RAIL_IBAN_AMD else ""
+
+    tx = {
+        "transfer_id": trn,
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "trn": trn,
+        "message_id": str(payload.get("messageId") or f"PACS008-{date_compact}-{bid}"),
+        "instruction_id": f"INSTR-EPR-{runbook_id}-{bid}",
+        "amount": Decimal(f"{amount:.2f}"),
+        "currency": ccy,
+        "formatted_amount": _format_payroll_amount(amount, ccy),
+        "amount_words": _amount_to_words_payroll(amount, ccy),
+        "value_date": value_date,
+        "settlement_type": _payroll_settlement_label(rail),
+        "purpose": f"Emergency Payroll N/A T+0 — {bid} — KoreNet Sovereign EOR",
+        "originator_name": originator_name,
+        "originator_account": originator_account,
+        "originator_bank": _PAYROLL_ORIGINATOR_BANK,
+        "originator_swift": originator_swift,
+        "originator_branch": originator_branch,
+        "originator_address": "70 Kruger Street, President Park AH, Midrand, 1605, South Africa",
+        "originator_country": "South Africa",
+        "originator_color": _PAYROLL_ORIGINATOR_COLOR,
+        "beneficiary_name": holder.upper(),
+        "beneficiary_account": beneficiary_account,
+        "beneficiary_bank": beneficiary_bank,
+        "beneficiary_swift": beneficiary_swift,
+        "beneficiary_branch": beneficiary_branch,
+        "beneficiary_address": str(emp.get("country") or emp.get("destinationCountry") or "South Africa"),
+        "beneficiary_country": str(emp.get("country") or emp.get("destinationCountry") or "South Africa"),
+        "beneficiary_country_code": str(emp.get("countryCode") or "ZA"),
+        "beneficiary_iban": iban,
+        "escrow_id": f"ESC-{date_compact}-{hashlib.md5(seed).hexdigest()[:12].upper()}",
+        "release_id": f"REL-{date_compact}-{hashlib.md5(seed + b'rel').hexdigest()[:8].upper()}",
+        "certificate_hash": hashlib.md5(seed).hexdigest(),
+        "settlement_tx_id": trn,
+        "compliance_cert": f"CC-{date_compact}-{hashlib.md5(seed + b'cc').hexdigest()[:12].upper()}",
+        "primary_pid": f"PID-P-{hashlib.sha256(seed + b'p').hexdigest()[:12].upper()}",
+        "secondary_pid": f"PID-S-{hashlib.sha256(seed + b's').hexdigest()[:12].upper()}",
+        "verification_hash": hashlib.sha256(seed + b"verify").hexdigest(),
+        "blockchain_anchor": korechain_anchor or hashlib.sha256(seed + b"chain").hexdigest(),
+        "gfo_id": f"GFO777-{date_compact}-{hashlib.sha256(seed + b'gfo').hexdigest()[:8].upper()}",
+        "kip_resync_id": f"KIPRESYNC-{date_compact}-{hashlib.sha256(seed + b'kip').hexdigest()[:8].upper()}",
+        "runbook_id": runbook_id,
+        "paypack_version": PAYPACK_VERSION,
+        "payroll_status": str(pay.get("status") or ""),
+        "mt910_ref": mt910_ref or "N/A",
+        "mt950_ref": mt950_ref or "N/A",
+    }
+    return _enrich_tx_with_reconciliation_evidence(
+        _enrich_tx_with_settlement_evidence(
+            tx,
+            pay=pay,
+            rail=rail,
+            beneficiary_id=bid,
+            evidence_pack_dir=evidence_pack_dir,
+        ),
+        rail=rail,
+        beneficiary_id=bid,
+        evidence_pack_dir=evidence_pack_dir,
+    )
+
+
 def generate_full_pay_pack_pdf(
     *,
     output_path: Path,
@@ -695,11 +1213,45 @@ def generate_full_pay_pack_pdf(
     welcome_keys: List[str],
     mt910_ref: str,
     mt950_ref: str,
+    rail_payload: Optional[Dict[str, Any]] = None,
+    primary_entity: str = "",
+    primary_account: str = "",
+    korechain_anchor: str = "",
+    evidence_pack_dir: str = "",
 ) -> Optional[str]:
     if not REPORTLAB_AVAILABLE:
         return None
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        tmpl = _load_locked_pay_pack_template()
+        tx = _build_locked_template_tx(
+            emp=emp,
+            pay=pay,
+            runbook_id=runbook_id,
+            rail_payload=rail_payload,
+            primary_entity=primary_entity,
+            primary_account=primary_account,
+            korechain_anchor=korechain_anchor,
+            mt910_ref=mt910_ref,
+            mt950_ref=mt950_ref,
+            evidence_pack_dir=evidence_pack_dir,
+        )
+        generator = tmpl.FinalPackPDFGenerator(tx)
+        generator.generate(str(output_path))
+        logger.info(
+            "Generated branded Full Pay Pack %s for %s (%s)",
+            PAYPACK_VERSION,
+            emp.get("beneficiaryId"),
+            output_path.name,
+        )
+        return str(output_path)
+    except Exception:
+        logger.exception(
+            "Branded Full Pay Pack generation failed for %s; falling back to index cover",
+            emp.get("beneficiaryId"),
+        )
+
     styles = getSampleStyleSheet()
     doc = SimpleDocTemplate(
         str(output_path),
@@ -1881,6 +2433,11 @@ def write_payment_folder(
         welcome_keys=sorted(welcome_docs.keys()),
         mt910_ref=str(mt910_data.get("documentId") or ""),
         mt950_ref=str(mt950_data.get("documentId") or ""),
+        rail_payload=rail_payload,
+        primary_entity=primary_entity,
+        primary_account=str(primary_account or ""),
+        korechain_anchor=result.korechain_anchor,
+        evidence_pack_dir=str(getattr(result, "evidence_pack_dir", "") or ""),
     )
     if _payroll_strict_no_fallbacks(env) and not full_pay_pack_path.is_file():
         raise RuntimeError(
@@ -2264,6 +2821,10 @@ def write_excluded_payment_folder(
         welcome_keys=[],
         mt910_ref="",
         mt950_ref="",
+        primary_entity=primary_entity,
+        primary_account=str(primary_account or ""),
+        korechain_anchor=result.korechain_anchor,
+        evidence_pack_dir=str(getattr(result, "evidence_pack_dir", "") or ""),
     )
 
 

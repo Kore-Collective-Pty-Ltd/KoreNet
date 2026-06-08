@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-06-07T07:09:52.6378236Z",
+  "syncedAt": "2026-06-08T13:09:42.2441863Z",
   "teamId": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",
   "teamEnvVar": "TEAMS_TEAM_ID",
   "opsEnvVars": {
@@ -193,6 +193,7 @@
       "teams-events": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
       "korenet-registry-events": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
       "korenet-accreditation-events": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
+      "artifact-generated": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
       "vault-events": "19:cbd4ba49d2f44c9f9be73e59078c6085@thread.tacv2",
       "nostro-events": "19:cbd4ba49d2f44c9f9be73e59078c6085@thread.tacv2",
       "korenet-vault-errors": "19:cbd4ba49d2f44c9f9be73e59078c6085@thread.tacv2",
@@ -207,6 +208,7 @@
       "gfo-events": "19:420214b18be94c9fa5b5183e43f300d0@thread.tacv2",
       "security-events": "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2",
       "korenet-infrastructure-errors": "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2",
+      "sentinel-alerts": "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2",
       "enforcement-events": "19:1a8e59d8703d4aa9965f74f5b6437781@thread.tacv2",
       "arming-transitions": "19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2",
       "control-plane-events": "19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2",
@@ -225,7 +227,25 @@
       "corridor-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
       "connector-events": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
       "corridor-updates": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
-      "korenet-topology-sync": "19:11e7358385bd42999823becc01b10516@thread.tacv2"
+      "korenet-topology-sync": "19:11e7358385bd42999823becc01b10516@thread.tacv2",
+      "operations-events": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
+      "korenet-ops-events": "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2",
+      "gbcc-ops-events": "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2",
+      "gbcc-events": "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2",
+      "error-events": "19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2",
+      "forensic-events": "19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2",
+      "korenet-errors": "19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2",
+      "payment-mirror-events": "19:944ba244359d4b2f9ecffc0cecc26b7c@thread.tacv2",
+      "trace-events": "19:944ba244359d4b2f9ecffc0cecc26b7c@thread.tacv2",
+      "payment-trace-events": "19:944ba244359d4b2f9ecffc0cecc26b7c@thread.tacv2",
+      "treasury-events": "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2",
+      "krpt-events": "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2",
+      "approval-events": "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2",
+      "governance-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
+      "audit-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
+      "compliance-hold-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
+      "escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2",
+      "bank-escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2"
     }
   }
 }

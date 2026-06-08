@@ -48,22 +48,23 @@ const App: React.FC = () => {
   const [lastUserAction, setLastUserAction] = useState('');
   const [notifications, setNotifications] = useState<Record<string, number>>({});
   const [signalRStatus, setSignalRStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
+  const [authBootstrapping, setAuthBootstrapping] = useState(true);
   const signalRRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
     const bootstrapAuth = async () => {
-      const token = localStorage.getItem('korenet_admin_token');
-      const userData = localStorage.getItem('korenet_admin_user');
-      if (token && userData) {
-        setAuthState({
-          isAuthenticated: true,
-          user: JSON.parse(userData),
-          token
-        });
-        return;
-      }
-
       try {
+        const token = localStorage.getItem('korenet_admin_token');
+        const userData = localStorage.getItem('korenet_admin_user');
+        if (token && userData) {
+          setAuthState({
+            isAuthenticated: true,
+            user: JSON.parse(userData),
+            token
+          });
+          return;
+        }
+
         const response = await fetch('/auth/session', { credentials: 'include' });
         if (!response.ok) return;
         const sessionAuth = await response.json();
@@ -86,6 +87,8 @@ const App: React.FC = () => {
         });
       } catch {
         // Password login or explicit M365 sign-in required
+      } finally {
+        setAuthBootstrapping(false);
       }
     };
 
@@ -216,6 +219,16 @@ const App: React.FC = () => {
     setLastUserAction(action);
   };
 
+  if (authBootstrapping) {
+    return (
+      <div className="login-page">
+        <div className="login-container">
+          <p>Checking Microsoft 365 session…</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!authState.isAuthenticated) {
     return (
       <Router>
@@ -313,9 +326,9 @@ const App: React.FC = () => {
                   <ErrorBoundary>
                     {dashboard.useHub ? (
                       dashboard.id === 'payments' ? (
-                        <PaymentsHub user={authState.user!} />
+                        <PaymentsHub user={authState.user!} token={authState.token} />
                       ) : dashboard.id === 'treasury' ? (
-                        <TreasuryHub user={authState.user!} />
+                        <TreasuryHub user={authState.user!} token={authState.token} />
                       ) :                       dashboard.id === 'ops' ? (
                         <OpsHub user={authState.user!} />
                       ) : dashboard.id === 'approvals' ? (
@@ -325,6 +338,8 @@ const App: React.FC = () => {
                           url={dashboard.url} 
                           title={`${dashboard.label} Dashboard`}
                           dashboardId={dashboard.id}
+                          token={authState.token}
+                          requiresAuth={dashboard.requiresAuth}
                         />
                       )
                     ) : (
@@ -332,6 +347,8 @@ const App: React.FC = () => {
                         url={dashboard.url} 
                         title={`${dashboard.label} Dashboard`}
                         dashboardId={dashboard.id}
+                        token={authState.token}
+                        requiresAuth={dashboard.requiresAuth}
                       />
                     )}
                   </ErrorBoundary>
