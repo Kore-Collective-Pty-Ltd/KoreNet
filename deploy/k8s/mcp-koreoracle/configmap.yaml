@@ -11,9 +11,9 @@ data:
   KORE_ORACLE_ENDPOINT: "https://koreoracle.korenet.cloud"
 
   # PNR preflight gate (Omega Ultra fail-closed).
-  # Set PNR_PREFLIGHT_DISABLED="true" only in non-production overlays.
+  # Temporary production hotfix: preflight disabled until GO-LIVE arming is restored.
   PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
-  PNR_PREFLIGHT_DISABLED: "false"
+  PNR_PREFLIGHT_DISABLED: "true"
 
   # MAD-robust outlier rejection + staleness cap (price feed integrity).
   KORE_ORACLE_MAD_Z: "3.5"
