@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KoreNet.Config.Core/KoreNet.Config.Core.csproj" />
+    <Project Path="src/KoreNet.Config.Infrastructure/KoreNet.Config.Infrastructure.csproj" />
+    <Project Path="src/KoreNet.Config.Service/KoreNet.Config.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KoreNet.Config.IntegrationTests/KoreNet.Config.IntegrationTests.csproj" />
+    <Project Path="tests/KoreNet.Config.UnitTests/KoreNet.Config.UnitTests.csproj" />
+  </Folder>
+</Solution>
