@@ -16,6 +16,7 @@ namespace KoreNet.API.Services
     {
         Task<KrakenOrderResult> PlaceOrderAsync(string pair, string type, string orderType, decimal volume, decimal? price);
         Task<KrakenOrderResult> WithdrawAsync(string asset, string key, decimal amount);
+        Task<IReadOnlyList<string>> GetWithdrawAddressKeysAsync(string asset);
         Task<KrakenBalanceResult> GetBalanceAsync();
         Task<KrakenTickerResult> GetTickerAsync(string pair);
         Task<string> GetOrderStatusAsync(string txId);
@@ -154,6 +155,58 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Kraken order placement failed: {TxId}", txId);
                 throw;
             }
+        }
+
+        public async Task<IReadOnlyList<string>> GetWithdrawAddressKeysAsync(string asset)
+        {
+            if (string.IsNullOrWhiteSpace(_apiKey) || string.IsNullOrWhiteSpace(_apiSecret))
+            {
+                return Array.Empty<string>();
+            }
+
+            var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var krakenAsset = asset.Equals("USDT", StringComparison.OrdinalIgnoreCase) ? "USDT" : asset.ToUpperInvariant();
+            var postData = $"nonce={nonce}&asset={krakenAsset}";
+            var path = "/0/private/WithdrawAddresses";
+            var signature = ComputeKrakenSignature(path, postData, nonce, _apiSecret);
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}{path}");
+            request.Headers.Add("API-Key", _apiKey);
+            request.Headers.Add("API-Sign", signature);
+            request.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+            var response = await _httpClient.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Kraken withdraw addresses returned {StatusCode}", response.StatusCode);
+                return Array.Empty<string>();
+            }
+
+            using var doc = JsonDocument.Parse(responseBody);
+            if (doc.RootElement.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                _logger.LogWarning("Kraken withdraw addresses error: {Error}", errors[0].GetString());
+                return Array.Empty<string>();
+            }
+
+            var keys = new List<string>();
+            if (doc.RootElement.TryGetProperty("result", out var result))
+            {
+                foreach (var entry in result.EnumerateArray())
+                {
+                    if (entry.TryGetProperty("key", out var keyElement))
+                    {
+                        var key = keyElement.GetString();
+                        if (!string.IsNullOrWhiteSpace(key))
+                        {
+                            keys.Add(key);
+                        }
+                    }
+                }
+            }
+
+            return keys;
         }
 
         public async Task<KrakenOrderResult> WithdrawAsync(string asset, string key, decimal amount)

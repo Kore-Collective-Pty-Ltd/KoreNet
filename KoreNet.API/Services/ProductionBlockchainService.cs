@@ -37,7 +37,7 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
 
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
-        private readonly string _ovexApiUrl = "https://www.ovex.io/api/v2";
+        private readonly string _ovexApiUrl;
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public ProductionBlockchainService(
@@ -49,6 +49,10 @@ namespace KoreNet.API.Services
             _httpClient.Timeout = TimeSpan.FromSeconds(30);
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _ovexApiUrl = (configuration["Blockchain:Ovex:ApiUrl"]
+                ?? configuration["OVEX_API_URL"]
+                ?? configuration["ExternalIntegrations:Ovex:ApiUrl"]
+                ?? "https://api.ovex.io/v2").TrimEnd('/');
 
             var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
             var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
@@ -666,19 +670,17 @@ namespace KoreNet.API.Services
 
                 var withdrawalData = new
                 {
-                    currency = currency.ToUpper(),
-                    amount = amount.ToString("F8"),
+                    currency = currency.ToUpperInvariant(),
+                    amount,
                     address = toAddress,
-                    network = "ERC20"
+                    tag = "KoreNet-Treasury-Funding"
                 };
 
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ovexJwtToken}");
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_ovexApiUrl}/withdrawals");
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", ovexJwtToken);
+                request.Content = new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync(
-                    $"{_ovexApiUrl}/withdrawals",
-                    new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
-                );
+                var response = await _httpClient.SendAsync(request);
 
                 var responseContent = await response.Content.ReadAsStringAsync();
 

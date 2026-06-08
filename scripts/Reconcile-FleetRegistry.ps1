@@ -17,7 +17,8 @@ param(
     [string]$Namespace = 'default',
     [string]$ApiDeployment = 'korenet-api',
     [string]$TeamsDeployment = 'msteams-notification',
-    [switch]$SkipAssess
+    [switch]$SkipAssess,
+    [switch]$SkipManifestSync
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,7 +50,11 @@ kubectl patch "deployment/$TeamsDeployment" -n $Namespace --type=strategic --pat
 kubectl rollout status "deployment/$TeamsDeployment" -n $Namespace --timeout=300s
 
 Write-Host "`n=== Sync fleet manifests into API pod ===" -ForegroundColor Cyan
-& (Join-Path $PSScriptRoot 'Sync-FleetAgentManifestsToCluster.ps1') -Namespace $Namespace -AppLabel $ApiDeployment
+if ($SkipManifestSync) {
+    Write-Host "Skipped manifest sync (-SkipManifestSync)." -ForegroundColor Yellow
+} else {
+    & (Join-Path $PSScriptRoot 'Sync-FleetAgentManifestsToCluster.ps1') -Namespace $Namespace -AppLabel $ApiDeployment
+}
 
 if (-not $SkipAssess) {
     Write-Host "`n=== Fleet readiness assessment ===" -ForegroundColor Cyan
