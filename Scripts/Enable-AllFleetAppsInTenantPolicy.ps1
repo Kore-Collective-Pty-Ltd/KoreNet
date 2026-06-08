@@ -66,7 +66,8 @@ Connect-FleetTeamsAdmin
 $updated = 0
 foreach ($teamsAppId in $catalogIds) {
     try {
-        if (Add-FleetAppTenantAvailability -TeamsAppId $teamsAppId -AllowEveryone) {
+        $result = Add-FleetAppTenantAvailability -TeamsAppId $teamsAppId -AllowEveryone
+        if ($result.Success) {
             $updated++
         }
     } catch {
