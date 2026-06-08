@@ -40,7 +40,8 @@
     "pfx": "certificates/vector-zulu-client.pfx",
     "pem": "certificates/vector-zulu-client.pem",
     "crt": "certificates/vector-zulu-client.crt",
-    "caCert": "certificates/korenet-issuing-ca.crt"
+    "caCert": "certificates/korenet-issuing-ca.crt",
+    "nginxTrustCa": "certificates/vz-clean.crt"
   },
   "vaultStorage": {
     "pfxPassphrase": "koreconfigsa/portal-vector-zulu-pfx-passphrase",
