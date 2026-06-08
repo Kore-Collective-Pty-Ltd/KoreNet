@@ -46,7 +46,11 @@ $portalDeployments = @(
     "korenet-admin-portal",
     "bank-dashboard",
     "admin-portal",
-    "banking"
+    "banking",
+    "settlements-dashboard",
+    "treasury-dashboard",
+    "ledger-dashboard",
+    "exchange-dashboard"
 )
 $portalStatefulSets = @("ncd-portal")
 
