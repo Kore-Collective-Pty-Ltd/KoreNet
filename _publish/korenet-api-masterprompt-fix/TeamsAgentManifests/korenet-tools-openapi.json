@@ -1,0 +1,1485 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "KoreNet Orchestration Tools API",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
+    "version": "80.0.0",
+    "contact": {
+      "name": "KoreNet Teams Integration",
+      "url": "https://korenet.cloud",
+      "email": "ops@korenet.cloud"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.korenet.cloud",
+      "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
+    }
+  ],
+  "security": [
+    {
+      "ManagedIdentity": []
+    }
+  ],
+  "paths": {
+    "/api/v1/fleet/agents": {
+      "get": {
+        "operationId": "queryFleet",
+        "summary": "List all agents in the KoreNet fleet",
+        "description": "Returns the registry of all 42 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active, who handles which operations, and to find the right agent to collaborate with or delegate to.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "default": "active"
+            },
+            "description": "Filter by agent status"
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter agents by subscribed EventBus topic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fleet registry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetRegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fleet/agents/{agentId}/status": {
+      "get": {
+        "operationId": "getAgentStatus",
+        "summary": "Get the live status of a specific fleet agent",
+        "description": "Returns real-time status for a specific KoreNet agent including last heartbeat, current load, recent events processed, and error count. Use agentId (botId UUID) from the fleet registry.",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The agent's bot ID (UUID) from the fleet registry"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agent status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found in fleet registry."
+          }
+        }
+      }
+    },
+    "/api/v1/fleet/route": {
+      "post": {
+        "operationId": "routeToAgent",
+        "summary": "Route a message or task to a specific fleet agent",
+        "description": "Sends a message, task, or event envelope directly to another KoreNet fleet agent via the EventBus routing layer. Use to delegate operations, request information from a specialist agent (e.g., ask The Oracle for a prediction, ask Lex for compliance check), or broadcast to all agents on a topic. Always include correlationId for tracing.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Message routed to target agent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetRouteResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target agent not found."
+          },
+          "500": {
+            "description": "Routing error. Call publishError."
+          }
+        }
+      }
+    },
+    "/api/v1/orchestrate": {
+      "post": {
+        "operationId": "orchestrate",
+        "summary": "Call KoreNet Orchestrator",
+        "description": "Submits a domain operation to the KoreNet Orchestrator API. On success, emits a domain event to the configured Service Bus topic. On error, publishError must be called by the caller.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrchestrateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation accepted. Domain event emitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrchestrateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request. Call publishError with UNHANDLED_EXCEPTION."
+          },
+          "401": {
+            "description": "Auth error. Verify Managed Identity assignment."
+          },
+          "500": {
+            "description": "Internal error. Call publishError with UNHANDLED_EXCEPTION."
+          }
+        }
+      }
+    },
+    "/api/v1/events/publish": {
+      "post": {
+        "operationId": "publishDomainEvent",
+        "summary": "Publish domain event to Service Bus",
+        "description": "Publishes an EventEnvelope to the specified Azure Service Bus topic. Always include correlationId, causationId, agentId, tenantId, schemaVersion=1.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Event accepted and queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event envelope."
+          },
+          "500": {
+            "description": "Service Bus publish error."
+          }
+        }
+      }
+    },
+    "/api/v1/events/error": {
+      "post": {
+        "operationId": "publishError",
+        "summary": "Publish ErrorEvent to KoreNet EventBus",
+        "description": "MUST be called on any error before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* \u2192 korenet-settlement-errors; RECON_* \u2192 korenet-settlement-errors; BRIDGE_*/MINT_* \u2192 korenet-vault-errors; FINALITY_* \u2192 korenet-settlement-errors; BANK_* \u2192 korenet-payment-errors; UNHANDLED_EXCEPTION \u2192 korenet-infrastructure-errors.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Error event accepted."
+          },
+          "500": {
+            "description": "Critical: EventBus itself is down. Log locally."
+          }
+        }
+      }
+    },
+    "/api/v1/graph/messages": {
+      "post": {
+        "operationId": "sendTeamsMessage",
+        "summary": "Send Teams message via Graph API",
+        "description": "Sends a message to a Microsoft Teams channel or chat. Requires Chat.ReadWrite or ChannelMessage.Send. Uses Managed Identity delegated token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamsMessageResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient Graph permissions."
+          },
+          "500": {
+            "description": "Graph API error. Call publishError."
+          }
+        }
+      }
+    },
+    "/api/v1/graph/adaptive-cards": {
+      "post": {
+        "operationId": "postAdaptiveCard",
+        "summary": "Post Adaptive Card to Teams via Graph API",
+        "description": "Posts an Adaptive Card attachment to a Teams channel or chat. Card must follow Adaptive Card schema v1.5+. Use for rich operational dashboards, payment status, error summaries.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptiveCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Card posted."
+          },
+          "403": {
+            "description": "Insufficient Graph permissions."
+          },
+          "500": {
+            "description": "Graph API error. Call publishError."
+          }
+        }
+      }
+    },
+    "/api/v1/graph/channel-context": {
+      "get": {
+        "operationId": "getChannelContext",
+        "summary": "Read Teams channel context via Graph API",
+        "description": "Reads the current Teams channel or chat context: channelId, teamId, members, and up to 20 recent messages. Use to understand the operational context.",
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Channel context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelContextResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/callbacks/events": {
+      "post": {
+        "operationId": "handleEventCallback",
+        "summary": "Receive EventHub consumer callback",
+        "description": "Explicitly declared inbound HTTP endpoint for EventHub consumer callbacks. NOT an auto-discovered binding. EventHub routes events to this endpoint when the agent is registered as a subscriber. Include X-KoreNet-AgentId header for routing.",
+        "parameters": [
+          {
+            "name": "X-KoreNet-AgentId",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-KoreNet-Topic",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Callback processed."
+          },
+          "500": {
+            "description": "Callback processing error. ErrorEvent will be published."
+          }
+        }
+      }
+    },
+    "/api/v1/fleet/manifests/health": {
+      "get": {
+        "operationId": "getManifestHealth",
+        "summary": "Validate all KoreNet agent manifest packages",
+        "description": "Returns deterministic health for every Teams/Copilot manifest package including required files, plugin tools, persona training, two-way communications, EventHub, Graph API, GitHub, cluster/runtime, and Agents 365/Entra posture.",
+        "responses": {
+          "200": {
+            "description": "Manifest health registry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestHealthRegistry"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/github/repository-access": {
+      "get": {
+        "operationId": "getGitHubRepositoryAccess",
+        "summary": "Get GitHub repository access posture",
+        "description": "Verifies repository-scoped access posture for Kore-Collective-Pty-Ltd/KoreNet. Uses a GitHub App or fine-grained token at runtime; no credentials are embedded in the manifest package.",
+        "responses": {
+          "200": {
+            "description": "GitHub access posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPosture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "GitHub access not admin-approved or token missing."
+          }
+        }
+      }
+    },
+    "/api/v1/cluster/runtime-access": {
+      "get": {
+        "operationId": "getClusterRuntimeAccess",
+        "summary": "Get AKS/cluster runtime access posture",
+        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator and platform administrator operations require emergency-approved admin consent only.",
+        "responses": {
+          "200": {
+            "description": "Cluster access posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPosture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cluster runtime access not admin-approved or RBAC missing."
+          }
+        }
+      }
+    },
+    "/api/v1/entra/agents365-access": {
+      "get": {
+        "operationId": "getEntraAgents365Access",
+        "summary": "Get Entra and Agents 365 access posture",
+        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not auto-assigned by agents.",
+        "responses": {
+          "200": {
+            "description": "Entra and Agents 365 posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Entra or Agents 365 admin consent missing."
+          }
+        }
+      }
+    },
+    "/api/v1/agents/posture/lick-superadmin": {
+      "get": {
+        "operationId": "getLickSuperadminAccess",
+        "summary": "Verify LICK superadmin signing posture",
+        "description": "Returns Grandmaster Omega Ultra LICK superadmin posture including primeval-grandmaster variant, HMAC verification state, and required headers.",
+        "responses": {
+          "200": {
+            "description": "LICK superadmin posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/posture/lick-signature": {
+      "get": {
+        "operationId": "getAgentLickSignature",
+        "summary": "Get per-agent LICK signature identity",
+        "description": "Returns the unique LICK signature identity, Key Vault key reference, and HMAC signature for a specific KoreNet fleet agent. Pass agentId as a query parameter or X-KoreNet-AgentId header.",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fleet agent botId UUID or slug."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per-agent LICK signature posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fleet agent not found."
+          }
+        }
+      }
+    },
+    "/api/v1/agents/posture/jwt-superadmin": {
+      "get": {
+        "operationId": "getJwtSuperadminAccess",
+        "summary": "Verify JWT superadmin bearer posture",
+        "description": "Returns production KoreNet API JWT superadmin claim posture for Grandmaster Omega Ultra agents.",
+        "responses": {
+          "200": {
+            "description": "JWT superadmin posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/posture/devin-access": {
+      "get": {
+        "operationId": "getDevinAccess",
+        "summary": "Verify Devin engineering automation access posture",
+        "description": "Checks DEVIN_API_KEY configuration and Devin API reachability for Grandmaster Omega Ultra engineering automation.",
+        "responses": {
+          "200": {
+            "description": "Devin access posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/azure/resources": {
+      "get": {
+        "operationId": "getAzureResources",
+        "summary": "Query Azure Resource Graph",
+        "description": "Run a Kusto query against Azure Resource Graph to list, filter, or inspect any Azure resource. Scoped to the KoreNet subscription. Use for AKS nodes, services, deployments, cost data, and infrastructure state.",
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Kusto ARG query (default: list all resource types)" },
+          { "name": "subscriptionId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Azure resource list.", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "RBAC missing or Managed Identity not authorised." } }
+      }
+    },
+    "/api/v1/azure/aks/status": {
+      "get": {
+        "operationId": "getAksStatus",
+        "summary": "Get AKS cluster and node pool status",
+        "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/status distribution, and recent events. Use before cluster-affecting operations.",
+        "parameters": [
+          { "name": "namespace", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by namespace (default: all)" }
+        ],
+        "responses": { "200": { "description": "AKS status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/entra/directory": {
+      "get": {
+        "operationId": "getEntraDirectory",
+        "summary": "Query Entra ID directory objects",
+        "description": "Search users, groups, service principals, and managed identities in the KoreNet Entra tenant. Requires Directory.Read.All (admin-consented). Use to resolve identities, verify membership, or check principal health.",
+        "parameters": [
+          { "name": "objectType", "in": "query", "required": false, "schema": { "type": "string", "enum": ["users","groups","servicePrincipals","managedIdentities","all"], "default": "all" } },
+          { "name": "filter", "in": "query", "required": false, "schema": { "type": "string" }, "description": "OData $filter expression" }
+        ],
+        "responses": { "200": { "description": "Directory objects.", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "Directory.Read.All consent missing." } }
+      }
+    },
+    "/api/v1/entra/app-roles": {
+      "get": {
+        "operationId": "getEntraAppRoles",
+        "summary": "Get Entra app role assignments for a principal",
+        "description": "Returns the app role assignments for a user, group, or service principal. Use to verify RBAC gates before privileged operations.",
+        "parameters": [
+          { "name": "principalId", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Object ID of user, group, or service principal" }
+        ],
+        "responses": { "200": { "description": "App role assignments.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/github/pull-requests": {
+      "get": {
+        "operationId": "getGitHubPullRequests",
+        "summary": "List pull requests for Kore-Collective-Pty-Ltd/KoreNet",
+        "description": "Returns open, closed, or all pull requests for the KoreNet repository. Includes status, reviewers, checks, and branch info.",
+        "parameters": [
+          { "name": "state", "in": "query", "required": false, "schema": { "type": "string", "enum": ["open","closed","all"], "default": "open" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Pull requests.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/github/actions": {
+      "get": {
+        "operationId": "getGitHubActions",
+        "summary": "List recent GitHub Actions workflow runs",
+        "description": "Returns the most recent workflow runs for KoreNet, including status, conclusion, triggering commit, and run URL.",
+        "parameters": [
+          { "name": "workflow", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by workflow filename or ID" },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["queued","in_progress","completed","waiting","all"], "default": "all" } }
+        ],
+        "responses": { "200": { "description": "Workflow runs.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/github/issues": {
+      "post": {
+        "operationId": "createGitHubIssue",
+        "summary": "Create a GitHub issue in KoreNet repository",
+        "description": "Creates a new issue or incident report in Kore-Collective-Pty-Ltd/KoreNet. Use for hot-fix tracking, incident logging, and compliance findings. Requires fine-grained token with issues:write.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["title","body"], "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "labels": { "type": "array", "items": { "type": "string" } }, "assignees": { "type": "array", "items": { "type": "string" } }, "correlationId": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Issue created.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/events/fanout": {
+      "post": {
+        "operationId": "publishFanOut",
+        "summary": "Publish an event to multiple topics (linear fan-out)",
+        "description": "Publishes one event envelope to an ordered list of Service Bus topics in sequence (linear fan-out). All topics must be reachable; partial completion issue is reported via publishError. Use for cross-domain notifications that must reach multiple consumers: e.g. payment.settled -> settlement, compliance, audit, CRM topics in order.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["topics","event","correlationId","agentId"], "properties": { "topics": { "type": "array", "items": { "type": "string" }, "description": "Ordered list of Service Bus topics for linear fan-out" }, "event": { "type": "object", "description": "Event envelope (same schema as publishDomainEvent)" }, "correlationId": { "type": "string", "format": "uuid" }, "causationId": { "type": "string", "format": "uuid" }, "agentId": { "type": "string" }, "fanOutStrategy": { "type": "string", "enum": ["linear","parallel"], "default": "linear", "description": "linear = ordered sequential delivery; parallel = all topics simultaneously" } } } } }
+        },
+        "responses": { "200": { "description": "Fan-out result with per-topic delivery status.", "content": { "application/json": { "schema": { "type": "object", "properties": { "deliveries": { "type": "array", "items": { "type": "object", "properties": { "topic": { "type": "string" }, "status": { "type": "string" }, "messageId": { "type": "string" } } } }, "allDelivered": { "type": "boolean" } } } } } } }
+      }
+    },
+    "/api/v1/events/subscribe": {
+      "post": {
+        "operationId": "subscribeToTopic",
+        "summary": "Subscribe this agent to an EventBus topic",
+        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent â€” calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["topic","agentId","callbackUrl"], "properties": { "topic": { "type": "string" }, "agentId": { "type": "string" }, "callbackUrl": { "type": "string", "format": "uri" }, "filterExpression": { "type": "string", "description": "Service Bus SQL filter expression for selective delivery" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
+        },
+        "responses": { "200": { "description": "Subscription registered.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/events/receive": {
+      "get": {
+        "operationId": "receiveMessages",
+        "summary": "Pull pending EventBus messages for this agent",
+        "description": "Pull up to maxCount messages from this agent's Service Bus subscription. Returns messages with their lockToken for acknowledgement via acknowledgeMessage. Enables 2-way EventBus communication: agents can both publish AND receive.",
+        "parameters": [
+          { "name": "agentId", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "topic", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "maxCount", "in": "query", "required": false, "schema": { "type": "integer", "default": 10, "maximum": 100 } }
+        ],
+        "responses": { "200": { "description": "Pending messages.", "content": { "application/json": { "schema": { "type": "object", "properties": { "messages": { "type": "array", "items": { "type": "object" } }, "count": { "type": "integer" } } } } } } }
+      }
+    },
+    "/api/v1/events/ack": {
+      "post": {
+        "operationId": "acknowledgeMessage",
+        "summary": "Acknowledge (complete) a received EventBus message",
+        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack â€” call publishError instead and let the message dead-letter.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["lockToken","agentId","topic"], "properties": { "lockToken": { "type": "string" }, "agentId": { "type": "string" }, "topic": { "type": "string" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
+        },
+        "responses": { "200": { "description": "Message acknowledged." } }
+      }
+    },
+    "/api/v1/eventgrid/publish": {
+      "post": {
+        "operationId": "publishEventGridEvent",
+        "summary": "Publish a domain event to Azure Event Grid",
+        "description": "Publishes an event envelope to Azure Event Grid via the AzureEventGrid.Integration module at eventgrid.korenet.cloud. Use for cross-system domain notifications that require Event Grid delivery guarantees. Include correlationId, causationId, agentId, and tenantId.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Event accepted for Event Grid delivery."
+          },
+          "500": {
+            "description": "Event Grid publish error. Call publishError."
+          }
+        }
+      }
+    },
+    "/api/v1/eventgrid/callbacks": {
+      "post": {
+        "operationId": "handleEventGridCallback",
+        "summary": "Receive Azure Event Grid webhook callback",
+        "description": "Explicitly declared inbound HTTP endpoint for Azure Event Grid subscription deliveries. NOT an auto-discovered binding. Event Grid routes events to this endpoint when the agent is registered as a subscriber. Include X-KoreNet-AgentId header for routing.",
+        "parameters": [
+          {
+            "name": "X-KoreNet-AgentId",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aeg-event-type",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EventEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event Grid callback processed."
+          },
+          "500": {
+            "description": "Callback processing error. ErrorEvent will be published."
+          }
+        }
+      }
+    },
+    "/api/v1/korenet/settlement/totals": {
+      "get": {
+        "operationId": "getSettlementTotals",
+        "summary": "Get settlement totals by window and corridor",
+        "description": "Returns aggregate settlement totals grouped by settlement window and payment corridor. Includes volume, value, currency, and status breakdown.",
+        "parameters": [
+          { "name": "window", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Settlement window (e.g. 2026-05-12T00:00:00Z)" },
+          { "name": "corridor", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Settlement totals.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/settlement/pending": {
+      "get": {
+        "operationId": "getPendingSettlements",
+        "summary": "Get pending settlement queue",
+        "description": "Returns all settlements in pending/queued state with aging buckets (0-1h, 1-4h, 4-24h, >24h).",
+        "responses": { "200": { "description": "Pending settlements.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/settlement/reconciliation": {
+      "get": {
+        "operationId": "getReconciliationSummary",
+        "summary": "Get reconciliation state summary",
+        "description": "Returns the current reconciliation state: matched, unmatched, exception, and nostro break counts across all active windows.",
+        "responses": { "200": { "description": "Reconciliation summary.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/settlement/exceptions": {
+      "get": {
+        "operationId": "getExceptionSummary",
+        "summary": "Get settlement exception queue summary",
+        "description": "Returns open exceptions by type, count, oldest item, and escalation status.",
+        "responses": { "200": { "description": "Exception summary.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/settlement/sla": {
+      "get": {
+        "operationId": "getSlaStatus",
+        "summary": "Get SLA compliance metrics",
+        "description": "Returns current SLA compliance: target vs actual settlement times, breach count, and at-risk items.",
+        "responses": { "200": { "description": "SLA status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/banking": {
+      "get": {
+        "operationId": "getBankingDashboard",
+        "summary": "Get banking dashboard data",
+        "description": "Returns the live banking operations dashboard: account balances, transaction volumes, nostro positions, correspondent bank statuses, and daily P&L.",
+        "parameters": [
+          { "name": "corridor", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Banking dashboard.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/banking/accounts": {
+      "get": {
+        "operationId": "getBankAccounts",
+        "summary": "Get bank accounts and nostro positions",
+        "description": "Returns all registered bank accounts and nostro vault positions across all corridors, including balances, currencies, and last reconciliation time.",
+        "responses": { "200": { "description": "Bank accounts.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/cards": {
+      "get": {
+        "operationId": "getCardsDashboard",
+        "summary": "Get cards dashboard data",
+        "description": "Returns the cards operations dashboard: issued cards count, active/blocked/expired breakdown, transaction volumes, chargeback rates, and fraud indicators.",
+        "responses": { "200": { "description": "Cards dashboard.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/overdrafts": {
+      "get": {
+        "operationId": "getOverdraftsDashboard",
+        "summary": "Get overdrafts dashboard data",
+        "description": "Returns the overdrafts operations dashboard: active overdraft facilities, utilisation rates, at-risk accounts, aging balances, and daily exposure.",
+        "responses": { "200": { "description": "Overdrafts dashboard.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/admin": {
+      "get": {
+        "operationId": "getAdminDashboard",
+        "summary": "Get admin portal dashboard data",
+        "description": "Returns the admin portal summary: active users, roles, recent admin actions, system health indicators, and pending approval queues.",
+        "responses": { "200": { "description": "Admin dashboard.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/ncd": {
+      "get": {
+        "operationId": "getNcdData",
+        "summary": "Get NCD portal data",
+        "description": "Returns National Currency Data (NCD) portal state: exchange rates, currency pair availability, rate spread health, and NCD compliance status.",
+        "responses": { "200": { "description": "NCD data.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/crm": {
+      "get": {
+        "operationId": "getCrmData",
+        "summary": "Get CRM portal data",
+        "description": "Returns CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores.",
+        "parameters": [
+          { "name": "segment", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Filter by customer segment" }
+        ],
+        "responses": { "200": { "description": "CRM data.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ManagedIdentity": {
+        "type": "oauth2",
+        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
+            "scopes": {
+              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "FleetAgent": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bot ID / agent identity in the fleet"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "errorTopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domainTopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastHeartbeat": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FleetRegistryResponse": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FleetAgent"
+            }
+          },
+          "totalCount": {
+            "type": "integer"
+          },
+          "activeCount": {
+            "type": "integer"
+          },
+          "manifestAgents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "manifestHealth": {
+            "type": "object"
+          },
+          "accessPosture": {
+            "type": "object"
+          }
+        }
+      },
+      "AgentStatusResponse": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastHeartbeat": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventsProcessed": {
+            "type": "integer"
+          },
+          "errorCount": {
+            "type": "integer"
+          },
+          "currentLoad": {
+            "type": "number",
+            "format": "float"
+          }
+        }
+      },
+      "FleetRouteRequest": {
+        "type": "object",
+        "required": [
+          "targetAgentId",
+          "message",
+          "correlationId"
+        ],
+        "properties": {
+          "targetAgentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Destination agent's botId"
+          },
+          "message": {
+            "type": "string",
+            "description": "Message or task description to send"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Structured data payload for the task"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderAgentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own agentId (botId)"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ],
+            "default": "normal"
+          },
+          "expectResponse": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "FleetRouteResponse": {
+        "type": "object",
+        "properties": {
+          "routeId": {
+            "type": "string"
+          },
+          "targetAgentId": {
+            "type": "string"
+          },
+          "targetAgentName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "queuedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OrchestrateRequest": {
+        "type": "object",
+        "required": [
+          "operation",
+          "correlationId",
+          "agentId"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "description": "Domain operation name"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Operation payload"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Calling agent identifier"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "targetTopic": {
+            "type": "string",
+            "description": "Service Bus topic to emit event to on success"
+          }
+        }
+      },
+      "OrchestrateResponse": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "eventPublished": {
+            "type": "boolean"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "EventEnvelope": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "ts",
+          "correlationId",
+          "agentId",
+          "schemaVersion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "default": 1
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "korenet-payment-errors",
+              "korenet-settlement-errors",
+              "korenet-compliance-errors",
+              "korenet-infrastructure-errors",
+              "korenet-vault-errors",
+              "settlement.route.decided",
+              "settlement.state.changed",
+              "liquidity.snapshot.published",
+              "liquidity.reservation.created",
+              "liquidity.reservation.released"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
+      "ErrorEvent": {
+        "type": "object",
+        "required": [
+          "errorCode",
+          "message",
+          "component",
+          "severity"
+        ],
+        "properties": {
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "ROUTING_NO_ELIGIBLE_ROUTE",
+              "ROUTING_POLICY_CONFLICT",
+              "LIQUIDITY_INSUFFICIENT",
+              "RESERVATION_CONFLICT",
+              "FINALITY_TIMEOUT",
+              "FINALITY_REORG",
+              "BANK_CUTOFF_MISSED",
+              "BRIDGE_PROOF_INVALID",
+              "MINT_CAP_EXCEEDED",
+              "RECON_MISMATCH",
+              "UNHANDLED_EXCEPTION"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string",
+            "description": "Agent or service name"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "Warning",
+              "Error",
+              "Critical"
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublishResponse": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer"
+          }
+        }
+      },
+      "TeamsMessageRequest": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "object",
+            "required": [
+              "contentType",
+              "content"
+            ],
+            "properties": {
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "html"
+                ]
+              },
+              "content": {
+                "type": "string"
+              }
+            }
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "TeamsMessageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "createdDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "webUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "AdaptiveCardRequest": {
+        "type": "object",
+        "required": [
+          "card"
+        ],
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
+          "card": {
+            "type": "object",
+            "description": "Adaptive Card JSON object (schema v1.5+)"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ChannelContextResponse": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "channelName": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "recentMessages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdDateTime": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ManifestAgentHealth": {
+        "type": "object",
+        "properties": {
+          "healthy": {
+            "type": "boolean"
+          },
+          "trainingComplete": {
+            "type": "boolean"
+          },
+          "twoWayCommsDeclared": {
+            "type": "boolean"
+          },
+          "eventHubDeclared": {
+            "type": "boolean"
+          },
+          "graphDeclared": {
+            "type": "boolean"
+          },
+          "githubAccessDeclared": {
+            "type": "boolean"
+          },
+          "clusterRuntimeAccessDeclared": {
+            "type": "boolean"
+          },
+          "entraAgents365AccessDeclared": {
+            "type": "boolean"
+          },
+          "missingFiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingFunctions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingInstructionMarkers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ManifestHealthRegistry": {
+        "type": "object",
+        "properties": {
+          "agentCount": {
+            "type": "integer"
+          },
+          "healthyCount": {
+            "type": "integer"
+          },
+          "unhealthyCount": {
+            "type": "integer"
+          },
+          "allHealthy": {
+            "type": "boolean"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "accessPosture": {
+            "type": "object"
+          }
+        }
+      },
+      "AccessPosture": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": "boolean"
+          },
+          "runtimeConfigured": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "kubectlPresent": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
+

@@ -10,6 +10,12 @@ Remove ingress host ambiguity for the 99 shadowed hosts by selecting one canonic
 
 ## Scope summary
 
+Default execution profile: **Parallel-20**.
+
+- This plan assumes parallel-20 artifacts as the primary operating path.
+- Parallel-30 artifacts are optional and require explicit run approval before use.
+- Stub-backed services are not eligible for ingress cutover until replacement/recovery is completed.
+
 - Shadowed hosts: **99**
 - Scheduled for execution: **94**
 - Blocked pending prerequisite recovery: **5**
@@ -28,6 +34,10 @@ Use these as the source of truth during execution:
 - `reports/korenet-shadowed-ingress-parallel20-rollback-2026-06-02.csv`
 - `reports/korenet-missing-dark-services-2026-06-02.csv`
 - `reports/korenet-ingress-handover-2026-06-02.md`
+
+## Stub guardrail (must-pass)
+
+Before any wave execution, confirm candidate hosts are not currently backed by known stub-image workloads. If a host maps to a stub-backed service, move it to replacement/recovery first and re-admit only after health checks pass.
 
 ## Implementation strategy
 

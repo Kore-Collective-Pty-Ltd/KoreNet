@@ -6,9 +6,9 @@ Single source of truth for the sovereign agent fleet.
 
 | Class | Count | Description |
 |-------|-------|-------------|
-| **Production fleet** | 37 | Full Teams/Agents 365 packages; drives `FleetRegistry.cs` |
+| **Production fleet** | 43 | Full Teams/Agents 365 packages; drives `FleetRegistry.cs` |
 | **Stub manifests** | 0 | Promoted 2026-05-24 |
-| **GitHub Copilot** | 37 | `.github/agents/*.agent.md` |
+| **GitHub Copilot** | 43 | `.github/agents/*.agent.md` |
 
 ## Stub folders (historical)
 

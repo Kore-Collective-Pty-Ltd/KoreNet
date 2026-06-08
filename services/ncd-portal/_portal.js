@@ -615,6 +615,9 @@ function buildEditFormHtml(m) {
   html += _editInp('beneficiary_account_number', 'Account Number', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('beneficiary_account_type', 'Account Type', 'text', m);
+  html += _editInp('beneficiary_swift_code', 'Beneficiary SWIFT/BIC', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('beneficiary_routing_code', 'Beneficiary Routing Code', 'text', m);
   html += _editInp('cis_ref', 'CIS Document Ref', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('binance_account_id', 'Binance Account ID', 'text', m);
@@ -742,7 +745,8 @@ async function saveInstrument() {
   var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
     'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
     'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes','cis_ref',
+    'beneficiary_account_type','beneficiary_swift_code','beneficiary_routing_code',
+    'binance_account_id','binance_email','okx_account_id','notes','cis_ref',
     'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address',
     'pof_euroclear_ref','pof_clearstream_ref','pof_account_ref','pof_custody_ref','pof_issuer_lei'];
   var data = { instrument_type: (document.getElementById('edit-instrument_type') || {}).value || orig.instrument_type };

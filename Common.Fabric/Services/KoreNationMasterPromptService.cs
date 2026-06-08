@@ -169,6 +169,22 @@ namespace Common.Fabric.Services
             _globalReleaseOrchestrator = globalReleaseOrchestrator;
         }
 
+        private async Task PublishMasterPromptEventAsync(string topic, object payload, CancellationToken ct = default)
+        {
+            try
+            {
+                await _messageBus.PublishAsync(topic, payload);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Master Prompt REV {Revision}: non-fatal Service Bus publish skipped for topic {Topic}",
+                    CURRENT_REVISION,
+                    topic);
+            }
+        }
+
         #region Full Execution
 
         public async Task<MasterPromptExecutionResult> ExecuteMasterPromptAsync(
@@ -282,7 +298,7 @@ namespace Common.Fabric.Services
                 });
 
                 // Broadcast completion
-                await _messageBus.PublishAsync("korenet.master-prompt.completed", new
+                await PublishMasterPromptEventAsync("korenet.master-prompt.completed", new
                 {
                     result.ExecutionId,
                     result.Revision,
@@ -415,7 +431,7 @@ namespace Common.Fabric.Services
             }
 
             // Broadcast invalidation event
-            await _messageBus.PublishAsync("korenet.authority.invalidated", new
+            await PublishMasterPromptEventAsync("korenet.authority.invalidated", new
             {
                 InvalidatedBy = requestedBy,
                 InvalidatedCount = keysToRemove.Count,
@@ -487,7 +503,7 @@ namespace Common.Fabric.Services
             });
 
             // Broadcast registration
-            await _messageBus.PublishAsync("korenet.authority.registered", new
+            await PublishMasterPromptEventAsync("korenet.authority.registered", new
             {
                 registration.AuthorityId,
                 registration.Revision,
@@ -568,7 +584,7 @@ namespace Common.Fabric.Services
             });
 
             // Broadcast binding
-            await _messageBus.PublishAsync("korenet.authority.systems-bound", new
+            await PublishMasterPromptEventAsync("korenet.authority.systems-bound", new
             {
                 result.BindingId,
                 result.AuthorityId,
@@ -666,7 +682,7 @@ namespace Common.Fabric.Services
                 });
 
                 // Broadcast completion
-                await _messageBus.PublishAsync("korenet.ledger.convergence-completed", new
+                await PublishMasterPromptEventAsync("korenet.ledger.convergence-completed", new
                 {
                     result.ConvergenceId,
                     result.Success,
@@ -870,7 +886,7 @@ namespace Common.Fabric.Services
                 });
 
                 // Broadcast completion
-                await _messageBus.PublishAsync("korenet.notifications.completed", new
+                await PublishMasterPromptEventAsync("korenet.notifications.completed", new
                 {
                     result.NotificationId,
                     result.Success,
@@ -912,7 +928,7 @@ namespace Common.Fabric.Services
 
                 // In production, this would send the PDF via email/API
                 // For now, we log the distribution
-                await _messageBus.PublishAsync("korenet.organogram.distributed", new
+                await PublishMasterPromptEventAsync("korenet.organogram.distributed", new
                 {
                     result.DistributionId,
                     result.BankCode,
@@ -996,7 +1012,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 result.LickSignature = lickResult.Signature;
 
                 // Publish notice
-                await _messageBus.PublishAsync("korenet.golive-notice.issued", new
+                await PublishMasterPromptEventAsync("korenet.golive-notice.issued", new
                 {
                     result.NoticeId,
                     result.BankCode,
@@ -1132,7 +1148,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 });
 
                 // Broadcast completion
-                await _messageBus.PublishAsync("korenet.sentinel-enforcement.completed", new
+                await PublishMasterPromptEventAsync("korenet.sentinel-enforcement.completed", new
                 {
                     result.EnforcementId,
                     result.Success,
@@ -1222,7 +1238,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                     });
 
                     // Capture ledger state
-                    await _messageBus.PublishAsync("korenet.sentinel.trigger-detected", new
+                    await PublishMasterPromptEventAsync("korenet.sentinel.trigger-detected", new
                     {
                         result.TriggerId,
                         result.KoreId,
@@ -1312,7 +1328,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 });
 
                 // Broadcast escalation
-                await _messageBus.PublishAsync("korenet.sentinel.escalated", new
+                await PublishMasterPromptEventAsync("korenet.sentinel.escalated", new
                 {
                     result.EscalationId,
                     result.KoreId,
@@ -1422,7 +1438,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 });
 
                 // Broadcast revocation
-                await _messageBus.PublishAsync("korenet.legacy-authority.revoked", new
+                await PublishMasterPromptEventAsync("korenet.legacy-authority.revoked", new
                 {
                     result.RevocationId,
                     result.TotalSystemsRevoked,
@@ -1541,7 +1557,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 });
 
                 // Broadcast single source of truth promotion
-                await _messageBus.PublishAsync("korenet.single-source-of-truth.promoted", new
+                await PublishMasterPromptEventAsync("korenet.single-source-of-truth.promoted", new
                 {
                     result.PromotionId,
                     result.TotalSystemsConfigured,

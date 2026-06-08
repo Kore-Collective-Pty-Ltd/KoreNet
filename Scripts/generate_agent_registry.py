@@ -112,6 +112,7 @@ def export_fleet_for_powershell() -> None:
                 "LickHmacKeyRef": a.get("credentials", {}).get("lickHmacKeyRef"),
                 "AzureClientIdRef": a.get("credentials", {}).get("azureClientIdRef"),
                 "KoreNetJwtAudience": a.get("credentials", {}).get("jwtAudience", "korenet-sovereign"),
+                "AccessTier": a.get("accessTier", "operational"),
             }
         )
     print(json.dumps({"agents": out, "stubFolders": [s["slug"] for s in data.get("stubManifests", [])]}))

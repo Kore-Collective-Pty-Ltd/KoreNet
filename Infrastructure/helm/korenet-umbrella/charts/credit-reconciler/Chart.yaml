@@ -3,7 +3,7 @@ name: credit-reconciler
 description: Military-grade universal credit reconciliation with dual posting and settlement integration
 type: application
 version: 7.7.7
-appVersion: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - credit
   - reconciliation

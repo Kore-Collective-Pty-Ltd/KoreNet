@@ -445,6 +445,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
+    login_path = os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
 
     bypass_prefixes = _DEFAULT_BYPASS | extra_bypass
 
@@ -647,10 +648,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if tenant_id and user.get("auth_method") == "m365":
             logout_url = (
                 f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/logout"
-                f"?post_logout_redirect_uri={_base_url(request)}/auth/login"
+                f"?post_logout_redirect_uri={_base_url(request)}{login_path}"
             )
             return redirect(logout_url)
-        return redirect("/auth/login")
+        return redirect(login_path)
 
     @auth_bp.route("/me")
     def auth_me():
@@ -792,7 +793,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                         ),
                         401,
                     )
-                return redirect(f"/auth/login?next={path}&error=Session+expired")
+                return redirect(f"{login_path}?next={path}&error=Session+expired")
 
         # 4. M365 session cookie
         user = session.get("user")
@@ -811,7 +812,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 401,
             )
 
-        return redirect(f"/auth/login?next={path}")
+        return redirect(f"{login_path}?next={path}")
 
 
 # ──────────────────────────── URL Helpers ────────────────────────────────────
