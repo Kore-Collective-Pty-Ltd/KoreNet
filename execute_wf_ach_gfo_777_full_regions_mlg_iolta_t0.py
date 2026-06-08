@@ -63,7 +63,7 @@ from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 # Config
 # ---------------------------------------------------------------------------
 
-API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+API_BASE = os.environ.get("KORENET_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
 
 PFX_PATH = os.environ.get("BRYAN_SUPERADMIN_PFX", "/tmp/bryan-korenet-superadmin.pfx")
