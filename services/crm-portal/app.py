@@ -5762,6 +5762,144 @@ def _payroll_period_label_from_payload(payload: dict) -> str | None:
     return None
 
 
+_PNR_ALLOWED_GO_LIVE_STATUSES = {
+    "ARMED",
+    "DISARMED",
+    "REVOKED",
+    "KILL_SWITCHED",
+    "KILL_REVOKED",
+    "BLOCKED",
+    "PAUSED",
+    "MAINTENANCE",
+}
+
+
+def _normalize_go_live_status(raw: Any) -> str:
+    token = str(raw or "").strip().upper().replace(" ", "_").replace("-", "_")
+    if not token:
+        raise ValueError("goLiveStatus is required")
+    if token in _PNR_ALLOWED_GO_LIVE_STATUSES:
+        return token
+    raise ValueError(
+        "goLiveStatus must be one of: " + ", ".join(sorted(_PNR_ALLOWED_GO_LIVE_STATUSES))
+    )
+
+
+def _default_pnr_go_live_status() -> str:
+    configured = os.getenv("CRM_PNR_GO_LIVE_DEFAULT_STATUS", "DISARMED")
+    try:
+        return _normalize_go_live_status(configured)
+    except ValueError:
+        return "DISARMED"
+
+
+async def _ensure_pnr_go_live_table(conn) -> None:
+    await conn.execute(
+        """CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
+               id             SMALLINT PRIMARY KEY,
+               go_live_status TEXT NOT NULL,
+               correlation_id TEXT,
+               source         TEXT,
+               metadata       JSONB DEFAULT '{}'::jsonb,
+               updated_at     TIMESTAMPTZ DEFAULT NOW()
+           )"""
+    )
+
+
+def _serialize_pnr_state(row, fallback_status: str) -> dict:
+    if not row:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        return {
+            "goLiveStatus": fallback_status,
+            "source": "crm.default",
+            "correlationId": None,
+            "updatedAtUtc": now_iso,
+            "metadata": {},
+        }
+
+    updated = row.get("updated_at")
+    updated_iso = updated.isoformat() if isinstance(updated, datetime) else _now_iso()
+    metadata = row.get("metadata") or {}
+    if isinstance(metadata, str):
+        try:
+            metadata = json.loads(metadata)
+        except Exception:
+            metadata = {}
+    if not isinstance(metadata, dict):
+        metadata = {}
+
+    return {
+        "goLiveStatus": row.get("go_live_status") or fallback_status,
+        "source": row.get("source") or "KoreOps.PNR.ControlPlane",
+        "correlationId": row.get("correlation_id"),
+        "updatedAtUtc": updated_iso,
+        "metadata": metadata,
+    }
+
+
+@app.route("/api/v1/pnr/go-live-status", methods=["GET", "PUT", "POST"])
+@app.route("/api/v1/pnr/go-live/status", methods=["GET", "PUT", "POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def crm_pnr_go_live_status():
+    """Native CRM anchor endpoint for KoreOps PNR control-plane GoLive status."""
+
+    if request.method == "GET":
+        async def _q_get():
+            async with _pool.acquire() as conn:
+                await _ensure_pnr_go_live_table(conn)
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_pnr_go_live_state WHERE id=1"
+                )
+            return _serialize_pnr_state(row, _default_pnr_go_live_status())
+
+        return jsonify(run_async(_q_get()))
+
+    body = request.get_json(force=True, silent=True) or {}
+    if not isinstance(body, dict):
+        body = {}
+
+    try:
+        status = _normalize_go_live_status(body.get("goLiveStatus") or body.get("status"))
+    except ValueError as exc:
+        return jsonify({"error": "validation_error", "message": str(exc)}), 400
+
+    correlation_id = (
+        body.get("correlationId")
+        or body.get("correlation_id")
+        or request.headers.get("X-Correlation-ID")
+        or request.headers.get("X-Correlation-Id")
+        or str(uuid.uuid4())
+    )
+    source = str(body.get("source") or "KoreOps.PNR.ControlPlane")
+    metadata = body.get("metadata") or {}
+    if not isinstance(metadata, dict):
+        metadata = {"raw": metadata}
+
+    async def _q_put():
+        async with _pool.acquire() as conn:
+            await _ensure_pnr_go_live_table(conn)
+            await conn.execute(
+                """INSERT INTO crm_pnr_go_live_state
+                       (id, go_live_status, correlation_id, source, metadata, updated_at)
+                   VALUES
+                       (1, $1, $2, $3, $4::jsonb, NOW())
+                   ON CONFLICT (id) DO UPDATE SET
+                       go_live_status = EXCLUDED.go_live_status,
+                       correlation_id = EXCLUDED.correlation_id,
+                       source = EXCLUDED.source,
+                       metadata = EXCLUDED.metadata,
+                       updated_at = NOW()""",
+                status,
+                str(correlation_id),
+                source,
+                json.dumps(metadata),
+            )
+            row = await conn.fetchrow("SELECT * FROM crm_pnr_go_live_state WHERE id=1")
+        return _serialize_pnr_state(row, status)
+
+    return jsonify(run_async(_q_put()))
+
+
 async def _sync_crm_payroll_payments_from_rows(
     conn,
     *,
