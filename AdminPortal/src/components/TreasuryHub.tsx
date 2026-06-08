@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
 import { configService } from '../services/configService';
+import { SovereignTierBadge } from './SovereignTierBadge';
+import { buildPortalHandoffUrl } from '../utils/portalHandoff';
 
 interface TreasuryHubProps {
   user: {
@@ -12,9 +14,10 @@ interface TreasuryHubProps {
     role: string;
     koreId?: string;
   };
+  token?: string | null;
 }
 
-export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
+export const TreasuryHub: React.FC<TreasuryHubProps> = ({ token }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
@@ -56,7 +59,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
     { id: 'positions', label: 'Positions', icon: BarChart3, url: 'https://treasury.korenet.cloud/positions' },
     { id: 'liquidity', label: 'Liquidity', icon: TrendingUp, url: 'https://treasury.korenet.cloud/liquidity' },
     { id: 'cashflow', label: 'Cashflow', icon: DollarSign, url: 'https://treasury.korenet.cloud/cashflow' },
-    { id: 'settlement', label: 'Settlement', icon: FileText, url: 'https://settlement.korenet.cloud' },
+    { id: 'settlement', label: 'Settlement', icon: FileText, url: 'https://settlements.korenet.cloud' },
     { id: 'fx', label: 'FX & Hedging', icon: Globe, url: 'https://treasury.korenet.cloud/fx' },
     { id: 'risk', label: 'Risk', icon: AlertTriangle, url: 'https://treasury.korenet.cloud/risk' },
     { id: 'ledger', label: 'Ledger', icon: FileText, url: 'https://ledger.korenet.cloud' },
@@ -65,6 +68,10 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
   ];
 
   const activeTabData = tabs.find(t => t.id === activeTab) || tabs[0];
+  const iframeSrc = useMemo(
+    () => buildPortalHandoffUrl(activeTabData.url, token, true),
+    [activeTabData.url, token],
+  );
 
   const orchestrationLinks = [
     { id: 'settlement', label: 'Settlement', url: '/dash/settlement' },
@@ -88,7 +95,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
             <span className="badge universal">🌐 Universal</span>
             <span className="badge symbolic">🧠 Symbolic AI</span>
             <span className={`badge nvidia ${nvidiaStatus}`}>
-              <Cpu size={14} /> NVIDIA Foundry {nvidiaStatus === 'online' ? '✓' : '✗'}
+              <Cpu size={14} /> NVIDIA Foundry Toolkit {nvidiaStatus === 'online' ? '✓' : '✗'}
             </span>
           </div>
         </div>
@@ -159,7 +166,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
         <div className="treasury-main">
           <DashboardHealthMonitor dashboardId={activeTab} url={activeTabData.url} />
           <iframe
-            src={activeTabData.url}
+            src={iframeSrc}
             title={`${activeTabData.label} Dashboard`}
             className="treasury-iframe"
             sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
@@ -193,7 +200,7 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
           <span>🌍 Global Orchestration</span>
           <span>⚡ Ultra Performance</span>
           <span>🎯 World Expert</span>
-          <span>♾️ Omniversal Omega777</span>
+          <SovereignTierBadge />
         </div>
       </div>
     </div>

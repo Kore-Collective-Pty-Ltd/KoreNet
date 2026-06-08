@@ -8,6 +8,7 @@ using Dapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using Sentinel.LedgerFinality.Enums;
 
 namespace KoreNet.API.Controllers
 {
@@ -256,45 +257,62 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT id,
-                           role AS card_type,
-                           CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
-                           currency,
-                           account_name AS holder_name,
-                           account_number AS masked_number,
-                           bank_name AS network,
-                           available_balance AS available_credit,
-                           pending_balance AS credit_limit,
-                           vault_id,
-                           linked_at,
-                           'linked_bank_accounts' AS source
-                    FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
-                      AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
+                    SELECT *
+                    FROM (
+                        SELECT id,
+                               role AS card_type,
+                               CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
+                               currency,
+                               account_name AS holder_name,
+                               account_number AS masked_number,
+                               bank_name AS network,
+                               available_balance AS available_credit,
+                               pending_balance AS credit_limit,
+                               vault_id,
+                               linked_at,
+                               NULL::text AS expiry,
+                               'linked_bank_accounts' AS source
+                        FROM linked_bank_accounts
+                        WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                          AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
 
-                    UNION ALL
+                        UNION ALL
 
-                    SELECT cr."Id" AS id,
-                           cr."CardType" AS card_type,
-                           lower(cr."Status") AS card_status,
-                           cr."Currency" AS currency,
-                           cr."CardholderName" AS holder_name,
-                           ('****' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
-                           cr."CardBrand" AS network,
-                           cr."AvailableBalance"::numeric AS available_credit,
-                           cr."PendingBalance"::numeric AS credit_limit,
-                           cr."VaultId" AS vault_id,
-                           cr."ActivatedAt" AS linked_at,
-                           'CardRecords' AS source
-                    FROM "CardRecords" cr
-                    WHERE @email <> ''
-                      AND (
-                          lower(COALESCE(cr."CardholderEmail", '')) = @email
-                          OR lower(COALESCE(cr."HolderKoreId", '')) = @email
-                      )
-
+                        SELECT cr."Id" AS id,
+                               CASE WHEN cr."IsVirtual" THEN 'virtual_card'
+                                    ELSE lower(COALESCE(cr."CardType", 'card')) END AS card_type,
+                               CASE WHEN lower(COALESCE(cr."Status", '')) IN ('active', 'activated')
+                                         OR lower(COALESCE(cr."CardBrand", '')) LIKE '%koreone%'
+                                    THEN 'active'
+                                    ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
+                               cr."Currency" AS currency,
+                               cr."CardholderName" AS holder_name,
+                               ('**** **** **** ' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                               cr."CardBrand" AS network,
+                               COALESCE(cr."MonthlyLimit", 0)::numeric AS available_credit,
+                               COALESCE(cr."DailyLimit", 0)::numeric AS credit_limit,
+                               cr."VaultId" AS vault_id,
+                               COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
+                               CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
+                                    THEN lpad(cr."ExpiryMonth"::text, 2, '0') || '/' || right(cr."ExpiryYear"::text, 2)
+                                    ELSE NULL END AS expiry,
+                               'CardRecords' AS source
+                        FROM "CardRecords" cr
+                        WHERE @email <> ''
+                          AND (
+                              lower(COALESCE(cr."CardholderEmail", '')) = @email
+                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korenet.cloud', '@korecollective.co.za')
+                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korecollective.co.za', '@korenet.cloud')
+                              OR (
+                                  lower(COALESCE(cr."CardholderName", '')) <> ''
+                                  AND lower(COALESCE(cr."CardholderName", '')) LIKE '%' || split_part(@email, '@', 1) || '%'
+                              )
+                          )
+                    ) cards
                     ORDER BY
-                        CASE WHEN card_type = 'virtual_card' THEN 0 ELSE 1 END,
+                        CASE WHEN lower(network) LIKE '%koreone%' THEN 0
+                             WHEN card_type = 'virtual_card' THEN 1
+                             ELSE 2 END,
                         linked_at DESC NULLS LAST
                     """;
 
@@ -569,7 +587,6 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("api/banking/fx/rates")]
         [HttpGet("api/v1/fx/rates")]
-        [HttpGet("api/fx/rates")]
         [AllowAnonymous]
         public async Task<IActionResult> BankingFxRates([FromQuery] int limit = 12, CancellationToken ct = default)
         {
@@ -583,15 +600,13 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT from_currency AS "from", to_currency AS "to", rate, updated_at AS timestamp
+                    SELECT from_currency, to_currency, rate, updated_at
                     FROM fx_rates
                     ORDER BY updated_at DESC NULLS LAST
                     LIMIT @take
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
-                if (rows.Count == 0)
-                    return StatusCode(503, new { success = false, error = "fx_rates_unavailable", correlationId });
 
                 return Ok(new
                 {
@@ -600,19 +615,43 @@ namespace KoreNet.API.Controllers
                     rates = rows,
                     items = rows,
                     count = rows.Count,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    source = rows.Count > 0 ? "FabricDb" : "empty"
+                });
+            }
+            catch (PostgresException ex) when (ex.SqlState is "42P01")
+            {
+                _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
+                return Ok(new
+                {
+                    status = "success",
+                    correlationId,
+                    rates = Array.Empty<object>(),
+                    items = Array.Empty<object>(),
+                    count = 0,
+                    timestamp = DateTime.UtcNow,
+                    source = "missing_table"
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "{CorrelationId} fx rates unavailable", correlationId);
-                return StatusCode(503, new { success = false, error = "fx_rates_unavailable", correlationId });
+                return Ok(new
+                {
+                    status = "success",
+                    correlationId,
+                    rates = Array.Empty<object>(),
+                    items = Array.Empty<object>(),
+                    count = 0,
+                    timestamp = DateTime.UtcNow,
+                    source = "error",
+                    warning = "fx_rates_unavailable"
+                });
             }
         }
 
         [HttpGet("api/banking/fx/convert")]
         [HttpGet("api/v1/fx/convert")]
-        [HttpGet("api/fx/convert")]
         [AllowAnonymous]
         public async Task<IActionResult> BankingFxConvert(
             [FromQuery] string? from,
@@ -700,21 +739,44 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = OpenFabricConnection();
+                var senderBank = (_configuration["BankingBff:SenderBankCode"]
+                                  ?? Environment.GetEnvironmentVariable("BANKING_BFF_SENDER_BANK")
+                                  ?? "KORENET").Trim();
+                var receiverBank = (_configuration["BankingBff:ReceiverBankCode"]
+                                    ?? Environment.GetEnvironmentVariable("BANKING_BFF_RECEIVER_BANK")
+                                    ?? "KORENETHQ").Trim();
+                var accountType = "RETAIL";
+                var railType = string.IsNullOrWhiteSpace(corridor) ? "internal" : corridor.Trim();
+                var initiatedState = (int)LedgerState.INITIATED;
                 var sql = """
                     INSERT INTO ledger_finality.transactions
-                        ("Id", "Corridor", "AmountMinorUnits", "Currency", "Uetr", "CurrentState", "CreatedAt", "UpdatedAt", "RailType")
+                        ("Id", "KoreId", "Uetr", "CurrentState", "StateVersion",
+                         "AmountMinorUnits", "Currency", "SenderBankCode", "ReceiverBankCode",
+                         "Corridor", "AccountType", "RailType",
+                         "InitiatedAt", "IsInViolation", "IsFrozen", "EscalationTier",
+                         "CreatedAt", "UpdatedAt")
                     VALUES
-                        (gen_random_uuid(), @corridor, (@amount * 100)::bigint, @currency, @reference, 'INITIATED', NOW() AT TIME ZONE 'utc', NOW() AT TIME ZONE 'utc', @corridor)
+                        (gen_random_uuid(), @koreId, @reference, @initiatedState, 1,
+                         (@amount * 100)::bigint, @currency, @senderBank, @receiverBank,
+                         @corridor, @accountType, @railType,
+                         NOW() AT TIME ZONE 'utc', false, false, 0,
+                         NOW() AT TIME ZONE 'utc', NOW() AT TIME ZONE 'utc')
                     RETURNING "Id" AS id, "Corridor" AS corridor, ("AmountMinorUnits"::numeric / 100.0) AS amount,
                               "Currency" AS currency, "Uetr" AS reference, "CurrentState" AS status, "CreatedAt" AS created_at
                     """;
 
                 var row = await conn.QuerySingleAsync(sql, new
                 {
-                    corridor,
+                    koreId = reference,
+                    corridor = railType,
                     amount,
                     currency,
-                    reference
+                    reference,
+                    initiatedState,
+                    senderBank,
+                    receiverBank,
+                    accountType,
+                    railType
                 }, commandTimeout: 30);
 
                 _logger.LogInformation(
