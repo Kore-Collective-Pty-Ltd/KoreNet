@@ -22,6 +22,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateDirectUsdtErc20TransferAsync(double amount, string toAddress);
+        Task<string?> ResolveTreasuryEthereumAddressAsync();
         Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount);
         Task<PairingDissolutionResult> DissolveUSDTPairingAsync(string pairingId, string vaultId, double amount, string[] authorizedSigners);
         Task<MasterSyncResult> SyncWithMasterVaultAsync(string vaultId, string[] dissolutionIds, string[] authorizedSigners);
@@ -36,7 +37,7 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
 
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
-        private readonly string _ovexApiUrl = "https://www.ovex.io/api/v2";
+        private readonly string _ovexApiUrl;
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public ProductionBlockchainService(
@@ -48,6 +49,10 @@ namespace KoreNet.API.Services
             _httpClient.Timeout = TimeSpan.FromSeconds(30);
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _ovexApiUrl = (configuration["Blockchain:Ovex:ApiUrl"]
+                ?? configuration["OVEX_API_URL"]
+                ?? configuration["ExternalIntegrations:Ovex:ApiUrl"]
+                ?? "https://api.ovex.io/v2").TrimEnd('/');
 
             var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
             var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
@@ -80,8 +85,10 @@ namespace KoreNet.API.Services
 
             return environmentVariableName switch
             {
-                "ETHEREUM_PRIVATE_KEY" => Environment.GetEnvironmentVariable("Web3__EthereumPrivateKey"),
-                "INFURA_API_KEY" => Environment.GetEnvironmentVariable("Web3__InfuraApiKey"),
+                "ETHEREUM_PRIVATE_KEY" => Environment.GetEnvironmentVariable("Web3__EthereumPrivateKey")
+                    ?? Environment.GetEnvironmentVariable("ETHEREUM-PRIVATE-KEY"),
+                "INFURA_API_KEY" => Environment.GetEnvironmentVariable("Web3__InfuraApiKey")
+                    ?? Environment.GetEnvironmentVariable("INFURA-API-KEY"),
                 _ => null
             };
         }
@@ -663,19 +670,17 @@ namespace KoreNet.API.Services
 
                 var withdrawalData = new
                 {
-                    currency = currency.ToUpper(),
-                    amount = amount.ToString("F8"),
+                    currency = currency.ToUpperInvariant(),
+                    amount,
                     address = toAddress,
-                    network = "ERC20"
+                    tag = "KoreNet-Treasury-Funding"
                 };
 
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ovexJwtToken}");
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_ovexApiUrl}/withdrawals");
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", ovexJwtToken);
+                request.Content = new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync(
-                    $"{_ovexApiUrl}/withdrawals",
-                    new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
-                );
+                var response = await _httpClient.SendAsync(request);
 
                 var responseContent = await response.Content.ReadAsStringAsync();
 
@@ -1355,6 +1360,26 @@ namespace KoreNet.API.Services
             }
         }
 
+        public Task<string?> ResolveTreasuryEthereumAddressAsync()
+        {
+            var configured = _configuration["Treasury:EthereumAddress"]
+                ?? _configuration["Web3:TreasuryAddress"];
+            if (!string.IsNullOrWhiteSpace(configured))
+            {
+                return Task.FromResult<string?>(configured);
+            }
+
+            var web3Config = _configuration.GetSection("Web3");
+            var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
+            if (string.IsNullOrWhiteSpace(privateKey))
+            {
+                return Task.FromResult<string?>(null);
+            }
+
+            var account = new Nethereum.Web3.Accounts.Account(privateKey);
+            return Task.FromResult<string?>(account.Address);
+        }
+
 
         private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
         {
@@ -1377,51 +1402,51 @@ namespace KoreNet.API.Services
         
         private async Task<string> ExecuteRealUsdtErc20Transfer(double amount, string toAddress, string apiKey, string privateKey)
         {
+            const string usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+            const string erc20Abi = "[{\"constant\":false,\"inputs\":[{\"name\":\"_to\",\"type\":\"address\"},{\"name\":\"_value\",\"type\":\"uint256\"}],\"name\":\"transfer\",\"outputs\":[{\"name\":\"\",\"type\":\"bool\"}],\"type\":\"function\"},{\"constant\":true,\"inputs\":[{\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"name\":\"balance\",\"type\":\"uint256\"}],\"type\":\"function\"}]";
+
             var infuraUrl = $"https://mainnet.infura.io/v3/{apiKey}";
-            var account = new Nethereum.Web3.Accounts.Account(privateKey);
+            var normalizedKey = privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? privateKey : privateKey;
+            var account = new Nethereum.Web3.Accounts.Account(normalizedKey);
             var web3 = new Web3(account, infuraUrl);
-            
-            var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
-            var amountInSmallestUnit = System.Numerics.BigInteger.Parse(((long)(amount * 1_000_000)).ToString());
-            
+            var checksumTo = toAddress;
+
+            var amountInSmallestUnit = UsdtToSmallestUnit(amount);
+
             await _auditTrail.LogAsync("DirectUsdtErc20TransferInitiated", new
             {
                 amount,
-                toAddress,
+                toAddress = checksumTo,
+                fromAddress = account.Address,
                 contractAddress = usdtContractAddress,
                 amountInSmallestUnit = amountInSmallestUnit.ToString()
             });
-            
-            // Encode the ERC20 transfer function call data
-            var transferFunctionSignature = "a9059cbb"; // keccak256("transfer(address,uint256)") first 4 bytes
-            var toAddressPadded = toAddress.Replace("0x", "").PadLeft(64, '0');
-            var amountHex = amountInSmallestUnit.ToString("x").PadLeft(64, '0');
-            var data = "0x" + transferFunctionSignature + toAddressPadded + amountHex;
-            
-            // Estimate gas for the transaction
-            var gasEstimate = await web3.Eth.TransactionManager.EstimateGasAsync(new Nethereum.RPC.Eth.DTOs.CallInput
+
+            var contract = web3.Eth.GetContract(erc20Abi, usdtContractAddress);
+            var balanceFunction = contract.GetFunction("balanceOf");
+            var usdtBalance = await balanceFunction.CallAsync<System.Numerics.BigInteger>(account.Address);
+            if (usdtBalance < amountInSmallestUnit)
             {
-                From = account.Address,
-                To = usdtContractAddress,
-                Data = data
-            });
-            
-            // Get current gas price
-            var gasPrice = await web3.Eth.GasPrice.SendRequestAsync();
-            
-            // Send the transaction
-            var transactionInput = new Nethereum.RPC.Eth.DTOs.TransactionInput
+                throw new InvalidOperationException(
+                    $"Treasury wallet {account.Address} USDT balance {usdtBalance} is insufficient for transfer amount {amountInSmallestUnit}.");
+            }
+
+            var ethBalance = await web3.Eth.GetBalance.SendRequestAsync(account.Address);
+            if (ethBalance.Value <= 0)
             {
-                From = account.Address,
-                To = usdtContractAddress,
-                Data = data,
-                Gas = new Nethereum.Hex.HexTypes.HexBigInteger(gasEstimate.Value * 2), // Double gas estimate for safety
-                GasPrice = gasPrice
-            };
-            
-            var txHash = await web3.Eth.TransactionManager.SendTransactionAsync(transactionInput);
-            
-            // Wait for receipt
+                throw new InvalidOperationException(
+                    $"Treasury wallet {account.Address} has no ETH for gas.");
+            }
+
+            var transferFunction = contract.GetFunction("transfer");
+            var gasEstimate = await transferFunction.EstimateGasAsync(account.Address, null, null, checksumTo, amountInSmallestUnit);
+            var txHash = await transferFunction.SendTransactionAsync(
+                account.Address,
+                gasEstimate,
+                null,
+                checksumTo,
+                amountInSmallestUnit);
+
             var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
             var attempts = 0;
             while (receipt == null && attempts < 60)
@@ -1430,23 +1455,31 @@ namespace KoreNet.API.Services
                 receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
                 attempts++;
             }
-            
+
             if (receipt == null)
-            {
                 throw new InvalidOperationException($"Transaction {txHash} not confirmed after 120 seconds");
-            }
-            
+
+            if (receipt.Status?.Value != 1)
+                throw new InvalidOperationException($"Transaction {txHash} reverted on-chain");
+
             await _auditTrail.LogAsync("DirectUsdtErc20TransferExecuted", new
             {
                 amount,
-                toAddress,
+                toAddress = checksumTo,
+                fromAddress = account.Address,
                 transactionHash = receipt.TransactionHash,
                 blockNumber = receipt.BlockNumber.Value,
                 gasUsed = receipt.GasUsed.Value,
                 status = receipt.Status.Value
             });
-            
+
             return receipt.TransactionHash;
+        }
+
+        private static System.Numerics.BigInteger UsdtToSmallestUnit(double amount)
+        {
+            var scaled = decimal.Truncate((decimal)amount * 1_000_000m);
+            return System.Numerics.BigInteger.Parse(scaled.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public async Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress)

@@ -17,7 +17,6 @@ namespace KoreNet.API.Controllers
     /// Version: 7.7.7
     /// </summary>
     [ApiController]
-    [Authorize]
     public class UetrSearchController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
@@ -30,11 +29,84 @@ namespace KoreNet.API.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
+
+        /// <summary>
+        /// GET /api/v1/uetr/search/{uetr} — canonical UETR lookup (SettlementTransactions).
+        /// Anonymous so payroll / GPI probes match TransferExecutionController track.
+        /// </summary>
+        [HttpGet("/api/v1/uetr/search/{uetr}")]
+        [AllowAnonymous]
+        public Task<IActionResult> SearchUetrByPath(string uetr, CancellationToken ct)
+            => SearchUetrInternal(new UetrSearchRequest { Uetr = uetr }, "KoreSettlement", ct);
+
+        /// <summary>
+        /// GET /api/v1/uetr/search/koreid/{koreId} — lookup by Kore payment id.
+        /// </summary>
+        [HttpGet("/api/v1/uetr/search/koreid/{koreId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SearchUetrByKoreId(string koreId, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return BadRequest(new { error = "koreId is required" });
+
+            _logger.LogInformation("UETR search by KoreId: {KoreId}", koreId);
+
+            try
+            {
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == koreId)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction == null)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        found = false,
+                        koreId,
+                        uetr = (string?)null,
+                        source = "KoreSettlement",
+                        timestamp = DateTime.UtcNow.ToString("O"),
+                        message = "No transaction found for the given KoreId"
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    found = true,
+                    uetr = transaction.Uetr,
+                    koreId = transaction.PaymentId,
+                    coreStatus = transaction.Status,
+                    koreStatus = transaction.GlPosted ? "POSTED" : (transaction.SettledAt.HasValue ? "SETTLED" : "PENDING"),
+                    amount = transaction.Amount,
+                    currency = transaction.Currency,
+                    beneficiaryName = transaction.CustomerName,
+                    beneficiaryAccount = transaction.AccountNumber,
+                    senderBic = "FIRNZAJJ",
+                    beneficiaryBic = transaction.BankSwift,
+                    source = "KoreSettlement",
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    settlementReference = transaction.SettlementReference,
+                    glPosted = transaction.GlPosted,
+                    settledAt = transaction.SettledAt?.ToString("O"),
+                    createdAt = transaction.CreatedAt.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UETR search by KoreId failed: {KoreId}", koreId);
+                return StatusCode(500, new { error = "UETR search by KoreId failed" });
+            }
+        }
+
         /// <summary>
         /// Search UETR in Ledger subsystem.
         /// POST /api/v1/ledger/search-uetr
         /// </summary>
         [HttpPost("/api/v1/ledger/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrLedger(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreLedger", ct);
@@ -43,6 +115,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/escrow/search-uetr
         /// </summary>
         [HttpPost("/api/v1/escrow/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrEscrow(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Escrow", ct);
@@ -51,6 +124,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/ull/search-uetr
         /// </summary>
         [HttpPost("/api/v1/ull/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrUll(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "ULL", ct);
@@ -59,6 +133,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/korechain/search-uetr
         /// </summary>
         [HttpPost("/api/v1/korechain/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrKoreChain(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreChain", ct);
@@ -67,6 +142,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/postpaymentreport/search-uetr
         /// </summary>
         [HttpPost("/api/v1/postpaymentreport/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrPostPaymentReport(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "PostPaymentReport", ct);
@@ -75,6 +151,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/settlement/search-uetr
         /// </summary>
         [HttpPost("/api/v1/settlement/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrSettlement(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreSettlement", ct);
@@ -83,6 +160,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/compliance/search-uetr
         /// </summary>
         [HttpPost("/api/v1/compliance/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrCompliance(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Compliance", ct);
@@ -91,6 +169,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/treasury/transfer/search-uetr
         /// </summary>
         [HttpPost("/api/treasury/transfer/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrTreasury(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "Treasury", ct);
@@ -99,6 +178,7 @@ namespace KoreNet.API.Controllers
         /// POST /api/v1/orchestrator/search-uetr
         /// </summary>
         [HttpPost("/api/v1/orchestrator/search-uetr")]
+        [Authorize]
         public async Task<IActionResult> SearchUetrOrchestrator(
             [FromBody] UetrSearchRequest request, CancellationToken ct)
             => await SearchUetrInternal(request, "KoreOrchestrator", ct);

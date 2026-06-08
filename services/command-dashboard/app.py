@@ -29,7 +29,7 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
-register_auth(app, service_name="Command Dashboard · command.korenet.cloud")
+register_auth(app, service_name="KoreOps Dashboard · ops.korenet.cloud")
 register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -45,6 +45,11 @@ except Exception:
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
+OMEGA_ULTRA_MODE = os.getenv("OMEGA_ULTRA_MODE", "enabled")
+OMEGA_ULTRA_VARIANT = os.getenv("OMEGA_ULTRA_VARIANT", "omega_ultra_prime_infinity")
+OMEGA_ULTRA_SOVEREIGN_ENABLED = (
+  os.getenv("OMEGA_ULTRA_SOVEREIGN_ENABLED", "true").lower() == "true"
+)
 
 SERVICES = [
     {
@@ -1890,7 +1895,7 @@ def health():
             "status": "healthy",
             "service": "command-dashboard",
             "version": "7.7.9",
-            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign",
+      "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign-omega-ultra",
             "lick_variants": [
                 "standard",
                 "uv",
@@ -1898,7 +1903,13 @@ def health():
                 "primeval-grandmaster",
                 "celestial-sovereign-quantum",
                 "genesis",
+        "omega_ultra_prime_infinity",
             ],
+      "omega_ultra": {
+        "mode": OMEGA_ULTRA_MODE,
+        "variant": OMEGA_ULTRA_VARIANT,
+        "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
+      },
             "orchestration": "active",
             "cross_integration": 28,
             "pages": [
@@ -1926,6 +1937,25 @@ def health():
                 "config",
             ],
         }
+    )
+
+
+  @app.route("/api/v1/ops/omega-ultra/profile")
+  def omega_ultra_profile():
+    return jsonify(
+      {
+        "profile": {
+          "mode": OMEGA_ULTRA_MODE,
+          "variant": OMEGA_ULTRA_VARIANT,
+          "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
+          "capabilities": [
+            "ops_dashboard_branding",
+            "m365_domain_access_control",
+            "lick_omega_ultra_variant",
+            "sovereign_security_headers",
+          ],
+        }
+      }
     )
 
 
