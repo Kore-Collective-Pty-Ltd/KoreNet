@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: m365-deploy-20260608
+  tag: full-deploy-20260608
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
