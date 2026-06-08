@@ -1,5 +1,6 @@
 using MessagingRail.Adapters.Module.Abstractions;
 using MessagingRail.Adapters.Module.Adapters;
+using MessagingRail.Adapters.Module.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MessagingRail.Adapters.Module;
@@ -21,6 +22,9 @@ public static class DependencyInjection
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<CardSettlementAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<RTGSAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<PASAAdapter>());
+
+        services.AddHttpClient(nameof(MessagingRailObApiGatewayService));
+        services.AddScoped<IMessagingRailObApiGatewayService, MessagingRailObApiGatewayService>();
 
         return services;
     }

@@ -121,6 +121,8 @@ BASE_SERVICES = [
     "apikoremesh",
     "globalpassport",
     "banking",
+    "standard-bank-h2h",
+    "standardbank-edge",
     "koreswiftnet",
     "kores2siban",
     "koreiso20022",

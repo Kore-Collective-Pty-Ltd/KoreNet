@@ -147,6 +147,8 @@ spec:
                 name: korenet-topology-hydration
             - configMapRef:
                 name: korenet-uv-hydration
+            - configMapRef:
+                name: teams-eventbus-channels
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}

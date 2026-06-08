@@ -238,6 +238,25 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
         logger.error("%s SearchByUetr: transaction store query failed: %s", source, ex)
         additional_data["transactionStoreError"] = str(ex)
 
+    # Fallback: bank-api SettlementTransactions (same store as TransferExecution track)
+    if kore_id is None:
+        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+                if resp.status_code == 200:
+                    data = resp.json()
+                    kore_id = data.get("koreId")
+                    core_status = data.get("status") or data.get("gpiStatus")
+                    kore_status = data.get("apoState") or "POSTED"
+                    amount = float(data["amount"]) if data.get("amount") is not None else None
+                    currency = data.get("currency")
+                    beneficiary_name = data.get("beneficiaryName")
+                    beneficiary_account = data.get("beneficiaryAccount")
+                    additional_data["bankApiTrack"] = data
+        except Exception as ex:
+            logger.warning("bank-api UETR track fallback failed for %s: %s", uetr, ex)
+
     # Query Graph API
     graph_data = await _query_graph_api(uetr)
     for k, v in graph_data.items():

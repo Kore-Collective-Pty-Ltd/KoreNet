@@ -33,6 +33,93 @@ interface AIResponse {
   reasoning?: string;
 }
 
+const VALID_RESPONSE_ITEM_ID = /^rs[_-]/i;
+
+export const sanitizeInputItems = (items: unknown): unknown => {
+  if (!Array.isArray(items)) {
+    return items;
+  }
+
+  return items.map((item) => {
+    if (!item || typeof item !== 'object') {
+      return item;
+    }
+
+    const inputItem = { ...(item as Record<string, unknown>) };
+    const rawId = inputItem.id;
+
+    if (typeof rawId === 'string') {
+      const normalizedId = rawId.trim();
+      if (!VALID_RESPONSE_ITEM_ID.test(normalizedId)) {
+        delete inputItem.id;
+      } else {
+        inputItem.id = normalizedId;
+      }
+    }
+
+    return inputItem;
+  });
+};
+
+export const sanitizeRequestPayload = (request: AIRequest, stream = false): Record<string, unknown> => {
+  const payload = {
+    ...request,
+    messages: Array.isArray(request.messages)
+      ? request.messages.map(({ role, content }) => ({ role, content }))
+      : [],
+    tools: request.tools || [
+      'kore-oracle',      // Price feeds and data services
+      'kore-router',      // Optimal payment routing with AI/ML
+      'kore-escrow',      // Smart contract escrow
+      'kore-ledger',      // Ledger search and posting
+      'kore-settlement',  // Settlement operations
+      'kore-treasury',    // Treasury management with ML forecasting
+      'stripe-webhook',   // Stripe integration
+      'wise-webhook',     // Wise integration
+      'kore-chain',       // Blockchain operations
+      'kore-vault',       // Vault operations
+      'kore-now',         // Real-time processing
+      'kore-orchestrator', // Cross-service orchestration
+      'approvals',        // Approval workflows
+      'krpt',             // KRPT token operations
+      'sentinel',         // Security monitoring
+      'benjii',           // Benjii command center
+      'koredex',          // Decentralized exchange
+      'koreup',           // KoreUp operations
+      'koreexchange',     // Exchange operations
+      'foundry',          // NVIDIA Foundry Toolkit integration
+      'koreid',           // KoreID identity management
+      'korepulse',        // KorePulse health monitoring
+      'korevalues',       // KoreValues valuation
+      'korecard',         // KoreCard operations
+      'treasury-ml',      // Treasury ML predictions
+      'ops-ai-triage',    // Ops AI triage and remediation
+      'korerouter-ai',    // KoreRouter AI suggestions
+      'nvidia-nim',       // NVIDIA NIM inference
+      'persona-engine'    // Persona-aware UI engine
+    ],
+    features: {
+      symbolic: true,           // Symbolic AI reasoning
+      orchestration: true,      // Multi-service orchestration
+      security: 'military',     // Military-grade security
+      integration: 'omniversal', // Full cross-integration
+      realtime: true,           // Real-time updates
+      audit: true               // Full audit trail
+    }
+  } as Record<string, unknown>;
+
+  const inputItems = sanitizeInputItems(payload.input);
+  if (inputItems !== undefined) {
+    payload.input = inputItems;
+  }
+
+  if (stream) {
+    payload.stream = true;
+  }
+
+  return payload;
+};
+
 class AIClient {
   private baseUrl: string;
   private token: string | null = null;
@@ -53,48 +140,7 @@ class AIClient {
           'Content-Type': 'application/json',
           ...(this.token && { 'Authorization': `Bearer ${this.token}` })
         },
-        body: JSON.stringify({
-          ...request,
-          tools: request.tools || [
-            'kore-oracle',      // Price feeds and data services
-            'kore-router',      // Optimal payment routing with AI/ML
-            'kore-escrow',      // Smart contract escrow
-            'kore-ledger',      // Ledger search and posting
-            'kore-settlement',  // Settlement operations
-            'kore-treasury',    // Treasury management with ML forecasting
-            'stripe-webhook',   // Stripe integration
-            'wise-webhook',     // Wise integration
-            'kore-chain',       // Blockchain operations
-            'kore-vault',       // Vault operations
-            'kore-now',         // Real-time processing
-            'kore-orchestrator', // Cross-service orchestration
-            'approvals',        // Approval workflows
-            'krpt',             // KRPT token operations
-            'sentinel',         // Security monitoring
-            'benjii',           // Benjii command center
-            'koredex',          // Decentralized exchange
-            'koreup',           // KoreUp operations
-            'koreexchange',     // Exchange operations
-            'foundry',          // NVIDIA AI Foundry integration
-            'koreid',           // KoreID identity management
-            'korepulse',        // KorePulse health monitoring
-            'korevalues',       // KoreValues valuation
-            'korecard',         // KoreCard operations
-            'treasury-ml',      // Treasury ML predictions
-            'ops-ai-triage',    // Ops AI triage and remediation
-            'korerouter-ai',    // KoreRouter AI suggestions
-            'nvidia-nim',       // NVIDIA NIM inference
-            'persona-engine'    // Persona-aware UI engine
-          ],
-          features: {
-            symbolic: true,           // Symbolic AI reasoning
-            orchestration: true,      // Multi-service orchestration
-            security: 'military',     // Military-grade security
-            integration: 'omniversal', // Full cross-integration
-            realtime: true,           // Real-time updates
-            audit: true               // Full audit trail
-          }
-        })
+        body: JSON.stringify(sanitizeRequestPayload(request))
       });
 
       if (!response.ok) {
@@ -119,26 +165,7 @@ class AIClient {
           'Content-Type': 'application/json',
           ...(this.token && { 'Authorization': `Bearer ${this.token}` })
         },
-        body: JSON.stringify({
-          ...request,
-          stream: true,
-          tools: request.tools || [
-            'kore-oracle', 'kore-router', 'kore-escrow', 'kore-ledger',
-            'kore-settlement', 'kore-treasury', 'stripe-webhook', 'wise-webhook',
-            'kore-chain', 'kore-vault', 'kore-now', 'kore-orchestrator',
-            'approvals', 'krpt', 'sentinel', 'benjii', 'koredex', 'koreup', 'koreexchange', 'foundry',
-            'koreid', 'korepulse', 'korevalues', 'korecard', 'swift', 'onekore',
-            'treasury-ml', 'ops-ai-triage', 'korerouter-ai', 'nvidia-nim', 'persona-engine'
-          ],
-          features: {
-            symbolic: true,
-            orchestration: true,
-            security: 'military',
-            integration: 'omniversal',
-            realtime: true,
-            audit: true
-          }
-        })
+        body: JSON.stringify(sanitizeRequestPayload(request, true))
       });
 
       if (!response.ok) {

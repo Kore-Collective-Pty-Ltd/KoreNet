@@ -1,16 +1,39 @@
 # -*- coding: utf-8 -*-
-"""Emergency payroll rail routing: SAMOS_RTGS (ZA local T+0) and SWIFT_MX (international)."""
+"""Emergency payroll rail routing: PASA (ZA node crossing) and SWIFT_MX (international)."""
 
 from __future__ import annotations
 
-import json
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
 
-# SA local ZAR payroll: RTGS settlement over SAMOS clearing network, T+0.
+
+def payroll_execution_dates() -> Dict[str, str]:
+    """Value and execution dates for payroll — always today (UTC calendar date)."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return {
+        "valueDate": today,
+        "executionDate": today,
+        "intrBkSttlmDt": today,
+        "settlementCycle": "T+0",
+    }
+
+
+def payroll_charge_instruction() -> Dict[str, Any]:
+    """Sender pays all charges; beneficiary receives full instructed amount."""
+    return {
+        "chargeBearer": "DEBT",
+        "feeBearer": "OUR",
+        "chargesPaidBy": "SENDER",
+        "senderPaysFullValue": True,
+    }
+
+# SA local ZAR payroll: PASA clearing for hub/corridor node crossing and domestic disbursement.
+RAIL_PASA = "PASA"
+# Legacy SAMOS RTGS path — explicit hint only; default ZA rail is PASA.
 RAIL_SAMOS_RTGS = "SAMOS_RTGS"
-# Legacy alias — same rail; retained for roster hints and backward-compatible imports.
-RAIL_PASA_199 = RAIL_SAMOS_RTGS
+# Backward-compatible alias used by batch refs and older evidence packs.
+RAIL_PASA_199 = RAIL_PASA
 RAIL_SWIFT_MX = "SWIFT_MX"
 RAIL_IBAN_AMD = "IBAN_AMD"
 ZA_COUNTRY_CODES = frozenset({"ZA", "ZAF", "SOUTH AFRICA", "SOUTH AFRICA REPUBLIC"})
@@ -19,7 +42,14 @@ _SSI_REF_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 def is_za_domestic_rail(rail: str) -> bool:
     """True when rail is the South African local payroll execution path."""
-    return str(rail or "").strip().upper() in {RAIL_SAMOS_RTGS, "PASA_199", "RTGS", "RTGS_SAMOS"}
+    return str(rail or "").strip().upper() in {
+        RAIL_PASA,
+        RAIL_SAMOS_RTGS,
+        "PASA_199",
+        "PASA_EFT",
+        "RTGS",
+        "RTGS_SAMOS",
+    }
 
 
 def _looks_like_ssi_ref(value: str) -> bool:
@@ -90,12 +120,10 @@ def is_south_african(emp: Dict[str, Any]) -> bool:
 
 
 def resolve_payroll_rail(emp: Dict[str, Any]) -> str:
-    """Resolve execution rail from roster hint, IBAN, or country."""
+    """Resolve execution rail from roster hint, currency, or country."""
     hint = str(emp.get("rail", "")).strip().upper().replace(".", "").replace(" ", "").replace("_", "")
     channel = str(emp.get("deliveryChannel", "")).strip().upper().replace("_", "")
     if hint in {"IBANAMD", "IBAN"} or channel == "IBANAMD":
-        return RAIL_IBAN_AMD
-    if employee_has_iban(emp):
         return RAIL_IBAN_AMD
     if str(emp.get("currency", "")).strip().upper() == "AMD":
         return RAIL_IBAN_AMD
@@ -106,14 +134,18 @@ def resolve_payroll_rail(emp: Dict[str, Any]) -> str:
         "SAMOS",
         "RTGS",
         "RTGSSAMOS",
+    }:
+        return RAIL_SAMOS_RTGS
+    if hint in {
         "PASA199",
         "PASA",
+        "PASAEFT",
         "EFT",
         "DOMESTIC",
         "ZA",
     }:
-        return RAIL_SAMOS_RTGS
-    return RAIL_SAMOS_RTGS if is_south_african(emp) else RAIL_SWIFT_MX
+        return RAIL_PASA
+    return RAIL_PASA if is_south_african(emp) else RAIL_SWIFT_MX
 
 
 def split_roster_by_rail(roster: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -138,6 +170,89 @@ def split_roster_by_channel(
     return za, intl, iban_amd
 
 
+def build_pasa_payload(
+    emp: Dict[str, Any],
+    batch_ref: str,
+    runbook_id: str,
+    *,
+    source_account: str,
+    source_holder: str,
+    source_ssi: str,
+    source_bic: str,
+    source_branch: str = "250655",
+    crossing_type: str = "INTER_BANK",
+) -> Dict[str, Any]:
+    """Build PASA node-desk payload for SA domestic / hub-corridor crossing."""
+    bid = str(emp.get("beneficiaryId", ""))
+    dest_bic = str(emp.get("bic") or "").strip()
+    dates = payroll_execution_dates()
+    return {
+        **dates,
+        **payroll_charge_instruction(),
+        "amount": float(emp.get("amount", 0)),
+        "currency": "ZAR",
+        "transferType": "PASA_EFT",
+        "paymentType": "PASA",
+        "settlementMethod": "PASA",
+        "clearingSystem": "PASA",
+        "network": "PASA",
+        "rail": RAIL_PASA,
+        "crossingType": crossing_type,
+        "sourceBankBic": source_bic,
+        "sourceAccountNumber": source_account,
+        "sourceAccountHolder": source_holder,
+        "sourceBankName": "First National Bank",
+        "sourceSwiftCode": source_bic,
+        "sourceBranchCode": source_branch,
+        "sourceSsiRef": source_ssi,
+        "destinationAccountNumber": emp.get("destinationAccountNumber"),
+        "destinationAccountHolder": emp.get("destinationAccountHolder") or bid,
+        "destinationBankName": emp.get("destinationBankName") or "Beneficiary Bank",
+        "destinationSwiftCode": dest_bic,
+        "destinationBankBic": dest_bic,
+        "destinationBranchCode": emp.get("destinationBranchCode") or emp.get("bankBranch"),
+        "ownReference": runbook_id,
+        "recipientReference": f"PAYROLL-PASA-{bid}",
+        "batchReference": batch_ref,
+        "orchestratorWorkflowId": runbook_id,
+        "koreId": f"EPR-{runbook_id}-{bid}",
+        "uetr": str(emp.get("uetr") or uuid.uuid4()),
+        "messageId": f"PASA-{batch_ref}-{bid}",
+    }
+
+
+def build_hub_to_corridor_pasa_payload(
+    *,
+    runbook_id: str,
+    settlement_id: str,
+    amount_zar: float,
+    sender_bic: str,
+    receiver_bic: str,
+    source_account: str = "",
+    destination_account: str = "",
+) -> Dict[str, Any]:
+    """PASA crossing payload for FNB hub -> Standard Bank corridor prefund."""
+    dates = payroll_execution_dates()
+    return {
+        **dates,
+        **payroll_charge_instruction(),
+        "koreId": settlement_id or runbook_id,
+        "uetr": runbook_id,
+        "amount": float(amount_zar),
+        "currency": "ZAR",
+        "rail": RAIL_PASA,
+        "transferType": "PASA_EFT",
+        "crossingType": "HUB_TO_CORRIDOR",
+        "sourceBankBic": sender_bic,
+        "destinationBankBic": receiver_bic,
+        "sourceAccountNumber": source_account,
+        "destinationAccountNumber": destination_account,
+        "ownReference": runbook_id,
+        "batchReference": f"PASA-HUB-{runbook_id}",
+        "messageId": f"PASA-HUB-{settlement_id or runbook_id}",
+    }
+
+
 def build_samos_rtgs_payload(
     emp: Dict[str, Any],
     batch_ref: str,
@@ -152,12 +267,14 @@ def build_samos_rtgs_payload(
     """Build RTGS-over-SAMOS T+0 payload for local ZAR payroll disbursement."""
     bid = str(emp.get("beneficiaryId", ""))
     dest_bic = str(emp.get("bic") or "").strip()
+    dates = payroll_execution_dates()
     return {
+        **dates,
+        **payroll_charge_instruction(),
         "amount": float(emp.get("amount", 0)),
         "currency": "ZAR",
         "transferType": "RTGS",
         "paymentType": "RTGS",
-        "settlementCycle": "T+0",
         "settlementMethod": "RTGS",
         "clearingSystem": "SAMOS",
         "network": "SAMOS",
@@ -179,7 +296,6 @@ def build_samos_rtgs_payload(
         "recipientReference": f"PAYROLL-RTGS-{bid}",
         "batchReference": batch_ref,
         "orchestratorWorkflowId": runbook_id,
-        "valueDate": "T+0",
     }
 
 
@@ -194,8 +310,8 @@ def build_pasa_199_payload(
     source_bic: str,
     source_branch: str = "250655",
 ) -> Dict[str, Any]:
-    """Backward-compatible alias for build_samos_rtgs_payload."""
-    return build_samos_rtgs_payload(
+    """Backward-compatible alias for build_pasa_payload."""
+    return build_pasa_payload(
         emp,
         batch_ref,
         runbook_id,
@@ -264,7 +380,11 @@ def build_swift_mx_payload(
         emp, source_account_number=source_account_number, source_ssi=source_ssi
     )
     to_acct = resolve_payroll_destination_account(emp)
+    dates = payroll_execution_dates()
     return {
+        **dates,
+        **payroll_charge_instruction(),
+        "ChrgBr": "DEBT",
         "koreId": kore_id,
         "uetr": uetr,
         "amount": float(emp.get("amount", 0)),

@@ -37,7 +37,7 @@ TRANSFER_AMOUNT = 49_000_000
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
         raise RuntimeError(
             "Production enforcement: token is required. "

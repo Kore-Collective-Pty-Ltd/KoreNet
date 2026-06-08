@@ -32,7 +32,7 @@ spec:
       containers:
         - name: mcp-eventbus
           # IMAGE: Set by deploy workflow â€” e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
-          image: "korenetsacr.azurecr.io/mcp/eventbus:1.2.0"
+          image: "korenetsacr.azurecr.io/mcp/eventbus:mcp-session-fix-20260528210504"
           imagePullPolicy: Always
 
           ports:
@@ -43,6 +43,25 @@ spec:
           envFrom:
             - configMapRef:
                 name: mcp-common-config
+            - configMapRef:
+                name: teams-eventbus-channels
+
+          env:
+            - name: TEAMS_TEAM_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: teams-eventbus-channels
+                  key: TEAMS_TEAM_ID
+            - name: TEAMS_EVENTBUS_CHANNEL_MAP
+              valueFrom:
+                configMapKeyRef:
+                  name: teams-eventbus-channels
+                  key: channel-map.json
+            - name: TEAMS_EVENTBUS_TOPIC_CHANNEL_MAP
+              valueFrom:
+                configMapKeyRef:
+                  name: teams-eventbus-channels
+                  key: topic-channel-map.json
 
           securityContext:
             allowPrivilegeEscalation: false

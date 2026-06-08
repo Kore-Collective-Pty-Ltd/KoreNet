@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
 LICK_HMAC_SECRET = _lick_shim()
 if not LICK_HMAC_SECRET:

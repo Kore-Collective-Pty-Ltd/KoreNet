@@ -185,7 +185,7 @@ def generate_lick_signature(body: str, timestamp: str, hmac_key: bytes) -> str:
 def get_korenet_prod_token() -> str:
     """Get KoreNet production JWT token"""
     # Try environment variable first
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+    token = (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")) or os.getenv(
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if token:

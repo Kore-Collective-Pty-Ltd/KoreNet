@@ -7,8 +7,8 @@
 |----------|-------|
 | **Key Vault Name** | `koreconfigsa` |
 | **Key Vault URI** | `https://koreconfigsa.vault.azure.net/` |
-| **Secret Name** | `SERVICEBUS-CONNECTION-STRING` |
-| **Environment Variable** | `SERVICEBUS_CONNECTION_STRING` |
+| **Secret Name** | `SERVICEBUS-CONNECTION-STRING` (compat: `SERVICE-BUS-CONNECTION-STRING`) |
+| **Environment Variable** | `SERVICEBUS_CONNECTION_STRING` and `SERVICE_BUS_CONNECTION_STRING` |
 | **Tier** | Premium |
 
 ## 📋 Quick Setup
@@ -22,7 +22,7 @@ cd c:\Code\KoreNet\KoreNet\config
 The script will:
 - ✅ Authenticate with Azure
 - ✅ Retrieve Service Bus connection string (or accept manual entry)
-- ✅ Store in `koreconfigsa` Key Vault as `SERVICEBUS-CONNECTION-STRING`
+- ✅ Store in `koreconfigsa` Key Vault as `SERVICEBUS-CONNECTION-STRING` and `SERVICE-BUS-CONNECTION-STRING`
 - ✅ Validate storage
 
 ### 2. Application Configuration Reference
@@ -45,6 +45,7 @@ Add application setting in Azure App Service:
 | Name | Value |
 |------|-------|
 | `SERVICEBUS_CONNECTION_STRING` | `@Microsoft.KeyVault(VaultName=koreconfigsa;SecretName=SERVICEBUS-CONNECTION-STRING)` |
+| `SERVICE_BUS_CONNECTION_STRING` | `@Microsoft.KeyVault(VaultName=koreconfigsa;SecretName=SERVICE-BUS-CONNECTION-STRING)` |
 
 ### 4. Managed Identity Access
 
@@ -206,7 +207,8 @@ AzureMetrics
 ### Connection Issues
 1. **Verify secret exists**:
    ```bash
-   az keyvault secret show --vault-name koreconfigsa --name SERVICEBUS-CONNECTION-STRING
+  az keyvault secret show --vault-name koreconfigsa --name SERVICEBUS-CONNECTION-STRING
+  az keyvault secret show --vault-name koreconfigsa --name SERVICE-BUS-CONNECTION-STRING
    ```
 
 2. **Check managed identity**:

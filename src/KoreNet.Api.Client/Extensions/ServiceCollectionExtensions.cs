@@ -6,6 +6,11 @@ using Microsoft.Extensions.Logging;
 using KoreNet.Configuration;
 using KoreNet.Services;
 using KoreNet.HealthChecks;
+using KoreNet.Api.Client.Abstractions;
+using KoreNet.Api.Client.Configuration;
+using KoreNet.Api.Client.Services;
+using KoreNet.Api.Client.Whitelist;
+using KoreNet.Api.Client.Providers;
 
 namespace KoreNet.Extensions
 {
@@ -51,6 +56,33 @@ namespace KoreNet.Extensions
             // Register health check services
             services.AddHealthChecks()
                 .AddCheck<KoreNetHealthCheck>("korenet-apis");
+
+            return services;
+        }
+
+        /// <summary>
+        /// Registers the sovereign LICK USDT extraction client, whitelist, and default provider stubs.
+        /// </summary>
+        public static IServiceCollection AddLickExtractionClient(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            services.Configure<LickExtractionClientOptions>(
+                configuration.GetSection(LickExtractionClientOptions.SectionName));
+
+            services.Configure<LickExtractionProviderOptions>(
+                configuration.GetSection(LickExtractionProviderOptions.SectionName));
+
+            services.AddSingleton<IWhitelistService, ConfiguredWhitelistService>();
+            services.AddSingleton<IJwtProvider, EnvironmentVariableJwtProvider>();
+            services.AddSingleton<ILickEnvelopeProvider, SovereignLickEnvelopeProvider>();
+
+            services.AddHttpClient<ILickExtractionClient, LickExtractionClient>((sp, client) =>
+            {
+                var options = sp.GetRequiredService<IOptions<LickExtractionClientOptions>>().Value;
+                client.Timeout = TimeSpan.FromSeconds(options.RequestTimeoutSeconds);
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            });
 
             return services;
         }
