@@ -462,13 +462,6 @@ def check_mtls_cert() -> str | None:
                 email = part.split("=", 1)[1].strip().lower()
                 if "@" in email and email_authorized(email):
                     return email
-        if "korenet" in dn.lower():
-            return AUTHORIZED_EMAILS[0]
-
-    if cert and "korenet" in cert.lower():
-        return AUTHORIZED_EMAILS[0]
-    if fwd and ("banking" in fwd.lower() or "korenet" in fwd.lower()):
-        return AUTHORIZED_EMAILS[0]
     return None
 
 
@@ -511,13 +504,19 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                  path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 2. IP whitelist
+        # 2. IP whitelist — network gate only; identity must come from session/JWT header.
         if check_ip_whitelist():
-            request.user_email  = AUTHORIZED_EMAILS[0]  # type: ignore[attr-defined]
-            request.auth_method = "ip_whitelist"         # type: ignore[attr-defined]
-            slog("info", "auth_ok", method="ip_whitelist", ip=_client_ip(),
-                 path=request.path, correlation_id=correlation_id)
-            return f(*args, **kwargs)
+            override_email = (
+                request.headers.get("X-Banking-User-Email")
+                or request.headers.get("X-KoreNet-User-Email")
+                or ""
+            ).strip().lower()
+            if override_email and email_authorized(override_email):
+                request.user_email = override_email  # type: ignore[attr-defined]
+                request.auth_method = "ip_whitelist"  # type: ignore[attr-defined]
+                slog("info", "auth_ok", method="ip_whitelist", email=override_email,
+                     path=request.path, correlation_id=correlation_id)
+                return f(*args, **kwargs)
 
         # 3. JWT (cookie or Bearer header)
         token = request.cookies.get("banking_token", "")
@@ -549,6 +548,71 @@ def require_auth(f):  # type: ignore[no-untyped-def]
         return redirect(f"/auth/login?next={request.path}")
 
     return decorated
+
+
+def _select_koreone_card(card_list: list, email: str) -> dict | None:
+    if not card_list:
+        return None
+    email_norm = email.strip().lower()
+    email_local = email_norm.split("@", 1)[0]
+
+    def _holder_matches(card: dict) -> bool:
+        holder = str(card.get("holder_name") or card.get("account_name") or "").lower()
+        card_email = str(card.get("cardholder_email") or card.get("email") or "").lower()
+        if card_email and card_email == email_norm:
+            return True
+        if card_email and card_email == email_norm.replace("@korenet.cloud", "@korecollective.co.za"):
+            return True
+        if email_local and holder and email_local in holder:
+            return True
+        return False
+
+    def _is_koreone(card: dict) -> bool:
+        blob = " ".join(
+            str(card.get(k, "") or "")
+            for k in ("network", "card_type", "card_brand", "holder_name", "id")
+        ).lower()
+        return "koreone" in blob
+
+    owned = [c for c in card_list if _holder_matches(c)]
+    if owned:
+        for card in owned:
+            if _is_koreone(card):
+                return card
+        return owned[0]
+
+    for card in card_list:
+        if _is_koreone(card):
+            return card
+    for card in card_list:
+        if (card.get("card_type") or "").lower() == "virtual_card":
+            return card
+    return card_list[0] if len(card_list) == 1 else None
+
+
+def _normalize_card_for_display(card: dict | None) -> dict | None:
+    if not card:
+        return None
+    status = str(card.get("status") or card.get("card_status") or "pending").lower()
+    if status in {"initialized", "activated"}:
+        status = "active"
+    network = card.get("network") or card.get("card_brand") or "Mastercard"
+    card_type = card.get("card_type") or "KoreOne Black Infinite"
+    if "koreone" in str(network).lower():
+        card_type = "KoreOne Black Infinite"
+    credit_limit = card.get("credit_limit")
+    available = card.get("available_credit")
+    return {
+        **card,
+        "status": status,
+        "network": network,
+        "card_type": card_type,
+        "credit_limit": credit_limit if credit_limit not in (None, 0, "0") else "Unlimited",
+        "available_credit": available if available not in (None, 0, "0") else "Unlimited",
+        "expiry": card.get("expiry") or "—",
+        "masked_number": card.get("masked_number") or "•••• •••• •••• ••••",
+        "holder_name": card.get("holder_name") or card.get("account_name"),
+    }
 
 
 def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
@@ -1476,19 +1540,13 @@ def cards():
     except KoreNetAPIError as exc:
         return _api_error(exc)
     card_list = data.get("cards", data.get("items", []))
-    selected = None
-    for c in card_list:
-        if (c.get("card_type") or "").lower() == "virtual_card":
-            selected = c
-            break
-    if selected is None and card_list:
-        selected = card_list[0]
+    selected = _select_koreone_card(card_list, email)
     return render_template_string(
         CARDS_TEMPLATE,
         active="cards",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        card=selected,
+        card=_normalize_card_for_display(selected),
     )
 
 

@@ -907,13 +907,13 @@ namespace KoreNet.API.Handlers
                         $"Vault balance {vaultBalance} is insufficient for transfer amount {amount}");
                 }
 
-                var treasuryAddress = command.TreasuryAddress
-                    ?? await _blockchainService.ResolveTreasuryEthereumAddressAsync();
-                if (string.IsNullOrWhiteSpace(treasuryAddress)
-                    || !treasuryAddress.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
-                    || treasuryAddress.Length != 42)
+                var fundingDestination = ResolveWhitelistedFundingAddress(
+                    command.DestinationAddress ?? command.TreasuryAddress);
+                if (string.IsNullOrWhiteSpace(fundingDestination)
+                    || !fundingDestination.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    || fundingDestination.Length != 42)
                 {
-                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Treasury Ethereum address is not configured");
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Whitelisted USDT funding address is not configured");
                 }
 
                 await _vaultHandler.UpdateBalanceAsync(vaultId, -amount);
@@ -923,7 +923,7 @@ namespace KoreNet.API.Handlers
                 {
                     var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
 
-                    var payout = await TryFundTreasuryOnChainAsync(amount, treasuryAddress, vaultId, asset);
+                    var payout = await ExecuteOvexVaultFundingAsync(amount, fundingDestination, vaultId, asset);
                     if (!payout.Success)
                     {
                         await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
@@ -937,7 +937,8 @@ namespace KoreNet.API.Handlers
                         vaultId,
                         amount,
                         asset,
-                        treasuryAddress,
+                        destinationAddress = fundingDestination,
+                        fundingProvider = "ovex",
                         payoutRoute = payout.Network,
                         extractionResult,
                         blockchainTxId = payout.TransactionId,
@@ -954,9 +955,9 @@ namespace KoreNet.API.Handlers
                         Success = true,
                         TransferId = transferId,
                         BlockchainTxId = payout.TransactionId,
-                        ExternalAddress = treasuryAddress,
+                        ExternalAddress = fundingDestination,
                         ExtractionResult = extractionResult,
-                        Message = $"Treasury funded from vault via {payout.Network}"
+                        Message = "Vault funded whitelisted wallet via OVEX"
                     };
                 }
                 catch (Exception ex)
@@ -976,13 +977,25 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        private async Task<BlockchainTransactionResult> TryFundTreasuryOnChainAsync(
+        private string? ResolveWhitelistedFundingAddress(string? requestedAddress)
+        {
+            if (!string.IsNullOrWhiteSpace(requestedAddress))
+            {
+                return requestedAddress.Trim();
+            }
+
+            return _configuration["Treasury:WhitelistedUsdtFundingAddress"]
+                ?? _configuration["LickExtraction:DefaultDestinationAddress"]
+                ?? _configuration["Blockchain:Ovex:DefaultFundingAddress"];
+        }
+
+        private async Task<BlockchainTransactionResult> ExecuteOvexVaultFundingAsync(
             double amount,
-            string treasuryAddress,
+            string destinationAddress,
             string vaultId,
             string asset)
         {
-            var ovex = await _blockchainService.CreateOvexErc20TransferAsync(asset, amount, treasuryAddress);
+            var ovex = await _blockchainService.CreateOvexErc20TransferAsync(asset, amount, destinationAddress);
             if (ovex.Success)
             {
                 return ovex;
@@ -992,54 +1005,12 @@ namespace KoreNet.API.Handlers
             {
                 vaultId,
                 amount,
-                treasuryAddress,
+                destinationAddress,
+                fundingProvider = "ovex",
                 error = ovex.Error
             });
 
-            var krakenService = _serviceProvider.GetService<IKrakenService>();
-            if (krakenService != null)
-            {
-                try
-                {
-                    var withdrawalKey = _configuration["Kraken:TreasuryWithdrawalKey"]
-                        ?? _configuration["Kraken:WithdrawalKey"]
-                        ?? "Ak";
-                    var krakenResult = await krakenService.WithdrawAsync(asset, withdrawalKey, (decimal)amount);
-                    if (krakenResult.Status is "pending" or "closed" or "success")
-                    {
-                        await _auditTrail.LogAsync("FundTreasuryKrakenWithdrawInitiated", new
-                        {
-                            vaultId,
-                            amount,
-                            treasuryAddress,
-                            withdrawalKey,
-                            krakenTxId = krakenResult.TxId
-                        });
-
-                        return new BlockchainTransactionResult
-                        {
-                            Success = true,
-                            TransactionId = krakenResult.TxId,
-                            Network = "kraken_withdrawal",
-                            ToAddress = treasuryAddress,
-                            Amount = amount,
-                            Currency = asset
-                        };
-                    }
-                }
-                catch (Exception ex)
-                {
-                    await _auditTrail.LogAsync("FundTreasuryKrakenAttemptFailed", new
-                    {
-                        vaultId,
-                        amount,
-                        treasuryAddress,
-                        error = ex.Message
-                    });
-                }
-            }
-
-            return await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, treasuryAddress);
+            return ovex;
         }
 
         private async Task<TransferResult> FailFundTreasuryAsync(string transferId, string vaultId, double amount, string error)
@@ -1051,38 +1022,30 @@ namespace KoreNet.API.Handlers
 
         private async Task<BlockchainTransactionResult> TryExecuteUsdtErc20PayoutAsync(double amount, string toAddress)
         {
-            var direct = await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, toAddress);
-            if (direct.Success)
-            {
-                return direct;
-            }
-
-            var shouldFallback = direct.Error?.Contains("insufficient", StringComparison.OrdinalIgnoreCase) == true
-                || direct.Error?.Contains("balance", StringComparison.OrdinalIgnoreCase) == true;
-
-            if (!shouldFallback)
-            {
-                return direct;
-            }
-
-            await _auditTrail.LogAsync("UsdtErc20DirectPayoutFallbackToOvex", new
-            {
-                amount,
-                toAddress,
-                directError = direct.Error,
-                timestamp = DateTime.UtcNow
-            });
-
             var ovex = await _blockchainService.CreateOvexErc20TransferAsync("USDT", amount, toAddress);
             if (ovex.Success)
             {
                 return ovex;
             }
 
+            await _auditTrail.LogAsync("UsdtErc20OvexPayoutAttemptFailed", new
+            {
+                amount,
+                toAddress,
+                ovexError = ovex.Error,
+                timestamp = DateTime.UtcNow
+            });
+
+            var direct = await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, toAddress);
+            if (direct.Success)
+            {
+                return direct;
+            }
+
             return new BlockchainTransactionResult
             {
                 Success = false,
-                Error = $"Direct payout failed: {direct.Error}; OVEX fallback failed: {ovex.Error}",
+                Error = $"OVEX payout failed: {ovex.Error}; Direct payout failed: {direct.Error}",
                 TransactionId = string.Empty
             };
         }

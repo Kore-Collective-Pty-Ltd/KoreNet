@@ -11,7 +11,9 @@ param(
     [Parameter(Mandatory)]
     [string[]]$Agents,
     [string[]]$UserPrincipalName = @('bryan@korenet.cloud'),
-    [string]$NewVersion = '80.0.5'
+    [string]$NewVersion = '80.0.5',
+    [switch]$SkipPublish,
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,22 +30,26 @@ $moduleDir = Join-Path $root 'MSTeamsNotification.Module'
 
 Write-Host "`n=== Publish + enable: $($Agents -join ', ') ===" -ForegroundColor Cyan
 
-foreach ($slug in $Agents) {
-    Write-Host "`n[build] $slug" -ForegroundColor Yellow
-    Push-Location $moduleDir
-    try {
-        & (Join-Path $moduleDir 'Build-AgentManifests.ps1') -Agent $slug -NewVersion $NewVersion
-        if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build failed for $slug" }
-    } finally { Pop-Location }
+if (-not $SkipBuild) {
+    foreach ($slug in $Agents) {
+        Write-Host "`n[build] $slug" -ForegroundColor Yellow
+        Push-Location $moduleDir
+        try {
+            & (Join-Path $moduleDir 'Build-AgentManifests.ps1') -Agent $slug -NewVersion $NewVersion
+            if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Build failed for $slug" }
+        } finally { Pop-Location }
+    }
 }
 
 & (Join-Path $PSScriptRoot 'Connect-FleetGraphSession.ps1') -Mode Full
 
-foreach ($slug in $Agents) {
-    Write-Host "`n[publish] $slug" -ForegroundColor Yellow
-    & (Join-Path $PSScriptRoot 'Deploy-TeamsFleetToTenant.ps1') -SkipBuild -CopilotProduction -Agent $slug
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "  [WARN] Catalog publish failed for $slug - trying enable if already in catalog." -ForegroundColor Yellow
+if (-not $SkipPublish) {
+    foreach ($slug in $Agents) {
+        Write-Host "`n[publish] $slug" -ForegroundColor Yellow
+        & (Join-Path $PSScriptRoot 'Deploy-TeamsFleetToTenant.ps1') -SkipBuild -CopilotProduction -Agent $slug
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "  [WARN] Catalog publish failed for $slug - trying enable if already in catalog." -ForegroundColor Yellow
+        }
     }
 }
 

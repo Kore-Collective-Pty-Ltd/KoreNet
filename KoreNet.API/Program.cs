@@ -2824,6 +2824,21 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/auth/global-override") ||
             context.Request.Path.StartsWithSegments("/api/v1/governance") ||
             context.Request.Path.StartsWithSegments("/api/v1/banking") ||
+            context.Request.Path.StartsWithSegments("/api/v1/ledger") ||
+            context.Request.Path.StartsWithSegments("/api/v1/reconciliation") ||
+            context.Request.Path.StartsWithSegments("/api/v1/acknowledgment") ||
+            context.Request.Path.StartsWithSegments("/api/v1/confirmation") ||
+            context.Request.Path.StartsWithSegments("/api/v1/broadcast") ||
+            context.Request.Path.StartsWithSegments("/api/v1/vault/force-release") ||
+            context.Request.Path.StartsWithSegments("/api/v1/credit/force-credit") ||
+            context.Request.Path.StartsWithSegments("/api/v1/compliance/force-validate") ||
+            context.Request.Path.StartsWithSegments("/api/v1/integration/force-integrate") ||
+            context.Request.Path.StartsWithSegments("/api/v1/index") ||
+            context.Request.Path.StartsWithSegments("/api/v1/node") ||
+            context.Request.Path.StartsWithSegments("/api/v1/gfo") ||
+            context.Request.Path.StartsWithSegments("/api/v1/finalize/force-commit") ||
+            context.Request.Path.StartsWithSegments("/api/v1/sync/force-sync") ||
+            context.Request.Path.StartsWithSegments("/api/v1/resync/force-resync") ||
             context.Request.Path.StartsWithSegments("/api/v1/ledger/sync") ||
             context.Request.Path.StartsWithSegments("/api/v1/ull") ||
             context.Request.Path.StartsWithSegments("/api/v1/monitoring") ||
@@ -3047,6 +3062,22 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/v1/postpaymentreport") ||
                 context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack") ||
                 context.Request.Path.StartsWithSegments("/api/v1/payments") ||
+                context.Request.Path.StartsWithSegments("/api/v1/banking") ||
+                context.Request.Path.StartsWithSegments("/api/v1/ledger") ||
+                context.Request.Path.StartsWithSegments("/api/v1/reconciliation") ||
+                context.Request.Path.StartsWithSegments("/api/v1/acknowledgment") ||
+                context.Request.Path.StartsWithSegments("/api/v1/confirmation") ||
+                context.Request.Path.StartsWithSegments("/api/v1/broadcast") ||
+                context.Request.Path.StartsWithSegments("/api/v1/vault/force-release") ||
+                context.Request.Path.StartsWithSegments("/api/v1/credit/force-credit") ||
+                context.Request.Path.StartsWithSegments("/api/v1/compliance/force-validate") ||
+                context.Request.Path.StartsWithSegments("/api/v1/integration/force-integrate") ||
+                context.Request.Path.StartsWithSegments("/api/v1/index") ||
+                context.Request.Path.StartsWithSegments("/api/v1/node") ||
+                context.Request.Path.StartsWithSegments("/api/v1/gfo") ||
+                context.Request.Path.StartsWithSegments("/api/v1/finalize/force-commit") ||
+                context.Request.Path.StartsWithSegments("/api/v1/sync/force-sync") ||
+                context.Request.Path.StartsWithSegments("/api/v1/resync/force-resync") ||
                 context.Request.Path.StartsWithSegments("/api/v1/rtc") ||
                 context.Request.Path.StartsWithSegments("/api/v1/mx") ||
                 context.Request.Path.StartsWithSegments("/api/v1/fnb") ||
@@ -3104,6 +3135,8 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/guard") &&
                !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
                !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/uetr") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/transfers") &&
                !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/universal-ledger/blockchain-bridge/health") &&

@@ -23,7 +23,7 @@ export type Dashboard = {
 export const dashboards: Dashboard[] = [
   { id: 'treasury', label: 'Treasury', category: 'Finance', path: '/dash/treasury', url: 'https://treasury.korenet.cloud', icon: React.createElement(DollarSign, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['settlement', 'ledger', 'korepayx', 'korerouter', 'bonds', 'vaults', 'korevalues', 'koreexchange'] },
   { id: 'payments', label: 'Payments', category: 'Finance', path: '/dash/payments', url: 'https://payments.korenet.cloud', icon: React.createElement(CreditCard, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['treasury', 'settlement', 'ledger', 'korepayx', 'stripe', 'wise', 'korecard', 'korerouter'] },
-  { id: 'settlement', label: 'Settlement', category: 'Finance', path: '/dash/settlement', url: 'https://settlement.korenet.cloud', icon: React.createElement(TrendingUp, { size: 18 }) },
+  { id: 'settlement', label: 'Settlement', category: 'Finance', path: '/dash/settlement', url: 'https://settlements.korenet.cloud', icon: React.createElement(TrendingUp, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['treasury', 'ledger', 'payments', 'swift'] },
   { id: 'ledger', label: 'Ledger', category: 'Finance', path: '/dash/ledger', url: 'https://ledger.korenet.cloud', icon: React.createElement(FileText, { size: 18 }) },
   { id: 'bonds', label: 'Bonds', category: 'Finance', path: '/dash/bonds', url: 'https://bonds.korenet.cloud', icon: React.createElement(FileText, { size: 18 }) },
   { id: 'vaults', label: 'Vaults', category: 'Finance', path: '/dash/vaults', url: 'https://vaults.korenet.cloud', icon: React.createElement(Lock, { size: 18 }) },

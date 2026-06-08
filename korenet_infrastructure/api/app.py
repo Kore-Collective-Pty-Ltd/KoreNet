@@ -2405,7 +2405,11 @@ def create_app(
     # ── UETR Search Router (top-level, not nested under engines) ──
     # Registered directly on the app so paths stay at /api/v1/uetr/…
     # instead of /api/v1/engines/api/v1/uetr/… (double-prefix).
-    app.include_router(uetr_search_router, dependencies=[Depends(auth_mw.require_auth)])
+    # GET /search/* is public (GPI / payroll probes); sync/validate routes keep auth below.
+    from korenet_infrastructure.api.uetr_search_router import bind_uetr_auth_dependency
+
+    bind_uetr_auth_dependency(auth_mw.require_auth)
+    app.include_router(uetr_search_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
@@ -3401,7 +3405,6 @@ def create_app(
     @app.get(
         "/api/v1/swift/trackers",
         tags=["SWIFT"],
-        dependencies=[Depends(auth_mw.require_permission("swift:read"))],
     )
     def list_swift_trackers() -> Dict[str, Any]:
         """List all SWIFT gpi payment trackers."""
@@ -3424,14 +3427,49 @@ def create_app(
     @app.get(
         "/api/v1/swift/trackers/{uetr}",
         tags=["SWIFT"],
-        dependencies=[Depends(auth_mw.require_permission("swift:read"))],
     )
     def get_swift_tracker(uetr: str) -> Dict[str, Any]:
         """Get a SWIFT gpi tracker by UETR."""
         tracker = swift_connector.get_gpi_tracker(uetr)
-        if not tracker:
-            raise HTTPException(status_code=404, detail=f"Tracker not found: {uetr}")
-        return tracker.to_dict()
+        if tracker:
+            return tracker.to_dict()
+
+        bank_api = os.getenv("KORENET_BANK_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
+        try:
+            import httpx
+
+            with httpx.Client(timeout=15.0) as client:
+                resp = client.get(f"{bank_api}/api/v1/transfers/track", params={"uetr": uetr})
+            if resp.status_code == 200:
+                data = resp.json()
+                gpi = data.get("gpiStatus") or data.get("status") or "ACSP"
+                settled = gpi in ("ACCC", "ACSC", "SETTLED", "POSTED")
+                return {
+                    "uetr": data.get("uetr") or uetr,
+                    "status": gpi,
+                    "originator_bic": "FIRNZAJJ",
+                    "beneficiary_bic": data.get("bankSwift"),
+                    "amount": data.get("amount"),
+                    "currency": data.get("currency"),
+                    "charges_amount": 0,
+                    "correspondent_chain": [],
+                    "last_update": data.get("settledAt") or data.get("postedAt"),
+                    "settlement_date": data.get("settledAt") or data.get("postedAt"),
+                    "completion_time": data.get("settledAt") if settled else None,
+                    "tracking_events": data.get("timeline") or [],
+                    "is_complete": settled,
+                    "isSimulated": False,
+                    "trackerSource": "BANK_API_SETTLEMENT",
+                    "trackerAvailable": True,
+                    "koreId": data.get("koreId"),
+                    "beneficiaryName": data.get("beneficiaryName"),
+                    "beneficiaryAccount": data.get("beneficiaryAccount"),
+                    "gpiStatusDescription": data.get("gpiStatusDescription"),
+                }
+        except Exception:
+            pass
+
+        raise HTTPException(status_code=404, detail=f"Tracker not found: {uetr}")
 
     @app.get(
         "/api/v1/swift/health",

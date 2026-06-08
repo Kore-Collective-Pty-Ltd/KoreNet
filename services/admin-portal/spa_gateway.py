@@ -1,5 +1,5 @@
 """
-Admin Portal SPA gateway  serves the React build and M365 OAuth via korenet_auth.
+Admin Portal SPA gateway - serves the React build and M365 OAuth via korenet_auth.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ JWT_ISSUER = os.environ.get("JWT_ISSUER", "korenet-admin-portal")
 JWT_AUDIENCE = os.environ.get("JWT_AUDIENCE", "korenet-admin")
 
 app = Flask(__name__)
-register_auth(app, service_name="Admin Portal  adminportal.korenet.cloud")
+register_auth(app, service_name="Admin Portal - adminportal.korenet.cloud")
 
 
 def _mint_admin_jwt(user: dict) -> str:

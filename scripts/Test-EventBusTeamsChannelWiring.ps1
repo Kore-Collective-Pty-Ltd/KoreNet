@@ -88,9 +88,34 @@ if (Test-Path $wiringPath) {
     $secretCount = @($wiring.secretMap.PSObject.Properties).Count
     if ($secretCount -ge 54) { Pass "wiring secretMap ($secretCount keys)" }
     else { Fail "wiring secretMap incomplete ($secretCount keys, expected >= 54)" }
+
+    $topicMap = $wiring.channelMap.topicChannelMap
+    $requiredTopics = @(
+        'treasury-events', 'governance-events', 'audit-events', 'sentinel-alerts',
+        'korenet-payment-errors', 'vault-events', 'agent-fleet-events'
+    )
+    foreach ($topic in $requiredTopics) {
+        if ($topicMap.PSObject.Properties.Name -contains $topic) {
+            Pass "topic map contains $topic"
+        } else {
+            Fail "topic map missing $topic (update infra/teams/eventbus-channels.json and re-sync)"
+        }
+    }
+
+    $catalogPath = Join-Path $Root 'infra\teams\eventbus-channels.json'
+    if (Test-Path $catalogPath) {
+        $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
+        $catalogTopics = @($catalog.channels | ForEach-Object { $_.eventbusTopics } | Where-Object { $_ } | Select-Object -Unique)
+        $unmapped = @($catalogTopics | Where-Object { $topicMap.PSObject.Properties.Name -notcontains $_ })
+        if ($unmapped.Count -eq 0) {
+            Pass "all $($catalogTopics.Count) catalog EventBus topics mapped"
+        } else {
+            Fail "$($unmapped.Count) catalog topics unmapped: $($unmapped -join ', ')"
+        }
+    }
 }
 else {
-    Fail "Missing $wiringPath ù run Sync-EventBusTeamsChannelWiring.ps1"
+    Fail "Missing $wiringPath - run Sync-EventBusTeamsChannelWiring.ps1"
 }
 
 Write-Host ""

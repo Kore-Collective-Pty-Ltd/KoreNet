@@ -30,7 +30,7 @@ param(
     [string]$KeyVaultName = 'koreconfigsa',
     [switch]$PushKeyVault,
     [switch]$ApplyKubectl,
-    [string]$KubectlNamespace = 'default',
+    [string[]]$KubectlNamespaces = @('korenet-copilot', 'korenet'),
     [string]$KubectlSecretName = 'teams-secrets',
     [switch]$DryRun
 )
@@ -57,6 +57,14 @@ if (-not (Test-Path $ChannelIdsPath)) {
 
 $payload = Get-Content $ChannelIdsPath -Raw | ConvertFrom-Json
 $teamId = [string]$payload.teamId
+$catalogPath = Join-Path $root 'infra\teams\eventbus-channels.json'
+$catalogBySlug = @{}
+if (Test-Path $catalogPath) {
+    $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
+    foreach ($def in @($catalog.channels)) {
+        if ($def.slug) { $catalogBySlug[[string]$def.slug] = $def }
+    }
+}
 
 $opsSecretKeys = [ordered]@{
     'korenet-ops'                   = 'ops-channel-id'
@@ -106,6 +114,13 @@ foreach ($ch in @($payload.channels)) {
     foreach ($topic in @($ch.eventbusTopics | Where-Object { $_ })) {
         if (-not $topicChannelMap.Contains($topic)) {
             $topicChannelMap[$topic] = $id
+        }
+    }
+    if ($catalogBySlug.ContainsKey($slug)) {
+        foreach ($topic in @($catalogBySlug[$slug].eventbusTopics | Where-Object { $_ })) {
+            if (-not $topicChannelMap.Contains($topic)) {
+                $topicChannelMap[$topic] = $id
+            }
         }
     }
 }
@@ -218,6 +233,14 @@ $teamsEventbusPath = Join-Path $root 'deploy\k8s\configmaps\teams-eventbus-chann
 if (-not $DryRun) {
     Set-Content -Path $teamsEventbusPath -Value $teamsEventbusYaml -Encoding utf8
     Write-Host "  [ok] $teamsEventbusPath" -ForegroundColor Green
+
+    foreach ($ns in @('korenet')) {
+        if ($ns -eq 'korenet-copilot') { continue }
+        $nsYaml = $teamsEventbusYaml -replace 'namespace: korenet-copilot', "namespace: $ns"
+        $nsPath = Join-Path $root "deploy\k8s\configmaps\teams-eventbus-channels-$ns.yaml"
+        Set-Content -Path $nsPath -Value $nsYaml -Encoding utf8
+        Write-Host "  [ok] $nsPath" -ForegroundColor Green
+    }
 }
 
 # --- Helm teams.graph.channels ---
@@ -302,11 +325,11 @@ if (Test-Path $teamsModuleAppSettings) {
 $setupScript = Join-Path $root 'setup_teams_graph_env_vars.ps1'
 if (Test-Path $setupScript) {
     $envBlock = @"
-# Main Teams team ID (KoreNet) ù synced from infra/teams/eventbus-channel-ids.json
+# Main Teams team ID (KoreNet) ? synced from infra/teams/eventbus-channel-ids.json
 `$teamId = "$teamId"
 Set-KoreNetEnvVar -Name "TEAMS_TEAM_ID" -Value `$teamId
 
-# Channel IDs (KoreNet team ù EventBus + operations routing)
+# Channel IDs (KoreNet team ? EventBus + operations routing)
 Set-KoreNetEnvVar -Name "TEAMS_OPS_CHANNEL_ID" -Value "$($helmChannels.ops)"
 Set-KoreNetEnvVar -Name "TEAMS_GBCC_CHANNEL_ID" -Value "$($helmChannels.gbcc)"
 Set-KoreNetEnvVar -Name "TEAMS_ERRORS_CHANNEL_ID" -Value "$($helmChannels.errors)"
@@ -359,26 +382,40 @@ if ($ApplyKubectl -and -not $DryRun) {
     if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
         throw 'kubectl is required for -ApplyKubectl'
     }
-    Write-Host "`nApplying K8s secret $KubectlSecretName in $KubectlNamespace..." -ForegroundColor Cyan
-    $dataLines = foreach ($entry in $secretMap.GetEnumerator()) {
-        $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$entry.Value))
-        "  $($entry.Key): $b64"
+    $configFiles = @(
+        (Join-Path $root 'deploy\k8s\configmaps\mcp-graph-config.yaml'),
+        (Join-Path $root 'deploy\k8s\configmaps\teams-eventbus-channels.yaml'),
+        (Join-Path $root 'deploy\k8s\configmaps\teams-eventbus-channels-korenet.yaml')
+    )
+    foreach ($file in $configFiles) {
+        if (-not (Test-Path $file)) { continue }
+        Write-Host "`nApplying $(Split-Path $file -Leaf)..." -ForegroundColor Cyan
+        kubectl apply -f $file
+        if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed: $file" }
     }
-    $secretYaml = @"
+
+    foreach ($ns in $KubectlNamespaces) {
+        Write-Host "`nApplying K8s secret $KubectlSecretName in $ns..." -ForegroundColor Cyan
+        $dataLines = foreach ($entry in $secretMap.GetEnumerator()) {
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$entry.Value))
+            "  $($entry.Key): $b64"
+        }
+        $secretYaml = @"
 apiVersion: v1
 kind: Secret
 metadata:
   name: $KubectlSecretName
-  namespace: $KubectlNamespace
+  namespace: $ns
 type: Opaque
 data:
 $($dataLines -join "`n")
 "@
-    $secretFile = Join-Path $env:TEMP "teams-secrets-apply.yaml"
-    Set-Content -Path $secretFile -Value $secretYaml -Encoding utf8
-    kubectl apply -f $secretFile
-    if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed for teams-secrets" }
-    Write-Host "  [ok] teams-secrets applied ($($secretMap.Count) keys)" -ForegroundColor Green
+        $secretFile = Join-Path $env:TEMP "teams-secrets-$ns.yaml"
+        Set-Content -Path $secretFile -Value $secretYaml -Encoding utf8
+        kubectl apply -f $secretFile
+        if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed for teams-secrets in $ns" }
+        Write-Host "  [ok] teams-secrets applied in $ns ($($secretMap.Count) keys)" -ForegroundColor Green
+    }
 }
 
 Write-Host "`nSync complete." -ForegroundColor Cyan
