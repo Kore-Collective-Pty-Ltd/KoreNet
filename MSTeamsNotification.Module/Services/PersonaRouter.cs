@@ -616,7 +616,7 @@ public class PersonaRouter
             });
 
         Register(
-            "a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2",
+            "5b8ec159-1e06-438a-92e2-66209e22f83e",
             "Emperor Satoshi",
             "Sovereign Bitcoin & Digital-Asset Settlement Authority",
             "#F7931A",
@@ -633,7 +633,7 @@ public class PersonaRouter
             });
 
         Register(
-            "b2c3d4e5-f6a7-4890-b123-456789abcd01",
+            "e411b173-d423-4f55-a4b4-84e46c5bd18f",
             "Invisible Hand",
             "Market Stability & Liquidity Management",
             "#2E86AB",
@@ -649,7 +649,7 @@ public class PersonaRouter
             });
 
         Register(
-            "c3d4e5f6-a7b8-4901-c234-56789abcde02",
+            "a28298cd-d4b9-49c9-bd09-e59e71a875db",
             "Invisible Force",
             "Sovereign Policy Enforcement & Compliance Gates",
             "#4A4E69",
@@ -665,7 +665,7 @@ public class PersonaRouter
             });
 
         Register(
-            "e5f6a7b8-c9d0-4123-e456-789abcdef104",
+            "5c77bc28-0d3a-451f-8f62-b771eb3cf717",
             "KoreDoctor",
             "System Health & Platform Diagnostics",
             "#00A896",
@@ -681,7 +681,7 @@ public class PersonaRouter
             });
 
         Register(
-            "d4e5f6a7-b8c9-4012-d345-6789abcdef03",
+            "00946523-fd8d-4c29-a05c-1159fdc57b9c",
             "Morrison",
             "Data Intelligence & Analytics",
             "#6C5B7B",
