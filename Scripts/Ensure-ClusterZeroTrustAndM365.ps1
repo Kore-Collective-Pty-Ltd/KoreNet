@@ -96,6 +96,8 @@ Write-Host "  fleet/zero-trust/validate (in-cluster): $validate"
 $sites = @(
     @{ name = "CRM M365 login"; url = "https://crm.korenet.cloud/auth/login/m365" },
     @{ name = "Banking portal"; url = "https://banking.korenet.cloud/health" },
+    @{ name = "Banking M365 auth"; url = "https://banking.korenet.cloud/auth/status" },
+    @{ name = "Banking portal handoff"; url = "https://banking.korenet.cloud/auth/portal-handoff" },
     @{ name = "Admin portal"; url = "https://admin.korenet.cloud/health" },
     @{ name = "Bank dashboard"; url = "https://bank.korenet.cloud/health" },
     @{ name = "NCD portal"; url = "https://ncd.korenet.cloud/health" },
