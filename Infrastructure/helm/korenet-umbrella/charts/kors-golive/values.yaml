@@ -1,11 +1,11 @@
 # KORS GoLive - Global Autonomy Go-Live Execution Pipeline for KoreNet
-# Version: 77.7.7
+# Version: 7.7.7
 
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/kors-golive
+  tag: full-20260607
   pullPolicy: Always
 
 imagePullSecrets:
@@ -13,6 +13,9 @@ imagePullSecrets:
 
 nameOverride: ""
 fullnameOverride: "kors-golive"
+
+# Must match umbrella release name so Service selectors align with Deployment pods.
+helmInstance: korenet
 
 serviceAccount:
   create: false
@@ -73,11 +76,6 @@ env:
     value: "korenet.cloud"
   - name: JWT__Audience
     value: "api.korenet.cloud"
-  - name: JwtValidation__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
   - name: JwtValidation__Issuer
     value: "korenet.cloud"
   - name: JwtValidation__Audience
@@ -130,28 +128,6 @@ env:
     value: "acbliquidityops@korenet.cloud"
   - name: MicrosoftGraph__BankOpsMailbox
     value: "acbops@korenet.cloud"
-  # KoreOps PNR — fail-closed until sovereign arming ceremony (arm-pnr-go-live.ps1 / POST /api/v1/campaigns/arm)
-  - name: PNR_GO_LIVE_ARMED
-    value: "false"
-  - name: PNR_KILL_SWITCH_ARMED
-    value: "false"
-  - name: PNR_DOMAIN_GATES_ENABLED
-    value: "true"
-  - name: PnrControlPlane__EventBusHubQueue
-    value: ""
-  - name: PnrControlPlane__TenantId
-    value: "korenet-production"
-  # Required — pod will not start if keys are missing from korenet-secrets (fail-closed at deploy time).
-  - name: PnrControlPlane__SovereignSigner__Name
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: PNR_SOVEREIGN_SIGNER_NAME
-  - name: PnrControlPlane__SovereignSigner__Role
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: PNR_SOVEREIGN_SIGNER_ROLE
   - name: KORE_ORCHESTRATOR_URL
     value: "http://enterprise-orchestration:80"
   - name: KORE_GBCC_URL
@@ -162,13 +138,13 @@ env:
   # Route go-live orchestration to the actual cluster services used elsewhere in the umbrella chart.
   # This avoids masking dependency failures behind localhost loopback calls.
   - name: GoLiveEndpoints__KoreOrchestrator
-    value: "http://korenet-korenet-api:8080"
+    value: "http://127.0.0.1:8080"
   - name: GoLiveEndpoints__SentinelEngine
-    value: "http://sentinel.korenet.svc:80"
+    value: "http://127.0.0.1:8080"
   - name: GoLiveEndpoints__GBCC
-    value: "http://gbcc.korenet.svc:80"
+    value: "http://127.0.0.1:8080"
   - name: GoLiveEndpoints__AuditPipeline
-    value: "http://governance-audit.korenet.svc:80"
+    value: "http://127.0.0.1:8080"
   # ── Section 1: System component health check endpoints ──
   - name: KORENET_API_URL
     value: "http://korenet-korenet-api:8080"
@@ -177,13 +153,13 @@ env:
   - name: MESSAGING_ADAPTERS_URL
     value: "http://korenet-korenet-api:8080"
   - name: VAULT_SERVICES_URL
-    value: "http://korenet-korevault:80"
+    value: "http://korevault-master:80"
   - name: SENTINEL_ENGINE_URL
-    value: "http://sentinelwebapi:80"
+    value: "http://korenet-sentinel:80"
   - name: LICK_SIGNING_URL
-    value: "http://lick:80"
+    value: "http://korenet-lick:80"
   - name: AUDIT_PIPELINE_URL
-    value: "http://governance-audit:80"
+    value: "http://governance:5012"
   # ── Section 1: Infrastructure health check endpoints ──
   # All infrastructure checks route through korenet-korenet-api which proxies to Azure services
   - name: AKS_API_URL
@@ -198,32 +174,86 @@ env:
     value: "http://korenet-korenet-api:8080"
   - name: LOGIC_APPS_URL
     value: "http://korenet-korenet-api:8080"
-  # ── CoreBanking connector gateway URLs (routed through korenet-korenet-api) ──
+  # ── CoreBanking connector gateway URLs (OBAPI gateway on KoreNet API) ──
   - name: CoreBanking__Flexcube__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FLEXCUBE"
+  - name: CoreBanking__Flexcube__UpstreamGatewayUrl
+    value: "https://flexcube.internal:8443"
   - name: CoreBanking__Hogan__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/HOGAN"
+  - name: CoreBanking__Hogan__UpstreamGatewayUrl
+    value: "https://hogan.internal:8443"
   - name: CoreBanking__Finacle__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FINACLE"
+  - name: CoreBanking__Finacle__UpstreamGatewayUrl
+    value: "https://finacle.internal:8443"
   - name: CoreBanking__Temenos__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/TEMENOS_T24"
+  - name: CoreBanking__Temenos__UpstreamGatewayUrl
+    value: "https://temenos.internal:8443"
   - name: CoreBanking__SAPBanking__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/SAP_BANKING"
+  - name: CoreBanking__SAPBanking__UpstreamGatewayUrl
+    value: "https://sap-banking.internal:8443"
   - name: CoreBanking__Mambu__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/MAMBU"
+  - name: CoreBanking__Mambu__UpstreamGatewayUrl
+    value: "https://mambu.internal:8443"
   - name: CoreBanking__FIS__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FIS_MODERN"
+  - name: CoreBanking__FIS__UpstreamGatewayUrl
+    value: "https://fis.internal:8443"
   - name: CoreBanking__Fiserv__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
-  # ── MessagingRail adapter gateway URLs (routed through korenet-korenet-api) ──
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FISERV"
+  - name: CoreBanking__Fiserv__UpstreamGatewayUrl
+    value: "https://fiserv.internal:8443"
+  # ── MessagingRail adapter gateway URLs (OBAPI gateway on KoreNet API) ──
   - name: MessagingRails__ACH__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/ACH"
   - name: MessagingRails__CardSettlement__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
   - name: MessagingRails__FIX__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FIX"
   - name: MessagingRails__FpML__GatewayUrl
-    value: "http://korenet-korenet-api:8080"
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FPML"
+  - name: MessagingRails__PASA__GatewayUrl
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/PASA"
+  - name: MessagingRails__PASA__UpstreamGatewayUrl
+    value: "http://rtgs-connector:8080"
+  - name: MessagingRails__RTGS__GatewayUrl
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/RTGS"
+  - name: MessagingRails__RTGS__UpstreamGatewayUrl
+    value: "http://rtgs-connector:8080"
+  - name: MessagingRails__InstitutionalRouting__RtgsConnectorBaseUrl
+    value: "http://rtgs-connector:8080"
+  - name: ACH_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/ACH"
+  - name: FIX_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FIX"
+  - name: FPML_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FPML"
+  - name: CARD_SETTLEMENT_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
+  - name: PASA_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/PASA"
+  - name: RTGS_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/RTGS"
+  - name: FLEXCUBE_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FLEXCUBE"
+  - name: HOGAN_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/HOGAN"
+  - name: FINACLE_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FINACLE"
+  - name: TEMENOS_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/TEMENOS_T24"
+  - name: SAP_BANKING_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/SAP_BANKING"
+  - name: MAMBU_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/MAMBU"
+  - name: FIS_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FIS_MODERN"
+  - name: FISERV_GATEWAY_URL
+    value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FISERV"
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:

@@ -1,6 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
 
 type CliArgs = {
   endpoint: string;
@@ -18,6 +19,9 @@ type InvokeSuccess = {
   correlationId: string;
   result: unknown;
 };
+
+const DEFAULT_PRODUCTION_ENDPOINT = 'https://mcp-runbook-executor.korenet.cloud/mcp';
+const DEFAULT_LOCAL_ENDPOINT = 'http://localhost:9094/mcp';
 
 function isTransientSessionError(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error);
@@ -48,11 +52,13 @@ function parseArgs(argv: string[]): CliArgs {
   const endpoint =
     args.get('endpoint') ??
     positionals[0] ??
+    process.env['RUNBOOK_MCP_PRODUCTION_ENDPOINT'] ??
     process.env['RUNBOOK_MCP_ENDPOINT'] ??
-    'http://localhost:9094/mcp';
+    DEFAULT_PRODUCTION_ENDPOINT;
   const fallbackEndpoint =
     args.get('fallback-endpoint') ??
-    process.env['RUNBOOK_MCP_FALLBACK_ENDPOINT'];
+    process.env['RUNBOOK_MCP_FALLBACK_ENDPOINT'] ??
+    (endpoint === DEFAULT_PRODUCTION_ENDPOINT ? DEFAULT_LOCAL_ENDPOINT : undefined);
   const runbookId = args.get('runbook-id') ?? positionals[1];
   if (!runbookId) {
     throw new Error('Missing required --runbook-id');
@@ -69,7 +75,11 @@ function parseArgs(argv: string[]): CliArgs {
     throw new Error(`Invalid --severity: ${severityArg}`);
   }
 
-  const paramsRaw = args.get('parameters-json') ?? positionals[4] ?? '{}';
+  const paramsFile = args.get('parameters-file');
+  const paramsRaw =
+    paramsFile !== undefined
+      ? fs.readFileSync(paramsFile, 'utf8')
+      : (args.get('parameters-json') ?? positionals[4] ?? '{}');
   let parameters: Record<string, unknown>;
   try {
     const parsed = JSON.parse(paramsRaw) as unknown;
@@ -158,6 +168,11 @@ async function main(): Promise<void> {
           return;
         } catch (retryError: unknown) {
           lastError = retryError;
+          const retryMsg = retryError instanceof Error ? retryError.message : String(retryError);
+          process.stderr.write(
+            `[invokeRunbook] endpoint ${endpoint} failed after retry (${retryMsg}). ` +
+              (i + 1 < endpointsToTry.length ? 'Trying fallback endpoint.\n' : 'No fallback endpoint available.\n')
+          );
         }
       }
     }

@@ -797,7 +797,7 @@ public class GoLiveSupportController : ControllerBase
 
         var expectedBanks = ProductionInstitutions.Count;
         var expectedConnectors = ProductionInstitutions.Sum(bank => bank.ConnectorTypes.Length);
-        var expectedTotal = 38;
+        var expectedTotal = 40;
 
         var failureReason = BuildFailureReason(
             !dependencyHealth.Values.All(healthy => healthy),

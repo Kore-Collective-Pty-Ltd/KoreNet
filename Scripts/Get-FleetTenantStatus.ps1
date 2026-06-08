@@ -14,6 +14,7 @@ if ($sampleManifest) {
 
 Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
 if (-not (Get-MgContext)) {
+    $env:AZURE_DEVICE_CODE_TIMEOUT = '600'
     Connect-MgGraph -Scopes AppCatalog.ReadWrite.All -UseDeviceAuthentication -NoWelcome
 }
 

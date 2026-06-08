@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.VisibilityEngine.SA.Core</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.VisibilityEngine.SA.Core.Entities.ApoVisibility">
+            <summary>
+            Per-transaction APO pipeline state. A single row represents the current
+            visibility state for one settlement instruction. Forward-only transitions
+            are enforced by the domain model (see <see cref="M:KoreNet.VisibilityEngine.SA.Core.Entities.ApoVisibility.TryTransition(KoreNet.VisibilityEngine.SA.Core.Enums.ApoState,System.String,System.Boolean,System.String)"/>).
+            </summary>
+        </member>
+        <member name="M:KoreNet.VisibilityEngine.SA.Core.Entities.ApoVisibility.TryTransition(KoreNet.VisibilityEngine.SA.Core.Enums.ApoState,System.String,System.Boolean,System.String)">
+            <summary>
+            Attempts a forward-only state transition. Returns false and leaves
+            the entity untouched if the transition is illegal or violates the
+            PASA node-desk crossing invariant.
+            </summary>
+        </member>
+        <member name="T:KoreNet.VisibilityEngine.SA.Core.Entities.PasaNodeDeskCrossing">
+            <summary>
+            Audit-anchored record of a single PASA node-desk crossing check.
+            Each attempt is persisted (not just the success result) so that the
+            crossing can be proved or disproved later — critical for compliance.
+            </summary>
+        </member>
+        <member name="T:KoreNet.VisibilityEngine.SA.Core.Enums.ApoState">
+            <summary>
+            APO (Account Payable/Ordered) pipeline state machine.
+            A settlement instruction advances strictly forward through these states;
+            once in a terminal state (SPENDABLE/BLOCKED/FAILED) it cannot regress.
+            Funds must NEVER be marked as AVAILABLE or SPENDABLE until PASA rails
+            have physically crossed the node desk.
+            </summary>
+        </member>
+        <member name="M:KoreNet.VisibilityEngine.SA.Core.Interfaces.IApoPipeline.VerifyAndPromoteToSpendableAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies PASA node-desk crossing (fail-closed if rail is unreachable)
+            and, on success, promotes the entry to SPENDABLE. Persists the raw
+            response as evidence for audit.
+            </summary>
+        </member>
+        <member name="M:KoreNet.VisibilityEngine.SA.Core.Interfaces.IApoPipeline.BlockAsync(System.String,KoreNet.VisibilityEngine.SA.Core.Enums.BlockerClassification,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Marks an entry BLOCKED with a classified blocker reason.</summary>
+        </member>
+        <member name="M:KoreNet.VisibilityEngine.SA.Core.Interfaces.IPasaNodeDeskClient.CheckCrossingAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Queries the PASA node-desk for the crossing status of a UETR. Fail-closed on transport or parse error.</summary>
+        </member>
+    </members>
+</doc>
