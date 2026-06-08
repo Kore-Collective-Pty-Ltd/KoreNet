@@ -1,4 +1,4 @@
-"""4ONE7 phase-2 dispatch router (FNB H2H default, KoreSwiftNet optional)."""
+"""4ONE7 phase-2 dispatch router (FNB/Standard Bank H2H, or KoreSwiftNet)."""
 
 from __future__ import annotations
 
@@ -34,6 +34,26 @@ def dispatch_live_payment(
         )
 
         return transmit_fnb_h2h(
+            env,
+            runbook_id=runbook_id,
+            hmac_key=hmac_key,
+            correlation_id=correlation_id,
+            require_ready=require_ready,
+        )
+
+    if channel in (
+        "STANDARD_BANK_H2H",
+        "STANDBANK_H2H",
+        "STANDARD_BANK",
+        "STANDBANK",
+        "SB_H2H",
+        "SB",
+    ):
+        from korenet_infrastructure.sovereign.fourone7_standard_bank_h2h_dispatch import (  # noqa: WPS433
+            transmit_standard_bank_h2h,
+        )
+
+        return transmit_standard_bank_h2h(
             env,
             runbook_id=runbook_id,
             hmac_key=hmac_key,

@@ -336,8 +336,8 @@ def main() -> int:
     parser.add_argument(
         "--dispatch-channel",
         default="",
-        choices=["", "FNB_H2H", "KORE_SWIFTNET", "IBAN_AMD"],
-        help="Phase-2 channel: FNB_H2H (default), KORE_SWIFTNET, or IBAN_AMD",
+        choices=["", "FNB_H2H", "STANDARD_BANK_H2H", "KORE_SWIFTNET", "IBAN_AMD"],
+        help="Phase-2 channel: FNB_H2H, STANDARD_BANK_H2H, KORE_SWIFTNET, or IBAN_AMD",
     )
     parser.add_argument(
         "--sovereign-override",

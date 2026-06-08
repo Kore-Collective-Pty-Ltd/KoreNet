@@ -52,7 +52,7 @@ Write-Host "`n=== Rollout API ($ApiDeployment) ===" -ForegroundColor Cyan
 kubectl set image "deployment/$ApiDeployment" -n $Namespace "*=$apiImage"
 kubectl set env "deployment/$ApiDeployment" -n $Namespace `
     "Fleet__GovernanceProbeKey=sovereign-fleet-readiness" `
-    "Fleet__ExpectedAgentCount=28" `
+    "Fleet__ExpectedAgentCount=43" `
     "Fleet__HeartbeatStaleSeconds=300"
 kubectl rollout status "deployment/$ApiDeployment" -n $Namespace --timeout=600s
 

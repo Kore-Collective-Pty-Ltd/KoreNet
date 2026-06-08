@@ -113,7 +113,7 @@ class StandardBankConnector(SARailConnector):
         - lick_variants: LICK authentication variants (sovereign)
         - uv_variants: UV authentication variants (sovereign)
         """
-        self._channel = credentials.get("channel", "API_GATEWAY")
+        self._channel = credentials.get("channel", os.environ.get("STANDARD_BANK_H2H_CHANNEL", "API_GATEWAY"))
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])
         self._api_key = credentials.get("api_key", "") or os.environ.get(

@@ -527,7 +527,7 @@ waypoints:
     phase: HUB_TO_CORRIDOR
     agent: VaultOrchestrator.Agent
     channel: vault-channel
-    api_step: hub-to-corridor-settle
+    api_step: hub-to-corridor-pasa
   - waypoint_id: WP-INIT
     phase: INITIATE
     agent: PayrollOrchestrator.Agent
@@ -567,7 +567,7 @@ waypoints:
     phase: DISPATCH
     agent: PayrollOrchestrator.Agent
     channel: settlement-channel
-    api_step: rtgs-samos
+    api_step: pasa-nodedesk
   - waypoint_id: WP-SETT
     phase: SETTLEMENT
     agent: TreasuryOrchestrator.Agent
@@ -599,10 +599,13 @@ rails:
   za_local:
     country: ZA
     currency: ZAR
-    rail: SAMOS_RTGS
-    settlementMethod: RTGS
-    clearingSystem: SAMOS
+    rail: PASA
+    settlementMethod: PASA
+    clearingSystem: PASA
     settlementCycle: T+0
+    chargeBearer: DEBT
+    feeBearer: OUR
+    senderPaysFullValue: true
 
 coreLedgerPairing:
   signatoryName: Bryan Maiden

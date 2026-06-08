@@ -25,6 +25,10 @@ phases:
     optional: true
     irreversible: true
     note: Records severance intent; does not execute payments
+  phase3:
+    name: Fleet re-anchor and post-cutover attestation
+    optional: true
+    note: Reconcile fleet registry + readiness dry-run; no payment execution
 
 lifeLadder:
   L:

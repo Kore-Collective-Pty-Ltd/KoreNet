@@ -31,6 +31,8 @@ builder.Services.AddSwaggerGen(c =>
 // Add module services
 builder.Services.AddScoped<IKoreSettlementService, KoreSettlementService>();
 builder.Services.AddScoped<IRealTimeSettlementService, RealTimeSettlementService>();
+builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
+builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
 
 // Add gRPC reflection for service discovery
 builder.Services.AddGrpcReflection();
@@ -72,6 +74,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+app.UseMiddleware<ZeroTrustMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();

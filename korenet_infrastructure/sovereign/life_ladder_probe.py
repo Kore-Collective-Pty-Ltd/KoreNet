@@ -302,8 +302,10 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     )
     metrics["governance_http_code"] = code
     metrics["governance_detail"] = detail[:500] if detail else ""
+    governance_soft_fail = False
     if isinstance(body, dict):
         metrics["governance_success"] = body.get("success")
+        metrics["governance_fail_closed"] = body.get("failClosed")
         health = body.get("health") or {}
         metrics["governance_overall_status"] = health.get("overallStatus")
         agents = body.get("agentSummary") or []
@@ -314,17 +316,24 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
             findings.append("Fleet governance overallStatus DEGRADED")
         if body.get("success") is False:
             findings.append("Fleet governance dry-run success=false")
+            # Soft-fail: governance transport and core probes are healthy, but
+            # dry-run can still fail-closed when part of the fleet is inactive/unroutable.
+            # Keep this as AMBER so operators can choose audit-only posture via LIFE_ALLOW_AMBER=1.
+            if health.get("overallStatus") == "HEALTHY" and active > 0:
+                governance_soft_fail = True
         if active == 0 and len(agents) > 0:
             findings.append(f"All {len(agents)} fleet agents inactive (no heartbeats)")
 
     evidence_root = Path(evidence_dir(env))
     payroll_root = evidence_root / "emergency_payroll"
-    last_run = Path(env.get("LIFE_LAST_PAYROLL_SUMMARY", ""))
-    if not last_run and (Path(env.get("REPO_ROOT", ".")) / "artifacts/emergency_payroll/last-run.json").exists():
-        last_run = Path(env.get("REPO_ROOT", ".")) / "artifacts/emergency_payroll/last-run.json"
+    last_run_env = (env.get("LIFE_LAST_PAYROLL_SUMMARY", "") or "").strip()
+    last_run = Path(last_run_env) if last_run_env else None
+    default_last_run = Path(env.get("REPO_ROOT", ".")) / "artifacts/emergency_payroll/last-run.json"
+    if last_run is None and default_last_run.exists():
+        last_run = default_last_run
     settled_recent = 0
     korechain_anchor = ""
-    if last_run.exists():
+    if last_run is not None and last_run.exists() and last_run.is_file():
         try:
             summary = json.loads(last_run.read_text(encoding="utf-8"))
             for row in summary.get("4_employee_payment_summary", []):
@@ -334,6 +343,8 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
             metrics["last_runbook_id"] = summary.get("6_runbook_id")
         except Exception as exc:
             findings.append(f"Could not read last payroll summary: {exc}")
+    elif last_run is not None and last_run.exists() and not last_run.is_file():
+        findings.append(f"Configured payroll summary path is not a file: {last_run}")
     metrics["recent_settled_count"] = settled_recent
     metrics["korechain_anchor_present"] = bool(korechain_anchor)
 
@@ -344,7 +355,7 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if code != 200:
         findings.append(f"Governance dry-run HTTP {code}")
 
-    if findings and any("inactive" in f for f in findings):
+    if findings and (any("inactive" in f for f in findings) or governance_soft_fail):
         status: RungStatus = "AMBER"
     elif findings:
         status = "RED"
@@ -428,7 +439,9 @@ def run_life_ladder_probe(
             blocking.extend([f"{r.rung} ({r.name}) AMBER: {f}" for f in r.findings])
 
     all_green = all(r.status == "GREEN" for r in rungs)
-    armed = all_green and not blocking
+    has_red = any(r.status == "RED" for r in rungs)
+    has_amber = any(r.status == "AMBER" for r in rungs)
+    armed = (not has_red) and (allow_amber or not has_amber) and not blocking
 
     result = LifeLadderProbeResult(
         correlation_id=corr,
