@@ -231,7 +231,7 @@ agents:
     azureBotService: true
 - slug: emperor-satoshi
   tier: production
-  botId: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2
+  botId: 5b8ec159-1e06-438a-92e2-66209e22f83e
   displayName: Emperor Satoshi
   accentColor: '#F7931A'
   errorTopics:
@@ -251,6 +251,7 @@ agents:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+  entraProvisionedAt: '2026-06-08T22:10:49.822213Z'
 - slug: frontliners
   tier: production
   botId: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
