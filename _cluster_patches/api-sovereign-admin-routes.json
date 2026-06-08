@@ -54,5 +54,19 @@
         }
       }
     }
+  },
+  {
+    "op": "add",
+    "path": "/spec/rules/0/http/paths/-",
+    "value": {
+      "path": "/api/banking",
+      "pathType": "Prefix",
+      "backend": {
+        "service": {
+          "name": "korenet-api",
+          "port": { "number": 8080 }
+        }
+      }
+    }
   }
 ]
