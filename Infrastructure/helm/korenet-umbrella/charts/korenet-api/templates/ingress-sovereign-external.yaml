@@ -28,7 +28,7 @@ spec:
         {{- range $apiHosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName | default "korenetcloud" }}
+      secretName: {{ .secretName | default "wildcardcloudcert-fullchain" }}
     {{- end }}
   {{- end }}
   rules:
