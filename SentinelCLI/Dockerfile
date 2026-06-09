@@ -1,18 +1,14 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM golang:1.21-alpine AS build
+LABEL version="7.7.7"
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/sentinelcli .
+
+FROM gcr.io/distroless/static-debian12 AS final
 LABEL version="7.7.7"
 WORKDIR /app
-EXPOSE 80 443 50051
-
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
-COPY . .
-RUN dotnet restore "SentinelCLI.csproj"
-RUN dotnet build "SentinelCLI.csproj" -c Release -o /app/build
-
-FROM build AS publish
-RUN dotnet publish "SentinelCLI.csproj" -c Release -o /app/publish
-
-FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "SentinelCLI.dll"]
+COPY --from=build /app/sentinelcli .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENTRYPOINT ["/app/sentinelcli"]
