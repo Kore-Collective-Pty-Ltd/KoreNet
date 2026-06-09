@@ -24,3 +24,21 @@ WARNING: Excluding 'Sentinel/Mobile/.gitignore' based on default ignore rules
 WARNING: Excluding 'tests/mocks/citiconnect/.gitignore' based on default ignore rules
 WARNING: Excluding 'universal_lick/.gitignore' based on default ignore rules
 WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_4b478c2840874c24ae8f14f739c02345.tar.gz'...
+WARNING: Sending context (16.929 GiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df2wa
+WARNING: Waiting for an agent...
+2026/06/09 02:31:28 Downloading source code...
+
+2026/06/09 02:37:03 Finished downloading source code
+
+2026/06/09 02:37:04 Using acb_vol_4c23824f-3e6e-4e7f-9969-fa12e7b7aa2a as the home volume
+2026/06/09 02:37:04 Setting up Docker configuration...
+2026/06/09 02:37:04 Successfully set up Docker configuration
+2026/06/09 02:37:04 Logging in to registry: korenetsacr.azurecr.io
+2026/06/09 02:37:05 Successfully logged into korenetsacr.azurecr.io
+2026/06/09 02:37:05 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/09 02:37:05 Scanning for dependencies...
+2026/06/09 02:37:05 Successfully scanned dependencies
+2026/06/09 02:37:05 Launching container with name: build
+
+
