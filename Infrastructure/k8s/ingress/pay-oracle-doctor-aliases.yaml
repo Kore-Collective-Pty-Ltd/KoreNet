@@ -34,7 +34,7 @@ spec:
   tls:
   - hosts:
     - pay.korenet.cloud
-    secretName: korenet-api-wildcard-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: pay.korenet.cloud
     http:
@@ -81,7 +81,7 @@ spec:
   tls:
   - hosts:
     - oracle.korenet.cloud
-    secretName: korenet-api-wildcard-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: oracle.korenet.cloud
     http:
@@ -128,7 +128,7 @@ spec:
   tls:
   - hosts:
     - doctor.korenet.cloud
-    secretName: korenet-api-wildcard-tls
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: doctor.korenet.cloud
     http:
