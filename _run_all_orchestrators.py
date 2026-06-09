@@ -156,16 +156,23 @@ async def cycle_topology() -> CycleResult:
 
 
 async def cycle_aiml() -> CycleResult:
-    """3. AI/ML — check model endpoint health."""
+    """3. AI/ML — verify risk scoring pipeline."""
     r = CycleResult("aiml")
     try:
-        req = urllib.request.Request(f"{API_BASE}/api/v1/ml/health", method="GET")
-        resp = urllib.request.urlopen(req, timeout=5)
-        r.status = "OK"
-        r.items_processed = 1
-    except Exception:
+        import asyncpg
+        conn = await asyncpg.connect(PG_DSN)
+        try:
+            count = await conn.fetchval("SELECT COUNT(*) FROM asset_risk_scores")
+            high_risk = await conn.fetchval("SELECT COUNT(*) FROM asset_risk_scores WHERE risk_tier = 'HIGH'")
+            r.items_processed = count or 0
+            r.status = "OK" if count and count > 0 else "WARN"
+            if high_risk and high_risk > 0:
+                r.errors.append(f"{high_risk} HIGH-risk assets detected")
+        finally:
+            await conn.close()
+    except Exception as e:
         r.status = "SKIPPED"
-        r.errors.append("ML endpoint not available")
+        r.errors.append(str(e)[:80])
     return r
 
 
@@ -179,8 +186,9 @@ async def cycle_hydration() -> CycleResult:
             count = await conn.fetchval("""
                 SELECT COUNT(*) FROM member_accounts WHERE "IsActive" = true
             """)
-            r.items_processed = count or 0
-            r.status = "OK"
+            lba = await conn.fetchval("SELECT COUNT(*) FROM linked_bank_accounts")
+            r.items_processed = (count or 0) + (lba or 0)
+            r.status = "OK" if r.items_processed > 0 else "WARN"
         finally:
             await conn.close()
     except Exception as e:
