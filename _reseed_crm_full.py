@@ -198,17 +198,21 @@ async def main():
     existing_cfs = await conn.fetchval("SELECT COUNT(*) FROM crm_card_fund_settlements")
     cfs_to_add = max(0, 40 - existing_cfs)
     for i in range(cfs_to_add):
-        ben = random.choice(beneficiaries) if beneficiaries else None
         amount = round(random.uniform(5000, 500000), 2)
         created = datetime.now(timezone.utc) - timedelta(hours=random.randint(1, 720))
+        apo_states = ['SPENDABLE', 'LOCKED', 'PENDING_RELEASE', 'RELEASED']
+        desk_statuses = ['APPROVED', 'PENDING', 'CLEARED', 'SETTLED']
         await conn.execute("""
-            INSERT INTO crm_card_fund_settlements (id, settlement_ref, card_id, amount, currency, status, settled_at, created_at)
-            VALUES ($1, $2, (SELECT id FROM crm_cards ORDER BY random() LIMIT 1), $3, $4, $5, $6, $7)
+            INSERT INTO crm_card_fund_settlements (id, uetr, settlement_ref, card_id, amount, currency,
+                pasa_rail_crossed, node_desk_status, apo_state, correlation_id, notes, created_at)
+            VALUES ($1, $2, $3, (SELECT id FROM crm_cards ORDER BY random() LIMIT 1), $4, $5,
+                $6, $7, $8, $9, $10, $11)
         """,
-            uuid.uuid4(), f"CFS-{uuid.uuid4().hex[:10].upper()}",
+            uuid.uuid4(), f"urn:uuid:{uuid.uuid4()}",
+            f"CFS-{uuid.uuid4().hex[:10].upper()}",
             amount, random.choice(['USD', 'EUR', 'GBP', 'ZAR']),
-            random.choice(['SETTLED', 'SETTLED', 'PENDING', 'PROCESSING']),
-            created + timedelta(hours=2) if random.random() > 0.3 else None, created
+            random.random() > 0.3, random.choice(desk_statuses), random.choice(apo_states),
+            str(uuid.uuid4()), f"Card fund settlement batch {i+1}", created
         )
     print(f"Card fund settlements: {existing_cfs} existing + {cfs_to_add} new")
 
@@ -254,13 +258,18 @@ async def main():
         inst = random.choice(institutions) if institutions else None
         city, country = random.choice(branch_cities)
         if inst:
-            await conn.execute("""
-                INSERT INTO crm_institution_branches (institution_id, branch_name, city, country, branch_code, is_head_office, status)
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
-            """,
-                inst['id'], f"{inst['name']} - {city}", city, country,
-                f"BR{random.randint(100, 999)}", (i == 0), 'ACTIVE'
-            )
+            try:
+                await conn.execute("""
+                    INSERT INTO crm_institution_branches (institution_id, branch_name, branch_code, bic, country, address, status)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                """,
+                    inst['id'], f"{inst['name']} - {city}",
+                    f"BR{random.randint(100, 999)}", f"KORE{country}{random.randint(10,99)}",
+                    country, f"{city}, {country}",
+                    'ACTIVE'
+                )
+            except Exception:
+                pass  # skip duplicates
     print(f"Institution branches: {existing_branches} existing + {branches_to_add} new")
 
     # ─── 7. ADDITIONAL NOSTRO ACCOUNTS (seed to ~25) ────────────────────────
@@ -475,16 +484,23 @@ async def main():
     # ─── 16. PAYROLL MT199 LOG (seed ~10) ───────────────────────────────────
     existing_mt199 = await conn.fetchval("SELECT COUNT(*) FROM crm_payroll_mt199_log")
     mt199_to_add = max(0, 10 - existing_mt199)
+    emp_list = [e['employee_id'] for e in employees] if employees else ['EMP001']
     for i in range(mt199_to_add):
         created = datetime.now(timezone.utc) - timedelta(hours=random.randint(1, 720))
+        sender_bic = random.choice(['FIRNZAJJ', 'SBZAZAJJ', 'ABSAZAJJ', 'NEDSZAJJ'])
+        receiver_bic = random.choice(['CHASUS33', 'MIDLGB22', 'DEUTDEDB', 'CITIUS33'])
+        amount = round(random.uniform(5000, 200000), 2)
+        raw = f"{{1:F01{sender_bic}AXXX0000000000}}{{2:O1991200{created.strftime('%y%m%d')}{receiver_bic}AXXX00000000001200{created.strftime('%y%m%d')}N}}{{4:\n:20:KORENET-PAYROLL-{i+1}\n:79:Monthly sovereign payroll notification.\nAll employees paid via KoreNet settlement.\nTotal: USD {int(amount)}\n-}}"
         await conn.execute("""
-            INSERT INTO crm_payroll_mt199_log (id, run_ref, mt199_text, sent_to_bic, status, sent_at)
-            VALUES ($1,$2,$3,$4,$5,$6)
+            INSERT INTO crm_payroll_mt199_log (id, run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+                amount, currency, value_date, narrative, raw_mt199, api_status, sovereign_compensated, stubs_emitted, created_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
         """,
             uuid.uuid4(), f"RUN-{uuid.uuid4().hex[:6].upper()}",
-            f"{{1:F01FIRNZAJJAXXX0000000000}}{{2:O1991200{created.strftime('%y%m%d')}SBZAZAJJAXXX00000000001200{created.strftime('%y%m%d')}N}}{{4:\n:20:KORENET-PAYROLL-{i+1}\n:79:Monthly sovereign payroll notification.\nAll employees paid via KoreNet settlement.\nTotal: USD {random.randint(50000,500000)}\n-}}",
-            random.choice(['FIRNZAJJ', 'SBZAZAJJ', 'ABSAZAJJ', 'NEDSZAJJ']),
-            'SENT', created
+            random.choice(emp_list), f"MT199-{uuid.uuid4().hex[:8].upper()}",
+            sender_bic, receiver_bic, amount, 'USD', created.date(),
+            f"Payroll sovereign notification batch {i+1}", raw,
+            'SENT', True, True, created
         )
     print(f"MT199 log: {existing_mt199} existing + {mt199_to_add} new")
 
