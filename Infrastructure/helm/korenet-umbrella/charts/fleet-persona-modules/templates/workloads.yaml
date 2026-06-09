@@ -157,7 +157,7 @@ spec:
   tls:
     - hosts:
         - {{ $mod.ingressHost }}
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: {{ $mod.ingressHost }}
       http:
