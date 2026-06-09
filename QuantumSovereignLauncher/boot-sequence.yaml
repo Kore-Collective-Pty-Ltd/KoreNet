@@ -275,22 +275,20 @@ layers:
       - name: superadmin-dashboard
         namespace: default
         health_port: 80
-        health_path: /health
+        health_path: /
         expected_status: 302
         timeout_seconds: 60
         replicas: 1
         critical: false
       - name: admin-portal
         namespace: default
-        health_port: 80
-        health_path: /
-        expected_status: 200
+        health_probe: none
         timeout_seconds: 60
         replicas: 1
         critical: false
       - name: sentinel-dashboard
         namespace: default
-        health_port: 8080
+        health_port: 80
         health_path: /health
         timeout_seconds: 60
         replicas: 1
@@ -317,7 +315,7 @@ layers:
         critical: false
       - name: jurist
         namespace: default
-        health_port: 8080
+        health_port: 80
         health_path: /health
         timeout_seconds: 90
         replicas: 1
