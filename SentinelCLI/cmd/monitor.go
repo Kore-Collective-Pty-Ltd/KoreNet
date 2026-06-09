@@ -32,12 +32,12 @@ var healthCmd = &cobra.Command{
 		fmt.Printf("Version: %s\n", health.Version)
 		fmt.Printf("Environment: %s\n", health.Environment)
 		fmt.Printf("Uptime: %s\n", health.Uptime)
-		
+
 		fmt.Println("\nSystem Metrics:")
 		for key, value := range health.SystemMetrics {
 			fmt.Printf("  %s: %v\n", key, value)
 		}
-		
+
 		fmt.Println("\nComponent Status:")
 		for key, value := range health.ComponentStatus {
 			fmt.Printf("  %s: %v\n", key, value)
@@ -50,7 +50,7 @@ var anomaliesCmd = &cobra.Command{
 	Short: "List recent anomalies",
 	Run: func(cmd *cobra.Command, args []string) {
 		hours, _ := cmd.Flags().GetInt("hours")
-		
+
 		anomalies, err := getAnomalies(hours)
 		if err != nil {
 			log.Fatalf("Error fetching anomalies: %v", err)
@@ -59,14 +59,14 @@ var anomaliesCmd = &cobra.Command{
 		fmt.Printf("Anomalies (Last %d hours)\n", hours)
 		fmt.Println("========================")
 		fmt.Printf("Total Anomalies: %d\n", anomalies.TotalAnomalies)
-		fmt.Printf("Critical: %d | High: %d | Medium: %d\n", 
-			anomalies.CriticalAnomalies, 
-			anomalies.HighSeverityAnomalies, 
+		fmt.Printf("Critical: %d | High: %d | Medium: %d\n",
+			anomalies.CriticalAnomalies,
+			anomalies.HighSeverityAnomalies,
 			anomalies.MediumSeverityAnomalies)
-		
+
 		fmt.Println("\nRecent Anomalies:")
 		for _, anomaly := range anomalies.Anomalies {
-			fmt.Printf("  [%s] %s - %s (Severity: %.2f)\n", 
+			fmt.Printf("  [%s] %s - %s (Severity: %.2f)\n",
 				anomaly.DetectedAt, anomaly.Type, anomaly.Description, anomaly.Severity)
 		}
 	},
@@ -84,12 +84,12 @@ var alertsCmd = &cobra.Command{
 		fmt.Println("Active Alerts")
 		fmt.Println("=============")
 		fmt.Printf("Total Active: %d\n", alerts.TotalActiveAlerts)
-		fmt.Printf("Critical: %d | High: %d | Medium: %d | Low: %d\n", 
+		fmt.Printf("Critical: %d | High: %d | Medium: %d | Low: %d\n",
 			alerts.CriticalAlerts, alerts.HighAlerts, alerts.MediumAlerts, alerts.LowAlerts)
-		
+
 		fmt.Println("\nAlert Details:")
 		for _, alert := range alerts.Alerts {
-			fmt.Printf("  [%s] %s - %s (%s)\n", 
+			fmt.Printf("  [%s] %s - %s (%s)\n",
 				alert.DetectedAt, alert.Type, alert.Message, alert.Severity)
 		}
 	},
@@ -100,7 +100,7 @@ var telemetryCmd = &cobra.Command{
 	Short: "Generate telemetry report",
 	Run: func(cmd *cobra.Command, args []string) {
 		hours, _ := cmd.Flags().GetInt("hours")
-		
+
 		telemetry, err := getTelemetryReport(hours)
 		if err != nil {
 			log.Fatalf("Error fetching telemetry: %v", err)
@@ -113,12 +113,12 @@ var telemetryCmd = &cobra.Command{
 		fmt.Printf("Anomalies Detected: %d\n", telemetry.Summary.AnomaliesDetected)
 		fmt.Printf("Active Alerts: %d\n", telemetry.Summary.ActiveAlerts)
 		fmt.Printf("System Health: %.1f%%\n", telemetry.Summary.SystemHealthPercentage)
-		
+
 		fmt.Println("\nMetrics:")
 		for key, value := range telemetry.Metrics {
 			fmt.Printf("  %s: %v\n", key, value)
 		}
-		
+
 		fmt.Println("\nRecommendations:")
 		for _, rec := range telemetry.Recommendations {
 			fmt.Printf("  - %s\n", rec)
@@ -132,7 +132,7 @@ var dashboardCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		watch, _ := cmd.Flags().GetBool("watch")
 		interval, _ := cmd.Flags().GetInt("interval")
-		
+
 		if watch {
 			fmt.Println("Starting live dashboard (Ctrl+C to exit)...")
 			for {
@@ -148,17 +148,53 @@ var dashboardCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(monitorCmd)
-	
+
 	monitorCmd.AddCommand(healthCmd)
 	monitorCmd.AddCommand(anomaliesCmd)
 	monitorCmd.AddCommand(alertsCmd)
 	monitorCmd.AddCommand(telemetryCmd)
 	monitorCmd.AddCommand(dashboardCmd)
+	monitorCmd.AddCommand(serveCmd)
 
 	anomaliesCmd.Flags().IntP("hours", "h", 24, "Hours to look back for anomalies")
 	telemetryCmd.Flags().IntP("hours", "h", 1, "Hours to include in telemetry report")
 	dashboardCmd.Flags().BoolP("watch", "w", false, "Watch mode - continuously update dashboard")
 	dashboardCmd.Flags().IntP("interval", "i", 5, "Update interval in seconds for watch mode")
+	serveCmd.Flags().String("port", "80", "HTTP port to serve health endpoints on")
+}
+
+// serveCmd starts a long-running HTTP server exposing /health/live and
+// /health/ready so the SentinelCLI can run as a Kubernetes Deployment.
+var serveCmd = &cobra.Command{
+	Use:   "serve",
+	Short: "Run as a daemon serving health endpoints for Kubernetes",
+	Long:  "Starts an HTTP server on --port exposing /health/live and /health/ready for k8s liveness/readiness probes.",
+	Run: func(cmd *cobra.Command, args []string) {
+		port, _ := cmd.Flags().GetString("port")
+		mux := http.NewServeMux()
+
+		mux.HandleFunc("/health/live", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			fmt.Fprintf(w, `{"status":"live","service":"sentinelcli","timestamp":"%s"}`, time.Now().UTC().Format(time.RFC3339))
+		})
+		mux.HandleFunc("/health/ready", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			fmt.Fprintf(w, `{"status":"ready","service":"sentinelcli","timestamp":"%s"}`, time.Now().UTC().Format(time.RFC3339))
+		})
+		mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/plain")
+			w.WriteHeader(http.StatusOK)
+			fmt.Fprintf(w, "# sentinelcli metrics\nsentinelcli_up 1\n")
+		})
+
+		addr := ":" + port
+		log.Printf("SentinelCLI daemon listening on %s", addr)
+		if err := http.ListenAndServe(addr, mux); err != nil {
+			log.Fatalf("SentinelCLI serve error: %v", err)
+		}
+	},
 }
 
 type SystemHealth struct {
@@ -172,19 +208,19 @@ type SystemHealth struct {
 }
 
 type AnomaliesResponse struct {
-	TimeRange                string     `json:"timeRange"`
-	TotalAnomalies          int        `json:"totalAnomalies"`
-	CriticalAnomalies       int        `json:"criticalAnomalies"`
-	HighSeverityAnomalies   int        `json:"highSeverityAnomalies"`
-	MediumSeverityAnomalies int        `json:"mediumSeverityAnomalies"`
-	Anomalies               []Anomaly  `json:"anomalies"`
+	TimeRange               string    `json:"timeRange"`
+	TotalAnomalies          int       `json:"totalAnomalies"`
+	CriticalAnomalies       int       `json:"criticalAnomalies"`
+	HighSeverityAnomalies   int       `json:"highSeverityAnomalies"`
+	MediumSeverityAnomalies int       `json:"mediumSeverityAnomalies"`
+	Anomalies               []Anomaly `json:"anomalies"`
 }
 
 type Anomaly struct {
-	Type        string    `json:"type"`
-	Description string    `json:"description"`
-	Severity    float64   `json:"severity"`
-	DetectedAt  string    `json:"detectedAt"`
+	Type        string  `json:"type"`
+	Description string  `json:"description"`
+	Severity    float64 `json:"severity"`
+	DetectedAt  string  `json:"detectedAt"`
 }
 
 type AlertsResponse struct {
@@ -212,25 +248,25 @@ type TelemetryResponse struct {
 }
 
 type TelemetrySummary struct {
-	TotalTriggers            int     `json:"totalTriggers"`
-	AnomaliesDetected        int     `json:"anomaliesDetected"`
-	ActiveAlerts             int     `json:"activeAlerts"`
-	SystemHealthPercentage   float64 `json:"systemHealthPercentage"`
+	TotalTriggers          int     `json:"totalTriggers"`
+	AnomaliesDetected      int     `json:"anomaliesDetected"`
+	ActiveAlerts           int     `json:"activeAlerts"`
+	SystemHealthPercentage float64 `json:"systemHealthPercentage"`
 }
 
 type DashboardData struct {
-	LastUpdated     string                 `json:"lastUpdated"`
-	SystemOverview  SystemOverview         `json:"systemOverview"`
-	QuickStats      map[string]interface{} `json:"quickStats"`
-	RecentAlerts    []Alert                `json:"recentAlerts"`
-	TopAnomalies    []Anomaly              `json:"topAnomalies"`
+	LastUpdated    string                 `json:"lastUpdated"`
+	SystemOverview SystemOverview         `json:"systemOverview"`
+	QuickStats     map[string]interface{} `json:"quickStats"`
+	RecentAlerts   []Alert                `json:"recentAlerts"`
+	TopAnomalies   []Anomaly              `json:"topAnomalies"`
 }
 
 type SystemOverview struct {
-	Status                   string  `json:"status"`
-	SystemHealthPercentage   float64 `json:"systemHealthPercentage"`
-	ActiveAlerts             int     `json:"activeAlerts"`
-	RecentAnomalies          int     `json:"recentAnomalies"`
+	Status                 string  `json:"status"`
+	SystemHealthPercentage float64 `json:"systemHealthPercentage"`
+	ActiveAlerts           int     `json:"activeAlerts"`
+	RecentAnomalies        int     `json:"recentAnomalies"`
 }
 
 func getSystemHealth() (*SystemHealth, error) {
