@@ -6665,7 +6665,6 @@ def api_apex_report():
 
 @app.route("/api/sovereign/apex-report.pdf")
 def api_apex_report_pdf():
-    """Export the Apex sovereign analytics report as PDF."""
     with _registry_lock:
         instruments = _load_registry()
 
