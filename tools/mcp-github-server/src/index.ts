@@ -503,7 +503,7 @@ async function handleMcpHttpRequest(
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-app.get('/healthz', (_req, res) => {
+app.get(['/health', '/healthz'], (_req, res) => {
   res
     .status(200)
     .json({ status: 'ok', service: 'mcp-github-server', timestamp: new Date().toISOString() });
@@ -656,6 +656,7 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
+        ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         next(err);
