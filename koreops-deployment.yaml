@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: koreops
-          image: registry.internal/koreops:7.7.7
-          imagePullPolicy: IfNotPresent
+          image: korenetsacr.azurecr.io/koreops:20260609-v1
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           envFrom:
