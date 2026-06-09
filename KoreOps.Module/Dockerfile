@@ -5,12 +5,18 @@ EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY . .
+COPY ["KoreOps.Module/KoreOps.Module.csproj", "KoreOps.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "KoreOps.Module/KoreOps.Module.csproj"
+COPY KoreOps.Module/ KoreOps.Module/
+COPY Common.Fabric/ Common.Fabric/
+COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
 WORKDIR "/src/KoreOps.Module"
 RUN dotnet build "KoreOps.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
+WORKDIR "/src/KoreOps.Module"
 RUN dotnet publish "KoreOps.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
