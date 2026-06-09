@@ -59,6 +59,10 @@ const MONITORED_CHANNELS: Record<string, string> = {
   'gbcc-command': '19:d71d4e15578942218e9aa3a43acd90f7@thread.tacv2',
   'korenet-ops': '19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2',
   'bank-escalations': '19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2',
+  'github-events': '19:5e8c1824487e4d49b3528dd65ced294a@thread.tacv2',
+  'graph-events': '19:048fe45db74b45bcbaf757d10be9b6ce@thread.tacv2',
+  'sovereign-genesis': '19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2',
+  'heartbeat-monitor': '19:7c6bc13aac144f818a9c7a3fbd9a8f5d@thread.tacv2',
 };
 
 // Channel message subscription max lifetime = 60 minutes for /teams channels.

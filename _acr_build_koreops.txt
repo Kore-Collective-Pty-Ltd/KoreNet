@@ -42,3 +42,162 @@ WARNING: Waiting for an agent...
 2026/06/09 02:37:05 Launching container with name: build
 
 
+Sending build context to Docker daemon  37.83GB
+
+
+
+Step 1/24 : FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+10.0: Pulling from dotnet/aspnet
+cb259a83ac3d: Pulling fs layer
+58abd912a5fb: Pulling fs layer
+b6cff015c25a: Pulling fs layer
+ffe6f39219bf: Pulling fs layer
+a31473e9874a: Pulling fs layer
+2d0efc714cbd: Pulling fs layer
+ffe6f39219bf: Waiting
+a31473e9874a: Waiting
+2d0efc714cbd: Waiting
+b6cff015c25a: Verifying Checksum
+b6cff015c25a: Download complete
+58abd912a5fb: Verifying Checksum
+58abd912a5fb: Download complete
+cb259a83ac3d: Verifying Checksum
+cb259a83ac3d: Download complete
+a31473e9874a: Verifying Checksum
+a31473e9874a: Download complete
+ffe6f39219bf: Verifying Checksum
+ffe6f39219bf: Download complete
+
+2d0efc714cbd: Verifying Checksum
+2d0efc714cbd: Download complete
+cb259a83ac3d: Pull complete
+58abd912a5fb: Pull complete
+b6cff015c25a: Pull complete
+ffe6f39219bf: Pull complete
+
+a31473e9874a: Pull complete
+2d0efc714cbd: Pull complete
+Digest: sha256:8c0b6857eab7b2aa57884c839bf4678414606bd7d17370f18a842ac5cf414711
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/aspnet:10.0
+ ---> bb126d1fb898
+Step 2/24 : LABEL version="7.7.7"
+ ---> Running in a9c9f8729d29
+Removing intermediate container a9c9f8729d29
+ ---> 2ac97ca9f875
+Step 3/24 : WORKDIR /app
+ ---> Running in 815dfbe50729
+Removing intermediate container 815dfbe50729
+ ---> 09da46725d0a
+Step 4/24 : EXPOSE 8080
+
+ ---> Running in db7fb100c6aa
+Removing intermediate container db7fb100c6aa
+ ---> a72c7bb3f587
+Step 5/24 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+10.0: Pulling from dotnet/sdk
+cb259a83ac3d: Already exists
+58abd912a5fb: Already exists
+b6cff015c25a: Already exists
+ffe6f39219bf: Already exists
+a31473e9874a: Already exists
+2d0efc714cbd: Already exists
+ee9163fb697b: Pulling fs layer
+5cb60dc27d81: Pulling fs layer
+3f4fdeb9039b: Pulling fs layer
+0ab943b3c9a1: Pulling fs layer
+0ab943b3c9a1: Waiting
+3f4fdeb9039b: Verifying Checksum
+3f4fdeb9039b: Download complete
+
+ee9163fb697b: Verifying Checksum
+ee9163fb697b: Download complete
+0ab943b3c9a1: Verifying Checksum
+0ab943b3c9a1: Download complete
+5cb60dc27d81: Verifying Checksum
+ee9163fb697b: Pull complete
+
+5cb60dc27d81: Pull complete
+
+3f4fdeb9039b: Pull complete
+0ab943b3c9a1: Pull complete
+Digest: sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/sdk:10.0
+ ---> fa92ac5d68e8
+Step 6/24 : WORKDIR /src
+ ---> Running in a55b7e52a47d
+Removing intermediate container a55b7e52a47d
+ ---> 2d0b4d6e2d20
+Step 7/24 : COPY ["KoreOps.Module/KoreOps.Module.csproj", "KoreOps.Module/"]
+ ---> 76670c15778b
+Step 8/24 : COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+ ---> d47a3e04bf20
+Step 9/24 : COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+ ---> 23695f54aad0
+Step 10/24 : RUN dotnet restore "KoreOps.Module/KoreOps.Module.csproj"
+ ---> Running in 10c3efc4f705
+
+  Determining projects to restore...
+  Skipping project "/src/KoreNet.Common/KoreNet.Common.csproj" because it was not found.
+  Skipping project "/src/KoreNet.Common/KoreNet.Common.csproj" because it was not found.
+  Restored /src/src/KoreNet.Messaging/KoreNet.Messaging.csproj (in 8.41 sec).
+
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreOps.Module/KoreOps.Module.csproj]
+
+  Restored /src/Common.Fabric/Common.Fabric.csproj (in 12.32 sec).
+/src/KoreOps.Module/KoreOps.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+  Restored /src/KoreOps.Module/KoreOps.Module.csproj (in 4.15 sec).
+Removing intermediate container 10c3efc4f705
+ ---> d559de9d99d2
+Step 11/24 : COPY KoreOps.Module/ KoreOps.Module/
+
+ ---> 242a0ba1c16f
+Step 12/24 : COPY Common.Fabric/ Common.Fabric/
+ ---> 484e76c0336b
+Step 13/24 : COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
+
+ ---> aff9986d8cc7
+Step 14/24 : WORKDIR "/src/KoreOps.Module"
+ ---> Running in e21e7a87e887
+Removing intermediate container e21e7a87e887
+ ---> c5cf28a95eff
+Step 15/24 : RUN dotnet build "KoreOps.Module.csproj" -c Release -o /app/build
+ ---> Running in 33810af7d2e4
+  Determining projects to restore...
+
+  Skipping project "/src/KoreNet.Common/KoreNet.Common.csproj" because it was not found.
+  Skipping project "/src/KoreNet.Common/KoreNet.Common.csproj" because it was not found.
+/src/KoreOps.Module/KoreOps.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreOps.Module/KoreOps.Module.csproj]
+  All projects are up-to-date for restore.
+/src/KoreOps.Module/KoreOps.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/usr/share/dotnet/sdk/10.0.300/Microsoft.Common.CurrentVersion.targets(2205,5): warning MSB9008: The referenced project ../KoreNet.Common/KoreNet.Common.csproj does not exist. [/src/Common.Fabric/Common.Fabric.csproj]
+../Fabric.Data/Protos : warning : directory does not exist. [/src/Common.Fabric/Common.Fabric.csproj]
+
+Could not make proto path relative : error : ../Fabric.Data/Protos/korefabric.proto: No such file or directory [/src/Common.Fabric/Common.Fabric.csproj]
+  KoreNet.Messaging -> /app/build/KoreNet.Messaging.dll
+
+
+Build FAILED.
+
+/src/KoreOps.Module/KoreOps.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreOps.Module/KoreOps.Module.csproj]
+/src/KoreOps.Module/KoreOps.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/usr/share/dotnet/sdk/10.0.300/Microsoft.Common.CurrentVersion.targets(2205,5): warning MSB9008: The referenced project ../KoreNet.Common/KoreNet.Common.csproj does not exist. [/src/Common.Fabric/Common.Fabric.csproj]
+../Fabric.Data/Protos : warning : directory does not exist. [/src/Common.Fabric/Common.Fabric.csproj]
+Could not make proto path relative : error : ../Fabric.Data/Protos/korefabric.proto: No such file or directory [/src/Common.Fabric/Common.Fabric.csproj]
+    6 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:07.10
+The command '/bin/sh -c dotnet build "KoreOps.Module.csproj" -c Release -o /app/build' returned a non-zero code: 1
+
+2026/06/09 02:46:01 Container failed during run: build. No retries remaining.
+failed to run step ID: build: exit status 1
+
+
+Run ID: df2wa failed after 14m34s. Error: failed during run, err: exit status 1
+
+ERROR: Run failed
