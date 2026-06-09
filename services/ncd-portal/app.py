@@ -2670,24 +2670,25 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .tab-btn.active{color:#ffd700;border-bottom-color:#ffd700}
 .tab-btn:hover{color:#e6edf3}
 .tab-badge{position:absolute;top:8px;right:2px;background:#ffd700;color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center}
-.registry-section{margin-bottom:28px}
-.registry-section h3{color:#ffd700;font-size:14px;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
-.reg-count{background:#21262d;color:#8b949e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
-.reg-table{width:100%;border-collapse:collapse;font-size:13px}
-.reg-table th{background:#161b22;color:#8b949e;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;text-align:left;border-bottom:1px solid #21262d;cursor:pointer;user-select:none;white-space:nowrap}
+.registry-section{margin-bottom:16px}
+.registry-section h3{color:#ffd700;font-size:13px;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.reg-count{background:#21262d;color:#8b949e;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.reg-table{width:100%;border-collapse:collapse;font-size:12px}
+.reg-table th{background:#161b22;color:#8b949e;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;text-align:left;border-bottom:1px solid #21262d;cursor:pointer;user-select:none;white-space:nowrap}
 .reg-table th:hover{color:#e6edf3}
 .reg-table th .sa{opacity:.35;margin-left:3px;font-size:9px}
 .reg-table th.sort-asc .sa::after{content:'\\25B2';opacity:1}
 .reg-table th.sort-desc .sa::after{content:'\\25BC';opacity:1}
-.reg-table td{padding:10px 12px;border-bottom:1px solid #161b22;color:#c8d6e5;vertical-align:middle}
+.reg-table td{padding:3px 8px;border-bottom:1px solid #161b22;color:#c8d6e5;vertical-align:middle;line-height:1.3}
 .reg-table tr:hover td{background:#0d1117}
 .reg-table tr.sel-row td{background:#1a1a0d}
-.reg-table .mono{font-family:monospace;font-size:12px;color:#3fb950}
+.reg-table .mono{font-family:monospace;font-size:11px;color:#3fb950}
 .reg-table .gold{color:#ffd700;font-weight:600}
-.act-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #30363d;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;background:#161b22;color:#c8d6e5;text-decoration:none;transition:all .2s;white-space:nowrap}
+.act-btn{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border:1px solid #30363d;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;background:#161b22;color:#c8d6e5;text-decoration:none;transition:all .15s;white-space:nowrap}
 .act-btn:hover{border-color:#ffd700;color:#ffd700}
-.act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent}
-.act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 10px rgba(255,215,0,.3)}
+.act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent;padding:2px 9px}
+.act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(255,215,0,.25)}
+.act-grid{display:grid;grid-template-columns:repeat(4,auto);gap:3px;align-items:start}
 .empty-registry{text-align:center;padding:60px;color:#484f58;font-size:14px}
 .empty-registry .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;display:block}
 .type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;background:#1b4332;color:#3fb950}
@@ -3546,7 +3547,7 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
         + '<td><span class="delivery-badge">' + escHtml(del) + '</span>' + settleBadge + '</td>'
-        + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
+        + '<td style="white-space:nowrap"><div class="act-grid">'
         + dlBtn
         + verifyBtn
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
@@ -6665,7 +6666,6 @@ def api_apex_report():
 
 @app.route("/api/sovereign/apex-report.pdf")
 def api_apex_report_pdf():
-    """Export the Apex sovereign analytics report as PDF."""
     with _registry_lock:
         instruments = _load_registry()
 

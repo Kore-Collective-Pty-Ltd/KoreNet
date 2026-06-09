@@ -82,9 +82,13 @@ async function submitNCD(e) {
         var kidInp = document.getElementById('instrumentKoreIdInput');
         if (kidInp) kidInp.value = result.instrument_kore_id;
       }
-      document.getElementById('downloadPdfLink').href = '/api/download/' + encodeURIComponent(finalPdf || result.zip_filename);
-      document.getElementById('downloadLink').href = '/api/download/' + encodeURIComponent(result.zip_filename);
+      var pdfUrl = '/api/download/' + encodeURIComponent(finalPdf || result.zip_filename);
+      var zipUrl = '/api/download/' + encodeURIComponent(result.zip_filename);
+      document.getElementById('downloadPdfLink').href = pdfUrl;
+      document.getElementById('downloadLink').href = zipUrl;
       document.getElementById('resultPanel').classList.add('visible');
+      // Immediately trigger download of the final PDF pack
+      _triggerDownload(pdfUrl, finalPdf || result.zip_filename);
     } else {
       alert('Error: ' + (result.error || 'Unknown error'));
     }
@@ -94,6 +98,17 @@ async function submitNCD(e) {
     document.getElementById('loading').classList.remove('visible');
     document.getElementById('submitBtn').disabled = false;
   }
+}
+function _triggerDownload(url, filename) {
+  try {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename || '';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); }, 1000);
+  } catch(e) { /* best-effort */ }
 }
 function showTab(tab) {
   var issue = document.getElementById('tab-issue');
@@ -580,8 +595,9 @@ async function regenerateNcd(encodedId) {
     });
     var result = await resp.json();
     if (result.success && (result.final_pack_pdf || result.zip_filename)) {
+      var dlFile = result.final_pack_pdf || result.zip_filename;
+      _triggerDownload('/api/download/' + encodeURIComponent(dlFile), dlFile);
       loadRegistry();
-      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
     }
@@ -604,8 +620,9 @@ async function reissueInstrument(encodedId) {
     });
     var result = await resp.json();
     if (result.success && (result.final_pack_pdf || result.zip_filename)) {
+      var dlFile = result.final_pack_pdf || result.zip_filename;
+      _triggerDownload('/api/download/' + encodeURIComponent(dlFile), dlFile);
       loadRegistry();
-      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Reissue failed: ' + (result.error || 'Unknown error'));
     }
@@ -1028,7 +1045,8 @@ async function regeneratePack(encodedId) {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
     var result = await resp.json();
     if (result.success) {
-      alert('Pack regenerated successfully.\nNew file: ' + (result.final_pack_pdf || result.zip_filename || ''));
+      var dlFile = result.final_pack_pdf || result.zip_filename || '';
+      if (dlFile) _triggerDownload('/api/download/' + encodeURIComponent(dlFile), dlFile);
       loadRegistry();
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
