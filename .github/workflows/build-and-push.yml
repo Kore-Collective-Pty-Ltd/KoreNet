@@ -184,11 +184,7 @@ jobs:
 
       - name: Login to Azure Container Registry
         if: steps.docs-check.outputs.skip_build == 'false'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+        run: az acr login --name korenetsacr
 
       - name: Set container version
         id: chart-version
