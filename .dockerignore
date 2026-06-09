@@ -4,3 +4,24 @@ __pycache__
 deployments/sovereign_evidence
 .tmp
 bank_packs_v777
+# Python scripts and generated files not needed for .NET build
+*.py
+_*.txt
+_*.json
+Complete_*
+welcome-packs
+korenet_infrastructure
+services/shared
+korenet-cli*
+# Large binary/archive files
+*.zip
+*.pdf
+*.pfx
+*.p12
+# Dev tooling
+.vscode
+*.md
+infra/
+k8s/
+Infrastructure/
+
