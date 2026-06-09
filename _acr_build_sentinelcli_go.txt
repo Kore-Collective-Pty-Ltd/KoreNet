@@ -43,3 +43,56 @@ WARNING: Waiting for an agent...
 2026/06/09 02:37:16 Launching container with name: build
 
 
+Sending build context to Docker daemon  37.83GB
+
+
+
+Step 1/13 : FROM golang:1.21-alpine AS build
+1.21-alpine: Pulling from library/golang
+
+c6a83fedfae6: Pulling fs layer
+41db7493d1c6: Pulling fs layer
+54bf7053e2d9: Pulling fs layer
+4579008f8500: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4579008f8500: Waiting
+4f4fb700ef54: Waiting
+41db7493d1c6: Verifying Checksum
+41db7493d1c6: Download complete
+
+c6a83fedfae6: Verifying Checksum
+c6a83fedfae6: Download complete
+c6a83fedfae6: Pull complete
+4579008f8500: Verifying Checksum
+4579008f8500: Download complete
+41db7493d1c6: Pull complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+54bf7053e2d9: Download complete
+
+54bf7053e2d9: Pull complete
+
+4579008f8500: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:2414035b086e3c42b99654c8b26e6f5b1b1598080d65fd03c7f499552ff4dc94
+Status: Downloaded newer image for golang:1.21-alpine
+ ---> c2321c7cf721
+Step 2/13 : LABEL version="7.7.7"
+ ---> Running in e916c58a88ed
+Removing intermediate container e916c58a88ed
+ ---> bab7e6f28a4d
+Step 3/13 : WORKDIR /src
+ ---> Running in 9b4c761fd6cc
+Removing intermediate container 9b4c761fd6cc
+ ---> 451993d2f6f7
+Step 4/13 : COPY go.mod go.sum ./
+ ---> 6a514d74be8f
+Step 5/13 : RUN go mod download
+
+ ---> Running in 4cfa84584a8a
+
+
+Removing intermediate container 4cfa84584a8a
+ ---> a0f099e3ba42
+Step 6/13 : COPY . .
+
