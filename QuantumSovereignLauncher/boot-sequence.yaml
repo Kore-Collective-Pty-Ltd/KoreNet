@@ -106,62 +106,62 @@ layers:
     services:
       - name: mcp-korenet
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-eventbus
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-graph
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-koreoracle
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
         pnr_gated: true
       - name: mcp-github
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-runbook-executor
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-ull
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-settlement
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-atomic-settlement
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
       - name: mcp-escrow
         namespace: korenet-copilot
-        health_port: 3000
+        health_port: 8080
         health_path: /healthz
         timeout_seconds: 120
         replicas: 1
