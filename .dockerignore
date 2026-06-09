@@ -1,10 +1,6 @@
 .git
 node_modules
 __pycache__
-*.pyc
 deployments/sovereign_evidence
-_*.py
-_*.json
 .tmp
-**/*.pdf
-**/*.zip
+bank_packs_v777
