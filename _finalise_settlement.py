@@ -25,7 +25,7 @@ print("=== 1. Finalising POSTED -> SETTLED settlement_transactions ===")
 cur.execute("""
     UPDATE settlement_transactions
     SET status = 'SETTLED',
-        updated_at = NOW()
+        settled_at = NOW()
     WHERE status = 'POSTED'
       AND gl_posted = TRUE
 """)
@@ -42,7 +42,7 @@ if remaining_posted > 0:
         UPDATE settlement_transactions
         SET status = 'SETTLED',
             gl_posted = TRUE,
-            updated_at = NOW()
+            settled_at = NOW()
         WHERE status = 'POSTED'
     """)
     conn.commit()
@@ -200,7 +200,8 @@ cur.execute("""
     GROUP BY status ORDER BY COUNT(*) DESC
 """)
 for row in cur.fetchall():
-    print(f"  settlement_transactions: {row[0]:20s} count={row[1]:4d}  total={row[2]:,.2f}" if row[2] else f"  {row[0]}: {row[1]}")
+    total_str = f"{row[2]:,.2f}" if row[2] else "0.00"
+    print(f"  settlement_transactions: {str(row[0]):20s} count={row[1]:4d}  total={total_str}")
 
 cur.execute("SELECT status, COUNT(*) FROM nostro_ledger GROUP BY status ORDER BY COUNT(*) DESC")
 print()
