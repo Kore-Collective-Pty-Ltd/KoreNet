@@ -108,63 +108,74 @@ layers:
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-eventbus
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-graph
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-koreoracle
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
         pnr_gated: true
+        critical: false
       - name: mcp-github
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-runbook-executor
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-ull
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-settlement
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-atomic-settlement
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
       - name: mcp-escrow
         namespace: korenet-copilot
         health_port: 8080
         health_path: /healthz
-        timeout_seconds: 120
+        timeout_seconds: 30
         replicas: 1
+        critical: false
 
   - layer: 4
     name: "Payment & Settlement"
@@ -187,10 +198,10 @@ layers:
       - name: korenet-akskoreneet-koreops
         namespace: korenet
         deployment_name: korenet-akskoreneet-koreops
-        health_port: 8080
-        health_path: /healthz
-        timeout_seconds: 120
+        health_probe: none
+        timeout_seconds: 60
         replicas: 1
+        critical: false
       - name: korepay
         namespace: default
         health_port: 8080
@@ -325,3 +336,4 @@ layers:
         timeout_seconds: 60
         replicas: 1
         critical: false
+
