@@ -1,6 +1,6 @@
 FROM golang:1.21-alpine AS build
 LABEL version="7.7.7"
-WORKDIR /src
+WORKDIR /src/SentinelCLI
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
