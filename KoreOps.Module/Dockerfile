@@ -8,10 +8,13 @@ WORKDIR /src
 COPY ["KoreOps.Module/KoreOps.Module.csproj", "KoreOps.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreOps.Module/KoreOps.Module.csproj"
 COPY KoreOps.Module/ KoreOps.Module/
 COPY Common.Fabric/ Common.Fabric/
 COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
+COPY KoreNet.Common/ KoreNet.Common/
+COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 WORKDIR "/src/KoreOps.Module"
 RUN dotnet build "KoreOps.Module.csproj" -c Release -o /app/build
 
