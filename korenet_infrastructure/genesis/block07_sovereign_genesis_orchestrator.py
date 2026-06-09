@@ -419,6 +419,21 @@ class Block07SovereignGenesisOrchestrator:
 
 
 def execute(mode: str = "FULL") -> Dict[str, Any]:
-    """Module-level entry point used by MasterGenesisOrchestrator Phase 14."""
+    """Module-level entry point used by MasterGenesisOrchestrator Phase 14.
+
+    Runs Root Trust & Key Material Initialisation before constructing the
+    orchestrator so KORECHAIN_DEPLOYER_KEY and LICK_HMAC_KEY are guaranteed
+    to be present in the process environment.
+    """
+    try:
+        from QuantumSovereignLauncher.launcher.root_trust_init import ensure_key_material
+        ensure_key_material()
+    except Exception as _rt_err:
+        # Re-raise as Block07GenesisError so the master orchestrator sees the
+        # correct exception type in its catch block.
+        raise Block07GenesisError(
+            f"Root trust initialisation failed before Block07: {_rt_err}"
+        ) from _rt_err
+
     orch = Block07SovereignGenesisOrchestrator()
     return orch.execute()
