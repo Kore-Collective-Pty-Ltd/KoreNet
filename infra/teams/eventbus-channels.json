@@ -266,6 +266,43 @@
       "description": "EventBus KoreDoctor / watchdog monitoring and autoheal events."
     },
     {
+      "displayName": "GitHub Events",
+      "slug": "github-events",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus GitHub webhook events — PRs, issues, workflow runs.",
+      "eventbusTopics": ["korenet-github-events"]
+    },
+    {
+      "displayName": "Graph Events",
+      "slug": "graph-events",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus Microsoft Graph change notifications — channel messages, mail.",
+      "eventbusTopics": ["korenet-graph-events"]
+    },
+    {
+      "displayName": "Sovereign Genesis",
+      "slug": "sovereign-genesis",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus sovereign genesis ceremony events — Block07, attestations, M1 burn.",
+      "eventbusTopics": [
+        "sovereign.block07.complete",
+        "sovereign.genesis.complete",
+        "sovereign.goLive.armed",
+        "sovereign.goLive.sealed"
+      ]
+    },
+    {
+      "displayName": "Heartbeat Monitor",
+      "slug": "heartbeat-monitor",
+      "category": "eventbus",
+      "membershipType": "standard",
+      "description": "EventBus agent fleet heartbeat and health telemetry.",
+      "eventbusTopics": ["sentinel-events"]
+    },
+    {
       "displayName": "korenet-ops",
       "slug": "korenet-ops",
       "category": "operations",
