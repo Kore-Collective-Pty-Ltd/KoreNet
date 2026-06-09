@@ -500,6 +500,20 @@ async function handleMcpHttpRequest(
   await session.transport.handleRequest(req, res, req.body);
 }
 
+function ensureStreamableMcpAcceptHeader(req: Request): void {
+  const rawAccept = req.headers['accept'];
+  const values = Array.isArray(rawAccept) ? rawAccept.flatMap((v) => v.split(',')) : typeof rawAccept === 'string' ? rawAccept.split(',') : [];
+  const normalized = values.map((v) => v.trim().toLowerCase()).filter(Boolean);
+  if (normalized.some((v) => v.includes('application/json')) && normalized.some((v) => v.includes('text/event-stream'))) return;
+  const merged = Array.from(new Set([...values.map((v) => v.trim()).filter(Boolean), 'application/json', 'text/event-stream']));
+  const accept = merged.join(', ');
+  req.headers['accept'] = accept;
+  const rh = req.rawHeaders;
+  let patched = false;
+  for (let i = 0; i < rh.length; i += 2) { if (rh[i]?.toLowerCase() === 'accept') { rh[i + 1] = accept; patched = true; break; } }
+  if (!patched) { rh.push('accept', accept); }
+}
+
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
