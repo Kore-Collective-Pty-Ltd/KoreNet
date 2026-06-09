@@ -565,6 +565,28 @@ class GlobalLedgerSyncOrchestrator:
         )
         return result
 
+    async def run_sync_cycle(self) -> Dict[str, Any]:
+        """Async wrapper used by SovereignStackUnifiedOrchestrator.
+
+        Runs one sync tick in a thread-pool executor so the sync HTTP calls
+        don't block the event loop.  Returns a summary dict with ``synced``
+        (number of UETRs processed) and per-drift classification counts.
+        """
+        import asyncio
+
+        loop = asyncio.get_event_loop()
+        result = await loop.run_in_executor(None, self.run_tick)
+        summary = result.summary or {}
+        return {
+            "synced": len(result.reconciliations),
+            "agreed": summary.get("AGREED", 0),
+            "rails_ahead": summary.get("RAILS_AHEAD", 0),
+            "uv_ahead": summary.get("UV_AHEAD", 0),
+            "ledger_ahead": summary.get("LEDGER_AHEAD", 0),
+            "diverged": summary.get("DIVERGED", 0),
+            "errors": summary.get("ERROR", 0),
+        }
+
     def run_forever(self, max_ticks: Optional[int] = None) -> None:
         """Perpetual daemon entry-point.  ``max_ticks`` is for tests only."""
         n = 0

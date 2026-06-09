@@ -511,6 +511,35 @@ class RailDispatcher:
         """Get dispatch history."""
         return list(self._dispatch_history)
 
+    async def repair_routing_tables(self) -> Dict[str, Any]:
+        """Re-initialise any disconnected connectors and return a repair report.
+
+        Called by SovereignStackUnifiedOrchestrator every cycle to keep routing
+        tables current.  Connectors that are already connected are left
+        untouched.  Returns ``{"repaired": N}`` where N is the count of
+        connectors that were reconnected in this cycle.
+        """
+        repaired = 0
+        failed = []
+        for bic, connector in self._connectors.items():
+            if not connector.connected:
+                try:
+                    reconnected = connector.connect(self._default_credentials)
+                    if reconnected:
+                        repaired += 1
+                        logger.info("Repaired connector %s", bic)
+                    else:
+                        failed.append(bic)
+                        logger.warning("Connector %s reconnect returned False", bic)
+                except Exception as exc:  # noqa: BLE001
+                    failed.append(bic)
+                    logger.warning("Connector %s repair error: %s", bic, exc)
+        return {
+            "repaired": repaired,
+            "failed": failed,
+            "total": len(self._connectors),
+        }
+
     def health_check(self) -> Dict[str, Any]:
         """Full health check across all connectors."""
         connectors_health = self.list_connectors()
