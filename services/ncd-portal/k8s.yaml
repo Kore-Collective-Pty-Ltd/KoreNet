@@ -239,7 +239,6 @@ metadata:
   namespace: default
   annotations:
     korenet.io/canonical-route: ingress-nginx-controller
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     # Timeout annotations are required because NCD generation (LibreOffice + PDF merge + ZIP)
