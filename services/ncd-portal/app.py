@@ -2688,7 +2688,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .act-btn:hover{border-color:#ffd700;color:#ffd700}
 .act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent;padding:2px 9px}
 .act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(255,215,0,.25)}
-.act-grid{display:grid;grid-template-columns:repeat(4,auto);gap:3px;align-items:start}
+.act-grid{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:4px 0}
 .empty-registry{text-align:center;padding:60px;color:#484f58;font-size:14px}
 .empty-registry .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;display:block}
 .type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;background:#1b4332;color:#3fb950}
@@ -3571,6 +3571,7 @@ function renderRegistry(instruments) {
         + (!m.identifiers_locked
           ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
           : '')
+        + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report — full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
@@ -4043,20 +4044,44 @@ async function saveInstrument() {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE CHANGES'; }
   }
 }
+async function forensicReport(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Generate Inspector Gadget Forensic Report for "' + ncdId + '"?\\n\\nThis produces a comprehensive PDF with:\\n- Full audit trail (all views, edits, actions)\\n- Who accessed or modified the instrument\\n- Timeline of all state changes\\n- Anomaly detection (unusual patterns, illicit behaviour flags)\\n- Notable actions and approvals\\n- Digital signatures and LICK anchoring')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/forensic-report', { method: 'POST' });
+    var result = await resp.json();
+    if (result.success && (result.pdf_path || result.download_url)) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.pdf_path || result.download_url);
+    } else {
+      alert('Forensic report failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Error generating forensic report: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\uD83D\uDD0D Forensic'; }
+  }
+}
 async function regeneratePack(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   if (!confirm('Regenerate document pack for "' + ncdId + '"?\\n\\nThis will rebuild the PDF pack with corrected labels.')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
     var result = await resp.json();
-    if (result.success) {
-      alert('Pack regenerated successfully.\\nNew file: ' + (result.final_pack_pdf || result.zip_filename || ''));
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
       loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
     }
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regen'; }
   }
 }
 function instrumentDeletable(m) {
