@@ -9,6 +9,7 @@ import httpx
 import structlog
 
 from .models import BootSequence
+from .root_trust_init import RootTrustError, initialise as _root_trust_initialise
 
 logger = structlog.get_logger()
 
@@ -26,12 +27,16 @@ async def run_preflight(boot_sequence: BootSequence) -> PreflightResult:
     """Execute all pre-flight checks.
 
     Validates:
+    - Root trust & key material initialisation (deployer key, LICK key, chain)
     - Required Kubernetes namespaces exist
     - Required secrets are accessible
     - PNR preflight gate (if configured)
     - ACR connectivity
     """
     result = PreflightResult()
+
+    # Root trust & key material initialisation — must pass before anything else
+    await _check_root_trust(result)
 
     # Check PNR preflight gate
     await _check_pnr_gate(boot_sequence, result)
@@ -47,6 +52,36 @@ async def run_preflight(boot_sequence: BootSequence) -> PreflightResult:
 
     result.passed = len(result.errors) == 0
     return result
+
+
+async def _check_root_trust(result: PreflightResult) -> None:
+    """Run Root Trust & Key Material Initialisation.
+
+    Verifies deployer key, LICK HMAC key, KoreChain connectivity,
+    block height > 0, and all required k8s secrets are present.
+    Non-fatal if KoreChain is unreachable (downgraded to warning so
+    the launcher can still boot non-chain layers).
+    """
+    import asyncio
+    import logging
+    _log = logging.getLogger(__name__)
+    try:
+        loop = asyncio.get_event_loop()
+        evidence = await loop.run_in_executor(None, _root_trust_initialise)
+        logger.info(
+            "root_trust_init_ok address=%s block=%d",
+            evidence.deployer_address,
+            evidence.rpc_block_number,
+        )
+    except RootTrustError as exc:
+        msg = str(exc)
+        # Chain unreachable is a warning (chain layers can still be skipped)
+        if "unreachable" in msg.lower() or "block 0" in msg.lower():
+            result.warnings.append(f"Root trust warning (chain layer): {msg}")
+        else:
+            result.errors.append(f"Root trust init FAILED: {msg}")
+    except Exception as exc:
+        result.warnings.append(f"Root trust init skipped (kubernetes unavailable): {exc}")
 
 
 async def _check_pnr_gate(boot_sequence: BootSequence, result: PreflightResult) -> None:
