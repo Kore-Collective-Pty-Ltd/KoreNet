@@ -242,10 +242,33 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_ledger_merge(self) -> CycleResult:
         result = CycleResult("ledger_merge", _correlation_id(), _now_iso())
         try:
-            from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import GlobalLedgerSyncOrchestrator
-            orch = GlobalLedgerSyncOrchestrator()
-            report = await orch.run_sync_cycle()
-            result.items_processed = report.get("synced", 0)
+            # GlobalLedgerSyncOrchestrator requires GLOBAL_SYNC_* env vars and
+            # a UetrStateStore.  Build a minimal in-memory state store and only
+            # run if the required endpoints are configured.
+            rails_ep = os.environ.get("GLOBAL_SYNC_RAILS_ENDPOINT", "")
+            uv_ep = os.environ.get("GLOBAL_SYNC_UV_ENDPOINT", "")
+            ledger_ep = os.environ.get("GLOBAL_SYNC_LEDGER_ENDPOINT", "")
+            uetr_file = os.environ.get("GLOBAL_SYNC_UETR_FILE", "")
+
+            if not (rails_ep and uv_ep and ledger_ep and uetr_file):
+                result.status = "SKIPPED"
+                result.errors.append(
+                    "GLOBAL_SYNC_RAILS_ENDPOINT / UV / LEDGER / UETR_FILE not configured"
+                )
+                result.seal(self._lick_key)
+                return result
+
+            import tempfile
+            from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (
+                GlobalLedgerSyncOrchestrator,
+                UetrStateStore,
+            )
+
+            with tempfile.TemporaryDirectory() as tmpdir:
+                store = UetrStateStore(path=__import__("pathlib").Path(tmpdir) / "state.json")
+                orch = GlobalLedgerSyncOrchestrator(state_store=store)
+                report = await orch.run_sync_cycle()
+                result.items_processed = report.get("synced", 0)
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
