@@ -3487,6 +3487,12 @@ function renderRegistry(instruments) {
   }
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var visibleGrouped = {};
+  instruments = instruments.filter(function(m) {
+    if ((m.status || '').toUpperCase() === 'HIDDEN') return false;
+    var amt = parseFloat(m.amount || m.face_value || 0);
+    if (amt <= 1 && !['THREE_D_SECURE','CRYPTO_TOKEN_ERC-20','DIGITAL_ASSET','BRIDGE_TOKEN'].includes(m.instrument_type)) return false;
+    return true;
+  });
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
     if (!visibleGrouped[t]) visibleGrouped[t] = [];
