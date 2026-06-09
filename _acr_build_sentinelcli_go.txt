@@ -96,3 +96,17 @@ Removing intermediate container 4cfa84584a8a
  ---> a0f099e3ba42
 Step 6/13 : COPY . .
 
+ ---> 5625ce49e48b
+Step 7/13 : RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/sentinelcli .
+
+ ---> Running in 35c548893a71
+no Go files in /src
+The command '/bin/sh -c CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/sentinelcli .' returned a non-zero code: 1
+
+2026/06/09 03:11:14 Container failed during run: build. No retries remaining.
+failed to run step ID: build: exit status 1
+
+
+Run ID: df2wb failed after 39m15s. Error: failed during run, err: exit status 1
+
+ERROR: Run failed
