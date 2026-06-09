@@ -304,7 +304,10 @@ async function loadRegistry() {
     if (regBadge) regBadge.textContent = _registryData.length;
     if (kpiNotional) {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
+      var _domCcy = _registryData.length ? (_registryData.reduce(function(acc,m){ var c=m.currency||'USD'; acc[c]=(acc[c]||0)+(parseFloat(m.amount)||0); return acc; }, {})) : {};
+      var _topCcy = Object.keys(_domCcy).sort(function(a,b){return _domCcy[b]-_domCcy[a];})[0] || 'USD';
+      var _sym = _getCurrencySymbol(_topCcy);
+      kpiNotional.textContent = total >= 1e9 ? _sym + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? _sym + (total/1e6).toFixed(1) + 'M' : _sym + total.toLocaleString();
     }
     _registryLoaded = true;
     applyRegistryView();
@@ -465,6 +468,10 @@ function clearRegistryFilters() {
     wrap.querySelectorAll('.grid-col-filter').forEach(function(inp) { inp.value = ''; });
   }
   syncRegistryGlobalFilter();
+}
+function _getCurrencySymbol(ccy) {
+  var _sym = {'USD':'$','ZAR':'R','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','AUD':'A$','CAD':'C$','CHF':'CHF ','HKD':'HK$','SGD':'S$','AED':'AED ','SAR':'SAR ','NGN':'₦','KES':'KSh ','GHS':'GH₵','ETB':'ETB ','TZS':'TSh ','UGX':'USh ','MAD':'MAD ','EGP':'E£','NAD':'N$','BWP':'P ','MUR':'Rs ','BTC':'₿','ETH':'Ξ','USDT':'USDT ','USDC':'USDC '};
+  return _sym[(ccy||'USD').toUpperCase()] || ((ccy||'USD').toUpperCase() + ' ');
 }
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1413,10 +1420,13 @@ async function updateKPIsOnly() {
     if (regBadge) regBadge.textContent = instruments.length;
     if (kpiNotional) {
       var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
-        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
-        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
-        : '$' + total.toLocaleString();
+      var _domCcy2 = instruments.length ? (instruments.reduce(function(acc,m){ var c=m.currency||'USD'; acc[c]=(acc[c]||0)+(parseFloat(m.amount)||0); return acc; }, {})) : {};
+      var _topCcy2 = Object.keys(_domCcy2).sort(function(a,b){return _domCcy2[b]-_domCcy2[a];})[0] || 'USD';
+      var _sym2 = _getCurrencySymbol(_topCcy2);
+      kpiNotional.textContent = total >= 1e12 ? _sym2 + (total/1e12).toFixed(2) + 'T'
+        : total >= 1e9 ? _sym2 + (total/1e9).toFixed(1) + 'B'
+        : total >= 1e6 ? _sym2 + (total/1e6).toFixed(1) + 'M'
+        : _sym2 + total.toLocaleString();
     }
   } catch(e) { /* silently ignore â€” KPIs stay at 0 */ }
   // Load CRM nostro/vostro summary (best-effort)
