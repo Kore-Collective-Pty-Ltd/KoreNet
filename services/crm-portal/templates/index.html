@@ -5363,12 +5363,12 @@ async function renderCrypto() {
       <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
-          <td><code style="font-size:10px" title="${r.tx_hash||''}">${(r.tx_hash||'').slice(0,14)}…</code></td>
-          <td><code style="font-size:10px">${(r.wallet_address||'').slice(0,12)}…</code></td>
+          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.tx_hash||''}</code></td>
+          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.wallet_address||''}</code></td>
           <td><span class="badge ${r.tx_type==='SEND'?'badge-red':r.tx_type==='RECEIVE'?'badge-green':'badge-blue'}">${r.tx_type||''}</span></td>
           <td><strong>${r.asset||r.currency||''}</strong></td>
           <td>${r.amount}</td>
-          <td><code style="font-size:10px">${(r.counterparty_address||'').slice(0,14)||'—'}…</code></td>
+          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.counterparty_address||'—'}</code></td>
           <td>${r.network||''}</td>
           <td>${r.gas_fee||'—'}</td>
           <td class="text-muted">${r.block_number||'—'}</td>
