@@ -11,4 +11,6 @@ LABEL version="7.7.7"
 WORKDIR /app
 COPY --from=build /app/sentinelcli .
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENTRYPOINT ["/app/sentinelcli"]
+# Run as a health-check daemon: serve /health/live and /health/ready on :80
+# using the built-in monitor serve command
+ENTRYPOINT ["/app/sentinelcli", "monitor", "serve", "--port", "80"]
