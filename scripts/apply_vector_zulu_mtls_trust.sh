@@ -16,7 +16,7 @@
 # the request reaches KoreNet API.
 #
 # vz-clean.crt is the canonical repo copy of KoreNet Issuing CA G1 (same bytes
-# as korenet-issuing-ca.crt). Nginx needs the CA in the trust bundle — not the
+# as korenet-issuing-ca.crt). Nginx needs the CA in the trust bundle â€” not the
 # client leaf and not the client private key.
 #
 # Usage
