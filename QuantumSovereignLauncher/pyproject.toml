@@ -7,7 +7,7 @@ name = "quantum-sovereign-launcher"
 version = "7.7.7"
 description = "Quantum Sovereign Global System Launcher — full sovereign stack orchestrator for KoreNet"
 requires-python = ">=3.11"
-license = "Proprietary"
+license = {text = "Proprietary"}
 authors = [{ name = "Kore Collective (Pty) Ltd", email = "ops@korenet.cloud" }]
 
 dependencies = [
