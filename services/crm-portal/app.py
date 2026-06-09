@@ -6705,6 +6705,15 @@ def benefit_whitepaper(scheme_code: str):
     _generate_benefit_whitepaper_pdf(buf, scheme)
     buf.seek(0)
     safe_code = scheme_code.upper().replace("/", "-")
+    # Save to disk
+    from pathlib import Path
+    import datetime as _dt
+    docs_dir = Path(_CRM_DOCS_DIR) / "whitepapers"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    fname = f"KoreNet-Benefit-Whitepaper-{safe_code}-{ts}.pdf"
+    (docs_dir / fname).write_bytes(buf.getvalue())
+    buf.seek(0)
     return send_file(
         buf,
         mimetype="application/pdf",
@@ -8492,7 +8501,8 @@ def generate_payslip(employee_id: str):
 
 @app.route("/api/payroll/<employee_id>/payslip.docx", methods=["GET"])
 def generate_payslip_docx(employee_id: str):
-    """Generate Kore Collective payslip DOCX from Payslip_Template.docx."""
+    """Generate Kore Collective payslip DOCX — saves to /data/crm_docs/ and streams immediately."""
+    from pathlib import Path
     from kore_collective_payslip import payslip_docx_bytes
 
     emp_dict, profile = _build_employee_profile_data(employee_id)
@@ -8503,12 +8513,17 @@ def generate_payslip_docx(employee_id: str):
         data, filename = payslip_docx_bytes(
             profile,
             funding=funding,
-            sovereign_registration_number=_resolve_payslip_sovereign_registration(
-                employee_id
-            ),
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(employee_id),
         )
     except FileNotFoundError as exc:
         return jsonify({"error": "template_missing", "detail": str(exc)}), 503
+    # Save to disk
+    docs_dir = Path(_CRM_DOCS_DIR) / "payslips"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    import datetime as _dt
+    ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    save_name = f"Payslip_{employee_id}_{ts}.docx"
+    (docs_dir / save_name).write_bytes(data)
     return send_file(
         io.BytesIO(data),
         mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -8519,38 +8534,36 @@ def generate_payslip_docx(employee_id: str):
 
 @app.route("/api/payroll/<employee_id>/payslip.pdf", methods=["GET"])
 def generate_payslip_pdf(employee_id: str):
-    """Generate Kore Collective payslip PDF (ReportLab; template-aligned fields)."""
-    import shutil
-    import tempfile
+    """Generate Kore Collective payslip PDF — saves to /data/crm_docs/ and streams immediately."""
     from pathlib import Path
-
     from kore_collective_payslip import generate_payslip_pdf_reportlab
 
     emp_dict, profile = _build_employee_profile_data(employee_id)
     if emp_dict is None:
         return jsonify({"error": "Employee not found"}), 404
     funding = _fetch_payroll_funding_for_payslip()
-    tmp = Path(tempfile.mkdtemp(prefix="kc_payslip_pdf_"))
-    out = tmp / f"Payslip_{employee_id}.pdf"
-    try:
-        result = generate_payslip_pdf_reportlab(
-            out,
-            profile,
-            funding=funding,
-            sovereign_registration_number=_resolve_payslip_sovereign_registration(
-                employee_id
-            ),
-        )
-        if not result or not out.is_file():
-            return jsonify({"error": "pdf_generation_unavailable"}), 503
-        return send_file(
-            str(out),
-            mimetype="application/pdf",
-            as_attachment=True,
-            download_name=out.name,
-        )
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    docs_dir = Path(_CRM_DOCS_DIR) / "payslips"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    import datetime as _dt
+    ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    out = docs_dir / f"Payslip_{employee_id}_{ts}.pdf"
+    result = generate_payslip_pdf_reportlab(
+        out,
+        profile,
+        funding=funding,
+        sovereign_registration_number=_resolve_payslip_sovereign_registration(employee_id),
+    )
+    if not result or not out.is_file():
+        return jsonify({"error": "pdf_generation_unavailable"}), 503
+    # Stream file (keep on disk for audit)
+    with open(str(out), "rb") as _f:
+        data = _f.read()
+    return send_file(
+        io.BytesIO(data),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=out.name,
+    )
 
 
 def _generate_payslip_files_for_profile(
@@ -17758,6 +17771,8 @@ def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
 
 
 _CRM_AUDIT_LOG_PATH = os.environ.get("CRM_AUDIT_LOG", "/data/crm_sovereign_audit.jsonl")
+_CRM_DOCS_DIR = os.environ.get("CRM_DOCS_DIR", "/data/crm_docs")
+os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
 
 
 def _crm_audit_log(event: str, actor: str, data: dict):
@@ -18030,6 +18045,28 @@ def api_enterprise_passport_institution(inst_id):
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 # SOVEREIGN AUDIT ROUTES
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DOCS DOWNLOAD ROUTE — serve any file saved under _CRM_DOCS_DIR
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/docs/download/<path:filename>")
+def crm_docs_download(filename):
+    """Download a previously-generated document from /data/crm_docs/."""
+    import pathlib
+    safe = pathlib.Path(filename).name
+    for subdir in ("payslips", "whitepapers", ""):
+        candidate = pathlib.Path(_CRM_DOCS_DIR) / subdir / safe
+        if candidate.is_file():
+            with open(str(candidate), "rb") as _f:
+                data = _f.read()
+            mt = "application/pdf" if safe.endswith(".pdf") else (
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                if safe.endswith(".docx") else "application/octet-stream"
+            )
+            return send_file(io.BytesIO(data), mimetype=mt, as_attachment=True, download_name=safe)
+    return jsonify({"error": "File not found"}), 404
 
 
 @app.route("/api/sovereign-audit/<entity_type>/<entity_id>")
