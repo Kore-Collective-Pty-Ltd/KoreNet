@@ -53,7 +53,11 @@ data:
         "bank-escalations-capitec": "19:893b84a846d74f98bff5104faa41fea4@thread.tacv2",
         "bank-escalations-absa": "19:47d6742054aa4bdea5b96a04fe843ada@thread.tacv2",
         "bank-escalations-standardbank": "19:ebfb568497cc460e8d40a8d8ba437826@thread.tacv2",
-        "bank-escalations-nedbank": "19:5929de85fddc4f7c9200e7940b1aed7f@thread.tacv2"
+        "bank-escalations-nedbank": "19:5929de85fddc4f7c9200e7940b1aed7f@thread.tacv2",
+        "github-events": "19:5e8c1824487e4d49b3528dd65ced294a@thread.tacv2",
+        "graph-events": "19:048fe45db74b45bcbaf757d10be9b6ce@thread.tacv2",
+        "sovereign-genesis": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+        "heartbeat-monitor": "19:7c6bc13aac144f818a9c7a3fbd9a8f5d@thread.tacv2"
       },
       "channelsByDisplayName": {
         "Sovereign Dashboard": "19:21db37a4d9e749bdb86f7e4dc5d1a8d0@thread.tacv2",
@@ -159,7 +163,14 @@ data:
         "audit-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
         "compliance-hold-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
         "escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2",
-        "bank-escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2"
+        "bank-escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2",
+        "korenet-github-events": "19:5e8c1824487e4d49b3528dd65ced294a@thread.tacv2",
+        "korenet-graph-events": "19:048fe45db74b45bcbaf757d10be9b6ce@thread.tacv2",
+        "sentinel-events": "19:7c6bc13aac144f818a9c7a3fbd9a8f5d@thread.tacv2",
+        "sovereign.block07.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+        "sovereign.genesis.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+        "sovereign.goLive.armed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+        "sovereign.goLive.sealed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2"
       }
     }
   topic-channel-map.json: |
@@ -223,5 +234,12 @@ data:
       "audit-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
       "compliance-hold-events": "19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2",
       "escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2",
-      "bank-escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2"
+      "bank-escalation-events": "19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2",
+      "korenet-github-events": "19:5e8c1824487e4d49b3528dd65ced294a@thread.tacv2",
+      "korenet-graph-events": "19:048fe45db74b45bcbaf757d10be9b6ce@thread.tacv2",
+      "sentinel-events": "19:7c6bc13aac144f818a9c7a3fbd9a8f5d@thread.tacv2",
+      "sovereign.block07.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+      "sovereign.genesis.complete": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+      "sovereign.goLive.armed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2",
+      "sovereign.goLive.sealed": "19:8f155c2256ff4d2b94e8e42853b385a1@thread.tacv2"
     }

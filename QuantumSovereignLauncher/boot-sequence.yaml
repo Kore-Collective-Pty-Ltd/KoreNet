@@ -49,7 +49,7 @@ layers:
         namespace: default
         health_port: 8080
         health_path: /health
-        timeout_seconds: 120
+        timeout_seconds: 90
         replicas: 2
       - name: sentinel-forceclear-engine
         namespace: default
@@ -68,21 +68,19 @@ layers:
         replicas: 1
       - name: sentinel-krpt-api
         namespace: default
-        health_port: 8080
+        health_port: 8090
         health_path: /health
         timeout_seconds: 90
         replicas: 2
       - name: sentinel-live-monitor
         namespace: default
-        health_port: 8080
-        health_path: /health
-        timeout_seconds: 90
+        health_probe: none  # african-ai-engine: no health endpoint
+        timeout_seconds: 60
         replicas: 2
       - name: sentinel-omniview
         namespace: default
-        health_port: 8080
-        health_path: /health
-        timeout_seconds: 90
+        health_probe: none  # african-ai-engine: no health endpoint
+        timeout_seconds: 60
         replicas: 2
       - name: sentinel-module
         namespace: default
@@ -96,8 +94,7 @@ layers:
         replicas: 1
       - name: sentinelcli
         namespace: default
-        health_port: 80
-        health_path: /health/live
+        health_probe: none  # go daemon: no liveness probe configured in deployment
         timeout_seconds: 60
         replicas: 1
 
