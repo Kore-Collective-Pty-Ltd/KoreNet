@@ -3553,7 +3553,7 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
         + '<td><span class="delivery-badge">' + escHtml(del) + '</span>' + settleBadge + '</td>'
-        + '<td style="white-space:nowrap"><div class="act-grid">'
+        + '</tr><tr><td colspan="8" style="padding:4px 8px 12px;border-bottom:1px solid #21262d"><div class="act-grid">'
         + dlBtn
         + verifyBtn
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
