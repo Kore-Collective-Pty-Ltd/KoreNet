@@ -173,7 +173,7 @@ layers:
         namespace: korenet-copilot
         deployment_name: mcp-escrow-smart-contracts
         health_port: 8080
-        health_path: /healthz
+        health_path: /health/live
         timeout_seconds: 30
         replicas: 1
         critical: false
