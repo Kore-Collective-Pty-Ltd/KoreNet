@@ -53,7 +53,7 @@ jobs:
             if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
               NAMES=$(find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
                 | tr '[:upper:]' '[:lower:]' | sort -u)
-              NAMES_JSON=$(printf "%s\n" "${NAMES}" | jq -R . | jq -s .)
+              NAMES_JSON=$(printf "%s\n" "${NAMES}" | jq -R . | jq -sc .)
             else
               NAMES_JSON="[]"
             fi
@@ -127,14 +127,14 @@ jobs:
               -exec test -f "{}/Chart.yaml" ';' -print \
               | sort -u)
             if [[ -n "$CHARTS" ]]; then
-              printf "%s\n" "$CHARTS" | jq -R . | jq -s . > charts.json
+              printf "%s\n" "$CHARTS" | jq -R . | jq -sc . > charts.json
             else
               echo "[]" > charts.json
             fi
           else
             echo "[]" > charts.json
           fi
-          echo "charts=$(cat charts.json)" >> "$GITHUB_OUTPUT"
+          echo "charts=$(cat charts.json | tr -d '\n')" >> "$GITHUB_OUTPUT"
           echo "Module charts:"
           cat charts.json
 
