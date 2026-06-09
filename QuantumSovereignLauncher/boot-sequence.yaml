@@ -47,7 +47,7 @@ layers:
         replicas: 1
       - name: sentinel-api
         namespace: default
-        health_port: 8080
+        health_port: 80
         health_path: /health
         timeout_seconds: 90
         replicas: 2
@@ -68,7 +68,7 @@ layers:
         replicas: 1
       - name: sentinel-krpt-api
         namespace: default
-        health_port: 8090
+        health_port: 80
         health_path: /health
         timeout_seconds: 90
         replicas: 2
