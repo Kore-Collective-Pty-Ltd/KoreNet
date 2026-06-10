@@ -76,6 +76,12 @@ npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/
 
 Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.
 
+Stripe + BaaS KoreOne settlement rail activation runbook:
+
+```bash
+npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001" --parameters-json '{"tenant":"korenet-global","product":"koreone","provider":"stripe","enableStripeService":true,"enableStripeCardIssuing":true,"enableSettlementRail":true,"approvedExecution":true}' --correlation-id <uuid>
+```
+
 ### Endpoint Resolution Order
 
 The invoker is production-first and resolves endpoints in this order:
