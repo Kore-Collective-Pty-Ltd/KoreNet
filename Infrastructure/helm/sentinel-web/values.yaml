@@ -18,7 +18,7 @@ serviceAccount:
 
 podAnnotations:
   prometheus.io/scrape: "true"
-  prometheus.io/port: "8090"
+  prometheus.io/port: "80"
   prometheus.io/path: "/metrics"
 
 podSecurityContext:
@@ -38,7 +38,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 8080
-  targetPort: 8090
+  targetPort: 8080
   grpcPort:
   grpcTargetPort:
 
@@ -133,12 +133,36 @@ nginx:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
-  - name: PORT
-    value: "8090"
   - name: API_BASE_URL
     value: "${SENTINEL_API_BASE_URL:-https://sentinelapi.korenet.cloud}"
   - name: ENABLE_PWA
     value: "true"
+
+africanAiSidecar:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/african-ai-engine
+    tag: "2.0.3"
+    pullPolicy: Always
+  port: 8080
+  env:
+    - name: AFRICAN_AI_TIER
+      value: sovereign_apex
+    - name: UBUNTU_MODE
+      value: enabled
+    - name: AGENT_NAME
+      value: sentinel-web
+    - name: PORT
+      value: "8080"
+    - name: AFRICAN_AI_URL
+      value: http://african-ai-engine:8080
+  resources:
+    limits:
+      cpu: 150m
+      memory: 192Mi
+    requests:
+      cpu: 25m
+      memory: 48Mi
 
 configMap:
   enabled: true
