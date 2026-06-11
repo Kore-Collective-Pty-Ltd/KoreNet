@@ -1,8 +1,8 @@
-# Capitec Bank - KoreNet Integration Welcome Pack
+# Capitec Bank - KoreNation Integration Welcome Pack
 
 ## Overview
 
-Welcome to the KoreNet Universal Payment Gateway integration for Capitec Bank. This welcome pack provides comprehensive instructions for integrating Capitec Bank's payment rails, vault pairing, card issuance, and settlement systems into the KoreNet ecosystem.
+Welcome to the KoreNation and KoreNet Universal Payment Gateway integration for Capitec Bank. This welcome pack provides comprehensive instructions for integrating Capitec Bank's payment rails, vault pairing, card issuance, and settlement systems into the KoreNet ecosystem.
 
 ## Package Contents
 
@@ -112,7 +112,7 @@ KoreNet supports Capitec virtual card issuance:
 
 ### Architecture Diagram
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    Capitec Bank Layer                        │
 ├─────────────────────────────────────────────────────────────┤
@@ -365,15 +365,15 @@ kubectl logs -n korenet deployment/cardprocessor -f
 
 For technical support:
 
-- Email: support@korenet.cloud
-- Documentation: https://docs.korenet.cloud
+- Email: [support@korenet.cloud](mailto:support@korenet.cloud)
+- Documentation: [docs.korenet.cloud](https://docs.korenet.cloud)
 - Teams: #capitec-integration
 
 For Capitec Bank support:
 
 - Helpdesk: 0860 10 20 43
-- Email: support@capitecbank.co.za
-- Website: https://www.capitecbank.co.za
+- Email: [support@capitecbank.co.za](mailto:support@capitecbank.co.za)
+- Website: [capitecbank.co.za](https://www.capitecbank.co.za)
 
 ## Compliance Notes
 

@@ -264,53 +264,89 @@ function createMcpServer(): McpServer {
     async ({ message, correlationId, severity, channelId }: { message: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; channelId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       const targetChannel = channelId ?? TEAMS_CHANNEL_ID!;
+      const cardPayload = {
+        $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+        type: 'AdaptiveCard',
+        version: '1.5',
+        body: [
+          {
+            type: 'Container',
+            style: 'emphasis',
+            items: [
+              {
+                type: 'TextBlock',
+                text: `⚡ KoreNet Alert — ${severity}`,
+                weight: 'Bolder',
+                size: 'Medium',
+                color: severity === 'CRITICAL' ? 'Attention' : severity === 'HIGH' ? 'Warning' : 'Default',
+              },
+              {
+                type: 'TextBlock',
+                text: message,
+                wrap: true,
+              },
+              {
+                type: 'FactSet',
+                facts: [
+                  { title: 'Severity', value: severity },
+                  { title: 'CorrelationId', value: corrId },
+                  { title: 'Timestamp', value: new Date().toISOString() },
+                  { title: 'Source', value: 'mcp-graph-server' },
+                ],
+              },
+            ],
+          },
+        ],
+      };
       const adaptiveCard = {
-        type: 'message',
+        body: {
+          contentType: 'html',
+          content: `<attachment id="adaptive-card-1"></attachment>`,
+        },
         attachments: [
           {
+            id: 'adaptive-card-1',
             contentType: 'application/vnd.microsoft.card.adaptive',
-            content: {
-              $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
-              type: 'AdaptiveCard',
-              version: '1.5',
-              body: [
-                {
-                  type: 'Container',
-                  style: 'emphasis',
-                  items: [
-                    {
-                      type: 'TextBlock',
-                      text: `⚡ KoreNet Alert — ${severity}`,
-                      weight: 'Bolder',
-                      size: 'Medium',
-                      color: severity === 'CRITICAL' ? 'Attention' : severity === 'HIGH' ? 'Warning' : 'Default',
-                    },
-                    {
-                      type: 'TextBlock',
-                      text: message,
-                      wrap: true,
-                    },
-                    {
-                      type: 'FactSet',
-                      facts: [
-                        { title: 'Severity', value: severity },
-                        { title: 'CorrelationId', value: corrId },
-                        { title: 'Timestamp', value: new Date().toISOString() },
-                        { title: 'Source', value: 'mcp-graph-server' },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
+            content: JSON.stringify(cardPayload),
           },
         ],
       };
 
       try {
-        await graphClient
-          .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
-          .post(adaptiveCard);
+        // Graph channel messages POST does not support app-only context for
+        // regular messages. However, it DOES support app-only with the 
+        // Teamwork.Migrate.All permission when migration header is set.
+        // For production two-way, use the Bot Framework proactive messaging.
+        // Fallback: try direct Graph post (works with delegated token contexts
+        // and in some beta app-only scenarios).
+        const BOT_PROXY_URL = process.env['BOT_PROXY_URL'] || 'http://korenet-korenet-msteams.default.svc.cluster.local:8080';
+        const proactivePayload = {
+          channelId: targetChannel,
+          teamId: TEAMS_TEAM_ID,
+          adaptiveCard: cardPayload,
+          text: `⚡ KoreNet Alert — ${severity}\n\n${message}\n\nCorrelationId: ${corrId} | ${new Date().toISOString()}`,
+          correlationId: corrId,
+          severity,
+        };
+
+        const resp = await fetch(`${BOT_PROXY_URL}/api/proactive-message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(proactivePayload),
+        });
+
+        if (!resp.ok) {
+          // Fallback: try Graph API directly (may work in delegated contexts)
+          const graphPayload = {
+            body: {
+              contentType: 'text',
+              content: `⚡ KoreNet Alert — ${severity}\n\n${message}\n\nCorrelationId: ${corrId} | Source: mcp-graph-server | ${new Date().toISOString()}`,
+            },
+          };
+          await graphClient
+            .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
+            .post(graphPayload);
+        }
 
         log(corrId, severity, 'Teams message posted', { channelId: targetChannel });
 
