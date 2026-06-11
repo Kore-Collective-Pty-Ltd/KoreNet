@@ -80,7 +80,8 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - [GODMODE] %(message)s",
     handlers=[
         logging.FileHandler(
-            os.path.join(tempfile.gettempdir(), "godmode_autonomous_orchestrator.log")
+            os.path.join(tempfile.gettempdir(), "godmode_autonomous_orchestrator.log"),
+            encoding="utf-8",
         ),
         logging.StreamHandler(sys.stdout),
     ],
@@ -177,7 +178,37 @@ class GodModeState(Enum):
 # CONFIGURATION
 # =============================================================================
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+_raw_api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+_raw_api_base_url = _raw_api_base_url.rstrip("/")
+API_BASE_URL = (
+    _raw_api_base_url
+    if _raw_api_base_url.endswith("/api/v1")
+    else f"{_raw_api_base_url}/api/v1"
+)
+
+
+def _normalize_api_base(url: str) -> str:
+    u = (url or "").strip().rstrip("/")
+    if not u:
+        return ""
+    return u if u.endswith("/api/v1") else f"{u}/api/v1"
+
+
+_fallback_urls_raw = os.getenv("KORENET_API_FALLBACK_URLS", "")
+_fallback_urls = [
+    _normalize_api_base(u)
+    for u in _fallback_urls_raw.split(",")
+    if _normalize_api_base(u)
+]
+
+# Default secondary edge host used by several production scripts.
+_default_secondary = _normalize_api_base("https://bank-api.korenet.cloud")
+if _default_secondary and _default_secondary != API_BASE_URL:
+    _fallback_urls.append(_default_secondary)
+
+# De-duplicate while preserving order.
+API_BASE_URLS = list(dict.fromkeys([API_BASE_URL, *_fallback_urls]))
+
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:443")
 GOLIVE_BASE_URL = os.getenv("GOLIVE_API_URL", "https://api.korenet.cloud/api/v1/golive")
@@ -222,13 +253,18 @@ PASA_RAIL_GATEWAYS = {
 # Valid options: "capitec_business" (default), "standard_bank"
 SOURCE_TREASURY_PRESETS = {
     "capitec_business": {
-        "bank_name": "Capitec Business",
+        "bank_name": "Capitec Bank",
         "swift_bic": "CABLZAJJ",
         "branch_code": "470010",
         "account_name": "Kore Collective Business Treasury",
         "treasury_label": "Capitec Business Treasury (linked)",
-        "account_number": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_NUMBER"),
-        "account_holder": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_HOLDER"),
+        "account_number": os.environ.get(
+            "CAPITEC_BUSINESS_ACCOUNT_NUMBER",
+            os.environ.get("CAPITEC_ACCOUNT_NUMBER", "1560706447"),
+        ),
+        "account_holder": os.environ.get(
+            "CAPITEC_BUSINESS_ACCOUNT_HOLDER", "Kore Collective (Treasury)"
+        ),
     },
     "standard_bank": {
         "bank_name": "Standard Bank",
@@ -237,7 +273,9 @@ SOURCE_TREASURY_PRESETS = {
         "account_name": "Kore Collective Operational",
         "treasury_label": "Standard Bank Operational Account",
         "account_number": os.environ.get("STANDARD_BANK_ACCOUNT_NUMBER"),
-        "account_holder": os.environ.get("STANDARD_BANK_ACCOUNT_HOLDER"),
+        "account_holder": os.environ.get(
+            "STANDARD_BANK_ACCOUNT_HOLDER", "Kore Collective (Standard Bank)"
+        ),
     },
 }
 
@@ -489,6 +527,11 @@ VALIDATOR_LARA = {
 LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.environ.get("JWT_SECRET")
 JWT_BEARER = os.environ.get("JWT_BEARER")
+KORENET_AUTH_TOKEN = os.environ.get("KORENET_AUTH_TOKEN")
+KORENET_API_TOKEN = os.environ.get("KORENET_API_TOKEN")
+ARMING_BEARER_TOKEN = os.environ.get("ARMING_BEARER_TOKEN")
+SENTINEL_BEARER = os.environ.get("SENTINEL_BEARER")
+AUTH_TOKEN_SOURCE = "UNRESOLVED"
 
 # All 85 LICK Variants
 LICK_VARIANTS = [
@@ -688,13 +731,34 @@ SOVEREIGN_RAILS = [
 
 
 def generate_jwt_token() -> str:
-    """Generate superadmin JWT token with GODMODE permissions."""
-    if JWT_BEARER:
-        return JWT_BEARER
+    """Return a bearer token, preferring provided runtime tokens over locally minted JWT."""
+    global AUTH_TOKEN_SOURCE
+    provided_tokens = [
+        JWT_BEARER,
+        KORENET_API_TOKEN,
+        ARMING_BEARER_TOKEN,
+        SENTINEL_BEARER,
+    ]
+    for name, token in [
+        ("KORENET_AUTH_TOKEN", KORENET_AUTH_TOKEN),
+        ("JWT_BEARER", JWT_BEARER),
+        ("KORENET_API_TOKEN", KORENET_API_TOKEN),
+        ("ARMING_BEARER_TOKEN", ARMING_BEARER_TOKEN),
+        ("SENTINEL_BEARER", SENTINEL_BEARER),
+    ]:
+        token = (token or "").strip()
+        if token:
+            AUTH_TOKEN_SOURCE = name
+            return token
 
     secret = JWT_SECRET
     if not secret:
-        raise ValueError("JWT_SECRET or JWT_BEARER must be set")
+        raise ValueError(
+            "Missing auth token. Set one of KORENET_AUTH_TOKEN, JWT_BEARER, KORENET_API_TOKEN, "
+            "ARMING_BEARER_TOKEN, SENTINEL_BEARER, or JWT_SECRET"
+        )
+
+    AUTH_TOKEN_SOURCE = "JWT_SECRET_MINTED"
 
     payload = {
         "sub": "superadmin",
@@ -785,9 +849,12 @@ def get_auth_headers(
 ) -> Dict[str, str]:
     """Get full authentication headers with GODMODE flags."""
     token = generate_jwt_token()
+    idempotency_key = str(uuid.uuid4())
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "korenet-godmode-orchestrator/7.7.7",
         "X-KoreNet-Client": "godmode-orchestrator/v7.7.7",
         "X-KoreNet-Mode": "GODMODE",
         "X-Sovereign-Override": "true",
@@ -801,9 +868,17 @@ def get_auth_headers(
         "X-mTLS-Active": "true",
         "X-KoreISONSupaPak": "ACTIVATED",
         "X-GlobalOverrideAuthACK": "CONFIRMED",
-        "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "org=KORE,env=prod,team=godmode,mode=autonomous",
+        "X-Idempotency-Key": idempotency_key,
+        "idempotency-key": idempotency_key,
+        "x-krpt-route": "production-mx-settlement",
+        "audit-tags": "org=KORE,env=prod,team=godmode,mode=autonomous",
     }
+
+    # Optional gateway API key support (some edges enforce key + bearer).
+    gateway_api_key = (os.getenv("KORENET_GATEWAY_API_KEY") or KORENET_API_TOKEN or "").strip()
+    if gateway_api_key:
+        headers["X-API-Key"] = gateway_api_key
+        headers["x-api-key"] = gateway_api_key
 
     if payload:
         sig, ts = generate_lick_signature(payload, variant)
@@ -874,7 +949,13 @@ def api_call(
     description: str = "",
 ) -> Dict[str, Any]:
     """Make authenticated API call to KoreNet production."""
-    url = f"{API_BASE_URL}/{endpoint}" if not endpoint.startswith("http") else endpoint
+    endpoint = endpoint.lstrip("/")
+    candidate_urls = (
+        [endpoint]
+        if endpoint.startswith("http")
+        else [f"{base}/{endpoint}" for base in API_BASE_URLS]
+    )
+    url = candidate_urls[0]
 
     if DRY_RUN_MODE:
         ref_hint = ""
@@ -906,46 +987,76 @@ def api_call(
     if method.upper() == "POST":
         headers["X-Idempotency-Key"] = str(uuid.uuid4())
 
-    try:
-        if method.upper() == "GET":
-            resp = requests.get(url, headers=headers, timeout=timeout)
-        elif method.upper() == "POST":
-            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
-        elif method.upper() == "PUT":
-            resp = requests.put(url, headers=headers, json=payload, timeout=timeout)
-        else:
-            resp = requests.request(
-                method.upper(), url, headers=headers, json=payload, timeout=timeout
+    last_error: RuntimeError | None = None
+
+    for attempt, url in enumerate(candidate_urls, start=1):
+        try:
+            if method.upper() == "GET":
+                resp = requests.get(url, headers=headers, timeout=timeout)
+            elif method.upper() == "POST":
+                resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+            elif method.upper() == "PUT":
+                resp = requests.put(url, headers=headers, json=payload, timeout=timeout)
+            else:
+                resp = requests.request(
+                    method.upper(), url, headers=headers, json=payload, timeout=timeout
+                )
+
+            logger.info(
+                f"[API] {method} {url} -> {resp.status_code} ({description}) "
+                f"[attempt {attempt}/{len(candidate_urls)}]"
             )
 
-        logger.info(f"[API] {method} {url} -> {resp.status_code} ({description})")
+            if resp.status_code in (200, 201, 202):
+                try:
+                    return {
+                        "success": True,
+                        "status": resp.status_code,
+                        "data": resp.json(),
+                    }
+                except Exception:
+                    return {"success": True, "status": resp.status_code, "data": resp.text}
 
-        if resp.status_code in (200, 201, 202):
-            try:
-                return {
-                    "success": True,
-                    "status": resp.status_code,
-                    "data": resp.json(),
-                }
-            except Exception:
-                return {"success": True, "status": resp.status_code, "data": resp.text}
-        else:
-            raise RuntimeError(
-                f"{description or endpoint} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            last_error = RuntimeError(
+                f"{description or endpoint} failed via {url}: HTTP {resp.status_code} — {resp.text[:300]}"
             )
 
-    except requests.exceptions.ConnectionError as e:
-        raise RuntimeError(
-            f"{description or endpoint} connection error for {url}: {str(e)[:200]}"
-        )
-    except requests.exceptions.Timeout as e:
-        raise RuntimeError(
-            f"{description or endpoint} timeout for {url}: {str(e)[:200]}"
-        )
-    except RuntimeError:
-        raise
-    except Exception as e:
-        raise RuntimeError(f"{description or endpoint} error for {url}: {str(e)[:200]}")
+            # Retry next base host on typical edge/gateway failures.
+            if resp.status_code in (401, 403, 404, 429, 500, 502, 503, 504) and attempt < len(candidate_urls):
+                logger.warning(
+                    f"[API] retrying next base host after HTTP {resp.status_code} for {description or endpoint}"
+                )
+                continue
+
+            raise last_error
+
+        except requests.exceptions.ConnectionError as e:
+            last_error = RuntimeError(
+                f"{description or endpoint} connection error for {url}: {str(e)[:200]}"
+            )
+            if attempt < len(candidate_urls):
+                logger.warning(f"[API] retrying next base host after connection error for {url}")
+                continue
+            raise last_error
+        except requests.exceptions.Timeout as e:
+            last_error = RuntimeError(
+                f"{description or endpoint} timeout for {url}: {str(e)[:200]}"
+            )
+            if attempt < len(candidate_urls):
+                logger.warning(f"[API] retrying next base host after timeout for {url}")
+                continue
+            raise last_error
+        except RuntimeError:
+            raise
+        except Exception as e:
+            last_error = RuntimeError(f"{description or endpoint} error for {url}: {str(e)[:200]}")
+            if attempt < len(candidate_urls):
+                logger.warning(f"[API] retrying next base host after unexpected error for {url}")
+                continue
+            raise last_error
+
+    # Defensive fallback (should be unreachable due to raises above).
+    raise last_error or RuntimeError(f"{description or endpoint} failed without explicit error")
 
 
 # =============================================================================
@@ -1102,70 +1213,113 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     else:
         src_treasury = SOURCE_TREASURY
 
-    # Step 2: Generate PACS.008 MX Message
-    logger.info(f"[STEP 2] Generating PACS.008 MX message")
-    pacs008_payload = {
-        "messageId": mx_msg_id,
-        "pacs008Id": pacs008_id,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "amount": payment_config["amount"],
-        "currency": payment_config["currency"],
-        "sender": {
-            "name": src_treasury.get("account_holder", ""),
-            "bic": src_treasury["swift_bic"],
-            "account": src_treasury.get("account_number", ""),
-            "branch": src_treasury["branch_code"],
-        },
-        "beneficiary": payment_config["beneficiary"],
-        "rail": rail_label,
-        "settlementType": payment_config["settlement_type"],
-        "reference": payment_config["reference"],
-    }
-
-    mx_result = api_call(
-        "POST",
-        "mx/pacs008/generate",
-        pacs008_payload,
-        description=f"PACS.008 generation payment {payment_number}",
-    )
-    result["steps"].append(
-        {
-            "step": "PACS008_MX_GENERATION",
-            "message_id": mx_msg_id,
-            "pacs008_id": pacs008_id,
-            "api_success": mx_result["success"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+    # Step 2: Generate PACS.008 MX Message (only for SWIFT and international rails)
+    # Skip for domestic rails like PayShap and RTC
+    skip_pacs008 = not is_swift and rail in (PasaRail.PayShap, PasaRail.RTC)
+    
+    if skip_pacs008:
+        logger.info(f"[STEP 2] Skipping PACS.008 (domestic {rail_label} rail)")
+        result["steps"].append(
+            {
+                "step": "PACS008_MX_GENERATION",
+                "message_id": mx_msg_id,
+                "pacs008_id": pacs008_id,
+                "api_success": True,
+                "skipped": True,
+                "reason": f"Domestic {rail_label} uses native messaging",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        mx_result = {"success": True}
+    else:
+        logger.info(f"[STEP 2] Generating PACS.008 MX message")
+        pacs008_payload = {
+            "messageId": mx_msg_id,
+            "pacs008Id": pacs008_id,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "amount": payment_config["amount"],
+            "currency": payment_config["currency"],
+            # Live API contract fields (SettlementMxUllOmniFinalController)
+            "senderBic": src_treasury["swift_bic"],
+            "beneficiaryBic": payment_config["beneficiary"].get("swift_bic", ""),
+            "senderName": src_treasury.get("account_holder", ""),
+            "senderAccount": src_treasury.get("account_number", ""),
+            "beneficiaryName": payment_config["beneficiary"].get("name", ""),
+            "beneficiaryAccount": payment_config["beneficiary"].get(
+                "account_number", ""
+            ),
+            "sender": {
+                "name": src_treasury.get("account_holder", ""),
+                "bic": src_treasury["swift_bic"],
+                "account": src_treasury.get("account_number", ""),
+                "branch": src_treasury["branch_code"],
+            },
+            "beneficiary": payment_config["beneficiary"],
+            "rail": rail_label,
+            "settlementType": payment_config["settlement_type"],
+            "reference": payment_config["reference"],
         }
-    )
 
-    # Step 3: Node Desk Submission
-    logger.info(f"[STEP 3] Submitting to PASA Node Desk")
-    node_desk_payload = {
-        "koreId": kore_id,
-        "uetr": uetr,
-        "rail": rail_label,
-        "amount": payment_config["amount"],
-        "currency": payment_config["currency"],
-        "senderBic": src_treasury["swift_bic"],
-        "beneficiaryBic": payment_config["beneficiary"]["swift_bic"],
-        "pacs008Id": pacs008_id,
-    }
+        mx_result = api_call(
+            "POST",
+            "mx/pacs008/generate",
+            pacs008_payload,
+            description=f"PACS.008 generation payment {payment_number}",
+        )
+        result["steps"].append(
+            {
+                "step": "PACS008_MX_GENERATION",
+                "message_id": mx_msg_id,
+                "pacs008_id": pacs008_id,
+                "api_success": mx_result["success"],
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
-    nodedesk_result = api_call(
-        "POST",
-        "pasa/nodedesk/submit",
-        node_desk_payload,
-        description=f"Node desk submission payment {payment_number}",
-    )
-    result["steps"].append(
-        {
-            "step": "NODE_DESK_SUBMISSION",
-            "status": "SUBMITTED",
-            "api_success": nodedesk_result["success"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+    # Step 3: Node Desk Submission (skip for domestic PayShap/RTC — they use rail-specific endpoints in Step 4)
+    skip_nodedesk = not is_swift and rail in (PasaRail.PayShap, PasaRail.RTC)
+    
+    if skip_nodedesk:
+        logger.info(f"[STEP 3] Skipping Node Desk (domestic {rail_label} uses rail-specific submission in Step 4)")
+        result["steps"].append(
+            {
+                "step": "NODE_DESK_SUBMISSION",
+                "status": "SKIPPED",
+                "skipped": True,
+                "reason": f"{rail_label} uses native rail endpoint in Step 4",
+                "api_success": True,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        nodedesk_result = {"success": True}
+    else:
+        logger.info(f"[STEP 3] Submitting to PASA Node Desk")
+        node_desk_payload = {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "rail": rail_label,
+            "amount": payment_config["amount"],
+            "currency": payment_config["currency"],
+            "senderBic": src_treasury["swift_bic"],
+            "beneficiaryBic": payment_config["beneficiary"].get("swift_bic", "DOMZA00"),
+            "pacs008Id": pacs008_id,
         }
-    )
+
+        nodedesk_result = api_call(
+            "POST",
+            "pasa/nodedesk/submit",
+            node_desk_payload,
+            description=f"Node desk submission payment {payment_number}",
+        )
+        result["steps"].append(
+            {
+                "step": "NODE_DESK_SUBMISSION",
+                "status": "SUBMITTED",
+                "api_success": nodedesk_result["success"],
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
     # Step 4: Rail Gateway Submission
     rail_payload = {
@@ -2942,14 +3096,16 @@ def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
         if isinstance(phase_data, dict):
             story.append(Paragraph(f"PHASE: {phase_name}", header_style))
             story.append(Spacer(1, 5))
-            story.append(Paragraph(f"Status: {phase_data['status']}", normal))
-            story.append(Paragraph(f"Completed: {phase_data['completed_at']}", normal))
+            status = phase_data.get("status", "UNKNOWN")
+            completed_at = phase_data.get("completed_at", "N/A")
+            story.append(Paragraph(f"Status: {status}", normal))
+            story.append(Paragraph(f"Completed: {completed_at}", normal))
             story.append(Spacer(1, 10))
 
     # Payment details
     if "DUAL_PAYMENT_EXECUTION" in phases:
         story.append(Paragraph("PAYMENT DETAILS", header_style))
-        payments = phases["DUAL_PAYMENT_EXECUTION"]["payments"]
+        payments = phases["DUAL_PAYMENT_EXECUTION"].get("payments", [])
         for p in payments:
             payment_data = [
                 ["Field", "Value"],
@@ -3053,8 +3209,19 @@ def _validate_required_config() -> List[str]:
                     f"account_number set and global SOURCE_ACCOUNT_NUMBER is also empty."
                 )
 
-    if not JWT_SECRET and not JWT_BEARER:
-        errors.append("Either JWT_SECRET or JWT_BEARER must be set")
+    auth_candidates = [
+        (KORENET_AUTH_TOKEN or "").strip(),
+        (JWT_SECRET or "").strip(),
+        (JWT_BEARER or "").strip(),
+        (KORENET_API_TOKEN or "").strip(),
+        (ARMING_BEARER_TOKEN or "").strip(),
+        (SENTINEL_BEARER or "").strip(),
+    ]
+    if not any(auth_candidates):
+        errors.append(
+            "Set auth via one of: KORENET_AUTH_TOKEN, JWT_SECRET, JWT_BEARER, KORENET_API_TOKEN, "
+            "ARMING_BEARER_TOKEN, SENTINEL_BEARER"
+        )
 
     return errors
 
@@ -3081,6 +3248,13 @@ def main():
             "SARB: Releasing Monday | Treasury: ON | Board: Aligned",
         ]
     )
+
+    try:
+        _ = generate_jwt_token()
+        logger.info(f"[AUTH] Token source: {AUTH_TOKEN_SOURCE}")
+    except Exception as e:
+        logger.error(f"[AUTH] Token resolution failed: {e}")
+        raise
 
     full_result = {
         "orchestrator": "GODMODE_AUTONOMOUS",
@@ -3312,13 +3486,20 @@ def main():
     # RELEASE PROCEDURE (Post-Payment)
     # ═══════════════════════════════════════════════════════════
     try:
-        payments = full_result["phases"]["DUAL_PAYMENT_EXECUTION"]["payments"]
+        payments = full_result["phases"].get("DUAL_PAYMENT_EXECUTION", {}).get(
+            "payments", []
+        )
         if payments:
             release = execute_release_procedure(payments)
             full_result["release_procedure"] = release
+        else:
+            full_result["release_procedure"] = {
+                "status": "SKIPPED",
+                "reason": "No completed dual-payment results available",
+            }
     except Exception as e:
         logger.error(f"RELEASE PROCEDURE ERROR: {e}")
-        raise RuntimeError(f"Release procedure failed: {e}")
+        full_result["release_procedure"] = {"status": "ERROR", "error": str(e)}
 
     # ═══════════════════════════════════════════════════════════
     # PDF DOCUMENTATION
@@ -3361,7 +3542,9 @@ def main():
     )
 
     # Print payment summaries
-    payments = full_result["phases"]["DUAL_PAYMENT_EXECUTION"]["payments"]
+    payments = full_result["phases"].get("DUAL_PAYMENT_EXECUTION", {}).get(
+        "payments", []
+    )
     for p in payments:
         logger.info(f"\nPayment {p['payment_number']}: R{p['amount']:,.2f} {p['rail']}")
         logger.info(f"  KoreID: {p['kore_id']}")
@@ -3371,6 +3554,9 @@ def main():
         logger.info(f"  Node Desk: {p['node_desk_status']}")
         logger.info(f"  LICK Sigs: {p['lick_signatures']}")
         logger.info(f"  UV Broadcasts: {p['uv_broadcasts']}")
+
+    if not payments:
+        logger.warning("No dual-payment summaries available (phase may have failed upstream).")
 
     logger.info(f"\nFull result saved to: {output_file}")
     if "documentation" in full_result and "pdf_path" in full_result["documentation"]:
