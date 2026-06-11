@@ -55,6 +55,7 @@ const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
+const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -324,6 +325,38 @@ function dispatchKorenetGoLiveProdRunbook(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchStripeCardIssuingRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'runbooks', 'RB-STRIPE-CARD-ISSUING-001.py');
+
+  const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      // Stripe key injected from Key Vault by the operator at runtime via STRIPE_ISSUING_SECRET_KEY env var
     },
   });
 
@@ -1065,6 +1098,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
+  {
+    runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
+    title: 'Stripe Card Issuing — KoreOne Production Activation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STRIPE_CARD_ISSUING_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -1355,6 +1396,15 @@ function createMcpServer(): McpServer {
               title: 'KoreNet Production Go-Live (KORS 16-Section Pipeline)',
               executable: true,
               executionPath: 'python-script',
+            },
+            {
+              runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
+              title: 'Stripe Card Issuing — KoreOne Production Activation',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'runbooks/RB-STRIPE-CARD-ISSUING-001.py',
+              requiredParams: ['cardholder_name', 'cardholder_email'],
+              keyVaultSecret: 'koreconfigsa/STRIPE-SECRET-KEY (via STRIPE_ISSUING_SECRET_KEY env var)',
             },
             ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
               runbookId: runbook.runbookId,
@@ -1861,6 +1911,36 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === STRIPE_CARD_ISSUING_RUNBOOK_ID) {
+      const dispatched = dispatchStripeCardIssuingRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(STRIPE_CARD_ISSUING_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STRIPE_CARD_ISSUING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify STRIPE_ISSUING_SECRET_KEY env var is set from Key Vault koreconfigsa/STRIPE-SECRET-KEY ` +
+            `and that PNR is Armed. Review script stderr for details.`
         );
       }
     } else {
