@@ -1,0 +1,15 @@
+# African Resource Authority (AFRA) Charter — UAK Subordinate
+charterId: AFRA-CHARTER-001
+entityName: African Resource Authority
+entityType: RESOURCE_AUTHORITY
+lei: AFRA000000000001LEI
+founded: 2026-06-11
+parentEntity: United African Kingdom (UAK-CHARTER-001)
+governance: UAK Sovereign Authority
+moduleRef: AFRA.Module
+apiPrefix: /afra/
+capabilities: [commodity_valuation, resource_registration, reserve_backing, oracle_feeds, sovereign_resource_management]
+protocols: [Omega777, Godmode, Eternal, Genesis, Life, Satoshi]
+deployment: {namespace: default, service: afra, status: DEPLOYED}
+certifiedAt: 2026-06-11T00:00:00Z
+immutable: true
