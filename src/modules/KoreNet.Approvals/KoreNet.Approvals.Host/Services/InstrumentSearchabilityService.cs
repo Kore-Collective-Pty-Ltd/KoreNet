@@ -40,12 +40,13 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
     {
         var proof = await GetProofAsync(ct);
         var registry = await GetRegistryAsync(ct);
+        var effectiveRecords = BuildEffectiveRecords(proof, registry);
         var normalizedQuery = (query ?? string.Empty).Trim();
         var normalizedProvider = NormalizeProvider(provider);
         var take = Math.Clamp(limit, 1, 200);
         var liveVerificationAttempted = !string.IsNullOrWhiteSpace(normalizedQuery);
 
-        var filteredRecords = proof.Records
+        var filteredRecords = effectiveRecords
             .Where(record => MatchesQuery(record, registry, normalizedQuery) && MatchesProviderFilter(record, registry, normalizedProvider))
             .Take(take)
             .ToArray();
@@ -53,11 +54,15 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
         var recordTasks = filteredRecords.Select(record => BuildRecordAsync(record, registry, normalizedProvider, liveVerificationAttempted, ct));
         var mappedRecords = await Task.WhenAll(recordTasks);
 
-        var cusipCount = proof.Records.Count(record => !string.IsNullOrWhiteSpace(GetCusip(record, registry)));
-        var cinsCount = proof.Records.Count(record => !string.IsNullOrWhiteSpace(GetCins(record, registry)));
-        var binanceCount = proof.Records.Count(record => !string.IsNullOrWhiteSpace(GetBinanceRef(record, registry)) || HasExchangeFlag(record, registry, "BINANCE"));
-        var okxCount = proof.Records.Count(record => !string.IsNullOrWhiteSpace(GetOkxRef(record, registry)) || HasExchangeFlag(record, registry, "OKX"));
-        var exchangeTaggedCount = proof.Records.Count(record => GetExchangeFlags(record, registry).Count > 0);
+        var searchableIsinCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetIsinSearchKey(record, registry)));
+        var cusipCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetCusip(record, registry)));
+        var cinsCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetCins(record, registry)));
+        var bloombergCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetBloomberg(record, registry)));
+        var euroclearCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetEuroclear(record, registry)));
+        var clearstreamCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetClearstream(record, registry)));
+        var binanceCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetBinanceRef(record, registry)) || HasExchangeFlag(record, registry, "BINANCE"));
+        var okxCount = effectiveRecords.Count(record => !string.IsNullOrWhiteSpace(GetOkxRef(record, registry)) || HasExchangeFlag(record, registry, "OKX"));
+        var exchangeTaggedCount = effectiveRecords.Count(record => GetExchangeFlags(record, registry).Count > 0);
         var unresolvedCount = mappedRecords.Count(record => record.EscalationRequired);
 
         return new InstrumentSearchabilityResponse
@@ -67,13 +72,13 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
             LiveVerificationAttempted = liveVerificationAttempted,
             Summary = new InstrumentSearchabilitySummary
             {
-                TotalRecords = proof.Summary.TotalFilteredRecords,
-                SearchableIsinCount = proof.Summary.SearchableIdentifierPresence.Isin,
-                CusipCount = proof.Summary.SearchableIdentifierPresence.Cusip > 0 ? proof.Summary.SearchableIdentifierPresence.Cusip : cusipCount,
+                TotalRecords = effectiveRecords.Count,
+                SearchableIsinCount = searchableIsinCount,
+                CusipCount = cusipCount,
                 CinsCount = cinsCount,
-                BloombergCount = proof.Summary.SearchableIdentifierPresence.Bloomberg,
-                EuroclearCount = proof.Summary.SearchableIdentifierPresence.Euroclear,
-                ClearstreamCount = proof.Summary.SearchableIdentifierPresence.Clearstream,
+                BloombergCount = bloombergCount,
+                EuroclearCount = euroclearCount,
+                ClearstreamCount = clearstreamCount,
                 BinanceCount = binanceCount,
                 OkxCount = okxCount,
                 ExchangeTaggedCount = exchangeTaggedCount,
@@ -233,10 +238,10 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
             || Contains(record.Issuer, normalized)
             || Contains(record.Holder, normalized)
             || Contains(record.DepositReference, normalized)
-            || Contains(record.SearchableIdentifiers.Isin, normalized)
-            || Contains(record.SearchableIdentifiers.Bloomberg, normalized)
-            || Contains(record.SearchableIdentifiers.Euroclear, normalized)
-            || Contains(record.SearchableIdentifiers.Clearstream, normalized)
+            || Contains(GetIsinSearchKey(record, registry), normalized)
+            || Contains(GetBloomberg(record, registry), normalized)
+            || Contains(GetEuroclear(record, registry), normalized)
+            || Contains(GetClearstream(record, registry), normalized)
             || Contains(GetBinanceRef(record, registry), normalized)
             || Contains(GetOkxRef(record, registry), normalized)
             || Contains(GetListing(record, registry), normalized)
@@ -255,17 +260,18 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
     {
         return provider switch
         {
+            "isin" => !string.IsNullOrWhiteSpace(GetIsinSearchKey(record, registry)),
             "cusip" => !string.IsNullOrWhiteSpace(GetCusip(record, registry)),
             "cins" => !string.IsNullOrWhiteSpace(GetCins(record, registry)),
-            "bloomberg" => !string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Bloomberg),
-            "euroclear" => !string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Euroclear),
-            "clearstream" => !string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Clearstream),
+            "bloomberg" => !string.IsNullOrWhiteSpace(GetBloomberg(record, registry)),
+            "euroclear" => !string.IsNullOrWhiteSpace(GetEuroclear(record, registry)),
+            "clearstream" => !string.IsNullOrWhiteSpace(GetClearstream(record, registry)),
             "binance" => !string.IsNullOrWhiteSpace(GetBinanceRef(record, registry)) || HasExchangeFlag(record, registry, "BINANCE"),
             "okx" => !string.IsNullOrWhiteSpace(GetOkxRef(record, registry)) || HasExchangeFlag(record, registry, "OKX"),
             "exchange" => GetExchangeFlags(record, registry).Count > 0,
-            "gaps" => string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Bloomberg)
-                || string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Euroclear)
-                || string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Clearstream)
+            "gaps" => string.IsNullOrWhiteSpace(GetBloomberg(record, registry))
+                || string.IsNullOrWhiteSpace(GetEuroclear(record, registry))
+                || string.IsNullOrWhiteSpace(GetClearstream(record, registry))
                 || string.IsNullOrWhiteSpace(GetCusip(record, registry))
                 || string.IsNullOrWhiteSpace(GetCins(record, registry))
                 || (string.IsNullOrWhiteSpace(GetBinanceRef(record, registry)) && !HasExchangeFlag(record, registry, "BINANCE"))
@@ -299,8 +305,8 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
 
         var isinStatus = BuildProofStatus(
             provider: "isin",
-            searchKey: record.SearchableIdentifiers.Isin,
-            searchable: !string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Isin),
+            searchKey: GetIsinSearchKey(record, registry),
+            searchable: !string.IsNullOrWhiteSpace(GetIsinSearchKey(record, registry)),
             note: $"Primary ISIN {record.Isin} is indexed in the local proof registry.");
 
         var cusipStatus = BuildProofStatus(
@@ -321,21 +327,21 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
 
         var bloombergStatus = await BuildProviderStatusAsync(
             provider: "bloomberg",
-            searchKey: record.SearchableIdentifiers.Bloomberg,
+            searchKey: GetBloomberg(record, registry),
             liveVerificationAttempted: liveVerificationAttempted && (probeAllProviders || providerFilter == "bloomberg"),
             options: _options.Bloomberg,
             ct: ct);
 
         var euroclearStatus = await BuildProviderStatusAsync(
             provider: "euroclear",
-            searchKey: record.SearchableIdentifiers.Euroclear,
+            searchKey: GetEuroclear(record, registry),
             liveVerificationAttempted: liveVerificationAttempted && (probeAllProviders || providerFilter == "euroclear"),
             options: _options.Euroclear,
             ct: ct);
 
         var clearstreamStatus = await BuildProviderStatusAsync(
             provider: "clearstream",
-            searchKey: record.SearchableIdentifiers.Clearstream,
+            searchKey: GetClearstream(record, registry),
             liveVerificationAttempted: liveVerificationAttempted && (probeAllProviders || providerFilter == "clearstream"),
             options: _options.Clearstream,
             ct: ct);
@@ -417,22 +423,22 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
             missing.Add("cins");
         }
 
-        if (string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Bloomberg))
+        if (string.IsNullOrWhiteSpace(GetBloomberg(record, registry)))
         {
             missing.Add("bloomberg");
         }
 
-        if (string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Euroclear))
+        if (string.IsNullOrWhiteSpace(GetEuroclear(record, registry)))
         {
             missing.Add("euroclear");
         }
 
-        if (string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Clearstream))
+        if (string.IsNullOrWhiteSpace(GetClearstream(record, registry)))
         {
             missing.Add("clearstream");
         }
 
-        if (string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Oin))
+        if (string.IsNullOrWhiteSpace(GetOin(record, registry)))
         {
             missing.Add("oin");
         }
@@ -453,6 +459,70 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
         }
 
         return missing;
+    }
+
+    private static IReadOnlyList<SearchabilityProofRecord> BuildEffectiveRecords(
+        SearchabilityProofDocument proof,
+        IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var records = new Dictionary<string, SearchabilityProofRecord>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var proofRecord in proof.Records)
+        {
+            if (string.IsNullOrWhiteSpace(proofRecord.Isin))
+            {
+                continue;
+            }
+
+            records[proofRecord.Isin] = proofRecord;
+        }
+
+        foreach (var (isin, registryRecord) in registry)
+        {
+            if (records.ContainsKey(isin))
+            {
+                continue;
+            }
+
+            records[isin] = CreateRecordFromRegistry(isin, registryRecord);
+        }
+
+        return records.Values.ToArray();
+    }
+
+    private static SearchabilityProofRecord CreateRecordFromRegistry(string isin, RegistryInstrumentRecord registryRecord)
+    {
+        var canonicalIsin = FirstNonEmpty(registryRecord.Isin, isin);
+        var listing = FirstNonEmpty(registryRecord.SearchableIdentifiers.Listing, registryRecord.AdditionalData.Listing);
+
+        return new SearchabilityProofRecord
+        {
+            Isin = canonicalIsin,
+            InstrumentType = registryRecord.InstrumentType,
+            Issuer = registryRecord.Issuer,
+            Holder = registryRecord.Holder,
+            DepositReference = registryRecord.DepositReference,
+            Status = string.IsNullOrWhiteSpace(registryRecord.Status) ? "REGISTERED" : registryRecord.Status,
+            SearchableIdentifiers = new ProofSearchableIdentifiers
+            {
+                Isin = FirstNonEmpty(registryRecord.SearchableIdentifiers.Isin, canonicalIsin),
+                Cusip = registryRecord.SearchableIdentifiers.Cusip,
+                Cins = registryRecord.SearchableIdentifiers.Cins,
+                Bloomberg = registryRecord.SearchableIdentifiers.Bloomberg,
+                Euroclear = registryRecord.SearchableIdentifiers.Euroclear,
+                Clearstream = registryRecord.SearchableIdentifiers.Clearstream,
+                Oin = registryRecord.SearchableIdentifiers.Oin,
+                Listing = listing,
+            },
+            AdditionalData = new ProofAdditionalData
+            {
+                Listing = listing,
+                BinanceRef = FirstNonEmpty(registryRecord.AdditionalData.BinanceRef, registryRecord.SearchableIdentifiers.Binance),
+                OkxRef = FirstNonEmpty(registryRecord.AdditionalData.OkxRef, registryRecord.SearchableIdentifiers.Okx),
+                Cusip = FirstNonEmpty(registryRecord.AdditionalData.Cusip, registryRecord.SearchableIdentifiers.Cusip),
+                Cins = FirstNonEmpty(registryRecord.AdditionalData.Cins, registryRecord.SearchableIdentifiers.Cins),
+            },
+        };
     }
 
     private static (bool IsImmutable, string Note) GetIsinImmutability(
@@ -558,6 +628,12 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
         return FirstNonEmpty(registryRecord?.SearchableIdentifiers?.Cusip, registryRecord?.AdditionalData?.Cusip);
     }
 
+    private static string GetIsinSearchKey(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var registryRecord = GetRegistryRecord(record, registry);
+        return FirstNonEmpty(record.SearchableIdentifiers.Isin, record.Isin, registryRecord?.SearchableIdentifiers?.Isin, registryRecord?.Isin);
+    }
+
     private static string GetCins(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
     {
         if (!string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Cins))
@@ -569,6 +645,30 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
         return FirstNonEmpty(registryRecord?.SearchableIdentifiers?.Cins, registryRecord?.AdditionalData?.Cins);
     }
 
+    private static string GetBloomberg(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var registryRecord = GetRegistryRecord(record, registry);
+        return FirstNonEmpty(record.SearchableIdentifiers.Bloomberg, registryRecord?.SearchableIdentifiers?.Bloomberg);
+    }
+
+    private static string GetEuroclear(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var registryRecord = GetRegistryRecord(record, registry);
+        return FirstNonEmpty(record.SearchableIdentifiers.Euroclear, registryRecord?.SearchableIdentifiers?.Euroclear);
+    }
+
+    private static string GetClearstream(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var registryRecord = GetRegistryRecord(record, registry);
+        return FirstNonEmpty(record.SearchableIdentifiers.Clearstream, registryRecord?.SearchableIdentifiers?.Clearstream);
+    }
+
+    private static string GetOin(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
+    {
+        var registryRecord = GetRegistryRecord(record, registry);
+        return FirstNonEmpty(record.SearchableIdentifiers.Oin, registryRecord?.SearchableIdentifiers?.Oin);
+    }
+
     private static string GetListing(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
     {
         var registryRecord = GetRegistryRecord(record, registry);
@@ -578,13 +678,13 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
     private static string GetBinanceRef(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
     {
         var registryRecord = GetRegistryRecord(record, registry);
-        return FirstNonEmpty(record.AdditionalData.BinanceRef, registryRecord?.AdditionalData?.BinanceRef);
+        return FirstNonEmpty(record.AdditionalData.BinanceRef, registryRecord?.AdditionalData?.BinanceRef, registryRecord?.SearchableIdentifiers?.Binance);
     }
 
     private static string GetOkxRef(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
     {
         var registryRecord = GetRegistryRecord(record, registry);
-        return FirstNonEmpty(record.AdditionalData.OkxRef, registryRecord?.AdditionalData?.OkxRef);
+        return FirstNonEmpty(record.AdditionalData.OkxRef, registryRecord?.AdditionalData?.OkxRef, registryRecord?.SearchableIdentifiers?.Okx);
     }
 
     private static IReadOnlyList<string> GetExchangeFlags(SearchabilityProofRecord record, IReadOnlyDictionary<string, RegistryInstrumentRecord> registry)
@@ -920,6 +1020,24 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
 
     private sealed class RegistryInstrumentRecord
     {
+        [JsonPropertyName("isin")]
+        public string Isin { get; init; } = string.Empty;
+
+        [JsonPropertyName("instrument_type")]
+        public string InstrumentType { get; init; } = string.Empty;
+
+        [JsonPropertyName("issuer")]
+        public string Issuer { get; init; } = string.Empty;
+
+        [JsonPropertyName("holder")]
+        public string Holder { get; init; } = string.Empty;
+
+        [JsonPropertyName("deposit_reference")]
+        public string DepositReference { get; init; } = string.Empty;
+
+        [JsonPropertyName("status")]
+        public string Status { get; init; } = string.Empty;
+
         [JsonPropertyName("searchable_identifiers")]
         public RegistrySearchableIdentifiers SearchableIdentifiers { get; init; } = new();
 
@@ -935,11 +1053,32 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
 
     private sealed class RegistrySearchableIdentifiers
     {
+        [JsonPropertyName("isin")]
+        public string Isin { get; init; } = string.Empty;
+
         [JsonPropertyName("cusip")]
         public string Cusip { get; init; } = string.Empty;
 
         [JsonPropertyName("cins")]
         public string Cins { get; init; } = string.Empty;
+
+        [JsonPropertyName("bloomberg")]
+        public string Bloomberg { get; init; } = string.Empty;
+
+        [JsonPropertyName("euroclear")]
+        public string Euroclear { get; init; } = string.Empty;
+
+        [JsonPropertyName("clearstream")]
+        public string Clearstream { get; init; } = string.Empty;
+
+        [JsonPropertyName("binance")]
+        public string Binance { get; init; } = string.Empty;
+
+        [JsonPropertyName("okx")]
+        public string Okx { get; init; } = string.Empty;
+
+        [JsonPropertyName("oin")]
+        public string Oin { get; init; } = string.Empty;
 
         [JsonPropertyName("listing")]
         public string Listing { get; init; } = string.Empty;
