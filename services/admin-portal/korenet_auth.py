@@ -78,7 +78,18 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud", "millicent@korenet.cloud", "buddy@korenet.cloud", "guy@korenet.cloud", "zaheer@korenet.cloud", "sarah@korenet.cloud", "brett@korenet.cloud", "thabiso@korenet.cloud"}
+_DEFAULT_SUPERADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "buddy@korenet.cloud",
+    "guy@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "sarah@korenet.cloud",
+    "brett@korenet.cloud",
+    "thabiso@korenet.cloud",
+}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
