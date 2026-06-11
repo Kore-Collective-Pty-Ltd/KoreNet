@@ -11,7 +11,7 @@ echo "=========================================="
 
 mkdir -p "${OUTPUT_DIR}"
 
-BANKS=("sarb" "capitec" "standard-bank" "fnb" "nedbank" "absa" "investec")
+BANKS=("sarb" "capitec" "standard-bank" "fnb" "nedbank" "absa" "investec" "bank-of-uganda" "stanbic-bank-uganda")
 
 for bank in "${BANKS[@]}"; do
     echo ""
