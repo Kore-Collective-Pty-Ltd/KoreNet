@@ -15,12 +15,7 @@ sources:
   - https://github.com/korenet/sentinel-ecosystem
 maintainers:
   - name: Sentinel Team
-    email: ${MAINTAINER_EMAIL:-team@korenet.cloud}
-dependencies:
-  - name: nginx
-    version: "15.x.x"
-    repository: "https://charts.bitnami.com/bitnami"
-    condition: nginx.enabled
+    email: team@korenet.cloud
 annotations:
   category: Infrastructure
   licenses: MIT
