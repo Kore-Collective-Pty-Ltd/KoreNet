@@ -44,8 +44,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 Selector labels
 */}}
 {{- define "sentinel-web.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "sentinel-web.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app: {{ include "sentinel-web.name" . }}
 {{- end }}
 
 {{/*
