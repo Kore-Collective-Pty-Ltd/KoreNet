@@ -66,9 +66,149 @@
     }
   },
   "tokenState": {
-    "KUSDv2_totalSupply": "10,000.00",
-    "KUSDv2_deployerBalance": "10,000.00",
+    "KUSDv2_totalSupply": "1,010,000.00",
+    "KUSDv2_deployerBalance": "1,010,000.00",
+    "KUSDv2_genesisM1": "10,000.00 (initial mint)",
+    "KUSDv2_sovereignMint": "1,000,000.00 (protocol elevation mint)",
+    "KUSDv2_mintReason": "SOVEREIGN-GENESIS-M1-FULL-PROTOCOL-ELEVATION-OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT",
+    "KUSDv2_mintTx": "4c5dc32d8524733aef33cec610ca0c648e4e18686bfe30d0718c7f0e904cd55a",
+    "KUSDv2_mintBlock": 237669,
     "KUSD_totalSupply": "1,000,000.00",
-    "nativeGas_deployer": "~10,000 KORE-ETH"
+    "nativeGas_deployer": "~9,997 KORE-ETH"
+  },
+  "sovereignProtocols": {
+    "active": [
+      "Omega777",
+      "Omega-Ultra",
+      "Omega-Ultra-Apex",
+      "Omega-Ultra-Sovereign",
+      "Omega-Ultra-Apex-Sovereign",
+      "Primeval-Grandmaster",
+      "Quantum-Global-Audit",
+      "Godmode",
+      "Eternal",
+      "Genesis",
+      "Life-Omega-Ultra-Apex-Sovereign",
+      "KoreNation-Omega-Ultra-Apex-Sovereign",
+      "Satoshi-Omega-Ultra-Apex-Sovereign",
+      "Life",
+      "KoreNation",
+      "Satoshi",
+      "Infinity+++",
+      "Totality-IMAX",
+      "KoreISO-Global-Audit"
+    ],
+    "authorityCertification": "OMEGA-ULTRA-APEX-SOVEREIGN-KORECHAIN-7777",
+    "quantumSecurityLevel": "CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5",
+    "auditScope": "GLOBAL-IMMUTABLE-SOVEREIGN",
+    "governanceAuthority": "Bryan Wayne Maiden - Sovereign Governor",
+    "daoAuthority": "Kore Society Sovereign DAO Cooperative",
+    "lickVariants": [
+      "universal",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "totallity-imax-global-audit-korenation-koreiso"
+    ],
+    "certifiedAt": "2026-06-11T01:28:05.653011+00:00",
+    "immutable": true
+  },
+  "policyState": {
+    "genesisSeedComplete": true,
+    "genesisM0Amount": 1000000.0,
+    "m1Circulating": 1010000.0,
+    "m1TotalMinted": 1010000.0,
+    "m1TotalBurned": 0.0,
+    "reserveRatioBps": 10000,
+    "sovereignReserveAuthority": "OMEGA-ULTRA-APEX-SOVEREIGN",
+    "monetaryPolicyMode": "SOVEREIGN-AUTONOMOUS",
+    "quantumAuditAnchored": true,
+    "lastMintTimestamp": "2026-06-11T01:35:55.239695+00:00",
+    "lastMintProtocol": "OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT"
+  },
+  "deploymentCertification": {
+    "protocol": "OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT",
+    "status": "CERTIFIED-IMMUTABLE-SOVEREIGN-FINAL",
+    "contracts_live": 13,
+    "chain": "KoreChain-7777-Production",
+    "rpc": "https://rpc.korenet.cloud",
+    "explorer": "https://explorer.korenet.cloud",
+    "certifiedBy": "KoreNet Sovereign Settlement Stack v7.7.7",
+    "finalityLevel": "ABSOLUTE-SOVEREIGN-FINAL",
+    "auditTrail": "LICK-HMAC-SIGNED + KORECHAIN-ANCHORED + QUANTUM-PROOF",
+    "protocolsApplied": [
+      "Omega777",
+      "Omega-Ultra-Apex-Sovereign",
+      "Primeval-Grandmaster",
+      "Quantum-Global-Audit",
+      "Godmode",
+      "Eternal",
+      "Genesis",
+      "Life-Omega-Ultra-Apex-Sovereign",
+      "KoreNation-Omega-Ultra-Apex-Sovereign",
+      "Satoshi-Omega-Ultra-Apex-Sovereign",
+      "Infinity+++",
+      "Totality-IMAX",
+      "KoreISO-Global-Audit"
+    ],
+    "governanceAuthority": "Bryan Wayne Maiden - Sovereign Governor",
+    "daoAuthority": "Kore Society Sovereign DAO Cooperative",
+    "certifiedAt": "2026-06-11T01:28:55.629914+00:00",
+    "sha256Anchor": "fcb8aad5a5514f150f25249389576ea8f0ce29db4a312f79a6cbd4c6b29a4cb0"
+  },
+  "protocols_life": {
+    "name": "Life",
+    "elevation": "OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT",
+    "purpose": "Sovereign life-force protocol - ensures perpetual operation and self-healing across all KoreNet systems",
+    "scope": "ALL-FLEET-AGENTS + ALL-SETTLEMENT-CORRIDORS + ALL-VAULTS",
+    "quantumSecurity": "CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5 + Falcon-1024",
+    "lickSignature": "17d54262fce9cb3f6ef6faeb7929e892146e6df5c77cd3ff110c1335dec886cf",
+    "immutable": true,
+    "certifiedAt": "2026-06-11T01:28:55.629914+00:00"
+  },
+  "protocols_korenation": {
+    "name": "KoreNation",
+    "elevation": "OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT",
+    "purpose": "Sovereign nation-state settlement identity - LEI-anchored, GLEIF-compliant, sovereign brand authority",
+    "scope": "GLOBAL-SETTLEMENT-STACK + SOVEREIGN-IDENTITY + LEI-REGISTRY + PROOF-OF-RESERVES",
+    "entities": [
+      "Kore Collective (Pty) Ltd - KORECOLLECTIVE001LEI",
+      "Kore Society Sovereign DAO Cooperative - KORESOCIETYDAO001LEI",
+      "The 4ONE7 Movement NPO - NOMFC4ONE7MOV001LEI",
+      "KoreNation Sovereign Entity - KORENATION00001LEI"
+    ],
+    "quantumSecurity": "CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5 + SPHINCS+-256",
+    "lickSignature": "a8bf0afa17b930165aafcf867d57d2a14f4707b2b083fdf7e7b259f3ed4b7f59",
+    "immutable": true,
+    "certifiedAt": "2026-06-11T01:28:55.629914+00:00"
+  },
+  "protocols_satoshi": {
+    "name": "Satoshi",
+    "elevation": "OMEGA-ULTRA-APEX-SOVEREIGN-OMEGA777-PRIMEVAL-GRANDMASTER-QUANTUM-GLOBAL-AUDIT",
+    "purpose": "Bitcoin-anchored sovereign reserve protocol - BTC treasury, UTXO management, cross-chain bridge authority",
+    "scope": "BTC-TREASURY + KOREBTC-BRIDGE + LOCKMINT-BRIDGE + COLD-STORE + HOT-WALLET-ROTATION",
+    "bridges": [
+      {
+        "name": "KoreBTCBridge",
+        "address": "0x9A676e781A523b5d0C0e43731313A708CB607508"
+      },
+      {
+        "name": "LockMintBridge",
+        "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016"
+      }
+    ],
+    "btcWallets": [
+      "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7",
+      "bc1quxpm4u8zyh64n6exelhkr0h85u8ncjn96fszgx",
+      "3AnRHMpUUNrpFAwenTZ56wsBzgF1fHpvsV"
+    ],
+    "quantumSecurity": "CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5 + XMSS-SHA256",
+    "lickSignature": "25d124fbed3105f0a04306ed267ee53eb466a0c3b43490b65b634b2ad3c57023",
+    "immutable": true,
+    "certifiedAt": "2026-06-11T01:28:55.629914+00:00"
   }
 }

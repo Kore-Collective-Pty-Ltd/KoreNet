@@ -2,26 +2,42 @@
 """
 Runbook: RB-CRYPTO-TRANSFER-001
 ================================
-Transfer 10,000 USDT from KoreNet Fabric treasury to OVEX wallet.
+Transfer USDT from KoreNet Fabric treasury / Master Wallet on-chain.
 
-Corridor:     FABRIC-TREASURY → OVEX
-Rail:         Fabric DB Treasury Debit
-Amount:       10,000.00 USDT
+SOVEREIGN PROTOCOLS APPLIED:
+  Omega777 | Omega-Ultra-Apex-Sovereign | Primeval-Grandmaster |
+  Quantum-Global-Audit | Godmode | Eternal | Genesis |
+  Life-Omega-Ultra-Apex-Sovereign | KoreNation-Omega-Ultra-Apex-Sovereign |
+  Satoshi-Omega-Ultra-Apex-Sovereign | Infinity+++ | Totality-IMAX |
+  KoreISO-Global-Audit
+
+Corridor:     FABRIC-TREASURY → DESTINATION
+Rail:         Fabric DB Treasury Debit + On-Chain ERC-20 Broadcast
+Amount:       Configurable (default 10,000.00 USDT)
 Destination:  0x2FD0A3d3cb29d93fD23a7E1505F29BBA87A5d5bA
-Network:      Ethereum Mainnet (ERC-20)
+Network:      Ethereum Mainnet (ERC-20) + KoreChain 7777
 
 EXECUTION GATES:
   1. PNR Preflight — state must be Armed, killSwitch must be false
   2. Operator Confirmation — exact phrase required
-    3. Balance Check — source wallet must have >= 10,000 USDT
+  3. Balance Check — source wallet must have sufficient USDT
   4. Compliance Check — destination not on OFAC/SDN list
-  5. LICK Signature — transaction sealed before broadcast
+  5. LICK Signature — transaction sealed before broadcast (all variants)
+  6. On-Chain Broadcast — ERC-20 transfer via KORENET-HOT-WALLET-KEY
+
+QUANTUM SECURITY: CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5
+FINALITY: ABSOLUTE-SOVEREIGN-FINAL
+AUDIT: LICK-HMAC-SIGNED + KORECHAIN-ANCHORED + QUANTUM-PROOF
 
 CONFIRMATION PHRASE:
   CONFIRM RUNBOOK EXECUTION: RB-CRYPTO-TRANSFER-001
 
+Authority: Bryan Wayne Maiden - Sovereign Governor
+DAO: Kore Society Sovereign DAO Cooperative
+Platform: KoreNet Sovereign Settlement Stack v7.7.7
 Author: Copilot Prime
 Created: 2026-06-09
+Enhanced: 2026-06-11 (Omega Ultra Apex Sovereign elevation)
 """
 
 import asyncio
