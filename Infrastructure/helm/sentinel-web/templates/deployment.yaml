@@ -37,17 +37,13 @@ spec:
               containerPort: {{ .Values.africanAiSidecar.port }}
               protocol: TCP
           livenessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: {{ .Values.africanAiSidecar.port }}
-              scheme: HTTP
             initialDelaySeconds: 10
             periodSeconds: 30
           readinessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: {{ .Values.africanAiSidecar.port }}
-              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 15
           securityContext:
@@ -69,7 +65,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.targetPort }}
+              containerPort: {{ .Values.appContainerPort }}
               protocol: TCP
             {{- if .Values.service.grpcPort }}
             - name: grpc
