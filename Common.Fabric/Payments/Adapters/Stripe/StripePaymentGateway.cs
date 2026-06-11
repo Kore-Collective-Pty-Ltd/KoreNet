@@ -2,20 +2,36 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Microsoft.Extensions.Logging;
 using Stripe;
 
 namespace Common.Fabric.Payments.Adapters.Stripe
 {
     public sealed class StripePaymentGateway : IPaymentGateway
     {
-        private readonly string _apiKey;
+        private readonly SecretClient _secretClient;
+        private readonly ILogger<StripePaymentGateway> _logger;
+        private string? _cachedApiKey;
 
-        public StripePaymentGateway(IConfiguration configuration)
+        private const string VaultUri = "https://koreconfigsa.vault.azure.net/";
+        private const string SecretName = "STRIPE-SECRET-KEY";
+
+        public StripePaymentGateway(ILogger<StripePaymentGateway> logger)
         {
-            _apiKey = configuration["Stripe:SecretKey"] ?? Environment.GetEnvironmentVariable("STRIPE_API_KEY")
-                      ?? throw new InvalidOperationException("Stripe secret key is missing"); // Production: operation guard
-            StripeConfiguration.ApiKey = _apiKey;
+            _logger = logger;
+            _secretClient = new SecretClient(new Uri(VaultUri), new DefaultAzureCredential());
+        }
+
+        private async Task<string> GetApiKeyAsync(CancellationToken ct)
+        {
+            if (_cachedApiKey is not null) return _cachedApiKey;
+            _logger.LogInformation("[STRIPE] Fetching Stripe secret key from Key Vault {VaultUri}/{SecretName}", VaultUri, SecretName);
+            var secret = await _secretClient.GetSecretAsync(SecretName, cancellationToken: ct);
+            _cachedApiKey = secret.Value.Value
+                ?? throw new InvalidOperationException($"Key Vault secret '{SecretName}' is null or empty.");
+            return _cachedApiKey;
         }
 
         public async Task<PaymentResult> ExecutePaymentAsync(PaymentRequest request, CancellationToken ct = default)
@@ -24,6 +40,9 @@ namespace Common.Fabric.Payments.Adapters.Stripe
             {
                 return new PaymentResult(false, string.Empty, "Invalid method for Stripe", "Stripe");
             }
+
+            var apiKey = await GetApiKeyAsync(ct);
+            StripeConfiguration.ApiKey = apiKey;
 
             var options = new PaymentIntentCreateOptions
             {
@@ -36,6 +55,7 @@ namespace Common.Fabric.Payments.Adapters.Stripe
 
             var service = new PaymentIntentService();
             var intent = await service.CreateAsync(options, cancellationToken: ct);
+            _logger.LogInformation("[STRIPE] PaymentIntent created: {IntentId}", intent.Id);
             return new PaymentResult(true, intent.Id, "PaymentIntent created", "Stripe", intent.ClientSecret);
         }
     }
