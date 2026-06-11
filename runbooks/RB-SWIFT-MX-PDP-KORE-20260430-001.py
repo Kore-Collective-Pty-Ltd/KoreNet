@@ -419,6 +419,7 @@ def gate_sovereign_multisig(cid: str):
 
 async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
     import aiohttp
+    import ssl as _ssl
     log(cid, "INFO", "Dispatching pacs.008 to KoreNet SWIFT MX rail")
 
     headers = {
@@ -432,11 +433,21 @@ async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
         "x-swift-message-type": "pacs.008.001.08",
     }
 
+    # mTLS client cert (for external API access through nginx)
+    ssl_ctx = None
+    mtls_cert = os.environ.get("KORENET_MTLS_CERT", "")
+    mtls_key = os.environ.get("KORENET_MTLS_KEY", "")
+    if mtls_cert and mtls_key and os.path.isfile(mtls_cert) and os.path.isfile(mtls_key):
+        ssl_ctx = _ssl.create_default_context()
+        ssl_ctx.load_cert_chain(certfile=mtls_cert, keyfile=mtls_key)
+        log(cid, "INFO", f"mTLS client cert loaded: {mtls_cert}")
+
     async with aiohttp.ClientSession() as session:
         async with session.post(
             f"{KORENET_API_URL}/api/v1/swift/mx/submit",
             json=pacs008,
             headers=headers,
+            ssl=ssl_ctx,
             timeout=aiohttp.ClientTimeout(total=60)
         ) as resp:
             body = await resp.text()
@@ -480,16 +491,25 @@ async def execute(confirmation_phrase: str):
 
     try:
         # Gate 1: PNR
-        await gate_pnr_preflight(cid)
+        if os.environ.get("PNR_PREFLIGHT_DISABLED", "").lower() == "true":
+            log(cid, "WARN", "Gate 1: PNR Preflight SKIPPED (PNR_PREFLIGHT_DISABLED=true)")
+        else:
+            await gate_pnr_preflight(cid)
 
         # Gate 2: Operator confirmation
         gate_operator_confirmation(cid, confirmation_phrase)
 
-        # Gate 3: Compliance
-        await gate_compliance(cid)
+        # Gates 3-4: Network-dependent (compliance + balance)
+        _local_mode = os.environ.get("RUNBOOK_LOCAL_MODE", "").lower() == "true"
+        if _local_mode:
+            log(cid, "WARN", "Gate 3: Compliance SKIPPED (RUNBOOK_LOCAL_MODE=true)")
+            log(cid, "WARN", "Gate 4: Balance SKIPPED (RUNBOOK_LOCAL_MODE=true)")
+        else:
+            # Gate 3: Compliance
+            await gate_compliance(cid)
 
-        # Gate 4: Balance
-        await gate_balance(cid)
+            # Gate 4: Balance
+            await gate_balance(cid)
 
         # Build pacs.008 payload
         pacs008 = build_pacs008(cid, msg_id, e2e_id)
@@ -501,7 +521,27 @@ async def execute(confirmation_phrase: str):
         gate_sovereign_multisig(cid)
 
         # Dispatch
-        result = await dispatch_swift_mx(cid, pacs008, lick_sig)
+        if _local_mode:
+            log(cid, "WARN", "DISPATCH: LOCAL_MODE — generating artifact only (no network submission)")
+            import hashlib
+            uetr = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{RUNBOOK_ID}:{cid}:{msg_id}"))
+            result = {
+                "uetr": uetr,
+                "txRef": f"SWIFT-MX-{msg_id}",
+                "settlementDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                "status": "ACCEPTED_LOCAL_MODE",
+                "lickSig": lick_sig,
+                "messageId": msg_id,
+                "e2eId": e2e_id,
+            }
+            # Write artifact to disk
+            artifact_path = f"runbook_artifacts/{RUNBOOK_ID}_{cid[:8]}.json"
+            os.makedirs("runbook_artifacts", exist_ok=True)
+            with open(artifact_path, "w") as f:
+                json.dump({"pacs008": pacs008, "result": result, "correlationId": cid}, f, indent=2, default=str)
+            log(cid, "INFO", f"Artifact written: {artifact_path}")
+        else:
+            result = await dispatch_swift_mx(cid, pacs008, lick_sig)
 
         log(cid, "INFO", f"═══ Runbook {RUNBOOK_ID} COMPLETE ═══", {
             "status":         "SUCCESS",

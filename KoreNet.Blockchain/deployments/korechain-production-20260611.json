@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "2.0",
+  "chainId": 7777,
+  "network": "korechain-production",
+  "rpcEndpoint": "https://rpc.korenet.cloud",
+  "deployedAt": "2026-06-11T01:20:42.417826+00:00",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "contracts": {
+    "KoreStableV2": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "symbol": "KUSDv2",
+      "decimals": 6,
+      "supply": "10,000.00",
+      "role": "M1 Token (primary stablecoin)"
+    },
+    "KoreStable": {
+      "address": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+      "symbol": "KUSD",
+      "decimals": 6,
+      "supply": "1,000,000.00",
+      "role": "V1 Stablecoin (legacy)"
+    },
+    "KoreSovereignV2": {
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "role": "Sovereign governance token"
+    },
+    "MonetaryLayerV2": {
+      "address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "role": "Monetary policy controller"
+    },
+    "MasterWallet": {
+      "address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "role": "Treasury master wallet"
+    },
+    "KoreNetIntegrated": {
+      "address": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+      "role": "Integration hub"
+    },
+    "SplitForwarder": {
+      "address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+      "role": "Payment splitting"
+    },
+    "CentralBankEscrowSystem": {
+      "address": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+      "role": "CBDC/Escrow settlement"
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "address": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
+      "role": "Proof of funds attestation"
+    },
+    "RegulatoryRegistrationSystem": {
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "role": "Regulatory compliance registry"
+    },
+    "LedgerSynchronizationSystem": {
+      "address": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+      "role": "Cross-ledger sync"
+    },
+    "KoreBTCBridge": {
+      "address": "0x9A676e781A523b5d0C0e43731313A708CB607508",
+      "role": "BTC bridge (lock/unlock)"
+    },
+    "LockMintBridge": {
+      "address": "0x0B306BF915C4d645ff596e518fAf3F9669b97016",
+      "role": "Lock-mint cross-chain bridge"
+    }
+  },
+  "tokenState": {
+    "KUSDv2_totalSupply": "10,000.00",
+    "KUSDv2_deployerBalance": "10,000.00",
+    "KUSD_totalSupply": "1,000,000.00",
+    "nativeGas_deployer": "~10,000 KORE-ETH"
+  }
+}
