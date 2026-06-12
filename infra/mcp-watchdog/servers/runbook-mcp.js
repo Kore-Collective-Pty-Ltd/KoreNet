@@ -226,6 +226,24 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+    name:'Metrobank 500M CHF Fideliter Global Resync (GFO-777 T+0)',
+    description:'Metrobank Manila CHF 500M T+0 intrabank to First Fideliter Holdings Inc with global resync, GFO-777 force settlement/post/release/finality/unification, bank doc orchestration, and APAC corridor handoff.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-MBTC-CHF-500M-FIDELITER-20260612',
+    scriptPath:'runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', description:'Seal payloads without live settlement/API submission', default:false },
+        payloadPath: { type:'string', description:'Override orchestrate_payload.json path' },
+        skipBankDocs: { type:'boolean', description:'Skip bank document retrieval subprocess', default:false },
+        evidenceTag: { type:'string', description:'Optional evidence bundle tag' },
+      },
+    },
+  },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -243,6 +261,7 @@ const CONFIRMATION_ALIASES = {
   'RB-CAPITEC-TREASURY-FNB-PAYSHAP-3000ZAR-T0-20260611': ['SOV-CAPITEC-FNB-PAYSHAP-3000ZAR-T0-20260611'],
   'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02': ['SOV-INGRESS-WAVE1-P30-20260602'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
+  'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612': ['SOV-MBTC-CHF-500M-FIDELITER-20260612'],
 };
 
 const TOOLS = [
@@ -335,11 +354,22 @@ function executeRunbook(args) {
     if (p.ceoApproval) pyArgs.push('--ceo-approval');
     if (p.cfoApproval) pyArgs.push('--cfo-approval');
     if (p.genesisBlockHash) pyArgs.push('--genesis-block-hash', String(p.genesisBlockHash));
+    if (p.dryRun) pyArgs.push('--dry-run');
+    if (p.skipBankDocs) pyArgs.push('--skip-bank-docs');
+    if (p.payloadPath) pyArgs.push('--payload-path', String(p.payloadPath));
+    if (p.evidenceTag) pyArgs.push('--evidence-tag', String(p.evidenceTag));
     const proc = spawnSync('python', pyArgs, {
       cwd: repoRoot,
       encoding: 'utf8',
       timeout: 600000,
-      env: { ...process.env, KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(repoRoot, 'deployments/sovereign_evidence') },
+      env: {
+        ...process.env,
+        KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(repoRoot, 'deployments/sovereign_evidence'),
+        KORENET_CORRELATION_ID: correlationId,
+        ...(parameters && Object.keys(parameters).length
+          ? { KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters) }
+          : {}),
+      },
     });
     scriptResult = {
       exitCode: proc.status,

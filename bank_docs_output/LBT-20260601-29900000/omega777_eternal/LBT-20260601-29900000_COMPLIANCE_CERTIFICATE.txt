@@ -7,16 +7,16 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 13:13:06 UTC
+Date/Time Generated:  2026-06-12 15:52:00 UTC
 ================================================================================
 
 Payment ID:           LBT-20260601-29900000
-KoreID:               KORE-TXN-FDE2F329
+KoreID:               KORE-TXN-C017DBE2-E64C
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Amount:               ZAR 0.00
+Amount:               ZAR 29,900,000.00
 AML Screening:        CLEARED
 Sanctions Screening:  CLEARED
 KYC Verification:     VERIFIED
-Certificate Number:   CC-20260612-14c44e2ea034
+Certificate Number:   CC-20260612-f0bd94d0c603
 LICK Hash:            9cfdba8cb5aaf34dc82be9a6ffde2adabcd1ca9c302fac65ad6f6d34a5aa97cc
 ================================================================================

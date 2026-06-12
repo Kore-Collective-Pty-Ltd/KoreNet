@@ -7,16 +7,18 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 13:13:06 UTC
+Date/Time Generated:  2026-06-12 15:52:00 UTC
 ================================================================================
 
 DEPOSIT DETAILS
 ----------------------------------------
 Payment ID:           LBT-20260601-29900000
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Account Credited:     N/A
-Account Holder:       N/A
-Amount Deposited:     ZAR 0.00
-Deposit Date:         2026-06-12
+Cash Account Posted: 62791811998
+Account Holder:       ENLOPROX (PTY) LTD
+Amount Deposited:     ZAR 29,900,000.00
+Value Date:           2026-06-12
+Execution Date:       2026-06-12
+Charges (F71A):       OUR - SENDER pays
 LICK Seal:            a42ea74407cdbe4a2d947ad6272e9be4f0af7288516c09bd3d8ca7d3aaab1c8c
 ================================================================================
