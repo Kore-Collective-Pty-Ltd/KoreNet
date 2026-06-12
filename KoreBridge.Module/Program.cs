@@ -75,6 +75,15 @@ builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
 builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
 builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
 
+// Omega777 Integration — connects KoreBridge to the Sovereign Monetary Operating System
+builder.Services.AddHttpClient("Omega777", client =>
+{
+    var omega777Url = builder.Configuration["Omega777:BaseUrl"] ?? "http://omega777-api:8777";
+    client.BaseAddress = new Uri(omega777Url);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddScoped<IOmega777BridgeIntegration, Omega777BridgeIntegration>();
+
 // PR-9: real JSON-RPC client backing Layer 4 / Layer 5 receipt + confirmation
 // checks and MonitorChainAsync in CrossChainOrchestrationService. Singleton
 // because it holds only the IHttpClientFactory and a timeout; the factory
