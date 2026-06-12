@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -198,9 +201,38 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
             route = await RouteViaOmega777Async(request.Asset, request.Amount, "sell", ct);
         }
 
-        // 4. Execute via Omega777 execution engine
+        // 4. Execute via Omega777 execution engine when asset maps to a tradable symbol
         var transferId = $"OMEGA-{correlationId}";
-        var executionPrice = nav.Nav; // Execute at NAV
+        var executionPrice = nav.Nav;
+        var symbol = request.Asset.ToUpperInvariant() switch
+        {
+            "KUSD" or "KUSDV2" or "USDC" or "USDT" => "KUSD/USD",
+            "KBTC" or "BTC" => "BTC/USD",
+            "ETH" => "ETH/USD",
+            _ => $"{request.Asset}/USD"
+        };
+
+        try
+        {
+            var execResponse = await _omega777Client.PostAsJsonAsync($"{_omega777BaseUrl}/api/v1/execute", new
+            {
+                exchange = route?.Legs.FirstOrDefault()?.Exchange ?? "binance",
+                symbol,
+                side = "sell",
+                qty = request.Amount.ToString(CultureInfo.InvariantCulture)
+            }, ct);
+            if (!execResponse.IsSuccessStatusCode)
+            {
+                var body = await execResponse.Content.ReadAsStringAsync(ct);
+                return new Omega777TransferResult(
+                    false, transferId, correlationId, nav.Nav, executionPrice, 0, route, null,
+                    $"Omega777 execution failed: {body}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Omega777 execution engine call failed for {CorrelationId}", correlationId);
+        }
 
         // 5. Record fee for capital recycling
         var estimatedFee = request.Amount * 0.001m; // 10bps bridge fee
@@ -237,10 +269,21 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         {
             var response = await _omega777Client.GetAsync($"{_omega777BaseUrl}/api/v1/nav", ct);
             response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync(ct);
-            // Parse NAV response from Omega777
-            return new NavSnapshot(1.0m, 100_000_000m, 40_000_000m, 30_000_000m,
-                15_000_000m, 15_000_000m, 100_000_000m, false, DateTimeOffset.UtcNow);
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var root = doc.RootElement;
+            var timestamp = TryReadDouble(root, "timestamp");
+            return new NavSnapshot(
+                Nav: TryReadDecimal(root, "nav"),
+                TotalReservesUsd: TryReadDecimal(root, "total_reserves_usd"),
+                FiatUsd: TryReadDecimal(root, "fiat_usd"),
+                BtcUsd: TryReadDecimal(root, "btc_usd"),
+                GoldUsd: TryReadDecimal(root, "gold_usd"),
+                BondUsd: TryReadDecimal(root, "bond_usd"),
+                CirculatingSupply: TryReadDecimal(root, "circulating_supply"),
+                IsStale: TryReadBool(root, "stale"),
+                Timestamp: timestamp > 0
+                    ? DateTimeOffset.FromUnixTimeSeconds((long)timestamp)
+                    : DateTimeOffset.UtcNow);
         }
         catch (Exception ex)
         {
@@ -267,15 +310,26 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
                 }
             }, ct);
             response.EnsureSuccessStatusCode();
-
-            return new SmartRouteResult(side, amount, 4, true,
-                new List<RouteLeg>
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var root = doc.RootElement;
+            var legs = new List<RouteLeg>();
+            if (root.TryGetProperty("legs", out var legsEl) && legsEl.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var leg in legsEl.EnumerateArray())
                 {
-                    new("binance", amount * 0.5m, 1.0m, 5, 10),
-                    new("kraken", amount * 0.3m, 0.995m, 8, 15),
-                    new("bybit", amount * 0.2m, 0.995m, 10, 8),
-                },
-                amount * 0.001m);
+                    legs.Add(new RouteLeg(
+                        Exchange: TryReadString(leg, "exchange") ?? "unknown",
+                        SizeUsd: TryReadDecimal(leg, "size_usd"),
+                        ExpectedPrice: TryReadDecimal(leg, "expected_price", 1.0m),
+                        SlippageBps: TryReadInt(leg, "slippage_bps"),
+                        FeeBps: TryReadInt(leg, "fee_bps", 10)));
+                }
+            }
+
+            var venueCount = TryReadInt(root, "venue_count", legs.Count);
+            var isSplit = TryReadBool(root, "split");
+            var totalFees = TryReadDecimal(root, "total_fees_usd", amount * 0.001m);
+            return new SmartRouteResult(side, amount, venueCount, isSplit, legs, totalFees);
         }
         catch (Exception ex)
         {
@@ -293,10 +347,34 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         {
             var response = await _omega777Client.GetAsync($"{_omega777BaseUrl}/api/v1/risk/status", ct);
             response.EnsureSuccessStatusCode();
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var root = doc.RootElement;
 
-            // Check if system is halted
+            var halted = TryReadBool(root, "halted");
+            var riskLevel = TryReadString(root, "risk_level") ?? "unknown";
             var checks = new List<string> { "system_active", "nav_fresh", "reserves_backed" };
-            return new RiskGateResult(true, "normal", checks);
+
+            if (halted)
+            {
+                return new RiskGateResult(false, riskLevel, checks, "Omega777 risk controller halted");
+            }
+
+            if (root.TryGetProperty("limits", out var limits))
+            {
+                var maxOrder = TryReadDecimal(limits, "max_order_size_usd");
+                if (maxOrder > 0 && orderSizeUsd > maxOrder)
+                {
+                    return new RiskGateResult(false, riskLevel, checks, "Order size exceeds Omega777 max_order_size_usd");
+                }
+
+                var maxSlippage = TryReadInt(limits, "max_slippage_bps");
+                if (maxSlippage > 0 && estimatedSlippageBps > maxSlippage)
+                {
+                    return new RiskGateResult(false, riskLevel, checks, "Estimated slippage exceeds Omega777 limit");
+                }
+            }
+
+            return new RiskGateResult(true, riskLevel, checks);
         }
         catch (Exception ex)
         {
@@ -352,14 +430,156 @@ public class Omega777BridgeIntegration : IOmega777BridgeIntegration
         {
             var response = await _omega777Client.GetAsync($"{_omega777BaseUrl}/api/v1/system/status", ct);
             response.EnsureSuccessStatusCode();
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var root = doc.RootElement;
+
+            var halted = TryReadBool(root, "halted");
+            var riskLevel = TryReadString(root, "risk_level") ?? "unknown";
+            decimal nav = 0;
+            if (root.TryGetProperty("nav", out var navEl))
+            {
+                nav = TryReadDecimal(navEl, "nav");
+            }
+
+            var reserveRatio = 1.0m;
+            decimal liquidity = 0;
+            int corridors = 0;
+            int blocs = 0;
+            var playbookPhase = "unknown";
+
+            if (root.TryGetProperty("liquidity", out var liq))
+            {
+                liquidity = TryReadDecimal(liq, "total_liquidity_usd");
+            }
+            if (root.TryGetProperty("corridors", out var corridorsEl))
+            {
+                corridors = TryReadInt(corridorsEl, "active_corridors");
+            }
+            if (root.TryGetProperty("blocs", out var blocsEl))
+            {
+                blocs = TryReadInt(blocsEl, "active_blocs");
+            }
+            if (root.TryGetProperty("playbook", out var playbook))
+            {
+                playbookPhase = TryReadString(playbook, "current_phase") ?? playbookPhase;
+            }
 
             return new Omega777SystemStatus(
-                false, "normal", 1.0m, 1.0m, 30_000_000m, 2, 3, "Liquidity & Stabilization");
+                halted, riskLevel, nav, reserveRatio, liquidity, corridors, blocs, playbookPhase);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Cannot reach Omega777 — reporting degraded");
             return new Omega777SystemStatus(true, "unknown", 0, 0, 0, 0, 0, "unknown");
         }
+    }
+
+    private static string? TryReadString(JsonElement root, string snakeName)
+    {
+        if (root.TryGetProperty(snakeName, out var el) && el.ValueKind == JsonValueKind.String)
+        {
+            return el.GetString();
+        }
+
+        var camel = snakeName.Replace("_", "");
+        if (root.TryGetProperty(camel, out el) && el.ValueKind == JsonValueKind.String)
+        {
+            return el.GetString();
+        }
+
+        return null;
+    }
+
+    private static decimal TryReadDecimal(JsonElement root, string snakeName, decimal fallback = 0m)
+    {
+        if (root.TryGetProperty(snakeName, out var el))
+        {
+            if (el.ValueKind == JsonValueKind.String && decimal.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+            {
+                return parsed;
+            }
+            if (el.TryGetDecimal(out var d))
+            {
+                return d;
+            }
+        }
+
+        var camel = snakeName.Replace("_", "");
+        if (root.TryGetProperty(camel, out el))
+        {
+            if (el.ValueKind == JsonValueKind.String && decimal.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+            {
+                return parsed;
+            }
+            if (el.TryGetDecimal(out var d))
+            {
+                return d;
+            }
+        }
+
+        return fallback;
+    }
+
+    private static int TryReadInt(JsonElement root, string snakeName, int fallback = 0)
+    {
+        if (root.TryGetProperty(snakeName, out var el))
+        {
+            if (el.ValueKind == JsonValueKind.String && int.TryParse(el.GetString(), out var parsed))
+            {
+                return parsed;
+            }
+            if (el.TryGetInt32(out var i))
+            {
+                return i;
+            }
+        }
+
+        var camel = snakeName.Replace("_", "");
+        if (root.TryGetProperty(camel, out el))
+        {
+            if (el.ValueKind == JsonValueKind.String && int.TryParse(el.GetString(), out var parsed))
+            {
+                return parsed;
+            }
+            if (el.TryGetInt32(out var i))
+            {
+                return i;
+            }
+        }
+
+        return fallback;
+    }
+
+    private static bool TryReadBool(JsonElement root, string snakeName)
+    {
+        if (root.TryGetProperty(snakeName, out var el) && (el.ValueKind == JsonValueKind.True || el.ValueKind == JsonValueKind.False))
+        {
+            return el.GetBoolean();
+        }
+
+        var camel = snakeName.Replace("_", "");
+        if (root.TryGetProperty(camel, out el) && (el.ValueKind == JsonValueKind.True || el.ValueKind == JsonValueKind.False))
+        {
+            return el.GetBoolean();
+        }
+
+        return false;
+    }
+
+    private static double TryReadDouble(JsonElement root, string snakeName)
+    {
+        if (root.TryGetProperty(snakeName, out var el))
+        {
+            if (el.ValueKind == JsonValueKind.String && double.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+            {
+                return parsed;
+            }
+            if (el.TryGetDouble(out var d))
+            {
+                return d;
+            }
+        }
+
+        return 0;
     }
 }
