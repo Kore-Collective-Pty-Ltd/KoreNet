@@ -1,4 +1,4 @@
-# ETH production withdrawal - whitelisted addresses only.
+# ETH production withdrawal — KUSD bridge → USDC → ETH (whitelisted destinations).
 # 100 ETH: 0x189e68461cde198755291c35933a2191ac7915d0
 # 400 ETH: 0xe905F24AFB6CbA5D507570adbfD77aacecA29473
 
@@ -46,6 +46,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_ADMIN_PASSWORD
+            - name: KORESAFE_WALLET_ADDRESS
+              value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+            - name: ETH_USD_RATE
+              value: "3800"
           volumeMounts:
             - name: script
               mountPath: /scripts
@@ -99,6 +105,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_ADMIN_PASSWORD
+            - name: KORESAFE_WALLET_ADDRESS
+              value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+            - name: ETH_USD_RATE
+              value: "3800"
           volumeMounts:
             - name: script
               mountPath: /scripts
