@@ -9,6 +9,7 @@ REPO_ROOT="/home/ubuntu/repos/KoreNet"
 echo "=== Logging into Azure Container Registry ==="
 az acr login --name korenetsacr
 
+
 declare -A BUILDS=(
     ["KoreNet.API/Dockerfile"]="korenet/api"
     ["Fabric.Data/Dockerfile"]="korenet/fabric-data"
@@ -97,6 +98,10 @@ build_image() {
     local build_context=$(dirname "$dockerfile_path")
     
     if [[ "$dockerfile_path" == "Dockerfile"* ]] && [[ ! "$dockerfile_path" =~ "/" ]]; then
+        build_context="."
+    fi
+
+    if [[ "$dockerfile_path" == "charts/cryptohost-service/Dockerfile" ]]; then
         build_context="."
     fi
     
