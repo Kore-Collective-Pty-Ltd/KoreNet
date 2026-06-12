@@ -274,14 +274,39 @@ def _submit_rma(
     try:
         import urllib.request
         import urllib.error
+        import time as _time
         url     = f"{KORENET_API_URL}/api/v1/swift/rma/submit"
         data    = json.dumps(payload).encode()
-        headers = {"Content-Type": "application/json", "X-Correlation-ID": corr_id}
+
+        # Auth: prefer LICK HMAC (service-account level); fall back to JWT+elevated
+        headers = {
+            "Content-Type": "application/json",
+            "X-Correlation-ID": corr_id,
+        }
+        if LICK_KEY:
+            # LICK HMAC auth — canonical_json(body) + "\n" + timestamp
+            canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+            data = canonical.encode()  # send canonical form as body
+            lick_ts = str(int(_time.time()))
+            message = f"{canonical}\n{lick_ts}"
+            lick_sig = hmac.new(LICK_KEY, message.encode("utf-8"), hashlib.sha256).hexdigest()
+            headers["x-lick-sig"] = lick_sig
+            headers["x-lick-ts"] = lick_ts
+            headers["x-lick-variant"] = "SOVEREIGN"
+        else:
+            # Fallback: JWT + elevated auth
+            jwt_key = os.environ.get("KORENET_JWT_API_KEY", "")
+            elev    = os.environ.get("KORENET_ELEVATED_AUTH_TOKEN", "")
+            if jwt_key:
+                headers["Authorization"] = f"Bearer {jwt_key}"
+            if elev:
+                headers["x-kore-elevated-auth"] = elev
+
         req     = urllib.request.Request(url, data=data, headers=headers, method="POST")
         with urllib.request.urlopen(req, timeout=30) as resp:
             body = json.loads(resp.read())
         kore_id = body.get("koreId") or body.get("id") or "UNKNOWN"
-        _emit_log("INFO", f"RMA submitted: {kore_id} → {cp_name} ({cp_bic})", corr_id)
+        _emit_log("INFO", f"RMA submitted: {kore_id} -> {cp_name} ({cp_bic})", corr_id)
         return {
             "status":         "SUBMITTED",
             "koreId":         kore_id,

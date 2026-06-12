@@ -37,13 +37,16 @@ metadata:
   labels:
     app.kubernetes.io/name: korenet-comms-pnr
     app.kubernetes.io/part-of: korenet
+  annotations:
+    korenet.cloud/endpoints-source: korenet/korenet-akskoreneet-korenet-api
+    korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
 spec:
-  type: ExternalName
-  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
+  type: ClusterIP
   ports:
     - name: http
       port: 8080
       protocol: TCP
+      targetPort: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -147,7 +150,15 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/service-upstream: "true"
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
 spec:
   ingressClassName: nginx
   tls:
