@@ -237,14 +237,34 @@ services:
     adapterHints: [zero-trust, rate-observability]
 
   - key: korebridge
-    aliases: []
+    aliases: [korenet-korebridge, korenet-umbrella-korebridge]
     host: korebridge.korenet.cloud
     namespace: default
     domain: routing-bridges
     expected:
       root: 200
       health: 200
-    adapterHints: [bridge-api, settlement-routing]
+    adapterHints: [bridge-api, settlement-routing, sovereign-stack, omega777-gate]
+
+  - key: omega777
+    aliases: [omega777-api]
+    host: omega777.korenet.cloud
+    namespace: default
+    domain: routing-bridges
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [nav-oracle, risk-gate, execution-engine]
+
+  - key: kbtcnode
+    aliases: [kbtc-node, bitcoin-bridge]
+    host: kbtc.korenet.cloud
+    namespace: korenet
+    domain: crypto-chain
+    expected:
+      root: 503
+      health: 503
+    adapterHints: [kbtc-bridge, bitcoin-validator, requires-secrets]
 
   - key: smartcontracts
     aliases: [mcp-escrow-smart-contracts]
