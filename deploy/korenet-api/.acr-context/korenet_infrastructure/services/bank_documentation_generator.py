@@ -34,6 +34,22 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     eternal_package_manifest,
     lick_hash,
 )
+from korenet_infrastructure.services.payment_settlement_policy import (
+    BENEFICIARY_ACCOUNT_LABEL,
+    BENEFICIARY_PARTY_LABEL,
+    CHARGES_BEARER,
+    CHARGES_CODE,
+    CHARGES_DESCRIPTION,
+    DEFAULT_SETTLEMENT_TYPE,
+    SETTLEMENT_MODE,
+    normalize_charges_code,
+    normalize_settlement_type,
+    payment_execution_dates,
+    policy_footer_lines,
+    settlement_policy_payload,
+    validate_customer_facing_text,
+    validate_zip_text_documents,
+)
 from korenet_infrastructure.services.sovereign_stack_orchestrator import sovereign_stack_envelope
 
 DOC_VERSION = "7.7.7"
@@ -58,7 +74,20 @@ class BankDocumentContext:
     source_account: str = ""
     source_swift: str = ""
     purpose: str = ""
-    settlement_type: str = "T+0 LOCAL BOOK TRANSFER"
+    settlement_type: str = DEFAULT_SETTLEMENT_TYPE
+    value_date: str = ""
+    execution_date: str = ""
+    charges_code: str = CHARGES_CODE
+
+    def __post_init__(self) -> None:
+        self.settlement_type = normalize_settlement_type(self.settlement_type)
+        self.charges_code = normalize_charges_code(self.charges_code)
+        dates = payment_execution_dates(
+            value_date=self.value_date or None,
+            execution_date=self.execution_date or None,
+        )
+        self.value_date = dates["valueDate"]
+        self.execution_date = dates["executionDate"]
 
     def resolved_profile(self) -> BankIssuerProfile:
         return resolve_bank_profile(self.bank_brand)
@@ -99,9 +128,17 @@ def _issuer_header(profile: BankIssuerProfile, title: str) -> List[str]:
     ]
 
 
+def _execution_lines(ctx: BankDocumentContext) -> list[str]:
+    return [
+        f"Value Date:           {ctx.value_date}",
+        f"Execution Date:       {ctx.execution_date}",
+        f"Charges (F71A):       {ctx.charges_code} - {CHARGES_BEARER} pays all charges",
+        f"Charges Detail:       {CHARGES_DESCRIPTION}",
+    ]
+
+
 def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
     profile = ctx.resolved_profile()
-    now = _now()
     pid, uetr, kore_id = ctx.payment_id(), ctx.ensure_uetr(), ctx.ensure_kore_id()
     ref = ctx.transaction_reference or f"REF-{pid[:12]}"
     lines = _issuer_header(profile, "PROOF OF PAYMENT")
@@ -114,7 +151,7 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             f"UETR:                 {uetr}",
             f"Reference:            {ref}",
             f"Amount:               {ctx.currency} {ctx.amount:,.2f}",
-            f"Value Date:           {now.strftime('%Y-%m-%d')}",
+            *_execution_lines(ctx),
             f"Settlement:           {ctx.settlement_type}",
             f"Purpose:              {ctx.purpose or 'N/A'}",
             "",
@@ -124,7 +161,7 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             f"Account:              {ctx.source_account or 'N/A'}",
             f"BIC:                  {ctx.source_swift or profile.bic}",
             "",
-            "CREDITOR (BENEFICIARY)",
+            BENEFICIARY_PARTY_LABEL,
             "-" * 40,
             f"Name:                 {ctx.beneficiary_name or 'N/A'}",
             f"Account:              {ctx.beneficiary_account or 'N/A'}",
@@ -134,6 +171,9 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             "-" * 40,
             f"LICK Seal:            {_lick_seal(f'{pid}:{uetr}:POP')}",
             f"Document Status:      SETTLED - FINAL",
+            f"Settlement Mode:      {SETTLEMENT_MODE}",
+            "",
+            *policy_footer_lines(),
             "",
             "=" * 80,
             profile.footer_line,
@@ -145,7 +185,7 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
 
 def generate_deposit_slip_txt(ctx: BankDocumentContext) -> str:
     profile = ctx.resolved_profile()
-    now, pid, uetr = _now(), ctx.payment_id(), ctx.ensure_uetr()
+    pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
     lines = _issuer_header(profile, "DEPOSIT SLIP")
     lines.extend(
         [
@@ -153,10 +193,12 @@ def generate_deposit_slip_txt(ctx: BankDocumentContext) -> str:
             "-" * 40,
             f"Payment ID:           {pid}",
             f"UETR:                 {uetr}",
-            f"Account Credited:     {ctx.beneficiary_account or 'N/A'}",
+            f"{BENEFICIARY_ACCOUNT_LABEL}: {ctx.beneficiary_account or 'N/A'}",
             f"Account Holder:       {ctx.beneficiary_name or 'N/A'}",
             f"Amount Deposited:     {ctx.currency} {ctx.amount:,.2f}",
-            f"Deposit Date:         {now.strftime('%Y-%m-%d')}",
+            f"Value Date:           {ctx.value_date}",
+            f"Execution Date:       {ctx.execution_date}",
+            f"Charges (F71A):       {ctx.charges_code} - {CHARGES_BEARER} pays",
             f"LICK Seal:            {_lick_seal(f'{pid}:{uetr}:DEPOSIT')}",
             "=" * 80,
         ]
@@ -166,7 +208,7 @@ def generate_deposit_slip_txt(ctx: BankDocumentContext) -> str:
 
 def generate_wire_confirmation_txt(ctx: BankDocumentContext) -> str:
     profile = ctx.resolved_profile()
-    now, pid, uetr = _now(), ctx.payment_id(), ctx.ensure_uetr()
+    pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
     wire_ref = f"WIRE-{uetr.replace('-', '')[:12].upper()}"
     lines = _issuer_header(profile, "WIRE / LOCAL BOOK TRANSFER CONFIRMATION")
     lines.extend(
@@ -175,6 +217,9 @@ def generate_wire_confirmation_txt(ctx: BankDocumentContext) -> str:
             f"Payment ID:         {pid}",
             f"UETR:               {uetr}",
             f"Amount:             {ctx.currency} {ctx.amount:,.2f}",
+            f"Value Date:         {ctx.value_date}",
+            f"Execution Date:     {ctx.execution_date}",
+            f"Charges (F71A):     {ctx.charges_code} - {CHARGES_BEARER} pays",
             f"Originator:         {ctx.source_name or 'N/A'} / {ctx.source_account or 'N/A'}",
             f"Beneficiary:        {ctx.beneficiary_name or 'N/A'} / {ctx.beneficiary_account or 'N/A'}",
             f"LICK Seal:          {_lick_seal(f'{pid}:{uetr}:WIRE')}",
@@ -258,6 +303,9 @@ def generate_mt103_confirmation_txt(ctx: BankDocumentContext) -> str:
         issuing_branch=profile.branch,
         footer_line=profile.footer_line,
         registration_number=profile.registration_number,
+        value_date=ctx.value_date,
+        execution_date=ctx.execution_date,
+        charges_code=ctx.charges_code,
     )
 
 
@@ -417,6 +465,7 @@ def generate_document(
     doc_type, txt_fn, pdf_fn, prefix = _OPERATIONS[op]
     doc_id = _doc_id(prefix)
     txt_content = txt_fn(ctx)
+    validate_customer_facing_text(txt_content, context=f"generate_document:{op}")
     lick = _lick_seal(f"{doc_id}:{uetr}:{doc_type}")
     txt_name = f"{pid}_{doc_type}.txt"
     artifacts: List[GeneratedDocument] = [
@@ -459,11 +508,18 @@ def generate_document(
         "artifactPaths": saved_paths,
         "content": txt_content,
         "contentBase64": pdf_b64 or None,
+        "settlementPolicy": settlement_policy_payload(),
     }
     if doc_type == "MT103_CONFIRMATION":
         result["swiftFields"] = {
             "field20": ctx.transaction_reference or pid,
-            "field32A": {"currency": ctx.currency, "amount": ctx.amount},
+            "field32A": {
+                "currency": ctx.currency,
+                "amount": ctx.amount,
+                "valueDate": ctx.value_date,
+            },
+            "field71A": ctx.charges_code,
+            "executionDate": ctx.execution_date,
             "block3": {"tag108": uetr},
         }
     return sovereign_stack_envelope(result, payment_id=pid, uetr=uetr, document_type=doc_type, bank_brand=ctx.bank_brand)
@@ -484,6 +540,7 @@ def generate_full_package_zip(ctx: BankDocumentContext) -> bytes:
         beneficiary_name=ctx.beneficiary_name or "N/A",
         beneficiary_bic=ctx.beneficiary_swift or profile.bic,
         beneficiary_account=ctx.beneficiary_account or "N/A",
+        bank_brand=ctx.bank_brand,
         include_cov202=False,
     )
     extra = {
@@ -498,6 +555,7 @@ def generate_full_package_zip(ctx: BankDocumentContext) -> bytes:
             f"LICK {_lick_seal(f'{pid}:{uetr}:OMEGA777')}\n"
         ),
     }
+    validate_zip_text_documents(extra, context=f"full_package_zip:{pid}")
     out = io.BytesIO(base_zip)
     with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as zf:
         for name, content in extra.items():

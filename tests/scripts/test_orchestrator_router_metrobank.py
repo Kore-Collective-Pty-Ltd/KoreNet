@@ -62,6 +62,36 @@ def test_metrobank_corridor_handoff_route(orchestrator_client: TestClient):
     assert body["status"] == "HANDOFF_ACK"
 
 
+def test_settlement_execute_route_validates_and_acknowledges(orchestrator_client: TestClient):
+    resp = orchestrator_client.post(
+        "/api/v1/settlement/execute",
+        json={
+            "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
+            "uetr": "UETR-METROBANK-FIDELITER-001",
+            "amount": "500000000",
+            "currency": "CHF",
+            "rail": "SWIFT",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["success"] is True
+    assert body["data"]["koreId"] == "KORE-TXN-MBTC-500M-CHF-FIDELITER"
+    assert body["data"]["status"] == "SETTLED"
+    assert body["data"]["glPosted"] is False
+
+
+def test_settlement_execute_route_rejects_missing_kore_id(orchestrator_client: TestClient):
+    resp = orchestrator_client.post(
+        "/api/v1/settlement/execute",
+        json={"amount": "500000000", "currency": "CHF"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["success"] is False
+    assert body["error"] == "KoreId is required"
+
+
 def test_runbook_dotnet_lick_canonical_matches_message_contract():
     payload = {"runbookId": "RB-TEST", "koreId": "KORE-1", "amount": 1}
     canonical = runbook._canonical_dotnet(payload)
