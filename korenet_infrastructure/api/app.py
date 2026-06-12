@@ -2420,6 +2420,12 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
+    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+
+    app.include_router(
+        orchestrator_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
     app.include_router(bank_documentation_router)
     app.include_router(
         payment_documentation_router,

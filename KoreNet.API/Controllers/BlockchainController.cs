@@ -59,7 +59,7 @@ namespace KoreNet.API.Controllers
             {
                 // PRODUCTION MODE: No mock hashes allowed - must execute real blockchain transactions
                 var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
-                
+
                 if (string.IsNullOrEmpty(request.Asset) || string.IsNullOrEmpty(request.Destination) || request.Amount <= 0)
                 {
                     return BadRequest(new
@@ -192,7 +192,7 @@ namespace KoreNet.API.Controllers
                 return "ethereum";
             if (destination.StartsWith("1") || destination.StartsWith("3") || destination.StartsWith("bc1"))
                 return "bitcoin";
-            
+
             // Fallback to asset-based detection
             if (asset.ToUpper() == "TRX" || asset.ToUpper().Contains("TRC20"))
                 return "tron";
@@ -200,7 +200,7 @@ namespace KoreNet.API.Controllers
                 return "ethereum";
             if (asset.ToUpper() == "BTC")
                 return "bitcoin";
-            
+
             return "unknown";
         }
 
@@ -279,6 +279,17 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                if (string.Equals(request.Asset, "ETH", StringComparison.OrdinalIgnoreCase))
+                {
+                    var nativeEth = await _productionBlockchain.CreateEthereumTransferAsync(request.Amount, request.Destination);
+                    if (!nativeEth.Success)
+                    {
+                        return (false, null, null, nativeEth.Error ?? "Native ETH transfer failed");
+                    }
+
+                    return (true, nativeEth.TransactionId, nativeEth.TransactionId, null);
+                }
+
                 var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "https://mainnet.infura.io/v3";
                 var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
                 var infuraApiKey = _configuration["Blockchain:Ethereum:InfuraApiKey"];
@@ -286,12 +297,12 @@ namespace KoreNet.API.Controllers
 
                 if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
                 {
-                    nodeUrl = !string.IsNullOrEmpty(alchemyApiKey) 
+                    nodeUrl = !string.IsNullOrEmpty(alchemyApiKey)
                         ? $"https://eth-mainnet.g.alchemy.com/v2/{alchemyApiKey}"
                         : !string.IsNullOrEmpty(infuraApiKey)
                             ? $"https://mainnet.infura.io/v3/{infuraApiKey}"
                             : null;
-                    
+
                     if (string.IsNullOrEmpty(nodeUrl))
                     {
                         return (false, null, null, "Ethereum node URL not configured for production - configure Infura or Alchemy API key");

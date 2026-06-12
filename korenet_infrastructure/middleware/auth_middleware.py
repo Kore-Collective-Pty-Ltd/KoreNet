@@ -70,7 +70,12 @@ def _get_lick_key_bytes() -> bytes:
     Checks KORE_LICK_HMAC_KEY and LICK_HMAC_SECRET env vars.
     Attempts base64 decode first, falls back to UTF-8 encoding.
     """
-    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+    secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("LICK__HmacKey")
+    )
     if not secret:
         return b""
     try:

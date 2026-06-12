@@ -24,4 +24,15 @@ korenet-cli*
 infra/
 k8s/
 Infrastructure/
+.venv
+bank_docs_output
+artifacts
+deploy/korenet-api/.acr-context
+deploy/korenet-api/.patch-context
+Documentation
+frontend
+AdminPortal
+**/__pycache__
+agent-transcripts
+.cursor
 
