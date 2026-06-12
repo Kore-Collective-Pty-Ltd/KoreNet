@@ -11,20 +11,16 @@ namespace KoreBridge.Module.Controllers;
 [Route("api/[controller]")]
 public class CrossChainController : ControllerBase
 {
-        private readonly ILogger<CrossChainController> _logger;
-
-        public CrossChainController(ILogger<CrossChainController> logger)
-        {
-            _logger = logger;
-        }
-
+    private readonly ILogger<CrossChainController> _logger;
     private readonly ICrossChainOrchestrationService _orchestrationService;
     private readonly IBlockchainAnchoringService _anchoringService;
 
     public CrossChainController(
+        ILogger<CrossChainController> logger,
         ICrossChainOrchestrationService orchestrationService,
         IBlockchainAnchoringService anchoringService)
     {
+        _logger = logger;
         _orchestrationService = orchestrationService;
         _anchoringService = anchoringService;
     }

@@ -17,6 +17,8 @@ data:
 
   # KoreBridge internal base (bypasses public zero-trust ingress for executor/runbooks)
   KOREBRIDGE_URL: "http://korebridge.default.svc.cluster.local"
+  KORENET_API_INTERNAL_URL: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+  KORENET_USE_CLUSTER_INTERNAL: "true"
 
   # KoreNet API Entra scope
   KORENET_API_SCOPE: "api://korenet-production/.default"
