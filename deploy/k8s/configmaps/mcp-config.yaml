@@ -12,6 +12,12 @@ data:
   # KoreNet API base URL
   KORENET_API_BASE_URL: "https://api.korenet.cloud"
 
+  # PNR GO-LIVE preflight (cluster-internal preferred; token from pnr-ops-auth secret)
+  PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
+
+  # KoreBridge internal base (bypasses public zero-trust ingress for executor/runbooks)
+  KOREBRIDGE_URL: "http://korebridge.default.svc.cluster.local"
+
   # KoreNet API Entra scope
   KORENET_API_SCOPE: "api://korenet-production/.default"
 
