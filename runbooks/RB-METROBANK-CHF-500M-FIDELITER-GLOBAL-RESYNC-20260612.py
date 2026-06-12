@@ -41,7 +41,12 @@ DEFAULT_PAYLOAD = (
 BANK_DOCS_SCRIPT = REPO_ROOT / "retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py"
 
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
-KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+PNR_PREFLIGHT_TOKEN = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+    "SENTINEL_BEARER", ""
+)
+KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
+    "/"
+)
 ORCHESTRATOR_BASE = os.environ.get(
     "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 ).rstrip("/")
@@ -180,8 +185,12 @@ def _pnr_preflight(corr_id: str, dry_run: bool) -> None:
     import urllib.request
 
     url = f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status"
+    headers = {"Accept": "application/json"}
+    if PNR_PREFLIGHT_TOKEN:
+        headers["Authorization"] = f"Bearer {PNR_PREFLIGHT_TOKEN}"
+    req = urllib.request.Request(url, method="GET", headers=headers)
     try:
-        with urllib.request.urlopen(url, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             body = json.loads(resp.read().decode())
         state_raw = body.get("state", body.get("State", "UNKNOWN"))
         kill = body.get("killSwitchArmed", body.get("KillSwitchArmed", True))
@@ -201,11 +210,18 @@ def _pnr_preflight(corr_id: str, dry_run: bool) -> None:
         raise RuntimeError(f"PNR preflight failed: {exc}") from exc
 
 
-def _http_post(path: str, payload: Dict[str, Any], corr_id: str) -> Dict[str, Any]:
+def _http_post(
+    path: str,
+    payload: Dict[str, Any],
+    corr_id: str,
+    *,
+    base_url: Optional[str] = None,
+) -> Dict[str, Any]:
     import urllib.error
     import urllib.request
 
-    url = f"{KORENET_API_URL}/{path.lstrip('/')}"
+    root = (base_url or KORENET_API_URL).rstrip("/")
+    url = f"{root}/{path.lstrip('/')}"
     body_bytes = json.dumps(payload, default=str).encode()
     headers = {
         "Content-Type": "application/json",
@@ -250,7 +266,12 @@ def _phase_global_resync(
         if dry_run:
             result = {"phase": phase_name, "status": "DRY_RUN", "endpoint": endpoint}
         else:
-            api_result = _http_post(endpoint, phase_payload, corr_id)
+            api_result = _http_post(
+                endpoint,
+                phase_payload,
+                corr_id,
+                base_url=ORCHESTRATOR_BASE,
+            )
             ok = 200 <= api_result.get("httpStatus", 0) < 300
             result = {
                 "phase": phase_name,
@@ -301,7 +322,12 @@ def _phase_gfo777_force(
         if dry_run:
             result = {"operation": op, "status": "DRY_RUN"}
         else:
-            api_result = _http_post("orchestrator/gfo777/force", op_payload, corr_id)
+            api_result = _http_post(
+                "orchestrator/gfo777/force",
+                op_payload,
+                corr_id,
+                base_url=ORCHESTRATOR_BASE,
+            )
             ok = 200 <= api_result.get("httpStatus", 0) < 300
             result = {
                 "operation": op,
