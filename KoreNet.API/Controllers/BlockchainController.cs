@@ -22,6 +22,7 @@ namespace KoreNet.API.Controllers
         private readonly HttpClient _httpClient;
         private readonly IKoreChainCrossChainOrchestrator _crossChainOrchestrator;
         private readonly IBlockchainAtomicSwapService _atomicSwapService;
+        private readonly IProductionBlockchainService _productionBlockchain;
 
         public BlockchainController(
             IConfiguration configuration,
@@ -29,7 +30,8 @@ namespace KoreNet.API.Controllers
             IUniversalLickService lickService,
             IUniversalVisibilityService visibilityService,
             IKoreChainCrossChainOrchestrator crossChainOrchestrator,
-            IBlockchainAtomicSwapService atomicSwapService)
+            IBlockchainAtomicSwapService atomicSwapService,
+            IProductionBlockchainService productionBlockchain)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -38,6 +40,7 @@ namespace KoreNet.API.Controllers
             _httpClient = new HttpClient();
             _crossChainOrchestrator = crossChainOrchestrator;
             _atomicSwapService = atomicSwapService;
+            _productionBlockchain = productionBlockchain;
         }
         /// <summary>
         /// Execute Blockchain Transfer.
