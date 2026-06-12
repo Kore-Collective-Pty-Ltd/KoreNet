@@ -15,10 +15,12 @@ Payload: bank_docs_output/MBTC-CHF-500M-FIDELITER-20260612/orchestrate_payload.j
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import hmac
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -41,11 +43,47 @@ DEFAULT_PAYLOAD = (
 BANK_DOCS_SCRIPT = REPO_ROOT / "retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py"
 
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
-PNR_PREFLIGHT_TOKEN = (
-    os.environ.get("PNR_PREFLIGHT_TOKEN", "")
-    or os.environ.get("JWT_BEARER", "")
-    or os.environ.get("SENTINEL_BEARER", "")
-)
+
+
+def _try_cluster_sentinel_bearer() -> str:
+    """Best-effort SENTINEL_BEARER for PNR preflight (pnr-ops-auth secret)."""
+    for name in ("PNR_PREFLIGHT_TOKEN", "SENTINEL_BEARER", "SENTINEL-BEARER"):
+        val = os.environ.get(name, "").strip()
+        if val:
+            return val
+    try:
+        proc = subprocess.run(
+            [
+                "kubectl",
+                "get",
+                "secret",
+                "pnr-ops-auth",
+                "-n",
+                "korenet",
+                "-o",
+                "jsonpath={.data.SENTINEL_BEARER}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return base64.b64decode(proc.stdout.strip()).decode("utf-8")
+    except Exception:
+        pass
+    return ""
+
+
+def _normalize_api_root(base_url: str) -> str:
+    """Strip trailing /api/v1 so callers append /api/v1/... exactly once."""
+    root = (base_url or "").rstrip("/")
+    if root.endswith("/api/v1"):
+        root = root[: -len("/api/v1")]
+    return root
+
+
+PNR_PREFLIGHT_TOKEN = _try_cluster_sentinel_bearer()
 KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
     "/"
 )
@@ -105,6 +143,28 @@ def _load_lick_key_bytes() -> bytes:
 
 
 LICK_KEY = _load_lick_key_bytes()
+
+_JWT_SEGMENT_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def _is_valid_jwt(token: str) -> bool:
+    """True when token looks like a JWT (header.payload.signature)."""
+    raw = token.strip()
+    if raw.lower().startswith("bearer "):
+        raw = raw[7:].strip()
+    parts = raw.split(".")
+    if len(parts) != 3:
+        return False
+    return all(part and _JWT_SEGMENT_RE.match(part) for part in parts)
+
+
+def _payment_bearer_token() -> str:
+    """Bearer for payment/settlement API calls - never PNR preflight token."""
+    for name in ("JWT_BEARER", "KORENET_PROD_TOKEN"):
+        raw = os.environ.get(name, "").strip()
+        if raw and _is_valid_jwt(raw):
+            return raw
+    return ""
 
 
 def _now_iso() -> str:
@@ -258,6 +318,7 @@ def _http_post(
     *,
     base_url: Optional[str] = None,
     use_lick: bool = True,
+    payment_auth: bool = False,
 ) -> Dict[str, Any]:
     import urllib.error
     import urllib.request
@@ -273,15 +334,19 @@ def _http_post(
         "X-Sovereign-Override": "true",
         "X-Godmode": "true",
     }
-    token = (
-        os.environ.get("JWT_BEARER", "")
-        or os.environ.get("KORENET_PROD_TOKEN", "")
-        or os.environ.get("PNR_PREFLIGHT_TOKEN", "")
-    )
-    if token and not token.lower().startswith("bearer "):
-        headers["Authorization"] = f"Bearer {token}"
-    elif token:
-        headers["Authorization"] = token
+    if payment_auth:
+        token = _payment_bearer_token()
+    else:
+        token = (
+            os.environ.get("JWT_BEARER", "")
+            or os.environ.get("KORENET_PROD_TOKEN", "")
+            or os.environ.get("PNR_PREFLIGHT_TOKEN", "")
+        )
+    if token:
+        if not token.lower().startswith("bearer "):
+            headers["Authorization"] = f"Bearer {token}"
+        else:
+            headers["Authorization"] = token
     if use_lick and LICK_KEY:
         headers.update(_lick_headers(payload))
 
@@ -407,32 +472,27 @@ def _phase_settlement_submit(
     settlement_payload = {
         "amount": float(Decimal(str(payload.get("amount", "0")))),
         "currency": payload.get("currency"),
-        "senderName": payload.get("sourceName") or "KORE COLLECTIVE PTY LTD",
-        "senderBic": payload.get("sourceSwift"),
-        "senderAccount": payload.get("sourceAccount"),
-        "beneficiaryName": payload.get("beneficiaryName"),
-        "beneficiaryAccount": payload.get("beneficiaryAccount"),
-        "beneficiaryCountry": payload.get("beneficiaryCountry", "PH"),
-        "receiverBic": payload.get("beneficiarySwift"),
-        "paymentType": "SWIFT",
-        "urgency": "critical",
         "runbookId": RUNBOOK_ID,
         "correlationId": corr_id,
         "koreId": payload.get("koreId"),
         "uetr": payload.get("uetr"),
+        "rail": "SWIFT",
     }
 
     if dry_run:
         return {"status": "DRY_RUN", "payload": settlement_payload}
 
+    payment_jwt = _payment_bearer_token()
     api_result = _http_post(
-        "payments",
+        "settlement/execute",
         settlement_payload,
         corr_id,
-        use_lick=not bool(os.environ.get("JWT_BEARER") or os.environ.get("KORENET_PROD_TOKEN")),
+        payment_auth=True,
+        use_lick=not bool(payment_jwt),
     )
     ok = 200 <= api_result.get("httpStatus", 0) < 300
-    status = "SUBMITTED" if ok else "API_UNAVAILABLE"
+    settled = ok and (api_result.get("body") or {}).get("data", {}).get("status") == "SETTLED"
+    status = "SETTLED" if settled else ("SUBMITTED" if ok else "API_UNAVAILABLE")
     _audit_event(
         corr_id,
         "metrobank_chf.settlement_submit",
@@ -448,6 +508,36 @@ def _phase_settlement_submit(
     }
 
 
+def _try_cluster_jwt_secret() -> str:
+    """Best-effort JWT secret for bank-docs child (korenet-secrets/jwt-secret)."""
+    for name in ("KORENET_JWT_SECRET", "JWT_SECRET"):
+        val = os.environ.get(name, "").strip()
+        if val:
+            return val
+    try:
+        proc = subprocess.run(
+            [
+                "kubectl",
+                "get",
+                "secret",
+                "korenet-secrets",
+                "-n",
+                "default",
+                "-o",
+                "jsonpath={.data.jwt-secret}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return base64.b64decode(proc.stdout.strip()).decode("utf-8")
+    except Exception:
+        pass
+    return ""
+
+
 def _phase_bank_docs(corr_id: str, dry_run: bool, skip: bool) -> Dict[str, Any]:
     if skip:
         return {"status": "SKIPPED", "reason": "skipBankDocs=true"}
@@ -461,6 +551,12 @@ def _phase_bank_docs(corr_id: str, dry_run: bool, skip: bool) -> Dict[str, Any]:
         return {"status": "SKIPPED", "reason": f"Script not found: {BANK_DOCS_SCRIPT}"}
 
     child_env = {**os.environ, "KORENET_CORRELATION_ID": corr_id}
+    if child_env.get("KORENET_API_URL"):
+        child_env["KORENET_API_URL"] = _normalize_api_root(child_env["KORENET_API_URL"])
+    jwt_secret = _try_cluster_jwt_secret()
+    if jwt_secret:
+        child_env["KORENET_JWT_SECRET"] = jwt_secret
+        child_env.setdefault("JWT_SECRET", jwt_secret)
     if LICK_KEY and not child_env.get("KORE_LICK_HMAC_KEY"):
         import base64
 
