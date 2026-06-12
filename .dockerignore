@@ -1,9 +1,33 @@
+# Minimal Docker build context — mirror .acrignore + monorepo trim
 .git
-node_modules
-__pycache__
-deployments/sovereign_evidence
-.tmp
+.venv
+**/node_modules
+**/bin
+**/obj
+bank_docs_output
 bank_packs_v777
+artifacts
+_publish
+global_sovereign_binder_output
+whitepapers
+deployments
+sovereign_evidence
+payroll_payslips
+.tmp
+docker-deploy-*
+*-m365-*
+korenet-api-m365-deploy-*
+KoreNet.API.Tests
+docs/
+**/__pycache__
+*.pdf
+Documentation
+frontend
+AdminPortal
+deploy/korenet-api/.acr-context
+deploy/korenet-api/.patch-context
+agent-transcripts
+.cursor
 # Python scripts and generated files not needed for .NET build
 *.py
 _*.txt
@@ -15,7 +39,6 @@ services/shared
 korenet-cli*
 # Large binary/archive files
 *.zip
-*.pdf
 *.pfx
 *.p12
 # Dev tooling
@@ -24,15 +47,11 @@ korenet-cli*
 infra/
 k8s/
 Infrastructure/
-.venv
-bank_docs_output
-artifacts
-deploy/korenet-api/.acr-context
-deploy/korenet-api/.patch-context
-Documentation
-frontend
-AdminPortal
-**/__pycache__
-agent-transcripts
-.cursor
-
+deploy/
+Tools/
+tests/
+**/TestResults/
+**/*.nupkg
+.github/
+logs/
+*.log
