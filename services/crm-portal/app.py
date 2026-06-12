@@ -73,8 +73,9 @@ from portal_sovereign_profile import (  # noqa: E402
     merge_health_payload,
     render_sovereign_banner_html,
 )
+from forensic_pack import generate_forensic_pack  # noqa: E402
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ───────────────────────────── App Setup ─────────────────────────────
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18067,6 +18068,196 @@ def crm_docs_download(filename):
             )
             return send_file(io.BytesIO(data), mimetype=mt, as_attachment=True, download_name=safe)
     return jsonify({"error": "File not found"}), 404
+
+
+def _gather_crm_audit_for(ref_values: list) -> list:
+    """Read the CRM JSONL audit log and return entries referencing any identifier."""
+    refs = {str(r).strip().lower() for r in ref_values if r}
+    entries: list = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    blob = json.dumps(rec, default=str).lower()
+                    if any(ref in blob for ref in refs):
+                        entries.append(rec)
+    except Exception as exc:
+        log.warning("crm audit gather failed: %s", exc)
+    return entries
+
+
+def _fetch_crm_subject(entity: str, entity_id: str) -> dict | None:
+    """Fetch the subject record (instrument / payment / beneficiary / account)."""
+    table_map = {
+        "instrument": ("crm_instruments", "instrument_id"),
+        "payment": ("crm_payments", "id"),
+        "transaction": ("crm_payments", "id"),
+        "beneficiary": ("crm_beneficiaries", "id"),
+        "account": ("crm_bank_accounts", "id"),
+    }
+    table, key = table_map.get(entity, (None, None))
+    if not table:
+        return None
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                f"SELECT * FROM {table} WHERE {key}::text=$1 LIMIT 1", str(entity_id)
+            )
+            if not row and entity in ("payment", "transaction"):
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_payments WHERE payment_ref=$1 LIMIT 1",
+                    str(entity_id),
+                )
+            return row
+
+    try:
+        row = run_async(_q())
+        return _serialize_row(row) if row else None
+    except Exception as exc:
+        log.warning("crm subject fetch failed for %s/%s: %s", entity, entity_id, exc)
+        return None
+
+
+def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
+    """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
+    try:
+        recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
+        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        import base64 as _b64
+
+        with open(result["pdf_path"], "rb") as fh:
+            content_b64 = _b64.b64encode(fh.read()).decode("ascii")
+        subject_line = (
+            f"[{result['severity']}] Forensic Report {result['report_id']}"
+        )
+        body_html = (
+            f"<p>Inspector Gadget has generated a sovereign forensic investigation "
+            f"pack.</p><ul>"
+            f"<li>Severity: <b>{result['severity']}</b></li>"
+            f"<li>Illicit/irregular events: {result['illicit_total']}</li>"
+            f"<li>Events examined: {result['total_events']}</li>"
+            f"<li>Docket: {result['docket_no']}</li>"
+            f"<li>Criminal docket: {result['criminal_docket_no']}</li></ul>"
+            f"<p>The full report is attached. Classification: CONFIDENTIAL — "
+            f"PROSECUTABLE EVIDENCE.</p>"
+        )
+        payload = {
+            "message": {
+                "subject": subject_line,
+                "body": {"contentType": "HTML", "content": body_html},
+                "toRecipients": [{"emailAddress": {"address": recipient}}],
+                "attachments": [
+                    {
+                        "@odata.type": "#microsoft.graph.fileAttachment",
+                        "name": result["pdf_filename"],
+                        "contentType": "application/pdf",
+                        "contentBytes": content_b64,
+                    }
+                ],
+            },
+            "saveToSentItems": True,
+        }
+        resp = _graph_post(f"/users/{sender_upn}/sendMail", payload)
+        ok = not (resp.get("error") and resp.get("error") not in ("ok", True))
+        return ok
+    except Exception as exc:
+        log.warning("crm forensic email failed: %s", exc)
+        return False
+
+
+@app.route("/api/forensic-report/<entity>/<path:entity_id>", methods=["POST"])
+def api_crm_forensic_report(entity, entity_id):
+    """Inspector Gadget forensic investigation pack for any CRM transaction,
+    instrument, account or beneficiary. Performs a granular downstream + upstream
+    sweep, identifies every actor/login, assembles dockets, charge sheets, a
+    cease & desist letter, an option-to-recall notice, criminal dockets and a
+    draft court order on KoreNation branding, then queues + emails the report and
+    returns it for immediate download."""
+    entity = (entity or "").strip().lower()
+    if entity not in ("instrument", "payment", "transaction", "beneficiary", "account"):
+        return _err("Unsupported entity type", 400)
+
+    subject = _fetch_crm_subject(entity, entity_id) or {}
+    label = (
+        subject.get("name")
+        or subject.get("beneficiary_name")
+        or subject.get("payment_ref")
+        or subject.get("legal_name")
+        or entity_id
+    )
+    try:
+        audit_entries = _gather_crm_audit_for(
+            [
+                entity_id,
+                subject.get("isin"),
+                subject.get("payment_ref"),
+                subject.get("uetr"),
+                subject.get("omega777_id"),
+            ]
+        )
+        crest = os.environ.get("CRM_CREST_PATH")
+        ctx = {
+            "output_dir": _CRM_DOCS_DIR,
+            "entity_type": entity,
+            "entity_id": entity_id,
+            "entity_label": label,
+            "subject": {
+                k: v
+                for k, v in subject.items()
+                if v is not None and not str(k).startswith("_")
+            },
+            "audit_entries": audit_entries,
+            "actor_directory": {},
+            "crest_path": crest if crest and os.path.exists(crest) else None,
+            "frameworks": get_omega777_frameworks(),
+            "tier_label": build_sovereign_ui_config("crm-portal").get(
+                "sovereign_tier_label", ""
+            ),
+            "base_url": os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        }
+        result = generate_forensic_pack(ctx)
+
+        _crm_audit_log(
+            "FORENSIC_REPORT_GENERATED",
+            "inspector-gadget",
+            {
+                "entity_type": entity,
+                "entity_id": entity_id,
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "forensic_hash": result["forensic_hash"],
+            },
+        )
+        emailed = _crm_email_forensic_report(subject, result)
+        return jsonify(
+            {
+                "ok": True,
+                "entity_type": entity,
+                "entity_id": entity_id,
+                "download_url": f"/api/docs/download/{result['pdf_filename']}",
+                "pdf_filename": result["pdf_filename"],
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "total_events": result["total_events"],
+                "docket_no": result["docket_no"],
+                "criminal_docket_no": result["criminal_docket_no"],
+                "court_order_no": result["court_order_no"],
+                "emailed": emailed,
+            }
+        )
+    except Exception as exc:
+        log.exception("crm forensic report failed for %s/%s", entity, entity_id)
+        return _err(str(exc), 500)
 
 
 @app.route("/api/sovereign-audit/<entity_type>/<entity_id>")

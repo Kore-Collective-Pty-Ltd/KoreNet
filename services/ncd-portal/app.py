@@ -63,6 +63,7 @@ from identifier_registry import (  # noqa: E402
     validate_isin_format,
 )
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
+from forensic_pack import generate_forensic_pack  # noqa: E402
 from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
@@ -4900,6 +4901,193 @@ def api_reissue_instrument(ncd_id):
                 500,
             )
     except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+def _gather_audit_for(ref_values: list) -> list:
+    """Read the immutable JSONL audit log and return entries that reference any of
+    the supplied identifiers (ncd_id, isin, instrument_kore_id, etc.)."""
+    refs = {str(r).strip().lower() for r in ref_values if r}
+    entries: list = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    blob = json.dumps(rec, default=str).lower()
+                    if any(ref in blob for ref in refs):
+                        entries.append(rec)
+    except Exception as exc:
+        logging.warning("audit gather failed: %s", exc)
+    return entries
+
+
+def _email_forensic_report(instrument: dict, result: dict) -> bool:
+    """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
+    try:
+        recipient = (
+            instrument.get("compliance_email")
+            or os.environ.get("FORENSIC_REPORT_RECIPIENT")
+            or "compliance@korenet.cloud"
+        )
+        import base64 as _b64
+
+        with open(result["pdf_path"], "rb") as fh:
+            content_b64 = _b64.b64encode(fh.read()).decode("ascii")
+        subject = (
+            f"[{result['severity']}] Forensic Report {result['report_id']} — "
+            f"{instrument.get('ncd_id', '')}"
+        )
+        body_html = (
+            f"<p>Inspector Gadget has generated a sovereign forensic investigation "
+            f"pack for instrument <b>{instrument.get('ncd_id','')}</b>.</p>"
+            f"<ul><li>Severity: <b>{result['severity']}</b></li>"
+            f"<li>Illicit/irregular events: {result['illicit_total']}</li>"
+            f"<li>Events examined: {result['total_events']}</li>"
+            f"<li>Docket: {result['docket_no']}</li>"
+            f"<li>Criminal docket: {result['criminal_docket_no']}</li></ul>"
+            f"<p>The full report is attached. Classification: CONFIDENTIAL — "
+            f"PROSECUTABLE EVIDENCE.</p>"
+        )
+        payload = {
+            "message": {
+                "subject": subject,
+                "body": {"contentType": "HTML", "content": body_html},
+                "toRecipients": [{"emailAddress": {"address": recipient}}],
+                "attachments": [
+                    {
+                        "@odata.type": "#microsoft.graph.fileAttachment",
+                        "name": result["pdf_filename"],
+                        "contentType": "application/pdf",
+                        "contentBytes": content_b64,
+                    }
+                ],
+            },
+            "saveToSentItems": True,
+        }
+        resp = _ncd_graph_post(f"/users/{_MAIL_SENDER_UPN}/sendMail", payload)
+        ok = not (resp.get("error") and resp.get("error") not in ("ok", True))
+        _audit_log(
+            "FORENSIC_REPORT_EMAILED",
+            _MAIL_SENDER_UPN,
+            {"report_id": result["report_id"], "recipient": recipient, "ok": ok},
+        )
+        return ok
+    except Exception as exc:
+        logging.warning("forensic email failed: %s", exc)
+        return False
+
+
+@app.route("/api/instruments/<ncd_id>/forensic-report", methods=["POST"])
+def api_forensic_report(ncd_id):
+    """Inspector Gadget forensic investigation pack for an NCD instrument.
+
+    Performs a granular downstream + upstream forensic sweep, identifies every
+    actor/login, assembles dockets, charge sheets, cease & desist, option to
+    recall, criminal dockets and a draft court order on KoreNation branding,
+    then queues + emails the report and returns it for immediate download.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    try:
+        isin = instrument.get("isin", "")
+        amount = float(instrument.get("amount", 0) or 0)
+        currency = instrument.get("currency", "USD")
+        audit_entries = _gather_audit_for(
+            [
+                ncd_id,
+                isin,
+                instrument.get("instrument_kore_id"),
+                instrument.get("cusip"),
+                instrument.get("uetr"),
+            ]
+        )
+        out_dir = os.path.join(
+            _PACKS_DIR,
+            f"ncd_pack_forensic_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}",
+        )
+        ctx = {
+            "output_dir": out_dir,
+            "entity_type": "instrument",
+            "entity_id": ncd_id,
+            "entity_label": instrument.get("bank_name")
+            or instrument.get("issuer_name")
+            or ncd_id,
+            "subject": {
+                k: instrument.get(k)
+                for k in (
+                    "ncd_id", "instrument_kore_id", "isin", "cusip", "uetr",
+                    "bank_name", "issuer_name", "swift_code", "currency", "amount",
+                    "coupon_rate", "issue_date", "maturity_date", "status",
+                    "beneficiary_name", "delivery_method", "sovereign_certified",
+                )
+                if instrument.get(k) is not None
+            },
+            "audit_entries": audit_entries,
+            "actor_directory": {},
+            "crest_path": CREST_PATH,
+            "seal_path": SEAL_PATH,
+            "omega": _omega_stamp(ncd_id, amount, currency, isin),
+            "frameworks": OMEGA777_FRAMEWORKS,
+            "tier_label": build_instrument_sovereign_envelope().get(
+                "sovereign_tier_label", ""
+            ),
+            "base_url": os.environ.get(
+                "NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"
+            ),
+        }
+        result = generate_forensic_pack(ctx)
+
+        _audit_log(
+            "FORENSIC_REPORT_GENERATED",
+            "inspector-gadget",
+            {
+                "ncd_id": ncd_id,
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "forensic_hash": result["forensic_hash"],
+            },
+        )
+        _publish_event(
+            "FORENSIC_REPORT_GENERATED",
+            {
+                "ncd_id": ncd_id,
+                "instrument_kore_id": instrument.get("instrument_kore_id"),
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+            },
+        )
+
+        email_status = _email_forensic_report(instrument, result)
+
+        return jsonify(
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "pdf_path": result["pdf_filename"],
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "total_events": result["total_events"],
+                "docket_no": result["docket_no"],
+                "criminal_docket_no": result["criminal_docket_no"],
+                "court_order_no": result["court_order_no"],
+                "emailed": email_status,
+            }
+        )
+    except Exception as e:
+        logging.exception("forensic report failed for %s", ncd_id)
         return jsonify({"success": False, "error": str(e)}), 500
 
 
