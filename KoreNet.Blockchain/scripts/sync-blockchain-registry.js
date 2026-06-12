@@ -311,7 +311,7 @@ ${renderTable(
       ["KoreSilver", "Backed by silver custody batches"],
       ["PaymentMirror Token", "Mirrors off-chain payment tranches 1:1 at the accounting layer, not a free-floating fiat peg"],
       ["Wrapped KoreBTC", "Wrapped representation of KoreBTC through bridge custody and minting"],
-      ["Private KoreDEX pairs", "M0/KoreStable, M1/KoreStable, M2/KoreStable, M3/KoreStable, M4/KoreStable, USDC/KoreStable, USDT/KoreStable, TRC20/KoreStable, BTC/KoreStable, KoreBTC/KoreStable, XRP/KoreStable"],
+      ["Private KoreDEX pairs", "M0/DC, M1/DC, M2/DC, M3/DC, M4/DC, USDC/DC, USDT/DC, TRC20/DC, BTC/DC, KoreBTC/DC, XRP/DC"],
     ]
   )}
 
