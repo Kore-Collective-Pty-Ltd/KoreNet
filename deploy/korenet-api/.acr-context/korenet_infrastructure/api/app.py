@@ -2412,6 +2412,7 @@ def create_app(
     app.include_router(uetr_search_router)
 
     # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
+    from korenet_infrastructure.api.bank_bridge_router import bank_bridge_router
     from korenet_infrastructure.api.bank_documentation_router import (
         bank_docs_internal_router,
         bank_documentation_router,
@@ -2427,6 +2428,7 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(bank_documentation_router)
+    app.include_router(bank_bridge_router)
     app.include_router(
         payment_documentation_router,
         dependencies=[Depends(auth_mw.require_auth)],
