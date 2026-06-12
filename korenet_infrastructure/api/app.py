@@ -3485,7 +3485,7 @@ def create_app(
     @app.post(
         "/api/v1/swift/rma/submit",
         tags=["SWIFT"],
-        dependencies=[Depends(auth_mw.require_permission("swift:rma:write"))],
+        dependencies=[Depends(auth_mw.require_auth)],
     )
     def swift_rma_submit(body: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -3540,7 +3540,7 @@ def create_app(
     @app.get(
         "/api/v1/swift/rma/status/{kore_id}",
         tags=["SWIFT"],
-        dependencies=[Depends(auth_mw.require_permission("swift:rma:read"))],
+        dependencies=[Depends(auth_mw.require_auth)],
     )
     def swift_rma_status(kore_id: str) -> Dict[str, Any]:
         """Get the status of a previously submitted SWIFT RMA request."""
