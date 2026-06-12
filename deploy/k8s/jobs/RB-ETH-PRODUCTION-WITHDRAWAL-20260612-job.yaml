@@ -1,4 +1,4 @@
-# ETH production withdrawal ó whitelisted addresses only.
+# ETH production withdrawal ù whitelisted addresses only.
 # 100 ETH: 0x189e68461cde198755291c35933a2191ac7915d0
 # 400 ETH: 0xe905F24AFB6CbA5D507570adbfD77aacecA29473
 
@@ -32,12 +32,12 @@ spec:
             - name: KORENET_RUNBOOK_PARAMETERS
               value: '{"amount_eth":100,"to_address":"0x189e68461cde198755291c35933a2191ac7915d0","correlation_id":"eth-100-binance-20260612"}'
             - name: PNR_PREFLIGHT_URL
-              value: "https://pnr.korenet.cloud"
+              value: "http://koreops-pnr.korenet.svc.cluster.local"
             - name: PNR_PREFLIGHT_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: JWT_BEARER
+                  key: SENTINEL_BEARER
                   optional: true
             - name: JWT_SECRET
               valueFrom:
@@ -84,12 +84,12 @@ spec:
             - name: KORENET_RUNBOOK_PARAMETERS
               value: '{"amount_eth":400,"to_address":"0xe905F24AFB6CbA5D507570adbfD77aacecA29473","correlation_id":"eth-400-secondary-20260612"}'
             - name: PNR_PREFLIGHT_URL
-              value: "https://pnr.korenet.cloud"
+              value: "http://koreops-pnr.korenet.svc.cluster.local"
             - name: PNR_PREFLIGHT_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: JWT_BEARER
+                  key: SENTINEL_BEARER
                   optional: true
             - name: JWT_SECRET
               valueFrom:
