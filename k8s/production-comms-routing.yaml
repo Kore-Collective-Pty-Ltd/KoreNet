@@ -29,6 +29,22 @@ spec:
       port: 80
       protocol: TCP
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-comms-pnr
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-pnr
+    app.kubernetes.io/part-of: korenet
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -118,3 +134,34 @@ spec:
                 name: korenet-comms-koreops
                 port:
                   number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pnr-korenet-cloud
+  namespace: default
+  labels:
+    app.kubernetes.io/name: pnr-korenet-cloud
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/service-upstream: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - pnr.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: pnr.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-comms-pnr
+                port:
+                  number: 8080
