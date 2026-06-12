@@ -198,6 +198,7 @@ class AuthMiddleware:
                             "onboard:create", "onboard:read",
                             "topology:manage",
                             "swift:read",
+                            "swift:rma:write", "swift:rma:read",
                             "monitor:read",
                             "alert:acknowledge", "alert:resolve",
                             "audit:read", "audit:export",
