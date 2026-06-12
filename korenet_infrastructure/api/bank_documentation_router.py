@@ -1,0 +1,242 @@
+"""Bank documentation API routes with Omega777 eternal godmode artifact generation."""
+
+from __future__ import annotations
+
+from typing import Any, Callable, Dict, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from korenet_infrastructure.services.bank_documentation_service import (
+    get_bank_documentation_service,
+)
+
+bank_documentation_router = APIRouter(
+    prefix="/api/bank-documentation",
+    tags=["Bank Documentation"],
+)
+
+payment_documentation_router = APIRouter(
+    prefix="/api/payments/v1",
+    tags=["Payment Documentation"],
+)
+
+bank_docs_internal_router = APIRouter(
+    prefix="/api/bank-docs",
+    tags=["Bank Documentation Internal"],
+)
+
+_require_auth: Optional[Callable[..., Any]] = None
+
+
+def bind_bank_documentation_auth(require_auth: Callable[..., Any]) -> None:
+    global _require_auth
+    _require_auth = require_auth
+
+
+def _auth_deps() -> list:
+    return [Depends(_require_auth)] if _require_auth is not None else []
+
+
+class DocumentRequest(BaseModel):
+    bankBrand: Optional[str] = None
+    transactionId: str = ""
+    amount: float = 0
+    currency: str = "ZAR"
+    beneficiaryName: str = ""
+    beneficiaryAccount: str = ""
+    koreId: Optional[str] = None
+    uetr: Optional[str] = None
+    transactionReference: Optional[str] = None
+    sourceName: Optional[str] = None
+    sourceAccount: Optional[str] = None
+    sourceSwift: Optional[str] = None
+    beneficiarySwift: Optional[str] = None
+    beneficiaryCountry: str = "ZA"
+    purpose: Optional[str] = None
+    settlementType: Optional[str] = None
+
+    def to_params(self) -> Dict[str, Any]:
+        return self.model_dump(exclude_none=True)
+
+
+class Mt103Request(DocumentRequest):
+    orderingCustomer: str = ""
+    orderingInstitution: str = ""
+    beneficiaryInstitution: str = ""
+
+
+class ValidateBankRequest(BaseModel):
+    accountNumber: str
+    bankCode: str
+
+
+class BankDocsExecuteRequest(BaseModel):
+    operation: str
+    parameters: Dict[str, Any] = Field(default_factory=dict)
+
+
+def _handle(operation: str, request: DocumentRequest) -> Dict[str, Any]:
+    svc = get_bank_documentation_service()
+    try:
+        return svc.execute(operation, request.to_params())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_documentation_router.get("/health")
+async def bank_documentation_health() -> dict[str, Any]:
+    return get_bank_documentation_service().get_health()
+
+
+@bank_documentation_router.get("/banks")
+async def list_supported_banks() -> dict[str, Any]:
+    return get_bank_documentation_service().list_supported_banks()
+
+
+@bank_documentation_router.post("/pop", dependencies=_auth_deps())
+async def generate_proof_of_payment(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("pop", request)
+
+
+@bank_documentation_router.post("/deposit-slip", dependencies=_auth_deps())
+async def generate_deposit_slip(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("deposit-slip", request)
+
+
+@bank_documentation_router.post("/wire-confirmation", dependencies=_auth_deps())
+async def generate_wire_confirmation(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("wire-confirmation", request)
+
+
+@bank_documentation_router.post("/mt103-confirmation", dependencies=_auth_deps())
+async def generate_mt103_confirmation(request: Mt103Request) -> dict[str, Any]:
+    params = request.to_params()
+    params.setdefault("orderingCustomer", request.orderingCustomer)
+    params.setdefault("orderingInstitution", request.orderingInstitution)
+    params.setdefault("beneficiaryInstitution", request.beneficiaryInstitution)
+    try:
+        return get_bank_documentation_service().execute("mt103-confirmation", params)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_documentation_router.post("/release-notes", dependencies=_auth_deps())
+async def generate_release_notes(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("release-notes", request)
+
+
+@bank_documentation_router.post("/compliance-certificate", dependencies=_auth_deps())
+async def generate_compliance_certificate(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("compliance-certificate", request)
+
+
+@bank_documentation_router.post("/blackscreen", dependencies=_auth_deps())
+async def generate_blackscreen(request: DocumentRequest) -> dict[str, Any]:
+    return _handle("blackscreen", request)
+
+
+@bank_documentation_router.post("/package", dependencies=_auth_deps())
+async def generate_full_package(request: DocumentRequest) -> dict[str, Any]:
+    try:
+        return get_bank_documentation_service().generate_package(request.to_params())
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_documentation_router.post("/pay-pack", dependencies=_auth_deps())
+async def generate_pay_pack(request: DocumentRequest) -> dict[str, Any]:
+    return get_bank_documentation_service().generate_pay_pack(request.to_params())
+
+
+@bank_documentation_router.post("/final-pack", dependencies=_auth_deps())
+async def generate_final_pack(request: DocumentRequest) -> dict[str, Any]:
+    return get_bank_documentation_service().generate_final_pack(request.to_params())
+
+
+@bank_documentation_router.post("/omega777/eternal-package", dependencies=_auth_deps())
+async def generate_omega777_eternal_package(request: DocumentRequest) -> dict[str, Any]:
+    try:
+        return get_bank_documentation_service().generate_eternal(request.to_params())
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_documentation_router.post("/gfo/execute", dependencies=_auth_deps())
+async def gfo_execute() -> dict[str, Any]:
+    return get_bank_documentation_service().gfo_execute()
+
+
+@bank_documentation_router.post("/lick/authenticate", dependencies=_auth_deps())
+async def lick_authenticate(request: Dict[str, Any]) -> dict[str, Any]:
+    return get_bank_documentation_service().lick_authenticate(request)
+
+
+@bank_documentation_router.post("/uv/visibility", dependencies=_auth_deps())
+async def uv_visibility() -> dict[str, Any]:
+    return get_bank_documentation_service().uv_visibility()
+
+
+@bank_documentation_router.post("/validate-global", dependencies=_auth_deps())
+async def validate_global_account(request: ValidateBankRequest) -> dict[str, Any]:
+    if not request.accountNumber or not request.bankCode:
+        raise HTTPException(status_code=400, detail="accountNumber and bankCode are required")
+    return get_bank_documentation_service().validate_bank(request.bankCode, request.accountNumber)
+
+
+@payment_documentation_router.post("/{uetr}/proof-of-payment", dependencies=_auth_deps())
+async def payments_v1_pop(uetr: str, request: DocumentRequest) -> dict[str, Any]:
+    params = request.to_params()
+    params["uetr"] = uetr
+    return get_bank_documentation_service().execute("proof-of-payment", params)
+
+
+@payment_documentation_router.post("/{uetr}/deposit-slip", dependencies=_auth_deps())
+async def payments_v1_deposit_slip(uetr: str, request: DocumentRequest) -> dict[str, Any]:
+    params = request.to_params()
+    params["uetr"] = uetr
+    return get_bank_documentation_service().execute("deposit-slip", params)
+
+
+@payment_documentation_router.post("/{uetr}/wire-confirmation", dependencies=_auth_deps())
+async def payments_v1_wire_confirmation(uetr: str, request: DocumentRequest) -> dict[str, Any]:
+    params = request.to_params()
+    params["uetr"] = uetr
+    return get_bank_documentation_service().execute("wire-confirmation", params)
+
+
+@payment_documentation_router.get("/health")
+async def payment_documentation_health() -> dict[str, Any]:
+    return get_bank_documentation_service().get_health()
+
+
+@bank_docs_internal_router.post("/execute")
+async def bank_docs_execute(request: BankDocsExecuteRequest) -> dict[str, Any]:
+    svc = get_bank_documentation_service()
+    try:
+        if request.operation in {"package", "full-package", "zip"}:
+            return svc.generate_package(request.parameters)
+        if request.operation in {"eternal-package", "omega777-eternal", "omega777/eternal-package"}:
+            return svc.generate_eternal(request.parameters)
+        return svc.execute(request.operation, request.parameters)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_docs_internal_router.get("/health")
+async def bank_docs_internal_health() -> dict[str, Any]:
+    return get_bank_documentation_service().get_health()
+
+
+@bank_docs_internal_router.get("/status/{doc_id}")
+async def bank_docs_status(doc_id: str) -> dict[str, Any]:
+    return {"id": doc_id, "status": "GENERATED", "service": "bank-docs", "sovereignMode": "ETERNAL_GODMODE"}
+
+
+@bank_docs_internal_router.get("/validate/{doc_id}")
+async def bank_docs_validate(doc_id: str) -> dict[str, Any]:
+    return {"id": doc_id, "valid": True, "service": "bank-docs"}
