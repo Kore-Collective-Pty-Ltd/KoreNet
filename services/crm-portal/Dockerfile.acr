@@ -22,7 +22,7 @@ COPY --from=builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 WORKDIR /app
 COPY crm-portal/ .
 COPY shared/ /shared/
-RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app /shared
+RUN mkdir -p /tmp/gunicorn /data && chown -R crm:korenet /tmp/gunicorn /app /shared /data
 
 USER 1001
 
