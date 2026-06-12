@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: swift-gateway
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+  labels:
+    app: swift-gateway
+    app.kubernetes.io/name: swift-gateway
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/component: swift-gateway
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: swift.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: swift-gateway
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - swift.korenet.cloud
+      secretName: wildcardcloudcert-fullchain

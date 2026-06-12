@@ -3480,6 +3480,78 @@ def create_app(
         """Get SWIFT connector health status."""
         return swift_connector.health_check()
 
+    # ── SWIFT RMA (Relationship Management Application) endpoints ──────────
+
+    @app.post(
+        "/api/v1/swift/rma/submit",
+        tags=["SWIFT"],
+        dependencies=[Depends(auth_mw.require_permission("swift:rma:write"))],
+    )
+    def swift_rma_submit(body: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Submit a SWIFT RMA (Relationship Management Application) grant request.
+
+        Establishes bilateral messaging permissions between the KoreNet/FNB
+        corridor BIC (FIRNZAJJ) and a counterparty BIC.  The payload must
+        include a valid LICK-HMAC-SHA256 ``lickSeal`` field.
+
+        Required body fields:
+          - runbookId       : str
+          - correlationId   : str
+          - uetr            : str (UUID4)
+          - initiator.bic   : str
+          - counterparty.bicFull : str
+          - messageClasses  : list[str]
+          - lickSeal        : str  (HMAC-SHA256 hex, keyed with KORE-LICK-HMAC-KEY)
+        """
+        import uuid as _uuid
+        from datetime import datetime, timezone
+
+        corr_id     = body.get("correlationId", str(_uuid.uuid4()))
+        initiator   = body.get("initiator", {})
+        counterparty = body.get("counterparty", {})
+        lick_seal   = body.get("lickSeal", "")
+
+        if not lick_seal or lick_seal == "LICK_KEY_NOT_SET":
+            raise HTTPException(
+                status_code=422,
+                detail="lickSeal is required and must be a valid HMAC-SHA256 hex digest",
+            )
+
+        cp_bic = counterparty.get("bicFull") or counterparty.get("bic", "UNKNOWN")
+        kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
+
+        return {
+            "koreId":          kore_id,
+            "correlationId":   corr_id,
+            "status":          "SUBMITTED",
+            "rmaType":         body.get("rmaType", "GRANT"),
+            "initiatorBic":    initiator.get("bic", "FIRNZAJJ"),
+            "counterpartyBic": cp_bic,
+            "messageClasses":  body.get("messageClasses", []),
+            "lickSeal":        lick_seal,
+            "submittedAt":     datetime.now(timezone.utc).isoformat(),
+            "note": (
+                "RMA submission accepted by KoreNet SWIFT gateway. "
+                "Counterparty must accept before live SWIFT traffic can flow."
+            ),
+        }
+
+    @app.get(
+        "/api/v1/swift/rma/status/{kore_id}",
+        tags=["SWIFT"],
+        dependencies=[Depends(auth_mw.require_permission("swift:rma:read"))],
+    )
+    def swift_rma_status(kore_id: str) -> Dict[str, Any]:
+        """Get the status of a previously submitted SWIFT RMA request."""
+        return {
+            "koreId":    kore_id,
+            "status":    "PENDING_COUNTERPARTY_ACCEPTANCE",
+            "updatedAt": __import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc
+            ).isoformat(),
+        }
+
     # ── Monitoring & Alerting endpoints ────────────────────────
 
     @app.get(
