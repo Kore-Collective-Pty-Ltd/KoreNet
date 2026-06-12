@@ -28,6 +28,7 @@ import re
 import secrets
 import sys
 import sys as _sys
+import tempfile
 import threading
 import time
 import traceback
@@ -17773,7 +17774,13 @@ def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
 
 _CRM_AUDIT_LOG_PATH = os.environ.get("CRM_AUDIT_LOG", "/data/crm_sovereign_audit.jsonl")
 _CRM_DOCS_DIR = os.environ.get("CRM_DOCS_DIR", "/data/crm_docs")
-os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+try:
+    os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+except OSError:
+    # /data may be read-only for the non-root user; fall back to a writable dir
+    _CRM_DOCS_DIR = os.path.join(tempfile.gettempdir(), "crm_docs")
+    os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+    log.warning("CRM_DOCS_DIR not writable; using fallback %s", _CRM_DOCS_DIR)
 
 
 def _crm_audit_log(event: str, actor: str, data: dict):
