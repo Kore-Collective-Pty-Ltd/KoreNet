@@ -82,6 +82,7 @@ GLOBAL_RESYNC_PHASES = [
 def _load_lick_key_bytes() -> bytes:
     for name in (
         "KORE_LICK_HMAC_KEY",
+        "KORE-LICK-HMAC-KEY",
         "LICK_HMAC_KEY",
         "LICK_HMAC_SECRET",
         "LICK__HmacKey",
