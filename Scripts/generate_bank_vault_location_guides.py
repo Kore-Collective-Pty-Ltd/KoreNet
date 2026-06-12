@@ -80,6 +80,7 @@ EXTRA_BANKS: List[Dict[str, Optional[str]]] = [
     {"slug": "charles-schwab", "name": "Charles Schwab & Co., Inc.", "bic": "CSCHUS6S", "ccy": "USD", "corridor": None, "edge": None},
     {"slug": "metro-bank", "name": "Metro Bank PLC", "bic": "MYMBGB2L", "ccy": "GBP", "corridor": None, "edge": None},
     {"slug": "central-one-credit-union", "name": "Central 1 Credit Union", "bic": "CEOUCA6L", "ccy": "CAD", "corridor": None, "edge": None},
+    {"slug": "lgt-bank", "name": "LGT Bank AG", "bic": "BLFLLI2X", "ccy": "CHF", "corridor": None, "edge": None},
 ]
 
 # Known corridor/edge enrichment for config-loaded banks (keyed by slug).
