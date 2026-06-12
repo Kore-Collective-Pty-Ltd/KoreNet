@@ -99,7 +99,18 @@ def fail_gate(phase_name: str, condition: bool, message: str) -> None:
 # API & AUTH CONFIGURATION
 # =============================================================================
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+
+def _normalize_api_root(base_url: str) -> str:
+    """Strip trailing /api/v1 so callers append /api/v1/... exactly once."""
+    root = (base_url or "").rstrip("/")
+    if root.endswith("/api/v1"):
+        root = root[: -len("/api/v1")]
+    return root
+
+
+API_BASE_URL = _normalize_api_root(
+    os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+)
 API_MAX_RETRIES = int(os.getenv("KORENET_API_MAX_RETRIES", "5"))
 API_INITIAL_BACKOFF = float(os.getenv("KORENET_API_INITIAL_BACKOFF", "2.0"))
 
