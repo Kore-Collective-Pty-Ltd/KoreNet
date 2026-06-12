@@ -66,45 +66,29 @@ echo "→ Credit Line Configuration:"
 cat /tmp/credit_line_payload.json | jq '.'
 echo ""
 
-# Copy payload to pod
-echo "→ Copying payload to pod..."
-kubectl cp /tmp/credit_line_payload.json $NAMESPACE/$POD_NAME:/tmp/credit_line_payload.json
-
-# Execute registration via C# script in pod
-echo "→ Executing registration in pod..."
-kubectl exec -n $NAMESPACE $POD_NAME -- bash -c "cat > /tmp/register_credit_line.cs <<'EOFCS'
-using System;
-using System.IO;
-using System.Text.Json;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using KoreNet.API.Controllers;
-
-class Program
-{
-    static async Task Main()
-    {
-        try
-        {
-            var json = File.ReadAllText(\"/tmp/credit_line_payload.json\");
-            var payload = JsonSerializer.Deserialize<dynamic>(json);
-            
-            Console.WriteLine(\"Credit line registration payload loaded\");
-            Console.WriteLine(\"Account: \" + payload.GetProperty(\"AccountNumber\").GetString());
-            Console.WriteLine(\"Amount: \" + payload.GetProperty(\"Amount\").GetDecimal() + \" \" + payload.GetProperty(\"Currency\").GetString());
-            Console.WriteLine(\"Bank: \" + payload.GetProperty(\"BankName\").GetString());
-            
-            // TODO: Call CreditFacilitiesController.RegisterAndFund directly
-            Console.WriteLine(\"Registration would execute here\");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(\"Error: \" + ex.Message);
-        }
-    }
-}
-EOFCS
-"
+# Register credit line via KoreNet API directly (production path)
+echo "→ Executing registration via KoreNet API..."
+KORENET_API="${KORENET_API_URL:-https://api.korenet.cloud/api/v1}"
+if [[ -z "${KORENET_PROD_TOKEN:-}" ]]; then
+  echo "ERROR: KORENET_PROD_TOKEN is required for credit line registration" >&2
+  exit 1
+fi
+RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${KORENET_API}/credit-facilities/register" \
+  -H "Authorization: Bearer ${KORENET_PROD_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "x-kore-sovereign: true" \
+  -H "x-kore-id: ${KORE_ID:-}" \
+  -H "x-uetr: ${UETR:-}" \
+  -d @/tmp/credit_line_payload.json)
+HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+BODY=$(echo "$RESPONSE" | head -n -1)
+if [[ "$HTTP_CODE" -ge 200 && "$HTTP_CODE" -lt 300 ]]; then
+  echo "Credit line registration accepted (HTTP $HTTP_CODE):"
+  echo "$BODY" | python3 -m json.tool 2>/dev/null || echo "$BODY"
+else
+  echo "ERROR: Credit line registration failed (HTTP $HTTP_CODE): $BODY" >&2
+  exit 1
+fi
 
 echo ""
 echo "================================================================================"

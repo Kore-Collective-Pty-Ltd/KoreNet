@@ -11,8 +11,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/spf13/cobra"
 	"github.com/Kore-Collective-Pty-Ltd/koredoctor/internal/diagnosis"
+	"github.com/spf13/cobra"
 	"go.uber.org/zap"
 )
 
@@ -194,10 +194,10 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				}
 
 				var req struct {
-					Namespaces   []string `json:"namespaces"`
-					AllNamespaces bool    `json:"allNamespaces"`
-					Parallelism  int      `json:"parallel"`
-					DryRun       bool     `json:"dryRun"`
+					Namespaces    []string `json:"namespaces"`
+					AllNamespaces bool     `json:"allNamespaces"`
+					Parallelism   int      `json:"parallel"`
+					DryRun        bool     `json:"dryRun"`
 				}
 				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 					http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
@@ -342,12 +342,12 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				}
 
 				type repairResponse struct {
-					IncidentsFound   int        `json:"incidentsFound"`
-					CrashRepairs     []resultDTO `json:"crashRepairs"`
-					ImagePullRepairs []resultDTO `json:"imagePullRepairs"`
-					ParallelCrashing  int        `json:"parallelCrashing"`
-					ParallelImagePull int        `json:"parallelImagePull"`
-					DryRun            bool       `json:"dryRun"`
+					IncidentsFound    int         `json:"incidentsFound"`
+					CrashRepairs      []resultDTO `json:"crashRepairs"`
+					ImagePullRepairs  []resultDTO `json:"imagePullRepairs"`
+					ParallelCrashing  int         `json:"parallelCrashing"`
+					ParallelImagePull int         `json:"parallelImagePull"`
+					DryRun            bool        `json:"dryRun"`
 				}
 				resp := repairResponse{
 					IncidentsFound:    len(incidents),
@@ -380,7 +380,32 @@ func reportCmd(logger *zap.Logger) *cobra.Command {
 		Short: "Generate consolidated report from last run",
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println("Generating report...")
-			// TODO: Implement report logic
+			ctx := context.Background()
+			engine := diagnosis.NewDiagnosisEngine()
+			defaultNamespaces := []string{"default", "korenet", "kore-api", "kore-fabric", "kube-system"}
+			targets := getTargetNamespaces(defaultNamespaces)
+			incidents, err := engine.ScanWorkloads(ctx, targets)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "ERROR: report generation failed: %v\n", err)
+				os.Exit(1)
+			}
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+			fmt.Fprintln(w, "\n=== KoreDoctor Consolidated Report ===")
+			fmt.Fprintln(w, "SEVERITY\tNAMESPACE\tOWNER\tBUCKET\tPODS")
+			for _, inc := range incidents {
+				pods := strings.Join(inc.PodNames, ",")
+				if pods == "" {
+					pods = "-"
+				}
+				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n",
+					inc.Severity, inc.Namespace, inc.OwnerName, inc.Bucket, pods)
+			}
+			w.Flush()
+			if len(incidents) == 0 {
+				fmt.Println("All pods healthy — no incidents found.")
+			} else {
+				fmt.Printf("\nTotal incidents: %d\n", len(incidents))
+			}
 		},
 	}
 }
