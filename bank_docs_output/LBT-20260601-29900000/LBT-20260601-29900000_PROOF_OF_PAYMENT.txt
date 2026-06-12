@@ -1,0 +1,43 @@
+================================================================================
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - PROOF OF PAYMENT
+Bank-Issued Official Document
+Omega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777
+================================================================================
+Issuing Bank:         First National Bank
+BIC:                  FIRNZAJJXXX
+Branch Code:          250655
+Reg No:               1929/001225/06
+Date/Time Generated:  2026-06-12 13:13:05 UTC
+================================================================================
+
+TRANSACTION DETAILS
+----------------------------------------
+Payment ID:           LBT-20260601-29900000
+KoreID:               KORE-TXN-0F547F8C
+UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
+Reference:            REF-LBT-20260601
+Amount:               ZAR 0.00
+Value Date:           2026-06-12
+Settlement:           T+0 LOCAL BOOK TRANSFER
+Purpose:              N/A
+
+DEBTOR (SOURCE)
+----------------------------------------
+Name:                 N/A
+Account:              N/A
+BIC:                  FIRNZAJJXXX
+
+CREDITOR (BENEFICIARY)
+----------------------------------------
+Name:                 N/A
+Account:              N/A
+BIC:                  FIRNZAJJXXX
+
+VERIFICATION
+----------------------------------------
+LICK Seal:            c53afa540809ab09236cdf06da2404b2ebcde752e1c8aba9da518f1ca034dfb6
+Document Status:      SETTLED - FINAL
+
+================================================================================
+Authorised Financial Services and Credit Provider (NCRCP20)
+================================================================================

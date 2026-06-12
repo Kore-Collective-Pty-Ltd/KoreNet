@@ -33,8 +33,8 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     SOVEREIGN_MODE,
     eternal_package_manifest,
     lick_hash,
-    sovereign_envelope,
 )
+from korenet_infrastructure.services.sovereign_stack_orchestrator import sovereign_stack_envelope
 
 DOC_VERSION = "7.7.7"
 
@@ -253,6 +253,11 @@ def generate_mt103_confirmation_txt(ctx: BankDocumentContext) -> str:
         beneficiary_name=ctx.beneficiary_name or "N/A",
         beneficiary_bic=ctx.beneficiary_swift or profile.bic,
         beneficiary_account=ctx.beneficiary_account or "N/A",
+        issuing_bank=profile.legal_name,
+        issuing_bic=profile.bic,
+        issuing_branch=profile.branch,
+        footer_line=profile.footer_line,
+        registration_number=profile.registration_number,
     )
 
 
@@ -461,7 +466,7 @@ def generate_document(
             "field32A": {"currency": ctx.currency, "amount": ctx.amount},
             "block3": {"tag108": uetr},
         }
-    return sovereign_envelope(result, payment_id=pid, uetr=uetr, document_type=doc_type, bank_brand=ctx.bank_brand)
+    return sovereign_stack_envelope(result, payment_id=pid, uetr=uetr, document_type=doc_type, bank_brand=ctx.bank_brand)
 
 
 def generate_full_package_zip(ctx: BankDocumentContext) -> bytes:
@@ -536,7 +541,7 @@ def generate_eternal_package(ctx: BankDocumentContext, output_dir: Optional[Path
     manifest["zipPath"] = str(zip_path)
     manifest["zipBase64"] = base64.b64encode(zip_bytes).decode("ascii")
     manifest["artifactDir"] = str(bundle_dir)
-    return sovereign_envelope(
+    return sovereign_stack_envelope(
         manifest,
         payment_id=pid,
         uetr=uetr,
