@@ -473,6 +473,35 @@ async function generateNcdPack(contextType, contextId, contextLabel) {
   toast('NCD portal opened — complete instrument details to generate pack', 'info');
 }
 
+async function forensicPack(entity, entityId, label) {
+  if (!confirm('Run Inspector Gadget forensic investigation for "' + (label||entityId) + '"?\n\n'
+    + 'Produces a comprehensive KoreNation forensic pack:\n'
+    + '- Granular downstream + upstream audit sweep\n'
+    + '- Views, trades, diversions, hidden withdrawals, suspense, hiding,\n'
+    + '  mirroring, ghosting, blocking, stealing & interference\n'
+    + '- Person/login identification (prosecutable real-name attribution)\n'
+    + '- Dockets, charge sheets, cease & desist, option to recall,\n'
+    + '  criminal dockets and a draft court order\n\n'
+    + 'The report is queued + emailed and downloads immediately.')) return;
+  const btn = (window.event && window.event.target && window.event.target.closest) ? window.event.target.closest('button') : null;
+  if (btn) { btn.disabled = true; btn.dataset._html = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
+  try {
+    const res = await api('/forensic-report/' + encodeURIComponent(entity) + '/' + encodeURIComponent(entityId), { method: 'POST' });
+    if (res && res.download_url) {
+      toast('Forensic pack ' + (res.report_id||'') + ' — severity ' + (res.severity||'') + (res.emailed ? ' · emailed' : ''), 'success');
+      const a = document.createElement('a');
+      a.href = res.download_url; a.download = res.pdf_filename || 'forensic_pack.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+    } else {
+      toast('Forensic report failed', 'error');
+    }
+  } catch (e) {
+    toast('Forensic report failed: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; if (btn.dataset._html) btn.innerHTML = btn.dataset._html; }
+  }
+}
+
 // ═══════════════════════ FETCH HELPERS ═══════════════════════
 // Track all in-flight controllers so navigation cancels stale requests
 const _pendingCtrls = new Set();
