@@ -17,7 +17,7 @@ spec:
         app: koreops-pnr
         component: pnr-service
     spec:
-      serviceAccountName: korenet-api
+      serviceAccountName: korenet-akskoreneet-korenet-api
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
