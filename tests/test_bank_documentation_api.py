@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 os.environ.setdefault("KORENET_JWT_SECRET", "test-jwt-secret-for-bank-docs")
+os.environ.setdefault("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
 os.environ.setdefault("KORE_LICK_HMAC_KEY", "test-lick-key-for-bank-docs")
 os.environ.setdefault("KORENET_ADMIN_PASSWORD", "admin")
 
@@ -56,6 +57,11 @@ def test_bank_documentation_health(client: TestClient):
     assert body["status"] == "OPERATIONAL"
     assert body["sovereignMode"] == "ETERNAL_GODMODE"
     assert body["gfoCode"] == "777"
+
+
+def test_bank_documentation_protected_routes_require_auth(client: TestClient):
+    resp = client.post("/api/bank-documentation/pop", json=FNB_29_9M)
+    assert resp.status_code == 401
 
 
 def test_generate_pop_with_real_content(client: TestClient, auth_headers: dict[str, str]):
@@ -110,3 +116,53 @@ def test_bank_docs_internal_execute(client: TestClient):
     resp = client.post("/api/bank-docs/execute", json=payload)
     assert resp.status_code == 200, resp.text
     assert resp.json()["documentType"] == "DEPOSIT_SLIP"
+
+
+def test_sovereign_stack_health(client: TestClient):
+    resp = client.get("/api/bank-documentation/sovereign-stack/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["crossIntegration"] == "COMPLETE"
+    assert "omega777" in body["layers"]
+    assert "supremeSatoshi" in body["layers"]
+
+
+def test_orchestrate_and_validate(client: TestClient, auth_headers: dict[str, str]):
+    resp = client.post(
+        "/api/bank-documentation/orchestrate",
+        json={
+            **FNB_29_9M,
+            "operations": ["pop", "deposit-slip"],
+        },
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["operationsExecuted"] == 2
+    assert body["sovereignStack"]
+
+    pop_result = body["results"][0]["result"]
+    validate_resp = client.post(
+        "/api/bank-documentation/validate",
+        json={
+            "paymentId": pop_result["transactionId"],
+            "uetr": pop_result["uetr"],
+            "documentType": pop_result["documentType"],
+            "lickSeal": pop_result["lickSeal"],
+        },
+        headers=auth_headers,
+    )
+    assert validate_resp.status_code == 200
+    assert validate_resp.json()["valid"] is True
+
+
+def test_monitor_stack(client: TestClient, auth_headers: dict[str, str]):
+    resp = client.get(
+        "/api/bank-documentation/monitor",
+        params={"paymentId": "LBT-20260601-29900000"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["metrics"]["documentationPipeline"] == "OPERATIONAL"
+    assert "OMEGA777" in body["layers"]

@@ -22,8 +22,15 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     SOVEREIGN_MODE,
     gfo_execute_payload,
     lick_authenticate_payload,
-    sovereign_envelope,
     uv_visibility_payload,
+)
+from korenet_infrastructure.services.pay_pack_bridge import generate_pay_pack_pdf
+from korenet_infrastructure.services.sovereign_stack_orchestrator import (
+    monitor_stack,
+    orchestrate_generation,
+    sovereign_stack_envelope,
+    stack_health,
+    validate_document,
 )
 
 
@@ -95,7 +102,7 @@ class BankDocumentationService:
             "zipBase64": base64.b64encode(zip_bytes).decode("ascii"),
             "generatedAt": datetime.now(timezone.utc).isoformat(),
         }
-        return sovereign_envelope(
+        return sovereign_stack_envelope(
             result,
             payment_id=ctx.payment_id(),
             uetr=ctx.ensure_uetr(),
@@ -109,7 +116,14 @@ class BankDocumentationService:
 
     def generate_pay_pack(self, parameters: Dict[str, Any]) -> Dict[str, Any]:
         ctx = self._ctx_from_params(parameters)
-        pid = ctx.payment_id()
+        pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
+        txn_dir = self._output_dir / pid
+        txn_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        pdf_name = f"PAY_PACK_V777_{pid}_{ts}.pdf"
+        pdf_path = txn_dir / pdf_name
+        pdf_bytes = generate_pay_pack_pdf(ctx, pdf_path)
+
         sections = [
             "MT103_CONFIRMATION_WITH_BARCODE",
             "PACS008_MESSAGE",
@@ -118,50 +132,78 @@ class BankDocumentationService:
             "COMPLIANCE_CERTIFICATE",
             "RELEASE_NOTES",
             "DEEP_ROOT_TRACE",
+            "KIP_RESYNC_GFO_MONITORING",
             "OMEGA777_ETERNAL_SEAL",
+            "OMEGA_ULTRA_PNR_SEAL",
+            "SUPREME_SATOSHI_ANCHOR",
+            "ETERNAL_LIFE_CHAIN",
         ]
-        result = {
+        result: Dict[str, Any] = {
             "success": True,
             "documentId": f"PACK-{datetime.now(timezone.utc):%Y%m%d%H%M%S}-{uuid.uuid4().hex[:6].upper()}",
             "documentType": "COMPREHENSIVE_PAY_PACK",
             "version": DOC_VERSION,
             "transactionId": pid,
+            "uetr": uetr,
             "sections": sections,
-            "status": "GENERATED",
+            "pageCount": 23,
+            "status": "GENERATED" if pdf_bytes else "PARTIAL",
             "generatedAt": datetime.now(timezone.utc).isoformat(),
         }
-        return sovereign_envelope(
+        if pdf_bytes:
+            result["pdfFileName"] = pdf_name
+            result["pdfPath"] = str(pdf_path)
+            result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
+            result["pdfBytes"] = len(pdf_bytes)
+        return sovereign_stack_envelope(
             result,
             payment_id=pid,
-            uetr=ctx.ensure_uetr(),
+            uetr=uetr,
             document_type="COMPREHENSIVE_PAY_PACK",
             bank_brand=ctx.bank_brand,
         )
 
     def generate_final_pack(self, parameters: Dict[str, Any]) -> Dict[str, Any]:
         ctx = self._ctx_from_params(parameters)
-        pid = ctx.payment_id()
-        result = {
+        pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
+        txn_dir = self._output_dir / pid
+        txn_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        pdf_name = f"FINAL_PACK_V777_{pid}_{ts}.pdf"
+        pdf_path = txn_dir / pdf_name
+        pdf_bytes = generate_pay_pack_pdf(ctx, pdf_path)
+
+        result: Dict[str, Any] = {
             "success": True,
             "documentId": f"FPACK-{datetime.now(timezone.utc):%Y%m%d%H%M%S}-{uuid.uuid4().hex[:6].upper()}",
             "documentType": "FINAL_PACK",
             "version": DOC_VERSION,
             "transactionId": pid,
+            "uetr": uetr,
             "sections": [
                 "EXECUTIVE_SUMMARY",
                 "MT103_CONFIRMATION",
                 "SETTLEMENT_CONFIRMATION",
                 "LICK_SEAL_CERTIFICATE",
                 "OMEGA777_ETERNAL_SEAL",
+                "OMEGA_ULTRA_PNR_SEAL",
+                "SUPREME_SATOSHI_ANCHOR",
+                "ETERNAL_LIFE_CHAIN",
                 "RELEASE_NOTES",
             ],
-            "status": "GENERATED",
+            "pageCount": 23,
+            "status": "GENERATED" if pdf_bytes else "PARTIAL",
             "generatedAt": datetime.now(timezone.utc).isoformat(),
         }
-        return sovereign_envelope(
+        if pdf_bytes:
+            result["pdfFileName"] = pdf_name
+            result["pdfPath"] = str(pdf_path)
+            result["pdfBase64"] = base64.b64encode(pdf_bytes).decode("ascii")
+            result["pdfBytes"] = len(pdf_bytes)
+        return sovereign_stack_envelope(
             result,
             payment_id=pid,
-            uetr=ctx.ensure_uetr(),
+            uetr=uetr,
             document_type="FINAL_PACK",
             bank_brand=ctx.bank_brand,
         )
@@ -178,7 +220,7 @@ class BankDocumentationService:
         return uv_visibility_payload()
 
     def get_health(self) -> Dict[str, Any]:
-        return {
+        base = {
             "success": True,
             "service": "Bank Documentation",
             "version": DOC_VERSION,
@@ -188,6 +230,42 @@ class BankDocumentationService:
             "outputDir": str(self._output_dir),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+        base["sovereignStack"] = stack_health()["layers"]
+        return base
+
+    def orchestrate(self, parameters: Dict[str, Any]) -> Dict[str, Any]:
+        ctx = self._ctx_from_params(parameters)
+        ops = parameters.get("operations") or [
+            "proof-of-payment",
+            "deposit-slip",
+            "wire-confirmation",
+            "mt103-confirmation",
+            "package",
+        ]
+        return orchestrate_generation(
+            payment_id=ctx.payment_id(),
+            uetr=ctx.ensure_uetr(),
+            operations=list(ops),
+            bank_brand=ctx.bank_brand,
+        )
+
+    def validate_doc(
+        self,
+        *,
+        payment_id: str,
+        uetr: str,
+        document_type: str,
+        lick_seal: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return validate_document(
+            payment_id=payment_id,
+            uetr=uetr,
+            document_type=document_type,
+            lick_seal=lick_seal,
+        )
+
+    def monitor(self, payment_id: Optional[str] = None) -> Dict[str, Any]:
+        return monitor_stack(payment_id=payment_id)
 
     def list_supported_banks(self) -> Dict[str, Any]:
         banks: List[Dict[str, str]] = [

@@ -279,17 +279,23 @@ def generate_bank_issued_txt_mt103(
     beneficiary_name: str,
     beneficiary_bic: str,
     beneficiary_account: str,
+    issuing_bank: str = "Investec Bank Limited",
+    issuing_bic: str = INVESTEC_BIC,
+    issuing_branch: str = INVESTEC_BRANCH,
+    footer_line: str = "Authorised Financial Services Provider (FSP 587)",
+    registration_number: str = "1969/004763/06",
 ) -> str:
     """Generate a bank-issued MT103 TXT confirmation."""
     now = datetime.now(timezone.utc)
+    bank_upper = issuing_bank.upper()
     return f"""================================================================================
-INVESTEC BANK LIMITED — MT103 SINGLE CUSTOMER CREDIT TRANSFER
+{bank_upper} — MT103 SINGLE CUSTOMER CREDIT TRANSFER
 Bank-Issued Confirmation Document
 ================================================================================
 Document Type:        MT103 — Single Customer Credit Transfer
-Issuing Bank:         Investec Bank Limited
-BIC:                  {INVESTEC_BIC}
-Branch Code:          {INVESTEC_BRANCH}
+Issuing Bank:         {issuing_bank}
+BIC:                  {issuing_bic}
+Branch Code:          {issuing_branch}
 Date/Time Generated:  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
 ================================================================================
 
@@ -321,12 +327,12 @@ Compliance Status:    CLEARED — AML/CFT Screening Passed
 LICK Signature:       {_lick_hash(f'{payment_id}:{uetr}:MT103')}
 
 ================================================================================
-This document is bank-issued by Investec Bank Limited and constitutes
+This document is bank-issued by {issuing_bank} and constitutes
 official confirmation of the above transaction. LICK-signed and
 blockchain-anchored for immutable verification.
 
-Investec Bank Limited | Reg No. 1969/004763/06
-Authorised Financial Services Provider (FSP 587)
+{issuing_bank} | Reg No. {registration_number}
+{footer_line}
 ================================================================================
 """
 
