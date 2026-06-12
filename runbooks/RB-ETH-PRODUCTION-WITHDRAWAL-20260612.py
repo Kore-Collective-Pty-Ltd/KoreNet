@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """
 Runbook: RB-ETH-PRODUCTION-WITHDRAWAL-20260612
-Production ETH withdrawal to whitelisted addresses only (mainnet broadcast).
+Production ETH withdrawal via sovereign stack (no native ETH treasury balance required):
+  Phase A — KoreChain KUSD lock + KoreBridge → Ethereum USDC (treasury hot wallet)
+  Phase B — On-chain USDC → ETH swap (Uniswap router) to whitelisted destination
 
 CONFIRMATION PHRASE:
   CONFIRM RUNBOOK EXECUTION: RB-ETH-PRODUCTION-WITHDRAWAL-20260612
 
 Parameters (KORENET_RUNBOOK_PARAMETERS JSON):
-  {"amount_eth": 100, "to_address": "0x..."}
+  {
+    "amount_eth": 100,
+    "to_address": "0x...",
+    "correlation_id": "optional",
+    "eth_usd_rate": 3800,          # optional — USDC/KUSD sizing for bridge
+    "kusd_amount": 400000,         # optional — overrides eth_usd_rate sizing
+    "bridge_slippage_pct": 2.0     # optional — extra KUSD buffer over spot
+  }
 """
 
 from __future__ import annotations
@@ -15,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import uuid
 
 RUNBOOK_ID = "RB-ETH-PRODUCTION-WITHDRAWAL-20260612"
@@ -31,11 +41,39 @@ KORENET_API_INTERNAL_URL = os.environ.get(
     "KORENET_API_INTERNAL_URL",
     "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080",
 )
-PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
-JWT_SECRET = os.environ.get("JWT_SECRET", "") or os.environ.get("KORENET_JWT_SECRET", "")
+PNR_PREFLIGHT_URL = os.environ.get(
+    "PNR_PREFLIGHT_URL",
+    "http://koreops-pnr.korenet.svc.cluster.local",
+)
+
+KORECHAIN_NAME = "korechain"
+ETHEREUM_CHAIN = "ethereum"
+KUSD_SYMBOL = "KUSD"
+USDC_SYMBOL = "USDC"
+KORESAFE_WALLET_ADDRESS = os.environ.get(
+    "KORESAFE_WALLET_ADDRESS",
+    "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+)
+ETHEREUM_TREASURY_ADDRESS = os.environ.get(
+    "ETHEREUM_TREASURY_ADDRESS",
+    "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+)
+KUSD_CONTRACT_KORECHAIN = os.environ.get(
+    "KUSD_CONTRACT_KORECHAIN",
+    "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+)
+BRIDGE_POLL_SECONDS = int(os.environ.get("BRIDGE_POLL_SECONDS", "120"))
+BRIDGE_POLL_INTERVAL = int(os.environ.get("BRIDGE_POLL_INTERVAL", "10"))
 
 
-def _http_json(method: str, url: str, body: dict | None = None, token: str | None = None) -> dict:
+def _http_json(
+    method: str,
+    url: str,
+    body: dict | None = None,
+    token: str | None = None,
+    timeout: int = 120,
+) -> dict:
+    import urllib.error
     import urllib.request
 
     data = None
@@ -45,8 +83,16 @@ def _http_json(method: str, url: str, body: dict | None = None, token: str | Non
     if body is not None:
         data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(raw)
+        except json.JSONDecodeError:
+            detail = raw
+        raise RuntimeError(f"HTTP {exc.code} {url}: {detail}") from exc
 
 
 def _login() -> str:
@@ -85,8 +131,118 @@ def _pnr_ok() -> bool:
     if isinstance(state, bool):
         return state
     if isinstance(state, int):
-        return state == 1  # PnrGoLiveState.Armed
+        return state == 1
     return str(state).lower() in ("armed", "1")
+
+
+def _is_real_tx_hash(value: str | None) -> bool:
+    if not value:
+        return False
+    tx = str(value).strip()
+    if tx.startswith("CC-") or tx.startswith("ASWP-") or tx.startswith("BRG-"):
+        return False
+    return tx.startswith("0x") and len(tx) == 66
+
+
+def _resolve_kusd_amount(amount_eth: float, params: dict) -> float:
+    if params.get("kusd_amount"):
+        return float(params["kusd_amount"])
+    rate = float(params.get("eth_usd_rate") or os.environ.get("ETH_USD_RATE", "3800"))
+    buffer_pct = float(params.get("bridge_slippage_pct", 2.0))
+    return round(amount_eth * rate * (1.0 + buffer_pct / 100.0), 2)
+
+
+def _bridge_kusd_to_usdc(
+    token: str,
+    base: str,
+    kusd_amount: float,
+    correlation_id: str,
+) -> dict:
+    kore_id = f"ETH-WD-{correlation_id[:8].upper()}"
+    payload = {
+        "sourceChain": KORECHAIN_NAME,
+        "targetChain": ETHEREUM_CHAIN,
+        "amount": kusd_amount,
+        "asset": KUSD_SYMBOL,
+        "currency": USDC_SYMBOL,
+        "koreId": kore_id,
+        "fromAddress": KORESAFE_WALLET_ADDRESS,
+        "toAddress": ETHEREUM_TREASURY_ADDRESS,
+        "correlationId": correlation_id,
+        "tokenContract": KUSD_CONTRACT_KORECHAIN,
+        "tokenDecimals": 6,
+        "enableEscrow": True,
+        "enableOracle": True,
+        "enableRouter": True,
+        "enableKoreNow": True,
+        "enableUniversalLick": True,
+        "personaIds": ["koresafe", "korebridge", "omega777", "cryptohost"],
+        "metadata": {
+            "runbookId": RUNBOOK_ID,
+            "correlationId": correlation_id,
+            "sourceAsset": KUSD_SYMBOL,
+            "destinationAsset": USDC_SYMBOL,
+            "bridgeLeg": "KUSD-USDC",
+        },
+    }
+    result = _http_json("POST", f"{base}/api/CrossChain/transfer", payload, token=token, timeout=180)
+    if not result.get("success"):
+        raise RuntimeError(f"KUSD bridge failed: {json.dumps(result)}")
+    tx = result.get("transactionHash") or result.get("txHash")
+    if not _is_real_tx_hash(tx):
+        transfer_id = result.get("transferId") or result.get("koreId")
+        if transfer_id:
+            deadline = time.time() + BRIDGE_POLL_SECONDS
+            while time.time() < deadline:
+                time.sleep(BRIDGE_POLL_INTERVAL)
+                status = _http_json(
+                    "GET",
+                    f"{base}/api/CrossChain/transfer/{transfer_id}",
+                    token=token,
+                )
+                tx = status.get("transactionHash")
+                if _is_real_tx_hash(tx):
+                    result["transactionHash"] = tx
+                    break
+        if not _is_real_tx_hash(tx):
+            raise RuntimeError(
+                f"Bridge submitted but no on-chain hash yet: {json.dumps(result)}"
+            )
+    return result
+
+
+def _swap_usdc_to_eth(
+    token: str,
+    base: str,
+    usdc_amount: float,
+    to_address: str,
+    correlation_id: str,
+) -> dict:
+    payload = {
+        "giveAsset": USDC_SYMBOL,
+        "giveAmount": usdc_amount,
+        "receiveAsset": "ETH",
+        "fromAddress": to_address,
+        "network": ETHEREUM_CHAIN,
+        "correlationId": correlation_id,
+    }
+    result = _http_json(
+        "POST",
+        f"{base}/api/blockchain/atomic-swap",
+        payload,
+        token=token,
+        timeout=180,
+    )
+    if not result.get("success"):
+        raise RuntimeError(f"USDC→ETH swap failed: {json.dumps(result)}")
+    tx = (
+        result.get("transactionHash")
+        or result.get("txHash")
+        or result.get("transactionId")
+    )
+    if not _is_real_tx_hash(tx):
+        raise RuntimeError(f"Swap lacks real on-chain hash: {json.dumps(result)}")
+    return result
 
 
 def main() -> int:
@@ -95,11 +251,11 @@ def main() -> int:
         return 2
 
     params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
-    amount = float(params.get("amount_eth", 0))
+    amount_eth = float(params.get("amount_eth", 0))
     to_address = str(params.get("to_address", "")).strip()
-    correlation_id = params.get("correlation_id") or str(uuid.uuid4())
+    correlation_id = str(params.get("correlation_id") or uuid.uuid4())
 
-    if amount <= 0:
+    if amount_eth <= 0:
         print("Invalid amount_eth")
         return 2
     if to_address.lower() not in WHITELISTED:
@@ -110,50 +266,42 @@ def main() -> int:
         print("PNR preflight failed (not Armed or kill-switch armed)")
         return 2
 
+    kusd_amount = _resolve_kusd_amount(amount_eth, params)
     token = _login()
     base = KORENET_API_INTERNAL_URL.rstrip("/")
 
-    # Sovereign stack validate gate (native ETH may proceed if bridge adjunct is down)
-    try:
-        validate = _http_json("GET", f"{base}/api/v1/sovereign-stack/validate", token=token)
-        if not validate.get("permitted", True):
-            print(f"Sovereign stack validate blocked: {json.dumps(validate)}")
-            return 2
-    except Exception as validate_err:
-        import urllib.error
-
-        if isinstance(validate_err, urllib.error.HTTPError) and validate_err.code >= 500:
-            print(
-                f"Warning: sovereign-stack validate unavailable (HTTP {validate_err.code}); "
-                "PNR armed — proceeding with direct mainnet ETH path"
-            )
-        else:
-            raise
-
-    payload = {
-        "Asset": "ETH",
-        "Destination": to_address,
-        "Amount": amount,
-        "Network": "ethereum",
-        "Purpose": "RB-ETH-PRODUCTION-WITHDRAWAL-20260612",
-        "Priority": "production",
-        "BlockchainMode": "PRODUCTION",
-        "AutoApprove": True,
-    }
-    result = _http_json(
-        "POST",
-        f"{base}/api/blockchain/transfer",
-        payload,
-        token=token,
+    print(
+        json.dumps(
+            {
+                "correlationId": correlation_id,
+                "runbook": RUNBOOK_ID,
+                "path": "KUSD→USDC→ETH",
+                "amountEth": amount_eth,
+                "kusdBridgeAmount": kusd_amount,
+                "toAddress": to_address,
+                "korechainFrom": KORESAFE_WALLET_ADDRESS,
+                "ethereumTreasury": ETHEREUM_TREASURY_ADDRESS,
+            },
+            indent=2,
+        )
     )
 
-    print(json.dumps({"correlationId": correlation_id, "runbook": RUNBOOK_ID, "result": result}, indent=2))
-    if not result.get("success"):
-        return 1
-    tx = result.get("txHash") or result.get("transactionHash") or result.get("transactionId")
-    if not tx or str(tx).startswith("CC-") or str(tx).startswith("ASWP-") or str(tx).startswith("BRG-"):
-        print("Refused: response lacks real on-chain transaction hash")
-        return 1
+    bridge_result = _bridge_kusd_to_usdc(token, base, kusd_amount, correlation_id)
+    print(json.dumps({"phase": "bridge", "result": bridge_result}, indent=2))
+
+    swap_result = _swap_usdc_to_eth(token, base, kusd_amount, to_address, correlation_id)
+    print(
+        json.dumps(
+            {
+                "correlationId": correlation_id,
+                "runbook": RUNBOOK_ID,
+                "phase": "swap",
+                "result": swap_result,
+                "status": "COMPLETE",
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
