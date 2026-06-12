@@ -45,8 +45,10 @@ phases:
       - corridor_handoff_ack
 
 environment:
-  KORENET_API_URL: https://api.korenet.cloud
+  KORENET_API_URL: https://api.korenet.cloud/api/v1
   ORCHESTRATOR_ENDPOINT: https://orchestrator.korenet.cloud/api/v1
+  KORE_LICK_HMAC_KEY: "${KORE_LICK_HMAC_KEY}"
+  PNR_PREFLIGHT_TOKEN: "${PNR_PREFLIGHT_TOKEN}"
   PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
   KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
   auditTopic: korenet-infrastructure-errors
