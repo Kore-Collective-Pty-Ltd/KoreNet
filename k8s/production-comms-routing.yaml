@@ -38,15 +38,15 @@ metadata:
     app.kubernetes.io/name: korenet-comms-pnr
     app.kubernetes.io/part-of: korenet
   annotations:
-    korenet.cloud/endpoints-source: korenet/korenet-akskoreneet-korenet-api
+    korenet.cloud/upstream: korenet/korenet-akskoreneet-korenet-api
     korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
 spec:
-  type: ClusterIP
+  type: ExternalName
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
   ports:
     - name: http
       port: 8080
       protocol: TCP
-      targetPort: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
