@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from korenet_infrastructure.services.bank_documentation_service import (
@@ -27,6 +28,7 @@ bank_docs_internal_router = APIRouter(
 )
 
 _require_auth: Optional[Callable[..., Any]] = None
+_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def bind_bank_documentation_auth(require_auth: Callable[..., Any]) -> None:
@@ -34,8 +36,17 @@ def bind_bank_documentation_auth(require_auth: Callable[..., Any]) -> None:
     _require_auth = require_auth
 
 
+async def _require_bound_auth(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+) -> Any:
+    if _require_auth is None:
+        raise HTTPException(status_code=503, detail="Bank documentation auth is not configured")
+    return await _require_auth(request, credentials)
+
+
 def _auth_deps() -> list:
-    return [Depends(_require_auth)] if _require_auth is not None else []
+    return [Depends(_require_bound_auth)]
 
 
 class DocumentRequest(BaseModel):
@@ -184,6 +195,54 @@ async def validate_global_account(request: ValidateBankRequest) -> dict[str, Any
     if not request.accountNumber or not request.bankCode:
         raise HTTPException(status_code=400, detail="accountNumber and bankCode are required")
     return get_bank_documentation_service().validate_bank(request.bankCode, request.accountNumber)
+
+
+class OrchestrateRequest(DocumentRequest):
+    operations: list[str] = Field(
+        default_factory=lambda: [
+            "proof-of-payment",
+            "deposit-slip",
+            "wire-confirmation",
+            "mt103-confirmation",
+            "package",
+        ]
+    )
+
+
+class ValidateDocRequest(BaseModel):
+    paymentId: str
+    uetr: str
+    documentType: str
+    lickSeal: Optional[str] = None
+
+
+@bank_documentation_router.get("/sovereign-stack/health")
+async def sovereign_stack_health() -> dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
+
+    return stack_health()
+
+
+@bank_documentation_router.post("/orchestrate", dependencies=_auth_deps())
+async def orchestrate_documents(request: OrchestrateRequest) -> dict[str, Any]:
+    params = request.to_params()
+    params["operations"] = request.operations
+    return get_bank_documentation_service().orchestrate(params)
+
+
+@bank_documentation_router.post("/validate", dependencies=_auth_deps())
+async def validate_document_seals(request: ValidateDocRequest) -> dict[str, Any]:
+    return get_bank_documentation_service().validate_doc(
+        payment_id=request.paymentId,
+        uetr=request.uetr,
+        document_type=request.documentType,
+        lick_seal=request.lickSeal,
+    )
+
+
+@bank_documentation_router.get("/monitor", dependencies=_auth_deps())
+async def monitor_documentation_stack(paymentId: Optional[str] = None) -> dict[str, Any]:
+    return get_bank_documentation_service().monitor(paymentId)
 
 
 @payment_documentation_router.post("/{uetr}/proof-of-payment", dependencies=_auth_deps())
