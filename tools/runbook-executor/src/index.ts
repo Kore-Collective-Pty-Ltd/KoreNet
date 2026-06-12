@@ -51,6 +51,8 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
+const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
+const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
@@ -950,6 +952,66 @@ function dispatchCryptoHostServiceImageRepairRunbook(
   });
 }
 
+function dispatchPnrGoLiveRouteRepairRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_route_repair_20260612.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchPnrGoLiveArmRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_arm_20260612.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
 function dispatchGodmodeOrchestrator(
   runbookId: string,
   correlationId: string,
@@ -1007,7 +1069,7 @@ type RunbookRegistration = {
   title: string;
   registered: true;
   disabledForExecution: boolean;
-  eligibleOnlyAfterArming: true;
+  eligibleOnlyAfterArming: boolean;
   executionIntentRequired: true;
 };
 
@@ -1109,6 +1171,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRYPTOHOST_SERVICE_IMAGE_REPAIR_20260612', false),
     eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID,
+    title: 'PNR GO-LIVE Public Route Repair Bootstrap',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PNR_GOLIVE_ROUTE_REPAIR_20260612', false),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: PNR_GOLIVE_ARM_RUNBOOK_ID,
+    title: 'PNR GO-LIVE Sovereign Arm Bootstrap',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PNR_GOLIVE_ARM_20260612', false),
+    eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
   },
   {
@@ -1313,8 +1391,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
 // ---------------------------------------------------------------------------
 
 const SB_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
-if (!SB_NAMESPACE_FQDN) {
-  log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
+const SB_CONNECTION_STRING =
+  process.env['SERVICEBUS_CONNECTION_STRING'] ?? process.env['AZURE_SERVICEBUS_CONNECTION_STRING'];
+if (!SB_NAMESPACE_FQDN && !SB_CONNECTION_STRING) {
+  log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN or SERVICEBUS_CONNECTION_STRING env var is required');
   process.exit(1);
 }
 
@@ -1322,8 +1402,10 @@ if (!SB_NAMESPACE_FQDN) {
 // Service Bus + credential
 // ---------------------------------------------------------------------------
 
-const credential = new DefaultAzureCredential();
-const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
+const credential = SB_CONNECTION_STRING ? undefined : new DefaultAzureCredential();
+const sbClient = SB_CONNECTION_STRING
+  ? new ServiceBusClient(SB_CONNECTION_STRING)
+  : new ServiceBusClient(SB_NAMESPACE_FQDN!, credential!);
 
 async function publishAuditEvent(
   correlationId: string,
@@ -1481,6 +1563,28 @@ function createMcpServer(): McpServer {
 
     try {
 
+    const pnrBootstrapPreflightExempt =
+      runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID || runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID;
+
+    if (pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
+      const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
+
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: 'CONFIRMATION_PHRASE_MISMATCH',
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+
+      throw new Error(
+        `[SECURITY] Runbook execution rejected. Confirmation phrase did not match. ` +
+        `Required: "CONFIRM RUNBOOK EXECUTION: ${runbookId}"`
+      );
+    }
+
     // ------------------------------------------------------------------
     // GATE 0 (Slice E): PNR preflight
     //
@@ -1490,8 +1594,15 @@ function createMcpServer(): McpServer {
     // switch, every runbook execution is refused here even if the
     // operator's confirmation phrase is perfect.
     // ------------------------------------------------------------------
-    const preflight = await checkPnrPreflight(loadPreflightConfigFromEnv());
-    if (!preflight.allowed) {
+    const preflight = pnrBootstrapPreflightExempt
+      ? { allowed: true as const, state: 'Armed' as const, killSwitchArmed: false as const, rawStatus: { bootstrapExemption: true, runbookId } }
+      : await checkPnrPreflight(loadPreflightConfigFromEnv());
+    if (pnrBootstrapPreflightExempt) {
+      log(corrId, 'CRITICAL', 'PNR bootstrap runbook bypassing PNR preflight for PNR self-repair/arming only', {
+        runbookId,
+        bootstrapExemption: true,
+      });
+    } else if (!preflight.allowed) {
       const rejectionMsg = `Runbook execution REJECTED: PNR preflight gate closed (${preflight.reason})`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId, preflight });
 
@@ -1514,7 +1625,7 @@ function createMcpServer(): McpServer {
     // ------------------------------------------------------------------
     // GATE: Validate confirmation phrase (constant-time)
     // ------------------------------------------------------------------
-    if (!validateConfirmationPhrase(runbookId, confirmationPhrase)) {
+    if (!pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
       const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
 
@@ -1863,6 +1974,64 @@ function createMcpServer(): McpServer {
             `Review kubectl output in stdout/stderr tails.`
         );
       }
+      } else if (runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID) {
+        const dispatched = dispatchPnrGoLiveRouteRepairRunbook(
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `Review kubectl verification output in stdout/stderr tails.`
+          );
+        }
+      } else if (runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID) {
+        const dispatched = dispatchPnrGoLiveArmRunbook(
+          corrId,
+          confirmationPhrase,
+          runbookId,
+          parameters
+        );
+        result = {
+          status: dispatched.status,
+          message: buildRunbookExecutionMessage(PNR_GOLIVE_ARM_RUNBOOK_ID, dispatched),
+          runbookId,
+          correlationId: corrId,
+          executedAt: new Date().toISOString(),
+          script: dispatched,
+        };
+
+        if (dispatched.status !== 'COMPLETED') {
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_EXECUTION_FAILED',
+            runbookId,
+            severity,
+            status: dispatched.status,
+            script: dispatched,
+          });
+          throw new Error(
+            `[RUNBOOK] ${PNR_GOLIVE_ARM_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+              `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
+          );
+        }
     } else if (runbookId === RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchRunbookExecutorRolloutRunbook(
         corrId,

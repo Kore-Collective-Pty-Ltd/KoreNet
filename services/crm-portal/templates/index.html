@@ -1622,7 +1622,8 @@ function newCorridor() {
 // ═══════════════════════ INSTRUMENTS ═══════════════════════
 let _insQ='', _insType='', _insCcy='', _insStatus='', _insGroup='';
 async function renderInstruments() {
-  const data = await api('/instruments?limit=500');
+  const url = '/instruments?' + (window._insShowArchive ? 'include_archived=true&' : '') + 'limit=500';
+  const data = await api(url);
   const rows = data.instruments || [];
   const ccys  = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
   const types = [...new Set(rows.map(r=>r.instrument_type).filter(Boolean))].sort();
@@ -1652,6 +1653,7 @@ async function renderInstruments() {
       <option value="8">Group by Status</option>
     </select>
     <div class="filter-bar-actions">
+      <button class="btn-icon" id="ins-archive-btn" style="background:${window._insShowArchive?'rgba(88,166,255,.15)':'rgba(255,255,255,.05)'};border-color:${window._insShowArchive?'#58a6ff':'#30363d'};color:${window._insShowArchive?'#58a6ff':'#8b949e'};padding:6px 12px;font-size:11px" title="Toggle archived / expired instruments" onclick="toggleInstrumentArchive()">&#128451; ${window._insShowArchive?'Hide Archive':'Show Archive'}</button>
       <button class="btn-black" onclick="generateBlackScreens('','')"><i class="fa-solid fa-terminal"></i> Black Screens</button>
       <button class="export-btn" onclick="exportCSV('instruments',_insQ)"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
     </div>
@@ -1671,9 +1673,13 @@ async function renderInstruments() {
         <th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th><th>Actions</th>
       </tr></thead>
       <tbody>
-        ${rows.length ? rows.map(r => `<tr>
+        ${rows.length ? rows.map(r => {
+          const isArch = !!(r._is_archived || r.is_archived);
+          const rowStyle = isArch ? ' style="opacity:0.55;font-style:italic"' : '';
+          const archBadge = isArch ? `<br/><span style="background:#21262d;color:#8b949e;font-size:9px;padding:1px 5px;border-radius:3px">ARCHIVED</span>` : '';
+          return `<tr${rowStyle}>
           <td><code style="font-size:10px">${r.instrument_id||''}</code></td>
-          <td><strong>${r.name||''}</strong>${r.omega777_id?`<br/><span class="tag tag-sm">${r.omega777_id}</span>`:''}</td>
+          <td><strong>${r.name||''}</strong>${r.omega777_id?`<br/><span class="tag tag-sm">${r.omega777_id}</span>`:''}${archBadge}</td>
           <td><span class="badge ${r.instrument_type&&r.instrument_type.includes('ENTERPRISE')?'badge-purple':r.instrument_type&&r.instrument_type.includes('CORPORATE')?'badge-blue':'badge-gray'}" style="font-size:10px">${(r.instrument_type||'').replace(/_/g,' ')}</span></td>
           <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.issuer||r.issuer_name||''}</td>
           <td><strong>${fmtNum(r.face_value)}</strong></td>
@@ -1683,15 +1689,18 @@ async function renderInstruments() {
           <td><span class="badge ${statusBadge((r.status||'').toLowerCase())}">${r.status||''}</span></td>
           <td>
             <div class="btn-group">
-              <button class="btn-icon" style="background:rgba(0,255,0,.08);border-color:#0f0;color:#0f0;font-family:monospace;font-size:9px" title="Generate Black Screens" onclick="generateBlackScreens('${r.instrument_id}','${esc(r.name)}','${esc(r.isin||'')}','${r.currency||'USD'}','${r.face_value||0}','${esc(r.issuer||r.issuer_name||'')}')">&gt;_ BS</button>
+              ${!isArch ? `<button class="btn-icon" style="background:rgba(0,255,0,.08);border-color:#0f0;color:#0f0;font-family:monospace;font-size:9px" title="Generate Black Screens" onclick="generateBlackScreens('${r.instrument_id}','${esc(r.name)}','${esc(r.isin||'')}','${r.currency||'USD'}','${r.face_value||0}','${esc(r.issuer||r.issuer_name||'')}')">&gt;_ BS</button>` : ''}
               <button class="btn-icon btn-green" title="Reprint PDF" onclick="reprintDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-file-pdf"></i></button>
               <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
               <button class="btn-icon btn-purple" title="Open in NCD Portal" onclick="openNcdPortal(${JSON.stringify(r.isin||r.instrument_id||'')})"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-              <button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
-              <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack — full downstream/upstream investigation, dockets, charge sheet, cease &amp; desist" onclick="forensicPack('instrument','${r.instrument_id}',${JSON.stringify(r.name||r.instrument_id||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
+              ${!isArch ? `<button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+              <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack" onclick="forensicPack('instrument','${r.instrument_id}',${JSON.stringify(r.name||r.instrument_id||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
+              ${!isArch
+                ? `<button class="btn-icon" style="border-color:#8b949e;color:#8b949e;font-size:10px" title="Archive — hide from default view" onclick="crmArchiveInstrument('${r.instrument_id}','${esc(r.name)}')">&#128451;</button>`
+                : `<button class="btn-icon" style="border-color:#58a6ff;color:#58a6ff;font-size:10px" title="Unarchive — restore to active register" onclick="crmUnarchiveInstrument('${r.instrument_id}','${esc(r.name)}')">&#8617;</button>`}
             </div>
           </td>
-        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
+        </tr>`;}).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -1700,6 +1709,25 @@ async function renderInstruments() {
   if(_insType) filterTableCol('tbl-ins', 2, _insType);
   if(_insCcy) filterTableCol('tbl-ins', 5, _insCcy);
   if(_insStatus) filterTableCol('tbl-ins', 8, _insStatus);
+}
+async function toggleInstrumentArchive() {
+  window._insShowArchive = !window._insShowArchive;
+  await renderInstruments();
+}
+async function crmArchiveInstrument(instrumentId, instrumentName) {
+  if (!confirm(`Archive "${instrumentName||instrumentId}"?\n\nIt will be hidden from the default register view.`)) return;
+  try {
+    await api(`/instruments/${instrumentId}/archive`, {method:'POST'});
+    toast('Instrument archived', 'success');
+    await renderInstruments();
+  } catch(err) { toast('Archive failed: ' + err.message, 'error'); }
+}
+async function crmUnarchiveInstrument(instrumentId, instrumentName) {
+  try {
+    await api(`/instruments/${instrumentId}/unarchive`, {method:'POST'});
+    toast('Instrument restored to active register', 'success');
+    await renderInstruments();
+  } catch(err) { toast('Unarchive failed: ' + err.message, 'error'); }
 }
 function newInstrument() {
   openModal('New Instrument', `
