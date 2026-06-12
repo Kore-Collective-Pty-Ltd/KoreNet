@@ -7,7 +7,7 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 15:52:00 UTC
+Date/Time Generated:  2026-06-12 15:55:33 UTC
 ================================================================================
 
 TRANSACTION DETAILS
