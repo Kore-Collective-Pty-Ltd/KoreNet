@@ -1,0 +1,46 @@
+================================================================================
+INVESTEC BANK LIMITED — MT103 SINGLE CUSTOMER CREDIT TRANSFER
+Bank-Issued Confirmation Document
+================================================================================
+Document Type:        MT103 — Single Customer Credit Transfer
+Issuing Bank:         Investec Bank Limited
+BIC:                  IVESZAJJXXX
+Branch Code:          580105
+Date/Time Generated:  2026-06-12 13:49:58 UTC
+================================================================================
+
+TRANSACTION DETAILS
+-------------------
+Payment ID:           LBT-20260601-29900000
+KoreID:               KORE-TXN-C017DBE2-E64C
+UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
+Amount:               ZAR 29,900,000.00
+Value Date:           2026-06-12
+
+SENDER DETAILS
+--------------
+Name:                 KORE COLLECTIVE PTY LTD
+BIC:                  FIRNZAJJ
+Account:              62792142095
+
+BENEFICIARY DETAILS
+-------------------
+Name:                 ENLOPROX (PTY) LTD
+BIC:                  FIRNZAJJXXX
+Account:              62791811998
+
+SETTLEMENT DETAILS
+------------------
+Settlement Method:    RTGS (Real-Time Gross Settlement)
+Settlement Status:    SETTLED — T+0
+Compliance Status:    CLEARED — AML/CFT Screening Passed
+LICK Signature:       85f96252e666838c4afb536e33db9b0fefff8a966495788b17292e6e52de1212
+
+================================================================================
+This document is bank-issued by Investec Bank Limited and constitutes
+official confirmation of the above transaction. LICK-signed and
+blockchain-anchored for immutable verification.
+
+Investec Bank Limited | Reg No. 1969/004763/06
+Authorised Financial Services Provider (FSP 587)
+================================================================================

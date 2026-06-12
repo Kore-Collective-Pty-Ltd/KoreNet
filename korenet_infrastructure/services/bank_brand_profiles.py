@@ -67,6 +67,18 @@ KORE_COLLECTIVE = BankIssuerProfile(
     footer_line="KoreNet Sovereign Documentation Authority",
 )
 
+METROBANK = BankIssuerProfile(
+    code="MBTCPHMM",
+    display_name="MetroBank Manila",
+    legal_name="Metropolitan Bank & Trust Company",
+    bic="MBTCPHMMXXX",
+    branch="292",
+    registration_number="SEC-Licensed",
+    country="PH",
+    fsp="N/A",
+    footer_line="Regulated by Bangko Sentral ng Pilipinas (BSP)",
+)
+
 _PROFILES: Dict[str, BankIssuerProfile] = {
     "FNB": FNB,
     "FIRNZAJJ": FNB,
@@ -79,6 +91,11 @@ _PROFILES: Dict[str, BankIssuerProfile] = {
     "SBZAZAJJXXX": STANDARD_BANK,
     "KORE_COLLECTIVE": KORE_COLLECTIVE,
     "KORE": KORE_COLLECTIVE,
+    "METROBANK": METROBANK,
+    "METROBANK_MANILA": METROBANK,
+    "METRO_BANK": METROBANK,
+    "MBTCPHMM": METROBANK,
+    "MBTCPHMMXXX": METROBANK,
 }
 
 
