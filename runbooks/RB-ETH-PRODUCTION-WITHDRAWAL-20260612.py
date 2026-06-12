@@ -64,7 +64,10 @@ def _pnr_ok() -> bool:
 
     url = f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status"
     headers = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "")
+    token = (
+        os.environ.get("PNR_PREFLIGHT_TOKEN", "")
+        or os.environ.get("SENTINEL_BEARER", "")
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers, method="GET")
