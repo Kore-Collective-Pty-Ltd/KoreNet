@@ -971,5 +971,5 @@ attach_sovereign_standard_routes(
     vault_pairing_router, "/api/VaultPairing", "VaultPairing", _override_from_request
 )
 attach_sovereign_standard_routes(
-    bank_registration_router, "/api/BankRegistration", "BankRegistration", _override_from_request
+    bank_registration_router, "", "BankRegistration", _override_from_request
 )

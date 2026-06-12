@@ -153,3 +153,47 @@ def test_sovereign_stack_bank_registration() -> None:
     assert reg.status_code == 200
     pair = client.post("/api/v1/sovereign/stack/bank-registration/pair", headers=headers, json=body)
     assert pair.status_code == 200
+
+
+def test_enhanced_orchestration_subroutes() -> None:
+    client = _client()
+    headers = {"X-KoreNet-Sovereign-Override": "1"}
+    app_id = "BANK-ONBOARD-BOFAUS3N-TRIPLE-SEVEN"
+
+    dashboard = client.get("/api/onboard/enhanced/monitoring/dashboard", headers=headers)
+    assert dashboard.status_code == 200
+    assert dashboard.json()["success"] is True
+
+    gate = client.post(f"/api/onboard/enhanced/validation-gate/{app_id}", headers=headers)
+    assert gate.status_code == 200
+    assert gate.json()["passed"] is True
+
+    cross = client.post(f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers=headers)
+    assert cross.status_code == 200
+    assert cross.json()["succeededCount"] == 7
+
+
+def test_sovereign_standard_health_routes() -> None:
+    client = _client()
+    for path in (
+        "/api/onboard/health",
+        "/api/onboard/enhanced/health",
+        "/api/open-banking/health",
+        "/api/VaultPairing/health",
+        "/api/BankRegistration/health",
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 200, path
+        assert resp.json()["status"] == "HEALTHY"
+
+
+def test_intake_partner_apply() -> None:
+    client = _client()
+    headers = {"X-KoreNet-Sovereign-Override": "1"}
+    resp = client.post(
+        "/api/intake/partners/apply",
+        headers=headers,
+        json={"entityName": "Test Partner", "applicationData": {"applicationId": "PARTNER-TEST-1"}},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["entityType"] == "PARTNER"
