@@ -1019,6 +1019,7 @@ async function renderBeneficiaries(reset) {
             <button class="btn-icon btn-info" title="View" onclick="viewBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-eye"></i></button>
             <button class="btn-icon btn-purple" title="Generate NCD Pack for this beneficiary" onclick="generateNcdPack('beneficiary','${r.beneficiary_id}',${JSON.stringify(r.name||r.beneficiary_id||'')})"><i class="fa-solid fa-file-contract"></i></button>
             <button class="btn-icon btn-primary" title="Edit" onclick="editBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack — full downstream/upstream investigation, dockets, charge sheet, cease &amp; desist" onclick="forensicPack('beneficiary','${r.beneficiary_id}',${JSON.stringify(r.name||r.beneficiary_id||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-users"></i><p>No beneficiaries yet</p></div></td></tr>'}
       </tbody>
@@ -1687,6 +1688,7 @@ async function renderInstruments() {
               <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
               <button class="btn-icon btn-purple" title="Open in NCD Portal" onclick="openNcdPortal(${JSON.stringify(r.isin||r.instrument_id||'')})"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
               <button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack — full downstream/upstream investigation, dockets, charge sheet, cease &amp; desist" onclick="forensicPack('instrument','${r.instrument_id}',${JSON.stringify(r.name||r.instrument_id||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
             </div>
           </td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
@@ -1844,6 +1846,7 @@ async function renderPayments() {
             <button class="btn-icon btn-info" title="POP / Deposit Slip" onclick="reprintDoc('pop','${r.id||r.payment_ref}')"><i class="fa-solid fa-receipt"></i></button>
             <button class="btn-icon btn-purple" title="Generate NCD Pack for this payment" onclick="generateNcdPack('payment','${r.id||r.payment_ref}',${JSON.stringify(r.beneficiary_name||r.payment_ref||'')})"><i class="fa-solid fa-file-contract"></i></button>
             <button class="btn-icon" title="Update Status" onclick="updatePaymentStatus('${r.id}','${r.status||'PENDING'}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button class="btn-icon btn-danger" title="Inspector Gadget Forensic Pack — full downstream/upstream investigation, dockets, charge sheet, cease &amp; desist" onclick="forensicPack('payment','${r.id||r.payment_ref}',${JSON.stringify(r.beneficiary_name||r.payment_ref||'')})"><i class="fa-solid fa-magnifying-glass-chart"></i></button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-money-bill-transfer"></i><p>No payments yet</p></div></td></tr>'}
       </tbody>
