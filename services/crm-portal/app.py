@@ -686,6 +686,7 @@ DO $$ BEGIN
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_archived BOOLEAN DEFAULT FALSE;
 END $$;
 
 -- Payments (every payment resolves to a beneficiary)
@@ -3284,6 +3285,7 @@ def list_instruments():
     status = request.args.get("status", "")
     q = request.args.get("q", "")
     currency = request.args.get("currency", "")
+    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -3314,13 +3316,22 @@ def list_instruments():
             )
             params.append(f"%{q}%")
             i += 1
+        if not include_archived:
+            # Exclude explicitly archived, cancelled, and matured/expired instruments
+            clauses.append(
+                f"(COALESCE(i.is_archived, false) = false "
+                f"AND i.status NOT IN ('CANCELLED', 'MATURED') "
+                f"AND (i.maturity_date IS NULL OR i.maturity_date >= CURRENT_DATE))"
+            )
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             total = await conn.fetchval(
                 f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params
             )
             rows = await conn.fetch(
-                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name
+                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name,
+                        (COALESCE(i.is_archived, false) OR i.status IN ('CANCELLED','MATURED')
+                         OR (i.maturity_date IS NOT NULL AND i.maturity_date < CURRENT_DATE)) AS _is_archived
                     FROM crm_instruments i
                     LEFT JOIN crm_bank_entities be ON be.id=i.issuer_entity_id
                     LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id
@@ -3402,6 +3413,48 @@ def cancel_instrument(instrument_id):
     if result is None:
         return _err("Instrument not found", 404)
     return jsonify(result)
+
+
+@app.route("/api/instruments/<instrument_id>/archive", methods=["POST"])
+def archive_instrument(instrument_id):
+    """Archive an instrument (hide from default register view)."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_instruments SET is_archived=true, updated_at=NOW()
+                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived""",
+                instrument_id,
+            )
+        if not row:
+            return None
+        return dict(row)
+
+    result = run_async(_q())
+    if result is None:
+        return _err("Instrument not found", 404)
+    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": True, **result})
+
+
+@app.route("/api/instruments/<instrument_id>/unarchive", methods=["POST"])
+def unarchive_instrument(instrument_id):
+    """Restore an archived instrument to the active register."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_instruments SET is_archived=false, updated_at=NOW()
+                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived""",
+                instrument_id,
+            )
+        if not row:
+            return None
+        return dict(row)
+
+    result = run_async(_q())
+    if result is None:
+        return _err("Instrument not found", 404)
+    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": False, **result})
 
 
 @app.route("/api/instruments/<instrument_id>/generate-black-screens", methods=["POST"])
@@ -18230,7 +18283,23 @@ def api_crm_forensic_report(entity, entity_id):
             ),
             "base_url": os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
         }
-        result = generate_forensic_pack(ctx)
+        # Timeout protection for large audit trails (ABSA/FNB instruments)
+        import concurrent.futures
+        _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
+        bank_name = (subject.get("bank_name") or subject.get("issuer_name") or "").lower()
+        if any(b in bank_name for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+            ctx["chunked"] = True
+            ctx["chunk_size"] = 100
+            log.info("forensic: chunked processing for %s (%d entries)", bank_name, len(audit_entries))
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(generate_forensic_pack, ctx)
+            try:
+                result = future.result(timeout=60)
+            except concurrent.futures.TimeoutError:
+                future.cancel()
+                log.error("crm forensic report TIMEOUT for %s/%s (>60s)", entity, entity_id)
+                return _err("Forensic report generation timed out. Large audit trail — please retry.", 504)
 
         _crm_audit_log(
             "FORENSIC_REPORT_GENERATED",
@@ -18262,6 +18331,9 @@ def api_crm_forensic_report(entity, entity_id):
                 "emailed": emailed,
             }
         )
+    except TimeoutError as te:
+        log.error("crm forensic report TIMEOUT for %s/%s", entity, entity_id)
+        return _err("Forensic report generation timed out — large audit trail. Please retry.", 504)
     except Exception as exc:
         log.exception("crm forensic report failed for %s/%s", entity, entity_id)
         return _err(str(exc), 500)

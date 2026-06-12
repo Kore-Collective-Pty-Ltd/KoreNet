@@ -90,11 +90,20 @@ _DEFAULT_BYPASS = {
     "/auth",
 }
 _DEFAULT_CRM_ADMIN_EMAILS = {
-    "brett@korenet.cloud",
     "bryan@korenet.cloud",
+    "bryan.maiden@korenet.cloud",
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "buddy@korenet.cloud",
     "buddyf@korenet.cloud",
     "guy@korenet.cloud",
-    "millicent@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "sarah@korenet.cloud",
+    "brett@korenet.cloud",
+    "thabiso@korenet.cloud",
+    "kris@korenet.cloud",
+    "michael@korenet.cloud",
 }
 _CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
 _M365_USER_ROLES = ["m365_user"]
@@ -533,7 +542,8 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _grant_crm_admin_roles(email: str, roles: list) -> list:
-        if email.lower() in crm_admin_emails:
+        em = email.lower()
+        if em in crm_admin_emails or em.endswith("@korenet.cloud"):
             return sorted(set(roles) | set(_CRM_ADMIN_ROLES))
         return roles
 

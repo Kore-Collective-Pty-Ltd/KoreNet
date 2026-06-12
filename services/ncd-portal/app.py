@@ -3295,9 +3295,11 @@ async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
-    var resp = await fetch('/api/instruments');
+    var url = '/api/instruments' + (window._showArchive ? '?include_archived=true' : '');
+    var resp = await fetch(url);
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
+    }
     }
     var data = await resp.json();
     if (data.error) {
@@ -3578,7 +3580,10 @@ function renderRegistry(instruments) {
         + (!m.identifiers_locked
           ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
           : '')
-        + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report — full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
+        + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report \u2014 full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
+        + (!m._is_archived
+          ? '<button class="act-btn" style="border-color:#8b949e;color:#8b949e" title="Archive \u2014 hide from default register view"' + _regOnclick('archiveInstrument', eid) + '>&#128451; Archive</button>'
+          : '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" title="Unarchive \u2014 restore to active register"' + _regOnclick('unarchiveInstrument', eid) + '>&#8617; Unarchive</button>')
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
@@ -4529,12 +4534,47 @@ async function loadDraft() {
     alert('Local draft loaded.');
   } catch(e) { alert('Failed to load draft: ' + e.message); }
 }
+
+var _showArchive = false;
+function toggleArchiveView() {
+  _showArchive = !_showArchive;
+  var btn = document.getElementById('archive-toggle-btn');
+  if (btn) {
+    btn.innerHTML = _showArchive ? '&#8617; Hide Archive' : '&#128451; Show Archive';
+    btn.style.borderColor = _showArchive ? '#58a6ff' : '#30363d';
+    btn.style.color = _showArchive ? '#58a6ff' : '';
+  }
+  _registryLoaded = false;
+  loadRegistry();
+}
+async function archiveInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Archive instrument ' + ncdId + '? It will be hidden from the default register view.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/archive', {method: 'POST', headers: {'Content-Type': 'application/json'}});
+    var result = await resp.json();
+    if (result.success) { _registryLoaded = false; loadRegistry(); }
+    else alert('Archive failed: ' + (result.error || 'Unknown error'));
+  } catch(err) { alert('Archive failed: ' + err.message); }
+}
+async function unarchiveInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/unarchive', {method: 'POST', headers: {'Content-Type': 'application/json'}});
+    var result = await resp.json();
+    if (result.success) { _registryLoaded = false; loadRegistry(); }
+    else alert('Unarchive failed: ' + (result.error || 'Unknown error'));
+  } catch(err) { alert('Unarchive failed: ' + err.message); }
+}
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
-    <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#30363d">&#128451; Show Archive</button>
+      <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+    </div>
   </div>
   <div style="margin-bottom:16px">
     <input type="text" id="registry-search" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
@@ -5046,7 +5086,23 @@ def api_forensic_report(ncd_id):
                 "NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"
             ),
         }
-        result = generate_forensic_pack(ctx)
+        # Chunked processing for banks with large audit trails (ABSA, FNB)
+        _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
+        bank_lower = (instrument.get("bank_name") or "").lower()
+        if any(b in bank_lower for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+            # Process in chunks to avoid memory/timeout issues
+            ctx["chunked"] = True
+            ctx["chunk_size"] = 100
+            logging.info("forensic: using chunked processing for %s (%d entries)", bank_lower, len(audit_entries))
+
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(generate_forensic_pack, ctx)
+            try:
+                result = future.result(timeout=60)
+            except concurrent.futures.TimeoutError:
+                future.cancel()
+                raise TimeoutError("Forensic pack generation exceeded 60s")
 
         _audit_log(
             "FORENSIC_REPORT_GENERATED",
@@ -5086,6 +5142,9 @@ def api_forensic_report(ncd_id):
                 "emailed": email_status,
             }
         )
+    except TimeoutError:
+        logging.error("forensic report TIMEOUT for %s (>60s)", ncd_id)
+        return jsonify({"success": False, "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing."}), 504
     except Exception as e:
         logging.exception("forensic report failed for %s", ncd_id)
         return jsonify({"success": False, "error": str(e)}), 500
@@ -5335,11 +5394,22 @@ def api_internal_migration_run():
 
 @app.route("/api/instruments")
 def api_instruments():
+    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
     with _registry_lock:
         instruments = _load_registry()
+    from datetime import date as _date
+    today = _date.today().isoformat()
     enriched = []
     for inst in instruments:
         row = dict(inst)
+        status = (inst.get("status") or "ACTIVE").upper()
+        mat = inst.get("maturity_date") or ""
+        is_archived = bool(inst.get("is_archived"))
+        is_expired = bool(mat and mat < today)
+        is_matured = status in ("MATURED", "CANCELLED")
+        row["_is_archived"] = is_archived or is_expired or is_matured
+        if not include_archived and row["_is_archived"]:
+            continue
         ok, _reason = _instrument_deletable(inst)
         row["deletable"] = ok
         populate_anna_fields(row, portal_base_url=_PORTAL_BASE_URL)
@@ -5351,6 +5421,36 @@ def api_instruments():
             "instruments": enriched,
         }
     )
+
+
+@app.route("/api/instruments/<ncd_id>/archive", methods=["POST"])
+def api_archive_instrument(ncd_id):
+    """Archive an instrument (hides it from the default register view)."""
+    with _registry_lock:
+        instruments = _load_registry()
+        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not target:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        if target.get("identifiers_locked") and (target.get("status") or "").upper() == "CERTIFIED":
+            return jsonify({"success": False, "error": "Certified locked instruments cannot be archived"}), 403
+        target["is_archived"] = True
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_ARCHIVED", {"ncd_id": ncd_id})
+    return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
+
+
+@app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
+def api_unarchive_instrument(ncd_id):
+    """Restore an archived instrument to the active register."""
+    with _registry_lock:
+        instruments = _load_registry()
+        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not target:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        target["is_archived"] = False
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_UNARCHIVED", {"ncd_id": ncd_id})
+    return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": False})
 
 
 @app.route("/api/instruments/by-kore-id/<path:kore_id>")
@@ -5593,9 +5693,11 @@ def api_cancel_instrument(ncd_id):
 
 @app.route("/registry/<path:ncd_id>")
 def public_registry_lookup(ncd_id):
-    """Public instrument lookup â€” used by Euroclear/Bloomberg/Clearstream for verification."""
+    """Public instrument lookup - used by Euroclear/Bloomberg/Clearstream for verification."""
     with _registry_lock:
         instruments = _load_registry()
+    from datetime import date as _date
+    today = _date.today().isoformat()
     search_key = ncd_id.strip()
     for inst in instruments:
         if (
@@ -5606,15 +5708,20 @@ def public_registry_lookup(ncd_id):
             or (inst.get("escrow_id") or "") == search_key
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
+            # Archived, cancelled, or matured instruments are not exposed publicly
+            inst_status = (inst.get("status") or "ACTIVE").upper()
+            mat = inst.get("maturity_date") or ""
+            if inst.get("is_archived") or inst_status == "CANCELLED" or (mat and mat < today):
+                return (
+                    jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found in public registry"}),
+                    404,
+                )
             safe = {
                 k: v
                 for k, v in inst.items()
                 if k not in ("zip_filename", "final_pack_pdf")
             }
-            inst_status = inst.get("status", "ACTIVE")
-            pub_status = (
-                "CANCELLED" if inst_status == "CANCELLED" else "REGISTERED_AND_ACTIVE"
-            )
+            pub_status = "REGISTERED_AND_ACTIVE"
             return jsonify({"found": True, "status": pub_status, "instrument": safe})
     return (
         jsonify(
