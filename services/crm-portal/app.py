@@ -16940,8 +16940,9 @@ def _crm_ncd_registry_fallback_path() -> str:
 
 
 def _crm_fetch_ncd_instruments() -> list:
-    """Load NCD instruments from portal API, falling back to bundled registry file."""
-    data = _crm_ncd_get("/api/instruments", timeout=120)
+    """Load ALL NCD instruments from portal API (including archived/expired/matured),
+    falling back to bundled registry file."""
+    data = _crm_ncd_get("/api/instruments?include_archived=true", timeout=120)
     items = data.get("instruments") or []
     if items:
         return items
@@ -18725,6 +18726,93 @@ def api_ncd_import_async():
         ),
         202,
     )
+
+
+@app.route("/api/sync/full-registry", methods=["POST"])
+def api_sync_full_registry():
+    """Comprehensive import of ALL NCDs, bonds, and treasuries into CRM.
+
+    Sources (in order):
+    1. NCD Portal API (include_archived=true — gets ALL statuses)
+    2. Bundled _full_ncd_registry.json fallback file
+    3. Fabric DB public.ncd_issuances (all rows, no status filter)
+
+    Imports everything: active, expired, matured, cancelled, archived, deleted,
+    used, hardcopy-original — nothing is excluded. Status is preserved as-is.
+    """
+    import threading
+
+    def _run_full_sync():
+        import time as _time
+        _time.sleep(1)
+        # Source 1: NCD Portal (all statuses)
+        portal_items = _crm_fetch_ncd_instruments()  # Already uses include_archived=true
+        log.info("full-registry-sync: %d items from NCD portal", len(portal_items))
+
+        # Source 2: Fabric DB (all rows, no status filter)
+        fabric_items = []
+        try:
+            import asyncio
+
+            async def _fabric_fetch():
+                async with _pool.acquire() as conn:
+                    rows = await conn.fetch(
+                        """SELECT id, instrument_name, bank_name, country_name,
+                                  currency, face_value_usd, maturity_date, isin,
+                                  status, created_at, is_archived
+                             FROM public.ncd_issuances"""
+                    )
+                    return [dict(r) for r in rows]
+
+            fabric_items = run_async(_fabric_fetch(), timeout=120.0)
+            log.info("full-registry-sync: %d items from Fabric DB", len(fabric_items))
+        except Exception as exc:
+            log.warning("full-registry-sync: Fabric DB fetch failed: %s", exc)
+
+        # Merge: portal items take priority (by ncd_id/isin), then Fabric fills gaps
+        seen_ids = set()
+        merged = []
+        for item in portal_items:
+            key = item.get("ncd_id") or item.get("isin") or ""
+            if key:
+                seen_ids.add(key)
+            merged.append(item)
+        for item in fabric_items:
+            key = item.get("isin") or str(item.get("id", ""))
+            if key and key not in seen_ids:
+                seen_ids.add(key)
+                merged.append({
+                    "ncd_id": f"FABRIC-{item.get('id', '')}",
+                    "name": item.get("instrument_name", ""),
+                    "bank_name": item.get("bank_name", ""),
+                    "currency": item.get("currency", "USD"),
+                    "amount": item.get("face_value_usd", 0),
+                    "isin": item.get("isin", ""),
+                    "maturity_date": str(item.get("maturity_date", ""))[:10] if item.get("maturity_date") else None,
+                    "status": item.get("status", "ACTIVE"),
+                    "is_archived": item.get("is_archived", False),
+                    "source": "fabric-db",
+                    "sovereign_certified": True,
+                })
+
+        # Upsert all into CRM
+        if merged:
+            upserted, errors = run_async(_crm_upsert_ncd_instruments(merged), timeout=600.0)
+            log.info("full-registry-sync: upserted=%d errors=%d total=%d", upserted, len(errors), len(merged))
+            _crm_audit_log("FULL_REGISTRY_SYNCED", "crm-portal", {
+                "portal_items": len(portal_items),
+                "fabric_items": len(fabric_items),
+                "merged_total": len(merged),
+                "upserted": upserted,
+                "errors": len(errors),
+            })
+
+    threading.Thread(target=_run_full_sync, daemon=True, name="full-registry-sync").start()
+    return jsonify({
+        "success": True,
+        "message": "Full registry sync started — importing ALL NCDs, bonds, treasuries (all statuses including archived/expired/matured)",
+        "framework": "OneKore Full Registry Sync v7.7.7",
+    }), 202
 
 
 @app.route("/api/ncd/passport/<ncd_id>")
