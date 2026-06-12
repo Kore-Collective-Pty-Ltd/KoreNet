@@ -57,6 +57,13 @@ PUBLIC_PREFIXES = (
     "/api/docs",
     "/api/redoc",
     "/openapi",
+    "/api/onboard",
+    "/api/intake",
+    "/api/open-banking",
+    "/api/VaultPairing",
+    "/api/v1/sovereign/stack",
+    "/api/v1/admin/treasury",
+    "/api/BankRegistration",
 )
 
 
