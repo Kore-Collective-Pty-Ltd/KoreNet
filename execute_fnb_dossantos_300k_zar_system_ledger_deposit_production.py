@@ -215,7 +215,12 @@ def api_post(
         headers["x-lick-ts"] = str(ts)
         headers["x-lick-sig"] = lick_sign(body, ts, lick_key)
 
-    url = path if path.startswith("http") else f"{API_V1}{path}"
+    if path.startswith("http://") or path.startswith("https://"):
+        url = path
+    elif path.startswith("/api/"):
+        url = f"{API_BASE}{path}"
+    else:
+        url = f"{API_V1}{path}"
     last_err: Optional[str] = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
