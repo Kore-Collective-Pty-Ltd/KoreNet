@@ -22,6 +22,8 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateDirectUsdtErc20TransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateDirectUsdcErc20TransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> SwapUsdcToEthAsync(double usdcAmount, string? recipientAddress = null);
         Task<string?> ResolveTreasuryEthereumAddressAsync();
         Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount);
         Task<PairingDissolutionResult> DissolveUSDTPairingAsync(string pairingId, string vaultId, double amount, string[] authorizedSigners);
@@ -1240,6 +1242,17 @@ namespace KoreNet.API.Services
         {
             try
             {
+                if (!IsWhitelistedEthWithdrawalAddress(toAddress))
+                {
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Destination address is not on the Web3 ETH withdrawal whitelist",
+                        TransactionId = string.Empty,
+                        ToAddress = toAddress
+                    };
+                }
+
                 var web3Config = _configuration.GetSection("Web3");
                 var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
                 var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
@@ -1272,6 +1285,109 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 throw;
+            }
+        }
+
+        public async Task<BlockchainTransactionResult> CreateDirectUsdcErc20TransferAsync(double amount, string toAddress)
+        {
+            const string usdcContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    return new BlockchainTransactionResult { Success = false, Error = "Invalid Ethereum address", TransactionId = string.Empty };
+                }
+                if (amount <= 0)
+                {
+                    return new BlockchainTransactionResult { Success = false, Error = "Invalid amount", TransactionId = string.Empty };
+                }
+
+                var web3Config = _configuration.GetSection("Web3");
+                var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
+                var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
+                if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
+                {
+                    return new BlockchainTransactionResult { Success = false, Error = "Web3 configuration missing", TransactionId = string.Empty };
+                }
+
+                var txHash = await ExecuteRealErc20Transfer(
+                    usdcContractAddress, amount, toAddress, infuraApiKey, privateKey, 6, "USDC");
+                return new BlockchainTransactionResult
+                {
+                    Success = true,
+                    TransactionId = txHash,
+                    Network = "ethereum_mainnet",
+                    Amount = amount,
+                    Currency = "USDC",
+                    ToAddress = toAddress
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BlockchainTransactionResult { Success = false, Error = ex.Message, TransactionId = string.Empty };
+            }
+        }
+
+        public async Task<BlockchainTransactionResult> SwapUsdcToEthAsync(double usdcAmount, string? recipientAddress = null)
+        {
+            const string usdcContract = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+            const string weth = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
+            const string router = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2498D";
+            const string routerAbi =
+                "[{\"inputs\":[{\"name\":\"amountIn\",\"type\":\"uint256\"},{\"name\":\"amountOutMin\",\"type\":\"uint256\"},{\"name\":\"path\",\"type\":\"address[]\"},{\"name\":\"to\",\"type\":\"address\"},{\"name\":\"deadline\",\"type\":\"uint256\"}],\"name\":\"swapExactTokensForETH\",\"outputs\":[{\"name\":\"amounts\",\"type\":\"uint256[]\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}," +
+                "{\"inputs\":[{\"name\":\"amountIn\",\"type\":\"uint256\"},{\"name\":\"path\",\"type\":\"address[]\"}],\"name\":\"getAmountsOut\",\"outputs\":[{\"name\":\"amounts\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"}]";
+            const string erc20Abi =
+                "[{\"constant\":false,\"inputs\":[{\"name\":\"spender\",\"type\":\"address\"},{\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"approve\",\"outputs\":[{\"name\":\"\",\"type\":\"bool\"}],\"type\":\"function\"}]";
+
+            try
+            {
+                var web3Config = _configuration.GetSection("Web3");
+                var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
+                var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
+                if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
+                {
+                    return new BlockchainTransactionResult { Success = false, Error = "Web3 configuration missing", TransactionId = string.Empty };
+                }
+
+                var infuraUrl = $"https://mainnet.infura.io/v3/{infuraApiKey}";
+                var account = new Nethereum.Web3.Accounts.Account(
+                    privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? privateKey : privateKey);
+                var web3 = new Web3(account, infuraUrl);
+                var to = recipientAddress ?? account.Address;
+                var amountIn = new System.Numerics.BigInteger((long)(usdcAmount * 1_000_000));
+
+                var routerContract = web3.Eth.GetContract(routerAbi, router);
+                var path = new[] { usdcContract, weth };
+                var amountsOut = await routerContract.GetFunction("getAmountsOut").CallAsync<List<System.Numerics.BigInteger>>(amountIn, path);
+                var expectedEth = amountsOut[^1];
+                var slippageBps = _configuration.GetValue("Web3:SwapSlippageBps", 500);
+                var minOut = expectedEth * (10000 - slippageBps) / 10000;
+                var deadline = new System.Numerics.BigInteger(DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds());
+
+                var token = web3.Eth.GetContract(erc20Abi, usdcContract);
+                var approveFn = token.GetFunction("approve");
+                var approveGas = await approveFn.EstimateGasAsync(account.Address, null, null, router, amountIn);
+                await approveFn.SendTransactionAsync(account.Address, approveGas, null, router, amountIn);
+
+                var swapFn = routerContract.GetFunction("swapExactTokensForETH");
+                var swapGas = await swapFn.EstimateGasAsync(account.Address, null, null, amountIn, minOut, path, to, deadline);
+                var txHash = await swapFn.SendTransactionAsync(account.Address, swapGas, null, amountIn, minOut, path, to, deadline);
+
+                await _auditTrail.LogAsync("SwapUsdcToEth.Completed", new { usdcAmount, to, txHash, minOut = minOut.ToString() });
+                return new BlockchainTransactionResult
+                {
+                    Success = true,
+                    TransactionId = txHash,
+                    Network = "ethereum_mainnet",
+                    Amount = usdcAmount,
+                    Currency = "USDC→ETH",
+                    ToAddress = to
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SwapUsdcToEth.Failed", new { usdcAmount, error = ex.Message });
+                return new BlockchainTransactionResult { Success = false, Error = ex.Message, TransactionId = string.Empty };
             }
         }
 
@@ -1476,10 +1592,112 @@ namespace KoreNet.API.Services
             return receipt.TransactionHash;
         }
 
+        private async Task<string> ExecuteRealErc20Transfer(
+            string contractAddress,
+            double amount,
+            string toAddress,
+            string apiKey,
+            string privateKey,
+            int decimals,
+            string assetLabel)
+        {
+            const string erc20Abi = "[{\"constant\":false,\"inputs\":[{\"name\":\"_to\",\"type\":\"address\"},{\"name\":\"_value\",\"type\":\"uint256\"}],\"name\":\"transfer\",\"outputs\":[{\"name\":\"\",\"type\":\"bool\"}],\"type\":\"function\"},{\"constant\":true,\"inputs\":[{\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"name\":\"balance\",\"type\":\"uint256\"}],\"type\":\"function\"}]";
+
+            var infuraUrl = $"https://mainnet.infura.io/v3/{apiKey}";
+            var normalizedKey = privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? privateKey : privateKey;
+            var account = new Nethereum.Web3.Accounts.Account(normalizedKey);
+            var web3 = new Web3(account, infuraUrl);
+            var amountInSmallestUnit = TokenToSmallestUnit(amount, decimals);
+
+            await _auditTrail.LogAsync($"Direct{assetLabel}Erc20TransferInitiated", new
+            {
+                amount,
+                toAddress,
+                fromAddress = account.Address,
+                contractAddress,
+                amountInSmallestUnit = amountInSmallestUnit.ToString()
+            });
+
+            var contract = web3.Eth.GetContract(erc20Abi, contractAddress);
+            var balanceFunction = contract.GetFunction("balanceOf");
+            var tokenBalance = await balanceFunction.CallAsync<System.Numerics.BigInteger>(account.Address);
+            if (tokenBalance < amountInSmallestUnit)
+            {
+                throw new InvalidOperationException(
+                    $"Treasury wallet {account.Address} {assetLabel} balance {tokenBalance} is insufficient for transfer amount {amountInSmallestUnit}.");
+            }
+
+            var ethBalance = await web3.Eth.GetBalance.SendRequestAsync(account.Address);
+            if (ethBalance.Value <= 0)
+            {
+                throw new InvalidOperationException($"Treasury wallet {account.Address} has no ETH for gas.");
+            }
+
+            var transferFunction = contract.GetFunction("transfer");
+            var gasEstimate = await transferFunction.EstimateGasAsync(account.Address, null, null, toAddress, amountInSmallestUnit);
+            var txHash = await transferFunction.SendTransactionAsync(
+                account.Address,
+                gasEstimate,
+                null,
+                toAddress,
+                amountInSmallestUnit);
+
+            var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
+            var attempts = 0;
+            while (receipt == null && attempts < 60)
+            {
+                await Task.Delay(2000);
+                receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
+                attempts++;
+            }
+
+            if (receipt == null)
+                throw new InvalidOperationException($"Transaction {txHash} not confirmed after 120 seconds");
+
+            if (receipt.Status?.Value != 1)
+                throw new InvalidOperationException($"Transaction {txHash} reverted on-chain");
+
+            await _auditTrail.LogAsync($"Direct{assetLabel}Erc20TransferExecuted", new
+            {
+                amount,
+                toAddress,
+                fromAddress = account.Address,
+                transactionHash = receipt.TransactionHash,
+                blockNumber = receipt.BlockNumber.Value,
+                gasUsed = receipt.GasUsed.Value,
+                status = receipt.Status.Value
+            });
+
+            return receipt.TransactionHash;
+        }
+
+        private static System.Numerics.BigInteger TokenToSmallestUnit(double amount, int decimals)
+        {
+            var factor = (decimal)Math.Pow(10, decimals);
+            var scaled = decimal.Truncate((decimal)amount * factor);
+            return System.Numerics.BigInteger.Parse(scaled.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         private static System.Numerics.BigInteger UsdtToSmallestUnit(double amount)
         {
             var scaled = decimal.Truncate((decimal)amount * 1_000_000m);
             return System.Numerics.BigInteger.Parse(scaled.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        private bool IsWhitelistedEthWithdrawalAddress(string? toAddress)
+        {
+            if (string.IsNullOrWhiteSpace(toAddress)) return false;
+            var normalized = toAddress.Trim();
+            var whitelist = _configuration.GetSection("Web3:WhitelistedEthWithdrawalAddresses").Get<string[]>();
+            if (whitelist == null || whitelist.Length == 0) return false;
+            foreach (var entry in whitelist)
+            {
+                if (string.Equals(entry?.Trim(), normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public async Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress)

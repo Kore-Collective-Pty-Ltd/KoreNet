@@ -1542,6 +1542,19 @@ builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<ITransferHandler, KoreNet.API.Handlers.TransferHandler>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
+builder.Services.AddHttpClient("KoreBridge", (sp, client) =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var url = cfg["Integration:KoreBridge:InternalUrl"]
+        ?? cfg["Integration:KoreBridge:Url"]
+        ?? "http://korebridge.default.svc.cluster.local";
+    client.BaseAddress = new Uri(url.TrimEnd('/'));
+    client.Timeout = TimeSpan.FromSeconds(120);
+});
+builder.Services.AddScoped<KoreNet.API.Services.Integration.IKoreBridgeCrossChainClient, KoreNet.API.Services.Integration.KoreBridgeCrossChainClient>();
+builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainLockRelayerService, KoreNet.API.Services.KoreChain.KoreChainLockRelayerService>();
+builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainCrossChainOrchestrator, KoreNet.API.Services.KoreChain.KoreChainCrossChainOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IBlockchainAtomicSwapService, KoreNet.API.Services.BlockchainAtomicSwapService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
 builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();

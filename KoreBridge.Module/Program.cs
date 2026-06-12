@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KoreBridge.Module.Services;
 using KoreBridge.Module.Hubs;
 using Common.Fabric.KoreChain;
@@ -12,6 +13,19 @@ using Azure.Messaging.EventGrid;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var koreChainRpc = builder.Configuration["KoreChain:RpcUrl"]
+    ?? builder.Configuration["KoreBridge:RpcEndpoints:korechain"]
+    ?? "https://rpc.korenet.cloud";
+var ethereumRpc = builder.Configuration["KoreBridge:RpcEndpoints:ethereum"]
+    ?? builder.Configuration["Web3:EthereumNodeUrl"]
+    ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+    ?? "";
+builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["KoreBridge:RpcEndpoints:korechain"] = koreChainRpc,
+    ["KoreBridge:RpcEndpoints:ethereum"] = string.IsNullOrWhiteSpace(ethereumRpc) ? null : ethereumRpc
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -83,6 +97,9 @@ builder.Services.AddHttpClient("Omega777", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddScoped<IOmega777BridgeIntegration, Omega777BridgeIntegration>();
+builder.Services.AddHttpClient(nameof(SovereignStackMonitorService));
+builder.Services.AddHttpClient(nameof(CrossChainOrchestrationService));
+builder.Services.AddScoped<ISovereignStackMonitorService, SovereignStackMonitorService>();
 
 // PR-9: real JSON-RPC client backing Layer 4 / Layer 5 receipt + confirmation
 // checks and MonitorChainAsync in CrossChainOrchestrationService. Singleton
