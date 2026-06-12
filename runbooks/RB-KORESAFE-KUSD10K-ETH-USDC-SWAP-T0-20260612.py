@@ -354,6 +354,8 @@ def _http_request(
         return exc.code, parsed
     except urllib.error.URLError as exc:
         return 0, {"error": str(exc.reason)}
+    except (ConnectionResetError, ConnectionAbortedError, TimeoutError, OSError) as exc:
+        return 0, {"error": str(exc)}
 
 
 async def gate_omega777_risk(cid: str, dry_run: bool) -> dict:
