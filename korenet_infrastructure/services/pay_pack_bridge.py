@@ -13,6 +13,21 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from korenet_infrastructure.services.bank_brand_profiles import BankIssuerProfile
+from korenet_infrastructure.services.payment_settlement_policy import (
+    BENEFICIARY_FUNDS_STATUS,
+    BENEFICIARY_POSTING_EVENT,
+    CASH_AMOUNT_LABEL,
+    CASH_POSTING_EVENT,
+    CHARGES_BEARER,
+    CHARGES_CODE,
+    CHARGES_DESCRIPTION,
+    COMPENSATION_STATUS,
+    DEFAULT_SETTLEMENT_TYPE,
+    MT910_TITLE,
+    SETTLEMENT_MODE,
+    SETTLEMENT_NATURE,
+    normalize_settlement_type,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +35,7 @@ _BANK_COLORS = {
     "FIRNZAJJ": "#007A7A",
     "IVESZAJJ": "#003087",
     "SBZAZAJJ": "#0033A0",
+    "MBTCPHMM": "#003399",
     "KORE_COLLECTIVE": "#1A1A2E",
 }
 
@@ -94,8 +110,21 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "currency": ctx.currency,
         "formatted_amount": f"{ctx.currency} {ctx.amount:,.2f}",
         "amount_words": _amount_to_words(ctx.amount, ctx.currency),
-        "value_date": now.strftime("%Y-%m-%d"),
-        "settlement_type": ctx.settlement_type,
+        "value_date": ctx.value_date,
+        "execution_date": ctx.execution_date,
+        "execution_date_time_utc": now.isoformat(),
+        "charges_code": ctx.charges_code or CHARGES_CODE,
+        "charges_bearer": CHARGES_BEARER,
+        "charges_description": CHARGES_DESCRIPTION,
+        "settlement_type": ctx.settlement_type or DEFAULT_SETTLEMENT_TYPE,
+        "settlement_nature": SETTLEMENT_NATURE,
+        "compensation_status": COMPENSATION_STATUS,
+        "settlement_mode": SETTLEMENT_MODE,
+        "beneficiary_funds_status": BENEFICIARY_FUNDS_STATUS,
+        "beneficiary_posting_event": BENEFICIARY_POSTING_EVENT,
+        "cash_posting_event": CASH_POSTING_EVENT,
+        "cash_amount_label": CASH_AMOUNT_LABEL,
+        "mt910_title": MT910_TITLE,
         "purpose": ctx.purpose or "Sovereign Settlement",
         "originator_name": (ctx.source_name or profile.display_name).upper(),
         "originator_account": ctx.source_account or "N/A",

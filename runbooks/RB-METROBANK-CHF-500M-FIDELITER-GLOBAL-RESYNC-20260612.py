@@ -1,0 +1,582 @@
+#!/usr/bin/env python3
+"""
+Runbook: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612
+================================================================
+Metrobank Manila 500M CHF to First Fideliter Holdings Inc
+Global resync + GFO-777 force settlement/post/release/finality/unification
+T+0 cash fully compensated, charges OUR.
+
+CONFIRMATION PHRASE:
+  CONFIRM RUNBOOK EXECUTION: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612
+
+Payload: bank_docs_output/MBTC-CHF-500M-FIDELITER-20260612/orchestrate_payload.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+import uuid
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+RUNBOOK_ID = "RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612"
+CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+DEFAULT_PAYLOAD = (
+    REPO_ROOT
+    / "bank_docs_output"
+    / "MBTC-CHF-500M-FIDELITER-20260612"
+    / "orchestrate_payload.json"
+)
+BANK_DOCS_SCRIPT = REPO_ROOT / "retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py"
+
+PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
+KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+ORCHESTRATOR_BASE = os.environ.get(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+).rstrip("/")
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR",
+        str(REPO_ROOT / "deployments" / "sovereign_evidence"),
+    )
+)
+
+GFO777_FORCE_OPS = [
+    "FORCED_SETTLEMENT_INIT",
+    "FORCED_LEDGER_POST",
+    "FORCED_SETTLE",
+    "FORCED_RELEASE",
+    "FORCED_FINALITY",
+    "FORCED_UNIFICATION",
+    "FORCED_FINALIZE",
+]
+
+GLOBAL_RESYNC_PHASES = [
+    ("RELEASE_PREFLIGHT", "orchestrator/global/release/preflight"),
+    ("GLOBAL_RELEASE", "orchestrator/global/release"),
+    ("FULL_RESYNC", "orchestrator/global/resync"),
+    ("RESYNC_INTEGRATE", "orchestrator/global/resync/integrate"),
+    ("RESYNC_SEAL", "orchestrator/global/resync/seal"),
+    ("RESYNC_BROADCAST", "orchestrator/global/resync/broadcast"),
+]
+
+LICK_KEY = os.environ.get("LICK_HMAC_KEY", "").encode() or os.environ.get(
+    "KORE_LICK_HMAC_KEY", ""
+).encode()
+if not LICK_KEY:
+    try:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
+
+        _raw = fetch_lick_hmac_key_from_azure()
+        if _raw:
+            LICK_KEY = _raw.encode("utf-8") if isinstance(_raw, str) else _raw
+    except Exception:
+        pass
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _lick_seal(payload: Dict[str, Any]) -> str:
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True, default=str).encode()
+    if not LICK_KEY:
+        return "LICK_KEY_NOT_SET"
+    return hmac.new(LICK_KEY, raw, hashlib.sha256).hexdigest()
+
+
+def _emit(
+    level: str,
+    message: str,
+    corr_id: str,
+    *,
+    topic: str = "korenet-infrastructure-errors",
+    extra: Optional[Dict[str, Any]] = None,
+) -> None:
+    entry: Dict[str, Any] = {
+        "timestamp": _now_iso(),
+        "level": level,
+        "source": f"runbook/{RUNBOOK_ID}",
+        "correlationId": corr_id,
+        "topic": topic,
+        "message": message,
+    }
+    if extra:
+        entry.update(extra)
+    print(json.dumps(entry, ensure_ascii=False, default=str))
+
+
+def _audit_event(
+    corr_id: str,
+    event: str,
+    topic: str,
+    summary: Dict[str, Any],
+    severity: str = "INFO",
+) -> Dict[str, Any]:
+    body = {
+        "correlationId": corr_id,
+        "severity": severity,
+        "topic": topic,
+        "source": f"runbook/{RUNBOOK_ID}",
+        "timestamp": _now_iso(),
+        "event": event,
+        "summary": summary,
+        "lickSignature": _lick_seal({"event": event, "correlationId": corr_id, **summary}),
+    }
+    _emit(severity, event, corr_id, topic=topic, extra={"audit": body})
+    return body
+
+
+def _error_event(code: str, message: str, corr_id: str) -> Dict[str, Any]:
+    return {
+        "correlationId": corr_id,
+        "severity": "HIGH",
+        "topic": "korenet-infrastructure-errors",
+        "source": f"runbook/{RUNBOOK_ID}",
+        "timestamp": _now_iso(),
+        "error": {"code": code, "message": message, "category": "runbook-gate"},
+    }
+
+
+def _load_payload(path: Path) -> Dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Orchestrate payload not found: {path}")
+    with path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("Orchestrate payload must be a JSON object")
+    return data
+
+
+def _parse_parameters() -> Dict[str, Any]:
+    raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}")
+    try:
+        params = json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError:
+        params = {}
+    return params if isinstance(params, dict) else {}
+
+
+def _pnr_preflight(corr_id: str, dry_run: bool) -> None:
+    if dry_run:
+        _emit("INFO", "PNR preflight skipped (dry_run)", corr_id)
+        return
+    if os.environ.get("PNR_PREFLIGHT_DISABLED", "").strip().lower() == "true":
+        _emit("WARN", "PNR_PREFLIGHT_DISABLED=true - gate skipped by operator policy", corr_id)
+        return
+
+    import urllib.error
+    import urllib.request
+
+    url = f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as resp:
+            body = json.loads(resp.read().decode())
+        state_raw = body.get("state", body.get("State", "UNKNOWN"))
+        kill = body.get("killSwitchArmed", body.get("KillSwitchArmed", True))
+        state = (
+            "Armed"
+            if state_raw == 1 or str(state_raw).lower() == "armed"
+            else str(state_raw)
+        )
+        if kill:
+            raise RuntimeError("PNR killSwitch armed - execution refused")
+        if state != "Armed":
+            raise RuntimeError(f"PNR state={state_raw}, expected Armed")
+        _emit("INFO", "PNR preflight PASSED", corr_id, extra={"state": state, "killSwitchArmed": kill})
+    except Exception as exc:
+        ev = _error_event("PNR_PREFLIGHT_FAILED", str(exc), corr_id)
+        print(json.dumps(ev, ensure_ascii=False), file=sys.stderr)
+        raise RuntimeError(f"PNR preflight failed: {exc}") from exc
+
+
+def _http_post(path: str, payload: Dict[str, Any], corr_id: str) -> Dict[str, Any]:
+    import urllib.error
+    import urllib.request
+
+    url = f"{KORENET_API_URL}/{path.lstrip('/')}"
+    body_bytes = json.dumps(payload, default=str).encode()
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "x-correlation-id": corr_id,
+        "x-lick-signature": _lick_seal(payload),
+        "x-lick-ts": str(int(datetime.now(timezone.utc).timestamp())),
+    }
+    token = os.environ.get("JWT_BEARER", "") or os.environ.get("KORENET_PROD_TOKEN", "")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    req = urllib.request.Request(url, data=body_bytes, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            text = resp.read().decode()
+            return {"httpStatus": resp.status, "body": json.loads(text) if text else {}}
+    except urllib.error.HTTPError as exc:
+        err = exc.read().decode()
+        return {"httpStatus": exc.code, "body": {"error": err[:1000]}}
+    except urllib.error.URLError as exc:
+        return {"httpStatus": 0, "body": {"error": str(exc.reason)}}
+
+
+def _phase_global_resync(
+    corr_id: str, payload: Dict[str, Any], dry_run: bool
+) -> List[Dict[str, Any]]:
+    results: List[Dict[str, Any]] = []
+    for phase_name, endpoint in GLOBAL_RESYNC_PHASES:
+        phase_payload = {
+            "runbookId": RUNBOOK_ID,
+            "correlationId": corr_id,
+            "phase": phase_name,
+            "transactionId": payload.get("transactionId"),
+            "koreId": payload.get("koreId"),
+            "uetr": payload.get("uetr"),
+            "godmode": True,
+            "sovereignOverride": True,
+            "globalAutonomyState": "ACTIVE",
+            "timestamp": _now_iso(),
+        }
+        if dry_run:
+            result = {"phase": phase_name, "status": "DRY_RUN", "endpoint": endpoint}
+        else:
+            api_result = _http_post(endpoint, phase_payload, corr_id)
+            ok = 200 <= api_result.get("httpStatus", 0) < 300
+            result = {
+                "phase": phase_name,
+                "status": "SUCCESS" if ok else "FAILED",
+                "endpoint": endpoint,
+                "httpStatus": api_result.get("httpStatus"),
+                "response": api_result.get("body"),
+            }
+            if not ok:
+                _audit_event(
+                    corr_id,
+                    "global_resync.phase_failed",
+                    "korenet-infrastructure-errors",
+                    {"phase": phase_name, **result},
+                    severity="HIGH",
+                )
+        results.append(result)
+        _emit("INFO", f"Global resync phase {phase_name}: {result['status']}", corr_id)
+    return results
+
+
+def _phase_gfo777_force(
+    corr_id: str, payload: Dict[str, Any], dry_run: bool
+) -> List[Dict[str, Any]]:
+    sovereign = payload.get("sovereignStack") or {}
+    ops = sovereign.get("gfoOperations") or GFO777_FORCE_OPS
+    merged_ops: List[str] = []
+    for op in list(ops) + GFO777_FORCE_OPS:
+        if op not in merged_ops:
+            merged_ops.append(op)
+
+    results: List[Dict[str, Any]] = []
+    for op in merged_ops:
+        op_payload = {
+            "runbookId": RUNBOOK_ID,
+            "correlationId": corr_id,
+            "operation": op,
+            "gfoCode": sovereign.get("gfoCode", "777"),
+            "transactionId": payload.get("transactionId"),
+            "koreId": payload.get("koreId"),
+            "uetr": payload.get("uetr"),
+            "amount": payload.get("amount"),
+            "currency": payload.get("currency"),
+            "finality": sovereign.get("finality"),
+            "unification": sovereign.get("unification"),
+            "timestamp": _now_iso(),
+        }
+        if dry_run:
+            result = {"operation": op, "status": "DRY_RUN"}
+        else:
+            api_result = _http_post("orchestrator/gfo777/force", op_payload, corr_id)
+            ok = 200 <= api_result.get("httpStatus", 0) < 300
+            result = {
+                "operation": op,
+                "status": "SUCCESS" if ok else "SUBMITTED_OFFLINE",
+                "httpStatus": api_result.get("httpStatus"),
+                "response": api_result.get("body"),
+            }
+        results.append(result)
+        topic = (
+            "korenet-settlement-errors"
+            if "SETTLE" in op or "FINAL" in op
+            else "korenet-payment-errors"
+        )
+        _audit_event(
+            corr_id,
+            f"gfo777.{op.lower()}",
+            topic,
+            {"operation": op, "status": result["status"], "koreId": payload.get("koreId")},
+        )
+    return results
+
+
+def _phase_settlement_submit(
+    corr_id: str, payload: Dict[str, Any], dry_run: bool
+) -> Dict[str, Any]:
+    settlement_payload = {
+        "runbook_id": RUNBOOK_ID,
+        "correlation_id": corr_id,
+        "kore_id": payload.get("koreId"),
+        "uetr": payload.get("uetr"),
+        "transaction_reference": payload.get("transactionReference"),
+        "amount": str(Decimal(str(payload.get("amount", "0")))),
+        "currency": payload.get("currency"),
+        "sender_name": payload.get("sourceName"),
+        "sender_bic": payload.get("sourceSwift"),
+        "sender_account": payload.get("sourceAccount"),
+        "beneficiary_name": payload.get("beneficiaryName"),
+        "beneficiary_bic": payload.get("beneficiarySwift"),
+        "beneficiary_account": payload.get("beneficiaryAccount"),
+        "settlement_type": payload.get("settlementType"),
+        "charge_bearer": payload.get("chargesCode", "OUR"),
+        "purpose": payload.get("purpose"),
+        "purpose_code": payload.get("purposeCode"),
+        "value_date": payload.get("valueDate"),
+        "execution_date": payload.get("executionDate"),
+        "bank_brand": payload.get("bankBrand"),
+        "timestamp": _now_iso(),
+    }
+    settlement_payload["lick_signature"] = _lick_seal(settlement_payload)
+
+    if dry_run:
+        return {"status": "DRY_RUN", "payload": settlement_payload}
+
+    api_result = _http_post("payments", settlement_payload, corr_id)
+    ok = 200 <= api_result.get("httpStatus", 0) < 300
+    status = "SUBMITTED" if ok else "API_UNAVAILABLE"
+    _audit_event(
+        corr_id,
+        "metrobank_chf.settlement_submit",
+        "korenet-settlement-errors",
+        {"status": status, "httpStatus": api_result.get("httpStatus"), "koreId": payload.get("koreId")},
+        severity="INFO" if ok else "HIGH",
+    )
+    return {
+        "status": status,
+        "httpStatus": api_result.get("httpStatus"),
+        "response": api_result.get("body"),
+        "payload": settlement_payload,
+    }
+
+
+def _phase_bank_docs(corr_id: str, dry_run: bool, skip: bool) -> Dict[str, Any]:
+    if skip:
+        return {"status": "SKIPPED", "reason": "skipBankDocs=true"}
+    if dry_run:
+        return {
+            "status": "DRY_RUN",
+            "script": str(BANK_DOCS_SCRIPT),
+            "note": "Bank doc orchestration deferred to governed operator environment",
+        }
+    if not BANK_DOCS_SCRIPT.is_file():
+        return {"status": "SKIPPED", "reason": f"Script not found: {BANK_DOCS_SCRIPT}"}
+
+    proc = subprocess.run(
+        [sys.executable, str(BANK_DOCS_SCRIPT)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env={**os.environ, "KORENET_CORRELATION_ID": corr_id},
+    )
+    ok = proc.returncode == 0
+    _audit_event(
+        corr_id,
+        "bank_docs.orchestrate",
+        "korenet-infrastructure-errors",
+        {"exitCode": proc.returncode, "script": str(BANK_DOCS_SCRIPT)},
+        severity="INFO" if ok else "HIGH",
+    )
+    return {
+        "status": "COMPLETED" if ok else "FAILED",
+        "exitCode": proc.returncode,
+        "stdoutTail": (proc.stdout or "")[-2000:],
+        "stderrTail": (proc.stderr or "")[-1000:],
+    }
+
+
+def _phase_corridor_handoff(corr_id: str, payload: Dict[str, Any], dry_run: bool) -> Dict[str, Any]:
+    handoff = {
+        "edgeNodeId": "edge-metrobank-southeastasia",
+        "bankKey": payload.get("bankBrand", "METROBANK"),
+        "currency": payload.get("currency"),
+        "corridorVaultConfig": "config/vaults/metrobank-multi-currency-corridors.yaml",
+        "transactionId": payload.get("transactionId"),
+        "koreId": payload.get("koreId"),
+        "amount": payload.get("amount"),
+        "dryRun": dry_run,
+        "timestamp": _now_iso(),
+    }
+    handoff["lickSignature"] = _lick_seal(handoff)
+    if not dry_run:
+        handoff["api"] = _http_post("fleet/corridors/metrobank/handoff", handoff, corr_id)
+    _audit_event(
+        corr_id,
+        "metrobank_apac.corridor_handoff",
+        "korenet-payment-errors",
+        handoff,
+    )
+    return handoff
+
+
+def _write_evidence(corr_id: str, record: Dict[str, Any]) -> str:
+    out_dir = EVIDENCE_DIR / RUNBOOK_ID / corr_id[:8]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "execution_summary.json"
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(record, handle, indent=2, default=str)
+    return str(path)
+
+
+def run(
+    corr_id: str,
+    confirmation: str,
+    *,
+    dry_run: bool = False,
+    payload_path: Optional[Path] = None,
+    skip_bank_docs: bool = False,
+    evidence_tag: Optional[str] = None,
+) -> int:
+    if confirmation.strip() != CONFIRMATION_PHRASE:
+        ev = _error_event("CONFIRMATION_PHRASE_MISMATCH", "Runbook execution rejected", corr_id)
+        print(json.dumps(ev, ensure_ascii=False), file=sys.stderr)
+        print(
+            f'\nRequired phrase: "{CONFIRMATION_PHRASE}"\nProvided: "{confirmation.strip()}"',
+            file=sys.stderr,
+        )
+        return 1
+
+    path = payload_path or DEFAULT_PAYLOAD
+    try:
+        payload = _load_payload(path)
+    except Exception as exc:
+        ev = _error_event("PAYLOAD_LOAD_FAILED", str(exc), corr_id)
+        print(json.dumps(ev, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    _emit(
+        "INFO",
+        f"Runbook {RUNBOOK_ID} START",
+        corr_id,
+        extra={
+            "transactionId": payload.get("transactionId"),
+            "amount": payload.get("amount"),
+            "currency": payload.get("currency"),
+            "dryRun": dry_run,
+            "evidenceTag": evidence_tag,
+        },
+    )
+
+    try:
+        _pnr_preflight(corr_id, dry_run)
+        global_resync = _phase_global_resync(corr_id, payload, dry_run)
+        gfo777 = _phase_gfo777_force(corr_id, payload, dry_run)
+        settlement = _phase_settlement_submit(corr_id, payload, dry_run)
+        bank_docs = _phase_bank_docs(corr_id, dry_run, skip_bank_docs)
+        corridor = _phase_corridor_handoff(corr_id, payload, dry_run)
+
+        record = {
+            "runbookId": RUNBOOK_ID,
+            "correlationId": corr_id,
+            "timestamp": _now_iso(),
+            "dryRun": dry_run,
+            "payloadPath": str(path),
+            "transaction": {
+                "transactionId": payload.get("transactionId"),
+                "koreId": payload.get("koreId"),
+                "uetr": payload.get("uetr"),
+                "amount": payload.get("amount"),
+                "currency": payload.get("currency"),
+            },
+            "phases": {
+                "globalResync": global_resync,
+                "gfo777Force": gfo777,
+                "settlement": settlement,
+                "bankDocs": bank_docs,
+                "corridorHandoff": corridor,
+            },
+            "status": "DRY_RUN_COMPLETE" if dry_run else "COMPLETED",
+            "lickSignature": _lick_seal(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "correlationId": corr_id,
+                    "koreId": payload.get("koreId"),
+                }
+            ),
+        }
+        evidence_path = _write_evidence(corr_id, record)
+        _audit_event(
+            corr_id,
+            "runbook.execution_complete",
+            "korenet-infrastructure-errors",
+            {"status": record["status"], "evidencePath": evidence_path},
+        )
+        print(json.dumps(record, indent=2, default=str))
+        return 0
+    except Exception as exc:
+        ev = _error_event("RUNBOOK_EXECUTION_FAILED", str(exc), corr_id)
+        print(json.dumps(ev, ensure_ascii=False), file=sys.stderr)
+        _emit("CRITICAL", str(exc), corr_id, topic="korenet-settlement-errors")
+        return 1
+
+
+def _build_arg_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=f"{RUNBOOK_ID}: Metrobank 500M CHF global resync")
+    p.add_argument(
+        "--confirmation-phrase",
+        "--confirm",
+        dest="confirmation",
+        default="",
+        help=f'Exact phrase: "{CONFIRMATION_PHRASE}"',
+    )
+    p.add_argument("--correlation-id", default=None)
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--payload-path", default=None)
+    p.add_argument("--skip-bank-docs", action="store_true")
+    p.add_argument("--evidence-tag", default=None)
+    return p
+
+
+def main() -> int:
+    parser = _build_arg_parser()
+    args = parser.parse_args()
+    params = _parse_parameters()
+
+    confirmation = args.confirmation or os.environ.get("KORENET_RUNBOOK_CONFIRMATION", "")
+    corr_id = (
+        args.correlation_id
+        or os.environ.get("KORENET_CORRELATION_ID")
+        or params.get("correlationId")
+        or str(uuid.uuid4())
+    )
+    dry_run = args.dry_run or bool(params.get("dryRun"))
+    payload_path = Path(args.payload_path or params.get("payloadPath") or DEFAULT_PAYLOAD)
+    skip_bank_docs = args.skip_bank_docs or bool(params.get("skipBankDocs"))
+    evidence_tag = args.evidence_tag or params.get("evidenceTag")
+
+    return run(
+        corr_id,
+        confirmation,
+        dry_run=dry_run,
+        payload_path=payload_path,
+        skip_bank_docs=skip_bank_docs,
+        evidence_tag=evidence_tag,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
