@@ -25,6 +25,9 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     uv_visibility_payload,
 )
 from korenet_infrastructure.services.pay_pack_bridge import generate_pay_pack_pdf
+from korenet_infrastructure.services.payment_settlement_policy import (
+    normalize_payment_params,
+)
 from korenet_infrastructure.services.sovereign_stack_orchestrator import (
     monitor_stack,
     orchestrate_generation,
@@ -75,7 +78,10 @@ class BankDocumentationService:
             source_account=str(params.get("sourceAccount") or ""),
             source_swift=str(params.get("sourceSwift") or params.get("orderingInstitution") or ""),
             purpose=str(params.get("purpose") or ""),
-            settlement_type=str(params.get("settlementType") or "T+0 LOCAL BOOK TRANSFER"),
+            settlement_type=str(params.get("settlementType") or params.get("settlement_type") or ""),
+            value_date=str(params.get("valueDate") or params.get("value_date") or ""),
+            execution_date=str(params.get("executionDate") or params.get("execution_date") or ""),
+            charges_code=str(params.get("chargesCode") or params.get("charges_code") or ""),
         )
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
@@ -234,20 +240,19 @@ class BankDocumentationService:
         return base
 
     def orchestrate(self, parameters: Dict[str, Any]) -> Dict[str, Any]:
-        ctx = self._ctx_from_params(parameters)
-        ops = parameters.get("operations") or [
-            "proof-of-payment",
-            "deposit-slip",
-            "wire-confirmation",
-            "mt103-confirmation",
-            "package",
-        ]
-        return orchestrate_generation(
-            payment_id=ctx.payment_id(),
-            uetr=ctx.ensure_uetr(),
-            operations=list(ops),
-            bank_brand=ctx.bank_brand,
+        normalized = normalize_payment_params(dict(parameters))
+        ops = normalized.pop(
+            "operations",
+            [
+                "proof-of-payment",
+                "deposit-slip",
+                "wire-confirmation",
+                "mt103-confirmation",
+                "package",
+            ],
         )
+        gen_params = {k: v for k, v in normalized.items() if not str(k).startswith("_")}
+        return orchestrate_generation(params=gen_params, operations=list(ops))
 
     def validate_doc(
         self,
@@ -274,6 +279,7 @@ class BankDocumentationService:
             {"code": "SBZAZAJJ", "name": "Standard Bank of South Africa", "country": "ZA", "routing": "051001"},
             {"code": "ABSAZAJJ", "name": "Absa Bank", "country": "ZA", "routing": "632005"},
             {"code": "NEDSZAJJ", "name": "Nedbank Limited", "country": "ZA", "routing": "198765"},
+            {"code": "MBTCPHMM", "name": "MetroBank Manila", "country": "PH", "routing": "292"},
         ]
         return {"success": True, "banks": banks, "timestamp": datetime.now(timezone.utc).isoformat()}
 

@@ -13,6 +13,7 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     lick_hash,
     triple_omega_seal,
 )
+from korenet_infrastructure.services.payment_settlement_policy import settlement_policy_payload
 
 
 STACK_LAYERS = (
@@ -114,10 +115,8 @@ def monitor_stack(*, payment_id: Optional[str] = None) -> Dict[str, Any]:
 
 def orchestrate_generation(
     *,
-    payment_id: str,
-    uetr: str,
+    params: Dict[str, Any],
     operations: List[str],
-    bank_brand: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Orchestrate multi-operation document generation across sovereign layers."""
     from korenet_infrastructure.services.bank_documentation_service import (
@@ -126,11 +125,10 @@ def orchestrate_generation(
 
     svc = get_bank_documentation_service()
     results: List[Dict[str, Any]] = []
-    params = {
-        "transactionId": payment_id,
-        "uetr": uetr,
-        "bankBrand": bank_brand,
-    }
+    payment_id = str(
+        params.get("transactionId") or params.get("transaction_id") or params.get("paymentId") or ""
+    )
+    uetr = str(params.get("uetr") or "")
 
     for op in operations:
         op_norm = op.lower().replace("_", "-")
@@ -153,6 +151,7 @@ def orchestrate_generation(
         "operationsExecuted": len(results),
         "results": results,
         "sovereignStack": stack_health()["layers"],
+        "settlementPolicy": settlement_policy_payload(),
         "orchestratedAt": _now_iso(),
     }
 

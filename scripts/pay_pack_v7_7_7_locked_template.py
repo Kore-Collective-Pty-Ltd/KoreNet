@@ -11,6 +11,7 @@ LOCKED-IN RULES (apply to ALL payments):
 - KIP Resync GFO post-transfer completion monitoring MUST be included
 - UETR receiver banner MUST appear on receiver-facing pages
 - UETR MUST appear in footer of every page
+- ALL payments are CASH settlements - FULLY COMPENSATED (no credit transfer characterization)
 
 Features:
 - Official KoreNation Crest prominently displayed on every page (top right)
@@ -29,7 +30,7 @@ Template Structure:
 - Page 4: AML/KYC/Compliance Certifications Table
 - Page 5: Instructions (Locating Funds, Claiming Funds, Bank Instructions)
 - Page 6: Audit Log
-- Page 7: MT910 Confirmation of Credit
+- Page 7: MT910 Cash Settlement Confirmation
 - Page 8: Payment Slip
 - Page 9: Deposit Slip
 - Page 10: OTT (One Time Token)
@@ -40,7 +41,7 @@ Template Structure:
 - Page 15: MT103 Official Customer Copy
 - Page 16: Black Screen SWIFT Terminal
 - Page 17: PACS.008 Raw Copy
-- Page 18: Debit/Credit Ledger
+- Page 18: Cash Settlement Ledger
 - Page 19: Nostro Reconciliation
 - Page 20: GPI Tracker
 - Page 21: Deep Root Trace
@@ -294,7 +295,7 @@ class FinalPackPDFGenerator:
             ["Timestamp", "Event", "Status"],
             [f"{value_date}T05:57:00Z", "Transaction Initiated", "SUCCESS"],
             [f"{value_date}T05:57:13Z", "Settlement Confirmed", "SETTLED"],
-            [f"{value_date}T05:57:13Z", "Beneficiary Credit", "POSTED"],
+            [f"{value_date}T05:57:13Z", self.tx.get("beneficiary_posting_event", "Beneficiary Cash Posting"), "POSTED"],
             [f"{value_date}T05:57:13Z", f"APO: {self.tx.get('apo_state', 'SPENDABLE')}", "FINAL"],
         ]
 
@@ -447,7 +448,11 @@ class FinalPackPDFGenerator:
             ['Beneficiary', f"{self.tx['beneficiary_name']} (Acct: {self.tx['beneficiary_account']})"],
             ['Beneficiary Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Settlement Date', self.tx['value_date']],
+            ['Execution Date', self.tx.get('execution_date', self.tx['value_date'])],
             ['Settlement Type', self.tx['settlement_type']],
+            ['Settlement Nature', self.tx.get('settlement_nature', 'CASH')],
+            ['Compensation', self.tx.get('compensation_status', 'FULLY COMPENSATED')],
+            ['Charges (F71A)', f"{self.tx.get('charges_code', 'OUR')} - {self.tx.get('charges_bearer', 'SENDER')} pays"],
             ['UETR (Searchable)', self.tx['uetr']],
             ['KoreID', self.tx['kore_id']],
             ['TRN', self.tx['trn']],
@@ -455,7 +460,7 @@ class FinalPackPDFGenerator:
             ['KIP Resync ID', self.tx['kip_resync_id']],
             ['', ''],
             ['CUSTOMER VISIBLE FLAGS', ''],
-            ['CREDITED', 'YES - FUNDS CREDITED TO BENEFICIARY'],
+            ['CASH POSTED', 'YES - CASH FUNDS FULLY COMPENSATED TO BENEFICIARY'],
             ['RELEASED', 'YES - FUNDS RELEASED FROM ESCROW'],
             ['SPENDABLE', 'YES - FUNDS AVAILABLE FOR USE'],
             ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED' if self.tx.get('confirmed_settlement', True) else 'PENDING'],
@@ -643,7 +648,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         # Instructions on Locating Funds
         story.append(Paragraph('1. INSTRUCTIONS ON LOCATING THE FUNDS', styles['InstructionBold']))
         locate_instructions = [
-            f"The funds have been credited to account {self.tx['beneficiary_account']} at {self.tx['beneficiary_bank']}.",
+            f"Cash funds have been posted — fully compensated — to account {self.tx['beneficiary_account']} at {self.tx['beneficiary_bank']}.",
             f"Use UETR <b>{self.tx['uetr']}</b> to track the payment via SWIFT GPI. This UETR is OPEN and SEARCHABLE by the recipient.",
             f"Reference KoreID {self.tx['kore_id']} for internal tracking.",
             f"The payment was processed via {self.tx['settlement_type']} on {self.tx['value_date']}.",
@@ -671,10 +676,10 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         # Instructions on Claiming Funds
         story.append(Paragraph('3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS', styles['InstructionBold']))
         claim_instructions = [
-            "The funds are already credited and available for immediate use.",
+            "Cash funds are fully compensated and available for immediate use.",
             "No additional claim process is required - funds are SPENDABLE.",
             "Present this Final Pack PDF as proof of payment if requested by your bank.",
-            "The MT910 Confirmation of Credit (included) serves as official bank notification.",
+            f"The {self.tx.get('mt910_title', 'MT910 Cash Settlement Confirmation')} (included) serves as official bank notification.",
             "For large withdrawals, contact your bank's treasury department in advance.",
             "All compliance checks have been completed - no holds or restrictions apply.",
         ]
@@ -685,12 +690,12 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         # Instructions to the Bank
         story.append(Paragraph('4. INSTRUCTIONS TO THE BANK', styles['InstructionBold']))
         bank_instructions = [
-            f"CREDIT the account {self.tx['beneficiary_account']} ({self.tx['beneficiary_name']}) immediately if not already done.",
+            f"POST cash — fully compensated — to account {self.tx['beneficiary_account']} ({self.tx['beneficiary_name']}) immediately if not already done.",
             "This is a T+0 settlement - funds must be made available same day.",
             "Do NOT place any holds on these funds - all compliance checks are complete.",
             f"Reference UETR: <b>{self.tx['uetr']}</b> for SWIFT GPI confirmation. UETR is OPEN to receiver.",
-            "Send MT910 confirmation to the originating bank upon credit posting.",
-            "Update the account statement to reflect the credit with value date as shown.",
+            "Send MT910 cash settlement confirmation to the originating bank upon cash posting.",
+            "Update the account statement to reflect the cash settlement with value date as shown.",
             "Contact KoreNet Operations at operations@korenet.cloud for any queries.",
             "This transfer has been digitally signed by authorized signatories.",
             f"/ACK/REQUEST ACKNOWLEDGMENT - KoreID: {self.tx['kore_id']}",
@@ -710,14 +715,14 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         story.append(PageBreak())
         
         # ============================================================================
-        # PAGE 4: MT910 CONFIRMATION OF CREDIT
+        # PAGE 4: MT910 CASH SETTLEMENT CONFIRMATION
         # ============================================================================
-        story.append(Paragraph('MT910 CONFIRMATION OF CREDIT', styles['SectionTitle']))
+        story.append(Paragraph(self.tx.get('mt910_title', 'MT910 Cash Settlement Confirmation'), styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
         
         mt910_content = f"""
 {'-'*70}
-SWIFT MT910 - CONFIRMATION OF CREDIT
+SWIFT MT910 - CASH SETTLEMENT CONFIRMATION (FULLY COMPENSATED)
 {'-'*70}
 Message Type: MT910
 Sender: {self.tx['beneficiary_swift']}
@@ -736,7 +741,7 @@ Receiver: {self.tx['originator_swift']}
       /KOREID/{self.tx['kore_id']}
       /ACK/REQUEST ACKNOWLEDGMENT
 {'-'*70}
-CREDIT CONFIRMED - FUNDS AVAILABLE
+CASH SETTLEMENT CONFIRMED - FUNDS FULLY COMPENSATED AND AVAILABLE
 UETR OPEN TO RECEIVER: {self.tx['uetr']}
 {'-'*70}
 """
@@ -772,7 +777,7 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
             ['Amount', self.tx['formatted_amount']],
             ['Currency', self.tx['currency']],
             ['Payment Method', self.tx['settlement_type']],
-            ['Status', 'COMPLETED - CREDITED - SPENDABLE'],
+            ['Status', self.tx.get('beneficiary_funds_status', 'CASH POSTED — FULLY COMPENSATED — SPENDABLE')],
             ['UETR Visibility', 'OPEN TO RECEIVER'],
         ]
         table = Table(payment_slip_data, colWidths=[2.5*inch, 4*inch])
@@ -795,7 +800,7 @@ UETR OPEN TO RECEIVER: {self.tx['uetr']}
             ['Deposit Date', self.tx['value_date']],
             ['Deposit Time', '05:57:13 UTC'],
             ['', ''],
-            ['ACCOUNT CREDITED', ''],
+            ['CASH ACCOUNT POSTED (FULLY COMPENSATED)', ''],
             ['Account Name', self.tx['beneficiary_name']],
             ['Account Number', self.tx['beneficiary_account']],
             ['Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
@@ -888,8 +893,8 @@ Bank: {self.tx['originator_bank']} ({self.tx['originator_swift']})
 
 Purpose: {self.tx.get('purpose', 'Treasury Settlement')}
 
-The funds have been credited to your account and are available for immediate use.
-This remittance advice serves as official notification of the credit.
+Cash funds have been posted to your account — fully compensated — and are available for immediate use.
+This remittance advice serves as official notification of the cash settlement.
 
 For any queries, please contact:
 - KoreNet Operations: operations@korenet.cloud
@@ -960,7 +965,7 @@ For any queries, please contact:
             ['Originator Confirmed', 'YES'],
             ['Beneficiary Confirmed', 'YES'],
             ['Settlement Finality', 'ACHIEVED' if self.tx.get('confirmed_settlement', True) else 'PENDING'],
-            ['Funds Status', f"CREDITED - AVAILABLE - {self.tx.get('apo_state', 'SPENDABLE')}"],
+            ['Funds Status', f"CASH POSTED — FULLY COMPENSATED — {self.tx.get('apo_state', 'SPENDABLE')}"],
         ]
         table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -1040,7 +1045,7 @@ UETR: {self.tx['uetr']}
 *** F57A: {self.tx['beneficiary_swift']}
 *** F59: /{self.tx['beneficiary_account']} {self.tx['beneficiary_name']}
 *** F70: /ROC/{self.tx['kore_id']}
-*** F71A: OUR
+*** F71A: {self.tx.get('charges_code', 'OUR')}
 *** F72: /ACK/REQUEST ACKNOWLEDGMENT
 {'-'*70}MESSAGE TRAILER{'-'*23}
 (CHK: {hashlib.sha256(f"{self.tx['kore_id']}{self.tx['uetr']}".encode()).hexdigest()[:12].upper()})
@@ -1062,7 +1067,7 @@ TRACKING CODE: {tracking_code}
         black_content.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", styles['BlackTitle']))
         black_content.append(Paragraph(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {date_str} {time_str}", styles['BlackBG']))
         black_content.append(Paragraph("=" * 85, styles['BlackBG']))
-        black_content.append(Paragraph(">>> MT103 - CUSTOMER CREDIT TRANSFER <<<", styles['BlackHeader']))
+        black_content.append(Paragraph(">>> MT103 - CUSTOMER CASH TRANSFER (FULLY COMPENSATED) <<<", styles['BlackHeader']))
         black_content.append(Paragraph(f"UETR: {self.tx['uetr']}", styles['BlackBG']))
         black_content.append(Paragraph(f"TRN:  {self.tx['trn']}", styles['BlackBG']))
         black_content.append(Paragraph("-" * 85, styles['BlackBG']))
@@ -1081,7 +1086,7 @@ TRACKING CODE: {tracking_code}
         black_content.append(Paragraph(f"  AMOUNT     : {self.tx['formatted_amount']}", styles['BlackBG']))
         black_content.append(Paragraph(f"  VALUE DATE : {self.tx['value_date']}", styles['BlackBG']))
         black_content.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles['BlackYellow']))
-        black_content.append(Paragraph("  CREDITED            : YES", styles['BlackBG']))
+        black_content.append(Paragraph("  CASH POSTED         : YES (FULLY COMPENSATED)", styles['BlackBG']))
         black_content.append(Paragraph("  RELEASED            : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SPENDABLE           : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
@@ -1158,9 +1163,9 @@ TRACKING CODE: {tracking_code}
         story.append(PageBreak())
         
         # ============================================================================
-        # PAGE 15: DEBIT/CREDIT LEDGER
+        # PAGE 15: CASH SETTLEMENT LEDGER
         # ============================================================================
-        story.append(Paragraph('DEBIT AND CREDIT LEDGER', styles['SectionTitle']))
+        story.append(Paragraph('CASH SETTLEMENT LEDGER', styles['SectionTitle']))
         
         story.append(Paragraph('DEBIT LEDGER (Sender)', styles['SubHeader']))
         debit_data = [
@@ -1177,17 +1182,17 @@ TRACKING CODE: {tracking_code}
         story.append(table)
         story.append(Spacer(1, 0.15*inch))
         
-        story.append(Paragraph('CREDIT LEDGER (Beneficiary)', styles['SubHeader']))
-        credit_data = [
+        story.append(Paragraph('CASH SETTLEMENT LEDGER (Beneficiary)', styles['SubHeader']))
+        cash_ledger_data = [
             ['Field', 'Value'],
             ['Account', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
-            ['Credit Amount', f"+{self.tx['formatted_amount']}"],
+            [self.tx.get('cash_amount_label', 'Cash Settlement Amount'), f"+{self.tx['formatted_amount']}"],
             ['Reference', self.tx['kore_id']],
-            ['Status', 'POSTED - CREDITED - SPENDABLE'],
+            ['Status', self.tx.get('beneficiary_funds_status', 'CASH POSTED — FULLY COMPENSATED — SPENDABLE')],
             ['Ledger State', 'SYNCED -> ANCHORED -> VERIFIED'],
         ]
-        table = Table(credit_data, colWidths=[2.5*inch, 4*inch])
+        table = Table(cash_ledger_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
         story.append(table)
         story.append(PageBreak())
@@ -1292,7 +1297,7 @@ TRACKING CODE: {tracking_code}
             ['L2', 'KoreOrchestrator', 'DELIVERED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L3', 'SAMOS Gateway', 'DELIVERED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L4', f"{self.tx['beneficiary_bank']} Core", 'DELIVERED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
-            ['L5', 'Beneficiary Account', 'CREDITED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
+            ['L5', 'Beneficiary Account', 'CASH POSTED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L6', 'Funds Available', 'SPENDABLE', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
         ]
         table = Table(hb_data, colWidths=[0.5*inch, 1.4*inch, 1*inch, 3.5*inch])
@@ -1319,7 +1324,7 @@ TRACKING CODE: {tracking_code}
             ['L2', 'Compliance Check', 'PASSED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L3', 'Settlement Submit', 'CAPTURED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L4', 'Settlement Confirm', 'CAPTURED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
-            ['L5', 'Credit Posting', 'CAPTURED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
+            ['L5', self.tx.get('cash_posting_event', 'Cash Settlement Posting'), 'CAPTURED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
             ['L6', 'Funds Available', 'CONFIRMED', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
         ]
         table = Table(ss_data, colWidths=[0.5*inch, 1.4*inch, 1*inch, 3.5*inch])

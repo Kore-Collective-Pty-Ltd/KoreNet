@@ -7,36 +7,47 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 13:13:06 UTC
+Date/Time Generated:  2026-06-12 15:52:00 UTC
 ================================================================================
 
 TRANSACTION DETAILS
 ----------------------------------------
 Payment ID:           LBT-20260601-29900000
-KoreID:               KORE-TXN-DEE75DD9
+KoreID:               KORE-TXN-C017DBE2-E64C
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Reference:            REF-LBT-20260601
-Amount:               ZAR 0.00
+Reference:            OD5Z3XWTW4P
+Amount:               ZAR 29,900,000.00
 Value Date:           2026-06-12
-Settlement:           T+0 LOCAL BOOK TRANSFER
-Purpose:              N/A
+Execution Date:       2026-06-12
+Charges (F71A):       OUR - SENDER pays all charges
+Charges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)
+Settlement:           T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED
+Purpose:              Fuel Investment
 
 DEBTOR (SOURCE)
 ----------------------------------------
-Name:                 N/A
-Account:              N/A
-BIC:                  FIRNZAJJXXX
+Name:                 KORE COLLECTIVE PTY LTD
+Account:              62792142095
+BIC:                  FIRNZAJJ
 
-CREDITOR (BENEFICIARY)
+BENEFICIARY (FULLY COMPENSATED)
 ----------------------------------------
-Name:                 N/A
-Account:              N/A
+Name:                 ENLOPROX (PTY) LTD
+Account:              62791811998
 BIC:                  FIRNZAJJXXX
 
 VERIFICATION
 ----------------------------------------
 LICK Seal:            c53afa540809ab09236cdf06da2404b2ebcde752e1c8aba9da518f1ca034dfb6
 Document Status:      SETTLED - FINAL
+Settlement Mode:      CASH - FULLY COMPENSATED
+
+Settlement Nature:      CASH
+Compensation:         FULLY COMPENSATED
+Value Date:             2026-06-12
+Execution Date:         2026-06-12
+Charges (F71A):         OUR - SENDER pays
+KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.
 
 ================================================================================
 Authorised Financial Services and Credit Provider (NCRCP20)
