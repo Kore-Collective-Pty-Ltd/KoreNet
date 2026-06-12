@@ -70,7 +70,13 @@ def _get_lick_key_bytes() -> bytes:
     Checks KORE_LICK_HMAC_KEY and LICK_HMAC_SECRET env vars.
     Attempts base64 decode first, falls back to UTF-8 encoding.
     """
-    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+    secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("KORE-LICK-HMAC-KEY")
+        or os.environ.get("LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("LICK__HmacKey")
+    )
     if not secret:
         return b""
     try:
@@ -103,12 +109,18 @@ def _validate_lick_signature(
     except (ValueError, TypeError):
         return False
 
-    # Reconstruct canonical JSON from body
+    # Reconstruct canonical JSON from body — match Common.Fabric.Security.LickHmac
+    # (compact JSON, camelCase keys as sent, no sort_keys).
     try:
-        body_dict = json.loads(body_bytes) if body_bytes else {}
-        canonical = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
+        if not body_bytes:
+            canonical = ""
+        else:
+            body_dict = json.loads(body_bytes)
+            canonical = json.dumps(
+                body_dict, separators=(",", ":"), ensure_ascii=False, default=str
+            )
     except (json.JSONDecodeError, TypeError):
-        canonical = "{}"
+        canonical = body_bytes.decode("utf-8", errors="replace").strip() if body_bytes else ""
 
     message = f"{canonical}\n{timestamp}"
     expected_sig = hmac.new(
