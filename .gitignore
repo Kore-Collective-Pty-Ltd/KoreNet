@@ -223,6 +223,11 @@ lloyds_local_book_transfer_*/
 *secrets*.json
 secrets.json
 
+# Local Kubernetes object snapshots can include plaintext env values from legacy manifests.
+_pods*.json
+_deploys*.json
+_stub_audit.json
+
 # Transient local workspaces / generated evidence (never source of truth)
 .tmp/
 artifacts/sovereign_evidence/
