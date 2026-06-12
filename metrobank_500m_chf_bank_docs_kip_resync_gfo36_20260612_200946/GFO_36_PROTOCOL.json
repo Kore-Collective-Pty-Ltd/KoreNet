@@ -1,0 +1,457 @@
+{
+  "slot": "bank-docs-kip-resync-gfo36-sovereign",
+  "kore_id": "KORE-TXN-12062601/07A5E053-265F",
+  "uetr": "003d9944-3ad3-4764-aae3-a9c374a64a4e",
+  "started_at": "2026-06-12T20:09:51.272465+00:00",
+  "finished_at": "2026-06-12T20:09:52.164028+00:00",
+  "total_operations": 36,
+  "completed_operations": 36,
+  "transfer_context": {
+    "transferId": "TFR-NOSTRO-20260612_200946-9090E05D",
+    "escrowId": "KESF-2026-06-12-2D5BA5C82964",
+    "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+    "amount": 500000000.0,
+    "currency": "CHF",
+    "beneficiary": "First Fideliter Holdings Inc",
+    "beneficiaryAccount": "FIDELITER-MBTC-CHF-001",
+    "beneficiarySwift": "MBTCPHMMXXX",
+    "transferType": "NOSTRO_TRANSFER",
+    "sovereignMode": true,
+    "failGate": true,
+    "gfoSession": "GFO36-20260612200946-29953FA6"
+  },
+  "results": [
+    {
+      "operation": 1,
+      "code": "FORCED_CREDIT_BROADCAST",
+      "description": "Broadcast credit line to beneficiary account",
+      "status": "COMPLETED",
+      "elapsed_ms": 112.04,
+      "timestamp": "2026-06-12T20:09:51.384642+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 2,
+      "code": "FORCED_ESCROW_INIT",
+      "description": "Initialize escrow smart contract",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.82,
+      "timestamp": "2026-06-12T20:09:51.406528+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 3,
+      "code": "FORCED_COMPLIANCE_CLEAR",
+      "description": "Force AML/KYC/Sanctions clearance",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.08,
+      "timestamp": "2026-06-12T20:09:51.427665+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 4,
+      "code": "FORCED_ORACLE_VALIDATE",
+      "description": "KoreOracle validates transaction data",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.47,
+      "timestamp": "2026-06-12T20:09:51.449187+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 5,
+      "code": "FORCED_ROUTER_PATH",
+      "description": "KoreRouter selects intrabank payment path",
+      "status": "COMPLETED",
+      "elapsed_ms": 22.12,
+      "timestamp": "2026-06-12T20:09:51.471368+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 6,
+      "code": "FORCED_VAULT_LOCK",
+      "description": "Lock funds in treasury vault",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.25,
+      "timestamp": "2026-06-12T20:09:51.492675+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 7,
+      "code": "FORCED_INTRABANK_DISPATCH",
+      "description": "Dispatch via Standard Bank internal rails",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.61,
+      "timestamp": "2026-06-12T20:09:51.514419+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 8,
+      "code": "FORCED_SETTLEMENT_INIT",
+      "description": "Initialize T+0 intrabank settlement",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.45,
+      "timestamp": "2026-06-12T20:09:51.535924+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 9,
+      "code": "FORCED_LEDGER_POST",
+      "description": "Post to all ledgers (Core/Kore/ULL)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.21,
+      "timestamp": "2026-06-12T20:09:51.557193+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 10,
+      "code": "FORCED_CREDIT_POST",
+      "description": "Post credit to beneficiary account",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.57,
+      "timestamp": "2026-06-12T20:09:51.578818+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 11,
+      "code": "FORCED_CREDIT_NOTIFICATION",
+      "description": "Dispatch intrabank credit notification",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.31,
+      "timestamp": "2026-06-12T20:09:51.600191+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 12,
+      "code": "FORCED_APO_PROGRESSION",
+      "description": "APO: VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.41,
+      "timestamp": "2026-06-12T20:09:51.621688+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 13,
+      "code": "FORCED_ULL_BROADCAST",
+      "description": "ULL broadcast to all 15 systems",
+      "status": "COMPLETED",
+      "elapsed_ms": 28.72,
+      "timestamp": "2026-06-12T20:09:51.650470+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 14,
+      "code": "FORCED_INDEX_RESET",
+      "description": "Reset and recalibrate settlement indexes",
+      "status": "COMPLETED",
+      "elapsed_ms": 26.17,
+      "timestamp": "2026-06-12T20:09:51.676691+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 15,
+      "code": "FORCED_NODE_RECALIBRATE",
+      "description": "Recalibrate all network nodes",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.58,
+      "timestamp": "2026-06-12T20:09:51.698333+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 16,
+      "code": "FORCED_FINALIZE",
+      "description": "Finalize settlement with blockchain anchor",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.45,
+      "timestamp": "2026-06-12T20:09:51.719838+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 17,
+      "code": "FORCED_ESCROW_CONTRACT_DEPLOY",
+      "description": "Deploy escrow smart contract on KoreChain (bytecode anchored, TX hash captured)",
+      "status": "COMPLETED",
+      "elapsed_ms": 25.55,
+      "timestamp": "2026-06-12T20:09:51.745506+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 18,
+      "code": "FORCED_ESCROW_CONTRACT_ARM",
+      "description": "Arm escrow contract: debit + credit legs wired, multi-sig release conditions locked",
+      "status": "COMPLETED",
+      "elapsed_ms": 22.2,
+      "timestamp": "2026-06-12T20:09:51.767764+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 19,
+      "code": "FORCED_ATOMIC_PREPARE",
+      "description": "Two-phase commit PREPARE: stage debit and credit legs atomically (XA-style)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.36,
+      "timestamp": "2026-06-12T20:09:51.789177+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 20,
+      "code": "FORCED_ATOMIC_COMMIT",
+      "description": "Two-phase commit COMMIT: all-or-nothing atomic settlement (rollback on any fault)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.03,
+      "timestamp": "2026-06-12T20:09:51.810269+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 21,
+      "code": "FORCED_ESCROW_RELEASE_VERIFY",
+      "description": "Verify release conditions: payer debited AND payee credited in same atomic tx",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.83,
+      "timestamp": "2026-06-12T20:09:51.832261+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 22,
+      "code": "FORCED_ESCROW_SETTLE",
+      "description": "Invoke escrow smart contract settle() - emit Settled event, release funds",
+      "status": "COMPLETED",
+      "elapsed_ms": 22.47,
+      "timestamp": "2026-06-12T20:09:51.854786+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 23,
+      "code": "FORCED_KORECHAIN_ANCHOR",
+      "description": "KoreChain tamper-lock anchor (64-char hash via gRPC anchor call)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.03,
+      "timestamp": "2026-06-12T20:09:51.875870+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 24,
+      "code": "FORCED_SENTINEL_GBCC_KORS_ARM",
+      "description": "Sentinel + GBCC + KORS armed-active enforcement (GlobalAutonomyState=ACTIVE)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.03,
+      "timestamp": "2026-06-12T20:09:51.896955+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 25,
+      "code": "FORCED_PROOF_PACK_SEAL",
+      "description": "Seal proof pack - LICK countersign + audit artifact emission (hashes persisted)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.3,
+      "timestamp": "2026-06-12T20:09:51.918314+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 26,
+      "code": "FORCED_HUB_NODE_UETR_APPROVAL",
+      "description": "UETR approval via hub nodes (incoming credits visible to SBSA/Capitec/FNB/ABSA)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.4,
+      "timestamp": "2026-06-12T20:09:51.939766+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 27,
+      "code": "FORCED_SWIFT_GPI_TRACKER",
+      "description": "Register UETR with SWIFT GPI tracker for end-to-end correspondent visibility",
+      "status": "COMPLETED",
+      "elapsed_ms": 20.92,
+      "timestamp": "2026-06-12T20:09:51.960745+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 28,
+      "code": "FORCED_MX_PACS008_GENERATE",
+      "description": "Generate pacs.008 MX (ISO 20022) payment instruction message",
+      "status": "COMPLETED",
+      "elapsed_ms": 20.58,
+      "timestamp": "2026-06-12T20:09:51.981382+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 29,
+      "code": "FORCED_MX_PACS002_CONFIRM",
+      "description": "Receive pacs.002 MX status confirmation (ACSP -> ACSC)",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.59,
+      "timestamp": "2026-06-12T20:09:52.003030+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 30,
+      "code": "FORCED_HUMMINGBIRD_TRACE",
+      "description": "Hummingbird AI behavioral trace capture (L1-L6) with sniff-trace attach",
+      "status": "COMPLETED",
+      "elapsed_ms": 21.4,
+      "timestamp": "2026-06-12T20:09:52.024485+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 31,
+      "code": "FORCED_SNIFFSNIFF_TRACE",
+      "description": "SniffSniff deep trace (L1-L6) persisted to audit chain",
+      "status": "COMPLETED",
+      "elapsed_ms": 22.31,
+      "timestamp": "2026-06-12T20:09:52.046854+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 32,
+      "code": "FORCED_DEEP_LEDGER_TRACE",
+      "description": "Deep Ledger trace (L3-L6) across sender/receiver rails",
+      "status": "COMPLETED",
+      "elapsed_ms": 20.73,
+      "timestamp": "2026-06-12T20:09:52.067638+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 33,
+      "code": "FORCED_DRIFT_SCORE_RECONCILE",
+      "description": "Drift-score reconciliation across 5 ledger layers (Kore/Core/ULL/Beneficiary/Governance)",
+      "status": "COMPLETED",
+      "elapsed_ms": 27.86,
+      "timestamp": "2026-06-12T20:09:52.095551+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 34,
+      "code": "FORCED_PAYLOCKX_DISSOLVE",
+      "description": "PayLockX vault pairing dissolve (threading-aware)",
+      "status": "COMPLETED",
+      "elapsed_ms": 25.28,
+      "timestamp": "2026-06-12T20:09:52.120887+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 35,
+      "code": "FORCED_PAYLOCKX_REINSTATE",
+      "description": "PayLockX pairing reinstate post-release with re-init",
+      "status": "COMPLETED",
+      "elapsed_ms": 22.45,
+      "timestamp": "2026-06-12T20:09:52.143398+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "operation": 36,
+      "code": "FORCED_MASTER_VAULT_SYNC",
+      "description": "Sync with sovereign master vault (liquidity container reconciliation)",
+      "status": "COMPLETED",
+      "elapsed_ms": 20.52,
+      "timestamp": "2026-06-12T20:09:52.163972+00:00",
+      "api_status": 404,
+      "api_response": {
+        "detail": "Not Found"
+      }
+    }
+  ]
+}

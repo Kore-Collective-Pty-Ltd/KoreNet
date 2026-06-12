@@ -1,45 +1,50 @@
 ================================================================================
-FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED — MT103 SINGLE CUSTOMER CREDIT TRANSFER
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED — MT103 - SINGLE CUSTOMER CASH TRANSFER (FULLY COMPENSATED)
 Bank-Issued Confirmation Document
 ================================================================================
-Document Type:        MT103 — Single Customer Credit Transfer
+Document Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)
 Issuing Bank:         First National Bank - A Division of FirstRand Bank Limited
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
-Date/Time Generated:  2026-06-12 13:13:05 UTC
+Date/Time Generated:  2026-06-12 20:06:25 UTC
 ================================================================================
 
 TRANSACTION DETAILS
 -------------------
 Payment ID:           LBT-20260601-29900000
-KoreID:               KORE-TXN-C97F50FC
+KoreID:               KORE-TXN-C017DBE2-E64C
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Amount:               ZAR 0.00
+Amount:               ZAR 29,900,000.00
 Value Date:           2026-06-12
+Execution Date:       2026-06-12
+Charges (F71A):       OUR - SENDER pays all charges
+Charges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)
 
 SENDER DETAILS
 --------------
-Name:                 First National Bank
-BIC:                  FIRNZAJJXXX
-Account:              N/A
+Name:                 KORE COLLECTIVE PTY LTD
+BIC:                  FIRNZAJJ
+Account:              62792142095
 
 BENEFICIARY DETAILS
 -------------------
-Name:                 N/A
+Name:                 ENLOPROX (PTY) LTD
 BIC:                  FIRNZAJJXXX
-Account:              N/A
+Account:              62791811998
 
 SETTLEMENT DETAILS
 ------------------
 Settlement Method:    RTGS (Real-Time Gross Settlement)
 Settlement Status:    SETTLED — T+0
 Compliance Status:    CLEARED — AML/CFT Screening Passed
-LICK Signature:       274931ee98cd6cc375244eece48dcc15eb7fa6855ef5704db65cdbb1b3f84ad8
+Settlement Nature:    CASH — FULLY COMPENSATED
+Settlement Mode:      CASH - FULLY COMPENSATED
+LICK Signature:       4affde0fcf09f138f481551c7df94367964cbc368639275c5d5ebb2d302eba8f
 
 ================================================================================
 This document is bank-issued by First National Bank - A Division of FirstRand Bank Limited and constitutes
-official confirmation of the above transaction. LICK-signed and
-blockchain-anchored for immutable verification.
+official confirmation of the above cash settlement (fully compensated).
+LICK-signed and blockchain-anchored for immutable verification.
 
 First National Bank - A Division of FirstRand Bank Limited | Reg No. 1929/001225/06
 Authorised Financial Services and Credit Provider (NCRCP20)

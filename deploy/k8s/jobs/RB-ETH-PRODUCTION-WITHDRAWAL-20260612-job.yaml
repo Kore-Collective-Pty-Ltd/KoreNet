@@ -1,4 +1,4 @@
-# ETH production withdrawal ù whitelisted addresses only.
+# ETH production withdrawal - whitelisted addresses only.
 # 100 ETH: 0x189e68461cde198755291c35933a2191ac7915d0
 # 400 ETH: 0xe905F24AFB6CbA5D507570adbfD77aacecA29473
 
@@ -39,12 +39,13 @@ spec:
                   name: pnr-ops-auth
                   key: SENTINEL_BEARER
                   optional: true
-            - name: JWT_SECRET
+            - name: KORENET_ADMIN_EMAIL
+              value: "bryan@korenet.cloud"
+            - name: KORENET_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: jwt-secret
-                  optional: true
+                  key: KORENET_ADMIN_PASSWORD
           volumeMounts:
             - name: script
               mountPath: /scripts
@@ -91,12 +92,13 @@ spec:
                   name: pnr-ops-auth
                   key: SENTINEL_BEARER
                   optional: true
-            - name: JWT_SECRET
+            - name: KORENET_ADMIN_EMAIL
+              value: "bryan@korenet.cloud"
+            - name: KORENET_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: jwt-secret
-                  optional: true
+                  key: KORENET_ADMIN_PASSWORD
           volumeMounts:
             - name: script
               mountPath: /scripts
