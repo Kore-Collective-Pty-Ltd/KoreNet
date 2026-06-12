@@ -28,7 +28,7 @@ def issuer_header_block(
     now = datetime.now(timezone.utc)
     lines = [
         "=" * 80,
-        f"{profile.legal_name.upper()} — {title}",
+        f"{profile.legal_name.upper()} - {title}",
         "Bank-Issued Official Document",
         "=" * 80,
     ]
