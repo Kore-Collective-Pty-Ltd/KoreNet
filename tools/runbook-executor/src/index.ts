@@ -50,6 +50,7 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
+const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
@@ -926,6 +927,29 @@ function dispatchRunbookExecutorRolloutRunbook(
   };
 }
 
+function dispatchCryptoHostServiceImageRepairRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  return dispatchApiDeploymentRolloutRunbook(correlationId, confirmationPhrase, runbookId, {
+    ...parameters,
+    namespace:
+      typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+        ? parameters['namespace']
+        : 'default',
+    deployment:
+      typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
+        ? parameters['deployment']
+        : 'cryptohost-cryptohost-service',
+    container:
+      typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
+        ? parameters['container']
+        : 'cryptohost-service',
+  });
+}
+
 function dispatchGodmodeOrchestrator(
   runbookId: string,
   correlationId: string,
@@ -1076,6 +1100,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     title: 'API Deployment Rollout - kore-net-api',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_DEPLOYMENT_ROLLOUT_KORENET_API', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,
+    title: 'CryptoHost Service Image Repair Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRYPTOHOST_SERVICE_IMAGE_REPAIR_20260612', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -1799,6 +1831,35 @@ function createMcpServer(): McpServer {
         });
         throw new Error(
           `[RUNBOOK] ${API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review kubectl output in stdout/stderr tails.`
+        );
+      }
+    } else if (runbookId === CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchCryptoHostServiceImageRepairRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review kubectl output in stdout/stderr tails.`
         );
       }
