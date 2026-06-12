@@ -22,6 +22,10 @@ from .services.risk_controller import RiskController
 from .services.global_bloc_expansion import GlobalBlocExpansion, BlocMember
 from .services.triangular_arb import TriangularArbitrageEngine
 from .services.playbook import ExecutionPlaybook
+from .services.order_management import OrderManagementSystem, Strategy
+from .services.settlement_tracker import SettlementFinalityTracker
+from .services.inventory_manager import ExchangeInventoryManager
+from .services.corridor_analytics import CorridorAnalytics
 from .services.reserve_feed import ReserveFeed, build_reserve_feed
 from .services.websocket_api import register_ws_routes
 from .config import Omega777Config
@@ -52,6 +56,10 @@ risk_controller = RiskController(
 global_bloc = GlobalBlocExpansion()
 triangular_engine = TriangularArbitrageEngine()
 playbook = ExecutionPlaybook()
+order_mgmt = OrderManagementSystem()
+settlement_tracker = SettlementFinalityTracker()
+inventory_mgr = ExchangeInventoryManager()
+corridor_analytics = CorridorAnalytics()
 
 # Register WebSocket routes
 register_ws_routes(app)
@@ -417,4 +425,76 @@ async def system_status():
         "capital": capital_engine.get_status(),
         "blocs": global_bloc.get_expansion_status(),
         "playbook": playbook.get_status(),
+        "orders": order_mgmt.get_stats(),
+        "settlements": settlement_tracker.get_stats(),
+        "inventory": inventory_mgr.get_inventory_snapshot(),
+        "corridor_analytics": corridor_analytics.get_all_metrics(),
     }
+
+
+# --- Order Management ---
+
+
+@app.get("/api/v1/orders/stats")
+async def orders_stats():
+    return order_mgmt.get_stats()
+
+
+@app.get("/api/v1/orders/open")
+async def open_orders(exchange: str | None = None):
+    orders = order_mgmt.get_open_orders(exchange=exchange)
+    return {"count": len(orders), "orders": [
+        {"id": o.order_id, "exchange": o.exchange, "symbol": o.symbol, "side": o.side,
+         "qty": str(o.qty), "price": str(o.price), "state": o.state, "strategy": o.strategy,
+         "fill_pct": str(o.fill_pct)}
+        for o in orders
+    ]}
+
+
+@app.post("/api/v1/orders/expire-stale")
+async def expire_stale_orders():
+    expired = order_mgmt.expire_stale()
+    return {"expired": expired}
+
+
+# --- Settlement Tracker ---
+
+
+@app.get("/api/v1/settlements/stats")
+async def settlements_stats():
+    return settlement_tracker.get_stats()
+
+
+@app.get("/api/v1/settlements/pending")
+async def pending_settlements():
+    pending = settlement_tracker.get_pending()
+    return {"count": len(pending), "settlements": [
+        {"id": s.settlement_id, "transfer_id": s.transfer_id, "amount_usd": str(s.amount_usd),
+         "state": s.state, "confirmations": s.confirmations, "confirmation_pct": s.confirmation_pct}
+        for s in pending
+    ]}
+
+
+# --- Inventory ---
+
+
+@app.get("/api/v1/inventory/snapshot")
+async def inventory_snapshot():
+    return inventory_mgr.get_inventory_snapshot()
+
+
+@app.get("/api/v1/inventory/rebalance/{asset}")
+async def inventory_rebalance(asset: str):
+    signals = inventory_mgr.check_rebalance(asset)
+    return {"asset": asset, "signals": [
+        {"from": s.from_exchange, "to": s.to_exchange, "amount": str(s.amount), "reason": s.reason}
+        for s in signals
+    ]}
+
+
+# --- Corridor Analytics ---
+
+
+@app.get("/api/v1/corridors/analytics")
+async def corridor_analytics_all():
+    return corridor_analytics.get_all_metrics()
