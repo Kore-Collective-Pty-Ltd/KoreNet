@@ -119,6 +119,8 @@ LICK_HMAC_SECRET = (
     os.getenv("LICK__HmacKey")
     or os.getenv("LICK_HMAC_SECRET")
     or os.getenv("KORE_LICK_HMAC_KEY")
+    or os.getenv("LICK_HMAC_KEY")
+    or os.getenv("KORENET_LICK_KEY")
     or ""
 )
 if not LICK_HMAC_SECRET:

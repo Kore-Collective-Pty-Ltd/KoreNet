@@ -2764,7 +2764,8 @@ app.Use(async (context, next) =>
     }
 
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
-    var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault()
+        ?? context.Request.Headers["x-lick-signature"].FirstOrDefault();
     var lickNonce = context.Request.Headers["x-lick-nonce"].FirstOrDefault();
     var lickSigner = context.Request.Headers["x-lick-signer"].FirstOrDefault();
 
@@ -2880,6 +2881,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/global-restriction-revocation") ||
             context.Request.Path.StartsWithSegments("/api/v1/restrictions") ||
             context.Request.Path.StartsWithSegments("/api/v1/orchestrator/global") ||
+            context.Request.Path.StartsWithSegments("/api/v1/orchestrator/gfo777") ||
+            context.Request.Path.StartsWithSegments("/api/v1/fleet/corridors") ||
             context.Request.Path.StartsWithSegments("/api/v1/sovereign/stack") ||
             (context.Request.Path.StartsWithSegments("/api/v1/quantum/handshake")
              && HttpMethods.IsPost(context.Request.Method)) ||
