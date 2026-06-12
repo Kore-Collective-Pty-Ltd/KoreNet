@@ -50,6 +50,8 @@ if not os.getenv("ENVIRONMENT"):
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 PRODUCTION_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION") == "PRODUCTION"
 BRIDGE_MODE = os.getenv("BRIDGE_MODE", "production")
+OMEGA777_ENABLED = os.getenv("OMEGA777_ENABLED", "true").lower() == "true"
+OMEGA777_VARIANT = os.getenv("OMEGA777_VARIANT", "777")
 
 
 @dataclass
@@ -193,6 +195,41 @@ class OmegaEcosystemOrchestrator:
                 "korechain",
                 "https://korechain.korenet.cloud",
                 50070,
+                True,
+                "blockchain",
+            ),
+            "korechain_api": ModuleEndpoint(
+                "korechain-api",
+                "https://korechain-api.korenet.cloud",
+                50070,
+                True,
+                "blockchain",
+            ),
+            "korechain_listener": ModuleEndpoint(
+                "korechain-listener",
+                "https://korechain-listener.korenet.cloud",
+                50071,
+                True,
+                "blockchain",
+            ),
+            "korechain_orchestration": ModuleEndpoint(
+                "korechain-orchestration",
+                "https://korechain-orchestration.korenet.cloud",
+                50072,
+                True,
+                "blockchain",
+            ),
+            "korechain_validators": ModuleEndpoint(
+                "korechain-validators",
+                "https://korechain.validators.korenet.cloud",
+                50073,
+                True,
+                "blockchain",
+            ),
+            "koreinside": ModuleEndpoint(
+                "koreinside",
+                "https://koreinside.korenet.cloud",
+                50089,
                 True,
                 "blockchain",
             ),
@@ -480,6 +517,8 @@ class OmegaEcosystemOrchestrator:
                 "run_number": run_number,
                 "production_mode": PRODUCTION_MODE,
                 "bridge_mode": BRIDGE_MODE,
+                "omega777_enabled": OMEGA777_ENABLED,
+                "omega777_variant": OMEGA777_VARIANT,
                 "ecosystem_version": "7.7.7",
                 "orchestration_level": "CELESTIAL_SOVEREIGN_QUANTUM_PRIMEVAL_GRANDMASTER",
             },
@@ -694,6 +733,11 @@ class OmegaEcosystemOrchestrator:
 
         tasks = [
             self._integrate_module("korechain", context),
+            self._integrate_module("korechain_api", context),
+            self._integrate_module("korechain_listener", context),
+            self._integrate_module("korechain_orchestration", context),
+            self._integrate_module("korechain_validators", context),
+            self._integrate_module("koreinside", context),
             self._integrate_module("korebridge", context),
             self._integrate_module("validators", context),
             self._integrate_module("oracles", context),
@@ -710,38 +754,65 @@ class OmegaEcosystemOrchestrator:
                 if not isinstance(results[0], Exception)
                 else {"error": str(results[0])}
             ),
-            "korebridge": (
+            "korechain_api": (
                 results[1]
                 if not isinstance(results[1], Exception)
                 else {"error": str(results[1])}
             ),
-            "validators": (
+            "korechain_listener": (
                 results[2]
                 if not isinstance(results[2], Exception)
                 else {"error": str(results[2])}
             ),
-            "oracles": (
+            "korechain_orchestration": (
                 results[3]
                 if not isinstance(results[3], Exception)
                 else {"error": str(results[3])}
             ),
-            "smartcontracts": (
+            "korechain_validators": (
                 results[4]
                 if not isinstance(results[4], Exception)
                 else {"error": str(results[4])}
             ),
-            "atomicswap": (
+            "koreinside": (
                 results[5]
                 if not isinstance(results[5], Exception)
                 else {"error": str(results[5])}
             ),
-            "escrow": (
+            "korebridge": (
                 results[6]
                 if not isinstance(results[6], Exception)
                 else {"error": str(results[6])}
             ),
+            "validators": (
+                results[7]
+                if not isinstance(results[7], Exception)
+                else {"error": str(results[7])}
+            ),
+            "oracles": (
+                results[8]
+                if not isinstance(results[8], Exception)
+                else {"error": str(results[8])}
+            ),
+            "smartcontracts": (
+                results[9]
+                if not isinstance(results[9], Exception)
+                else {"error": str(results[9])}
+            ),
+            "atomicswap": (
+                results[10]
+                if not isinstance(results[10], Exception)
+                else {"error": str(results[10])}
+            ),
+            "escrow": (
+                results[11]
+                if not isinstance(results[11], Exception)
+                else {"error": str(results[11])}
+            ),
             "bridge_mode": BRIDGE_MODE,
             "production_mode": PRODUCTION_MODE,
+            "omega777_enabled": OMEGA777_ENABLED,
+            "omega777_variant": OMEGA777_VARIANT,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1217,6 +1288,8 @@ class OmegaEcosystemOrchestrator:
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
             "x-lick-variant": "OMEGA_PRIME",
+            "x-omega777-enabled": str(OMEGA777_ENABLED).lower(),
+            "x-omega777-variant": OMEGA777_VARIANT,
             "x-sentinel-trace": context.transaction_id,
             "x-kore-id": context.kore_id,
             "x-uetr": context.uetr,
@@ -1232,6 +1305,10 @@ class OmegaEcosystemOrchestrator:
                         "kore_id": context.kore_id,
                         "uetr": context.uetr,
                         "mode": context.mode,
+                        "omega777": {
+                            "enabled": OMEGA777_ENABLED,
+                            "variant": OMEGA777_VARIANT,
+                        },
                         "metadata": context.metadata,
                     },
                     headers=headers,

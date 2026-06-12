@@ -267,7 +267,18 @@ async function handleMcpHttpRequest(
     };
 
     session = { server, transport };
-    await server.connect(transport);
+    try {
+      await server.connect(transport);
+    } catch (connectErr: unknown) {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({
+        jsonrpc: '2.0',
+        error: { code: -32603, message: 'Internal error: transport connect failed' },
+        id: null,
+      });
+      return;
+    }
   } else {
     res.status(400).json({
       jsonrpc: '2.0',

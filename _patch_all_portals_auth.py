@@ -12,20 +12,34 @@ import json
 NAMESPACE = "default"
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 CLIENT_ID = "806affba-91cf-427b-b5bd-2442e24b4961"
-SESSION_SECRET = "ECB6D10A47D5780736F639789462B1C718DE1E5C"
 M365_DOMAIN = "korenet.cloud"
-SUPERADMIN_EMAILS = "bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud"
+SUPERADMIN_EMAILS = ",".join(
+    [
+        "bryan@korenet.cloud",
+        "millicent@korenet.cloud",
+        "buddy@korenet.cloud",
+        "guy@korenet.cloud",
+        "zaheer@korenet.cloud",
+        "sarah@korenet.cloud",
+        "brett@korenet.cloud",
+        "thabiso@korenet.cloud",
+    ]
+)
 
 # Auth env vars to ensure on every portal container
 AUTH_ENVS = [
     {"name": "AZURE_TENANT_ID", "value": TENANT_ID},
     {"name": "AZURE_CLIENT_ID", "value": CLIENT_ID},
     {"name": "AZURE_CLIENT_SECRET", "valueFrom": {"secretKeyRef": {"name": "korenet-portal-auth", "key": "AZURE_CLIENT_SECRET"}}},
-    {"name": "AUTH_SESSION_SECRET", "value": SESSION_SECRET},
+    {"name": "AUTH_SESSION_SECRET", "valueFrom": {"secretKeyRef": {"name": "korenet-portal-auth", "key": "AUTH_SESSION_SECRET"}}},
     {"name": "AUTH_REQUIRE_M365_DOMAIN", "value": M365_DOMAIN},
     {"name": "KORENET_AUTH_COOKIE_SECURE", "value": "true"},
     {"name": "AUTH_SUPERADMIN_EMAILS", "value": SUPERADMIN_EMAILS},
 ]
+
+# Replace these even when already present so stale short admin lists or literal
+# session secrets are remediated instead of being skipped as "already OK".
+FORCE_REPLACE_ENVS = {"AUTH_SESSION_SECRET", "AUTH_SUPERADMIN_EMAILS"}
 
 
 def run(cmd):
@@ -44,17 +58,19 @@ def get_deploy_containers(deploy_name):
     return out.split()
 
 
-def get_container_envs(deploy_name, container_idx):
-    """Get env var names for a specific container."""
+def get_container_env_indexes(deploy_name, container_idx):
+    """Get env var indexes for a specific container keyed by name."""
     out, _ = run(f'kubectl get deploy {deploy_name} -n {NAMESPACE} -o jsonpath="{{.spec.template.spec.containers[{container_idx}].env[*].name}}"')
-    return set(out.split())
+    return {name: idx for idx, name in enumerate(out.split())}
 
 
-def patch_deploy(deploy_name, container_idx, envs_to_add):
-    """Add missing env vars to the specified container."""
+def patch_deploy(deploy_name, container_idx, envs_to_add, envs_to_replace):
+    """Add or replace auth env vars on the specified container."""
     patches = []
     for env in envs_to_add:
         patches.append({"op": "add", "path": f"/spec/template/spec/containers/{container_idx}/env/-", "value": env})
+    for env, env_idx in envs_to_replace:
+        patches.append({"op": "replace", "path": f"/spec/template/spec/containers/{container_idx}/env/{env_idx}", "value": env})
     patch_json = json.dumps(patches)
     # Use a temp file to avoid shell escaping issues on Windows
     import tempfile, os
@@ -97,22 +113,27 @@ def main():
                 break
 
         # Check what's already set
-        existing_envs = get_container_envs(deploy, app_idx)
+        existing_env_indexes = get_container_env_indexes(deploy, app_idx)
 
-        # Determine what's missing
+        # Determine what's missing and what must be force-replaced.
         missing = []
+        replace = []
         for env in AUTH_ENVS:
-            if env["name"] not in existing_envs:
+            env_name = env["name"]
+            if env_name not in existing_env_indexes:
                 missing.append(env)
+            elif env_name in FORCE_REPLACE_ENVS:
+                replace.append((env, existing_env_indexes[env_name]))
 
-        if not missing:
+        if not missing and not replace:
             print(f"  {deploy}: OK (all auth envs present on container[{app_idx}]={containers[app_idx]})")
             skipped += 1
             continue
 
         missing_names = [e["name"] for e in missing]
-        print(f"  {deploy}: PATCHING container[{app_idx}]={containers[app_idx]} - adding {missing_names}")
-        if patch_deploy(deploy, app_idx, missing):
+        replace_names = [e["name"] for e, _ in replace]
+        print(f"  {deploy}: PATCHING container[{app_idx}]={containers[app_idx]} - adding {missing_names}, replacing {replace_names}")
+        if patch_deploy(deploy, app_idx, missing, replace):
             patched += 1
         else:
             print(f"    FAILED to patch {deploy}")

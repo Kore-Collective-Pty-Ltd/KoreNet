@@ -115,10 +115,13 @@ def _grant_superadmin_roles(email: str, roles: list) -> list:
 
 _DEFAULT_BYPASS = {
     "/health",
+    "/health/live",
+    "/health/ready",
     "/healthz",
     "/ready",
     "/metrics",
     "/favicon.ico",
+    "/robots.txt",
     "/static",
     "/auth",
     "/ai-chat/widget.css",
