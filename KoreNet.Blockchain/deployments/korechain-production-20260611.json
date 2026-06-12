@@ -425,6 +425,88 @@
     "lickSignature": "f9e643bfaf3f45fa816630207edfa69bc08991c3e8d6ce4511d56e3d5f8b11a6",
     "certifiedAt": "2026-06-11T01:58:57.462356+00:00"
   },
+  "dcPairings": {
+    "quoteCurrency": {
+      "symbol": "DC",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "decimals": 6,
+      "type": "Primary digital quote"
+    },
+    "pairs": [
+      {
+        "base": "KBOND",
+        "baseAddress": "0x809d550fca64d94Bd9F66E60752A544199cfAC3D",
+        "pair": "KBOND/DC"
+      },
+      {
+        "base": "KUBI",
+        "baseAddress": "0x1291Be112d480055DaFd8a610b7d1e203891C274",
+        "pair": "KUBI/DC"
+      },
+      {
+        "base": "KCARD",
+        "baseAddress": "0xb7278A61aa25c888815aFC32Ad3cC52fF24fE575",
+        "pair": "KCARD/DC"
+      },
+      {
+        "base": "KORE",
+        "baseAddress": "0x82e01223d51Eb87e16A03E24687EDF0F294da6f1",
+        "pair": "KORE/DC"
+      },
+      {
+        "base": "KSILVER",
+        "baseAddress": "0x7969c5eD335650692Bc04293B07F5BF2e7A673C0",
+        "pair": "KSILVER/DC"
+      },
+      {
+        "base": "KSOV",
+        "baseAddress": "0xc351628EB244ec633d5f21fBD6621e1a683B1181",
+        "pair": "KSOV/DC"
+      },
+      {
+        "base": "KMIRROR",
+        "baseAddress": "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc",
+        "pair": "KMIRROR/DC"
+      },
+      {
+        "base": "KDAO",
+        "baseAddress": "0xB0D4afd8879eD9F52b28595d31B441D079B2Ca07",
+        "pair": "KDAO/DC"
+      },
+      {
+        "base": "wKBTC",
+        "baseAddress": "0x922D6956C99E12DFeB3224DEA977D0939758A1Fe",
+        "pair": "wKBTC/DC"
+      },
+      {
+        "base": "KGOLD",
+        "baseAddress": "0x1fA02b2d6A771842690194Cf62D91bdd92BfE28d",
+        "pair": "KGOLD/DC"
+      },
+      {
+        "base": "KTLOCK",
+        "baseAddress": "0x04C89607413713Ec9775E14b954286519d836FEf",
+        "pair": "KTLOCK/DC"
+      },
+      {
+        "base": "KUSDv2",
+        "baseAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "pair": "KUSDv2/DC"
+      },
+      {
+        "base": "KUSD",
+        "baseAddress": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+        "pair": "KUSD/DC"
+      },
+      {
+        "base": "KSOVv2",
+        "baseAddress": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+        "pair": "KSOVv2/DC"
+      }
+    ],
+    "status": "PAIR-MATRIX-REGISTERED",
+    "certifiedAt": "2026-06-11T02:40:00.000000+00:00"
+  },
   "exchangesAndDex": {
     "protocol": "OMEGA-ULTRA-PRIMEVAL-GRANDMASTER-APEX-SOVEREIGN-GLOBAL-QUANTUM-AUDIT-OMEGA777-GODMODE-ETERNAL-SATOSHI-LIFE-GENESIS",
     "elevation": "OMEGA-ULTRA-PRIMEVAL-GRANDMASTER-APEX-SOVEREIGN",
