@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -119,6 +122,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     private readonly IIntrusionDetectionSystem _intrusionDetection;
     private readonly IConfiguration _configuration;
     private readonly IEvmJsonRpcClient _rpc;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     private readonly Dictionary<string, string> _validatorEndpoints;
 
@@ -130,7 +134,8 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         IMilitaryGradeSecurity militarySecurity,
         IIntrusionDetectionSystem intrusionDetection,
         IConfiguration configuration,
-        IEvmJsonRpcClient rpc)
+        IEvmJsonRpcClient rpc,
+        IHttpClientFactory httpClientFactory)
     {
         _anchoringService = anchoringService;
         _logger = logger;
@@ -140,18 +145,38 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         _intrusionDetection = intrusionDetection;
         _configuration = configuration;
         _rpc = rpc ?? throw new ArgumentNullException(nameof(rpc));
+        _httpClientFactory = httpClientFactory;
 
-        _validatorEndpoints = new Dictionary<string, string>
+        _validatorEndpoints = LoadValidatorEndpoints(configuration);
+    }
+
+    private static Dictionary<string, string> LoadValidatorEndpoints(IConfiguration configuration)
+    {
+        var endpoints = new Dictionary<string, string>();
+        var section = configuration.GetSection("KoreBridge:ValidatorEndpoints");
+        foreach (var child in section.GetChildren())
         {
-            ["ethereum"] = "ethereum-validator.korenet.svc:50051",
-            ["tron"] = "tron-validator.korenet.svc:50051",
-            ["polygon"] = "polygon-validator.korenet.svc:50051",
-            ["bsc"] = "bsc-validator.korenet.svc:50051",
-            ["avalanche"] = "avalanche-validator.korenet.svc:50051",
-            ["arbitrum"] = "arbitrum-validator.korenet.svc:50051",
-            ["optimism"] = "optimism-validator.korenet.svc:50051",
-            ["base"] = "base-validator.korenet.svc:50051"
-        };
+            if (!string.IsNullOrWhiteSpace(child.Value))
+            {
+                endpoints[child.Key.ToLowerInvariant()] = child.Value;
+            }
+        }
+
+        if (endpoints.Count == 0)
+        {
+            endpoints["ethereum"] = "http://ethereum-validator.korenet.svc:50051";
+            endpoints["korechain"] = "http://korechain-validators.korenet.svc:80";
+            endpoints["tron"] = "http://tron-validator.korenet.svc:50051";
+            endpoints["polygon"] = "http://polygon-validator.korenet.svc:50051";
+            endpoints["bsc"] = "http://bsc-validator.korenet.svc:50051";
+            endpoints["avalanche"] = "http://avalanche-validator.korenet.svc:50051";
+            endpoints["arbitrum"] = "http://arbitrum-validator.korenet.svc:50051";
+            endpoints["optimism"] = "http://optimism-validator.korenet.svc:50051";
+            endpoints["base"] = "http://base-validator.korenet.svc:50051";
+            endpoints["bitcoin"] = "http://kbtcnode.korenet.svc:80";
+        }
+
+        return endpoints;
     }
 
     /// <summary>
@@ -519,11 +544,29 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     {
         var routeHops = new List<string> { request.SourceChain, "korechain", request.DestinationChain };
         var estimatedGas = CalculateEstimatedGas(request.SourceChain, request.DestinationChain, request.Amount);
-        var estimatedTime = TimeSpan.FromMilliseconds(500); // ~500ms for cross-chain
+        var estimatedTime = TimeSpan.FromMilliseconds(500);
+        var routerEndpoint = _configuration["KoreBridge:RouterEndpoint"]
+            ?? Environment.GetEnvironmentVariable("KOREROUTER_ENDPOINT")
+            ?? "http://korerouter.korenet.svc:80";
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient(nameof(CrossChainOrchestrationService));
+            using var health = await client.GetAsync($"{routerEndpoint.TrimEnd('/')}/health", ct);
+            if (health.IsSuccessStatusCode)
+            {
+                routeHops.Insert(1, "korerouter");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "KoreRouter health probe failed; using default korechain hop");
+        }
 
         await _auditTrail.LogAsync("KoreRouter.Executed", new
         {
             request.KoreId,
+            routerEndpoint,
             optimalRoute = string.Join(" -> ", routeHops),
             estimatedGas,
             estimatedTime
@@ -568,6 +611,43 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         }
 
         var gasPrice = GetGasPriceForChain(request.SourceChain);
+        double exchangeRate = 0.0;
+        var priceFeedSource = oracleEndpoint;
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient(nameof(CrossChainOrchestrationService));
+            var from = Uri.EscapeDataString(request.Currency ?? "USD");
+            var fxUrl = $"{oracleEndpoint.TrimEnd('/')}/api/v1/fx/rate?from={from}&to=USD";
+            using var response = await client.GetAsync(fxUrl, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+                var root = doc.RootElement;
+                exchangeRate = ReadJsonDecimal(root, "rate", "exchange_rate", "exchangeRate");
+                if (exchangeRate > 0)
+                {
+                    await _auditTrail.LogAsync("Oracle.FxRateResolved", new
+                    {
+                        request.KoreId,
+                        request.Currency,
+                        exchangeRate,
+                        oracleEndpoint
+                    });
+
+                    return new OracleResult(
+                        Success: true,
+                        ExchangeRate: exchangeRate,
+                        GasPrice: gasPrice,
+                        PriceFeedSource: priceFeedSource,
+                        Timestamp: DateTimeOffset.UtcNow);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "KoreOracle FX fetch failed for KoreId {KoreId}", request.KoreId);
+        }
 
         await _auditTrail.LogAsync("Oracle.EndpointResolved", new
         {
@@ -575,15 +655,35 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             request.Currency,
             oracleEndpoint,
             gasPrice,
-            note = "Real oracle HTTP fetch is implemented in PR-8 relayer; endpoint resolved here for audit trail"
+            exchangeRate,
+            note = "Oracle reachable but FX rate unavailable"
         });
 
         return new OracleResult(
             Success: false,
-            ExchangeRate: 0.0,
+            ExchangeRate: exchangeRate,
             GasPrice: gasPrice,
-            PriceFeedSource: oracleEndpoint,
+            PriceFeedSource: priceFeedSource,
             Timestamp: DateTimeOffset.UtcNow);
+    }
+
+    private static double ReadJsonDecimal(JsonElement root, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            if (root.TryGetProperty(name, out var el))
+            {
+                if (el.ValueKind == JsonValueKind.String && double.TryParse(el.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+                {
+                    return parsed;
+                }
+                if (el.TryGetDouble(out var d))
+                {
+                    return d;
+                }
+            }
+        }
+        return 0.0;
     }
 
     /// <summary>
