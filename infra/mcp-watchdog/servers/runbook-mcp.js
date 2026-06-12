@@ -42,6 +42,23 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
   { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
+  {
+    id:'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612',
+    name:'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',
+    description:'Bridge 10,000 KUSD from KoreSafe wallet (KoreChain) to Ethereum USDC via KoreBridge+Omega777 full sovereign stack, then T+0 atomic swap to ETH or WBTC on Ethereum mainnet',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-KORESAFE-KUSD10K-ETH-T0',
+    scriptPath:'runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py',
+    parametersSchema: {
+      type:'object',
+      required:['swap_target'],
+      properties: {
+        swap_target: { type:'string', enum:['ETH','WBTC'], description:'Receive asset on Ethereum after USDC bridge' },
+        dry_run: { type:'boolean', description:'Seal payloads without submitting bridge/swap calls', default:false },
+      },
+    },
+  },
   { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
   { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
   { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
