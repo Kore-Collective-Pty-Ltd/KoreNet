@@ -38,14 +38,14 @@ metadata:
     app.kubernetes.io/name: korenet-comms-pnr
     app.kubernetes.io/part-of: korenet
   annotations:
-    korenet.cloud/upstream: korenet/korenet-akskoreneet-korenet-api
+    korenet.cloud/upstream: korenet/koreops-pnr
     korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
 spec:
   type: ExternalName
-  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
+  externalName: koreops-pnr.korenet.svc.cluster.local
   ports:
     - name: http
-      port: 8080
+      port: 80
       protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
@@ -175,4 +175,4 @@ spec:
               service:
                 name: korenet-comms-pnr
                 port:
-                  number: 8080
+                  number: 80
