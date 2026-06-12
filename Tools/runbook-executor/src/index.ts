@@ -59,6 +59,8 @@ const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRI
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
+const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
+  'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -328,6 +330,41 @@ function dispatchKorenetGoLiveProdRunbook(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchKoresafeKusd10kEthUsdcSwapT0Runbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'runbooks',
+    'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py'
+  );
+
+  const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
     },
   });
 
@@ -1216,6 +1253,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
+  {
+    runbookId: KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID,
+    title: 'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_20260612',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -1519,6 +1567,25 @@ function createMcpServer(): McpServer {
               scriptPath: 'runbooks/RB-STRIPE-CARD-ISSUING-001.py',
               requiredParams: ['cardholder_name', 'cardholder_email'],
               keyVaultSecret: 'koreconfigsa/STRIPE-SECRET-KEY (via STRIPE_ISSUING_SECRET_KEY env var)',
+            },
+            {
+              runbookId: KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID,
+              title: 'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py',
+              requiredParams: ['swap_target'],
+              optionalParams: ['dry_run'],
+              risk: 'CRITICAL',
+              sovereignProtocols: [
+                'Omega-Ultra-Apex-Sovereign',
+                'Omega777',
+                'Godmode',
+                'Eternal',
+                'Life-Omega-Ultra-Apex-Sovereign',
+                'Supreme-Satoshi-Omega-Ultra-Apex-Sovereign',
+                'Genesis',
+              ],
             },
             ...GODMODE_EXECUTABLE_RUNBOOKS.map((runbook) => ({
               runbookId: runbook.runbookId,
@@ -2171,6 +2238,43 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${STRIPE_CARD_ISSUING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify STRIPE_ISSUING_SECRET_KEY env var is set from Key Vault koreconfigsa/STRIPE-SECRET-KEY ` +
             `and that PNR is Armed. Review script stderr for details.`
+        );
+      }
+    } else if (runbookId === KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID) {
+      const swapTarget = parameters['swap_target'] ?? parameters['swapTarget'];
+      if (typeof swapTarget !== 'string' || !['ETH', 'WBTC'].includes(swapTarget.toUpperCase())) {
+        throw new Error(
+          `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} requires parameters.swap_target = ETH or WBTC`
+        );
+      }
+
+      const dispatched = dispatchKoresafeKusd10kEthUsdcSwapT0Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify PNR Armed, KoreBridge/Omega777 reachability, and swap_target (ETH|WBTC). ` +
+            `Review script stderr for details.`
         );
       }
     } else {
