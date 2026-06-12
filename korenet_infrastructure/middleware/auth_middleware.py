@@ -60,6 +60,7 @@ PUBLIC_PREFIXES = (
     "/api/onboard",
     "/api/intake",
     "/api/open-banking",
+    "/api/v1/open-banking",
     "/api/VaultPairing",
     "/api/v1/sovereign/stack",
     "/api/v1/admin/treasury",
