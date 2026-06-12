@@ -2411,6 +2411,22 @@ def create_app(
     bind_uetr_auth_dependency(auth_mw.require_auth)
     app.include_router(uetr_search_router)
 
+    # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
+    from korenet_infrastructure.api.bank_documentation_router import (
+        bank_docs_internal_router,
+        bank_documentation_router,
+        bind_bank_documentation_auth,
+        payment_documentation_router,
+    )
+
+    bind_bank_documentation_auth(auth_mw.require_auth)
+    app.include_router(bank_documentation_router)
+    app.include_router(
+        payment_documentation_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(bank_docs_internal_router)
+
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
         virtual_card_readiness_router,

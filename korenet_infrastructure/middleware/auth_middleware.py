@@ -169,8 +169,10 @@ class AuthMiddleware:
             except AuthenticationError as e:
                 raise HTTPException(status_code=401, detail=str(e))
 
-        # Check LICK HMAC-SHA256 signature
-        lick_sig = request.headers.get("x-lick-sig", "")
+        # Check LICK HMAC-SHA256 signature (x-lick-sig and legacy x-lick-signature)
+        lick_sig = request.headers.get("x-lick-sig", "") or request.headers.get(
+            "x-lick-signature", ""
+        )
         lick_ts = request.headers.get("x-lick-ts", "")
         if lick_sig and lick_ts:
             lick_key = _get_lick_key_bytes()
