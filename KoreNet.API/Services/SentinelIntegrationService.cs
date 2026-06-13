@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _logger = logger;
 
-            _baseUrl = _configuration["SentinelServices:BaseUrl"] ?? "https://sentinelapi.korenet.cloud";
+            _baseUrl = _configuration["SentinelServices:BaseUrl"] ?? "https://sentinel-api.korenet.cloud";
             _timeout = _configuration.GetValue<int>("SentinelServices:Timeout", 30);
             _retryAttempts = _configuration.GetValue<int>("SentinelServices:RetryAttempts", 3);
 
