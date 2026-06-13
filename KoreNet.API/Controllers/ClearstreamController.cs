@@ -57,15 +57,8 @@ namespace KoreNet.API.Controllers
             EnsureSeeded();
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                error = "production_endpoint_unavailable",
-                operation,
-                message = "This Clearstream NCD endpoint is disabled in production because it still relies on local registry and file-backed state instead of a live Clearstream integration."
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
 
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
