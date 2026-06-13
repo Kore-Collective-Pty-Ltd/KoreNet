@@ -63,6 +63,7 @@ from identifier_registry import (  # noqa: E402
     validate_isin_format,
 )
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
+from forensic_pack import generate_forensic_pack  # noqa: E402
 from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
@@ -2688,7 +2689,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .act-btn:hover{border-color:#ffd700;color:#ffd700}
 .act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent;padding:2px 9px}
 .act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(255,215,0,.25)}
-.act-grid{display:grid;grid-template-columns:repeat(4,auto);gap:3px;align-items:start}
+.act-grid{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:4px 0}
 .empty-registry{text-align:center;padding:60px;color:#484f58;font-size:14px}
 .empty-registry .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;display:block}
 .type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;background:#1b4332;color:#3fb950}
@@ -3294,9 +3295,11 @@ async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
-    var resp = await fetch('/api/instruments');
+    var url = '/api/instruments' + (window._showArchive ? '?include_archived=true' : '');
+    var resp = await fetch(url);
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
+    }
     }
     var data = await resp.json();
     if (data.error) {
@@ -3487,6 +3490,12 @@ function renderRegistry(instruments) {
   }
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var visibleGrouped = {};
+  instruments = instruments.filter(function(m) {
+    if ((m.status || '').toUpperCase() === 'HIDDEN') return false;
+    var amt = parseFloat(m.amount || m.face_value || 0);
+    if (amt <= 1 && !['THREE_D_SECURE','CRYPTO_TOKEN_ERC-20','DIGITAL_ASSET','BRIDGE_TOKEN'].includes(m.instrument_type)) return false;
+    return true;
+  });
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
     if (!visibleGrouped[t]) visibleGrouped[t] = [];
@@ -3500,7 +3509,7 @@ function renderRegistry(instruments) {
     var label = _instrTypeLabels[type] || type;
     var badge = _instrBadge[type] || '';
     html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
-    html += '<table class="reg-table data-grid"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+    html += '<table class="reg-table data-grid"><thead><tr><th>KoreID</th><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th></tr></thead><tbody>';
     var displayItems = items.slice().reverse();
     displayItems.forEach(function(m) {
       var del = m.delivery_method || 'SWIFT';
@@ -3547,7 +3556,7 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
         + '<td><span class="delivery-badge">' + escHtml(del) + '</span>' + settleBadge + '</td>'
-        + '<td style="white-space:nowrap"><div class="act-grid">'
+        + '</tr><tr><td colspan="8" style="padding:4px 8px 12px;border-bottom:1px solid #21262d"><div class="act-grid">'
         + dlBtn
         + verifyBtn
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
@@ -3571,6 +3580,10 @@ function renderRegistry(instruments) {
         + (!m.identifiers_locked
           ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
           : '')
+        + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report \u2014 full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
+        + (!m._is_archived
+          ? '<button class="act-btn" style="border-color:#8b949e;color:#8b949e" title="Archive \u2014 hide from default register view"' + _regOnclick('archiveInstrument', eid) + '>&#128451; Archive</button>'
+          : '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" title="Unarchive \u2014 restore to active register"' + _regOnclick('unarchiveInstrument', eid) + '>&#8617; Unarchive</button>')
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
@@ -4043,20 +4056,44 @@ async function saveInstrument() {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'SAVE CHANGES'; }
   }
 }
+async function forensicReport(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Generate Inspector Gadget Forensic Report for "' + ncdId + '"?\\n\\nThis produces a comprehensive PDF with:\\n- Full audit trail (all views, edits, actions)\\n- Who accessed or modified the instrument\\n- Timeline of all state changes\\n- Anomaly detection (unusual patterns, illicit behaviour flags)\\n- Notable actions and approvals\\n- Digital signatures and LICK anchoring')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/forensic-report', { method: 'POST' });
+    var result = await resp.json();
+    if (result.success && (result.pdf_path || result.download_url)) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.pdf_path || result.download_url);
+    } else {
+      alert('Forensic report failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Error generating forensic report: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\uD83D\uDD0D Forensic'; }
+  }
+}
 async function regeneratePack(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   if (!confirm('Regenerate document pack for "' + ncdId + '"?\\n\\nThis will rebuild the PDF pack with corrected labels.')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
     var result = await resp.json();
-    if (result.success) {
-      alert('Pack regenerated successfully.\\nNew file: ' + (result.final_pack_pdf || result.zip_filename || ''));
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
       loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
     }
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regen'; }
   }
 }
 function instrumentDeletable(m) {
@@ -4497,12 +4534,47 @@ async function loadDraft() {
     alert('Local draft loaded.');
   } catch(e) { alert('Failed to load draft: ' + e.message); }
 }
+
+var _showArchive = false;
+function toggleArchiveView() {
+  _showArchive = !_showArchive;
+  var btn = document.getElementById('archive-toggle-btn');
+  if (btn) {
+    btn.innerHTML = _showArchive ? '&#8617; Hide Archive' : '&#128451; Show Archive';
+    btn.style.borderColor = _showArchive ? '#58a6ff' : '#30363d';
+    btn.style.color = _showArchive ? '#58a6ff' : '';
+  }
+  _registryLoaded = false;
+  loadRegistry();
+}
+async function archiveInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Archive instrument ' + ncdId + '? It will be hidden from the default register view.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/archive', {method: 'POST', headers: {'Content-Type': 'application/json'}});
+    var result = await resp.json();
+    if (result.success) { _registryLoaded = false; loadRegistry(); }
+    else alert('Archive failed: ' + (result.error || 'Unknown error'));
+  } catch(err) { alert('Archive failed: ' + err.message); }
+}
+async function unarchiveInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/unarchive', {method: 'POST', headers: {'Content-Type': 'application/json'}});
+    var result = await resp.json();
+    if (result.success) { _registryLoaded = false; loadRegistry(); }
+    else alert('Unarchive failed: ' + (result.error || 'Unknown error'));
+  } catch(err) { alert('Unarchive failed: ' + err.message); }
+}
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
-    <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#30363d">&#128451; Show Archive</button>
+      <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+    </div>
   </div>
   <div style="margin-bottom:16px">
     <input type="text" id="registry-search" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
@@ -4872,6 +4944,212 @@ def api_reissue_instrument(ncd_id):
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+def _gather_audit_for(ref_values: list) -> list:
+    """Read the immutable JSONL audit log and return entries that reference any of
+    the supplied identifiers (ncd_id, isin, instrument_kore_id, etc.)."""
+    refs = {str(r).strip().lower() for r in ref_values if r}
+    entries: list = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    blob = json.dumps(rec, default=str).lower()
+                    if any(ref in blob for ref in refs):
+                        entries.append(rec)
+    except Exception as exc:
+        logging.warning("audit gather failed: %s", exc)
+    return entries
+
+
+def _email_forensic_report(instrument: dict, result: dict) -> bool:
+    """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
+    try:
+        recipient = (
+            instrument.get("compliance_email")
+            or os.environ.get("FORENSIC_REPORT_RECIPIENT")
+            or "compliance@korenet.cloud"
+        )
+        import base64 as _b64
+
+        with open(result["pdf_path"], "rb") as fh:
+            content_b64 = _b64.b64encode(fh.read()).decode("ascii")
+        subject = (
+            f"[{result['severity']}] Forensic Report {result['report_id']} — "
+            f"{instrument.get('ncd_id', '')}"
+        )
+        body_html = (
+            f"<p>Inspector Gadget has generated a sovereign forensic investigation "
+            f"pack for instrument <b>{instrument.get('ncd_id','')}</b>.</p>"
+            f"<ul><li>Severity: <b>{result['severity']}</b></li>"
+            f"<li>Illicit/irregular events: {result['illicit_total']}</li>"
+            f"<li>Events examined: {result['total_events']}</li>"
+            f"<li>Docket: {result['docket_no']}</li>"
+            f"<li>Criminal docket: {result['criminal_docket_no']}</li></ul>"
+            f"<p>The full report is attached. Classification: CONFIDENTIAL — "
+            f"PROSECUTABLE EVIDENCE.</p>"
+        )
+        payload = {
+            "message": {
+                "subject": subject,
+                "body": {"contentType": "HTML", "content": body_html},
+                "toRecipients": [{"emailAddress": {"address": recipient}}],
+                "attachments": [
+                    {
+                        "@odata.type": "#microsoft.graph.fileAttachment",
+                        "name": result["pdf_filename"],
+                        "contentType": "application/pdf",
+                        "contentBytes": content_b64,
+                    }
+                ],
+            },
+            "saveToSentItems": True,
+        }
+        resp = _ncd_graph_post(f"/users/{_MAIL_SENDER_UPN}/sendMail", payload)
+        ok = not (resp.get("error") and resp.get("error") not in ("ok", True))
+        _audit_log(
+            "FORENSIC_REPORT_EMAILED",
+            _MAIL_SENDER_UPN,
+            {"report_id": result["report_id"], "recipient": recipient, "ok": ok},
+        )
+        return ok
+    except Exception as exc:
+        logging.warning("forensic email failed: %s", exc)
+        return False
+
+
+@app.route("/api/instruments/<ncd_id>/forensic-report", methods=["POST"])
+def api_forensic_report(ncd_id):
+    """Inspector Gadget forensic investigation pack for an NCD instrument.
+
+    Performs a granular downstream + upstream forensic sweep, identifies every
+    actor/login, assembles dockets, charge sheets, cease & desist, option to
+    recall, criminal dockets and a draft court order on KoreNation branding,
+    then queues + emails the report and returns it for immediate download.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    try:
+        isin = instrument.get("isin", "")
+        amount = float(instrument.get("amount", 0) or 0)
+        currency = instrument.get("currency", "USD")
+        audit_entries = _gather_audit_for(
+            [
+                ncd_id,
+                isin,
+                instrument.get("instrument_kore_id"),
+                instrument.get("cusip"),
+                instrument.get("uetr"),
+            ]
+        )
+        out_dir = os.path.join(
+            _PACKS_DIR,
+            f"ncd_pack_forensic_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}",
+        )
+        ctx = {
+            "output_dir": out_dir,
+            "entity_type": "instrument",
+            "entity_id": ncd_id,
+            "entity_label": instrument.get("bank_name")
+            or instrument.get("issuer_name")
+            or ncd_id,
+            "subject": {
+                k: instrument.get(k)
+                for k in (
+                    "ncd_id", "instrument_kore_id", "isin", "cusip", "uetr",
+                    "bank_name", "issuer_name", "swift_code", "currency", "amount",
+                    "coupon_rate", "issue_date", "maturity_date", "status",
+                    "beneficiary_name", "delivery_method", "sovereign_certified",
+                )
+                if instrument.get(k) is not None
+            },
+            "audit_entries": audit_entries,
+            "actor_directory": {},
+            "crest_path": CREST_PATH,
+            "seal_path": SEAL_PATH,
+            "omega": _omega_stamp(ncd_id, amount, currency, isin),
+            "frameworks": OMEGA777_FRAMEWORKS,
+            "tier_label": build_instrument_sovereign_envelope().get(
+                "sovereign_tier_label", ""
+            ),
+            "base_url": os.environ.get(
+                "NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"
+            ),
+        }
+        # Chunked processing for banks with large audit trails (ABSA, FNB)
+        _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
+        bank_lower = (instrument.get("bank_name") or "").lower()
+        if any(b in bank_lower for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+            # Process in chunks to avoid memory/timeout issues
+            ctx["chunked"] = True
+            ctx["chunk_size"] = 100
+            logging.info("forensic: using chunked processing for %s (%d entries)", bank_lower, len(audit_entries))
+
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(generate_forensic_pack, ctx)
+            try:
+                result = future.result(timeout=60)
+            except concurrent.futures.TimeoutError:
+                future.cancel()
+                raise TimeoutError("Forensic pack generation exceeded 60s")
+
+        _audit_log(
+            "FORENSIC_REPORT_GENERATED",
+            "inspector-gadget",
+            {
+                "ncd_id": ncd_id,
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "forensic_hash": result["forensic_hash"],
+            },
+        )
+        _publish_event(
+            "FORENSIC_REPORT_GENERATED",
+            {
+                "ncd_id": ncd_id,
+                "instrument_kore_id": instrument.get("instrument_kore_id"),
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+            },
+        )
+
+        email_status = _email_forensic_report(instrument, result)
+
+        return jsonify(
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "pdf_path": result["pdf_filename"],
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "total_events": result["total_events"],
+                "docket_no": result["docket_no"],
+                "criminal_docket_no": result["criminal_docket_no"],
+                "court_order_no": result["court_order_no"],
+                "emailed": email_status,
+            }
+        )
+    except TimeoutError:
+        logging.error("forensic report TIMEOUT for %s (>60s)", ncd_id)
+        return jsonify({"success": False, "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing."}), 504
+    except Exception as e:
+        logging.exception("forensic report failed for %s", ncd_id)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/upload-cis", methods=["POST"])
 def api_upload_cis():
     try:
@@ -5116,11 +5394,22 @@ def api_internal_migration_run():
 
 @app.route("/api/instruments")
 def api_instruments():
+    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
     with _registry_lock:
         instruments = _load_registry()
+    from datetime import date as _date
+    today = _date.today().isoformat()
     enriched = []
     for inst in instruments:
         row = dict(inst)
+        status = (inst.get("status") or "ACTIVE").upper()
+        mat = inst.get("maturity_date") or ""
+        is_archived = bool(inst.get("is_archived"))
+        is_expired = bool(mat and mat < today)
+        is_matured = status in ("MATURED", "CANCELLED")
+        row["_is_archived"] = is_archived or is_expired or is_matured
+        if not include_archived and row["_is_archived"]:
+            continue
         ok, _reason = _instrument_deletable(inst)
         row["deletable"] = ok
         populate_anna_fields(row, portal_base_url=_PORTAL_BASE_URL)
@@ -5132,6 +5421,36 @@ def api_instruments():
             "instruments": enriched,
         }
     )
+
+
+@app.route("/api/instruments/<ncd_id>/archive", methods=["POST"])
+def api_archive_instrument(ncd_id):
+    """Archive an instrument (hides it from the default register view)."""
+    with _registry_lock:
+        instruments = _load_registry()
+        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not target:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        if target.get("identifiers_locked") and (target.get("status") or "").upper() == "CERTIFIED":
+            return jsonify({"success": False, "error": "Certified locked instruments cannot be archived"}), 403
+        target["is_archived"] = True
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_ARCHIVED", {"ncd_id": ncd_id})
+    return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
+
+
+@app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
+def api_unarchive_instrument(ncd_id):
+    """Restore an archived instrument to the active register."""
+    with _registry_lock:
+        instruments = _load_registry()
+        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+        if not target:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        target["is_archived"] = False
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_UNARCHIVED", {"ncd_id": ncd_id})
+    return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": False})
 
 
 @app.route("/api/instruments/by-kore-id/<path:kore_id>")
@@ -5374,9 +5693,11 @@ def api_cancel_instrument(ncd_id):
 
 @app.route("/registry/<path:ncd_id>")
 def public_registry_lookup(ncd_id):
-    """Public instrument lookup â€” used by Euroclear/Bloomberg/Clearstream for verification."""
+    """Public instrument lookup - used by Euroclear/Bloomberg/Clearstream for verification."""
     with _registry_lock:
         instruments = _load_registry()
+    from datetime import date as _date
+    today = _date.today().isoformat()
     search_key = ncd_id.strip()
     for inst in instruments:
         if (
@@ -5387,15 +5708,20 @@ def public_registry_lookup(ncd_id):
             or (inst.get("escrow_id") or "") == search_key
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
+            # Archived, cancelled, or matured instruments are not exposed publicly
+            inst_status = (inst.get("status") or "ACTIVE").upper()
+            mat = inst.get("maturity_date") or ""
+            if inst.get("is_archived") or inst_status == "CANCELLED" or (mat and mat < today):
+                return (
+                    jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found in public registry"}),
+                    404,
+                )
             safe = {
                 k: v
                 for k, v in inst.items()
                 if k not in ("zip_filename", "final_pack_pdf")
             }
-            inst_status = inst.get("status", "ACTIVE")
-            pub_status = (
-                "CANCELLED" if inst_status == "CANCELLED" else "REGISTERED_AND_ACTIVE"
-            )
+            pub_status = "REGISTERED_AND_ACTIVE"
             return jsonify({"found": True, "status": pub_status, "instrument": safe})
     return (
         jsonify(

@@ -132,6 +132,8 @@ def _iter_foundation_targets(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
         currency = (bank.get("currency") or "USD").upper()
         iban = str(bank.get("iban", "")).replace(" ", "").upper()
         delivery_channel = str(bank.get("delivery_channel", "")).upper()
+        institution_context = str(bank.get("institution_context", "")).strip()
+        beneficiary_name = str(bank.get("beneficiary_name", "")).strip()
         if not delivery_channel and iban:
             delivery_channel = "IBAN_AMD"
         beneficiary = iban or f"KORE-4ONE7-INFINITY-{swift[:8]}-001"
@@ -143,6 +145,8 @@ def _iter_foundation_targets(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "receiver_bic": swift,
                 "beneficiary_account": beneficiary,
                 "beneficiary_iban": iban,
+                "beneficiary_name": beneficiary_name,
+                "institution_context": institution_context,
                 "delivery_channel": delivery_channel,
                 "sender_bic": sender_bic,
                 "sender_account": sender_account,
@@ -223,6 +227,10 @@ def _process_one_foundation_target(
     if target.get("delivery_channel") == "IBAN_AMD":
         payload["deliveryChannel"] = "IBAN_AMD"
         payload["beneficiaryIban"] = target.get("beneficiary_iban") or target["beneficiary_account"]
+    if target.get("beneficiary_name"):
+        payload["beneficiaryName"] = target["beneficiary_name"]
+    if target.get("institution_context"):
+        payload["institutionContext"] = target["institution_context"]
     row: Dict[str, Any] = {
         "account_key": target["account_key"],
         "label": target["label"],

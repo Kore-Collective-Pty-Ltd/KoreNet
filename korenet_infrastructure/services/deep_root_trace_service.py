@@ -20,6 +20,21 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.services.bank_brand_profiles import resolve_bank_profile
+from korenet_infrastructure.services.payment_settlement_policy import (
+    CHARGES_BEARER,
+    CHARGES_CODE,
+    CHARGES_DESCRIPTION,
+    MT103_DOCUMENT_TYPE,
+    MT202_COV_DOCUMENT_TYPE,
+    PACS008_DOCUMENT_TYPE,
+    PACS009_COV_DOCUMENT_TYPE,
+    SETTLEMENT_MODE,
+    SETTLEMENT_NATURE,
+    payment_execution_dates,
+    validate_customer_facing_text,
+)
+
 logger = logging.getLogger(__name__)
 
 DEEP_ROOT_TRACE_VERSION = "7.7.7"
@@ -279,17 +294,27 @@ def generate_bank_issued_txt_mt103(
     beneficiary_name: str,
     beneficiary_bic: str,
     beneficiary_account: str,
+    issuing_bank: str = "Investec Bank Limited",
+    issuing_bic: str = INVESTEC_BIC,
+    issuing_branch: str = INVESTEC_BRANCH,
+    footer_line: str = "Authorised Financial Services Provider (FSP 587)",
+    registration_number: str = "1969/004763/06",
+    value_date: Optional[str] = None,
+    execution_date: Optional[str] = None,
+    charges_code: str = CHARGES_CODE,
 ) -> str:
     """Generate a bank-issued MT103 TXT confirmation."""
     now = datetime.now(timezone.utc)
+    dates = payment_execution_dates(value_date=value_date, execution_date=execution_date)
+    bank_upper = issuing_bank.upper()
     return f"""================================================================================
-INVESTEC BANK LIMITED — MT103 SINGLE CUSTOMER CREDIT TRANSFER
+{bank_upper} — {MT103_DOCUMENT_TYPE.upper()}
 Bank-Issued Confirmation Document
 ================================================================================
-Document Type:        MT103 — Single Customer Credit Transfer
-Issuing Bank:         Investec Bank Limited
-BIC:                  {INVESTEC_BIC}
-Branch Code:          {INVESTEC_BRANCH}
+Document Type:        {MT103_DOCUMENT_TYPE}
+Issuing Bank:         {issuing_bank}
+BIC:                  {issuing_bic}
+Branch Code:          {issuing_branch}
 Date/Time Generated:  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
 ================================================================================
 
@@ -299,7 +324,10 @@ Payment ID:           {payment_id}
 KoreID:               {kore_id}
 UETR:                 {uetr}
 Amount:               {currency} {amount:,.2f}
-Value Date:           {now.strftime('%Y-%m-%d')}
+Value Date:           {dates['valueDate']}
+Execution Date:       {dates['executionDate']}
+Charges (F71A):       {charges_code} - {CHARGES_BEARER} pays all charges
+Charges Detail:       {CHARGES_DESCRIPTION}
 
 SENDER DETAILS
 --------------
@@ -318,15 +346,17 @@ SETTLEMENT DETAILS
 Settlement Method:    RTGS (Real-Time Gross Settlement)
 Settlement Status:    SETTLED — T+0
 Compliance Status:    CLEARED — AML/CFT Screening Passed
+Settlement Nature:    {SETTLEMENT_NATURE} — FULLY COMPENSATED
+Settlement Mode:      {SETTLEMENT_MODE}
 LICK Signature:       {_lick_hash(f'{payment_id}:{uetr}:MT103')}
 
 ================================================================================
-This document is bank-issued by Investec Bank Limited and constitutes
-official confirmation of the above transaction. LICK-signed and
-blockchain-anchored for immutable verification.
+This document is bank-issued by {issuing_bank} and constitutes
+official confirmation of the above cash settlement (fully compensated).
+LICK-signed and blockchain-anchored for immutable verification.
 
-Investec Bank Limited | Reg No. 1969/004763/06
-Authorised Financial Services Provider (FSP 587)
+{issuing_bank} | Reg No. {registration_number}
+{footer_line}
 ================================================================================
 """
 
@@ -344,10 +374,10 @@ def generate_bank_issued_txt_pacs008(
     """Generate a bank-issued pacs.008 TXT confirmation."""
     now = datetime.now(timezone.utc)
     return f"""================================================================================
-INVESTEC BANK LIMITED — pacs.008 FIToFICustomerCreditTransfer
+INVESTEC BANK LIMITED — pacs.008 Cash Settlement (Fully Compensated)
 Bank-Issued ISO 20022 Confirmation
 ================================================================================
-Document Type:        pacs.008.001.08 — FI to FI Customer Credit Transfer
+Document Type:        {PACS008_DOCUMENT_TYPE}
 Issuing Bank:         Investec Bank Limited
 BIC:                  {INVESTEC_BIC}
 Date/Time Generated:  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -363,7 +393,7 @@ Amount:               {currency} {amount:,.2f}
 Instructing Agent:    {sender_bic}
 Instructed Agent:     {beneficiary_bic}
 Settlement Method:    CLRG (Clearing)
-Credit/Debit:         CRDT
+Settlement Mode:      {SETTLEMENT_MODE}
 
 COMPLIANCE
 ----------
@@ -372,7 +402,7 @@ Sanctions Screening:  PASSED
 LICK Hash:            {_lick_hash(f'{payment_id}:{uetr}:PACS008')}
 
 ================================================================================
-Bank-issued ISO 20022 pacs.008 confirmation. LICK-signed.
+Bank-issued ISO 20022 pacs.008 cash settlement confirmation. LICK-signed.
 Investec Bank Limited | Reg No. 1969/004763/06
 ================================================================================
 """
@@ -396,7 +426,7 @@ def generate_bank_issued_txt_mt202cov(
 INVESTEC BANK LIMITED — MT202 COV GENERAL FINANCIAL INSTITUTION TRANSFER
 Bank-Issued Cover Payment Confirmation
 ================================================================================
-Document Type:        MT202 COV — Cover Payment (Financial Institution Transfer)
+Document Type:        {MT202_COV_DOCUMENT_TYPE}
 Issuing Bank:         Investec Bank Limited
 BIC:                  {INVESTEC_BIC}
 Date/Time Generated:  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -426,7 +456,7 @@ LICK Signature:       {_lick_hash(f'{payment_id}:{uetr}:MT202COV')}
 
 ================================================================================
 Bank-issued MT202 COV cover payment confirmation. This cover leg
-carries the same UETR as the underlying customer credit transfer
+carries the same UETR as the underlying customer cash settlement (fully compensated)
 per SWIFT gpi rules. LICK-signed and blockchain-anchored.
 
 Investec Bank Limited | Reg No. 1969/004763/06
@@ -448,10 +478,10 @@ def generate_bank_issued_txt_pacs009cov(
     """Generate a bank-issued pacs.009 COV TXT confirmation."""
     now = datetime.now(timezone.utc)
     return f"""================================================================================
-INVESTEC BANK LIMITED — pacs.009 COV FIToFI Financial Institution Credit Transfer
+INVESTEC BANK LIMITED — pacs.009 COV Cash Cover (Fully Compensated)
 Bank-Issued ISO 20022 Cover Payment Confirmation
 ================================================================================
-Document Type:        pacs.009.001.08 COV — FI to FI Cover Payment
+Document Type:        {PACS009_COV_DOCUMENT_TYPE}
 Issuing Bank:         Investec Bank Limited
 BIC:                  {INVESTEC_BIC}
 Date/Time Generated:  {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
@@ -517,9 +547,10 @@ Settlement Hash:      {_lick_hash(f'{payment_id}:{uetr}:SETTLEMENT')}
 Blockchain Anchor:    ANCHORED — KoreLedger Block #{abs(hash(uetr)) % 999999:06d}
 
 ================================================================================
-This settlement confirmation is final and irrevocable. Funds have been
-credited to the beneficiary account through real-time gross settlement.
+This settlement confirmation is final and irrevocable. Cash funds have been
+posted to the beneficiary account — fully compensated — through real-time gross settlement.
 LICK-signed and blockchain-anchored for immutable verification.
+Settlement Nature:    {SETTLEMENT_NATURE} — FULLY COMPENSATED
 
 Investec Bank Limited | Reg No. 1969/004763/06
 ================================================================================
@@ -714,8 +745,8 @@ REQUIRED SIGNERS
 
 CONTENTS
 --------
-  - MT103 Single Customer Credit Transfer
-  - pacs.008 FIToFICustomerCreditTransfer
+  - MT103 Single Customer Cash Transfer (Fully Compensated)
+  - pacs.008 Cash Settlement (Fully Compensated)
   - MT202 COV General Financial Institution Transfer (if cover leg)
   - pacs.009 COV FIToFI Cover Payment (if cover leg)
   - Settlement Confirmation
@@ -748,6 +779,7 @@ def build_payment_zip(
     nostro_account: str = "INVESTEC-NOSTRO-MARJORIE-20B",
     cover_reference: str = "",
     include_cov202: bool = False,
+    bank_brand: Optional[str] = None,
 ) -> bytes:
     """Build a ZIP archive containing all bank-issued TXT documents for a payment.
 
@@ -755,6 +787,8 @@ def build_payment_zip(
     """
     if not cover_reference:
         cover_reference = f"COV29B-{uetr[:8]}"
+
+    profile = resolve_bank_profile(bank_brand) if bank_brand else None
 
     trace_entries = generate_deep_root_trace(
         payment_id=payment_id,
@@ -772,19 +806,30 @@ def build_payment_zip(
 
     documents: Dict[str, str] = {}
 
-    documents[f"{payment_id}_MT103_confirmation.txt"] = generate_bank_issued_txt_mt103(
-        payment_id=payment_id,
-        uetr=uetr,
-        kore_id=kore_id,
-        amount=amount,
-        currency=currency,
-        sender_name=sender_name,
-        sender_bic=sender_bic,
-        sender_account=sender_account,
-        beneficiary_name=beneficiary_name,
-        beneficiary_bic=beneficiary_bic,
-        beneficiary_account=beneficiary_account,
-    )
+    mt103_kwargs: Dict[str, Any] = {
+        "payment_id": payment_id,
+        "uetr": uetr,
+        "kore_id": kore_id,
+        "amount": amount,
+        "currency": currency,
+        "sender_name": sender_name,
+        "sender_bic": sender_bic,
+        "sender_account": sender_account,
+        "beneficiary_name": beneficiary_name,
+        "beneficiary_bic": beneficiary_bic,
+        "beneficiary_account": beneficiary_account,
+    }
+    if profile is not None:
+        mt103_kwargs.update(
+            {
+                "issuing_bank": profile.legal_name,
+                "issuing_bic": profile.bic,
+                "issuing_branch": profile.branch,
+                "footer_line": profile.footer_line,
+                "registration_number": profile.registration_number,
+            }
+        )
+    documents[f"{payment_id}_MT103_confirmation.txt"] = generate_bank_issued_txt_mt103(**mt103_kwargs)
 
     documents[f"{payment_id}_pacs008_confirmation.txt"] = (
         generate_bank_issued_txt_pacs008(
@@ -885,7 +930,7 @@ def build_payment_zip(
         [
             "",
             f"Archive Hash: {_lick_hash(f'{payment_id}:{uetr}:ZIP_MANIFEST')}",
-            "LICK-signed. Investec Bank Limited.",
+            f"LICK-signed. Cash settlement — fully compensated. Investec Bank Limited.",
         ]
     )
     documents["MANIFEST.txt"] = "\n".join(manifest_lines)

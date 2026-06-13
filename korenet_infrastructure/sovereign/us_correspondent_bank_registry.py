@@ -114,6 +114,23 @@ US_CORRESPONDENT_BANKS: List[UsCorrespondentBankSpec] = [
         treasury_stub=True,
         bic_source="config/banks/wells-fargo.yaml",
     ),
+    UsCorrespondentBankSpec(
+        key="us-bancorp",
+        display_name="US Bancorp",
+        bank_name="US Bank National Association",
+        swift="USBKUS44",
+        slug="us-bancorp",
+        vault_id="USBKUS44_CORRIDOR",
+        pairing_id="PAIR-USBKUS44",
+        pool_id="POOL-USBKUS44",
+        treasury_account="091000022",
+        treasury_account_id="SOV-USBKUS44-091000022",
+        edge_node_id="edge-us-bancorp-eastus",
+        pairing_yaml="config/vaults/us-bancorp-treasury-vault-pairing.yaml",
+        account_profile_yaml="config/accounts/us-bancorp.yaml",
+        treasury_stub=True,
+        bic_source="korenet_infrastructure/sovereign/global_bank_ledger.py; services/bank_us_bancorp_usa.py",
+    ),
 ]
 
 

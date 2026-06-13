@@ -14,7 +14,7 @@ declare -A BUILDS=(
     ["Fabric.Data/Dockerfile"]="korenet/fabric-data"
     ["Dockerfile.korenet-api"]="korenet/korenet-api"
     ["Dockerfile.korenet-integrated"]="korenet/korenet-integrated"
-    
+
     ["KoreRouter.Module/Dockerfile"]="korenet/korerouter"
     ["KorePulse.Module/Dockerfile"]="korenet/korepulse-module"
     ["KoreID.Module/Dockerfile"]="korenet/koreid-module"
@@ -28,28 +28,28 @@ declare -A BUILDS=(
     ["Stablecoin.Module/Dockerfile"]="korenet/stablecoin-module"
     ["BitcoinService.Module/Dockerfile"]="korenet/bitcoin-service"
     ["CryptoHostService.Module/Dockerfile"]="korenet/cryptohost-service"
-    
+
     ["CardProcessor.Module/Dockerfile"]="cardprocessor"
     ["CardTokenVault.Module/Dockerfile"]="cardtokenvault"
     ["PaymentReconciliation.Module/Dockerfile"]="payment-reconciliation"
     ["LiquidityCard.Module/Dockerfile"]="liquiditycard"
     ["OnOffRamp.Module/Dockerfile"]="onofframp"
-    
+
     ["Escrow.Module/Dockerfile"]="escrow"
     ["Morrison.Module/Dockerfile"]="morrison"
     ["Tokenization.Module/Dockerfile"]="tokenization"
     ["KoreSettlement.Module/Dockerfile"]="koresettlement"
     ["FX.Module/Dockerfile"]="fx"
-    
+
     ["UCC.Module/Dockerfile"]="ucc"
     ["ULL.Module/Dockerfile"]="ull"
     ["UFG.Module/Dockerfile"]="ufg"
     ["KCSA.Module/Dockerfile"]="kcsa"
-    
+
     ["GlobalMesh.Dashboard/Dockerfile"]="korenet/globalmesh-dashboard"
     ["Dockerfile.dashboard"]="treasury-dashboard"
     ["treasury-dashboard-build/Dockerfile"]="treasury-dashboard-build"
-    
+
     ["Dockerfile.ledger-watcher"]="korenet/ledger-watcher"
     ["Dockerfile.korevault"]="korevault"
     ["Dockerfile.koreid"]="korenet/koreid"
@@ -57,11 +57,11 @@ declare -A BUILDS=(
     ["Dockerfile.v13"]="korenet/v13api"
     ["v13api/Dockerfile"]="korenet/v13api"
     ["Dockerfile.symbolic"]="symbolic"
-    
+
     ["services/external_integrations/Dockerfile"]="external-integrations"
     ["services/external_integrations/webhooks/Dockerfile"]="webhook-router"
     ["services/external_integrations/vale/Dockerfile"]="vale"
-    
+
     ["charts/korenet-api/Dockerfile"]="korenet-api-chart"
     ["charts/stablecoin-module/Dockerfile"]="stablecoin-chart"
     ["charts/fabric-data/Dockerfile"]="fabric-data-chart"
@@ -74,15 +74,15 @@ declare -A BUILDS=(
     ["charts/korepulse-module/Dockerfile"]="korepulse-chart"
     ["charts/koredoctor-module/Dockerfile"]="korenet/koredoctor"
     ["charts/controlcenter/Dockerfile"]="controlcenter"
-    
+
     ["Infrastructure/koredoctor_bundle/Docker/Dockerfile.health-adapter"]="kore-health-adapter"
     ["Infrastructure/koredoctor_bundle/Docker/Dockerfile.koredoctor"]="koredoctor"
     ["Infrastructure/koredoctor_bundle/Docker/Dockerfile.backlog-healer"]="backlog-healer"
-    
+
     ["KoreNet.Blockchain/server/Dockerfile"]="korechain"
-    
+
     ["KoreNet.StripeWebhook/Dockerfile"]="stripehook"
-    
+
     ["infra/Dockerfile"]="infra"
 )
 
@@ -94,14 +94,19 @@ build_image() {
     local dockerfile_path=$1
     local repo_name=$2
     local full_image="${ACR_NAME}/${repo_name}:${TAG}"
-    local build_context=$(dirname "$dockerfile_path")
-    
+    local build_context
+    build_context=$(dirname "$dockerfile_path")
+
     if [[ "$dockerfile_path" == "Dockerfile"* ]] && [[ ! "$dockerfile_path" =~ "/" ]]; then
         build_context="."
     fi
-    
+
+    if [[ "$dockerfile_path" == "charts/cryptohost-service/Dockerfile" ]]; then
+        build_context="."
+    fi
+
     echo "Building: $full_image from $dockerfile_path (context: $build_context)"
-    
+
     if docker build -f "$REPO_ROOT/$dockerfile_path" -t "$full_image" "$REPO_ROOT/$build_context" 2>&1 | tee "/tmp/build_${repo_name//\//_}.log"; then
         echo "Pushing: $full_image"
         if docker push "$full_image" 2>&1 | tee -a "/tmp/build_${repo_name//\//_}.log"; then
@@ -140,20 +145,20 @@ for ((i=0; i<total_builds; i+=MAX_CONCURRENT)); do
     if ((batch_end > total_builds)); then
         batch_end=$total_builds
     fi
-    
+
     echo "=== BATCH $batch_num: Building images $((batch_start + 1)) to $batch_end of $total_builds ==="
-    
+
     pids=()
     for ((j=batch_start; j<batch_end; j++)); do
         dockerfile="${DOCKERFILE_PATHS[$j]}"
         repo="${REPO_NAMES[$j]}"
-        
+
         build_image "$dockerfile" "$repo" &
         pids+=($!)
-        
+
         sleep 0.5
     done
-    
+
     echo "Waiting for batch $batch_num to complete..."
     for pid in "${pids[@]}"; do
         if wait "$pid"; then
@@ -165,10 +170,10 @@ for ((i=0; i<total_builds; i+=MAX_CONCURRENT)); do
             done
         fi
     done
-    
+
     echo "Batch $batch_num complete. Success: $SUCCESS_COUNT, Failures: $FAILURE_COUNT"
     echo ""
-    
+
     sleep 2
 done
 
