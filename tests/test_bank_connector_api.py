@@ -62,6 +62,21 @@ def test_payments_v1_get_deposit(client: TestClient):
     assert resp.json()["documentType"] == "DEPOSIT_SLIP"
 
 
+def test_bank_connector_get_wire_by_instruction(client: TestClient):
+    resp = client.get(f"/api/bankconnector/payments/v1/{INSTRUCTION_ID}/wire-confirmation")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["success"] is True
+    assert body["documentType"] == "WIRE_CONFIRMATION"
+    assert body["amount"] == 29_900_000.0
+
+
+def test_bank_documentation_readiness(client: TestClient):
+    resp = client.get("/api/bank-documentation/readiness")
+    assert resp.status_code == 200, resp.text
+    assert resp.json().get("ready") is True
+
+
 def test_legacy_bank_doc_aliases(client: TestClient, auth_headers: dict[str, str]):
     resp = client.post("/api/bank-documentation/health")
     assert resp.status_code == 200
