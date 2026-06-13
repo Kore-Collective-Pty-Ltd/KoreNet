@@ -407,8 +407,10 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     {
         var key = _configuration["KoreChain:DeployerPrivateKey"]
             ?? _configuration["Blockchain:KoreChain:DeployerPrivateKey"]
+            ?? _configuration["KoreChain:MonetaryOperatorPrivateKey"]
             ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_KEY")
-            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY");
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY")
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_MONETARY_OPERATOR_PRIVATE_KEY");
         if (string.IsNullOrWhiteSpace(key)
             || key.StartsWith("${", StringComparison.Ordinal)
             || key.StartsWith("#{", StringComparison.Ordinal))

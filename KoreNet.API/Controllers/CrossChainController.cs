@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Services;
 using KoreNet.API.Services.Integration;
 using KoreNet.API.Services.KoreChain;
 
@@ -20,19 +21,22 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IKoreChainCrossChainOrchestrator _orchestrator;
         private readonly IKoreBridgeCrossChainClient _koreBridge;
+        private readonly ICryptoWithdrawalReadinessService _withdrawalReadiness;
 
         public CrossChainController(
             ILogger<CrossChainController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
             IKoreChainCrossChainOrchestrator orchestrator,
-            IKoreBridgeCrossChainClient koreBridge)
+            IKoreBridgeCrossChainClient koreBridge,
+            ICryptoWithdrawalReadinessService withdrawalReadiness)
         {
             _logger = logger;
             _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
             _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
             _koreBridge = koreBridge ?? throw new ArgumentNullException(nameof(koreBridge));
+            _withdrawalReadiness = withdrawalReadiness ?? throw new ArgumentNullException(nameof(withdrawalReadiness));
         }
 
         [HttpPost("transfer")]
@@ -158,7 +162,9 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public async Task<IActionResult> Readiness(CancellationToken ct = default)
+        public async Task<IActionResult> Readiness(
+            [FromQuery] double requiredKusdv2 = 387600,
+            CancellationToken ct = default)
         {
             var bridgeHealthy = await _koreBridge.HealthAsync(ct);
             if (!bridgeHealthy)
@@ -166,7 +172,26 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, ready = false, reason = "KoreBridge not ready", timestamp = DateTime.UtcNow });
             }
 
-            return Ok(new { success = true, ready = true, timestamp = DateTime.UtcNow.ToString("O") });
+            var corridor = await _withdrawalReadiness.AssessAsync(requiredKusdv2, ct);
+            if (!corridor.Ready)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    ready = false,
+                    reason = corridor.Blocker,
+                    checks = corridor.Checks,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                ready = true,
+                checks = corridor.Checks,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
 
         [HttpGet("metrics")]
