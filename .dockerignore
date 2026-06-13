@@ -30,11 +30,13 @@ agent-transcripts
 .cursor
 # Python scripts and generated files not needed for .NET build
 *.py
+!korenet_infrastructure/
+!korenet_infrastructure/**
+!korenet_mtls_config.py
 _*.txt
 _*.json
 Complete_*
 welcome-packs
-korenet_infrastructure
 services/shared
 korenet-cli*
 # Large binary/archive files
