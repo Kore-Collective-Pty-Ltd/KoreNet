@@ -1,0 +1,50 @@
+# Genesis Block 07 Token Burn — RB-GENESIS-BURN-500T-001
+# Burns 500T from 99Q supply pool. IRREVERSIBLE. M0/M1 supply reduction.
+
+runbookId: RB-GENESIS-BURN-500T-001
+title: Burn 500T from 99Q into Genesis Block 07
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GENESIS-BURN-500T-001"
+
+phases:
+  preflight:
+    name: Operator confirmation + PNR preflight
+    requires:
+      - exact_confirmation_phrase
+      - pnr_kill_switch_clear
+  execute:
+    name: Execute 500T burn (99Q → Genesis Block 07)
+    irreversible: true
+    note: Tokens sent to burn address are permanently destroyed
+  postflight:
+    name: Record burn in settlement ledger + anchor to Genesis 07
+    emits:
+      - burn_receipt
+      - genesis_anchor
+      - m0_m1_supply_update
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud/api/v1
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  auditTopic: korenet-settlement-errors
+
+parameters:
+  fixed:
+    amount: "500000000000000"
+    token: KORE
+    source: 99Q
+    destination: GENESIS-BLOCK-07
+    burnAddress: "0x0000000000000000000000000000000000000007"
+  optional:
+    - correlationId
+
+protocols:
+  - Omega777
+  - Godmode
+  - Eternal
+  - Genesis
+  - Life
+  - Satoshi
+
+scriptPath: runbooks/RB-GENESIS-BURN-500T-001.py

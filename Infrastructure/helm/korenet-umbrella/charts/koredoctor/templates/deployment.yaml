@@ -120,6 +120,9 @@ spec:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
+          - secretRef:
+              name: korenet-servicebus-secret
+              optional: true
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:

@@ -88,14 +88,14 @@ jobs:
 
   build-push-deploy:
     needs: discover-and-set-matrix
-    if: needs.discover-and-set-matrix.outputs.matrix_json != '' && needs.discover-and-set-matrix.outputs.matrix_json != 'null'
+    if: needs['discover-and-set-matrix'].outputs.matrix_json != '' && needs['discover-and-set-matrix'].outputs.matrix_json != 'null'
     runs-on: ubuntu-latest
     env:
       IMAGE_TAG: "7777.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
-        service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json || '["korenet-api"]') }}
+        service: ${{ fromJSON(needs['discover-and-set-matrix'].outputs.matrix_json || '["korenet-api"]') }}
       fail-fast: false
     steps:
       - name: Checkout repo
@@ -477,7 +477,7 @@ jobs:
           fi
 
   deployment-summary:
-    needs: build-push-deploy
+    needs: [discover-and-set-matrix, build-push-deploy]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -487,7 +487,7 @@ jobs:
 
       - name: Gather deployment info
         env:
-          MATRIX_JSON: ${{ needs.discover-and-set-matrix.outputs.matrix_json }}
+          MATRIX_JSON: ${{ needs['discover-and-set-matrix'].outputs.matrix_json }}
         run: |
           SUMMARY_FILE=deployment_summary.txt
           echo "KoreNet Deployment Summary" > "$SUMMARY_FILE"

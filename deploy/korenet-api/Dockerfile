@@ -29,12 +29,14 @@ COPY --from=deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+COPY assets/ /app/assets/
 COPY tests/ /app/tests/
 COPY pyproject.toml /app/pyproject.toml
 
 # Create non-root user
 RUN groupadd -r korenet && useradd -r -g korenet -d /app -s /sbin/nologin korenet && \
-    mkdir -p /app/paypack_output /app/docs_output /app/logs && \
+    mkdir -p /app/paypack_output /app/docs_output /app/bank_docs_output /app/logs /app/Scripts && \
     chown -R korenet:korenet /app
 
 USER korenet

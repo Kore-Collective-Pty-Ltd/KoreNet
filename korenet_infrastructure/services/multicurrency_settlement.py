@@ -193,13 +193,17 @@ class MultiCurrencySettlementEngine:
         """
         Fetch live FX rates from external API.
 
-        Uses Open Exchange Rates or similar service.
+        Providers (selected via KORENET_FX_PROVIDER):
+        - "stripe": Stripe /v1/exchange_rates (Bearer auth with secret key)
+        - default: Open Exchange Rates (app_id query param)
+
         Falls back to hardcoded reference rates if API unavailable.
         Returns metadata about the fetch operation.
         """
         import json as _json
 
         api_key = os.environ.get("KORENET_FX_API_KEY")
+        provider = os.environ.get("KORENET_FX_PROVIDER", "").strip().lower()
         base_url = os.environ.get(
             "KORENET_FX_API_URL",
             "https://openexchangerates.org/api/latest.json",
@@ -212,7 +216,65 @@ class MultiCurrencySettlementEngine:
             "status": "FALLBACK",
         }
 
-        if api_key:
+        if api_key and (provider == "stripe" or api_key.startswith(("sk_", "rk_"))):
+            # Stripe FX Quotes API (preview): POST /v1/fx_quotes with multiple
+            # from_currencies, to_currency=zar. rate_details.reference_rate is
+            # the ECB mid-market rate for 1 <CUR> in ZAR; ZAR/<CUR> = 1/ref.
+            stripe_url = os.environ.get("KORENET_FX_API_URL", "https://api.stripe.com")
+            if "stripe.com" not in stripe_url:
+                stripe_url = "https://api.stripe.com"
+            stripe_version = os.environ.get(
+                "KORENET_FX_STRIPE_VERSION", "2025-03-31.preview"
+            )
+            currencies = ["usd", "eur", "gbp", "bwp", "mzn", "zmw", "mwk", "tzs", "kes"]
+            body = "&".join(f"from_currencies[]={c}" for c in currencies)
+            body += "&to_currency=zar&lock_duration=none"
+            resp = requests.post(
+                f"{stripe_url}/v1/fx_quotes",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Stripe-Version": stripe_version,
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json",
+                },
+                data=body,
+                timeout=15,
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"Stripe FX quote fetch failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            data = resp.json()
+            quote_rates = data.get("rates", {})
+
+            updated = 0
+            for cur in currencies:
+                entry = quote_rates.get(cur)
+                if not entry:
+                    continue
+                ref = (entry.get("rate_details") or {}).get(
+                    "reference_rate"
+                ) or entry.get("exchange_rate")
+                if not ref or ref <= 0:
+                    continue
+                # ref = 1 CUR in ZAR → ZAR/CUR = 1/ref
+                pair = f"ZAR/{cur.upper()}"
+                self._live_rates[pair] = round(1.0 / ref, 6)
+                updated += 1
+
+            if updated == 0:
+                raise RuntimeError(
+                    f"Stripe FX quote returned no usable rates: {str(data)[:300]}"
+                )
+
+            self._live_rates_fetched_at = time.time()
+            self._live_rates_source = "STRIPE"
+            self._rate_source = FXRateSource.REUTERS
+            result["source"] = "STRIPE"
+            result["rates_updated"] = updated
+            result["status"] = "LIVE"
+            logger.info("Live FX rates fetched from Stripe: %d rates updated", updated)
+        elif api_key:
             url = f"{base_url}?app_id={api_key}&base=USD"
             resp = requests.get(url, headers={"Accept": "application/json"}, timeout=15)
             if resp.status_code not in [200, 201, 202]:

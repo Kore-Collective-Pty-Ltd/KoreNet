@@ -85,14 +85,24 @@ case "$COMMAND" in
     echo "Settlement file: $FILE"
     echo "Idempotency key: $IDEMPOTENCY_KEY"
     
-    # TODO: Implement actual API call
-    # curl -X POST "${KORENET_API}/settlement/resubmit" \
-    #   -H "Authorization: Bearer ${KORENET_TOKEN}" \
-    #   -H "Content-Type: application/json" \
-    #   -H "x-idempotency-key: ${IDEMPOTENCY_KEY}" \
-    #   -d @"${FILE}"
-    
-    echo "NOTE: This is a placeholder. Implement actual API integration."
+    if [[ -z "${KORENET_TOKEN:-}" ]]; then
+      echo "ERROR: KORENET_PROD_TOKEN is required for resubmit" >&2
+      exit 1
+    fi
+    response=$(curl -s -w "\n%{http_code}" -X POST "${KORENET_API}/settlement/resubmit" \
+      -H "Authorization: Bearer ${KORENET_TOKEN}" \
+      -H "Content-Type: application/json" \
+      -H "x-idempotency-key: ${IDEMPOTENCY_KEY}" \
+      -d @"${FILE}")
+    http_code=$(echo "$response" | tail -1)
+    body=$(echo "$response" | head -n -1)
+    if [[ "$http_code" -ge 200 && "$http_code" -lt 300 ]]; then
+      echo "Resubmit accepted (HTTP $http_code):"
+      echo "$body" | python3 -m json.tool 2>/dev/null || echo "$body"
+    else
+      echo "ERROR: Resubmit failed (HTTP $http_code): $body" >&2
+      exit 1
+    fi
     ;;
     
   reconcile)
@@ -118,8 +128,28 @@ case "$COMMAND" in
       echo "External ACKs: $EXTERNAL_ACKS"
     fi
     
-    # TODO: Implement actual reconciliation logic
-    echo "NOTE: This is a placeholder. Implement actual reconciliation."
+    if [[ -z "${KORENET_TOKEN:-}" ]]; then
+      echo "ERROR: KORENET_PROD_TOKEN is required for reconcile" >&2
+      exit 1
+    fi
+    PAYLOAD="{\"settlementFile\": \"${FILE}\""
+    if [[ -n "$EXTERNAL_ACKS" ]]; then
+      PAYLOAD="${PAYLOAD}, \"externalAcks\": $(cat ${EXTERNAL_ACKS})"
+    fi
+    PAYLOAD="${PAYLOAD}}"
+    response=$(curl -s -w "\n%{http_code}" -X POST "${KORENET_API}/settlement/reconcile" \
+      -H "Authorization: Bearer ${KORENET_TOKEN}" \
+      -H "Content-Type: application/json" \
+      -d "${PAYLOAD}")
+    http_code=$(echo "$response" | tail -1)
+    body=$(echo "$response" | head -n -1)
+    if [[ "$http_code" -ge 200 && "$http_code" -lt 300 ]]; then
+      echo "Reconciliation complete (HTTP $http_code):"
+      echo "$body" | python3 -m json.tool 2>/dev/null || echo "$body"
+    else
+      echo "ERROR: Reconcile failed (HTTP $http_code): $body" >&2
+      exit 1
+    fi
     ;;
     
   vault)
@@ -150,8 +180,24 @@ case "$COMMAND" in
         echo "Reason: $REASON"
         echo "KoreIDs: $KOREIDS"
         
-        # TODO: Implement vault lock API call
-        echo "NOTE: This is a placeholder. Implement actual vault lock."
+        if [[ -z "${KORENET_TOKEN:-}" ]]; then
+          echo "ERROR: KORENET_PROD_TOKEN is required for vault lock" >&2
+          exit 1
+        fi
+        PAYLOAD="{\"vaultId\": \"${VAULT_ID}\", \"reason\": \"${REASON}\", \"koreIds\": [$(echo $KOREIDS | sed 's/,/","/g' | sed 's/^/"/' | sed 's/$/"/')]}"
+        response=$(curl -s -w "\n%{http_code}" -X POST "${KORENET_API}/vault/${VAULT_ID}/lock" \
+          -H "Authorization: Bearer ${KORENET_TOKEN}" \
+          -H "Content-Type: application/json" \
+          -d "${PAYLOAD}")
+        http_code=$(echo "$response" | tail -1)
+        body=$(echo "$response" | head -n -1)
+        if [[ "$http_code" -ge 200 && "$http_code" -lt 300 ]]; then
+          echo "Vault ${VAULT_ID} locked (HTTP $http_code):"
+          echo "$body" | python3 -m json.tool 2>/dev/null || echo "$body"
+        else
+          echo "ERROR: Vault lock failed (HTTP $http_code): $body" >&2
+          exit 1
+        fi
         ;;
       *)
         echo "Unknown vault subcommand: $SUBCOMMAND"
@@ -177,8 +223,22 @@ case "$COMMAND" in
     
     echo "Getting status for KoreID: $KOREID"
     
-    # TODO: Implement status query
-    echo "NOTE: This is a placeholder. Implement actual status query."
+    if [[ -z "${KORENET_TOKEN:-}" ]]; then
+      echo "ERROR: KORENET_PROD_TOKEN is required for status query" >&2
+      exit 1
+    fi
+    response=$(curl -s -w "\n%{http_code}" -X GET "${KORENET_API}/payment/track?koreId=${KOREID}" \
+      -H "Authorization: Bearer ${KORENET_TOKEN}" \
+      -H "Content-Type: application/json")
+    http_code=$(echo "$response" | tail -1)
+    body=$(echo "$response" | head -n -1)
+    if [[ "$http_code" -ge 200 && "$http_code" -lt 300 ]]; then
+      echo "Status for ${KOREID} (HTTP $http_code):"
+      echo "$body" | python3 -m json.tool 2>/dev/null || echo "$body"
+    else
+      echo "ERROR: Status query failed (HTTP $http_code): $body" >&2
+      exit 1
+    fi
     ;;
     
   *)

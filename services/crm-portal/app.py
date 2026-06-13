@@ -28,6 +28,7 @@ import re
 import secrets
 import sys
 import sys as _sys
+import tempfile
 import threading
 import time
 import traceback
@@ -73,8 +74,9 @@ from portal_sovereign_profile import (  # noqa: E402
     merge_health_payload,
     render_sovereign_banner_html,
 )
+from forensic_pack import generate_forensic_pack  # noqa: E402
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ───────────────────────────── App Setup ─────────────────────────────
 
 logging.basicConfig(
     level=logging.INFO,
@@ -684,6 +686,7 @@ DO $$ BEGIN
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_archived BOOLEAN DEFAULT FALSE;
 END $$;
 
 -- Payments (every payment resolves to a beneficiary)
@@ -3282,6 +3285,7 @@ def list_instruments():
     status = request.args.get("status", "")
     q = request.args.get("q", "")
     currency = request.args.get("currency", "")
+    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -3312,13 +3316,22 @@ def list_instruments():
             )
             params.append(f"%{q}%")
             i += 1
+        if not include_archived:
+            # Exclude explicitly archived, cancelled, and matured/expired instruments
+            clauses.append(
+                f"(COALESCE(i.is_archived, false) = false "
+                f"AND i.status NOT IN ('CANCELLED', 'MATURED') "
+                f"AND (i.maturity_date IS NULL OR i.maturity_date >= CURRENT_DATE))"
+            )
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             total = await conn.fetchval(
                 f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params
             )
             rows = await conn.fetch(
-                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name
+                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name,
+                        (COALESCE(i.is_archived, false) OR i.status IN ('CANCELLED','MATURED')
+                         OR (i.maturity_date IS NOT NULL AND i.maturity_date < CURRENT_DATE)) AS _is_archived
                     FROM crm_instruments i
                     LEFT JOIN crm_bank_entities be ON be.id=i.issuer_entity_id
                     LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id
@@ -3400,6 +3413,48 @@ def cancel_instrument(instrument_id):
     if result is None:
         return _err("Instrument not found", 404)
     return jsonify(result)
+
+
+@app.route("/api/instruments/<instrument_id>/archive", methods=["POST"])
+def archive_instrument(instrument_id):
+    """Archive an instrument (hide from default register view)."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_instruments SET is_archived=true, updated_at=NOW()
+                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived""",
+                instrument_id,
+            )
+        if not row:
+            return None
+        return dict(row)
+
+    result = run_async(_q())
+    if result is None:
+        return _err("Instrument not found", 404)
+    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": True, **result})
+
+
+@app.route("/api/instruments/<instrument_id>/unarchive", methods=["POST"])
+def unarchive_instrument(instrument_id):
+    """Restore an archived instrument to the active register."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_instruments SET is_archived=false, updated_at=NOW()
+                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived""",
+                instrument_id,
+            )
+        if not row:
+            return None
+        return dict(row)
+
+    result = run_async(_q())
+    if result is None:
+        return _err("Instrument not found", 404)
+    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": False, **result})
 
 
 @app.route("/api/instruments/<instrument_id>/generate-black-screens", methods=["POST"])
@@ -16885,8 +16940,9 @@ def _crm_ncd_registry_fallback_path() -> str:
 
 
 def _crm_fetch_ncd_instruments() -> list:
-    """Load NCD instruments from portal API, falling back to bundled registry file."""
-    data = _crm_ncd_get("/api/instruments", timeout=120)
+    """Load ALL NCD instruments from portal API (including archived/expired/matured),
+    falling back to bundled registry file."""
+    data = _crm_ncd_get("/api/instruments?include_archived=true", timeout=120)
     items = data.get("instruments") or []
     if items:
         return items
@@ -17772,7 +17828,13 @@ def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
 
 _CRM_AUDIT_LOG_PATH = os.environ.get("CRM_AUDIT_LOG", "/data/crm_sovereign_audit.jsonl")
 _CRM_DOCS_DIR = os.environ.get("CRM_DOCS_DIR", "/data/crm_docs")
-os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+try:
+    os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+except OSError:
+    # /data may be read-only for the non-root user; fall back to a writable dir
+    _CRM_DOCS_DIR = os.path.join(tempfile.gettempdir(), "crm_docs")
+    os.makedirs(_CRM_DOCS_DIR, exist_ok=True)
+    log.warning("CRM_DOCS_DIR not writable; using fallback %s", _CRM_DOCS_DIR)
 
 
 def _crm_audit_log(event: str, actor: str, data: dict):
@@ -18067,6 +18129,215 @@ def crm_docs_download(filename):
             )
             return send_file(io.BytesIO(data), mimetype=mt, as_attachment=True, download_name=safe)
     return jsonify({"error": "File not found"}), 404
+
+
+def _gather_crm_audit_for(ref_values: list) -> list:
+    """Read the CRM JSONL audit log and return entries referencing any identifier."""
+    refs = {str(r).strip().lower() for r in ref_values if r}
+    entries: list = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    blob = json.dumps(rec, default=str).lower()
+                    if any(ref in blob for ref in refs):
+                        entries.append(rec)
+    except Exception as exc:
+        log.warning("crm audit gather failed: %s", exc)
+    return entries
+
+
+def _fetch_crm_subject(entity: str, entity_id: str) -> dict | None:
+    """Fetch the subject record (instrument / payment / beneficiary / account)."""
+    table_map = {
+        "instrument": ("crm_instruments", "instrument_id"),
+        "payment": ("crm_payments", "id"),
+        "transaction": ("crm_payments", "id"),
+        "beneficiary": ("crm_beneficiaries", "id"),
+        "account": ("crm_bank_accounts", "id"),
+    }
+    table, key = table_map.get(entity, (None, None))
+    if not table:
+        return None
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                f"SELECT * FROM {table} WHERE {key}::text=$1 LIMIT 1", str(entity_id)
+            )
+            if not row and entity in ("payment", "transaction"):
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_payments WHERE payment_ref=$1 LIMIT 1",
+                    str(entity_id),
+                )
+            return row
+
+    try:
+        row = run_async(_q())
+        return _serialize_row(row) if row else None
+    except Exception as exc:
+        log.warning("crm subject fetch failed for %s/%s: %s", entity, entity_id, exc)
+        return None
+
+
+def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
+    """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
+    try:
+        recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
+        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        import base64 as _b64
+
+        with open(result["pdf_path"], "rb") as fh:
+            content_b64 = _b64.b64encode(fh.read()).decode("ascii")
+        subject_line = (
+            f"[{result['severity']}] Forensic Report {result['report_id']}"
+        )
+        body_html = (
+            f"<p>Inspector Gadget has generated a sovereign forensic investigation "
+            f"pack.</p><ul>"
+            f"<li>Severity: <b>{result['severity']}</b></li>"
+            f"<li>Illicit/irregular events: {result['illicit_total']}</li>"
+            f"<li>Events examined: {result['total_events']}</li>"
+            f"<li>Docket: {result['docket_no']}</li>"
+            f"<li>Criminal docket: {result['criminal_docket_no']}</li></ul>"
+            f"<p>The full report is attached. Classification: CONFIDENTIAL — "
+            f"PROSECUTABLE EVIDENCE.</p>"
+        )
+        payload = {
+            "message": {
+                "subject": subject_line,
+                "body": {"contentType": "HTML", "content": body_html},
+                "toRecipients": [{"emailAddress": {"address": recipient}}],
+                "attachments": [
+                    {
+                        "@odata.type": "#microsoft.graph.fileAttachment",
+                        "name": result["pdf_filename"],
+                        "contentType": "application/pdf",
+                        "contentBytes": content_b64,
+                    }
+                ],
+            },
+            "saveToSentItems": True,
+        }
+        resp = _graph_post(f"/users/{sender_upn}/sendMail", payload)
+        ok = not (resp.get("error") and resp.get("error") not in ("ok", True))
+        return ok
+    except Exception as exc:
+        log.warning("crm forensic email failed: %s", exc)
+        return False
+
+
+@app.route("/api/forensic-report/<entity>/<path:entity_id>", methods=["POST"])
+def api_crm_forensic_report(entity, entity_id):
+    """Inspector Gadget forensic investigation pack for any CRM transaction,
+    instrument, account or beneficiary. Performs a granular downstream + upstream
+    sweep, identifies every actor/login, assembles dockets, charge sheets, a
+    cease & desist letter, an option-to-recall notice, criminal dockets and a
+    draft court order on KoreNation branding, then queues + emails the report and
+    returns it for immediate download."""
+    entity = (entity or "").strip().lower()
+    if entity not in ("instrument", "payment", "transaction", "beneficiary", "account"):
+        return _err("Unsupported entity type", 400)
+
+    subject = _fetch_crm_subject(entity, entity_id) or {}
+    label = (
+        subject.get("name")
+        or subject.get("beneficiary_name")
+        or subject.get("payment_ref")
+        or subject.get("legal_name")
+        or entity_id
+    )
+    try:
+        audit_entries = _gather_crm_audit_for(
+            [
+                entity_id,
+                subject.get("isin"),
+                subject.get("payment_ref"),
+                subject.get("uetr"),
+                subject.get("omega777_id"),
+            ]
+        )
+        crest = os.environ.get("CRM_CREST_PATH")
+        ctx = {
+            "output_dir": _CRM_DOCS_DIR,
+            "entity_type": entity,
+            "entity_id": entity_id,
+            "entity_label": label,
+            "subject": {
+                k: v
+                for k, v in subject.items()
+                if v is not None and not str(k).startswith("_")
+            },
+            "audit_entries": audit_entries,
+            "actor_directory": {},
+            "crest_path": crest if crest and os.path.exists(crest) else None,
+            "frameworks": get_omega777_frameworks(),
+            "tier_label": build_sovereign_ui_config("crm-portal").get(
+                "sovereign_tier_label", ""
+            ),
+            "base_url": os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        }
+        # Timeout protection for large audit trails (ABSA/FNB instruments)
+        import concurrent.futures
+        _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
+        bank_name = (subject.get("bank_name") or subject.get("issuer_name") or "").lower()
+        if any(b in bank_name for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+            ctx["chunked"] = True
+            ctx["chunk_size"] = 100
+            log.info("forensic: chunked processing for %s (%d entries)", bank_name, len(audit_entries))
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(generate_forensic_pack, ctx)
+            try:
+                result = future.result(timeout=60)
+            except concurrent.futures.TimeoutError:
+                future.cancel()
+                log.error("crm forensic report TIMEOUT for %s/%s (>60s)", entity, entity_id)
+                return _err("Forensic report generation timed out. Large audit trail — please retry.", 504)
+
+        _crm_audit_log(
+            "FORENSIC_REPORT_GENERATED",
+            "inspector-gadget",
+            {
+                "entity_type": entity,
+                "entity_id": entity_id,
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "forensic_hash": result["forensic_hash"],
+            },
+        )
+        emailed = _crm_email_forensic_report(subject, result)
+        return jsonify(
+            {
+                "ok": True,
+                "entity_type": entity,
+                "entity_id": entity_id,
+                "download_url": f"/api/docs/download/{result['pdf_filename']}",
+                "pdf_filename": result["pdf_filename"],
+                "report_id": result["report_id"],
+                "severity": result["severity"],
+                "illicit_total": result["illicit_total"],
+                "total_events": result["total_events"],
+                "docket_no": result["docket_no"],
+                "criminal_docket_no": result["criminal_docket_no"],
+                "court_order_no": result["court_order_no"],
+                "emailed": emailed,
+            }
+        )
+    except TimeoutError as te:
+        log.error("crm forensic report TIMEOUT for %s/%s", entity, entity_id)
+        return _err("Forensic report generation timed out — large audit trail. Please retry.", 504)
+    except Exception as exc:
+        log.exception("crm forensic report failed for %s/%s", entity, entity_id)
+        return _err(str(exc), 500)
 
 
 @app.route("/api/sovereign-audit/<entity_type>/<entity_id>")
@@ -18455,6 +18726,93 @@ def api_ncd_import_async():
         ),
         202,
     )
+
+
+@app.route("/api/sync/full-registry", methods=["POST"])
+def api_sync_full_registry():
+    """Comprehensive import of ALL NCDs, bonds, and treasuries into CRM.
+
+    Sources (in order):
+    1. NCD Portal API (include_archived=true — gets ALL statuses)
+    2. Bundled _full_ncd_registry.json fallback file
+    3. Fabric DB public.ncd_issuances (all rows, no status filter)
+
+    Imports everything: active, expired, matured, cancelled, archived, deleted,
+    used, hardcopy-original — nothing is excluded. Status is preserved as-is.
+    """
+    import threading
+
+    def _run_full_sync():
+        import time as _time
+        _time.sleep(1)
+        # Source 1: NCD Portal (all statuses)
+        portal_items = _crm_fetch_ncd_instruments()  # Already uses include_archived=true
+        log.info("full-registry-sync: %d items from NCD portal", len(portal_items))
+
+        # Source 2: Fabric DB (all rows, no status filter)
+        fabric_items = []
+        try:
+            import asyncio
+
+            async def _fabric_fetch():
+                async with _pool.acquire() as conn:
+                    rows = await conn.fetch(
+                        """SELECT id, instrument_name, bank_name, country_name,
+                                  currency, face_value_usd, maturity_date, isin,
+                                  status, created_at, is_archived
+                             FROM public.ncd_issuances"""
+                    )
+                    return [dict(r) for r in rows]
+
+            fabric_items = run_async(_fabric_fetch(), timeout=120.0)
+            log.info("full-registry-sync: %d items from Fabric DB", len(fabric_items))
+        except Exception as exc:
+            log.warning("full-registry-sync: Fabric DB fetch failed: %s", exc)
+
+        # Merge: portal items take priority (by ncd_id/isin), then Fabric fills gaps
+        seen_ids = set()
+        merged = []
+        for item in portal_items:
+            key = item.get("ncd_id") or item.get("isin") or ""
+            if key:
+                seen_ids.add(key)
+            merged.append(item)
+        for item in fabric_items:
+            key = item.get("isin") or str(item.get("id", ""))
+            if key and key not in seen_ids:
+                seen_ids.add(key)
+                merged.append({
+                    "ncd_id": f"FABRIC-{item.get('id', '')}",
+                    "name": item.get("instrument_name", ""),
+                    "bank_name": item.get("bank_name", ""),
+                    "currency": item.get("currency", "USD"),
+                    "amount": item.get("face_value_usd", 0),
+                    "isin": item.get("isin", ""),
+                    "maturity_date": str(item.get("maturity_date", ""))[:10] if item.get("maturity_date") else None,
+                    "status": item.get("status", "ACTIVE"),
+                    "is_archived": item.get("is_archived", False),
+                    "source": "fabric-db",
+                    "sovereign_certified": True,
+                })
+
+        # Upsert all into CRM
+        if merged:
+            upserted, errors = run_async(_crm_upsert_ncd_instruments(merged), timeout=600.0)
+            log.info("full-registry-sync: upserted=%d errors=%d total=%d", upserted, len(errors), len(merged))
+            _crm_audit_log("FULL_REGISTRY_SYNCED", "crm-portal", {
+                "portal_items": len(portal_items),
+                "fabric_items": len(fabric_items),
+                "merged_total": len(merged),
+                "upserted": upserted,
+                "errors": len(errors),
+            })
+
+    threading.Thread(target=_run_full_sync, daemon=True, name="full-registry-sync").start()
+    return jsonify({
+        "success": True,
+        "message": "Full registry sync started — importing ALL NCDs, bonds, treasuries (all statuses including archived/expired/matured)",
+        "framework": "OneKore Full Registry Sync v7.7.7",
+    }), 202
 
 
 @app.route("/api/ncd/passport/<ncd_id>")

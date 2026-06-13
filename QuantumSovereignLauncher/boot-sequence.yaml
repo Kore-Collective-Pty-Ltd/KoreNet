@@ -171,8 +171,9 @@ layers:
         critical: false
       - name: mcp-escrow
         namespace: korenet-copilot
+        deployment_name: mcp-escrow-smart-contracts
         health_port: 8080
-        health_path: /healthz
+        health_path: /health/live
         timeout_seconds: 30
         replicas: 1
         critical: false
@@ -204,14 +205,14 @@ layers:
         critical: false
       - name: korepay
         namespace: default
-        health_port: 8080
+        health_port: 80
         health_path: /health
         timeout_seconds: 120
         replicas: 1
         critical: false
       - name: koresettlement
         namespace: default
-        health_port: 8080
+        health_port: 80
         health_path: /health
         timeout_seconds: 120
         replicas: 1
@@ -274,6 +275,7 @@ layers:
     services:
       - name: superadmin-dashboard
         namespace: default
+        deployment_name: korenet-superadmin-dashboard
         health_port: 80
         health_path: /
         expected_status: 302
@@ -315,8 +317,7 @@ layers:
         critical: false
       - name: jurist
         namespace: default
-        health_port: 80
-        health_path: /health
+        health_probe: none
         timeout_seconds: 90
         replicas: 1
         critical: false

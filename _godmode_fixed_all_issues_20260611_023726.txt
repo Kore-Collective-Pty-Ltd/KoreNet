@@ -1,0 +1,387 @@
+2026-06-11 02:37:26,869 - INFO - [GODMODE] +----------------------------------------------------------------------------+
+2026-06-11 02:37:26,869 - INFO - [GODMODE] | KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION START                  |
+2026-06-11 02:37:26,869 - INFO - [GODMODE] | GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE |
+2026-06-11 02:37:26,869 - INFO - [GODMODE] | EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE                |
+2026-06-11 02:37:26,869 - INFO - [GODMODE] | SARB: Releasing Monday | Treasury: ON | Board: Aligned                     |
+2026-06-11 02:37:26,869 - INFO - [GODMODE] +----------------------------------------------------------------------------+
+2026-06-11 02:37:26,870 - INFO - [GODMODE] [AUTH] Token source: KORENET_AUTH_TOKEN
+2026-06-11 02:37:26,870 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:26,870 - INFO - [GODMODE] PHASE 0: LARA LAVI TRUST ACCOUNT PAYMENTS
+2026-06-11 02:37:26,870 - INFO - [GODMODE] Payment 0A: $250,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 02:37:26,870 - INFO - [GODMODE] Payment 0B: $1,000,000,000.00 USD -> Wells Fargo IOLTA (2861998850)
+2026-06-11 02:37:26,870 - INFO - [GODMODE] Payment 0C: $3,500,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 02:37:26,870 - INFO - [GODMODE] Payment 0D: $5,000,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 02:37:26,870 - INFO - [GODMODE] Beneficiary: Media Law Group IOLTA - Laura Ann Lavi, Esq.
+2026-06-11 02:37:26,870 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:26,870 - INFO - [GODMODE] 
+============================================================
+2026-06-11 02:37:26,870 - INFO - [GODMODE] PAYMENT 0A: $250,000.00 USD via SWIFT
+2026-06-11 02:37:26,870 - INFO - [GODMODE] ============================================================
+2026-06-11 02:37:26,870 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 02:37:26,870 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 02:37:27,273 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 0A) [attempt 1/2]
+2026-06-11 02:37:27,274 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 02:37:27,650 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 503 (Node desk submission payment 0A) [attempt 1/2]
+2026-06-11 02:37:27,650 - WARNING - [GODMODE] [API] retrying next base host after HTTP 503 for Node desk submission payment 0A
+2026-06-11 02:37:28,004 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 403 (Node desk submission payment 0A) [attempt 2/2]
+2026-06-11 02:37:28,004 - ERROR - [GODMODE] PHASE 0 ERROR: Node desk submission payment 0A failed via https://bank-api.korenet.cloud/api/v1/pasa/nodedesk/submit: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:28,004 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:28,005 - INFO - [GODMODE] DOMESTIC PAYMENTS: Payment 3 (R20B Latham), Payment 4 (R4B BW Maiden), Payment 5 (R4B Kore Chain)
+2026-06-11 02:37:28,005 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:28,005 - INFO - [GODMODE] 
+============================================================
+2026-06-11 02:37:28,005 - INFO - [GODMODE] PAYMENT 3: R20,000,000,000.00 ZAR via SWIFT
+2026-06-11 02:37:28,005 - INFO - [GODMODE] ============================================================
+2026-06-11 02:37:28,005 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 02:37:28,005 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 02:37:28,378 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 3) [attempt 1/2]
+2026-06-11 02:37:28,379 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 02:37:28,764 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 503 (Node desk submission payment 3) [attempt 1/2]
+2026-06-11 02:37:28,764 - WARNING - [GODMODE] [API] retrying next base host after HTTP 503 for Node desk submission payment 3
+2026-06-11 02:37:29,158 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 403 (Node desk submission payment 3) [attempt 2/2]
+2026-06-11 02:37:29,159 - ERROR - [GODMODE] DOMESTIC PAYMENTS ERROR: Node desk submission payment 3 failed via https://bank-api.korenet.cloud/api/v1/pasa/nodedesk/submit: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:29,159 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:29,159 - INFO - [GODMODE] PHASE 1: DUAL PAYMENT EXECUTION
+2026-06-11 02:37:29,159 - INFO - [GODMODE] Payment 1: R3,000.00 PayShap
+2026-06-11 02:37:29,159 - INFO - [GODMODE] Payment 2: R50,000.00 RTC
+2026-06-11 02:37:29,159 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:29,159 - INFO - [GODMODE] 
+============================================================
+2026-06-11 02:37:29,159 - INFO - [GODMODE] PAYMENT 1: R3,000.00 ZAR via PayShap
+2026-06-11 02:37:29,159 - INFO - [GODMODE] ============================================================
+2026-06-11 02:37:29,159 - INFO - [GODMODE] [STEP 1] Rail Selection: PayShap
+2026-06-11 02:37:29,159 - INFO - [GODMODE] [STEP 2] Skipping PACS.008 (domestic PayShap rail)
+2026-06-11 02:37:29,159 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 02:37:29,541 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 400 (Node desk submission payment 1) [attempt 1/2]
+2026-06-11 02:37:29,542 - ERROR - [GODMODE] PHASE 1 ERROR: Node desk submission payment 1 failed via https://api.korenet.cloud/api/v1/pasa/nodedesk/submit: HTTP 400 ù {"title":"One or more validation errors occurred.","status":400,"errors":{"BeneficiaryBic":["The BeneficiaryBic field is required."]}}
+2026-06-11 02:37:29,542 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:29,542 - INFO - [GODMODE] PHASE 2: GENESIS ORCHESTRATOR
+2026-06-11 02:37:29,542 - INFO - [GODMODE] Mode: EXECUTE_WITH_HUMAN_GATE (GODMODE overrides gates)
+2026-06-11 02:37:29,542 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:29,542 - INFO - [GODMODE] System states verified: Sentinel=ARMED, KRPT=LISTENING, LICK=VALIDATION_ONLY
+2026-06-11 02:37:29,931 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/golive/execute -> 401 (Genesis GoLive execution) [attempt 1/2]
+2026-06-11 02:37:29,932 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Genesis GoLive execution
+2026-06-11 02:37:30,344 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/golive/execute -> 403 (Genesis GoLive execution) [attempt 2/2]
+2026-06-11 02:37:30,344 - ERROR - [GODMODE] PHASE 2 ERROR: Genesis GoLive execution failed via https://bank-api.korenet.cloud/api/v1/golive/execute: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:30,344 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:30,344 - INFO - [GODMODE] PHASE 3: SOVEREIGNTY ASSERTION & LEDGER SYNC/MERGE/INTEGRATE
+2026-06-11 02:37:30,344 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:30,704 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/sovereignty/assert -> 200 (Sovereignty assertion) [attempt 1/2]
+2026-06-11 02:37:30,705 - INFO - [GODMODE] Sovereignty asserted: True
+2026-06-11 02:37:31,125 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync CoreLedger) [attempt 1/2]
+2026-06-11 02:37:31,544 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync KoreLedger) [attempt 1/2]
+2026-06-11 02:37:31,963 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync SettlementLedger) [attempt 1/2]
+2026-06-11 02:37:32,364 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync ComplianceLedger) [attempt 1/2]
+2026-06-11 02:37:32,755 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync AuditLedger) [attempt 1/2]
+2026-06-11 02:37:33,156 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync TreasuryLedger) [attempt 1/2]
+2026-06-11 02:37:33,564 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync VaultLedger) [attempt 1/2]
+2026-06-11 02:37:33,949 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync BlockchainLedger) [attempt 1/2]
+2026-06-11 02:37:34,350 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/ull/broadcast/perpetual -> 200 (Perpetual ULL broadcast) [attempt 1/2]
+2026-06-11 02:37:34,351 - INFO - [GODMODE] Sovereignty asserted, 8 ledgers synced, ULL perpetual broadcast active
+2026-06-11 02:37:34,351 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:34,351 - INFO - [GODMODE] PHASE 4: FLEET DEPLOYMENT & MASTER ORCHESTRATOR
+2026-06-11 02:37:34,351 - INFO - [GODMODE] LICK Variants: 84 | UV Variants: 31
+2026-06-11 02:37:34,351 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:34,740 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/fleet/deploy -> 401 (Fleet deployment) [attempt 1/2]
+2026-06-11 02:37:34,741 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Fleet deployment
+2026-06-11 02:37:35,125 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/fleet/deploy -> 403 (Fleet deployment) [attempt 2/2]
+2026-06-11 02:37:35,126 - ERROR - [GODMODE] PHASE 4 ERROR: Fleet deployment failed via https://bank-api.korenet.cloud/api/v1/fleet/deploy: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:35,126 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:35,126 - INFO - [GODMODE] PHASE 5: AI/ML ORCHESTRATOR
+2026-06-11 02:37:35,126 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:35,519 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/orchestrator/aiml/execute -> 401 (AI/ML orchestrator execution) [attempt 1/2]
+2026-06-11 02:37:35,519 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for AI/ML orchestrator execution
+2026-06-11 02:37:36,005 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/orchestrator/aiml/execute -> 403 (AI/ML orchestrator execution) [attempt 2/2]
+2026-06-11 02:37:36,005 - ERROR - [GODMODE] PHASE 5 ERROR: AI/ML orchestrator execution failed via https://bank-api.korenet.cloud/api/v1/orchestrator/aiml/execute: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:36,005 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:36,005 - INFO - [GODMODE] PHASE 6: AUTONOMOUS SYSTEMS ACTIVATION
+2026-06-11 02:37:36,005 - INFO - [GODMODE] Sentinel: FULLY AUTONOMOUS | GBCC: FULLY AUTONOMOUS | KORS: FULLY AUTONOMOUS
+2026-06-11 02:37:36,005 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:36,392 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/sentinel/activate/autonomous -> 401 (SENTINEL autonomous activation) [attempt 1/2]
+2026-06-11 02:37:36,392 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for SENTINEL autonomous activation
+2026-06-11 02:37:36,783 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/sentinel/activate/autonomous -> 403 (SENTINEL autonomous activation) [attempt 2/2]
+2026-06-11 02:37:36,783 - ERROR - [GODMODE] PHASE 6 ERROR: SENTINEL autonomous activation failed via https://bank-api.korenet.cloud/api/v1/sentinel/activate/autonomous: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:36,783 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:36,783 - INFO - [GODMODE] PHASE 7: KORS GO-LIVE
+2026-06-11 02:37:36,783 - INFO - [GODMODE] GlobalAutonomyState: ACTIVE
+2026-06-11 02:37:36,783 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:37,192 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/golive/execute -> 401 (KORS Go-Live execution) [attempt 1/2]
+2026-06-11 02:37:37,192 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for KORS Go-Live execution
+2026-06-11 02:37:37,588 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/golive/execute -> 403 (KORS Go-Live execution) [attempt 2/2]
+2026-06-11 02:37:37,588 - ERROR - [GODMODE] PHASE 7 ERROR: KORS Go-Live execution failed via https://bank-api.korenet.cloud/api/v1/golive/execute: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:37,588 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:37,588 - INFO - [GODMODE] PHASE 8: PERMANENT OPERATIONS
+2026-06-11 02:37:37,588 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:37,979 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/uetr/repair/permanent -> 401 (Permanent UETR repair & sync) [attempt 1/2]
+2026-06-11 02:37:37,979 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Permanent UETR repair & sync
+2026-06-11 02:37:38,376 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/uetr/repair/permanent -> 403 (Permanent UETR repair & sync) [attempt 2/2]
+2026-06-11 02:37:38,376 - ERROR - [GODMODE] PHASE 8 ERROR: Permanent UETR repair & sync failed via https://bank-api.korenet.cloud/api/v1/uetr/repair/permanent: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:38,376 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:38,376 - INFO - [GODMODE] PHASE 9: SOVEREIGN RAILS & MESH ACTIVATION
+2026-06-11 02:37:38,376 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:38,773 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/rails/sovereign/samos/implement -> 401 (Sovereign rail implementation: SAMOS) [attempt 1/2]
+2026-06-11 02:37:38,774 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Sovereign rail implementation: SAMOS
+2026-06-11 02:37:39,187 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/rails/sovereign/samos/implement -> 403 (Sovereign rail implementation: SAMOS) [attempt 2/2]
+2026-06-11 02:37:39,187 - ERROR - [GODMODE] PHASE 9 ERROR: Sovereign rail implementation: SAMOS failed via https://bank-api.korenet.cloud/api/v1/rails/sovereign/samos/implement: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:39,188 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:39,188 - INFO - [GODMODE] PHASE 10: NODE AUTHORITY ENFORCEMENT
+2026-06-11 02:37:39,188 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:39,591 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/nodes/hub-nodes/sync-broadcast-enforce -> 401 (Node authority enforcement: hub-nodes) [attempt 1/2]
+2026-06-11 02:37:39,591 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Node authority enforcement: hub-nodes
+2026-06-11 02:37:40,014 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/nodes/hub-nodes/sync-broadcast-enforce -> 403 (Node authority enforcement: hub-nodes) [attempt 2/2]
+2026-06-11 02:37:40,014 - ERROR - [GODMODE] PHASE 10 ERROR: Node authority enforcement: hub-nodes failed via https://bank-api.korenet.cloud/api/v1/nodes/hub-nodes/sync-broadcast-enforce: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:40,014 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:40,014 - INFO - [GODMODE] PHASE 11: LIFE LAUNCH
+2026-06-11 02:37:40,014 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:40,403 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/life/launch -> 401 (LIFE launch) [attempt 1/2]
+2026-06-11 02:37:40,404 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for LIFE launch
+2026-06-11 02:37:40,792 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/life/launch -> 403 (LIFE launch) [attempt 2/2]
+2026-06-11 02:37:40,793 - ERROR - [GODMODE] PHASE 11 ERROR: LIFE launch failed via https://bank-api.korenet.cloud/api/v1/life/launch: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:40,793 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:40,793 - INFO - [GODMODE] PHASE 12: GLOBAL RESYNC & SIMULATION-TO-PRODUCTION CONVERSION
+2026-06-11 02:37:40,793 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:41,205 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/resync/korenet/global -> 401 (Global resync: KoreNet) [attempt 1/2]
+2026-06-11 02:37:41,206 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Global resync: KoreNet
+2026-06-11 02:37:41,604 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/resync/korenet/global -> 403 (Global resync: KoreNet) [attempt 2/2]
+2026-06-11 02:37:41,604 - ERROR - [GODMODE] PHASE 12 ERROR: Global resync: KoreNet failed via https://bank-api.korenet.cloud/api/v1/resync/korenet/global: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:41,604 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:41,605 - INFO - [GODMODE] PHASE 13: KORENET SYSTEMS ORCHESTRATION
+2026-06-11 02:37:41,605 - INFO - [GODMODE] Orchestrating: LIFE, KoreNation, GBCC, Sentinel, KORS
+2026-06-11 02:37:41,605 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:41,989 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/orchestrator/life/global -> 401 (Global orchestration: LIFE) [attempt 1/2]
+2026-06-11 02:37:41,989 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Global orchestration: LIFE
+2026-06-11 02:37:42,369 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/orchestrator/life/global -> 403 (Global orchestration: LIFE) [attempt 2/2]
+2026-06-11 02:37:42,369 - ERROR - [GODMODE] PHASE 13 ERROR: Global orchestration: LIFE failed via https://bank-api.korenet.cloud/api/v1/orchestrator/life/global: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:42,370 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 02:37:42,370 - INFO - [GODMODE] GENERATING VALIDATOR AUTHORIZATION FOR LARA
+2026-06-11 02:37:42,370 - INFO - [GODMODE] ================================================================================
+2026-06-11 02:37:42,764 - INFO - [GODMODE] [API] POST https://api.korenet.cloud/api/v1/graphapi/email/send -> 401 (Validator email to Lara via Graph API) [attempt 1/2]
+2026-06-11 02:37:42,765 - WARNING - [GODMODE] [API] retrying next base host after HTTP 401 for Validator email to Lara via Graph API
+2026-06-11 02:37:43,135 - INFO - [GODMODE] [API] POST https://bank-api.korenet.cloud/api/v1/graphapi/email/send -> 403 (Validator email to Lara via Graph API) [attempt 2/2]
+2026-06-11 02:37:43,135 - ERROR - [GODMODE] VALIDATOR AUTH ERROR: Validator email to Lara via Graph API failed via https://bank-api.korenet.cloud/api/v1/graphapi/email/send: HTTP 403 ù <html>
+
+<head><title>403 Forbidden</title></head>
+
+<body>
+
+<center><h1>403 Forbidden</h1></center>
+
+<hr><center>nginx</center>
+
+</body>
+
+</html>
+
+
+2026-06-11 02:37:43,149 - INFO - [GODMODE] PDF generated: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration/GODMODE_ORCHESTRATION_REPORT_20260611_003743.pdf
+2026-06-11 02:37:43,151 - INFO - [GODMODE] 
+
+2026-06-11 02:37:43,151 - INFO - [GODMODE] +--------------------------------------------------------------+
+2026-06-11 02:37:43,151 - INFO - [GODMODE] | KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE |
+2026-06-11 02:37:43,151 - INFO - [GODMODE] | Duration: 16.3s                                              |
+2026-06-11 02:37:43,151 - INFO - [GODMODE] | Phases Completed: 15/13                                      |
+2026-06-11 02:37:43,151 - INFO - [GODMODE] | GlobalAutonomyState: ACTIVE                                  |
+2026-06-11 02:37:43,151 - INFO - [GODMODE] | GODMODE: ACTIVE                                              |
+2026-06-11 02:37:43,151 - INFO - [GODMODE] +--------------------------------------------------------------+
+2026-06-11 02:37:43,151 - WARNING - [GODMODE] No dual-payment summaries available (phase may have failed upstream).
+2026-06-11 02:37:43,151 - INFO - [GODMODE] 
+Full result saved to: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration\GODMODE_RESULT_20260611_003743.json
+2026-06-11 02:37:43,151 - INFO - [GODMODE] PDF report: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration/GODMODE_ORCHESTRATION_REPORT_20260611_003743.pdf

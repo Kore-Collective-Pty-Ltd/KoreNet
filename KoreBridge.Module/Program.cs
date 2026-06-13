@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KoreBridge.Module.Services;
 using KoreBridge.Module.Hubs;
 using Common.Fabric.KoreChain;
@@ -12,6 +13,19 @@ using Azure.Messaging.EventGrid;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var koreChainRpc = builder.Configuration["KoreChain:RpcUrl"]
+    ?? builder.Configuration["KoreBridge:RpcEndpoints:korechain"]
+    ?? "https://rpc.korenet.cloud";
+var ethereumRpc = builder.Configuration["KoreBridge:RpcEndpoints:ethereum"]
+    ?? builder.Configuration["Web3:EthereumNodeUrl"]
+    ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+    ?? "";
+builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["KoreBridge:RpcEndpoints:korechain"] = koreChainRpc,
+    ["KoreBridge:RpcEndpoints:ethereum"] = string.IsNullOrWhiteSpace(ethereumRpc) ? null : ethereumRpc
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -74,6 +88,18 @@ builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSyste
 builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
 builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
 builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
+
+// Omega777 Integration — connects KoreBridge to the Sovereign Monetary Operating System
+builder.Services.AddHttpClient("Omega777", client =>
+{
+    var omega777Url = builder.Configuration["Omega777:BaseUrl"] ?? "http://omega777-api:8777";
+    client.BaseAddress = new Uri(omega777Url);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddScoped<IOmega777BridgeIntegration, Omega777BridgeIntegration>();
+builder.Services.AddHttpClient(nameof(SovereignStackMonitorService));
+builder.Services.AddHttpClient(nameof(CrossChainOrchestrationService));
+builder.Services.AddScoped<ISovereignStackMonitorService, SovereignStackMonitorService>();
 
 // PR-9: real JSON-RPC client backing Layer 4 / Layer 5 receipt + confirmation
 // checks and MonitorChainAsync in CrossChainOrchestrationService. Singleton

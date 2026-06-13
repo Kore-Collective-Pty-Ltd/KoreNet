@@ -44,7 +44,10 @@ public class KoreBridgeRelayController : ControllerBase
     // Internal service endpoints
     private const string FnbSwiftGateway = "http://korenet-fnb-swift-gateway.korenet.svc.cluster.local:8080";
     private const string AbsaSwiftGateway = "http://korenet-absa-swift-gateway.korenet.svc.cluster.local:8080";
-    private const string KoreBridgeService = "http://korenet-korebridge.korenet.svc.cluster.local:8008";
+    private string KoreBridgeServiceUrl =>
+        _configuration["Integration:KoreBridge:InternalUrl"]
+        ?? _configuration["Integration:KoreBridge:Url"]
+        ?? "http://korenet-umbrella-korebridge.default.svc.cluster.local:8008";
     private const string PasaBridgeLocal = "http://localhost:8080";
 
     public KoreBridgeRelayController(
@@ -224,18 +227,18 @@ public class KoreBridgeRelayController : ControllerBase
         // Check KoreBridge
         try
         {
-            var bridgeResponse = await client.GetAsync($"{KoreBridgeService}/health");
+            var bridgeResponse = await client.GetAsync($"{KoreBridgeServiceUrl}/health");
             bridges.Add(new
             {
                 name = "KoreBridge",
-                url = KoreBridgeService,
+                url = KoreBridgeServiceUrl,
                 healthy = bridgeResponse.IsSuccessStatusCode,
                 statusCode = (int)bridgeResponse.StatusCode
             });
         }
         catch (Exception ex)
         {
-            bridges.Add(new { name = "KoreBridge", url = KoreBridgeService, healthy = false, error = ex.Message });
+            bridges.Add(new { name = "KoreBridge", url = KoreBridgeServiceUrl, healthy = false, error = ex.Message });
         }
 
         return Ok(new { bridges, timestamp = DateTime.UtcNow });
@@ -549,7 +552,7 @@ public class KoreBridgeRelayController : ControllerBase
                 var content = new StringContent(trackingPayload, Encoding.UTF8, "application/json");
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 await client.PostAsync(
-                    $"{KoreBridgeService}/uv-tracking/{variant}",
+                    $"{KoreBridgeServiceUrl}/uv-tracking/{variant}",
                     content,
                     cts.Token);
             }
