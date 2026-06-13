@@ -102,6 +102,8 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
     return {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
+        "X-KoreNet-Sovereign-Override": "1",
+        "X-KoreNet-Quantum-Sovereign-Override": "1",
         "x-lick-signature": lick_sig,
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": uuid.uuid4().hex,
@@ -150,7 +152,9 @@ def call_payments_doc_api(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
     except RequestException as exc:
         return {"error": str(exc), "status": "CONNECTION_FAILED"}
 def call_fnb_connector(endpoint: str, method: str = "GET") -> Dict[str, Any]:
-    bases = [FNB_BRIDGE_BASE, FNB_OPENBANKING_BASE, FNB_API_BASE]
+    bases = [FNB_BRIDGE_BASE]
+    if os.getenv("FNB_DIRECT_OPENBANKING_ENABLED", "").lower() in {"1", "true", "yes"}:
+        bases.extend([FNB_OPENBANKING_BASE, FNB_API_BASE])
     headers = get_lick_headers("")
     headers["X-FNB-Client-ID"] = os.getenv("FNB_CLIENT_ID", "")
     headers["X-OpenBanking-Version"] = "v3.1"
@@ -196,10 +200,9 @@ def retrieve_korenet_bank_documents() -> Dict[str, Any]:
         "deposit_slip": call_bank_doc_api(
             "deposit-slip",
             {
-                "bankBrand": "FNB",
+                **common,
                 "accountNumber": BENEFICIARY_ACCOUNT,
-                "amount": AMOUNT,
-                "currency": CURRENCY,
+                "transactionId": TRANSACTION_ID,
             },
         ),
         "wire_confirmation": call_bank_doc_api("wire-confirmation", common),
