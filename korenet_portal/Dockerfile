@@ -39,8 +39,10 @@ RUN pip install \
       "python-docx==1.1.2" \
       "docxtpl==0.20.0" \
       "bcrypt==4.2.0" \
-      "cryptography==43.0.1"
+      "cryptography==43.0.1" \
+      "requests==2.31.0"
 
+COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
 COPY korenet_portal/app /app/app
 COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs

@@ -123,119 +123,18 @@ from ..topology import TopologyManager
 
 logger = logging.getLogger("KoreNet.API")
 
-_EXTERNAL_FASTAPI_ROUTER_MODULES = [
-    "escrow_endpoints",
-    "transaction_endpoints",
-    "visibility_endpoints",
-    "orchestration_endpoints",
-    "settlement_endpoints",
-    "kip_endpoints",
-    "pipeline_endpoints",
-    "trade_finance_endpoints",
-    "crm_endpoints",
-]
-
-
-def _load_external_fastapi_router(module_name: str):
-    module_path = (
-        Path(__file__).resolve().parents[2] / "api" / "fastapi" / f"{module_name}.py"
-    )
-    if not module_path.exists():
-        logger.warning("External FastAPI router module missing: %s", module_path)
-        return None
-
-    try:
-        spec = importlib.util.spec_from_file_location(
-            f"korenet_external_fastapi_{module_name}", module_path
-        )
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Unable to load spec for {module_name}")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        router = getattr(module, "router", None)
-        if router is None:
-            raise AttributeError(f"{module_name} does not expose 'router'")
-        return router
-    except Exception as exc:  # noqa: BLE001
-        logger.warning(
-            "Could not load external FastAPI router '%s' from %s: %s",
-            module_name,
-            module_path,
-            exc,
-        )
-        return None
-
-
-def _route_signature(path: str, methods: Any) -> tuple[str, tuple[str, ...]]:
-    method_set = methods or {"GET"}
-    return path, tuple(sorted(str(method).upper() for method in method_set))
+from korenet_infrastructure.api.unified_api_registry import mount_external_fastapi_routers
 
 
 def _include_external_fastapi_routers(app: FastAPI) -> None:
-    registered_signatures = {
-        _route_signature(route.path, getattr(route, "methods", None))
-        for route in app.routes
-        if getattr(route, "path", None) and getattr(route, "methods", None)
-    }
-
-    for module_name in _EXTERNAL_FASTAPI_ROUTER_MODULES:
-        external_router = _load_external_fastapi_router(module_name)
-        if external_router is None:
-            continue
-
-        mounted_routes = 0
-        skipped_routes = 0
-
-        for route in external_router.routes:
-            if not isinstance(route, APIRoute):
-                continue
-
-            signature = _route_signature(route.path, route.methods)
-            if signature in registered_signatures:
-                skipped_routes += 1
-                logger.info(
-                    "Skipped duplicate external FastAPI route from %s: %s %s",
-                    module_name,
-                    ",".join(signature[1]),
-                    signature[0],
-                )
-                continue
-
-            app.add_api_route(
-                path=route.path,
-                endpoint=route.endpoint,
-                response_model=route.response_model,
-                status_code=route.status_code,
-                tags=route.tags,
-                dependencies=route.dependencies,
-                summary=route.summary,
-                description=route.description,
-                response_description=route.response_description,
-                responses=route.responses,
-                deprecated=route.deprecated,
-                methods=list(route.methods or []),
-                operation_id=route.operation_id,
-                response_model_include=route.response_model_include,
-                response_model_exclude=route.response_model_exclude,
-                response_model_by_alias=route.response_model_by_alias,
-                response_model_exclude_unset=route.response_model_exclude_unset,
-                response_model_exclude_defaults=route.response_model_exclude_defaults,
-                response_model_exclude_none=route.response_model_exclude_none,
-                include_in_schema=route.include_in_schema,
-                response_class=route.response_class,
-                name=route.name,
-                openapi_extra=route.openapi_extra,
-                generate_unique_id_function=route.generate_unique_id_function,
-            )
-            registered_signatures.add(signature)
-            mounted_routes += 1
-
-        logger.info(
-            "Included external FastAPI router: %s (mounted=%d skipped=%d)",
-            module_name,
-            mounted_routes,
-            skipped_routes,
-        )
+    summary = mount_external_fastapi_routers(app)
+    logger.info(
+        "Unified API external router mount complete: modules=%d mounted=%d skipped=%d failed=%d",
+        summary.get("modules", 0),
+        summary.get("mounted", 0),
+        summary.get("skipped", 0),
+        summary.get("failed", 0),
+    )
 
 
 # ── Pydantic request/response models ─────────────────────────────────
@@ -2350,6 +2249,8 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.rail_dispatcher = rail_dispatcher
+    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
@@ -2421,6 +2322,7 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
+    from korenet_infrastructure.api.bofa_treasury_journal_router import router as bofa_journal_router
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
@@ -2441,6 +2343,10 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(
+        bofa_journal_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2454,10 +2360,7 @@ def create_app(
     app.include_router(sovereign_stack_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
