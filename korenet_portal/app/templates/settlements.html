@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Settlements · KoreNet Tenant Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Settlements</h2>
+  <p style="font-size: 13px; line-height: 1.6;">
+    Settled positions for <span class="mono">{{ portal_host }}</span>.
+    JSON feed: <a class="mono" href="{{ feed_url }}">{{ feed_url }}</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Settlement Registry ({{ settlements|length }})</h2>
+  {% if settlements %}
+  <table>
+    <thead>
+      <tr><th>Reference</th><th>Amount</th><th>Beneficiary</th><th>Bank</th><th>Status</th><th>Documents</th></tr>
+    </thead>
+    <tbody>
+    {% for s in settlements %}
+      <tr class="deal-row-link" onclick="window.location.href='{{ s.portalUrl }}'">
+        <td class="mono">{{ s.reference or s.dealId }}</td>
+        <td>{{ s.amount }} {{ s.currency }}</td>
+        <td>{{ s.beneficiary }}</td>
+        <td>{{ s.bank }}</td>
+        <td><span class="pill ok">{{ s.status }}</span></td>
+        <td>{{ (s.documents or [])|length }} docs</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No settlements for this host filter.</p>
+  {% endif %}
+</div>
+{% endblock %}
