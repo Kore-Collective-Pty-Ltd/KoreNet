@@ -1,4 +1,4 @@
-"""BoFA treasury internal journal entry service — validation, LICK evidence, rail dispatch."""
+"""BoFA treasury internal journal entry service  validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
 from korenet_infrastructure.persistence.pg_database import get_database
 from korenet_infrastructure.sovereign._evidence import (
     SovereignEvidenceError,
+    evidence_dir,
     load_hmac_key_from_env,
     seal_phase,
 )
@@ -184,7 +185,7 @@ class BofaTreasuryJournalService:
                     "error": "LICK_HMAC_KEY is not configured",
                 },
             )
-        return seal_phase(self._hmac_key, None, slug, payload)
+        return seal_phase(self._hmac_key, evidence_dir(), slug, payload)
 
     def execute_journal_entry(self, body: Dict[str, Any]) -> Dict[str, Any]:
         validated = self.validate_journal_body(body)
