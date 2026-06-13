@@ -3,7 +3,7 @@ image:
   tag: 20260524-bff-full
 ingress:
   tls:
-  - secretName: wildcard-korenet-cloud-tls
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - banking.korenet.cloud
 bankingPortal:
