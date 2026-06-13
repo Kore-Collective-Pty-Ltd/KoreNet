@@ -110,6 +110,7 @@ namespace Fabric.Data.Data
         public DbSet<CryptoDepositAddressRecord> CryptoDepositAddresses { get; set; }
         public DbSet<CryptoExchangeQuoteRecord> CryptoExchangeQuotes { get; set; }
         public DbSet<CryptoStakingRecord> CryptoStakingRecords { get; set; }
+        public DbSet<FabricCryptoRelayWithdrawalEntity> FabricCryptoRelayWithdrawals { get; set; }
 
         // Ops Control Plane entities (per KoreNet Ops Control Plane specification)
         public DbSet<TxnStateEntity> TxnStates { get; set; }
@@ -1490,6 +1491,12 @@ namespace Fabric.Data.Data
             model.Entity<CryptoTransactionRecord>()
                 .Property(t => t.Amount)
                 .HasPrecision(28, 18);
+
+            model.Entity<FabricCryptoRelayWithdrawalEntity>().HasKey(w => w.Id);
+            model.Entity<FabricCryptoRelayWithdrawalEntity>().HasIndex(w => w.IdempotencyKey).IsUnique();
+            model.Entity<FabricCryptoRelayWithdrawalEntity>().HasIndex(w => w.TxHash);
+            model.Entity<FabricCryptoRelayWithdrawalEntity>().HasIndex(w => w.CreatedAt);
+            model.Entity<FabricCryptoRelayWithdrawalEntity>().Property(w => w.Amount).HasPrecision(38, 18);
 
             model.Entity<CryptoTransactionRecord>()
                 .Property(t => t.Fee)
