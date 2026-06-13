@@ -1,4 +1,4 @@
-name: KoreNet Infrastructure FastAPI — Build & Deploy
+name: KoreNet Infrastructure FastAPI  Build & Deploy
 
 on:
   push:
@@ -32,6 +32,11 @@ on:
         description: Probe bank onboarding compat routes on api.korenet.cloud after deploy
         required: false
         default: true
+        type: boolean
+      no_cache:
+        description: Disable Docker GHA cache (use after dockerignore or route changes)
+        required: false
+        default: false
         type: boolean
 
 permissions:
@@ -109,11 +114,12 @@ jobs:
           context: .
           file: korenet_infrastructure/api/Dockerfile
           push: true
+          no-cache: ${{ github.event.inputs.no_cache == 'true' }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: ${{ github.event.inputs.no_cache == 'true' && '' || 'type=gha' }}
+          cache-to: ${{ github.event.inputs.no_cache == 'true' && '' || 'type=gha,mode=max' }}
 
   deploy:
     name: Roll out to AKS
@@ -189,9 +195,9 @@ jobs:
         run: |
           set -euo pipefail
           HDR=(-H "X-KoreNet-Sovereign-Override: 1" -H "Content-Type: application/json")
-          for PATH in /api/onboard/health /api/onboard/enhanced/health /api/open-banking/health; do
-            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${PATH}" "${HDR[@]}" || true)"
-            echo "${PATH} -> ${CODE}"
+          for ROUTE_PATH in /api/onboard/health /api/onboard/enhanced/health /api/open-banking/health; do
+            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+            echo "${ROUTE_PATH} -> ${CODE}"
             if [ "${CODE}" != "200" ]; then
               cat /tmp/body.json || true
               exit 1
