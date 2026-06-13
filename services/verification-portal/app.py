@@ -3409,106 +3409,72 @@ def add_security_headers(response):
     return response
 
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080, debug=False)
+from pathlib import Path
+
+POR_JSON_PATH = Path(__file__).resolve().parent / "comprehensive_vault_proof_of_reserves.json"
+
+
+def _por_display_amount(value):
+    if value in (None, ""):
+        return "N/A"
+    try:
+        return f"{float(value):,.0f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def _load_proof_of_reserves():
+    if POR_JSON_PATH.is_file():
+        data = json.loads(POR_JSON_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            data.setdefault("success", True)
+            data["source"] = str(POR_JSON_PATH)
+            return data
+    return {
+        "success": False,
+        "error": "proof_of_reserves_unavailable",
+        "source": str(POR_JSON_PATH),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.route("/comprehensive_vault_proof_of_reserves.json")
+def comprehensive_vault_proof_of_reserves_json():
+    por_data = _load_proof_of_reserves()
+    if por_data.get("success") is False:
+        return jsonify(por_data), 404
+    return jsonify(por_data)
 
 
 @app.route("/proof-of-reserves")
 def proof_of_reserves():
-    """Display comprehensive proof of reserves"""
-    try:
-        response = requests.get(
-            "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json",
-            timeout=5,
-        )
-        response.raise_for_status()
-        por_data = response.json()
-    except Exception as e:
-        print(f"Failed to fetch proof of reserves: {e}")
-        por_data = {
-            "total_vaults": 114,
-            "grand_total_usd_equivalent": 99001669894893744,
-            "bunker_and_crypto_summary": {"total_crypto_usd_equivalent": 359750000000},
-            "vaults": [],
-        }
-
+    por_data = _load_proof_of_reserves()
+    crypto_summary = por_data.get("bunker_and_crypto_summary") or {}
     por_template = """
 <!DOCTYPE html>
-<html>
-<head>
-    <title>KoreNet Proof of Reserves</title>
-    <meta charset="UTF-8">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 1400px; margin: 0 auto; }
-        .header { text-align: center; color: white; margin-bottom: 40px; padding: 30px; background: rgba(255, 255, 255, 0.1); border-radius: 15px; backdrop-filter: blur(10px); }
-        .header h1 { font-size: 2.5em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
-        .summary-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .summary-card h3 { color: #2a5298; margin-bottom: 15px; font-size: 1.2em; }
-        .summary-value { font-size: 2em; font-weight: bold; color: #667eea; margin-bottom: 5px; }
-        .summary-label { color: #666; font-size: 0.9em; }
-        .vaults-section { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .vaults-section h2 { color: #2a5298; margin-bottom: 20px; }
-        .vault-item { padding: 15px; margin-bottom: 10px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #667eea; }
-        .vault-name { font-weight: bold; color: #333; margin-bottom: 5px; }
-        .vault-amount { color: #28a745; font-size: 1.1em; font-weight: 600; }
-        .footer { text-align: center; color: white; padding: 20px; opacity: 0.8; margin-top: 40px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>ðŸ¦ KoreNet Proof of Reserves</h1>
-            <p>Comprehensive Vault Holdings & Cryptocurrency Reserves</p>
-        </div>
-
-        <div class="summary-cards">
-            <div class="summary-card">
-                <h3>Total Vaults</h3>
-                <div class="summary-value">{{ por.total_vaults }}</div>
-                <div class="summary-label">Active Vaults</div>
-            </div>
-            <div class="summary-card">
-                <h3>Grand Total</h3>
-                <div class="summary-value">${{ "{:,.0f}".format(por.grand_total_usd_equivalent) }}</div>
-                <div class="summary-label">USD Equivalent</div>
-            </div>
-            <div class="summary-card">
-                <h3>Crypto Holdings</h3>
-                <div class="summary-value">${{ "{:,.0f}".format(por.bunker_and_crypto_summary.total_crypto_usd_equivalent) }}</div>
-                <div class="summary-label">Total Cryptocurrency</div>
-            </div>
-        </div>
-
-        <div class="vaults-section">
-            <h2>Vault Holdings</h2>
-            {% if por.vaults %}
-                {% for vault in por.vaults[:20] %}
-                <div class="vault-item">
-                    <div class="vault-name">{{ vault.vault_name }}</div>
-                    <div class="vault-amount">{{ vault.currency }} {{ "{:,.2f}".format(vault.balance) }}</div>
-                </div>
-                {% endfor %}
-                {% if por.vaults|length > 20 %}
-                <p style="text-align: center; margin-top: 20px; color: #666;">Showing 20 of {{ por.vaults|length }} vaults</p>
-                {% endif %}
-            {% else %}
-                <p style="text-align: center; color: #666;">Vault data loading...</p>
-            {% endif %}
-        </div>
-
-        <div class="footer">
-            <p>KoreNet Proof of Reserves | Updated: {{ now }}</p>
-            <p>Â© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
-        </div>
-    </div>
-<link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
-</body>
-</html>
-"""
-
+<html><head><title>KoreNet Proof of Reserves</title><meta charset="UTF-8">
+<style>
+body { font-family: Segoe UI, sans-serif; background: #1e3c72; color: white; padding: 20px; }
+.card { background: white; color: #222; border-radius: 10px; padding: 16px; margin: 10px 0; }
+.error { color: #721c24; background: #f8d7da; padding: 12px; border-radius: 8px; }
+</style></head><body>
+<h1>KoreNet Proof of Reserves</h1>
+{% if not por.success %}<div class="card"><p class="error">Unavailable: {{ por.source or 'unknown' }}</p></div>
+{% else %}
+<div class="card"><strong>{{ por.total_vaults or 'N/A' }}</strong> vaults</div>
+<div class="card"><strong>${{ grand_total_display }}</strong> grand total USD eq.</div>
+<div class="card"><strong>${{ crypto_total_display }}</strong> crypto USD eq.</div>
+{% endif %}
+<p>Updated: {{ now }}</p>
+</body></html>"""
     return render_template_string(
-        por_template, por=por_data, now=datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
+        por_template,
+        por=por_data,
+        now=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        grand_total_display=_por_display_amount(por_data.get("grand_total_usd_equivalent")),
+        crypto_total_display=_por_display_amount(crypto_summary.get("total_crypto_usd_equivalent")),
     )
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080, debug=False)

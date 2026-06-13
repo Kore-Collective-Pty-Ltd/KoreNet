@@ -50,15 +50,8 @@ namespace KoreNet.API.Controllers
             _eventHub = eventHub;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                error = "production_endpoint_unavailable",
-                operation,
-                message = "This CoreLedger NCD endpoint is disabled in production because it still relies on local in-memory registry state instead of a live CoreLedger integration."
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
 
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
