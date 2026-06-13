@@ -8,6 +8,9 @@ on:
       - 'korenet_mtls_config.py'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
+      - 'tests/test_bank_documentation_api.py'
+      - 'tests/test_bank_connector_api.py'
+      - 'KoreNet.API/Program.cs'
       - '.github/workflows/korenet-infrastructure-fastapi-deploy.yml'
   workflow_dispatch:
     inputs:
@@ -68,7 +71,7 @@ jobs:
           pip install pytest httpx
 
       - name: Run bank onboarding compat route tests
-        run: pytest tests/test_bank_onboarding_compat_routes.py -q
+        run: pytest tests/test_bank_onboarding_compat_routes.py tests/test_bank_documentation_api.py tests/test_bank_connector_api.py -q
 
   build-push:
     name: Build & push image
@@ -224,3 +227,12 @@ jobs:
             exit 1
           fi
           echo "Bank onboarding compat routes are live on api.korenet.cloud"
+          for ROUTE_PATH in /api/bank-documentation/health /api/bankconnector/health /api/payments/v1/health; do
+            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+            echo "${ROUTE_PATH} -> ${CODE}"
+            if [ "${CODE}" != "200" ]; then
+              cat /tmp/body.json || true
+              exit 1
+            fi
+          done
+          echo "Bank documentation and connector health routes are live"
