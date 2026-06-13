@@ -17,10 +17,10 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ .Values.serviceAccount.name }}
+      serviceAccountName: {{ include "sentinel-enforce.serviceAccountName" . }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -30,103 +30,41 @@ spec:
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           env:
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
+            {{- toYaml .Values.env | nindent 12 }}
+            {{- else }}
+            - name: SENTINEL_MODE
+              value: AUTONOMOUS
+            - name: SENTINEL_ENABLED
+              value: "true"
             - name: ENFORCEMENT_MODE
-              value: {{ .Values.defaultMode | quote }}
-            {{- if .Values.extraEnv }}
-            {{- toYaml .Values.extraEnv | nindent 12 }}
-            - name: SERVICEBUS_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: AZURE_SERVICEBUS_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: AzureServiceBus__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-secret
-            - name: ConnectionStrings__ServiceBus
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
-            - name: JWT__SecretKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: jwt-secret
-            - name: DATABASE_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__FabricDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: encryption-key
-            - name: HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
-            - name: MicrosoftGraph__TenantId
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: MicrosoftGraph__ClientId
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: MicrosoftGraph__ClientSecret
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-secret
+              value: ENFORCEMENT
+            - name: BLOCKCHAIN_MODE
+              value: PRODUCTION
+            - name: LICK_VARIANT
+              value: sovereign
             {{- end }}
+          {{- if .Values.envFrom }}
+          envFrom:
+            {{- toYaml .Values.envFrom | nindent 12 }}
+          {{- else if not .Values.remediation.skipHydrationConfigMaps }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
                 name: korenet-uv-hydration
+          {{- end }}
+          {{- with .Values.probes.readiness }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.probes.liveness }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+          {{- if not .Values.remediation.skipConfigVolumes }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -137,6 +75,8 @@ spec:
             - name: vnextplus-config
               mountPath: /app/config/vnextplus
               readOnly: true
+          {{- end }}
+      {{- if not .Values.remediation.skipConfigVolumes }}
       volumes:
         - name: krpt-config
           configMap:
@@ -147,6 +87,7 @@ spec:
         - name: vnextplus-config
           configMap:
             name: {{ include "sentinel-enforce.fullname" . }}-vnextplus-rules
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
