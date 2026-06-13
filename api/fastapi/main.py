@@ -134,12 +134,14 @@ except Exception as e:
     logger.warning(f"⚠️ Could not load QUEST sovereign endpoints: {e}")
 
 try:
-    from gbcc_sentinel_endpoints import router as gbcc_sentinel_router
+    from gbcc_sentinel_live_proxy import router as gbcc_sentinel_live_router
 
-    app.include_router(gbcc_sentinel_router)
-    logger.info("✅ GBCC & Sentinel endpoints loaded successfully")
+    app.include_router(gbcc_sentinel_live_router)
+    logger.info("✅ GBCC/Sentinel/KORS live proxy (KoreNet.API upstream) loaded")
 except Exception as e:
-    logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
+    logger.warning(f"⚠️ Could not load GBCC/Sentinel live proxy: {e}")
+
+# Legacy gbcc_sentinel_endpoints.py stubs disabled — all GBCC/Sentinel traffic proxies to KoreNet.API
 
 try:
     from control_plane_endpoints import router as control_plane_router

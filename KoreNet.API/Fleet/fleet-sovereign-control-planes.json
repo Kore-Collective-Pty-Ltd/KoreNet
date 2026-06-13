@@ -1,6 +1,15 @@
 {
-  "version": "7.7.7",
+  "version": "7.7.12",
   "controlPlanes": [
+    { "id": "gbcc-authority", "plane": "gbcc", "url": "https://api.korenet.cloud/api/gbcc/authority/status" },
+    { "id": "gbcc-ops", "plane": "gbcc", "url": "https://gbcc.korenet.cloud/health" },
+    { "id": "sentinel-core", "plane": "sentinel", "url": "https://sentinel.korenet.cloud/health" },
+    { "id": "sentinel-api", "plane": "sentinel", "url": "https://sentinel-api.korenet.cloud/health" },
+    { "id": "sentinel-enforce", "plane": "sentinel", "url": "https://sentinel-enforce.korenet.cloud/health" },
+    { "id": "sentinel-omniview", "plane": "sentinel", "url": "https://sentinel-omniview.korenet.cloud/health/live" },
+    { "id": "sentinel-live-monitor", "plane": "sentinel", "url": "https://sentinel-live-monitor.korenet.cloud/health/live" },
+    { "id": "kors-pnr", "plane": "kors", "url": "https://pnr.korenet.cloud/health" },
+    { "id": "korenet-api-fleet", "plane": "fleet", "url": "https://api.korenet.cloud/api/v1/fleet/governance/agents" },
     { "id": "service-bus", "plane": "eventbus", "url": "https://mcp-eventbus.korenet.cloud/health" },
     { "id": "event-hub", "plane": "eventhub", "url": "https://mcp-eventbus.korenet.cloud/health" },
     { "id": "microsoft-graph", "plane": "graph", "url": "https://mcp-graph.korenet.cloud/health" },
