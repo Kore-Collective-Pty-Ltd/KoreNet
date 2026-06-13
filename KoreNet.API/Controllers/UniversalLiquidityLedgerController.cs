@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.ULL;
 using global::Common.Fabric.Banking;
@@ -44,17 +46,9 @@ namespace KoreNet.API.Controllers
             _cbdcService = cbdcService;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
-            return StatusCode(503, new
-            {
-                success = false,
-                operation,
-                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            HttpContext.RequestServices.GetRequiredService<KoreNet.API.Services.IProductionEndpointResolver>()
+                .Resolve(operation, KoreNet.API.Helpers.LiveHealthResponses.ServiceName(this));
         /// <summary>
         /// Get System Status.
         /// </summary>
@@ -298,7 +292,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -312,7 +306,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.
