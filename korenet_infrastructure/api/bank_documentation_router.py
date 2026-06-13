@@ -279,6 +279,20 @@ async def monitor_post_alias(paymentId: Optional[str] = None) -> dict[str, Any]:
     return await monitor_documentation_stack(paymentId)
 
 
+@payment_documentation_router.post("/{uetr}/mt103-confirmation", dependencies=_auth_deps())
+async def payments_v1_mt103(uetr: str, request: Mt103Request) -> dict[str, Any]:
+    params = request.to_params()
+    params["uetr"] = uetr
+    return get_bank_documentation_service().execute("mt103-confirmation", params)
+
+
+@payment_documentation_router.get("/{reference}/mt103-confirmation")
+async def payments_v1_get_mt103(reference: str, request: Request) -> dict[str, Any]:
+    from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
+
+    return await _get_document_by_reference(reference, "mt103-confirmation", request)
+
+
 @payment_documentation_router.post("/{uetr}/proof-of-payment", dependencies=_auth_deps())
 async def payments_v1_pop(uetr: str, request: DocumentRequest) -> dict[str, Any]:
     params = request.to_params()
