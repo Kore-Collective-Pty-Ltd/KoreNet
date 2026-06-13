@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Deal Detail — KoreNet Tenant Portal{% endblock %}
+{% block content %}
+<style>
+  .deal-hero { background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: var(--cream); border: 1px solid var(--gold); border-radius: 8px; padding: 28px; margin-bottom: 22px; }
+  .deal-hero h1 { margin: 0 0 8px; color: var(--gold); font-size: 28px; }
+  .deal-hero .amt { font-size: 34px; font-weight: 700; color: var(--gold-2); margin: 10px 0; }
+  .doc-pdf { width: 100%; height: 420px; border: 1px solid rgba(10,26,58,0.15); border-radius: 4px; background: #fff; margin: 10px 0; }
+  .doc-actions { margin-top: 8px; font-size: 12px; }
+  .doc-actions a { margin-right: 14px; color: var(--navy); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .audit-item { border-left: 3px solid var(--gold); padding-left: 12px; margin-bottom: 14px; }
+  .audit-item .ev { font-weight: 700; color: var(--navy); }
+  .audit-item .meta { color: rgba(10,26,58,0.65); font-size: 12px; margin-top: 4px; }
+  .redeem-msg { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; font-size: 13px; }
+  .redeem-msg.ok { display: block; background: rgba(29,106,60,0.12); color: var(--ok); border: 1px solid var(--ok); }
+  .redeem-msg.err { display: block; background: rgba(139,26,26,0.10); color: var(--danger); border: 1px solid var(--danger); }
+  .deal-row-link { cursor: pointer; }
+  .deal-row-link:hover { background: rgba(201,162,39,0.08); }
+</style>
+
+<p><a href="/deals" class="button alt">? Back to deals</a></p>
+
+<div class="deal-hero">
+  <span class="pill ok">{{ settlement.status or 'SPENDABLE' }}</span>
+  <span class="pill">{{ settlement.portalVisibility or 'FULLY_VISIBLE' }}</span>
+  <h1>{{ settlement.beneficiary }}</h1>
+  <div class="amt">{{ "{:,.2f}".format(settlement.amount|float) }} {{ settlement.currency }}</div>
+  <div>{{ settlement.bank }}</div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Deal Details</h2>
+    <dl class="kv">
+      <dt>KoreId</dt><dd>{{ settlement.koreId or settlement.reference }}</dd>
+      <dt>UETR</dt><dd>{{ settlement.uetr or '—' }}</dd>
+      <dt>Reference</dt><dd>{{ settlement.reference }}</dd>
+      <dt>Confirmation</dt><dd>{{ settlement.confirmation_code or '—' }}</dd>
+      <dt>Settled</dt><dd>{{ settlement.settlement_time or '—' }}</dd>
+      <dt>Visibility</dt><dd>{{ settlement.portalVisibility or 'FULLY_VISIBLE' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Redeem M1 for Asset</h2>
+    <p style="font-size:13px;line-height:1.6;">Redeem M1 tokens against the underlying settled asset from KoreNet treasury.</p>
+    <form id="redeemForm" onsubmit="return submitRedeem(event)">
+      <label>M1 amount to redeem
+        <input type="number" step="0.01" min="0.01" id="m1Amount" value="{{ settlement.amount }}" required>
+      </label>
+      <label>Release to account / wallet
+        <input type="text" id="toAccount" placeholder="Account number or on-chain wallet" required>
+      </label>
+      <button type="submit">Redeem M1 ? Asset</button>
+    </form>
+    <div class="redeem-msg" id="redeemMsg"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Documents</h2>
+  <p style="font-size:13px;">PDFs render inline. Use JSON for machine-readable payloads.</p>
+  {% for doc in documents %}
+  <div class="card" style="margin-bottom:16px;padding:16px;">
+    <h3 style="margin-top:0;">{{ doc.label }} {% if doc.available %}?{% else %}(generated on request){% endif %}</h3>
+    <iframe class="doc-pdf" src="{{ doc.pdfUrl }}" title="{{ doc.label }}"></iframe>
+    <div class="doc-actions">
+      <a href="{{ doc.pdfUrl }}" target="_blank" rel="noopener">Open PDF</a>
+      <a href="{{ doc.jsonUrl }}" target="_blank" rel="noopener">View JSON</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Audit Trail</h2>
+  {% for item in audit_trail %}
+  <div class="audit-item">
+    <div class="ev">{{ item.event }}</div>
+    <div>{{ item.detail }}</div>
+    <div class="meta">{{ item.timestamp }} · {{ item.actor }} · {{ item.reference }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+const dealId = {{ (settlement.koreId or settlement.reference) | tojson }};
+async function submitRedeem(e) {
+  e.preventDefault();
+  const msg = document.getElementById('redeemMsg');
+  msg.className = 'redeem-msg';
+  msg.textContent = 'Submitting M1 redemption…';
+  msg.style.display = 'block';
+  try {
+    const resp = await fetch('/api/v1/deals/redeem-m1', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        dealId: dealId,
+        amount: parseFloat(document.getElementById('m1Amount').value),
+        toAccount: document.getElementById('toAccount').value
+      })
+    });
+    const data = await resp.json();
+    msg.className = 'redeem-msg ' + (data.success ? 'ok' : 'err');
+    msg.textContent = data.message || data.error || ('Redemption ' + (data.redeemId || data.status));
+  } catch (err) {
+    msg.className = 'redeem-msg err';
+    msg.textContent = 'Redemption request failed: ' + err;
+  }
+  return false;
+}
+</script>
+{% endblock %}
