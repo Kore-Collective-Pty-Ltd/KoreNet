@@ -29,9 +29,20 @@ PRODUCTION_METHOD = re.compile(
     re.DOTALL,
 )
 
+PRODUCTION_METHOD_ALT = re.compile(
+    r"private IActionResult ProductionEndpointUnavailable\(string operation\)\s*\{\s*"
+    r"return StatusCode\(StatusCodes\.Status503ServiceUnavailable,.*?\);\s*\}",
+    re.DOTALL,
+)
+
 PRODUCTION_REPLACEMENT = """private IActionResult ProductionEndpointUnavailable(string operation) =>
-            HttpContext.RequestServices.GetRequiredService<KoreNet.API.Services.IProductionEndpointResolver>()
-                .Resolve(operation, KoreNet.API.Helpers.LiveHealthResponses.ServiceName(this));"""
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);"""
+
+PRODUCTION_RESOLVER_ARROW = re.compile(
+    r"private IActionResult ProductionEndpointUnavailable\(string operation\)\s*=>\s*"
+    r"HttpContext\.RequestServices\.GetRequiredService<KoreNet\.API\.Services\.IProductionEndpointResolver>\(\)\s*"
+    r"\.Resolve\(operation,\s*KoreNet\.API\.Helpers\.LiveHealthResponses\.ServiceName\(this\)\);"
+)
 
 USING_DI = "using Microsoft.Extensions.DependencyInjection;"
 USING_HELPERS = "using KoreNet.API.Helpers;"
@@ -65,10 +76,23 @@ def transform(text: str) -> tuple[str, int]:
     changes += n
 
     if "private IActionResult ProductionEndpointUnavailable(string operation)" in new_text:
+        new_text2, n = PRODUCTION_RESOLVER_ARROW.subn(PRODUCTION_REPLACEMENT, new_text)
+        if n:
+            changes += n
+            new_text = new_text2
         new_text2, n = PRODUCTION_METHOD.subn(PRODUCTION_REPLACEMENT, new_text)
         if n:
             changes += n
             new_text = new_text2
+        new_text2, n = PRODUCTION_METHOD_ALT.subn(PRODUCTION_REPLACEMENT, new_text)
+        if n:
+            changes += n
+            new_text = new_text2
+
+    if "ProductionEndpointHelper" in new_text:
+        helper_using = "using KoreNet.API.Helpers;"
+        if helper_using not in new_text:
+            new_text = new_text.replace("using Microsoft.AspNetCore.Mvc;", f"using Microsoft.AspNetCore.Mvc;\n{helper_using}")
 
     new_text = ensure_usings(new_text)
     return new_text, changes
