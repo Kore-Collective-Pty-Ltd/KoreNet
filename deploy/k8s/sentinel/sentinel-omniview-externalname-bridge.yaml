@@ -1,0 +1,16 @@
+# Route default-namespace ingress to the korenet omniview workload.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-omniview
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-omniview
+    app.kubernetes.io/component: omniview-bridge
+spec:
+  type: ExternalName
+  externalName: sentinel-omniview.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
