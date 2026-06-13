@@ -2431,11 +2431,19 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
+        bank_connector_router,
+        swift_compat_router,
+    )
 
     app.include_router(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(bank_connector_router)
+    app.include_router(swift_compat_router)
+    app.include_router(accounts_compat_router)
     # Bank onboarding / intake / open-banking / vault pairing (.NET API parity)
     app.include_router(onboard_router)
     app.include_router(intake_router)
@@ -2446,10 +2454,7 @@ def create_app(
     app.include_router(sovereign_stack_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
