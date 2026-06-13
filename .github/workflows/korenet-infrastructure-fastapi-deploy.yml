@@ -1,4 +1,4 @@
-name: KoreNet Infrastructure FastAPI ù Build & Deploy
+name: KoreNet Infrastructure FastAPI - Build and Deploy
 
 on:
   push:
@@ -108,18 +108,30 @@ jobs:
       - name: Log in to ACR
         run: az acr login --name korenetsacr
 
-      - name: Build and push
+      - name: Build and push (no cache)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.no_cache }}
         uses: docker/build-push-action@v5
         with:
           context: .
           file: korenet_infrastructure/api/Dockerfile
           push: true
-          no-cache: ${{ github.event.inputs.no_cache == 'true' }}
+          no-cache: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
-          cache-from: ${{ github.event.inputs.no_cache == 'true' && '' || 'type=gha' }}
-          cache-to: ${{ github.event.inputs.no_cache == 'true' && '' || 'type=gha,mode=max' }}
+
+      - name: Build and push (cached)
+        if: ${{ github.event_name != 'workflow_dispatch' || !github.event.inputs.no_cache }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: korenet_infrastructure/api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy:
     name: Roll out to AKS
