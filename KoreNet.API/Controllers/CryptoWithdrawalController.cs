@@ -6,6 +6,8 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Threading;
+using KoreNet.API.Filters;
 
 namespace KoreNet.API.Controllers
 {
@@ -19,19 +21,25 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<CryptoWithdrawalController> _logger;
         private readonly IVaultWithdrawalService _vaultWithdrawalService;
         private readonly IKoreIdService _koreIdService;
+        private readonly ICryptoWithdrawalReadinessService _readinessService;
+        private readonly IProductionOperationalGuard _operationalGuard;
 
         public CryptoWithdrawalController(
             ILogger<CryptoWithdrawalController> logger,
             IVaultWithdrawalService vaultWithdrawalService,
             IKoreIdService koreIdService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            ICryptoWithdrawalReadinessService readinessService,
+            IProductionOperationalGuard operationalGuard)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
             _vaultWithdrawalService = vaultWithdrawalService;
             _koreIdService = koreIdService;
+            _readinessService = readinessService;
+            _operationalGuard = operationalGuard;
         }
         /// <summary>
         /// Withdraw Crypto.
@@ -219,14 +227,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "CryptoWithdrawal");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CryptoWithdrawal", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.GfoExecuteAsync("CryptoWithdrawal", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -236,11 +240,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
-        {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.CrossIntegrationSyncAsync("CryptoWithdrawal", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -250,11 +253,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
-        {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.OrchestratorExecuteAsync("CryptoWithdrawal", request, ct);
 
         /// <summary>
         /// Health.
@@ -266,9 +268,19 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         // NOTE: api/v1/health is handled by V1CompatibilityController.
         // Route renamed to avoid AmbiguousMatchException.
+        [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> Health(CancellationToken ct = default)
+        {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Healthy)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Readiness.
@@ -280,9 +292,19 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         // NOTE: api/v1/readiness is handled by V1CompatibilityController.
         // Route renamed to avoid AmbiguousMatchException.
+        [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
+        {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Ready)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Metrics.
@@ -294,9 +316,10 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         // NOTE: api/v1/metrics is handled by V1CompatibilityController.
         // Route renamed to avoid AmbiguousMatchException.
+        [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => _operationalGuard.Metrics("CryptoWithdrawal");
 
 }
 
