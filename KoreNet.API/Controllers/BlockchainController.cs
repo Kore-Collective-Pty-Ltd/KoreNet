@@ -6,6 +6,8 @@ using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
+using System.Threading;
+using KoreNet.API.Filters;
 using KoreNet.API.Services;
 using KoreNet.API.Services.KoreChain;
 namespace KoreNet.API.Controllers
@@ -23,6 +25,8 @@ namespace KoreNet.API.Controllers
         private readonly IKoreChainCrossChainOrchestrator _crossChainOrchestrator;
         private readonly IBlockchainAtomicSwapService _atomicSwapService;
         private readonly IProductionBlockchainService _productionBlockchain;
+        private readonly ICryptoWithdrawalReadinessService _readinessService;
+        private readonly IProductionOperationalGuard _operationalGuard;
 
         public BlockchainController(
             IConfiguration configuration,
@@ -31,7 +35,9 @@ namespace KoreNet.API.Controllers
             IUniversalVisibilityService visibilityService,
             IKoreChainCrossChainOrchestrator crossChainOrchestrator,
             IBlockchainAtomicSwapService atomicSwapService,
-            IProductionBlockchainService productionBlockchain)
+            IProductionBlockchainService productionBlockchain,
+            ICryptoWithdrawalReadinessService readinessService,
+            IProductionOperationalGuard operationalGuard)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -41,6 +47,8 @@ namespace KoreNet.API.Controllers
             _crossChainOrchestrator = crossChainOrchestrator;
             _atomicSwapService = atomicSwapService;
             _productionBlockchain = productionBlockchain;
+            _readinessService = readinessService;
+            _operationalGuard = operationalGuard;
         }
         /// <summary>
         /// Execute Blockchain Transfer.
@@ -440,11 +448,18 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> Health(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Healthy)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
         /// <summary>
         /// Readiness.
@@ -454,11 +469,18 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Ready)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
         /// <summary>
         /// Metrics.
@@ -468,20 +490,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "Blockchain",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
+        public IActionResult Metrics() => _operationalGuard.Metrics("Blockchain");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -544,14 +556,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "Blockchain");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Blockchain", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.GfoExecuteAsync("Blockchain", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -561,11 +569,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
-        {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Blockchain", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.CrossIntegrationSyncAsync("Blockchain", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -575,11 +582,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
-        {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
-        }
+        public Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => _operationalGuard.OrchestratorExecuteAsync("Blockchain", request, ct);
         /// <summary>
         /// Validate Address.
         /// </summary>
