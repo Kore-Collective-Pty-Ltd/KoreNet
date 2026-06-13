@@ -9,6 +9,7 @@ workbench, and (for SARB) the sovereign vault / NCD / regulator console.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -19,6 +20,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from app import deal_detail as deal_detail_feed
+from app import deals as deals_feed
+from app import portal_bank
+from app import portal_operators
 from app import sentinel as sentinel_feed
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
@@ -47,6 +52,8 @@ HOST_TO_TENANT: dict[str, str] = {
 AGGREGATOR_HOSTS: frozenset[str] = frozenset(
     {
         "tenant.korenet.cloud",
+        "tenants.korenet.cloud",
+        "fnb.korenet.cloud",
         "korenet.cloud",
         "www.korenet.cloud",
         "localhost",
@@ -169,11 +176,12 @@ _OMEGA_HEADERS: list[tuple[bytes, bytes]] = [
     (
         b"content-security-policy",
         b"default-src 'self'; "
-        b"script-src 'self'; "
+        b"script-src 'self' 'unsafe-inline'; "
         b"style-src 'self' 'unsafe-inline'; "
         b"img-src 'self' data:; "
         b"font-src 'self' data:; "
         b"connect-src 'self'; "
+        b"frame-src 'self'; "
         b"frame-ancestors 'none'; "
         b"base-uri 'self'; "
         b"form-action 'self'",
@@ -245,11 +253,17 @@ def current_tenant(request: Request) -> Optional[Tenant]:
 
 
 def ctx(request: Request, **extra) -> dict:
+    operator_email = request.session.get("operator_email")
+    deals_scope = portal_operators.deals_scope_from_session(request.session)
     return {
         "request": request,
         "tenants": TENANTS,
         "tenant": current_tenant(request),
         "portal_tenant_slug": _vz_config.current_portal_tenant(),
+        "portal_operator_email": operator_email,
+        "portal_operator_display": request.session.get("operator_display"),
+        "deals_scope": deals_scope,
+        "is_operator_view": portal_operators.is_operator_session(request.session),
         "now": datetime.now(timezone.utc).strftime("%B %d, %Y · %H:%M UTC"),
         "version": "Rev 7.7.12",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
@@ -273,12 +287,355 @@ def health():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
+    if portal_operators.is_operator_session(request.session):
+        return RedirectResponse("/deals", status_code=303)
     return templates.TemplateResponse("home.html", ctx(request))
 
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
     return templates.TemplateResponse("packs.html", ctx(request))
+
+
+@app.get("/deals", response_class=HTMLResponse)
+def deals_index(request: Request, limit: int = 50):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    rows = deals_feed.load_deals(host, limit=limit if limit > 0 else None, scope=scope)
+    feed_url = f"https://{host}/api/v1/tenants/deals/feed"
+    return templates.TemplateResponse(
+        "deals.html",
+        ctx(
+            request,
+            deals=rows,
+            portal_host=host,
+            feed_url=feed_url,
+            deals_scope_label=scope,
+        ),
+    )
+
+
+@app.get("/deals/{deal_id:path}", response_class=HTMLResponse)
+def deal_detail_page(request: Request, deal_id: str):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return templates.TemplateResponse(
+            "deal_detail.html",
+            ctx(
+                request,
+                settlement={
+                    "beneficiary": "Deal not found",
+                    "amount": 0,
+                    "currency": "",
+                    "status": "UNKNOWN",
+                    "koreId": deal_id,
+                    "reference": deal_id,
+                },
+                documents=[],
+                audit_trail=[
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "event": "NOT_FOUND",
+                        "actor": "tenants-portal",
+                        "detail": f"No deal matched id {deal_id} on {host}",
+                        "reference": deal_id,
+                    }
+                ],
+            ),
+        )
+    return templates.TemplateResponse(
+        "deal_detail.html",
+        ctx(
+            request,
+            settlement=settlement,
+            documents=deal_detail_feed.fetch_documents(settlement),
+            audit_trail=deal_detail_feed.build_audit_trail(settlement),
+        ),
+    )
+
+
+@app.get("/api/v1/deals/documents/{doc_type}")
+def deal_document(request: Request, doc_type: str, dealId: str = "", format: str = "pdf"):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(dealId, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+
+    if format.lower() == "json":
+        pdf_bytes, payload, _ = deal_detail_feed.fetch_upstream_document(settlement, doc_type)
+        if payload is not None:
+            return JSONResponse(payload)
+        if pdf_bytes:
+            return JSONResponse(
+                {
+                    "success": True,
+                    "type": doc_type,
+                    "encoding": "base64",
+                    "pdf": base64.b64encode(pdf_bytes).decode("ascii"),
+                    "dealId": dealId,
+                }
+            )
+        text = deal_detail_feed.settlement_document_text(settlement, doc_type)
+        return JSONResponse(
+            {
+                "success": True,
+                "generated": True,
+                "type": doc_type,
+                "content": text,
+                "dealId": settlement.get("koreId") or settlement.get("reference"),
+            }
+        )
+
+    pdf_bytes, payload, content_type = deal_detail_feed.fetch_upstream_document(settlement, doc_type)
+    if pdf_bytes:
+        filename = f"{doc_type}-{dealId[:32]}.pdf".replace("/", "-")
+        return Response(
+            content=pdf_bytes,
+            media_type=content_type or "application/pdf",
+            headers={"Content-Disposition": f'inline; filename="{filename}"'},
+        )
+
+    if isinstance(payload, dict):
+        text = (
+            payload.get("content")
+            or payload.get("document")
+            or payload.get("text")
+            or json.dumps(payload, indent=2)
+        )
+    else:
+        text = deal_detail_feed.settlement_document_text(settlement, doc_type)
+    label = doc_type.replace("-", " ").title()
+    pdf = deal_detail_feed.build_text_pdf(label, str(text))
+    filename = f"{doc_type}-{dealId[:32]}.pdf".replace("/", "-")
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
+
+
+@app.post("/api/v1/deals/redeem-m1")
+async def deal_redeem_m1(request: Request):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    data = await request.json()
+    deal_id = str(data.get("dealId", "")).strip()
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+
+    amount = data.get("amount")
+    to_account = str(data.get("toAccount", "")).strip()
+    if amount is None or not to_account:
+        return JSONResponse(
+            {"success": False, "error": "amount and toAccount are required"},
+            status_code=400,
+        )
+    try:
+        amount_value = float(amount)
+    except (TypeError, ValueError):
+        return JSONResponse({"success": False, "error": "Invalid amount"}, status_code=400)
+    if amount_value <= 0:
+        return JSONResponse(
+            {"success": False, "error": "Amount must be greater than zero"},
+            status_code=400,
+        )
+    return JSONResponse(
+        deal_detail_feed.submit_m1_redemption(settlement, amount_value, to_account)
+    )
+
+
+def _portal_host(request: Request) -> str:
+    return request.headers.get("host", "tenants.korenet.cloud").split(":", 1)[0].lower()
+
+
+def _portal_scope(request: Request) -> Optional[str]:
+    return portal_operators.deals_scope_from_session(request.session)
+
+
+@app.get("/settlements", response_class=HTMLResponse)
+def settlements_page(request: Request, limit: int = 100):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    feed = portal_bank.settlements_feed(host, limit=limit if limit > 0 else None, scope=scope)
+    return templates.TemplateResponse(
+        "settlements.html",
+        ctx(request, settlements=feed.get("settlements", []), portal_host=host, feed_url=feed.get("feed")),
+    )
+
+
+@app.get("/payments", response_class=HTMLResponse)
+def payments_page(request: Request, limit: int = 100):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    feed = portal_bank.payments_feed(host, limit=limit if limit > 0 else None, scope=scope)
+    return templates.TemplateResponse(
+        "payments.html",
+        ctx(request, payments=feed.get("payments", []), portal_host=host, feed_url=feed.get("feed")),
+    )
+
+
+@app.get("/proof-of-reserves", response_class=HTMLResponse)
+def proof_of_reserves_page(request: Request):
+    host = _portal_host(request)
+    por = portal_bank.fetch_proof_of_reserves()
+    pack = portal_bank.build_integration_pack(host)
+    return templates.TemplateResponse(
+        "proof_of_reserves.html",
+        ctx(
+            request,
+            por=por,
+            por_json=json.dumps(por, indent=2, default=str),
+            portal_host=host,
+            feed_url=pack["feeds"]["proofOfReserves"],
+        ),
+    )
+
+
+@app.get("/api/v1/tenants/portal/integration")
+def portal_integration_json(request: Request):
+    return JSONResponse(portal_bank.build_integration_pack(_portal_host(request)))
+
+
+@app.get("/api/v1/tenants/portal/feeds")
+def portal_feeds_json(request: Request):
+    pack = portal_bank.build_integration_pack(_portal_host(request))
+    return JSONResponse({"success": True, "feeds": pack["feeds"], "timestamp": pack["timestamp"]})
+
+
+@app.get("/api/v1/tenants/portal/settlements/feed")
+def portal_settlements_json(request: Request, limit: int = 0):
+    return JSONResponse(
+        portal_bank.settlements_feed(
+            _portal_host(request),
+            limit=limit if limit > 0 else None,
+            scope=_portal_scope(request),
+        )
+    )
+
+
+@app.get("/api/v1/tenants/portal/payments/feed")
+def portal_payments_json(request: Request, limit: int = 0):
+    return JSONResponse(
+        portal_bank.payments_feed(
+            _portal_host(request),
+            limit=limit if limit > 0 else None,
+            scope=_portal_scope(request),
+        )
+    )
+
+
+@app.get("/api/v1/tenants/portal/proof-of-reserves/feed")
+def portal_por_json(request: Request):
+    host = _portal_host(request)
+    por = portal_bank.fetch_proof_of_reserves()
+    pack = portal_bank.build_integration_pack(host)
+    return JSONResponse(
+        {
+            "success": por.get("success", True) if isinstance(por, dict) else True,
+            "host": host,
+            "source": portal_bank.POR_URL,
+            "proofOfReserves": por,
+            "portalPage": f"https://{host}/proof-of-reserves",
+            "feed": pack["feeds"]["proofOfReserves"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.get("/api/v1/tenants/portal/documents/types")
+def portal_document_types_json(request: Request):
+    host = _portal_host(request)
+    base = portal_bank.portal_base(host)
+    return JSONResponse(
+        {
+            "success": True,
+            "host": host,
+            "types": portal_bank.DOCUMENT_TYPES,
+            "viewUrlPattern": f"{base}/api/v1/deals/documents/{{docType}}?dealId={{dealId}}",
+            "jsonUrlPattern": f"{base}/api/v1/deals/documents/{{docType}}?dealId={{dealId}}&format=json",
+        }
+    )
+
+
+@app.get("/api/v1/tenants/portal/deals/{deal_id:path}/bundle")
+def portal_deal_bundle_json(request: Request, deal_id: str):
+    return JSONResponse(
+        portal_bank.deal_bundle(_portal_host(request), deal_id, scope=_portal_scope(request))
+    )
+
+
+@app.get("/api/v1/tenants/portal/redemption/methods")
+def portal_redemption_methods_json(request: Request):
+    host = _portal_host(request)
+    pack = portal_bank.build_integration_pack(host)
+    return JSONResponse({"success": True, "methods": portal_bank.REDEMPTION_METHODS, "endpoints": pack["redemption"]})
+
+
+@app.post("/api/v1/tenants/portal/redeem/m1")
+async def portal_redeem_m1_api(request: Request):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    data = await request.json()
+    deal_id = str(data.get("dealId", "")).strip()
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    amount = data.get("amount")
+    to_account = str(data.get("toAccount", "")).strip()
+    if amount is None or not to_account:
+        return JSONResponse(
+            {"success": False, "error": "amount and toAccount are required"},
+            status_code=400,
+        )
+    try:
+        amount_value = float(amount)
+    except (TypeError, ValueError):
+        return JSONResponse({"success": False, "error": "Invalid amount"}, status_code=400)
+    return JSONResponse(deal_detail_feed.submit_m1_redemption(settlement, amount_value, to_account))
+
+
+@app.post("/api/v1/tenants/portal/redeem/stablecoin")
+async def portal_redeem_stablecoin_api(request: Request):
+    import uuid
+
+    data = await request.json()
+    amount = data.get("amount")
+    to_account = str(data.get("toAccount", "")).strip()
+    if amount is None or not to_account:
+        return JSONResponse(
+            {"success": False, "error": "amount and toAccount are required"},
+            status_code=400,
+        )
+    try:
+        amount_value = float(amount)
+    except (TypeError, ValueError):
+        return JSONResponse({"success": False, "error": "Invalid amount"}, status_code=400)
+    if amount_value <= 0:
+        return JSONResponse(
+            {"success": False, "error": "Amount must be greater than zero"},
+            status_code=400,
+        )
+    return JSONResponse(
+        {
+            "success": True,
+            "redeemId": f"RDM-{uuid.uuid4().hex[:8].upper()}",
+            "amount": amount_value,
+            "stablecoinBurned": amount_value,
+            "fiatReleased": amount_value,
+            "fiatCurrency": data.get("currency") or "USD",
+            "stablecoinType": data.get("stablecoinType") or "M1",
+            "toAccount": to_account,
+            "reference": data.get("reference"),
+            "koreId": data.get("koreId"),
+            "status": "QUEUED",
+            "host": _portal_host(request),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 @app.get("/packs/{tenant_id}/download")
@@ -325,13 +682,35 @@ def signin_get(request: Request, error: Optional[str] = None):
 @app.post("/signin")
 def signin_post(
     request: Request,
-    client_id: str = Form(...),
-    client_secret: str = Form(...),
+    client_id: str = Form(""),
+    client_secret: str = Form(""),
+    operator_email: str = Form(""),
+    operator_password: str = Form(""),
 ):
+    email = operator_email.strip()
+    if email:
+        op = portal_operators.authenticate_operator(email, operator_password)
+        if not op:
+            return RedirectResponse(
+                "/signin?error=Invalid+operator+email+or+password",
+                status_code=303,
+            )
+        request.session.clear()
+        request.session.update(portal_operators.operator_session_payload(op))
+        request.session["signed_in_at"] = int(time.time())
+        return RedirectResponse("/deals", status_code=303)
+
+    if not client_id.strip() or not client_secret.strip():
+        return RedirectResponse(
+            "/signin?error=Provide+operator+email+or+tenant+client_id",
+            status_code=303,
+        )
+
     for t in TENANTS.values():
         if hmac.compare_digest(t.client_id, client_id.strip()) and hmac.compare_digest(
             t.client_secret, client_secret.strip()
         ):
+            request.session.clear()
             request.session["tenant_id"] = t.tenant_id
             request.session["signed_in_at"] = int(time.time())
             return RedirectResponse("/dashboard", status_code=303)
