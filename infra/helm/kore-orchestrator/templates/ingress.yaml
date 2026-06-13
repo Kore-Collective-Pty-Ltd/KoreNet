@@ -41,9 +41,9 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ $.Release.Name }}-orchestrator
+                name: {{ $.Values.ingress.backendServiceName | default (printf "%s-orchestrator" $.Release.Name) }}
                 port:
-                  number: {{ $.Values.service.port }}
+                  number: {{ $.Values.ingress.backendServicePort | default $.Values.service.port }}
           {{- end }}
     {{- end }}
 {{- end }}

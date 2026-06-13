@@ -1,0 +1,101 @@
+[
+  {
+    "eventId": "0df9dccb-da42-4245-8de0-e096013d8ef3",
+    "eventType": "PAYMENT_INITIATED",
+    "actor": "KoreNet Omega",
+    "description": "Payment instruction received and validated",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "0825b2b9b05acc1d3d23a806178e55cd45a82d495426993c19b652b60871a04a"
+  },
+  {
+    "eventId": "c649c842-b6b6-4188-9b37-3be03c12a5eb",
+    "eventType": "COMPLIANCE_CHECK",
+    "actor": "AML Engine v7.7.7",
+    "description": "Sanctions screening passed \u2014 no adverse findings",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "0ac6921416bbedc06b4d6e66795a618d1fc978f3791fc6ca4afc926b4b6cb3d7"
+  },
+  {
+    "eventId": "e0bb447c-8442-41b5-af6c-c24c86439dba",
+    "eventType": "LICK_SIGNED",
+    "actor": "LICK Authority",
+    "description": "Payment LICK-signed with sovereign HMAC-SHA256",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "520665ba7cd9ee4a67ad23c4bd9b2942c467c3483d6d84eb5fd0e4c32c031f64"
+  },
+  {
+    "eventId": "ea0f17fe-cd95-4701-b86e-7314ee7da7e4",
+    "eventType": "ESCROW_LOCKED",
+    "actor": "Escrow Smart Contract",
+    "description": "Funds locked in escrow pending settlement",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "aebbcfdd5ac707034164709d229c6e388a7497dee0159a4676209a647606860e"
+  },
+  {
+    "eventId": "9d11e3e7-55e3-490f-ae35-0651731f090e",
+    "eventType": "SWIFT_DISPATCHED",
+    "actor": "SWIFT gpi Rail",
+    "description": "MT103/pacs.008 dispatched to beneficiary bank",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "3bafdb17428d19cbcd172228d49e286fefc32a87e676b17dcb1d8347bc1d7210"
+  },
+  {
+    "eventId": "87604d23-aca0-44a7-b7a4-72264b93ba4c",
+    "eventType": "ACK_RECEIVED",
+    "actor": "Correspondent Bank",
+    "description": "SWIFT ACK received \u2014 message accepted",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "1792d124b9260f9f43ef3e459b0a002f2147dbae53eba40fd773821eb7a1178e"
+  },
+  {
+    "eventId": "62c08f49-24b8-42fe-836f-2654adff2085",
+    "eventType": "SETTLEMENT_CONFIRMED",
+    "actor": "RTGS Engine",
+    "description": "Real-time gross settlement T+0 confirmed",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "76e774d0bee4e50fb1efa14144a9b175ba40cf46cc2c428b4f964ad8f1153c41"
+  },
+  {
+    "eventId": "ac980961-9405-4375-badf-c61526e32a68",
+    "eventType": "LEDGER_POSTED",
+    "actor": "KoreLedger",
+    "description": "Transaction posted to sovereign ledger",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "b7296d1210ba68e825d0958753f02837ed3f50296a3b084ef6e102e1e6e2e122"
+  },
+  {
+    "eventId": "83b9ddb0-fd21-43d5-bc89-ee5e84db96fa",
+    "eventType": "ULL_BROADCAST",
+    "actor": "Universal Ledger Layer",
+    "description": "ULL broadcast \u2014 cross-ledger visibility active",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "fcfa80f70afde5b6d47e0961954a6c67ef2ddaac9d0ae25876e98e0ee5c14205"
+  },
+  {
+    "eventId": "9adc4fa6-256c-4f78-b9f5-b87da866a4d1",
+    "eventType": "PAYPACK_GENERATED",
+    "actor": "PayPack Generator v7.7.7",
+    "description": "PayPack documentation sealed and archived",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "b635c2fca0eb5e10dcf965bc05df224cd1983b9ab2bf4b98de45d81de948bbb1"
+  },
+  {
+    "eventId": "be40abc1-735a-4771-a1a3-4909b42cdb20",
+    "eventType": "AUDIT_SEALED",
+    "actor": "Deep Root Trace Engine",
+    "description": "Audit trail sealed \u2014 immutable blockchain anchor",
+    "timestamp": "2026-06-12T20:06:25.607880+00:00",
+    "ipAddress": "10.0.0.1",
+    "lickHash": "f11738c183261ffcbfff8beab68ad4d9af3677fc6c0830c7e6d6a49db5a838ae"
+  }
+]

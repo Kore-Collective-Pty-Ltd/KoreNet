@@ -42,6 +42,23 @@ const APPROVED_RUNBOOKS = [
   { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
   { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
   { id:'RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001', name:'Deutsche USDT 10K ULL to Kraken', description:'10,000 USDT from KORE-USDT-VAULT-20B-DEUTSCHE via ULL bridge to KRAKEN-INST-WALLET (full sovereign stack)', risk:'CRITICAL', requiresConfirmation: true },
+  {
+    id:'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612',
+    name:'KoreSafe 10K KUSD Bridge to Ethereum USDC + T+0 ETH/WBTC Swap',
+    description:'Bridge 10,000 KUSD from KoreSafe wallet (KoreChain) to Ethereum USDC via KoreBridge+Omega777 full sovereign stack, then T+0 atomic swap to ETH or WBTC on Ethereum mainnet',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-KORESAFE-KUSD10K-ETH-T0',
+    scriptPath:'runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py',
+    parametersSchema: {
+      type:'object',
+      required:['swap_target'],
+      properties: {
+        swap_target: { type:'string', enum:['ETH','WBTC'], description:'Receive asset on Ethereum after USDC bridge' },
+        dry_run: { type:'boolean', description:'Seal payloads without submitting bridge/swap calls', default:false },
+      },
+    },
+  },
   { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
   { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
   { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
@@ -125,6 +142,55 @@ const APPROVED_RUNBOOKS = [
     },
   },
   {
+    id:'RB-STANDBANK-TREASURY-BWMAIDEN-5000ZAR-T0-20260611',
+    name:'Standard Bank Treasury → BW Maiden ZAR 5,000 (Internal Book Transfer T+0)',
+    description:'Immediate T+0 internal journal/book transfer of ZAR 5,000 from Standard Bank Treasury account to BW Maiden cheque account 10277185279 under full sovereign stack controls.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-STANDBANK-BWMAIDEN-5000ZAR-T0-20260611',
+    parametersSchema: {
+      type:'object',
+      required:['sourceBank','sourceAccountType','beneficiaryName','beneficiaryBank','beneficiaryAccount','beneficiaryAccountType','amount','currency','settlementType'],
+      properties: {
+        sourceBank: { type:'string', default:'Standard Bank' },
+        sourceAccountType: { type:'string', default:'Treasury' },
+        beneficiaryName: { type:'string', default:'BW Maiden' },
+        beneficiaryBank: { type:'string', default:'Standard Bank' },
+        beneficiaryAccount: { type:'string', default:'10277185279' },
+        beneficiaryAccountType: { type:'string', default:'Cheque' },
+        amount: { type:'number', default:5000 },
+        currency: { type:'string', default:'ZAR' },
+        transferMode: { type:'string', default:'Journal Entry / Internal Book Transfer' },
+        settlementType: { type:'string', default:'T+0 Immediate' },
+        sovereignProfile: { type:'string', default:'OMEGA ULTRA omega777 godmode eternal life genesis satoshi' },
+      },
+    },
+  },
+  {
+    id:'RB-CAPITEC-TREASURY-FNB-PAYSHAP-3000ZAR-T0-20260611',
+    name:'Capitec Treasury → FNB PayShap ZAR 3,000 (Emergency Relief T+0)',
+    description:'Immediate T+0 PayShap transfer of ZAR 3,000 from Capitec treasury account to beneficiary 0609294720@FNB under full sovereign stack controls (omega ultra, omega777, godmode, eternal, genesis, life, satoshi).',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-CAPITEC-FNB-PAYSHAP-3000ZAR-T0-20260611',
+    parametersSchema: {
+      type:'object',
+      required:['sourceBank','sourceAccountType','beneficiaryHandle','beneficiaryBank','amount','currency','rail','settlementType','purpose'],
+      properties: {
+        sourceBank: { type:'string', default:'Capitec Bank' },
+        sourceAccountType: { type:'string', default:'Treasury' },
+        beneficiaryHandle: { type:'string', default:'0609294720@FNB' },
+        beneficiaryBank: { type:'string', default:'FNB' },
+        amount: { type:'number', default:3000 },
+        currency: { type:'string', default:'ZAR' },
+        rail: { type:'string', default:'PayShap' },
+        settlementType: { type:'string', default:'T+0 Immediate' },
+        purpose: { type:'string', default:'Emergency Relief' },
+        sovereignProfile: { type:'string', default:'omega ultra omega777 godmode eternal genesis life satoshi' },
+      },
+    },
+  },
+  {
     id:'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02',
     name:'Ingress Wave1 Parallel-30 Production Cut',
     description:'Execute approved Wave1 ingress dedup/remediation bundle for production-ready hosts using the prepared operator artifact set.',
@@ -160,6 +226,24 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+    name:'Metrobank 500M CHF Fideliter Global Resync (GFO-777 T+0)',
+    description:'Metrobank Manila CHF 500M T+0 intrabank to First Fideliter Holdings Inc with global resync, GFO-777 force settlement/post/release/finality/unification, bank doc orchestration, and APAC corridor handoff.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-MBTC-CHF-500M-FIDELITER-20260612',
+    scriptPath:'runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', description:'Seal payloads without live settlement/API submission', default:false },
+        payloadPath: { type:'string', description:'Override orchestrate_payload.json path' },
+        skipBankDocs: { type:'boolean', description:'Skip bank document retrieval subprocess', default:false },
+        evidenceTag: { type:'string', description:'Optional evidence bundle tag' },
+      },
+    },
+  },
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -173,8 +257,11 @@ const CONFIRMATION_ALIASES = {
   'RB-CITI-MLG-BOFA-10M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601': ['SOV-FNB-ENLOPROX-29900000-20260601'],
+  'RB-STANDBANK-TREASURY-BWMAIDEN-5000ZAR-T0-20260611': ['SOV-STANDBANK-BWMAIDEN-5000ZAR-T0-20260611'],
+  'RB-CAPITEC-TREASURY-FNB-PAYSHAP-3000ZAR-T0-20260611': ['SOV-CAPITEC-FNB-PAYSHAP-3000ZAR-T0-20260611'],
   'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02': ['SOV-INGRESS-WAVE1-P30-20260602'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
+  'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612': ['SOV-MBTC-CHF-500M-FIDELITER-20260612'],
 };
 
 const TOOLS = [
@@ -267,11 +354,22 @@ function executeRunbook(args) {
     if (p.ceoApproval) pyArgs.push('--ceo-approval');
     if (p.cfoApproval) pyArgs.push('--cfo-approval');
     if (p.genesisBlockHash) pyArgs.push('--genesis-block-hash', String(p.genesisBlockHash));
+    if (p.dryRun) pyArgs.push('--dry-run');
+    if (p.skipBankDocs) pyArgs.push('--skip-bank-docs');
+    if (p.payloadPath) pyArgs.push('--payload-path', String(p.payloadPath));
+    if (p.evidenceTag) pyArgs.push('--evidence-tag', String(p.evidenceTag));
     const proc = spawnSync('python', pyArgs, {
       cwd: repoRoot,
       encoding: 'utf8',
       timeout: 600000,
-      env: { ...process.env, KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(repoRoot, 'deployments/sovereign_evidence') },
+      env: {
+        ...process.env,
+        KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(repoRoot, 'deployments/sovereign_evidence'),
+        KORENET_CORRELATION_ID: correlationId,
+        ...(parameters && Object.keys(parameters).length
+          ? { KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters) }
+          : {}),
+      },
     });
     scriptResult = {
       exitCode: proc.status,

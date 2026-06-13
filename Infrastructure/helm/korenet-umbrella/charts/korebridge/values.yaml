@@ -1,6 +1,6 @@
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/korebridge
+  tag: 7.7.7
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -276,6 +276,26 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: KoreBridge__RpcEndpoints__korechain
+    value: https://rpc.korenet.cloud
+  - name: KoreBridge__RpcEndpoints__ethereum
+    value: http://ethereum-node.korenet.svc:8545
+  - name: KoreBridge__OracleEndpoint
+    value: http://koreoracle.korenet.svc:80
+  - name: KoreBridge__RouterEndpoint
+    value: http://korerouter.korenet.svc:80
+  - name: KoreBridge__ValidatorEndpoints__korechain
+    value: http://korechain-validators.korenet.svc:80
+  - name: KoreBridge__ValidatorEndpoints__ethereum
+    value: http://ethereum-validator.korenet.svc:50051
+  - name: KoreBridge__EscrowContract__korechain
+    value: '0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85'
+  - name: KoreBridge__EscrowContract__ethereum
+    value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+  - name: Omega777__BaseUrl
+    value: http://omega777-api:8777
+  - name: SovereignStack__Mode
+    value: omega-ultra-prime-infinity
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:

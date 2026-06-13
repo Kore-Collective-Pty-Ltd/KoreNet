@@ -258,6 +258,51 @@ def test_shared_auth_grants_bryan_superadmin_roles_to_cluster_sites(monkeypatch)
     assert {"admin", "superadmin", "portal_admin"}.issubset(identity)
 
 
+def test_shared_auth_keeps_probe_and_robot_paths_public(monkeypatch):
+    _clear_auth_env(monkeypatch)
+
+    module = _load_auth_module(
+        "shared_portal_probe_bypass",
+        REPO_ROOT / "services" / "shared" / "korenet_auth.py",
+    )
+
+    assert {"/health/live", "/health/ready", "/robots.txt"}.issubset(
+        module._DEFAULT_BYPASS
+    )
+
+
+def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
+    module = _load_auth_module(
+        "patch_all_portals_auth_config",
+        REPO_ROOT / "_patch_all_portals_auth.py",
+    )
+
+    expected_admins = {
+        "bryan@korenet.cloud",
+        "millicent@korenet.cloud",
+        "buddy@korenet.cloud",
+        "guy@korenet.cloud",
+        "zaheer@korenet.cloud",
+        "sarah@korenet.cloud",
+        "brett@korenet.cloud",
+        "thabiso@korenet.cloud",
+    }
+    configured_admins = set(module.SUPERADMIN_EMAILS.split(","))
+    session_secret_env = next(
+        env for env in module.AUTH_ENVS if env["name"] == "AUTH_SESSION_SECRET"
+    )
+
+    assert expected_admins == configured_admins
+    assert "value" not in session_secret_env
+    assert session_secret_env["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-portal-auth",
+        "key": "AUTH_SESSION_SECRET",
+    }
+    assert {"AUTH_SESSION_SECRET", "AUTH_SUPERADMIN_EMAILS"}.issubset(
+        module.FORCE_REPLACE_ENVS
+    )
+
+
 def test_shared_auth_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
     _clear_auth_env(monkeypatch)
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")

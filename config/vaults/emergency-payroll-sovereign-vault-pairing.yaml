@@ -19,6 +19,29 @@ vaults:
     bank_name: First National Bank
     bic: FIRNZAJJ
     account_ref: "62792142095"
+    sole_signatory:
+      full_name: Bryan Wayne Maiden
+      phone: "+27738555959"
+      email: bryan@korecollective.co.za
+      address: "169 Trichardts Street, Parkrand, Boksburg, 1495"
+      role: Sole Signatory / Sole Beneficiary / Sole Mandate / Account Owner
+      mandate_type: SOLE
+      signing_authority: SOLE
+    sole_beneficiary:
+      full_name: Bryan Wayne Maiden
+      mandate_type: SOLE
+    sole_mandate:
+      full_name: Bryan Wayne Maiden
+      mandate_type: SOLE
+    account_owner:
+      full_name: Bryan Wayne Maiden
+      phone: "+27738555959"
+      email: bryan@korecollective.co.za
+    contact_person:
+      full_name: Bryan Wayne Maiden
+      phone: "+27738555959"
+      email: bryan@korecollective.co.za
+      address: "169 Trichardts Street, Parkrand, Boksburg, 1495"
 
   # STANDBANK_ZAR_CORRIDOR is the vault id (not branch 051001). SB host API uses account number only.
   - vault_id: STANDBANK_ZAR_CORRIDOR

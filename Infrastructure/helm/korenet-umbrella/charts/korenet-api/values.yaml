@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: deploy-20260608c
+  tag: rma-20260612-sovereign
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -616,13 +616,15 @@ env:
   - name: ULL_ENDPOINT
     value: http://ull.korenet.svc:80
   - name: UniversalLedger__Endpoint
-    value: http://ull.korenet.svc:80
+    value: http://korenet-akskoreneet-ull.korenet.svc:80
   - name: UniversalLedger__HealthPath
     value: /health/ready
   - name: UniversalLedger__AutoSeedShadowLedger
     value: 'true'
   - name: KORELEDGER_ENDPOINT
     value: http://koreledger.korenet.svc:80
+  - name: FABRIC_GRPC_URL
+    value: http://fabric-data.default.svc.cluster.local:8080
   - name: KORECHAIN_ENDPOINT
     value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint

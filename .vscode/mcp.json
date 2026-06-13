@@ -4,6 +4,10 @@
 			"type": "http",
 			"url": "https://mcp-korenet.korenet.cloud/mcp"
 		},
+		"korenet-fleet-topology-mcp": {
+			"type": "http",
+			"url": "https://mcp-korenet.korenet.cloud/mcp"
+		},
 		"eventbus-mcp": {
 			"type": "http",
 			"url": "https://mcp-eventbus.korenet.cloud/mcp"

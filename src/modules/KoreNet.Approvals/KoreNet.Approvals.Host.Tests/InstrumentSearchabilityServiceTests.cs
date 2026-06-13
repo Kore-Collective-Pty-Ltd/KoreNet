@@ -185,6 +185,106 @@ public sealed class InstrumentSearchabilityServiceTests : IDisposable
         response.Summary.UnresolvedCount.Should().Be(1);
     }
 
+    [Fact]
+    public async Task SearchAsync_IncludesRegistryOnlyIsins_WhenMissingFromProofArtifact()
+    {
+        Directory.CreateDirectory(_tempDirectory);
+        var proofPath = Path.Combine(_tempDirectory, "proof.json");
+        var registryPath = Path.Combine(_tempDirectory, "registry.json");
+
+        await File.WriteAllTextAsync(proofPath, BuildProofJson(new
+        {
+            isin = "US1111111111",
+            instrument_type = "NCD",
+            issuer = "Issuer Existing",
+            holder = "Holder Existing",
+            deposit_reference = "DEP-EXISTING",
+            status = "REGISTERED",
+            searchable_identifiers = new
+            {
+                isin = "US1111111111",
+                cusip = "",
+                cins = "",
+                bloomberg = "BBG-US1111111111",
+                euroclear = "ECL-US1111111111",
+                clearstream = "CST-US1111111111",
+                oin = "",
+                listing = "",
+            },
+            additional_data = new { },
+        }));
+
+        var registryPayload = new
+        {
+            isins = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["US1111111111"] = new
+                {
+                    isin = "US1111111111",
+                    instrument_type = "NCD",
+                    issuer = "Issuer Existing",
+                    holder = "Holder Existing",
+                    deposit_reference = "DEP-EXISTING",
+                    status = "REGISTERED",
+                    searchable_identifiers = new
+                    {
+                        isin = "US1111111111",
+                        cusip = "",
+                        cins = "",
+                        bloomberg = "BBG-US1111111111",
+                        euroclear = "ECL-US1111111111",
+                        clearstream = "CST-US1111111111",
+                        binance = "",
+                        okx = "",
+                        oin = "",
+                        listing = "",
+                    },
+                    additional_data = new { },
+                    tokenization = new { exchanges = Array.Empty<string>() },
+                },
+                ["GB9BAFA78579"] = new
+                {
+                    isin = "GB9BAFA78579",
+                    instrument_type = "NCD",
+                    issuer = "Issuer Registry Only",
+                    holder = "Holder Registry Only",
+                    deposit_reference = "DEP-REGISTRY-ONLY",
+                    status = "REGISTERED",
+                    searchable_identifiers = new
+                    {
+                        isin = "GB9BAFA78579",
+                        cusip = "",
+                        cins = "",
+                        bloomberg = "GB9BAFA78579",
+                        euroclear = "ECL-GB9BAFA78579",
+                        clearstream = "CLR-GB9BAFA78579",
+                        binance = "BIN-GB9BAFA78579",
+                        okx = "OKX-GB9BAFA78579",
+                        oin = "",
+                        listing = "Clearstream Banking S.A.",
+                    },
+                    additional_data = new
+                    {
+                        listing = "Clearstream Banking S.A.",
+                    },
+                    tokenization = new { exchanges = new[] { "BINANCE", "OKX" } },
+                },
+            },
+        };
+
+        await File.WriteAllTextAsync(registryPath, JsonSerializer.Serialize(registryPayload));
+
+        var service = CreateService(proofPath, registryPath);
+
+        var response = await service.SearchAsync("GB9BAFA78579", "isin", 50, CancellationToken.None);
+
+        response.Summary.TotalRecords.Should().Be(2);
+        response.Records.Should().ContainSingle();
+        response.Records[0].Isin.Should().Be("GB9BAFA78579");
+        response.Records[0].ProviderStatuses.Isin.IsSearchable.Should().BeTrue();
+        response.Records[0].ProviderStatuses.Bloomberg.IsSearchable.Should().BeTrue();
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDirectory))
