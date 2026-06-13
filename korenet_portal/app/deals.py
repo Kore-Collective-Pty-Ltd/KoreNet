@@ -1,0 +1,82 @@
+"""Deals visibility feed for tenant portal hosts."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+from app.portal_operators import matches_deals_scope
+
+DEALS_HOST_FILTERS: dict[str, Optional[str]] = {
+    "tenants.korenet.cloud": None,
+    "tenant.korenet.cloud": None,
+    "vector.korenet.cloud": "vector",
+    "fnb.korenet.cloud": "FNB",
+}
+
+
+@dataclass(frozen=True)
+class DealRow:
+    deal_id: str
+    reference: str
+    amount: float
+    currency: str
+    beneficiary: str
+    bank: str
+    status: str
+    portal_visibility: str
+    confirmation_code: str
+    settlement_time: str
+
+
+def _candidate_paths() -> list[Path]:
+    base = Path(__file__).resolve().parent.parent.parent
+    return [
+        base / "config" / "portal" / "visibility_settlements.json",
+        Path("/app/config/portal/visibility_settlements.json"),
+    ]
+
+
+def load_deals(
+    host: str,
+    limit: Optional[int] = None,
+    scope: Optional[str] = None,
+) -> list[DealRow]:
+    bank_filter = DEALS_HOST_FILTERS.get(host.lower())
+    for path in _candidate_paths():
+        if not path.exists():
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        settlements = doc.get("settlements") or []
+        rows: list[DealRow] = []
+        for s in settlements:
+            if scope and not matches_deals_scope(s, scope):
+                continue
+            bank = str(s.get("bank") or "")
+            beneficiary = str(s.get("beneficiary") or "")
+            if bank_filter and bank_filter.lower() not in bank.lower() and bank_filter.lower() not in beneficiary.lower():
+                continue
+            deal_id = str(s.get("koreId") or s.get("reference") or "")
+            rows.append(
+                DealRow(
+                    deal_id=deal_id,
+                    reference=str(s.get("reference") or deal_id),
+                    amount=float(s.get("amount") or 0),
+                    currency=str(s.get("currency") or ""),
+                    beneficiary=beneficiary,
+                    bank=bank,
+                    status=str(s.get("status") or "SPENDABLE"),
+                    portal_visibility=str(s.get("portalVisibility") or ""),
+                    confirmation_code=str(s.get("confirmation_code") or ""),
+                    settlement_time=str(s.get("settlement_time") or ""),
+                )
+            )
+        if limit and limit > 0:
+            return rows[:limit]
+        return rows
+    return []
