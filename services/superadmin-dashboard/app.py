@@ -23,9 +23,21 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
+
+
+@app.before_request
+def _fail_closed_synthetic_superadmin():
+    if request.method == "OPTIONS":
+        return None
+    if request.path.startswith("/api/v1/") and request.method == "POST":
+        blocked = reject_synthetic(request.path)
+        if blocked is not None:
+            return blocked
+    return None
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="SuperAdmin Dashboard · superadmin.korenet.cloud")
