@@ -1,0 +1,12 @@
+# Roll korenet-infrastructure-fastapi to the unified korenet-api image tag.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-infrastructure-fastapi
+          image: korenetsacr.azurecr.io/korenet-api:deploy-20260613c
