@@ -37,8 +37,8 @@ ingress:
       pathType: Prefix
   tls:
   # Public *.korenet.cloud (cert-manager LE via wildcard-korenet-cloud-tls).
-  # Do NOT use wildcardcloudcert (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
-  - secretName: wildcard-korenet-cloud-tls
+  # Do NOT use wildcardcloudcert-fullchain (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - banking.korenet.cloud
 resources:

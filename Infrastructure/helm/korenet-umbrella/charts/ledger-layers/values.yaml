@@ -391,7 +391,7 @@ azureKeyVault:
   - secretName: FabricDb-ConnectionString
     envVar: ConnectionStrings__LedgerDb
   certificates:
-  - certName: wildcardcloudcert
+  - certName: wildcardcloudcert-fullchain
     secretName: wildcardcloudcert-fullchain
   - certName: wildcardvipcert
     secretName: wildcardvipcert
