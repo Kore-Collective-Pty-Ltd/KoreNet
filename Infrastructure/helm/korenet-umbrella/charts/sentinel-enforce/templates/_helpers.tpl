@@ -39,7 +39,7 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: korenet
-app.kubernetes.io/component: sentinel-enforcement
+app.kubernetes.io/component: sentinel-enforce
 {{- end }}
 
 {{/*
@@ -48,4 +48,15 @@ Selector labels
 {{- define "sentinel-enforce.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sentinel-enforce.name" . }}
 app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
+{{- end }}
+
+{{/*
+Create the name of the service account to use
+*/}}
+{{- define "sentinel-enforce.serviceAccountName" -}}
+{{- if .Values.serviceAccount.create }}
+{{- default (include "sentinel-enforce.fullname" .) .Values.serviceAccount.name }}
+{{- else }}
+{{- default "default" .Values.serviceAccount.name }}
+{{- end }}
 {{- end }}

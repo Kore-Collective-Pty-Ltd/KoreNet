@@ -1,11 +1,13 @@
-"""Bank of America intrabank treasury journal entry execution."""
+"""Bank of America CashPro connector — fail-gated OAuth2, intrabank journal support."""
 
 from __future__ import annotations
 
 import copy
+import json
 import logging
+import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
 from .base import BankingRailType, PaymentRequest, PaymentResponse, PaymentStatus
@@ -16,10 +18,25 @@ logger = logging.getLogger("KoreNet.BankingRails.BankOfAmerica")
 BOFA_BIC = "BOFAUS3NXXX"
 BOFA_COUNTRY = "US"
 BOFA_CURRENCY = "USD"
+BOFA_AUTH_URL_DEFAULT = "https://oauth.bankofamerica.com/token"
+BOFA_API_BASE_DEFAULT = "https://api.bankofamerica.com"
+BOFA_SCOPES_DEFAULT = "cashpro.payments.read cashpro.payments.write"
+
+
+def _bofa_auth_url() -> str:
+    return os.environ.get("BOFA_TOKEN_URL", BOFA_AUTH_URL_DEFAULT).strip()
+
+
+def _bofa_api_base() -> str:
+    return os.environ.get("BOFA_API_BASE_URL", BOFA_API_BASE_DEFAULT).strip()
+
+
+def _bofa_scopes() -> str:
+    return os.environ.get("BOFA_SCOPES", BOFA_SCOPES_DEFAULT).strip()
 
 
 class BofaConnector(InternationalConnector):
-    """Bank of America connector with intrabank GL journal support."""
+    """Bank of America CashPro connector with intrabank GL journal support."""
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(
@@ -29,16 +46,89 @@ class BofaConnector(InternationalConnector):
             currency=BOFA_CURRENCY,
             rail_type=rail_type,
         )
+        self._auth_url = _bofa_auth_url()
+        self._api_base_url = _bofa_api_base()
+        self._scopes = _bofa_scopes()
 
     def connect(self, credentials: Dict[str, Any]) -> bool:
-        connected = super().connect(credentials)
-        if connected:
-            logger.info(
-                "Connected to Bank of America: rail=%s, status=%s",
-                self.rail_type.value,
-                self.connectivity_status,
+        """Connect to Bank of America CashPro API — FAIL-GATED.
+
+        Required: OAuth2 client_id and client_secret (BoA-issued).
+        Optional overrides: token_url, api_base_url, scopes.
+        """
+        self._client_id = (
+            credentials.get("client_id", "")
+            or credentials.get("bofa_client_id", "")
+            or os.environ.get("BOFA_CLIENT_ID", "")
+        )
+        self._client_secret = (
+            credentials.get("client_secret", "")
+            or credentials.get("bofa_client_secret", "")
+            or os.environ.get("BOFA_CLIENT_SECRET", "")
+        )
+        if credentials.get("token_url"):
+            self._auth_url = str(credentials["token_url"]).strip()
+        if credentials.get("api_base_url"):
+            self._api_base_url = str(credentials["api_base_url"]).strip()
+        if credentials.get("scopes"):
+            self._scopes = str(credentials["scopes"]).strip()
+
+        if not self._client_id or not self._client_secret:
+            logger.critical(
+                "FAIL-GATE [BofaConnector.connect]: Missing client_id or client_secret. "
+                "No sovereign override — connection REJECTED."
             )
-        return connected
+            self._connected = False
+            self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+            return False
+
+        try:
+            self._oauth_token = self._authenticate()
+            self._connected = True
+            self._connectivity_status = "CONNECTED"
+            logger.info(
+                "Connected to Bank of America CashPro: rail=%s, api=%s",
+                self._rail_type.value,
+                self._api_base_url,
+            )
+            return True
+        except Exception as exc:
+            logger.critical(
+                "FAIL-GATE [BofaConnector.connect]: CashPro auth failed: %s. "
+                "No fallback — connection REJECTED.",
+                exc,
+            )
+            self._connected = False
+            self._connectivity_status = "AUTH_FAILED"
+            return False
+
+    def _authenticate(self) -> str:
+        """Obtain OAuth2 access token from BoA CashPro token endpoint."""
+        form_data = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": self._scopes,
+        }
+        result = self._http_post_form(self._auth_url, form_data, timeout=15)
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                body = json.loads(body)
+            token = body.get("access_token") or body.get("token", "")
+            if token:
+                self._token_expiry = datetime.now(timezone.utc) + timedelta(
+                    seconds=int(body.get("expires_in", 3600))
+                )
+                logger.info(
+                    "BoA CashPro OAuth2 token obtained (expires: %s)",
+                    self._token_expiry.isoformat(),
+                )
+                return token
+        raise ConnectionError(
+            f"FAIL-GATE [BofaConnector._authenticate]: "
+            f"CashPro auth failed: HTTP {result['status_code']} — {result['body']}"
+        )
 
     def initiate_intrabank_journal(self, request: PaymentRequest) -> PaymentResponse:
         """Post a same-bank T+0 internal GL journal entry (treasury -> IOLTA book transfer)."""
