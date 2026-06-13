@@ -102,6 +102,14 @@ async def bank_documentation_health() -> dict[str, Any]:
     return get_bank_documentation_service().get_health()
 
 
+@bank_documentation_router.get("/readiness")
+async def bank_documentation_readiness() -> dict[str, Any]:
+    health = get_bank_documentation_service().get_health()
+    if not health.get("success", True):
+        raise HTTPException(status_code=503, detail=health)
+    return {"ready": True, **health}
+
+
 @bank_documentation_router.get("/banks")
 async def list_supported_banks() -> dict[str, Any]:
     return get_bank_documentation_service().list_supported_banks()
