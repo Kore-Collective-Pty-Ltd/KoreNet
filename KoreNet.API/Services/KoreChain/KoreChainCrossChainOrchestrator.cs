@@ -55,6 +55,7 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
 {
     private readonly IKoreBridgeCrossChainClient _koreBridge;
     private readonly IKoreChainLockRelayerService _lockRelayer;
+    private readonly IKoreChainControllerRelocateService _controllerRelocate;
     private readonly IKoreChainClient _koreChainClient;
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _configuration;
@@ -63,6 +64,7 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     public KoreChainCrossChainOrchestrator(
         IKoreBridgeCrossChainClient koreBridge,
         IKoreChainLockRelayerService lockRelayer,
+        IKoreChainControllerRelocateService controllerRelocate,
         IKoreChainClient koreChainClient,
         IAuditTrail auditTrail,
         IConfiguration configuration,
@@ -70,6 +72,7 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     {
         _koreBridge = koreBridge;
         _lockRelayer = lockRelayer;
+        _controllerRelocate = controllerRelocate;
         _koreChainClient = koreChainClient;
         _auditTrail = auditTrail;
         _configuration = configuration;
@@ -88,6 +91,7 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             ?? _configuration["KoreChain:Bridge:DefaultFromAddress"]
             ?? string.Empty;
         var toAddress = request.ToAddress ?? fromAddress;
+        var effectiveFromAddress = fromAddress;
 
         if (string.IsNullOrWhiteSpace(fromAddress))
         {
@@ -112,15 +116,40 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         if (IsKoreChain(source) && string.IsNullOrWhiteSpace(sourceTxHash))
         {
             var token = request.TokenContract
-                ?? _configuration["KoreChain:Bridge:KusdContract"]
-                ?? "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1";
+                ?? ResolveDefaultBridgeToken(request.Asset);
             var decimals = request.TokenDecimals > 0 ? request.TokenDecimals : 6;
             var destChainId = ResolveDestinationChainId(target);
-            var deployerKey = ResolveDeployerPrivateKey();
+            var lockFromAddress = fromAddress;
+            var signerKey = ResolveLockPrivateKey(fromAddress);
+
+            if (ShouldRelocateViaController(fromAddress, signerKey))
+            {
+                var controllerKey = ResolveDeployerPrivateKey();
+                var deployerAddress = ResolveDeployerAddress(controllerKey);
+                var relocateReason = $"CONTROLLER-RELOCATE-{koreId}";
+                var relocate = await _controllerRelocate.RelocateErc20ViaControllerAsync(
+                    token,
+                    controllerKey,
+                    fromAddress,
+                    deployerAddress,
+                    (double)request.Amount,
+                    decimals,
+                    relocateReason,
+                    ct);
+                if (!relocate.Success)
+                {
+                    return Fail(koreId, $"KoreSafe controller relocate failed: {relocate.Error}");
+                }
+                metadata["controller_relocate_burn_tx"] = relocate.BurnTxHash;
+                metadata["controller_relocate_mint_tx"] = relocate.MintTxHash;
+                lockFromAddress = deployerAddress;
+                signerKey = controllerKey;
+                effectiveFromAddress = deployerAddress;
+            }
 
             var lockResult = await _lockRelayer.LockErc20ForBridgeAsync(
                 token,
-                deployerKey,
+                signerKey,
                 (double)request.Amount,
                 decimals,
                 destChainId,
@@ -147,7 +176,7 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             KoreId = koreId,
             SourceChain = source,
             DestinationChain = target,
-            FromAddress = fromAddress,
+            FromAddress = effectiveFromAddress,
             ToAddress = toAddress,
             Amount = (double)request.Amount,
             Currency = request.Asset ?? request.Currency ?? "KUSD",
@@ -292,13 +321,101 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     private static ulong ResolveDestinationChainId(string target) =>
         target == "ethereum" ? 1UL : 1UL;
 
+    private string ResolveLockPrivateKey(string fromAddress)
+    {
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
+            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
+            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+        if (AddressesEqual(fromAddress, koreSafe))
+        {
+            var koreSafeKey = _configuration["KoreChain:Bridge:KoreSafePrivateKey"]
+                ?? Environment.GetEnvironmentVariable("KORESAFE_PRIVATE_KEY")
+                ?? Environment.GetEnvironmentVariable("KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY");
+            if (!string.IsNullOrWhiteSpace(koreSafeKey)
+                && !koreSafeKey.StartsWith("${", StringComparison.Ordinal)
+                && !koreSafeKey.StartsWith("#{", StringComparison.Ordinal))
+            {
+                return koreSafeKey.Trim();
+            }
+        }
+        return ResolveDeployerPrivateKey();
+    }
+
+    private static bool AddressesEqual(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return false;
+        return string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private string ResolveDefaultBridgeToken(string? asset)
+    {
+        var normalized = (asset ?? "").Trim().ToUpperInvariant();
+        if (normalized is "KUSDV2" or "KUSD_V2")
+        {
+            return _configuration["KoreChain:Bridge:KusdV2Contract"]
+                ?? "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+        }
+        return _configuration["KoreChain:Bridge:KusdContract"]
+            ?? "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1";
+    }
+
+    private bool ShouldRelocateViaController(string fromAddress, string signerKey)
+    {
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
+            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
+            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+        if (!AddressesEqual(fromAddress, koreSafe))
+        {
+            return false;
+        }
+
+        var koreSafeKey = _configuration["KoreChain:Bridge:KoreSafePrivateKey"]
+            ?? Environment.GetEnvironmentVariable("KORESAFE_PRIVATE_KEY")
+            ?? Environment.GetEnvironmentVariable("KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY");
+        if (!string.IsNullOrWhiteSpace(koreSafeKey)
+            && !koreSafeKey.StartsWith("${", StringComparison.Ordinal)
+            && !koreSafeKey.StartsWith("#{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var deployerKey = ResolveDeployerPrivateKey();
+        return !string.IsNullOrWhiteSpace(deployerKey)
+            && AddressesEqual(ResolveDeployerAddress(deployerKey), ResolveDeployerAddress(signerKey));
+    }
+
+    private static string ResolveDeployerAddress(string privateKey)
+    {
+        if (string.IsNullOrWhiteSpace(privateKey))
+        {
+            return string.Empty;
+        }
+        var normalized = privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? privateKey
+            : "0x" + privateKey;
+        try
+        {
+            return new Nethereum.Web3.Accounts.Account(normalized).Address;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
     private string ResolveDeployerPrivateKey()
     {
         var key = _configuration["KoreChain:DeployerPrivateKey"]
             ?? _configuration["Blockchain:KoreChain:DeployerPrivateKey"]
             ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_KEY")
             ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY");
-        return key ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(key)
+            || key.StartsWith("${", StringComparison.Ordinal)
+            || key.StartsWith("#{", StringComparison.Ordinal))
+        {
+            return string.Empty;
+        }
+        return key.Trim();
     }
 
     private static CrossChainExecutionResult Fail(string koreId, string error) =>
