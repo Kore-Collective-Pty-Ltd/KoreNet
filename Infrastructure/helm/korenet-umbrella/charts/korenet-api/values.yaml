@@ -202,6 +202,21 @@ env:
     value: 'true'
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
+  - name: SENTINEL_BEARER
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-BEARER
+  - name: SENTINEL_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-SHARED-KEY
+  - name: SentinelServices__Bearer
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-BEARER
   - name: Fleet__ExpectedAgentCount
     value: '43'
   - name: Fleet__HeartbeatStaleSeconds
