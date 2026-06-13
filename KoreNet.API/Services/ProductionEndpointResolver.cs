@@ -34,17 +34,20 @@ namespace KoreNet.API.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
+        private readonly ILiveDependencyHealthService? _liveHealth;
         private readonly ILogger<ProductionEndpointResolver> _logger;
 
         public ProductionEndpointResolver(
             IUniversalLickService lickService,
             IUniversalVisibilityService visibilityService,
             IFleetSovereignStackOrchestrationService fleetSovereign,
-            ILogger<ProductionEndpointResolver> logger)
+            ILogger<ProductionEndpointResolver> logger,
+            ILiveDependencyHealthService? liveHealth = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _fleetSovereign = fleetSovereign;
+            _liveHealth = liveHealth;
             _logger = logger;
         }
 
@@ -85,17 +88,17 @@ namespace KoreNet.API.Services
                 case "health":
                 case "payment/health":
                 case "uv/health":
-                    return LiveHealthResponses.HealthPayload(serviceName);
+                    return await ResolveHealthAsync(serviceName, readiness: false, ct);
 
                 case "readiness":
                 case "payment/readiness":
                 case "uv/readiness":
-                    return LiveHealthResponses.ReadinessPayload(serviceName);
+                    return await ResolveHealthAsync(serviceName, readiness: true, ct);
 
                 case "metrics":
                 case "payment/metrics":
                 case "uv/metrics":
-                    return LiveHealthResponses.MetricsPayload(serviceName);
+                    return await LiveHealthResponses.ResolveMetricsAsync(_liveHealth, serviceName, ct);
 
                 case "payment/cross-integration/status":
                     return new OkObjectResult(new
@@ -283,6 +286,23 @@ namespace KoreNet.API.Services
                 service = serviceName,
                 timestamp = DateTime.UtcNow
             });
+        }
+
+        private async Task<IActionResult> ResolveHealthAsync(
+            string serviceName,
+            bool readiness,
+            CancellationToken ct)
+        {
+            if (_liveHealth == null)
+                return readiness
+                    ? LiveHealthResponses.ReadinessPayload(serviceName)
+                    : LiveHealthResponses.HealthPayload(serviceName);
+
+            var result = readiness
+                ? await _liveHealth.ProbeReadinessAsync(serviceName, ct)
+                : await _liveHealth.ProbeHealthAsync(serviceName, ct);
+
+            return LiveHealthResponses.FromProbeResult(result);
         }
 
         private static string Normalize(string operation) =>
