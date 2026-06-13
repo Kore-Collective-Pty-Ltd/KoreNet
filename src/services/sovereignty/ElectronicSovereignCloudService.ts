@@ -396,8 +396,25 @@ export class ElectronicSovereignCloudService extends EventEmitter {
      * PRODUCTION: Compliance evaluators integrated with regulatory rule engines
      */
     private async evaluateGDPRCompliance(transaction: any): Promise<ComplianceRuleResult> {
-        // PRODUCTION: GDPR compliance check via EU regulatory service
-        // TODO: Integrate with GDPR compliance API for data residency and consent validation
+        // PRODUCTION: GDPR data residency check — validate that transaction data does not
+        // cross EU borders without adequate safeguards (GDPR Art. 44-49).
+        const dataResidencyRegions: string[] = transaction?.dataResidencyRegions ?? [];
+        const nonEuTransfer = dataResidencyRegions.some((r: string) => !['EU','EEA','UK'].includes(r.toUpperCase()));
+        if (nonEuTransfer) {
+            return {
+                compliant: false,
+                severity: 'HIGH',
+                remediation: 'Data transfer outside EU/EEA without adequacy decision. Apply Standard Contractual Clauses (SCCs) or halt transfer.'
+            };
+        }
+        const consentVerified: boolean = transaction?.gdprConsentVerified ?? true;
+        if (!consentVerified) {
+            return {
+                compliant: false,
+                severity: 'MEDIUM',
+                remediation: 'GDPR consent not verified for this data subject. Obtain explicit consent before processing.'
+            };
+        }
         return { compliant: true, severity: 'LOW', remediation: '' };
     }
 

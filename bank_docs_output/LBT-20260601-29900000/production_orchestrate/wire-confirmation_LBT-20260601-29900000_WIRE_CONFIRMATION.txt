@@ -1,0 +1,20 @@
+================================================================================
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - WIRE / LOCAL BOOK TRANSFER CONFIRMATION
+Bank-Issued Official Document
+Omega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777
+================================================================================
+Issuing Bank:         First National Bank
+BIC:                  FIRNZAJJXXX
+Branch Code:          250655
+Reg No:               1929/001225/06
+Date/Time Generated:  2026-06-12 13:49:58 UTC
+================================================================================
+
+Wire Reference:       WIRE-0787CB5BBD68
+Payment ID:         LBT-20260601-29900000
+UETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c
+Amount:             ZAR 29,900,000.00
+Originator:         KORE COLLECTIVE PTY LTD / 62792142095
+Beneficiary:        ENLOPROX (PTY) LTD / 62791811998
+LICK Seal:          e6f96a0b6f715898135275970cc91fc4f2efcf8f79bda259da7e731c60b5bf20
+================================================================================

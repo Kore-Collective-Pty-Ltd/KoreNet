@@ -57,6 +57,12 @@ spec:
                 secretKeyRef:
                   name: pnr-ops-auth
                   key: JWT_BEARER
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
 
           securityContext:
             allowPrivilegeEscalation: false

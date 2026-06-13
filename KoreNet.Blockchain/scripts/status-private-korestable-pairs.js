@@ -26,17 +26,17 @@ const NETWORK_DEPLOYER_KEYS = {
 };
 
 const PAIR_CONFIGS = [
-  { key: "M0_KORESTABLE_PRIVATE", code: "M0", envVar: "PRIVATE_M0_ADDRESS", artifactPath: ["legacy_fiat", "m0"], localFallback: "deploy MockERC20 M0" },
-  { key: "M1_KORESTABLE_PRIVATE", code: "M1", envVar: "PRIVATE_M1_ADDRESS", artifactPath: ["legacy_fiat", "m1"], localFallback: "deploy MockERC20 M1" },
-  { key: "M2_KORESTABLE_PRIVATE", code: "M2", envVar: "PRIVATE_M2_ADDRESS", artifactPath: ["contracts", "KoreSovereignV2"], localFallback: "deploy MockERC20 M2" },
-  { key: "M3_KORESTABLE_PRIVATE", code: "M3", envVar: "PRIVATE_M3_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 M3" },
-  { key: "M4_KORESTABLE_PRIVATE", code: "M4", envVar: "PRIVATE_M4_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 M4" },
-  { key: "USDC_KORESTABLE_PRIVATE", code: "USDC", envVar: "PRIVATE_USDC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 USDC" },
-  { key: "USDT_KORESTABLE_PRIVATE", code: "USDT", envVar: "PRIVATE_USDT_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 USDT" },
-  { key: "TRC20_KORESTABLE_PRIVATE", code: "TRC20", envVar: "PRIVATE_TRC20_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 TRC20" },
-  { key: "BTC_KORESTABLE_PRIVATE", code: "BTC", envVar: "PRIVATE_BTC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 BTC" },
-  { key: "KOREBTC_KORESTABLE_PRIVATE", code: "KOREBTC", envVar: "PRIVATE_KOREBTC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 KOREBTC" },
-  { key: "XRP_KORESTABLE_PRIVATE", code: "XRP", envVar: "PRIVATE_XRP_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 XRP" },
+  { key: "M0_DC_PRIVATE", code: "M0", envVar: "PRIVATE_M0_ADDRESS", artifactPath: ["legacy_fiat", "m0"], localFallback: "deploy MockERC20 M0" },
+  { key: "M1_DC_PRIVATE", code: "M1", envVar: "PRIVATE_M1_ADDRESS", artifactPath: ["legacy_fiat", "m1"], localFallback: "deploy MockERC20 M1" },
+  { key: "M2_DC_PRIVATE", code: "M2", envVar: "PRIVATE_M2_ADDRESS", artifactPath: ["contracts", "KoreSovereignV2"], localFallback: "deploy MockERC20 M2" },
+  { key: "M3_DC_PRIVATE", code: "M3", envVar: "PRIVATE_M3_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 M3" },
+  { key: "M4_DC_PRIVATE", code: "M4", envVar: "PRIVATE_M4_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 M4" },
+  { key: "USDC_DC_PRIVATE", code: "USDC", envVar: "PRIVATE_USDC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 USDC" },
+  { key: "USDT_DC_PRIVATE", code: "USDT", envVar: "PRIVATE_USDT_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 USDT" },
+  { key: "TRC20_DC_PRIVATE", code: "TRC20", envVar: "PRIVATE_TRC20_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 TRC20" },
+  { key: "BTC_DC_PRIVATE", code: "BTC", envVar: "PRIVATE_BTC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 BTC" },
+  { key: "KOREBTC_DC_PRIVATE", code: "KOREBTC", envVar: "PRIVATE_KOREBTC_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 KOREBTC" },
+  { key: "XRP_DC_PRIVATE", code: "XRP", envVar: "PRIVATE_XRP_ADDRESS", artifactPath: null, localFallback: "deploy MockERC20 XRP" },
 ];
 
 function parseArgs(argv) {

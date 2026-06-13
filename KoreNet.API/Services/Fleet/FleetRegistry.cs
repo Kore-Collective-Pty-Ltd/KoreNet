@@ -35,7 +35,7 @@ namespace KoreNet.API.Services.Fleet
             new("03901b0d-dd4e-46d5-bacd-8d825323f448", "captain-balto", "Captain Balto", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"arctic.expedition.dispatched","frontier.treasury.settled"}),
             new("7fe6e5bd-446a-489b-ad75-c446ddbdba99", "captain-benton", "Captain Benton", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("6479bf13-bfc5-4524-ac92-229400f56156", "copilot-prime", "KoreNet Prime", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"code.architecture.reviewed","deployment.pipeline.validated"}),
-            new("a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2", "emperor-satoshi", "Emperor Satoshi", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","bitcoin.block.confirmed"}),
+            new("5b8ec159-1e06-438a-92e2-66209e22f83e", "emperor-satoshi", "Emperor Satoshi", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","bitcoin.block.confirmed"}),
             new("15d501a1-c147-40b5-b071-a9b8fb22d198", "eternal-dragon-kingdom", "Eternal Dragon Kingdom", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","royal.treasury.settled"}),
             new("1a5f94df-60e2-4bff-83b5-0da9afba2dc7", "frontliners", "Frontliners", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("4e87a6ca-db47-4fbe-ad55-f8633d2c1823", "general-benjii", "General Benjii", new[]{"korenet-settlement-errors","korenet-compliance-errors"}, new[]{"settlement.route.decided"}),

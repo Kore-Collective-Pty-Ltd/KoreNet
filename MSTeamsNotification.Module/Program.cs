@@ -162,6 +162,79 @@ app.MapPost("/api/proactive", async (
     }
 });
 
+// Channel-level proactive message endpoint — posts to a Teams channel using the bot identity.
+// Used by MCP-graph server and other internal services that know the channelId/teamId but don't
+// have a stored conversationId. Creates a new conversation in the channel.
+app.MapPost("/api/proactive-message", async (
+    ChannelProactiveRequest req,
+    IBotFrameworkHttpAdapter adapter,
+    PersonaRouter personaRouter,
+    IConfiguration config,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(req.ChannelId) && string.IsNullOrWhiteSpace(req.Text))
+        return Results.BadRequest("channelId and text (or message) are required.");
+
+    var channelId = req.ChannelId ?? config["Teams:ChannelId"] ?? Environment.GetEnvironmentVariable("TEAMS_CHANNEL_ID") ?? "";
+    var teamId = req.TeamId ?? config["Teams:TeamId"] ?? Environment.GetEnvironmentVariable("TEAMS_TEAM_ID") ?? "";
+    var botAppId = req.BotAppId ?? config["MicrosoftAppId"] ?? Environment.GetEnvironmentVariable("MicrosoftAppId") ?? "";
+    var serviceUrl = "https://smba.trafficmanager.net/amer/";
+    var message = req.Text ?? req.Message ?? "";
+
+    if (string.IsNullOrEmpty(channelId) || string.IsNullOrEmpty(message))
+        return Results.BadRequest("channelId and text are required.");
+
+    // Build a synthetic ConversationReference for the channel
+    var convRef = new Microsoft.Bot.Schema.ConversationReference
+    {
+        ServiceUrl = serviceUrl,
+        ChannelId = "msteams",
+        Conversation = new Microsoft.Bot.Schema.ConversationAccount
+        {
+            Id = channelId,
+            IsGroup = true,
+            ConversationType = "channel",
+            TenantId = config["Teams:TenantId"] ?? Environment.GetEnvironmentVariable("TEAMS_TENANT_ID") ?? ""
+        },
+        Bot = new Microsoft.Bot.Schema.ChannelAccount { Id = $"28:{botAppId}", Name = "KoreNet" }
+    };
+
+    try
+    {
+        await ((Microsoft.Bot.Builder.Integration.AspNet.Core.CloudAdapter)adapter).ContinueConversationAsync(
+            botAppId,
+            convRef,
+            async (turnContext, ct) =>
+            {
+                if (req.AdaptiveCard != null)
+                {
+                    var attachment = new Microsoft.Bot.Schema.Attachment
+                    {
+                        ContentType = "application/vnd.microsoft.card.adaptive",
+                        Content = req.AdaptiveCard
+                    };
+                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+                }
+                else
+                {
+                    await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Text(message), ct);
+                }
+            },
+            cancellationToken);
+
+        logger.LogInformation("Channel proactive message sent to {ChannelId} as {BotAppId}: {Severity}",
+            channelId, botAppId, req.Severity ?? "LOW");
+
+        return Results.Ok(new { sent = true, channelId, botAppId, correlationId = req.CorrelationId });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to send channel proactive message to {ChannelId}", channelId);
+        return Results.Problem($"Failed to send channel proactive message: {ex.Message}", statusCode: 502);
+    }
+});
+
 app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory, IConfiguration config) =>
 {
     var webhookUrl = config["Teams:WebhookUrl"]
@@ -389,4 +462,5 @@ record NotificationRequest(string Message, string? Title, string Level);
 /// <param name="Message">The message body to send.</param>
 /// <param name="Title">Optional card title; defaults to the persona's display name.</param>
 record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
+record ChannelProactiveRequest(string? ChannelId, string? TeamId, string? BotAppId, string? Text, string? Message, string? Title, string? Severity, string? CorrelationId, object? AdaptiveCard);
 

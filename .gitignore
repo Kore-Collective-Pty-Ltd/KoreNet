@@ -70,6 +70,7 @@ mt199_trace_bozeman_pnc_*/
 *.tgz
 *.user
 *.yml
+!.github/workflows/*.yml
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
@@ -222,6 +223,11 @@ lloyds_local_book_transfer_*/
 *secret*.json
 *secrets*.json
 secrets.json
+
+# Local Kubernetes object snapshots can include plaintext env values from legacy manifests.
+_pods*.json
+_deploys*.json
+_stub_audit.json
 
 # Transient local workspaces / generated evidence (never source of truth)
 .tmp/

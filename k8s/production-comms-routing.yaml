@@ -29,6 +29,25 @@ spec:
       port: 80
       protocol: TCP
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-comms-pnr
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-pnr
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    korenet.cloud/upstream: korenet/koreops-pnr
+    korenet.cloud/route-repair-runbook: RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
+spec:
+  type: ExternalName
+  externalName: koreops-pnr.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -116,5 +135,44 @@ spec:
             backend:
               service:
                 name: korenet-comms-koreops
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pnr-korenet-cloud
+  namespace: default
+  labels:
+    app.kubernetes.io/name: pnr-korenet-cloud
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - pnr.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: pnr.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-comms-pnr
                 port:
                   number: 80

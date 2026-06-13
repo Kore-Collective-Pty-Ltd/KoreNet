@@ -66,6 +66,30 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> RepairDetect([FromBody] Dictionary<string, object>? request)
             => await RunPhaseAsync("repair-detect", request, "DETECTED");
 
+        [HttpPost("release/preflight")]
+        public async Task<IActionResult> ReleasePreflight([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("release-preflight", request, "PREFLIGHT_OK");
+
+        [HttpPost("release")]
+        public async Task<IActionResult> GlobalRelease([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("global-release", request, "RELEASED");
+
+        [HttpPost("resync")]
+        public async Task<IActionResult> FullResync([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("full-resync", request, "RESYNCED");
+
+        [HttpPost("resync/integrate")]
+        public async Task<IActionResult> ResyncIntegrate([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("resync-integrate", request, "INTEGRATED");
+
+        [HttpPost("resync/seal")]
+        public async Task<IActionResult> ResyncSeal([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("resync-seal", request, "SEALED");
+
+        [HttpPost("resync/broadcast")]
+        public async Task<IActionResult> ResyncBroadcast([FromBody] Dictionary<string, object>? request)
+            => await RunPhaseAsync("resync-broadcast", request, "BROADCAST");
+
         private async Task<IActionResult> RunPhaseAsync(
             string phase,
             Dictionary<string, object>? request,
