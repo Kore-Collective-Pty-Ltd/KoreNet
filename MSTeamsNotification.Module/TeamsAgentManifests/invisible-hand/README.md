@@ -1,9 +1,9 @@
 ﻿# Invisible Hand  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
-**Bot ID / App ID**: `b2c3d4e5-f6a7-4890-b123-456789abcd01`
+**Version**: 80.0.5
+**Bot ID / App ID**: `e411b173-d423-4f55-a4b4-84e46c5bd18f`
 **Folder**: `invisible-hand`
-**Generated**: 20260607_101253
+**Generated**: 20260613_215411
 
 ## Endpoints
 
