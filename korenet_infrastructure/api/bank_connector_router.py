@@ -84,18 +84,7 @@ def _resolve_params(
     currency: Optional[str] = None,
     uetr: Optional[str] = None,
 ) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
-    ref_upper = reference.upper()
-    for _key, entry in INSTRUCTION_REGISTRY.items():
-        if reference == _key or ref_upper in {
-            str(entry.get("transactionId", "")).upper(),
-            str(entry.get("uetr", "")).upper(),
-            str(entry.get("koreId", "")).upper(),
-        }:
-            params = dict(entry)
-            break
-    if not params:
-        params = dict(INSTRUCTION_REGISTRY.get(reference, {}))
+    params: Dict[str, Any] = dict(INSTRUCTION_REGISTRY.get(reference, {}))
     if bank_brand:
         params["bankBrand"] = bank_brand
     if transaction_id:
