@@ -70039,25 +70039,98 @@ async def fleet_governance_status_check_dry_run(
     }
 
 
+# In-memory fleet heartbeat store (mirrors KoreNet.API FleetHeartbeatStore for YARP fallback paths)
+_fleet_heartbeat_store: Dict[str, Dict[str, Any]] = {}
+
+
+def _record_fleet_heartbeat(agent: Dict[str, Any], source: str, error_count: int = 0) -> Dict[str, Any]:
+    resolved_id = str(agent.get("botId") or agent.get("agentId") or agent.get("folder") or "")
+    now = datetime.now(timezone.utc)
+    prior = _fleet_heartbeat_store.get(resolved_id, {})
+    _fleet_heartbeat_store[resolved_id] = {
+        "lastHeartbeat": now.isoformat(),
+        "source": source,
+        "errorCount": error_count,
+        "eventsProcessed": int(prior.get("eventsProcessed", 0)) + 1,
+        "currentLoad": 0.05,
+    }
+    return {
+        "agentId": resolved_id,
+        "shortName": agent.get("name") or agent.get("folder"),
+        "lastHeartbeat": now.isoformat(),
+        "source": source,
+    }
+
+
+@app.post("/api/v1/fleet/agents/{agent_id}/heartbeat")
+async def fleet_agent_heartbeat(agent_id: str, request: Request):
+    """Record a fleet agent heartbeat (FastAPI parity with KoreNet.API FleetHeartbeatController)."""
+    agent = _lookup_manifest_agent(agent_id)
+    source = (request.headers.get("X-Heartbeat-Source") or "external").strip() or "external"
+    try:
+        error_count = int(request.headers.get("X-Agent-Error-Count") or "0")
+    except ValueError:
+        error_count = 0
+    return _record_fleet_heartbeat(agent, source, error_count)
+
+
+@app.get("/api/v1/fleet/agents/heartbeats")
+async def fleet_agent_heartbeats(request: Request):
+    """Snapshot of fleet heartbeats for all production agents."""
+    correlation_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    registry = _agent_manifest_registry()
+    agents = registry.get("productionAgents") or registry.get("agents") or []
+    entries = []
+    seen = 0
+    for agent in agents:
+        if not isinstance(agent, dict):
+            continue
+        agent_id = str(agent.get("botId") or agent.get("agentId") or "")
+        hb = _fleet_heartbeat_store.get(agent_id)
+        if hb:
+            seen += 1
+        entries.append(
+            {
+                "agentId": agent_id,
+                "shortName": agent.get("name") or agent.get("folder"),
+                "displayName": agent.get("displayName") or agent.get("name") or agent.get("folder"),
+                "lastHeartbeat": hb.get("lastHeartbeat") if hb else None,
+                "eventsProcessed": hb.get("eventsProcessed", 0) if hb else 0,
+                "errorCount": hb.get("errorCount", 0) if hb else 0,
+                "currentLoad": hb.get("currentLoad", 0.0) if hb else 0.0,
+                "source": hb.get("source") if hb else None,
+            }
+        )
+    return {
+        "correlationId": correlation_id,
+        "agents": entries,
+        "totalCount": len(entries),
+        "seenCount": seen,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @app.get("/api/v1/fleet/agents/{agent_id}/status")
 async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
+    resolved_id = str(agent.get("botId") or agent.get("agentId") or agent_id)
+    hb = _fleet_heartbeat_store.get(resolved_id)
     return {
         "agentId": agent["agentId"],
         "botId": agent["botId"],
         "shortName": agent["name"],
         "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
-        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
-        "eventsProcessed": 0,
-        "errorCount": (
+        "lastHeartbeat": hb.get("lastHeartbeat") if hb else None,
+        "eventsProcessed": hb.get("eventsProcessed", 0) if hb else 0,
+        "errorCount": hb.get("errorCount", 0) if hb else (
             0
             if agent["health"]["healthy"]
             else len(agent["health"].get("missingInstructionMarkers", []))
             + len(agent["health"].get("missingFunctions", []))
         ),
-        "currentLoad": 0.0,
+        "currentLoad": hb.get("currentLoad", 0.0) if hb else 0.0,
         "manifestHealth": agent["health"],
         "fleetDashboard": fleet_dashboard,
     }
