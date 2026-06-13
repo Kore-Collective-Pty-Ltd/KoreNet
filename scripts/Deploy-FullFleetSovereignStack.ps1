@@ -55,8 +55,33 @@ try {
     Write-Warning "Monitor probe failed (API may still be rolling out): $($_.Exception.Message)"
 }
 
-Write-Host "`n=== 4. Cross-integrate + orchestrate (requires auth — best-effort) ===" -ForegroundColor Cyan
-Write-Host "  Run authenticated POST $ApiBaseUrl/api/v1/fleet/sovereign/deploy after obtaining bearer token" -ForegroundColor Yellow
+Write-Host "`n=== 4. Sovereign stack deploy (authenticated) ===" -ForegroundColor Cyan
+$bearer = $null
+if (Get-Command az -ErrorAction SilentlyContinue) {
+    $bearer = az keyvault secret show --vault-name koreconfigsa --name KORENET-ELEVATED-AUTH-TOKEN --query value -o tsv 2>$null
+    if (-not $bearer) {
+        $bearer = az keyvault secret show --vault-name koreconfigsa --name SENTINEL-BEARER --query value -o tsv 2>$null
+    }
+}
+$deployHeaders = @{
+    'X-Correlation-Id'   = "FLEET-SOV-DEPLOY-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    'X-Governance-Probe' = 'sovereign-fleet-readiness'
+    'Content-Type'       = 'application/json'
+}
+if ($bearer) { $deployHeaders['Authorization'] = "Bearer $bearer" }
+try {
+    $deployBody = @{
+        entityId                  = 'fleet-sovereign-global'
+        includeOmegaOrchestration = $true
+        includeControlPlanes      = $true
+        includeCopilotAgents      = $true
+        failClosed                = $false
+    }
+    $deploy = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/sovereign/deploy" -Headers $deployHeaders -Body ($deployBody | ConvertTo-Json) -TimeoutSec 180
+    Write-Host "  Deploy: success=$($deploy.success) operation=$($deploy.operation) targets=$($deploy.targetsSucceeded)/$($deploy.targetsProcessed)" -ForegroundColor Green
+} catch {
+    Write-Warning "Sovereign deploy POST failed: $($_.Exception.Message)"
+}
 
 Write-Host "`n=== 5. Seed fleet heartbeats ===" -ForegroundColor Cyan
 $seedScript = Join-Path $PSScriptRoot 'Seed-FleetHeartbeats.ps1'
