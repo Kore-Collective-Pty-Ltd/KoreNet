@@ -139,7 +139,7 @@ def relocate_and_lock(src, operator_pk, ksafe, treasury, amount_raw, vault_addr)
     ]
     vault_abi = [{"inputs": [{"name": "token", "type": "address"}, {"name": "amount", "type": "uint256"}, {"name": "destChainId", "type": "uint256"}, {"name": "destRecipient", "type": "bytes32"}], "name": "lockERC20", "outputs": [{"name": "lockId", "type": "uint256"}], "stateMutability": "nonpayable", "type": "function"}]
     token = src.eth.contract(address=Web3.to_checksum_address(KUSDV2), abi=token_abi)
-    vault = src.eth.contract(address=Web3.to_checksum_address(VAULT), abi=vault_abi)
+    vault = src.eth.contract(address=Web3.to_checksum_address(vault_addr), abi=vault_abi)
     reason = "ACTION-ALL-ETH-WD-100"
     nonce = src.eth.get_transaction_count(op.address)
     gas = src.eth.gas_price
