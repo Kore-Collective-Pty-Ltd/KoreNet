@@ -159,5 +159,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="appsettings.GlobalServices.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\MSTeamsNotification.Module\fleet-registry.json" Link="fleet-registry.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

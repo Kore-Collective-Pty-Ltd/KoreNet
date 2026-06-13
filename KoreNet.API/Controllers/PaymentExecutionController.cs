@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
@@ -51,17 +53,9 @@ namespace KoreNet.API.Controllers
             _complianceService = complianceService;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
-            return StatusCode(503, new
-            {
-                success = false,
-                operation,
-                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            HttpContext.RequestServices.GetRequiredService<KoreNet.API.Services.IProductionEndpointResolver>()
+                .Resolve(operation, KoreNet.API.Helpers.LiveHealthResponses.ServiceName(this));
         /// <summary>
         /// Execute Payment.
         /// </summary>
