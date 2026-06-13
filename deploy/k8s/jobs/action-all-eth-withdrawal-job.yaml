@@ -26,6 +26,8 @@ spec:
               pip install --no-cache-dir web3 eth-account >/dev/null
               python /bundle/action_all_eth_withdrawal.py
           env:
+            - name: KORECHAIN_ESCROW_VAULT
+              value: "0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8"
             - name: KORECHAIN_RPC_URL
               value: "http://korechain-besu.korenet.svc.cluster.local:8545"
             - name: INFURA_API_KEY
