@@ -1094,7 +1094,7 @@ jobs:
             dockerfile: UniversalBridges.Service/Dockerfile
             image: universal-bridges
           - service: fastapi
-            context: api/fastapi
+            context: .
             dockerfile: api/fastapi/Dockerfile
             image: fastapi
           - service: korechain-api

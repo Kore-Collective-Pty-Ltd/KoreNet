@@ -13,7 +13,18 @@ except ImportError:  # pragma: no cover - optional in some dev shells
 
 
 def korenet_api_upstream() -> str:
-    return os.getenv("KORENET_API_UPSTREAM", "http://127.0.0.1:8080").rstrip("/")
+    explicit = os.getenv("KORENET_API_UPSTREAM")
+    if explicit:
+        return explicit.rstrip("/")
+    legacy = os.getenv("KORENET_API_URL", "").rstrip("/")
+    if legacy:
+        # Strip trailing /api/v1 when operators set public API base URL.
+        for suffix in ("/api/v1", "/api"):
+            if legacy.endswith(suffix):
+                legacy = legacy[: -len(suffix)]
+                break
+        return legacy
+    return "http://korenet-korenet-api.default.svc.cluster.local:8080"
 
 
 def proxy_disabled_detail(endpoint: str) -> dict[str, Any]:

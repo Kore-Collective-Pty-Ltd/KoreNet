@@ -68,7 +68,7 @@ Write-Host "`nIn-cluster probes:" -ForegroundColor Cyan
 $probe = @'
 for u in \
   "http://sentinel-live-monitor.default.svc.cluster.local/health/live" \
-  "http://sentinel-omniview.default.svc.cluster.local/health" \
+  "http://sentinel-omniview.default.svc.cluster.local/health/live" \
   "http://korenet-sentinel.default.svc.cluster.local/health" \
   "http://sentinelcli.default.svc.cluster.local/health/live"; do
   code=$(curl -sS -m 8 -o /tmp/b -w "%{http_code}" "$u" || echo 000)

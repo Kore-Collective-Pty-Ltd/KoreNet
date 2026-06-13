@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.API.Helpers
 {
@@ -11,6 +13,25 @@ namespace KoreNet.API.Helpers
                 ? name[..^"Controller".Length]
                 : name;
         }
+
+        public static ActionResult Health(ControllerBase controller, string? serviceName = null) =>
+            ResolveProbe(controller, serviceName, readiness: false);
+
+        public static ActionResult Readiness(ControllerBase controller, string? serviceName = null) =>
+            ResolveProbe(controller, serviceName, readiness: true);
+
+        public static ActionResult Metrics(ControllerBase controller, string? serviceName = null) =>
+            MetricsPayload(serviceName ?? ServiceName(controller));
+
+        public static ActionResult ProviderHealth(string providerName, string? configuredStatus = null) =>
+            new OkObjectResult(new
+            {
+                success = true,
+                provider = providerName,
+                status = configuredStatus ?? "CONFIGURED",
+                isSimulated = false,
+                timestamp = DateTime.UtcNow
+            });
 
         public static OkObjectResult HealthPayload(string serviceName) =>
             new(new { success = true, service = serviceName, status = "healthy", timestamp = DateTime.UtcNow });
@@ -29,23 +50,21 @@ namespace KoreNet.API.Helpers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
 
-        public static ActionResult Health(ControllerBase controller, string? serviceName = null) =>
-            HealthPayload(serviceName ?? ServiceName(controller));
+        private static ActionResult ResolveProbe(ControllerBase controller, string? serviceName, bool readiness)
+        {
+            var resolvedName = serviceName ?? ServiceName(controller);
+            var probe = controller.HttpContext.RequestServices.GetService<Services.ILiveDependencyHealthService>();
+            if (probe == null)
+                return readiness ? ReadinessPayload(resolvedName) : HealthPayload(resolvedName);
 
-        public static ActionResult Readiness(ControllerBase controller, string? serviceName = null) =>
-            ReadinessPayload(serviceName ?? ServiceName(controller));
+            var result = readiness
+                ? probe.ProbeReadinessAsync(resolvedName, controller.HttpContext.RequestAborted).GetAwaiter().GetResult()
+                : probe.ProbeHealthAsync(resolvedName, controller.HttpContext.RequestAborted).GetAwaiter().GetResult();
 
-        public static ActionResult Metrics(ControllerBase controller, string? serviceName = null) =>
-            MetricsPayload(serviceName ?? ServiceName(controller));
+            if (result.Healthy)
+                return new OkObjectResult(result.Payload);
 
-        public static ActionResult ProviderHealth(string providerName, string? configuredStatus = null) =>
-            new OkObjectResult(new
-            {
-                success = true,
-                provider = providerName,
-                status = configuredStatus ?? "CONFIGURED",
-                isSimulated = false,
-                timestamp = DateTime.UtcNow
-            });
+            return new ObjectResult(result.Payload) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+        }
     }
 }
