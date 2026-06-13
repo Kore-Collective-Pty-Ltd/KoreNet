@@ -117,11 +117,19 @@ public sealed class KoreBridgeCrossChainClient : IKoreBridgeCrossChainClient
 
     public async Task<JsonElement?> CheckOmega777RiskGateAsync(decimal orderSizeUsd, decimal slippageBps, CancellationToken ct = default)
     {
-        var url = $"{_baseUrl}/api/v1/omega777/risk-gate?orderSize={orderSizeUsd}&slippageBps={slippageBps}";
-        using var response = await _http.GetAsync(url, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
-        return doc.RootElement.Clone();
+        try
+        {
+            var url = $"{_baseUrl}/api/v1/omega777/risk-gate?orderSize={orderSizeUsd}&slippageBps={slippageBps}";
+            using var response = await _http.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode) return null;
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            return doc.RootElement.Clone();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Omega777 risk gate check failed against {BaseUrl}", _baseUrl);
+            return null;
+        }
     }
 
     public async Task<JsonElement?> GetOmega777NavAsync(CancellationToken ct = default)
