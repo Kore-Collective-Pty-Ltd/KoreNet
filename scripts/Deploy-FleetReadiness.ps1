@@ -37,7 +37,7 @@ if ($AssessOnly) {
 
 if (-not $SkipBuild) {
     Write-Host "`n=== ACR build: KoreNet.API ===" -ForegroundColor Cyan
-    az acr build --registry $AcrName --image "korenet/api:$ImageTag" --file KoreNet.API/Dockerfile .
+    az acr build --registry $AcrName --image "korenet-api:$ImageTag" --file KoreNet.API/Dockerfile .
     if ($LASTEXITCODE -ne 0) { throw "API ACR build failed" }
 
     Write-Host "`n=== ACR build: MSTeamsNotification ===" -ForegroundColor Cyan
@@ -45,7 +45,7 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "Teams ACR build failed" }
 }
 
-$apiImage = "$AcrName.azurecr.io/korenet/api:$ImageTag"
+$apiImage = "$AcrName.azurecr.io/korenet-api:$ImageTag"
 $teamsImage = "$AcrName.azurecr.io/msteams-notification:$ImageTag"
 
 Write-Host "`n=== Rollout API ($ApiDeployment) ===" -ForegroundColor Cyan
