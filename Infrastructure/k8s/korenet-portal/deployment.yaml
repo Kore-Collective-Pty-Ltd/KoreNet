@@ -36,7 +36,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: portal
-          image: korenetsaacr.azurecr.io/korenet-portal:7.7.7
+          image: korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -47,6 +47,12 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-session
                   key: KORENET_SESSION_SECRET
+            - name: KORENET_PORTAL_OPERATOR_PHILIP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-operators
+                  key: PHILIP_PASSWORD
+                  optional: true
           readinessProbe:
             httpGet:
               path: /healthz
