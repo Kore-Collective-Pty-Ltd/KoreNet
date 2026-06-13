@@ -219,8 +219,5 @@ async def treasury_orchestrator_execute(body: SovereignPayload):
     return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="TreasuryHub")
 
 
-# ---------------------------------------------------------------------------
-# Combined router exported for main.py
-# ---------------------------------------------------------------------------
 router = APIRouter()
 router.include_router(treasury_router)
