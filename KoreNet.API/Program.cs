@@ -215,6 +215,74 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
+static bool ShouldProxyBankDocumentationToFastApi(PathString path)
+{
+    var value = path.Value ?? string.Empty;
+    return value.StartsWith("/api/bank-documentation", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/bankconnector", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
+        || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
+            && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
+        || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+}
+
+static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
+{
+    var upstreamBase = new Uri(fastApiUpstream);
+    var pathAndQuery = (context.Request.Path.Value ?? string.Empty) + context.Request.QueryString.Value;
+    var upstreamUri = new Uri(upstreamBase, pathAndQuery.TrimStart('/'));
+
+    var clientFactory = context.RequestServices.GetRequiredService<IHttpClientFactory>();
+    var client = clientFactory.CreateClient("KoreNetInternal");
+    client.Timeout = TimeSpan.FromSeconds(120);
+
+    using var forwardRequest = new HttpRequestMessage(new HttpMethod(context.Request.Method), upstreamUri);
+
+    if (context.Request.ContentLength is > 0 or null && context.Request.Body.CanRead)
+    {
+        context.Request.EnableBuffering();
+        using var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true);
+        var body = await reader.ReadToEndAsync(context.RequestAborted);
+        context.Request.Body.Position = 0;
+        if (!string.IsNullOrEmpty(body))
+        {
+            forwardRequest.Content = new StringContent(body, Encoding.UTF8, context.Request.ContentType ?? "application/json");
+        }
+    }
+
+    foreach (var header in context.Request.Headers)
+    {
+        if (string.Equals(header.Key, "Host", StringComparison.OrdinalIgnoreCase))
+        {
+            continue;
+        }
+        if (!forwardRequest.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray()))
+        {
+            forwardRequest.Content?.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
+        }
+    }
+
+    using var response = await client.SendAsync(
+        forwardRequest,
+        HttpCompletionOption.ResponseHeadersRead,
+        context.RequestAborted);
+
+    context.Response.StatusCode = (int)response.StatusCode;
+    foreach (var header in response.Headers)
+    {
+        context.Response.Headers[header.Key] = header.Value.ToArray();
+    }
+    foreach (var header in response.Content.Headers)
+    {
+        context.Response.Headers[header.Key] = header.Value.ToArray();
+    }
+    context.Response.Headers.Remove("transfer-encoding");
+
+    await using var responseStream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
+    await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
+}
+
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
 if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
 {
@@ -2623,6 +2691,18 @@ app.Use(async (context, next) =>
     {
         var suffix = path.Length > 15 ? path[15..] : string.Empty;
         context.Request.Path = new PathString("/api/v1/BankBridge" + suffix);
+    }
+
+    await next();
+});
+
+// Bank documentation + connector routes are fully implemented in FastAPI upstream.
+app.Use(async (context, next) =>
+{
+    if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
+    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return;
     }
 
     await next();
