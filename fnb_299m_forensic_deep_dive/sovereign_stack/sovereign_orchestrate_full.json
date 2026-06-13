@@ -1,0 +1,1173 @@
+{
+  "success": true,
+  "orchestrationId": "ORCH-073E53632B0C",
+  "paymentId": "LBT-20260601-29900000",
+  "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+  "operationsExecuted": 11,
+  "results": [
+    {
+      "operation": "proof-of-payment",
+      "result": {
+        "success": true,
+        "documentId": "POP-20260613084749-C8CCF6",
+        "documentType": "PROOF_OF_PAYMENT",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:49.999203+00:00",
+        "lickSeal": "dd58b207a0faaa331c9959187b42adabacd518cd1a8394cb6b92c92b147f1866",
+        "artifacts": [
+          {
+            "documentType": "PROOF_OF_PAYMENT",
+            "documentId": "POP-20260613084749-C8CCF6",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - PROOF OF PAYMENT\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:49 UTC\n================================================================================\n\nTRANSACTION DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nReference:            OD5Z3XWTW4P\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays all charges\nCharges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)\nSettlement:           T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED\nPurpose:              Fuel Investment\n\nDEBTOR (SOURCE)\n----------------------------------------\nName:                 KORE COLLECTIVE PTY LTD\nAccount:              62792142095\nBIC:                  FIRNZAJJ\n\nBENEFICIARY (FULLY COMPENSATED)\n----------------------------------------\nName:                 ENLOPROX (PTY) LTD\nAccount:              62791811998\nBIC:                  FIRNZAJJXXX\n\nVERIFICATION\n----------------------------------------\nLICK Seal:            909d99dd2d00464547df3c5f234bfa46f4b1700d59c384e6ad2425a8c183bcf0\nDocument Status:      SETTLED - FINAL\nSettlement Mode:      CASH - FULLY COMPENSATED\n\nSettlement Nature:      CASH\nCompensation:         FULLY COMPENSATED\nValue Date:             2026-06-13\nExecution Date:         2026-06-13\nCharges (F71A):         OUR - SENDER pays\nKoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.\n\n================================================================================\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "a5e573e3139256760f63465e0893e3aa38e82a9d54fc25e89d49f11ddede55f8",
+            "generatedAt": "2026-06-13T08:47:49.994938+00:00"
+          },
+          {
+            "documentType": "PROOF_OF_PAYMENT",
+            "documentId": "POP-20260613084749-C8CCF6",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf",
+            "content": null,
+            "contentBase64": "<omitted len=3048 sha256=6e803348c0c4d2ca>",
+            "lickSeal": "a5e573e3139256760f63465e0893e3aa38e82a9d54fc25e89d49f11ddede55f8",
+            "generatedAt": "2026-06-13T08:47:49.997465+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - PROOF OF PAYMENT\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:49 UTC\n================================================================================\n\nTRANSACTION DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nReference:            OD5Z3XWTW4P\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays all charges\nCharges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)\nSettlement:           T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED\nPurpose:              Fuel Investment\n\nDEBTOR (SOURCE)\n----------------------------------------\nName:                 KORE COLLECTIVE PTY LTD\nAccount:              62792142095\nBIC:                  FIRNZAJJ\n\nBENEFICIARY (FULLY COMPENSATED)\n----------------------------------------\nName:                 ENLOPROX (PTY) LTD\nAccount:              62791811998\nBIC:                  FIRNZAJJXXX\n\nVERIFICATION\n----------------------------------------\nLICK Seal:            909d99dd2d00464547df3c5f234bfa46f4b1700d59c384e6ad2425a8c183bcf0\nDocument Status:      SETTLED - FINAL\nSettlement Mode:      CASH - FULLY COMPENSATED\n\nSettlement Nature:      CASH\nCompensation:         FULLY COMPENSATED\nValue Date:             2026-06-13\nExecution Date:         2026-06-13\nCharges (F71A):         OUR - SENDER pays\nKoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.\n\n================================================================================\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================",
+        "contentBase64": "<omitted len=3048 sha256=6e803348c0c4d2ca>",
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "c562883177471c02415ec4f6bc638572ec3024b5e557b408387c002adcedf804",
+            "secondary": "ba6756c0b9ff76182d9c9a3fc491141f909b6fe98b8edec1767dd1dbfd17ec0c",
+            "eternal": "dd58b207a0faaa331c9959187b42adabacd518cd1a8394cb6b92c92b147f1866",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "d881547d-d8f1-4e3d-bf5e-689015cab2d3",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:49.999287+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:49.999292+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "dd58b207a0faaa331c9959187b42adabacd518cd1a8394cb6b92c92b147f1866"
+          },
+          "monitoring": {
+            "correlationId": "10227b7f-95c8-49c7-ae89-ad8fc6daf97a",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:49.999315+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "deposit-slip",
+      "result": {
+        "success": true,
+        "documentId": "DS-20260613084749-19A752",
+        "documentType": "DEPOSIT_SLIP",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.003250+00:00",
+        "lickSeal": "8590db165889985d7038c9865be3ce29f1a37caeefe3dc9361ddc17977b8bb76",
+        "artifacts": [
+          {
+            "documentType": "DEPOSIT_SLIP",
+            "documentId": "DS-20260613084749-19A752",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - DEPOSIT SLIP\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:49 UTC\n================================================================================\n\nDEPOSIT DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nCash Account Posted: 62791811998\nAccount Holder:       ENLOPROX (PTY) LTD\nAmount Deposited:     ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays\nLICK Seal:            895805c88769e8ec8985dd7403d3d4ef50fde3a3d73208dbdfb43c0528951a81\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "ed007625e1ec13f710f84413b03678d2b7934284dc2bfc8edfe69f3aaf26a59c",
+            "generatedAt": "2026-06-13T08:47:49.999401+00:00"
+          },
+          {
+            "documentType": "DEPOSIT_SLIP",
+            "documentId": "DS-20260613084749-19A752",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_DEPOSIT_SLIP.pdf",
+            "content": null,
+            "contentBase64": "<omitted len=2936 sha256=967794f2d0060228>",
+            "lickSeal": "ed007625e1ec13f710f84413b03678d2b7934284dc2bfc8edfe69f3aaf26a59c",
+            "generatedAt": "2026-06-13T08:47:50.001712+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_DEPOSIT_SLIP.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - DEPOSIT SLIP\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:49 UTC\n================================================================================\n\nDEPOSIT DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nCash Account Posted: 62791811998\nAccount Holder:       ENLOPROX (PTY) LTD\nAmount Deposited:     ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays\nLICK Seal:            895805c88769e8ec8985dd7403d3d4ef50fde3a3d73208dbdfb43c0528951a81\n================================================================================",
+        "contentBase64": "<omitted len=2936 sha256=967794f2d0060228>",
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "241a721e8b07ea95246a5db5fd2234ffca298637efb26ffa0e948212c0c9e3f8",
+            "secondary": "d59a36d90100c719e936d6dc3df62aefe3b2b958fdcf12ce915d553ca556cd0e",
+            "eternal": "8590db165889985d7038c9865be3ce29f1a37caeefe3dc9361ddc17977b8bb76",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "49e9e5fb-2f3c-42a0-84f2-ac36a414b77a",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.003327+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.003332+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "8590db165889985d7038c9865be3ce29f1a37caeefe3dc9361ddc17977b8bb76"
+          },
+          "monitoring": {
+            "correlationId": "8b1fd9a5-4390-4688-92ff-a480246d9f05",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.003354+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "wire-confirmation",
+      "result": {
+        "success": true,
+        "documentId": "WC-20260613084750-627954",
+        "documentType": "WIRE_CONFIRMATION",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.007371+00:00",
+        "lickSeal": "26e4049792a9a9ab2466caa54b2b77cfc38228f86863a2e0b1c323cbd0579534",
+        "artifacts": [
+          {
+            "documentType": "WIRE_CONFIRMATION",
+            "documentId": "WC-20260613084750-627954",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - WIRE / LOCAL BOOK TRANSFER CONFIRMATION\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nWire Reference:       WIRE-0787CB5BBD68\nPayment ID:         LBT-20260601-29900000\nUETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:             ZAR 29,900,000.00\nValue Date:         2026-06-12\nExecution Date:     2026-06-12\nCharges (F71A):     OUR - SENDER pays\nOriginator:         KORE COLLECTIVE PTY LTD / 62792142095\nBeneficiary:        ENLOPROX (PTY) LTD / 62791811998\nLICK Seal:          12bae2bb8f997132d39ffcc2179f49745b25cb6640e207cfa40355d17f77842f\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "37061735b3f6bd8be94c6f33724872f4b1d4bedc9995f4219f9906b5a0a021a2",
+            "generatedAt": "2026-06-13T08:47:50.003442+00:00"
+          },
+          {
+            "documentType": "WIRE_CONFIRMATION",
+            "documentId": "WC-20260613084750-627954",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_WIRE_CONFIRMATION.pdf",
+            "content": null,
+            "contentBase64": "<omitted len=3040 sha256=0e7749826fa7555d>",
+            "lickSeal": "37061735b3f6bd8be94c6f33724872f4b1d4bedc9995f4219f9906b5a0a021a2",
+            "generatedAt": "2026-06-13T08:47:50.005805+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_WIRE_CONFIRMATION.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - WIRE / LOCAL BOOK TRANSFER CONFIRMATION\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nWire Reference:       WIRE-0787CB5BBD68\nPayment ID:         LBT-20260601-29900000\nUETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:             ZAR 29,900,000.00\nValue Date:         2026-06-12\nExecution Date:     2026-06-12\nCharges (F71A):     OUR - SENDER pays\nOriginator:         KORE COLLECTIVE PTY LTD / 62792142095\nBeneficiary:        ENLOPROX (PTY) LTD / 62791811998\nLICK Seal:          12bae2bb8f997132d39ffcc2179f49745b25cb6640e207cfa40355d17f77842f\n================================================================================",
+        "contentBase64": "<omitted len=3040 sha256=0e7749826fa7555d>",
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "b1d1c4e12bf4c7a0d9153245705b6d44059b8fdec1d196febe8c59ddabf3376c",
+            "secondary": "655ffb4706bd6cd918ac08ee6806fbaed702e9df72495ca0f45746c1bb8927a9",
+            "eternal": "26e4049792a9a9ab2466caa54b2b77cfc38228f86863a2e0b1c323cbd0579534",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "8619d7c1-a51d-4ed8-8afe-393254835a86",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.007454+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.007458+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "26e4049792a9a9ab2466caa54b2b77cfc38228f86863a2e0b1c323cbd0579534"
+          },
+          "monitoring": {
+            "correlationId": "d9fdd3bb-6db0-4f67-aed9-d796fde73b3d",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.007482+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "mt103-confirmation",
+      "result": {
+        "success": true,
+        "documentId": "MT103-20260613084750-1B7E06",
+        "documentType": "MT103_CONFIRMATION",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.008598+00:00",
+        "lickSeal": "cf3a5100935eab8df199aad58a7b3ce85af12bdd1cbb35b958aa986d3dadeb76",
+        "artifacts": [
+          {
+            "documentType": "MT103_CONFIRMATION",
+            "documentId": "MT103-20260613084750-1B7E06",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_MT103_CONFIRMATION.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED \u2014 MT103 - SINGLE CUSTOMER CASH TRANSFER (FULLY COMPENSATED)\nBank-Issued Confirmation Document\n================================================================================\nDocument Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)\nIssuing Bank:         First National Bank - A Division of FirstRand Bank Limited\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nTRANSACTION DETAILS\n-------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays all charges\nCharges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)\n\nSENDER DETAILS\n--------------\nName:                 KORE COLLECTIVE PTY LTD\nBIC:                  FIRNZAJJ\nAccount:              62792142095\n\nBENEFICIARY DETAILS\n-------------------\nName:                 ENLOPROX (PTY) LTD\nBIC:                  FIRNZAJJXXX\nAccount:              62791811998\n\nSETTLEMENT DETAILS\n------------------\nSettlement Method:    RTGS (Real-Time Gross Settlement)\nSettlement Status:    SETTLED \u2014 T+0\nCompliance Status:    CLEARED \u2014 AML/CFT Screening Passed\nSettlement Nature:    CASH \u2014 FULLY COMPENSATED\nSettlement Mode:      CASH - FULLY COMPENSATED\nLICK Signature:       5fb270572b79998f684d3d3b784779e16268b08aa3fbb63d4b929d6b3f48ba73\n\n================================================================================\nThis document is bank-issued by First National Bank - A Division of FirstRand Bank Limited and constitutes\nofficial confirmation of the above cash settlement (fully compensated).\nLICK-signed and blockchain-anchored for immutable verification.\n\nFirst National Bank - A Division of FirstRand Bank Limited | Reg No. 1929/001225/06\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================\n",
+            "contentBase64": null,
+            "lickSeal": "9f7469a2b8ee40ff416e34690a2b3313a8dcc8ab8610be8e20688611ac1bbe73",
+            "generatedAt": "2026-06-13T08:47:50.007609+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_MT103_CONFIRMATION.txt"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED \u2014 MT103 - SINGLE CUSTOMER CASH TRANSFER (FULLY COMPENSATED)\nBank-Issued Confirmation Document\n================================================================================\nDocument Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)\nIssuing Bank:         First National Bank - A Division of FirstRand Bank Limited\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nTRANSACTION DETAILS\n-------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nExecution Date:       2026-06-12\nCharges (F71A):       OUR - SENDER pays all charges\nCharges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)\n\nSENDER DETAILS\n--------------\nName:                 KORE COLLECTIVE PTY LTD\nBIC:                  FIRNZAJJ\nAccount:              62792142095\n\nBENEFICIARY DETAILS\n-------------------\nName:                 ENLOPROX (PTY) LTD\nBIC:                  FIRNZAJJXXX\nAccount:              62791811998\n\nSETTLEMENT DETAILS\n------------------\nSettlement Method:    RTGS (Real-Time Gross Settlement)\nSettlement Status:    SETTLED \u2014 T+0\nCompliance Status:    CLEARED \u2014 AML/CFT Screening Passed\nSettlement Nature:    CASH \u2014 FULLY COMPENSATED\nSettlement Mode:      CASH - FULLY COMPENSATED\nLICK Signature:       5fb270572b79998f684d3d3b784779e16268b08aa3fbb63d4b929d6b3f48ba73\n\n================================================================================\nThis document is bank-issued by First National Bank - A Division of FirstRand Bank Limited and constitutes\nofficial confirmation of the above cash settlement (fully compensated).\nLICK-signed and blockchain-anchored for immutable verification.\n\nFirst National Bank - A Division of FirstRand Bank Limited | Reg No. 1929/001225/06\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================\n",
+        "contentBase64": null,
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "swiftFields": {
+          "field20": "OD5Z3XWTW4P",
+          "field32A": {
+            "currency": "ZAR",
+            "amount": 29900000.0,
+            "valueDate": "2026-06-12"
+          },
+          "field71A": "OUR",
+          "executionDate": "2026-06-12",
+          "block3": {
+            "tag108": "0787cb5b-bd68-5964-a0cd-22959beeb41c"
+          }
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "2fa4dd426cd839a6fe3f04cd5cb19140be8cd96d515d5578b4018d704411dd49",
+            "secondary": "cac525176c41f6a74f8746b3066dd81009e0b5ef72e71010718df9444e944192",
+            "eternal": "cf3a5100935eab8df199aad58a7b3ce85af12bdd1cbb35b958aa986d3dadeb76",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "0b7c09a1-17f6-4d7d-b549-c29c97bd3745",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.008668+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.008672+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "cf3a5100935eab8df199aad58a7b3ce85af12bdd1cbb35b958aa986d3dadeb76"
+          },
+          "monitoring": {
+            "correlationId": "8669b9ce-4e0b-4d49-a88f-6c02957557e8",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.008695+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "compliance-certificate",
+      "result": {
+        "success": true,
+        "documentId": "CC-20260613084750-C6B305",
+        "documentType": "COMPLIANCE_CERTIFICATE",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.009760+00:00",
+        "lickSeal": "beb4b885f5040ed6c7ba0eed61f5f9779db60f326846a99618410b3885825b61",
+        "artifacts": [
+          {
+            "documentType": "COMPLIANCE_CERTIFICATE",
+            "documentId": "CC-20260613084750-C6B305",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_COMPLIANCE_CERTIFICATE.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - COMPLIANCE CERTIFICATE\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nAML Screening:        CLEARED\nSanctions Screening:  CLEARED\nKYC Verification:     VERIFIED\nCertificate Number:   CC-20260613-b240f1c60c62\nLICK Hash:            a56932d55743a83598eb65a14ff8f1cca12af56c6c61d0e12ea51396e6e782a6\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "cdc99a943be42145ade9280a20547a4903a51eccfb317214e20b40f68e003658",
+            "generatedAt": "2026-06-13T08:47:50.008781+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_COMPLIANCE_CERTIFICATE.txt"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - COMPLIANCE CERTIFICATE\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nAML Screening:        CLEARED\nSanctions Screening:  CLEARED\nKYC Verification:     VERIFIED\nCertificate Number:   CC-20260613-b240f1c60c62\nLICK Hash:            a56932d55743a83598eb65a14ff8f1cca12af56c6c61d0e12ea51396e6e782a6\n================================================================================",
+        "contentBase64": null,
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "54f82441de8789d4de8a3585e7c64b3c9dea649ba06ea7e8f0b4e5d2f688e4ec",
+            "secondary": "ee92ede579747cd0cee2379f4b57b63d4e69c1a57d1955a224fbb79d22e3f538",
+            "eternal": "beb4b885f5040ed6c7ba0eed61f5f9779db60f326846a99618410b3885825b61",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "8a00a6eb-23f2-49b3-bee1-3cb25a01c002",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.009836+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.009840+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "beb4b885f5040ed6c7ba0eed61f5f9779db60f326846a99618410b3885825b61"
+          },
+          "monitoring": {
+            "correlationId": "e90fc030-298d-466e-a242-d7dabcdadb08",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.009863+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "release-notes",
+      "result": {
+        "success": true,
+        "documentId": "RN-20260613084750-F47E70",
+        "documentType": "RELEASE_NOTES",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.011038+00:00",
+        "lickSeal": "fe322a87903d3eb5ba5a74d6a5c525d0f0ffb377cf159456a5fc46d3090a0e27",
+        "artifacts": [
+          {
+            "documentType": "RELEASE_NOTES",
+            "documentId": "RN-20260613084750-F47E70",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_RELEASE_NOTES.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - RELEASE NOTES\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nTransaction ID:       LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nRelease Code:         KESF-20260613-132D891A\nCertificate Hash:     0xf070cdc1027405c1bdc0bb875576bfe747f0f033\nCompliance Cert:      CC-20260613-eda84b18\nGFO Code:             777\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "f83216dd609212e8b9df3f55907e0fb638fca0b44ef2247e4b0cb184592d14e2",
+            "generatedAt": "2026-06-13T08:47:50.009953+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_RELEASE_NOTES.txt"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - RELEASE NOTES\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-13 08:47:50 UTC\n================================================================================\n\nTransaction ID:       LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nRelease Code:         KESF-20260613-132D891A\nCertificate Hash:     0xf070cdc1027405c1bdc0bb875576bfe747f0f033\nCompliance Cert:      CC-20260613-eda84b18\nGFO Code:             777\n================================================================================",
+        "contentBase64": null,
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "2fcabfb1ef3dd5f6ab2997d594da1aaa56ab53b17a656d6965c7eee9b04117f0",
+            "secondary": "edebfb9d0b7981e257778b495f625f6f67cd83112330bc2d342b4acd72cdf5e8",
+            "eternal": "fe322a87903d3eb5ba5a74d6a5c525d0f0ffb377cf159456a5fc46d3090a0e27",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "7277ce28-bfc4-46b0-9e1f-5adde0e7778b",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.011112+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.011117+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "fe322a87903d3eb5ba5a74d6a5c525d0f0ffb377cf159456a5fc46d3090a0e27"
+          },
+          "monitoring": {
+            "correlationId": "017cff83-3a59-4fa4-8bd3-3fb1f8e54800",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.011140+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "blackscreen",
+      "result": {
+        "success": true,
+        "documentId": "BS-20260613084750-701BEA",
+        "documentType": "BLACKSCREEN",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.012469+00:00",
+        "lickSeal": "41135343d32798e4c3ea7087ea2c94a8b48cd18c4e57fbc0d135a870ca9cfd91",
+        "artifacts": [
+          {
+            "documentType": "BLACKSCREEN",
+            "documentId": "BS-20260613084750-701BEA",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_BLACKSCREEN.txt",
+            "content": "SWIFT TERMINAL - BLACKSCREEN CONFIRMATION\nPAYMENT ID: LBT-20260601-29900000\nUETR: 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAMOUNT: ZAR 29,900,000.00\nSTATUS: SETTLED T+0\nGFO: 777 | MODE: ETERNAL_GODMODE\nLICK: 8d2e91157d81b886ae312e75a648920c346c86cbd132340bb0a10e2e03b534a2\n",
+            "contentBase64": null,
+            "lickSeal": "2d3a3c0080a65af88d95b40fe9086e73d09a689f27257ebd8077eda95e6e9601",
+            "generatedAt": "2026-06-13T08:47:50.011216+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_BLACKSCREEN.txt"
+        ],
+        "content": "SWIFT TERMINAL - BLACKSCREEN CONFIRMATION\nPAYMENT ID: LBT-20260601-29900000\nUETR: 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAMOUNT: ZAR 29,900,000.00\nSTATUS: SETTLED T+0\nGFO: 777 | MODE: ETERNAL_GODMODE\nLICK: 8d2e91157d81b886ae312e75a648920c346c86cbd132340bb0a10e2e03b534a2\n",
+        "contentBase64": null,
+        "settlementPolicy": {
+          "version": "1.0.0",
+          "settlementNature": "CASH",
+          "compensationStatus": "FULLY COMPENSATED",
+          "settlementMode": "CASH - FULLY COMPENSATED",
+          "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+          "chargesCode": "OUR",
+          "chargesBearer": "SENDER",
+          "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+          "valueDate": "2026-06-13",
+          "executionDate": "2026-06-13",
+          "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+          "enforced": "true"
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "aa61e1962cb330a37306e88b65f3090935354d9ef43fb93fd242d7418d564698",
+            "secondary": "b022532ad08922ccd3f9c3eafa0d57f7d4c3abde5a0e6cef86332bd4403b0a56",
+            "eternal": "41135343d32798e4c3ea7087ea2c94a8b48cd18c4e57fbc0d135a870ca9cfd91",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "22188490-59c3-435a-bb60-720a3c810fb1",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.012554+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.012561+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "41135343d32798e4c3ea7087ea2c94a8b48cd18c4e57fbc0d135a870ca9cfd91"
+          },
+          "monitoring": {
+            "correlationId": "eecdf022-87ac-422c-ad54-11bedb855166",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.012596+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "omega777-eternal",
+      "result": {
+        "success": true,
+        "documentType": "OMEGA777_ETERNAL_PACKAGE",
+        "version": "7.7.7",
+        "sovereignMode": "ETERNAL_GODMODE",
+        "gfoCode": "777",
+        "paymentId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "documents": [
+          "LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+          "LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf",
+          "LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+          "LBT-20260601-29900000_DEPOSIT_SLIP.pdf",
+          "LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+          "LBT-20260601-29900000_WIRE_CONFIRMATION.pdf",
+          "LBT-20260601-29900000_MT103_CONFIRMATION.txt",
+          "LBT-20260601-29900000_RELEASE_NOTES.txt",
+          "LBT-20260601-29900000_COMPLIANCE_CERTIFICATE.txt",
+          "LBT-20260601-29900000_BLACKSCREEN.txt",
+          "LBT-20260601-29900000_OMEGA777_ETERNAL_PACKAGE.zip"
+        ],
+        "seals": {
+          "primary": "9405ddd9776bac5e52486b2d035bfd6c4af7577c57c3aa9bc708a17b899c82f3",
+          "secondary": "4ce3759a182a41dcfe43a86ec6ab1905e5e9ad8a6788faff1314016a8d549913",
+          "eternal": "01e84a222c623e289bef9edabcf60f4d6e77ae05707355d782ec884bd8c29ad5",
+          "algorithm": "HMAC-SHA256-OMEGA777",
+          "gfoCode": "777"
+        },
+        "generatedAt": "2026-06-13T08:47:50.068586+00:00",
+        "zipPath": "bank_docs_output\\LBT-20260601-29900000\\omega777_eternal\\LBT-20260601-29900000_OMEGA777_ETERNAL_PACKAGE.zip",
+        "zipBase64": "<omitted len=17660 sha256=e310b745503a0d72>",
+        "artifactDir": "bank_docs_output\\LBT-20260601-29900000\\omega777_eternal",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "52e3c324e5977b3cf2ec5d0f65ecf737f9bd39f49a3ea105e7bde22cec19c52b",
+            "secondary": "c6395752646cf7a7eb630dade89dc79c7c4e877a22e7d234f52c45ab4d40143b",
+            "eternal": "67347ebe1eb2f9b05f11c809b91c30aacb29adf416d79a96bc23f20f6711eb24",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "d82824b2-bc51-43c9-8302-7e2e8135b553",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.068706+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "67347ebe1eb2f9b05f11c809b91c30aacb29adf416d79a96bc23f20f6711eb24",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.068714+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "67347ebe1eb2f9b05f11c809b91c30aacb29adf416d79a96bc23f20f6711eb24"
+          },
+          "monitoring": {
+            "correlationId": "e8a7e69f-1941-42b9-8509-4e4136a881e5",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.068750+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "pay-pack",
+      "result": {
+        "success": true,
+        "documentId": "PACK-20260613084750-C6D75A",
+        "documentType": "COMPREHENSIVE_PAY_PACK",
+        "version": "7.7.7",
+        "transactionId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "sections": [
+          "MT103_CONFIRMATION_WITH_BARCODE",
+          "PACS008_MESSAGE",
+          "PROOF_OF_PAYMENT",
+          "DEPOSIT_SLIP",
+          "COMPLIANCE_CERTIFICATE",
+          "RELEASE_NOTES",
+          "DEEP_ROOT_TRACE",
+          "KIP_RESYNC_GFO_MONITORING",
+          "OMEGA777_ETERNAL_SEAL",
+          "OMEGA_ULTRA_PNR_SEAL",
+          "SUPREME_SATOSHI_ANCHOR",
+          "ETERNAL_LIFE_CHAIN"
+        ],
+        "pageCount": 23,
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:50.928322+00:00",
+        "pdfFileName": "PAY_PACK_V777_LBT-20260601-29900000_20260613_084750.pdf",
+        "pdfPath": "bank_docs_output\\LBT-20260601-29900000\\PAY_PACK_V777_LBT-20260601-29900000_20260613_084750.pdf",
+        "pdfBase64": "<omitted len=2285296 sha256=d614122000a1a9cd>",
+        "pdfBytes": 1713970,
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "db04dd3b8a5afd3225c0f6cfcafc3eaa391d83afdb82b037ecf9ffa68a51f825",
+            "secondary": "43b09a7f2009962f4f0cb056090e558bda7476bf95ad7c998b567e404ba631cd",
+            "eternal": "f80a340285d1e9f9c2981bff0112164ea3b0bab721a9ccadf20a9cbfaaccd159",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "7f21c1f2-2425-4200-b9a2-56e21629b960",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:50.934828+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "f80a340285d1e9f9c2981bff0112164ea3b0bab721a9ccadf20a9cbfaaccd159",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:50.934841+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "f80a340285d1e9f9c2981bff0112164ea3b0bab721a9ccadf20a9cbfaaccd159"
+          },
+          "monitoring": {
+            "correlationId": "2a79f83d-648e-4677-905d-9c4565a683e4",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:50.934871+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "final-pack",
+      "result": {
+        "success": true,
+        "documentId": "FPACK-20260613084751-D939E5",
+        "documentType": "FINAL_PACK",
+        "version": "7.7.7",
+        "transactionId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "sections": [
+          "EXECUTIVE_SUMMARY",
+          "MT103_CONFIRMATION",
+          "SETTLEMENT_CONFIRMATION",
+          "LICK_SEAL_CERTIFICATE",
+          "OMEGA777_ETERNAL_SEAL",
+          "OMEGA_ULTRA_PNR_SEAL",
+          "SUPREME_SATOSHI_ANCHOR",
+          "ETERNAL_LIFE_CHAIN",
+          "RELEASE_NOTES"
+        ],
+        "pageCount": 23,
+        "status": "GENERATED",
+        "generatedAt": "2026-06-13T08:47:51.656323+00:00",
+        "pdfFileName": "FINAL_PACK_V777_LBT-20260601-29900000_20260613_084750.pdf",
+        "pdfPath": "bank_docs_output\\LBT-20260601-29900000\\FINAL_PACK_V777_LBT-20260601-29900000_20260613_084750.pdf",
+        "pdfBase64": "<omitted len=2285304 sha256=1e9602ac1aa85771>",
+        "pdfBytes": 1713976,
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "eb4be44995b95eb9e2bb312bd2ababeea8b6a1f677730048d8d9a9720c0c4efb",
+            "secondary": "7edade25b5613da51bc3758470355b0febc7e6933d4b39f0e135c2c6c72c6fb5",
+            "eternal": "57fef4e96328dfeab052560b75039456ae8f6054c7dd096aa95ca4d191d2434c",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "a4c6b16b-567a-4f24-a784-18f60ccfb8aa",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:51.662819+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "57fef4e96328dfeab052560b75039456ae8f6054c7dd096aa95ca4d191d2434c",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:51.662832+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "57fef4e96328dfeab052560b75039456ae8f6054c7dd096aa95ca4d191d2434c"
+          },
+          "monitoring": {
+            "correlationId": "51e2aae5-a57b-4d1d-8699-9878bcf6820b",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:51.662862+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "package",
+      "result": {
+        "success": true,
+        "documentType": "BANK_ISSUED_PACKAGE",
+        "transactionId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "zipFileName": "LBT-20260601-29900000_bank_issued_documents.zip",
+        "zipPath": "bank_docs_output\\LBT-20260601-29900000\\LBT-20260601-29900000_bank_issued_documents.zip",
+        "zipBytes": 13248,
+        "zipBase64": "<omitted len=17664 sha256=01b3971f7c893a87>",
+        "generatedAt": "2026-06-13T08:47:51.666036+00:00",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "aefffcc1cc6ac9478d946ab9025cfca3a8b840d271bc9843979dd1edb9dfe81e",
+            "secondary": "3bf19e5057043b9993cbdc80f01054f9575160c821b292ccbd65f1815466f420",
+            "eternal": "598ffac9dbfb0d3e4c3b2aaa15bc1558482e89f3bc0042369c036b8c07018815",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "4438abdc-ca33-42aa-8bed-8cf05a26d3ef",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-13T08:47:51.666100+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "598ffac9dbfb0d3e4c3b2aaa15bc1558482e89f3bc0042369c036b8c07018815",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-13T08:47:51.666105+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "a6bea0819fcb91efe6af54d0c7d498db8f7e3eb31e84b534a16440507eb0cc9a"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "a796426b9784a1a4d77fe88301725ef530c63e46",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "389d90232a49730fb5c531f1ca8b876a15f2e03ac3392da578936a52e2c3f9fd",
+            "lifeSeal": "598ffac9dbfb0d3e4c3b2aaa15bc1558482e89f3bc0042369c036b8c07018815"
+          },
+          "monitoring": {
+            "correlationId": "d4cb1e56-3aad-4010-bc11-d8f24339e0ef",
+            "validated": true,
+            "monitoredAt": "2026-06-13T08:47:51.666132+00:00"
+          }
+        }
+      }
+    }
+  ],
+  "sovereignStack": {
+    "omega777": {
+      "mode": "ETERNAL_GODMODE",
+      "gfoCode": "777",
+      "status": "SEALED"
+    },
+    "omegaUltra": {
+      "mode": "PNR_ARMED_MAD_FILTERED",
+      "pnrPreflight": "ARMED",
+      "status": "ACTIVE"
+    },
+    "supremeSatoshi": {
+      "mode": "BTC_TREASURY_ANCHORED",
+      "utxoAnchor": "VERIFIED",
+      "status": "ACTIVE"
+    },
+    "eternalGodmode": {
+      "mode": "ETERNAL_GODMODE",
+      "status": "ACTIVE"
+    },
+    "eternalLife": {
+      "mode": "IMMUTABLE_LIFE_CHAIN",
+      "immutableChain": "LINKED",
+      "status": "ACTIVE"
+    }
+  },
+  "settlementPolicy": {
+    "version": "1.0.0",
+    "settlementNature": "CASH",
+    "compensationStatus": "FULLY COMPENSATED",
+    "settlementMode": "CASH - FULLY COMPENSATED",
+    "defaultSettlementType": "T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED",
+    "chargesCode": "OUR",
+    "chargesBearer": "SENDER",
+    "chargesDescription": "Sender pays all transaction charges (MT103 F71A: OUR)",
+    "valueDate": "2026-06-13",
+    "executionDate": "2026-06-13",
+    "statement": "KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.",
+    "enforced": "true"
+  },
+  "orchestratedAt": "2026-06-13T08:47:51.666180+00:00"
+}
