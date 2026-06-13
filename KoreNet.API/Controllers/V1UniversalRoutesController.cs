@@ -135,8 +135,7 @@ namespace KoreNet.API.Controllers
         }
 
         private IActionResult ProductionEndpointUnavailable(string operation) =>
-            HttpContext.RequestServices.GetRequiredService<KoreNet.API.Services.IProductionEndpointResolver>()
-                .Resolve(operation, KoreNet.API.Helpers.LiveHealthResponses.ServiceName(this));
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
 
         private IActionResult LickUnauthorized()
         {
