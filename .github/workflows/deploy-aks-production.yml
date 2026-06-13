@@ -112,7 +112,7 @@ jobs:
     name: Build & Push Container Images
     runs-on: ubuntu-latest
     needs: pre-deployment-security
-    if: needs.pre-deployment-security.outputs.security-passed == 'true'
+    if: needs['pre-deployment-security'].outputs.security-passed == 'true'
     strategy:
       matrix:
         service:
@@ -132,7 +132,7 @@ jobs:
             dockerfile: src/BitcoinService/Dockerfile
             context: .
           - name: cryptohost-service
-            dockerfile: src/CryptoHost/Dockerfile
+            dockerfile: CryptoHostService.Module/Dockerfile
             context: .
           - name: controlcenter
             dockerfile: frontend/controlcenter/Dockerfile
@@ -742,7 +742,7 @@ jobs:
   deployment-summary:
     name: Deployment Summary
     runs-on: ubuntu-latest
-    needs: [deploy-application, post-deployment-tests, monitoring-setup]
+    needs: [pre-deployment-security, deploy-application, post-deployment-tests, monitoring-setup]
     if: always()
     steps:
       - name: Generate Deployment Report
@@ -756,10 +756,10 @@ jobs:
           echo "- **Deployment Time**: $(date -u)" >> deployment-report.md
           echo "" >> deployment-report.md
           echo "## Job Status" >> deployment-report.md
-          echo "- Security Checks: ${{ needs.pre-deployment-security.result }}" >> deployment-report.md
-          echo "- Application Deployment: ${{ needs.deploy-application.result }}" >> deployment-report.md
-          echo "- Post-Deployment Tests: ${{ needs.post-deployment-tests.result }}" >> deployment-report.md
-          echo "- Monitoring Setup: ${{ needs.monitoring-setup.result }}" >> deployment-report.md
+          echo "- Security Checks: ${{ needs['pre-deployment-security'].result }}" >> deployment-report.md
+          echo "- Application Deployment: ${{ needs['deploy-application'].result }}" >> deployment-report.md
+          echo "- Post-Deployment Tests: ${{ needs['post-deployment-tests'].result }}" >> deployment-report.md
+          echo "- Monitoring Setup: ${{ needs['monitoring-setup'].result }}" >> deployment-report.md
           
           cat deployment-report.md
 

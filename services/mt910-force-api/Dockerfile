@@ -1,15 +1,18 @@
 FROM python:3.11-slim
-LABEL version="7.7.7" \
+LABEL version="77.7.40" \
       org.opencontainers.image.title="mt910-force-api" \
-      org.opencontainers.image.vendor="KoreNet"
+      org.opencontainers.image.vendor="KoreNet" \
+      korenet.protocol="OMEGA-ULTRA-OMEGA777-GODMODE-ETERNAL-SATOSHI" \
+      korenet.tier="Sovereign Apex Military Enterprise"
 
 WORKDIR /app
 
 # Install dependencies and create non-root user
-RUN pip install --no-cache-dir fastapi uvicorn pydantic \
+RUN pip install --no-cache-dir fastapi==0.109.0 uvicorn==0.27.0 pydantic==2.5.3 \
     && apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
-    && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser
+    && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser \
+    && mkdir -p /data && chown appuser:korenet /data
 
 COPY --chown=appuser:korenet main.py .
 

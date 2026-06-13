@@ -1,0 +1,165 @@
+{
+  "timestamp": "20260612_124020",
+  "runbookId": "RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601",
+  "correlationId": "21e4bea6-f391-454e-9568-45d71166e397",
+  "transaction": {
+    "transactionId": "LBT-20260601-29900000",
+    "instructionId": "INSTR-FNB-FNB-20260601-299M",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "trn": "OD5Z3XWTW4P",
+    "amount": 29900000.0,
+    "currency": "ZAR",
+    "purpose": "Fuel Investment",
+    "reference": "TEST / FUEL INVESTMENT"
+  },
+  "parties": {
+    "source": {
+      "entity": "KORE COLLECTIVE PTY LTD",
+      "account": "62792142095",
+      "swift": "FIRNZAJJ"
+    },
+    "beneficiary": {
+      "entity": "ENLOPROX (PTY) LTD",
+      "account": "62791811998",
+      "swift": "FIRNZAJJ"
+    }
+  },
+  "api_bases": {
+    "bank_documentation": "https://api.korenet.cloud/api/bank-documentation",
+    "payments_v1": "https://api.korenet.cloud/api/payments/v1",
+    "fnb_bridge": "https://api.korenet.cloud/api/bankconnector",
+    "fnb_openbanking": "https://api.fnb.co.za/open-banking/v3.1",
+    "fnb_api": "https://api.fnb.co.za/payments/v1"
+  },
+  "korenet_bank_documentation": {
+    "health": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "proof_of_payment": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "deposit_slip": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "wire_confirmation": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "mt103_confirmation": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "payments_v1_pop": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "payments_v1_deposit_slip": {
+      "detail": "Not Found",
+      "_http_status": 404
+    },
+    "payments_v1_wire_confirmation": {
+      "detail": "Not Found",
+      "_http_status": 404
+    }
+  },
+  "fnb_direct_connector": [
+    {
+      "documentType": "SWIFT_MT103_CONFIRMATION",
+      "documentId": "FNB-SWIFT_-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/swift/v1/messages/INSTR-FNB-FNB-20260601-299M/mt103-confirmation",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:28.698715+00:00"
+    },
+    {
+      "documentType": "PROOF_OF_PAYMENT",
+      "documentId": "FNB-PROOF_-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/payments/v1/INSTR-FNB-FNB-20260601-299M/proof-of-payment",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:32.542265+00:00"
+    },
+    {
+      "documentType": "DEPOSIT_SLIP",
+      "documentId": "FNB-DEPOSI-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/payments/v1/INSTR-FNB-FNB-20260601-299M/deposit-slip",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:36.356201+00:00"
+    },
+    {
+      "documentType": "SWIFT_SCREEN",
+      "documentId": "FNB-SWIFT_-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/swift/v1/messages/INSTR-FNB-FNB-20260601-299M/swift-screen",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:40.222032+00:00"
+    },
+    {
+      "documentType": "MT910_CREDIT_NOTIFICATION",
+      "documentId": "FNB-MT910_-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/swift/v1/messages/INSTR-FNB-FNB-20260601-299M/mt910",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:44.031544+00:00"
+    },
+    {
+      "documentType": "STATEMENT_EXTRACT",
+      "documentId": "FNB-STATEM-INSTR-FNB-FNB-20260601-299M",
+      "endpoint": "/accounts/v1/INSTR-FNB-FNB-20260601-299M/statement-extract",
+      "data": {
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "status": "CONNECTION_FAILED",
+        "_source_base": "https://api.fnb.co.za/payments/v1"
+      },
+      "retrievedAt": "2026-06-12T12:40:47.854272+00:00"
+    }
+  ],
+  "summary": {
+    "korenet_retrieved": 0,
+    "korenet_failed": [
+      "proof_of_payment",
+      "deposit_slip",
+      "wire_confirmation",
+      "mt103_confirmation",
+      "payments_v1_pop",
+      "payments_v1_deposit_slip",
+      "payments_v1_wire_confirmation"
+    ],
+    "fnb_retrieved": 0,
+    "fnb_failed": [
+      "SWIFT_MT103_CONFIRMATION",
+      "PROOF_OF_PAYMENT",
+      "DEPOSIT_SLIP",
+      "SWIFT_SCREEN",
+      "MT910_CREDIT_NOTIFICATION",
+      "STATEMENT_EXTRACT"
+    ]
+  },
+  "sovereign_local_fallback": {
+    "success": true,
+    "mode": "SOVEREIGN_LOCAL_FALLBACK",
+    "zip_file": "fnb_bank_docs_29_9m_enloprox_20260612_124020\\LBT-20260601-29900000_bank_issued_documents_20260612_124020.zip",
+    "zip_bytes": 8624,
+    "final_pack_pdf": "artifacts\\pay_pack_v7_7_7\\29_9m\\FINAL_PACK_29900000_00_ZAR_ENLOPROX_(PTY)_LTD_20260612_124101.pdf"
+  }
+}

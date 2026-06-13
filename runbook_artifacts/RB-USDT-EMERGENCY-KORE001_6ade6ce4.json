@@ -1,0 +1,50 @@
+{
+  "runbookId": "RB-USDT-EMERGENCY-KORE001",
+  "referenceId": "Kore001",
+  "vaultId": "VAULT-SOVEREIGN-KORE-COLLECTIVE-PTY-LTD",
+  "correlationId": "6ade6ce4-1c88-4444-bc65-54483fb8e3e7",
+  "approvedBy": "Bryan Wayne Maiden",
+  "approvalRole": "Sovereign Principal / Acting Execution Authority",
+  "proposalType": "UNSIGNED_TRANSACTION",
+  "asset": "USDT",
+  "network": "Ethereum Mainnet",
+  "chainId": 1,
+  "usdtContract": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+  "destination": "0x189e68461cde198755291c35933a2191ac7915d0",
+  "purpose": "Emergency funds allocation \u2014 internally owned Binance wallet",
+  "testTransaction": {
+    "to": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "value": "0x0",
+    "data": "0xa9059cbb000000000000000000000000189e68461cde198755291c35933a2191ac7915d0000000000000000000000000000000000000000000000000000000000bebc200",
+    "chainId": 1,
+    "gas": 100000,
+    "description": "TEST: Transfer 200.00 USDT to 0x189e68461cde198755291c35933a2191ac7915d0",
+    "amount": "200.00",
+    "currency": "USDT"
+  },
+  "fullTransaction": {
+    "to": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "value": "0x0",
+    "data": "0xa9059cbb000000000000000000000000189e68461cde198755291c35933a2191ac7915d000000000000000000000000000000000000000000000000000000022ecb25c00",
+    "chainId": 1,
+    "gas": 100000,
+    "description": "FULL: Transfer 150,000.00 USDT to 0x189e68461cde198755291c35933a2191ac7915d0",
+    "amount": "150000.00",
+    "currency": "USDT"
+  },
+  "executionControls": {
+    "step1": "Submit TEST transaction (200 USDT) using calldata above",
+    "step2": "Wait for on-chain confirmation",
+    "step3": "Verify receipt at destination address",
+    "step4": "Re-validate destination address",
+    "step5": "Submit FULL transaction (150,000 USDT) using calldata above",
+    "step6": "Record both TX hashes below"
+  },
+  "txHashes": {
+    "testTxHash": "PENDING \u2014 fill after broadcast",
+    "fullTxHash": "PENDING \u2014 fill after broadcast"
+  },
+  "lickSignature": "42a352f8983b756f04e92f683b9e66c9013db2b61d527c431f777ba0130e5898",
+  "proposalStatus": "SEALED_AWAITING_SIGNATURE",
+  "proposedAt": "2026-06-10T00:38:27.756992+00:00"
+}

@@ -1,8 +1,8 @@
-# Absa Bank - KoreNet Integration Welcome Pack
+# Absa Bank - KoreNation Integration Welcome Pack
 
 ## Overview
 
-Welcome to the KoreNet Universal Payment Gateway integration for Absa Bank. This welcome pack provides comprehensive instructions for integrating Absa Bank's payment rails, vault pairing, and settlement systems into the KoreNet ecosystem.
+Welcome to the KoreNation and KoreNet Universal Payment Gateway integration for Absa Bank. This welcome pack provides comprehensive instructions for integrating Absa Bank's payment rails, vault pairing, and settlement systems into the KoreNet ecosystem.
 
 ## Bank Details
 
@@ -98,13 +98,13 @@ Absa Bank integration supports:
 
 ## Support
 
-- Email: support@korenet.cloud
-- Documentation: https://docs.korenet.cloud
+- Email: [support@korenet.cloud](mailto:support@korenet.cloud)
+- Documentation: [docs.korenet.cloud](https://docs.korenet.cloud)
 - Teams: #absa-integration
 
 ## Version
 
-- v7.7.7 - Current production version
+- v7.7.7 - Current KoreNation production version
 - Maintained by: Kore Collective Pty Ltd
 
 ## License

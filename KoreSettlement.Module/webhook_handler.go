@@ -7,13 +7,20 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"os"
 )
 
 func WebhookHandler(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
-	
+
+	secret := os.Getenv("KORE_SETTLEMENT_WEBHOOK_SECRET")
+	if secret == "" {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
 	signature := r.Header.Get("Webhook-Signature")
-	if !verifySignature(body, signature, "your_webhook_secret") {
+	if !verifySignature(body, signature, secret) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}

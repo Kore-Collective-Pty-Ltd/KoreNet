@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreops-pnr
+  namespace: korenet
+  labels:
+    app: koreops-pnr
+    component: pnr-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: koreops-pnr
+  template:
+    metadata:
+      labels:
+        app: koreops-pnr
+        component: pnr-service
+    spec:
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: koreops-pnr
+          image: korenetsacr.azurecr.io/koreops-pnr:20260612
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            # PNR Control Plane
+            - name: PnrControlPlane__GoLiveArmed
+              value: "true"
+            - name: PnrControlPlane__KillSwitchArmed
+              value: "false"
+            - name: PnrControlPlane__SovereignSigner__Name
+              value: "Bryan Maiden"
+            - name: PnrControlPlane__SovereignSigner__Role
+              value: "Chief Executive Officer"
+            - name: PNR_DOMAIN_GATES_ENABLED
+              value: "true"
+            - name: PNR_GO_LIVE_ARMED
+              value: "true"
+            - name: PNR_KILL_SWITCH_ARMED
+              value: "false"
+            # Service Bus (for error bus consumer)
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            # JWT
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            # Postgres
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            # LICK
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: LICK_ENABLED
+              value: "true"
+            - name: LICK_SERVER_WIDE_ENABLED
+              value: "true"
+            - name: LICK_VARIANT_ANY_ENABLED
+              value: "true"
+            # Sentinel auth
+            - name: SENTINEL_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: SENTINEL_BEARER
+            # ASPNETCORE
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreops-pnr
+  namespace: korenet
+  labels:
+    app: koreops-pnr
+spec:
+  selector:
+    app: koreops-pnr
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  type: ClusterIP
