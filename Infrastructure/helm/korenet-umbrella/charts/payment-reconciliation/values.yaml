@@ -296,8 +296,8 @@ cronJobs:
     - "curl -sf http://korenet-paymentreconciliation.default.svc.cluster.local:80/ -o /dev/null"
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

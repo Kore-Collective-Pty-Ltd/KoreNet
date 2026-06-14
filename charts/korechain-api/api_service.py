@@ -220,6 +220,7 @@ def create_block(data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 @app.get("/health")
+@app.get("/healthz")
 async def health_check():
     return {
         "status": "healthy",

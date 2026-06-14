@@ -11,6 +11,21 @@
     }
   },
   "tokens": {
+    "DC": {
+      "name": "Kore Digital Currency",
+      "symbol": "DC",
+      "type": "ERC-20",
+      "decimals": 6,
+      "contract": "KoreStableV2",
+      "purpose": "Primary digital quote currency for ecosystem-wide token pairing",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://stablecoin.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      },
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "Production"
+    },
     "KUSD": {
       "name": "KoreStable USD",
       "symbol": "KUSD",
@@ -368,16 +383,19 @@
       "endpoint": "https://koreexchange.korenet.cloud",
       "mode": "PRODUCTION",
       "supportedPairs": [
-        "ETH/USD",
-        "BTC/USD",
-        "USDT/USD",
-        "USDC/USD",
-        "BNB/USD",
-        "SOL/USD",
-        "ETH/USDT",
-        "BTC/USDT",
-        "KUSD/USD",
-        "KGOLD/USD"
+        "KBOND/DC",
+        "KUBI/DC",
+        "KCARD/DC",
+        "KORE/DC",
+        "KSILVER/DC",
+        "KSOV/DC",
+        "KMIRROR/DC",
+        "KDAO/DC",
+        "wKBTC/DC",
+        "KGOLD/DC",
+        "KTLOCK/DC",
+        "KUSDv2/DC",
+        "KUSD/DC"
       ],
       "supportedCurrencies": [
         "EUR",
@@ -409,17 +427,19 @@
       ],
       "privatePairFactoryScript": "scripts/deploy-private-korestable-pairs.js",
       "privatePairs": [
-        "M0/KoreStable",
-        "M1/KoreStable",
-        "M2/KoreStable",
-        "M3/KoreStable",
-        "M4/KoreStable",
-        "USDC/KoreStable",
-        "USDT/KoreStable",
-        "TRC20/KoreStable",
-        "BTC/KoreStable",
-        "KoreBTC/KoreStable",
-        "XRP/KoreStable"
+        "KBOND/DC",
+        "KUBI/DC",
+        "KCARD/DC",
+        "KORE/DC",
+        "KSILVER/DC",
+        "KSOV/DC",
+        "KMIRROR/DC",
+        "KDAO/DC",
+        "wKBTC/DC",
+        "KGOLD/DC",
+        "KTLOCK/DC",
+        "KUSDv2/DC",
+        "KUSD/DC"
       ],
       "registrationStatus": "REGISTERED"
     },

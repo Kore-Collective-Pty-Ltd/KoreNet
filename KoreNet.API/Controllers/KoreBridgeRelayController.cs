@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
@@ -44,7 +46,10 @@ public class KoreBridgeRelayController : ControllerBase
     // Internal service endpoints
     private const string FnbSwiftGateway = "http://korenet-fnb-swift-gateway.korenet.svc.cluster.local:8080";
     private const string AbsaSwiftGateway = "http://korenet-absa-swift-gateway.korenet.svc.cluster.local:8080";
-    private const string KoreBridgeService = "http://korenet-korebridge.korenet.svc.cluster.local:8008";
+    private string KoreBridgeServiceUrl =>
+        _configuration["Integration:KoreBridge:InternalUrl"]
+        ?? _configuration["Integration:KoreBridge:Url"]
+        ?? "http://korenet-umbrella-korebridge.default.svc.cluster.local:8008";
     private const string PasaBridgeLocal = "http://localhost:8080";
 
     public KoreBridgeRelayController(
@@ -172,7 +177,7 @@ public class KoreBridgeRelayController : ControllerBase
     [HttpGet("status")]
     public IActionResult GetStatus()
     {
-        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     }
     /// <summary>
     /// Get available bridges and their health
@@ -224,18 +229,18 @@ public class KoreBridgeRelayController : ControllerBase
         // Check KoreBridge
         try
         {
-            var bridgeResponse = await client.GetAsync($"{KoreBridgeService}/health");
+            var bridgeResponse = await client.GetAsync($"{KoreBridgeServiceUrl}/health");
             bridges.Add(new
             {
                 name = "KoreBridge",
-                url = KoreBridgeService,
+                url = KoreBridgeServiceUrl,
                 healthy = bridgeResponse.IsSuccessStatusCode,
                 statusCode = (int)bridgeResponse.StatusCode
             });
         }
         catch (Exception ex)
         {
-            bridges.Add(new { name = "KoreBridge", url = KoreBridgeService, healthy = false, error = ex.Message });
+            bridges.Add(new { name = "KoreBridge", url = KoreBridgeServiceUrl, healthy = false, error = ex.Message });
         }
 
         return Ok(new { bridges, timestamp = DateTime.UtcNow });
@@ -549,7 +554,7 @@ public class KoreBridgeRelayController : ControllerBase
                 var content = new StringContent(trackingPayload, Encoding.UTF8, "application/json");
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 await client.PostAsync(
-                    $"{KoreBridgeService}/uv-tracking/{variant}",
+                    $"{KoreBridgeServiceUrl}/uv-tracking/{variant}",
                     content,
                     cts.Token);
             }
@@ -608,7 +613,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -619,7 +624,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
         /// Metrics.
         /// </summary>

@@ -1,0 +1,101 @@
+[
+  {
+    "traceId": "89a49e6a-9cab-4f7a-8ef7-001f8288fd5a",
+    "layer": "L0-ORIGIN",
+    "action": "Payment initiation received from sender bank",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "e46b4620140da7c65ecda6663850ded39212057c598e148d51bdc8a2d7b0b882",
+    "nodeRef": "kore-node-l0-5ee49403"
+  },
+  {
+    "traceId": "d002ae84-62fe-42d7-b218-e52192053ee3",
+    "layer": "L1-VALIDATION",
+    "action": "KoreID + UETR validation and compliance pre-check",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "137790d78e8528b0c0d7f364a93b741bcbfbc5d372b6698b7cfc71486edf46f5",
+    "nodeRef": "kore-node-l1-51fa25bf"
+  },
+  {
+    "traceId": "88f6d3d9-3ac5-4b3f-947a-641a1ce9f27a",
+    "layer": "L2-AML-SCREENING",
+    "action": "AML/CFT screening \u2014 Sanctions, PEP, adverse media",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "f060d55f23496b6148f39bd265b33d2d3ea6258082f4327737481c37c30969a4",
+    "nodeRef": "kore-node-l2-72056544"
+  },
+  {
+    "traceId": "57a59cdb-0970-4a21-b0d2-f8bb8fdf2891",
+    "layer": "L3-ROUTING",
+    "action": "KoreRouter optimal path selection \u2014 SWIFT gpi rail",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "e0f1fafb0d8581daa2521b25e6741e487627f3b3cdbcc59eb92099e6661e7b5d",
+    "nodeRef": "kore-node-l3-3956fbe9"
+  },
+  {
+    "traceId": "56d381ab-4d14-49ea-832a-420439dd5aba",
+    "layer": "L4-ESCROW",
+    "action": "Escrow smart contract fund custody \u2014 LICK-sealed",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "c5913bee1643b52ebfe64e691ad02c236e47b81c2b3370ca0e52cf75770f466c",
+    "nodeRef": "kore-node-l4-018fbfae"
+  },
+  {
+    "traceId": "00032333-5d08-464d-be23-88a6c071f875",
+    "layer": "L5-SWIFT-DISPATCH",
+    "action": "LOCAL_BOOK message dispatched to SWIFT network",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "6e926456155a235eba933d6b634b95c5fe5d3d9e241b522316b1056013e554e7",
+    "nodeRef": "kore-node-l5-3321c6f7"
+  },
+  {
+    "traceId": "180c681c-8ece-4727-8fe7-69b830483ae6",
+    "layer": "L6-CORRESPONDENT",
+    "action": "Correspondent bank acknowledgment received (ACK)",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "d0c832da8470a3a402e15cc9816e3fba08fa7f47f9abb1aa6f9a23bebb2b79b5",
+    "nodeRef": "kore-node-l6-a0c54fb9"
+  },
+  {
+    "traceId": "a286d057-7269-40da-8c38-09c2dae2579c",
+    "layer": "L7-SETTLEMENT",
+    "action": "T+0 real-time gross settlement confirmed",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "efdd8ff78b3dbc69ed0ef4e04bbcc2560fb4e07986324564568ce117483dc8e8",
+    "nodeRef": "kore-node-l7-78cce646"
+  },
+  {
+    "traceId": "81994a3b-bcc8-4e67-a6c4-8231c4cf7bb7",
+    "layer": "L8-LEDGER-SYNC",
+    "action": "KoreLedger + ULL + BALKC synchronization complete",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "eed7976dc4ec7775c9f58f11ab0a0280b3b57f9d6b915831f13cd6271b79f066",
+    "nodeRef": "kore-node-l8-dee454fc"
+  },
+  {
+    "traceId": "46e57b30-7982-442a-9c15-d4a97fd27a7b",
+    "layer": "L9-PAYPACK",
+    "action": "PayPack v7.7.7 documentation generated and sealed",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "b7f7ed39afc28c42fe721c2d41a6fcb8f73d45b7e18c1d23bbe30f90045e50bd",
+    "nodeRef": "kore-node-l9-06c780cd"
+  },
+  {
+    "traceId": "0fbc0cb7-6ab6-4746-bac3-bd127c729203",
+    "layer": "L10-AUDIT-SEAL",
+    "action": "Deep root trace sealed \u2014 blockchain-anchored, immutable",
+    "status": "COMPLETED",
+    "timestamp": "2026-06-12T20:06:25.607642+00:00",
+    "lickSignature": "61ac660cda7d5aabd29ab665229a003f771b3a05b8a9a1850d64e79799d8ad78",
+    "nodeRef": "kore-node-l10-519925de"
+  }
+]

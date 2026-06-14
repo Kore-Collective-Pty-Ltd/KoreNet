@@ -89,6 +89,13 @@ namespace KoreNet.API.Services.Fleet
                 var integrationDomainsDeclared = manifestPresent &&
                     ManifestDeclaresIntegrationDomains(manifestPath);
 
+                var eventGridDeclared = pluginPresent && openApiPresent &&
+                    FileContains(pluginPath, "publishEventGridEvent") &&
+                    FileContains(openApiPath, "/api/v1/eventgrid/publish");
+
+                var grandmasterDeclared = daPresent &&
+                    FileContains(daPath, "Grandmaster Omega Ultra");
+
                 string? botId = null;
                 if (manifestPresent)
                 {
@@ -110,7 +117,8 @@ namespace KoreNet.API.Services.Fleet
 
                 var healthy = manifestPresent && daPresent && pluginPresent && openApiPresent &&
                               schemaValid && githubDeclared && eventHubDeclared &&
-                              graphApiDeclared && entraDeclared && integrationDomainsDeclared;
+                              graphApiDeclared && entraDeclared && integrationDomainsDeclared &&
+                              eventGridDeclared;
 
                 results.Add(new AgentManifestHealth
                 {
@@ -163,8 +171,24 @@ namespace KoreNet.API.Services.Fleet
                     .Where(s => !string.IsNullOrWhiteSpace(s))
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+                static bool CoversHost(HashSet<string> declared, string host)
+                {
+                    if (declared.Contains(host))
+                        return true;
+
+                    var parts = host.Split('.', 2);
+                    if (parts.Length == 2 && declared.Contains("*." + parts[1]))
+                        return true;
+
+                    return false;
+                }
+
                 return set.Contains("github.com") &&
-                       set.Contains("eventhubs.azure.net") &&
+                       CoversHost(set, "eventhubs.azure.net") &&
+                       CoversHost(set, "eventgrid.korenet.cloud") &&
+                       CoversHost(set, "devin.korenet.cloud") &&
+                       CoversHost(set, "mcp-postgres.korenet.cloud") &&
+                       CoversHost(set, "mcp-fabric-proxy.korenet.cloud") &&
                        set.Contains("login.microsoftonline.com") &&
                        set.Contains("graph.microsoft.com");
             }
@@ -184,7 +208,7 @@ namespace KoreNet.API.Services.Fleet
                     return false;
 
                 var version = mv.GetString();
-                if (version is not ("1.19" or "1.26"))
+                if (version is not ("1.19" or "1.26" or "1.28"))
                     return false;
 
                 return root.TryGetProperty("bots", out _);
