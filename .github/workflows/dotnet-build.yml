@@ -10,6 +10,8 @@ on:
       - 'Common.Fabric/**'
       - 'KoreNet.API/**'
       - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
       - '!kip_pack/**'
       - '!.github/workflows/python-kip-pack.yml'
   push:
@@ -21,6 +23,8 @@ on:
       - 'Common.Fabric/**'
       - 'KoreNet.API/**'
       - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
       - '!kip_pack/**'
       - '!.github/workflows/python-kip-pack.yml'
 
