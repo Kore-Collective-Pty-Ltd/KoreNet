@@ -146,7 +146,7 @@ Usage in tls blocks: secretName: {{ include "korenet.tlsSecretName" (dict "secre
 {{- define "korenet.tlsSecretName" -}}
 {{- $secretName := .secretName -}}
 {{- $root := .root -}}
-{{- default ($root.Values.global.tls.certificates.cloud.secretName | default "wildcardcloudcert") $secretName -}}
+{{- default ($root.Values.global.tls.certificates.cloud.secretName | default "wildcardcloudcert-fullchain") $secretName -}}
 {{- end }}
 
 {{/*
