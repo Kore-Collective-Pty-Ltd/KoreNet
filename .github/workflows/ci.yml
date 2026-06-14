@@ -54,7 +54,7 @@ jobs:
 
       - name: Run option3 profile tests
         run: |
-          pip install pytest
+          pip install pytest requests
           pytest tests/test_fleet_option3_profiles.py -q
 
       - name: Upload option3 verifier artifact
