@@ -1,3 +1,4 @@
+using KoreNet.API.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,7 @@ namespace KoreNet.API.Helpers
             ResolveProbe(controller, serviceName, readiness: true);
 
         public static ActionResult Metrics(ControllerBase controller, string? serviceName = null) =>
-            MetricsPayload(serviceName ?? ServiceName(controller));
+            ResolveMetrics(controller, serviceName ?? ServiceName(controller));
 
         public static ActionResult ProviderHealth(string providerName, string? configuredStatus = null) =>
             new OkObjectResult(new
@@ -50,10 +51,41 @@ namespace KoreNet.API.Helpers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
 
+        public static ActionResult FromProbeResult(LiveHealthProbeResult result) =>
+            result.Healthy
+                ? new OkObjectResult(result.Payload)
+                : new ObjectResult(result.Payload) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+
+        public static async Task<ActionResult> ResolveMetricsAsync(
+            ILiveDependencyHealthService? probe,
+            string serviceName,
+            CancellationToken ct = default)
+        {
+            if (probe == null)
+                return MetricsPayload(serviceName);
+
+            var result = await probe.ProbeHealthAsync(serviceName, ct);
+            var payload = new
+            {
+                service = serviceName,
+                version = "7.7.7",
+                uptime = Environment.TickCount64 / 1000,
+                requests = 0,
+                errors = result.Healthy ? 0 : 1,
+                healthy = result.Healthy,
+                probe = result.Payload,
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            return result.Healthy
+                ? new OkObjectResult(payload)
+                : new ObjectResult(payload) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+        }
+
         private static ActionResult ResolveProbe(ControllerBase controller, string? serviceName, bool readiness)
         {
             var resolvedName = serviceName ?? ServiceName(controller);
-            var probe = controller.HttpContext.RequestServices.GetService<Services.ILiveDependencyHealthService>();
+            var probe = controller.HttpContext.RequestServices.GetService<ILiveDependencyHealthService>();
             if (probe == null)
                 return readiness ? ReadinessPayload(resolvedName) : HealthPayload(resolvedName);
 
@@ -61,10 +93,15 @@ namespace KoreNet.API.Helpers
                 ? probe.ProbeReadinessAsync(resolvedName, controller.HttpContext.RequestAborted).GetAwaiter().GetResult()
                 : probe.ProbeHealthAsync(resolvedName, controller.HttpContext.RequestAborted).GetAwaiter().GetResult();
 
-            if (result.Healthy)
-                return new OkObjectResult(result.Payload);
+            return FromProbeResult(result);
+        }
 
-            return new ObjectResult(result.Payload) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+        private static ActionResult ResolveMetrics(ControllerBase controller, string serviceName)
+        {
+            var probe = controller.HttpContext.RequestServices.GetService<ILiveDependencyHealthService>();
+            return ResolveMetricsAsync(probe, serviceName, controller.HttpContext.RequestAborted)
+                .GetAwaiter()
+                .GetResult();
         }
     }
 }
