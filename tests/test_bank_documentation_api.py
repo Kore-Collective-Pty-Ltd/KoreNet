@@ -59,6 +59,14 @@ def test_bank_documentation_health(client: TestClient):
     assert body["gfoCode"] == "777"
 
 
+def test_payments_v1_health_no_auth(client: TestClient):
+    """Health must be public for CI/CD and ingress probes (no router-level auth)."""
+    resp = client.get("/api/payments/v1/health")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body.get("status") in ("OPERATIONAL", "healthy", "Healthy")
+
+
 def test_bank_documentation_protected_routes_require_auth(client: TestClient):
     resp = client.post("/api/bank-documentation/pop", json=FNB_29_9M)
     assert resp.status_code == 401
