@@ -1,4 +1,4 @@
-# Route default-namespace ingress to the live KoreNet.API gateway in korenet namespace.
+# Route default-namespace GBCC/treasury/visibility calls to live KoreNet.API in korenet.
 apiVersion: v1
 kind: Service
 metadata:
@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/component: api-bridge
 spec:
   type: ExternalName
-  externalName: korenet-korenet-api.korenet.svc.cluster.local
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
   ports:
     - name: http
       port: 8080
