@@ -1,0 +1,15 @@
+{
+  "status": "PENDING",
+  "notes": "Template — sign role form before setting status to APPROVED",
+  "artifactRef": "corridor-register-v1.json",
+  "artifactHash": null,
+  "signerId": null,
+  "checkpointId": "A2",
+  "role": "Commander",
+  "signerName": null,
+  "policyVersion": "1.0.0",
+  "multisigTxRef": null,
+  "phase": "phase-a",
+  "timestamp": null,
+  "correlationId": null
+}
