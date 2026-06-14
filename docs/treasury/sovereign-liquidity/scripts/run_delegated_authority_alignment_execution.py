@@ -9,7 +9,6 @@ PACK = ROOT / "docs/treasury/sovereign-liquidity"
 TREASURY = ROOT / "docs/treasury"
 REPORT = PACK / "DELEGATED_AUTHORITY_ALIGNMENT_EXECUTION.md"
 
-# DA-HVP production band ceilings (ZAR)  match policy table wording.
 DA_BAND_CEILINGS = {
     "B1": 1_000_000,
     "B2": 10_000_000,
@@ -22,7 +21,7 @@ SL_BANDS = {
     "SL-B2": 10_000_000,
     "SL-B3": 25_000_000,
     "SL-B3-X": 50_000_000,
-    "SL-B4": 50_000_000,  # ceiling for B3-X / SL-B4 threshold line
+    "SL-B4": 50_000_000,
 }
 
 PARAMETERS = {
@@ -47,14 +46,12 @@ def _contains_amount(text: str, amount: int) -> bool:
 
 
 def _policy_bands_ok(policy: str) -> bool:
-    """Match DA-HVP table ceilings; B4 is phrased as 'Above R 50,000,000'."""
-    for band, ceiling in DA_BAND_CEILINGS.items():
+    for ceiling in DA_BAND_CEILINGS.values():
         if not _contains_amount(policy, ceiling):
             return False
-    b4_ok = "| B4 |" in policy and (
+    return "| B4 |" in policy and (
         "Above R 50,000,000" in policy or _contains_amount(policy, 50_000_000)
     )
-    return b4_ok
 
 
 def main() -> None:
@@ -90,9 +87,7 @@ def main() -> None:
         param_checks.append((name, value, in_alignment, in_pack))
 
     params_ok = all(a and p for _, _, a, p in param_checks)
-
     policy_bands_ok = _policy_bands_ok(policy)
-
     overall = doc_present and policy_ref and bands_ok and params_ok and policy_bands_ok
 
     def yn(ok: bool) -> str:

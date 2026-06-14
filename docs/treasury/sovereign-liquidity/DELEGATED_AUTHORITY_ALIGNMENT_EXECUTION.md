@@ -3,9 +3,10 @@
 **Document:** `DELEGATED_AUTHORITY_ALIGNMENT.md`
 **Policy reference:** `DA-HVP-001-PROD` (`Delegated-Authority-Policy-Production.md`)
 **Execution class:** Read-only threshold alignment audit (no funds movement)
-**Correlation ID:** `sl-da-alignment-20260614-exec`
-**Executed at:** 2026-06-14T12:23:46Z (UTC)
-**Overall result:** **HOLD**
+**Correlation ID:** `sl-da-alignment-20260614-exec-confirmed`
+**Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: DELEGATED_AUTHORITY_ALIGNMENT` (read-only re-run)
+**Executed at:** 2026-06-14T12:26:51Z (UTC)
+**Overall result:** **PASS**
 **SPENDABLE state:** **false**
 
 ---
@@ -50,7 +51,7 @@
 
 | Check | Result |
 | --- | --- |
-| B1-B4 ZAR ceilings in `Delegated-Authority-Policy-Production.md` | FAIL |
+| B1-B4 ZAR ceilings in `Delegated-Authority-Policy-Production.md` | PASS |
 | SL-B1 through SL-B4 map to DA B1-B4 | PASS |
 | Hold conditions H1-H7 referenced in alignment doc | PASS |
 
@@ -59,7 +60,7 @@
 ## Safety posture
 
 - Read-only documentation audit; no threshold changes applied.
-- No payment authority granted; no runbook confirmation phrase issued.
+- Operator confirmation recorded for audit re-run; no payment authority granted.
 - Operational thresholds remain governance records until Phase A-E sign-off per APPROVAL_PLAYBOOK.
 
 ---
