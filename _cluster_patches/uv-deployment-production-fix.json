@@ -1,0 +1,79 @@
+[
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/image",
+    "value": "korenetsacr.azurecr.io/korenet-api:deploy-20260613"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/envFrom",
+    "value": [
+      {
+        "secretRef": {
+          "name": "korenet-secrets"
+        }
+      }
+    ]
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/ports",
+    "value": [
+      {
+        "containerPort": 8080,
+        "name": "http",
+        "protocol": "TCP"
+      }
+    ]
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/readinessProbe",
+    "value": {
+      "httpGet": {
+        "path": "/health/ready",
+        "port": 8080
+      },
+      "initialDelaySeconds": 15,
+      "periodSeconds": 10,
+      "timeoutSeconds": 5
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/livenessProbe",
+    "value": {
+      "httpGet": {
+        "path": "/health/live",
+        "port": 8080
+      },
+      "initialDelaySeconds": 30,
+      "periodSeconds": 20,
+      "timeoutSeconds": 5
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "UV_ENABLED",
+      "value": "true"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "value": "Production"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "NO_STUBS",
+      "value": "true"
+    }
+  }
+]
