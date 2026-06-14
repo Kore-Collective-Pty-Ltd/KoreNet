@@ -4,7 +4,7 @@
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `sl-audit-evidence-pack-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: AUDIT_EVIDENCE_PACK` (read-only audit)
-**Executed at:** 2026-06-14T13:07:24Z (UTC)
+**Executed at:** 2026-06-14T13:08:20Z (UTC)
 **Overall scaffold result:** **PASS**
 **SPENDABLE state:** **false**
 
