@@ -1,1 +1,36 @@
-{"quorum":"2-of-3","roles":["Commander","Operator","Treasurer"],"signers":["Commander","Operator","Treasurer"]}
+{
+  "status": "TEMPLATE",
+  "policyVersion": "1.0.0",
+  "quorum": "2-of-3",
+  "sameRoleDoubleSignProhibited": true,
+  "roles": [
+    "Commander",
+    "Operator",
+    "Treasurer"
+  ],
+  "roster": [
+    {
+      "role": "Commander",
+      "signerId": null,
+      "signerName": null,
+      "organisation": null,
+      "keyCeremonyRef": null
+    },
+    {
+      "role": "Operator",
+      "signerId": null,
+      "signerName": null,
+      "organisation": null,
+      "keyCeremonyRef": null
+    },
+    {
+      "role": "Treasurer",
+      "signerId": null,
+      "signerName": null,
+      "organisation": null,
+      "keyCeremonyRef": null
+    }
+  ],
+  "phaseQuorumRef": "signatures/phase-quorum-v1.json",
+  "signers": []
+}
