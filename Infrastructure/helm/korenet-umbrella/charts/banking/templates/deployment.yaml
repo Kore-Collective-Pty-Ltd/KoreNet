@@ -155,34 +155,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SERVICE_SECRET
-            # banking-portal Flask fail-closed startup (services/banking-portal/app.py
-            # _validate_startup_config). Rendered last so operator env overrides
-            # cannot strip required credentials.
-            - name: KORENET_API_URL
-              value: {{ .Values.bankingPortal.apiUrl | quote }}
-            - name: BANKING_PUBLIC_API_URL
-              value: {{ .Values.bankingPortal.publicApiUrl | quote }}
-            - name: BANKING_MODULE_URL
-              value: {{ .Values.bankingPortal.bankingModuleUrl | quote }}
-            - name: BANKING_AUTHORIZED_EMAILS
-              value: {{ .Values.bankingPortal.authorizedEmails | quote }}
-            - name: BANKING_WHITELISTED_IPS
-              value: {{ .Values.bankingPortal.whitelistedIps | quote }}
-            - name: LICK_HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORE_LICK_HMAC_KEY
-            - name: JWT_SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: KORENET_JWT_SECRET
-            - name: BANKING_INTERNAL_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SERVICE_SECRET
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel
