@@ -42,7 +42,8 @@
     "jsonwebtoken": "^9.0.2",
     "bcryptjs": "^2.4.3",
     "redis": "^4.6.10",
-    "ioredis": "^5.3.2"
+    "ioredis": "^5.3.2",
+    "express-validator": "^7.0.1"
   },
   "devDependencies": {
     "nodemon": "^3.0.2",
