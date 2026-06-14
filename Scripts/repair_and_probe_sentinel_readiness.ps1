@@ -26,6 +26,12 @@ kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externa
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
 
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-externalname-bridge.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
+
 foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
     $first = kubectl get deployment $deploy -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].name}' 2>$null
     if ($first -eq 'african-ai-sidecar') {
@@ -101,6 +107,27 @@ $publicUrls = @(
     'https://sentinel-dashboard.korenet.cloud/health',
     'https://sentinel-web.korenet.cloud/',
     'https://sentinelweb.korenet.cloud/'
+)
+$pass = 0
+foreach ($url in $publicUrls) {
+    try {
+        $r = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
+        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $pass++; Write-Host "  [PASS] $url" -ForegroundColor Green }
+        else { Write-Host "  [FAIL] $url HTTP $($r.StatusCode)" -ForegroundColor Red }
+    } catch {
+        Write-Host "  [FAIL] $url $($_.Exception.Message)" -ForegroundColor Red
+    }
+}
+Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
+
+Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
+$publicUrls = @(
+    'https://sentinel.korenet.cloud/health',
+    'https://sentinel-api.korenet.cloud/health',
+    'https://sentinelcli.korenet.cloud/health/live',
+    'https://sentinel-live-monitor.korenet.cloud/health/live',
+    'https://sentinel-omniview.korenet.cloud/health',
+    'https://sentinel-enforce.korenet.cloud/health'
 )
 $pass = 0
 foreach ($url in $publicUrls) {
