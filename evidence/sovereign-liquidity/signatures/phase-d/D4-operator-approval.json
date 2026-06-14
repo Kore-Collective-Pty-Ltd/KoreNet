@@ -1,6 +1,6 @@
 {
   "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "notes": "Template \u2014 sign role form before setting status to APPROVED",
   "artifactRef": "bridge-params-v1.json",
   "artifactHash": null,
   "signerId": null,
@@ -11,5 +11,13 @@
   "multisigTxRef": null,
   "phase": "phase-d",
   "timestamp": null,
-  "correlationId": null
+  "correlationId": null,
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  }
 }

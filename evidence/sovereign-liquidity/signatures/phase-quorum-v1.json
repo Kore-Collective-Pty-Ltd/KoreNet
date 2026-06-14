@@ -1,0 +1,69 @@
+{
+  "status": "TEMPLATE",
+  "policyVersion": "1.0.0",
+  "source": "docs/treasury/sovereign-liquidity/APPROVAL_PLAYBOOK.md section 3",
+  "globalQuorum": "2-of-3",
+  "sameRoleDoubleSignProhibited": true,
+  "phases": {
+    "A": {
+      "minimumQuorum": [
+        "Commander",
+        "Operator"
+      ],
+      "jointCheckpoints": [
+        "A8"
+      ]
+    },
+    "B": {
+      "minimumQuorum": [
+        "Operator",
+        "Treasurer"
+      ],
+      "jointCheckpoints": []
+    },
+    "C": {
+      "minimumQuorum": [
+        "Treasurer",
+        "Commander"
+      ],
+      "jointCheckpoints": []
+    },
+    "D": {
+      "minimumQuorum": [
+        "Commander",
+        "Operator"
+      ],
+      "jointCheckpoints": []
+    },
+    "E": {
+      "minimumQuorum": [
+        "Commander",
+        "Treasurer"
+      ],
+      "jointCheckpoints": [
+        "E7"
+      ]
+    }
+  },
+  "jointCheckpoints": {
+    "A8": {
+      "roles": [
+        "Commander",
+        "Operator"
+      ],
+      "artifacts": [
+        "multisig-roster-v1.json",
+        "key-ceremony-log"
+      ]
+    },
+    "E7": {
+      "roles": [
+        "Commander",
+        "Treasurer"
+      ],
+      "artifacts": [
+        "go-live-arming-v1.json"
+      ]
+    }
+  }
+}
