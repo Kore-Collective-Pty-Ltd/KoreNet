@@ -1,7 +1,7 @@
 replicaCount: 10
 bankingPortal:
   authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
-  whitelistedIps: "127.0.0.1"
+  whitelistedIps: "0.0.0.0/0"
   # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
   apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
   publicApiUrl: "https://bank-api.korenet.cloud"
@@ -297,6 +297,14 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORENET_SERVICE_SECRET
+  - name: BANKING_AUTHORIZED_EMAILS
+    value: "@korenet.cloud,bryan@korenet.cloud"
+  - name: BANKING_WHITELISTED_IPS
+    value: "0.0.0.0/0"
+  - name: BANKING_PUBLIC_API_URL
+    value: "https://bank-api.korenet.cloud"
+  - name: BANKING_MODULE_URL
+    value: "http://banking-module.default.svc.cluster.local"
   # Service-to-service auth bridge for sister portals (crm-portal, ncd-portal,
   # korenet-api). Forwards X-KoreNet-Service-Key + X-KoreNet-Service-Caller so
   # the peer authorises us as a trusted internal caller. Unblocks T5 ticketing
