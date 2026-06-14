@@ -244,6 +244,17 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-PAYROLL-VAULT-PREFUND-MULTI-001',
+    name:'Payroll Vault Prefund Multi-Currency',
+    description:'Prefund payroll funding vault with 10B ZAR plus 1B USD/EUR/GBP via governed sovereign stack.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-PAYROLL-VAULT-PREFUND-MULTI-001',
+    scriptPath:'runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+
 ];
 
 /** Operator may confirm with runbookId or registered correlationId alias */
@@ -262,6 +273,7 @@ const CONFIRMATION_ALIASES = {
   'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02': ['SOV-INGRESS-WAVE1-P30-20260602'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
   'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612': ['SOV-MBTC-CHF-500M-FIDELITER-20260612'],
+  'RB-PAYROLL-VAULT-PREFUND-MULTI-001': ['SOV-PAYROLL-VAULT-PREFUND-MULTI-001'],
 };
 
 const TOOLS = [
