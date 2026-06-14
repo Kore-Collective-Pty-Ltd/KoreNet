@@ -2350,6 +2350,8 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.rail_dispatcher = rail_dispatcher
+    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
@@ -2421,6 +2423,9 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
+    from korenet_infrastructure.api.bofa_treasury_journal_router import (
+        router as bofa_journal_router,
+    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
@@ -2441,6 +2446,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(bofa_journal_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
