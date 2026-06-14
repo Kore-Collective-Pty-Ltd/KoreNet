@@ -1,6 +1,35 @@
-# Treasury High-Value Payment Templates
+# Treasury Documentation Index
 
-This folder contains controlled templates for high-value payment processing.
+This folder contains controlled templates for high-value payment processing and the sovereign multi-chain liquidity governance pack.
+
+---
+
+## Sovereign Multi-Chain Liquidity (Vaults VII–X)
+
+**Start here for BTC/ETH/stable pools, KBTC, bridge, and Kraken/Bybit integration governance.**
+
+| Order | Document | Use when |
+| --- | --- | --- |
+| 1 | [SYSTEM_OVERVIEW.md](sovereign-liquidity/SYSTEM_OVERVIEW.md) | Understanding M0–M4 layers, vaults, pools, and bridge topology |
+| 2 | [APPROVAL_PLAYBOOK.md](sovereign-liquidity/APPROVAL_PLAYBOOK.md) | Phases A–E sign-off, multisig rules, SPENDABLE conditions |
+| 3 | [DELEGATED_AUTHORITY_ALIGNMENT.md](sovereign-liquidity/DELEGATED_AUTHORITY_ALIGNMENT.md) | ZAR bands aligned to [DA-HVP-001-PROD](Delegated-Authority-Policy-Production.md) |
+| 4 | [AUDIT_EVIDENCE_PACK.md](sovereign-liquidity/AUDIT_EVIDENCE_PACK.md) | Required evidence artifacts and `/evidence` structure |
+| 5 | [EXCHANGE_INTEGRATION_PLAN.md](sovereign-liquidity/EXCHANGE_INTEGRATION_PLAN.md) | Kraken / Bybit routing, mirrors, withdrawal controls |
+| 6 | [TREASURY_DASHBOARD_SPEC.md](sovereign-liquidity/TREASURY_DASHBOARD_SPEC.md) | VISIBLE → AVAILABLE → SPENDABLE monitoring views |
+| 7 | [RUNBOOK.md](sovereign-liquidity/RUNBOOK.md) | Read-only preflight (`sovereign-liquidity-preflight-v1`) |
+| 8 | [PREFLIGHT_REPORT.md](sovereign-liquidity/PREFLIGHT_REPORT.md) | Latest automated preflight outcome (if run) |
+
+**Sign-off forms (PDF):** `evidence/sovereign-liquidity/signatures/` — [COMMANDER_SIGN_OFF.pdf](../../evidence/sovereign-liquidity/signatures/COMMANDER_SIGN_OFF.pdf), [OPERATOR_SIGN_OFF.pdf](../../evidence/sovereign-liquidity/signatures/OPERATOR_SIGN_OFF.pdf), [TREASURER_SIGN_OFF.pdf](../../evidence/sovereign-liquidity/signatures/TREASURER_SIGN_OFF.pdf) (markdown equivalents in same folder)
+
+**Evidence scaffold (templates only):** `evidence/sovereign-liquidity/` at repository root.
+
+**Related whitepapers:** [KoreTreasury](../whitepapers/koretreasury.md), [KoreBridge](../whitepapers/korebridge.md), [ExchangeLiquidity](../whitepapers/exchangeliquidity.md)
+
+**Control note:** The liquidity pack is non-executable. Pool seed, bridge arm, and go-live require APPROVAL_PLAYBOOK phases and `CONFIRM RUNBOOK EXECUTION: <runbookId>` for any state-changing operational runbook.
+
+---
+
+## High-Value Payment Templates
 
 ## Start Here
 **Before a payment (onboarding):**
