@@ -16,5 +16,6 @@ namespace KoreNet.API.Services
         Task<ApprovalNotification[]> GetNotificationsForUserAsync(string userId);
         Task<bool> MarkNotificationAsReadAsync(string notificationId);
         Task ProcessExpiredApprovalsAsync();
+        Task<ApprovalRequest[]> GetApprovalQueueAsync(int limit = 100, CancellationToken cancellationToken = default);
     }
 }

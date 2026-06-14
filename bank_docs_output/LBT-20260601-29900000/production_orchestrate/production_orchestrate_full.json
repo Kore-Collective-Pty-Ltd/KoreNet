@@ -1,0 +1,442 @@
+{
+  "orchestrationEquivalent": true,
+  "paymentId": "LBT-20260601-29900000",
+  "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+  "operations": 6,
+  "results": [
+    {
+      "operation": "pop",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentId": "POP-20260612134957-47345D",
+        "documentType": "PROOF_OF_PAYMENT",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-12T13:49:57.297062+00:00",
+        "lickSeal": "05604be4c63fc5ef03d6ec40ca175197c155ba724c212f167757a5ffc634d3b7",
+        "artifacts": [
+          {
+            "documentType": "PROOF_OF_PAYMENT",
+            "documentId": "POP-20260612134957-47345D",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - PROOF OF PAYMENT\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:57 UTC\n================================================================================\n\nTRANSACTION DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nReference:            OD5Z3XWTW4P\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nSettlement:           T+0 LOCAL BOOK TRANSFER\nPurpose:              Fuel Investment\n\nDEBTOR (SOURCE)\n----------------------------------------\nName:                 KORE COLLECTIVE PTY LTD\nAccount:              62792142095\nBIC:                  FIRNZAJJ\n\nCREDITOR (BENEFICIARY)\n----------------------------------------\nName:                 ENLOPROX (PTY) LTD\nAccount:              62791811998\nBIC:                  FIRNZAJJXXX\n\nVERIFICATION\n----------------------------------------\nLICK Seal:            d162b10c6312d38fe9816a2474ebf6c3159c616103a4a8aaf51aa7f54acac08e\nDocument Status:      SETTLED - FINAL\n\n================================================================================\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "28f6efe54a747435af05fe2ec0b078a33beb31ee9fac14744673705ab3c330f8",
+            "generatedAt": "2026-06-12T13:49:57.293518+00:00"
+          },
+          {
+            "documentType": "PROOF_OF_PAYMENT",
+            "documentId": "POP-20260612134957-47345D",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf",
+            "content": null,
+            "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNzIxCj4+CnN0cmVhbQpHYXQ9KGdRJ3VBJjpOXmxrJkojZShsci9nblJHWlJKbjU3WEZYPVVQJ3RKaysuXEtcPldfdSdxQGhMQ1tVdG9vLi1hSUI0Y0xIaVYjYjJoJF5ZJnNlQSJoXks1UVEkLy4lKDMiTDdXNzFDTFE8UjZgLzREIiRxSV0lbGh1dTEzNmkkI0pjU21fZmpdVyonP1EnWVViOz9KRC5nSGlCVj5YX3JUTGYsZFA9NCZyaVJ1OWNjS0tJMEZ1YCNiUyYkLD89XlwuOHVhSyZNRipNIWI8X1srbCUiOmpBMVhaOUshPSsjaC5vVUtodVdoaUFZazVwSFteYjBAPUdpUyc+VllkI1ZuUV8mTUgsXzc1UUthaC10ay1PMUdFZixFLjpcRSR0Nlw8ZjlPaWpdTms6ODpVR11udV1zKGk9TVdYI1dJcGFsaWg5Ukovaz5oOU9YMGtMbzpIQiYtLS0lVi5udU9ZTlZdKS5HQ3EsP3FjSTVqaDYhX2ooOmEjMjkxcFwkWkxPL1hvW2pNIUlhMSJyVENjMnEuVCs8TyhEc1leN15zM2p0JEs7LkleUUpXKVxBJzNvNFIzSThPWm1bZChhXlQla2xkKVZfUGhQNmlMY0BbZ2w7TylRQlkhWXUmL1xPMGpFX2N0OTlOaS4wYDliNkxRKkFZTm80LElcTzAzTyU5OWFyXEc4LT8pTUA2Sj1gb1ZZO3JPJ1UyOG9pSUchRjgxaUgtI1ViJ1FQT0ovX29QPzRSV2BlcT4pcDRxNDJlOUxRT0hINDtnUTMrOmEuZFojZidmVEU5TFVdS0s2bTFtTmc4WC9yaWsza1ctP1dDJipBOjpXWCtSMG9jSGdEaytqPE8mJm1cWTNeMiZoOG01I0JCSm1tZTNSak5KSTY9VFR1LSZaMztvUDZBWmxxSC0xMyllJE40KjVLb0MkTiNoS05lWTAmMCRgdVc3WlVlZ34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTAKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDczIDAwMDAwIG4gCjAwMDAwMDAxMjQgMDAwMDAgbiAKMDAwMDAwMDIzMSAwMDAwMCBuIAowMDAwMDAwMzQzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKMDAwMDAwMDY2NSAwMDAwMCBuIAowMDAwMDAwNzMzIDAwMDAwIG4gCjAwMDAwMDEwMTYgMDAwMDAgbiAKMDAwMDAwMTA3NSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw4OTYxOTkyNzM1Yzg0MGMzZTczZmMwMjJmOGM3N2Y1Nz48ODk2MTk5MjczNWM4NDBjM2U3M2ZjMDIyZjhjNzdmNTc+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAoaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tKQoKL0luZm8gNyAwIFIKL1Jvb3QgNiAwIFIKL1NpemUgMTAKPj4Kc3RhcnR4cmVmCjE4ODYKJSVFT0YK",
+            "lickSeal": "28f6efe54a747435af05fe2ec0b078a33beb31ee9fac14744673705ab3c330f8",
+            "generatedAt": "2026-06-12T13:49:57.296664+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - PROOF OF PAYMENT\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:57 UTC\n================================================================================\n\nTRANSACTION DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nReference:            OD5Z3XWTW4P\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\nSettlement:           T+0 LOCAL BOOK TRANSFER\nPurpose:              Fuel Investment\n\nDEBTOR (SOURCE)\n----------------------------------------\nName:                 KORE COLLECTIVE PTY LTD\nAccount:              62792142095\nBIC:                  FIRNZAJJ\n\nCREDITOR (BENEFICIARY)\n----------------------------------------\nName:                 ENLOPROX (PTY) LTD\nAccount:              62791811998\nBIC:                  FIRNZAJJXXX\n\nVERIFICATION\n----------------------------------------\nLICK Seal:            d162b10c6312d38fe9816a2474ebf6c3159c616103a4a8aaf51aa7f54acac08e\nDocument Status:      SETTLED - FINAL\n\n================================================================================\nAuthorised Financial Services and Credit Provider (NCRCP20)\n================================================================================",
+        "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNzIxCj4+CnN0cmVhbQpHYXQ9KGdRJ3VBJjpOXmxrJkojZShsci9nblJHWlJKbjU3WEZYPVVQJ3RKaysuXEtcPldfdSdxQGhMQ1tVdG9vLi1hSUI0Y0xIaVYjYjJoJF5ZJnNlQSJoXks1UVEkLy4lKDMiTDdXNzFDTFE8UjZgLzREIiRxSV0lbGh1dTEzNmkkI0pjU21fZmpdVyonP1EnWVViOz9KRC5nSGlCVj5YX3JUTGYsZFA9NCZyaVJ1OWNjS0tJMEZ1YCNiUyYkLD89XlwuOHVhSyZNRipNIWI8X1srbCUiOmpBMVhaOUshPSsjaC5vVUtodVdoaUFZazVwSFteYjBAPUdpUyc+VllkI1ZuUV8mTUgsXzc1UUthaC10ay1PMUdFZixFLjpcRSR0Nlw8ZjlPaWpdTms6ODpVR11udV1zKGk9TVdYI1dJcGFsaWg5Ukovaz5oOU9YMGtMbzpIQiYtLS0lVi5udU9ZTlZdKS5HQ3EsP3FjSTVqaDYhX2ooOmEjMjkxcFwkWkxPL1hvW2pNIUlhMSJyVENjMnEuVCs8TyhEc1leN15zM2p0JEs7LkleUUpXKVxBJzNvNFIzSThPWm1bZChhXlQla2xkKVZfUGhQNmlMY0BbZ2w7TylRQlkhWXUmL1xPMGpFX2N0OTlOaS4wYDliNkxRKkFZTm80LElcTzAzTyU5OWFyXEc4LT8pTUA2Sj1gb1ZZO3JPJ1UyOG9pSUchRjgxaUgtI1ViJ1FQT0ovX29QPzRSV2BlcT4pcDRxNDJlOUxRT0hINDtnUTMrOmEuZFojZidmVEU5TFVdS0s2bTFtTmc4WC9yaWsza1ctP1dDJipBOjpXWCtSMG9jSGdEaytqPE8mJm1cWTNeMiZoOG01I0JCSm1tZTNSak5KSTY9VFR1LSZaMztvUDZBWmxxSC0xMyllJE40KjVLb0MkTiNoS05lWTAmMCRgdVc3WlVlZ34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTAKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDczIDAwMDAwIG4gCjAwMDAwMDAxMjQgMDAwMDAgbiAKMDAwMDAwMDIzMSAwMDAwMCBuIAowMDAwMDAwMzQzIDAwMDAwIG4gCjAwMDAwMDA0NjIgMDAwMDAgbiAKMDAwMDAwMDY2NSAwMDAwMCBuIAowMDAwMDAwNzMzIDAwMDAwIG4gCjAwMDAwMDEwMTYgMDAwMDAgbiAKMDAwMDAwMTA3NSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw4OTYxOTkyNzM1Yzg0MGMzZTczZmMwMjJmOGM3N2Y1Nz48ODk2MTk5MjczNWM4NDBjM2U3M2ZjMDIyZjhjNzdmNTc+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAoaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tKQoKL0luZm8gNyAwIFIKL1Jvb3QgNiAwIFIKL1NpemUgMTAKPj4Kc3RhcnR4cmVmCjE4ODYKJSVFT0YK",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "a6e6e3f50d1e543a063500f9d241e815225be904d0c85e6d9b3566ca57a1c5b2",
+            "secondary": "e9bc2ee24f4182f08d348f25c2b4ebc17c41fe24689e6509db3c1a9e6d2407e7",
+            "eternal": "05604be4c63fc5ef03d6ec40ca175197c155ba724c212f167757a5ffc634d3b7",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "622c9d92-2742-4553-abad-ac0e0a4797e5",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:57.297125+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:57.297130+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        }
+      }
+    },
+    {
+      "operation": "deposit-slip",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentId": "DS-20260612134957-73AB03",
+        "documentType": "DEPOSIT_SLIP",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-12T13:49:57.658035+00:00",
+        "lickSeal": "6a7ffb12d051cafdb1eed650db1fedaa5abaceb52d27d13ce66b198b1f66d914",
+        "artifacts": [
+          {
+            "documentType": "DEPOSIT_SLIP",
+            "documentId": "DS-20260612134957-73AB03",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - DEPOSIT SLIP\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:57 UTC\n================================================================================\n\nDEPOSIT DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAccount Credited:     62791811998\nAccount Holder:       ENLOPROX (PTY) LTD\nAmount Deposited:     ZAR 29,900,000.00\nDeposit Date:         2026-06-12\nLICK Seal:            bdbaf212f21ad59c5dcf783c464f1d756ce5493bc63009e92bf8aaf715d3793b\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "ceeddfd7525d16bb1cf00596e6e0a8c2a7082d67d4252afb67a2d5c93c076ce4",
+            "generatedAt": "2026-06-12T13:49:57.654041+00:00"
+          },
+          {
+            "documentType": "DEPOSIT_SLIP",
+            "documentId": "DS-20260612134957-73AB03",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_DEPOSIT_SLIP.pdf",
+            "content": null,
+            "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNjM5Cj4+CnN0cmVhbQpHYXQ9KDlsSmM/JSkoaCpuPGFybSwwSCdiKk0pPHA6LEJNKUY5bTFBKVROLmZiZyJeVWZPWzlyUFdvZEJMcHBoKUNkVEVCaEJPSGZKXl9MLFNKOy03JF9uUkAkRXVUV2FYI0xiOV5VY20hLEdASjBTTXQ4bjluaT1jXVI1LmJeaUBRIiZrY3JuLCEuRWkiOS5GL0k1QVdDJ1E4QiIhLFtdRkNjVSpEM1Z1dCcjbkAtcEJnMTpmSUtKZTVqSyZebmxoaF9FQjZOSnMuMFVbUGxRSzE5V1IvS28wKCJzIyYmWi1FSzNBYSZfSExrYG1IQiJcRy5kYC9DcyxFU11rXlFWPGBVclNlUi0xVzE6TkQlWDwjNTc8Pk0iL1g4dHBFZUA5WEE5c2xMK3EoR19GVDY4JmdALFNKSXJpOFtibGJuYWs3cTUjcCRocUE3bUUsTExubm8jMHInNzpAUFdLWkg/N2MkXTJIamxWO1IoZG1sQmE7M2dtVFpjKUVHOWVJbmZIcGVLZCViZCwuNFwkaSUtWTRkVUVgZXEyb2QpJV5ZKzt0b2BVXG4rV2MhVUIlSTIyYyFWQkYqamlWXS1jQyg+L0pcW2pFV0dvYSw+JDxUT1dTMVpmIUM4dEJkNkkoN15MImgkLDxHQ1plR0U7UkFZTjlhQTdXXSc1MGNXOjxiZjxFdXBYIjlfNE5URVM8VVVXOCtjWyRTVDQ2PkVaJSI1YEBfYCVAM2pbWVowSWNTazFKSz42RmRnYGNqXzo7WzRzdU9DYzEhTCJdYFhyOy5hNT8zaFdDOz9UNVYqbkQzL1swT0BlRW9hO0FeSEVtb2BGLU5GQCMhMmkuJjApfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNzMgMDAwMDAgbiAKMDAwMDAwMDEyNCAwMDAwMCBuIAowMDAwMDAwMjMxIDAwMDAwIG4gCjAwMDAwMDAzNDMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAowMDAwMDAwNjY1IDAwMDAwIG4gCjAwMDAwMDA3MzMgMDAwMDAgbiAKMDAwMDAwMTAxNiAwMDAwMCBuIAowMDAwMDAxMDc1IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDFhZTM1ZDUxNmIwZDRiYzc1ZDI4MjVhMTdiN2YwNjYwPjwxYWUzNWQ1MTZiMGQ0YmM3NWQyODI1YTE3YjdmMDY2MD5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChodHRwOi8vd3d3LnJlcG9ydGxhYi5jb20pCgovSW5mbyA3IDAgUgovUm9vdCA2IDAgUgovU2l6ZSAxMAo+PgpzdGFydHhyZWYKMTgwNAolJUVPRgo=",
+            "lickSeal": "ceeddfd7525d16bb1cf00596e6e0a8c2a7082d67d4252afb67a2d5c93c076ce4",
+            "generatedAt": "2026-06-12T13:49:57.657588+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_DEPOSIT_SLIP.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - DEPOSIT SLIP\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:57 UTC\n================================================================================\n\nDEPOSIT DETAILS\n----------------------------------------\nPayment ID:           LBT-20260601-29900000\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAccount Credited:     62791811998\nAccount Holder:       ENLOPROX (PTY) LTD\nAmount Deposited:     ZAR 29,900,000.00\nDeposit Date:         2026-06-12\nLICK Seal:            bdbaf212f21ad59c5dcf783c464f1d756ce5493bc63009e92bf8aaf715d3793b\n================================================================================",
+        "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1NyswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNjM5Cj4+CnN0cmVhbQpHYXQ9KDlsSmM/JSkoaCpuPGFybSwwSCdiKk0pPHA6LEJNKUY5bTFBKVROLmZiZyJeVWZPWzlyUFdvZEJMcHBoKUNkVEVCaEJPSGZKXl9MLFNKOy03JF9uUkAkRXVUV2FYI0xiOV5VY20hLEdASjBTTXQ4bjluaT1jXVI1LmJeaUBRIiZrY3JuLCEuRWkiOS5GL0k1QVdDJ1E4QiIhLFtdRkNjVSpEM1Z1dCcjbkAtcEJnMTpmSUtKZTVqSyZebmxoaF9FQjZOSnMuMFVbUGxRSzE5V1IvS28wKCJzIyYmWi1FSzNBYSZfSExrYG1IQiJcRy5kYC9DcyxFU11rXlFWPGBVclNlUi0xVzE6TkQlWDwjNTc8Pk0iL1g4dHBFZUA5WEE5c2xMK3EoR19GVDY4JmdALFNKSXJpOFtibGJuYWs3cTUjcCRocUE3bUUsTExubm8jMHInNzpAUFdLWkg/N2MkXTJIamxWO1IoZG1sQmE7M2dtVFpjKUVHOWVJbmZIcGVLZCViZCwuNFwkaSUtWTRkVUVgZXEyb2QpJV5ZKzt0b2BVXG4rV2MhVUIlSTIyYyFWQkYqamlWXS1jQyg+L0pcW2pFV0dvYSw+JDxUT1dTMVpmIUM4dEJkNkkoN15MImgkLDxHQ1plR0U7UkFZTjlhQTdXXSc1MGNXOjxiZjxFdXBYIjlfNE5URVM8VVVXOCtjWyRTVDQ2PkVaJSI1YEBfYCVAM2pbWVowSWNTazFKSz42RmRnYGNqXzo7WzRzdU9DYzEhTCJdYFhyOy5hNT8zaFdDOz9UNVYqbkQzL1swT0BlRW9hO0FeSEVtb2BGLU5GQCMhMmkuJjApfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNzMgMDAwMDAgbiAKMDAwMDAwMDEyNCAwMDAwMCBuIAowMDAwMDAwMjMxIDAwMDAwIG4gCjAwMDAwMDAzNDMgMDAwMDAgbiAKMDAwMDAwMDQ2MiAwMDAwMCBuIAowMDAwMDAwNjY1IDAwMDAwIG4gCjAwMDAwMDA3MzMgMDAwMDAgbiAKMDAwMDAwMTAxNiAwMDAwMCBuIAowMDAwMDAxMDc1IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDFhZTM1ZDUxNmIwZDRiYzc1ZDI4MjVhMTdiN2YwNjYwPjwxYWUzNWQ1MTZiMGQ0YmM3NWQyODI1YTE3YjdmMDY2MD5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChodHRwOi8vd3d3LnJlcG9ydGxhYi5jb20pCgovSW5mbyA3IDAgUgovUm9vdCA2IDAgUgovU2l6ZSAxMAo+PgpzdGFydHhyZWYKMTgwNAolJUVPRgo=",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "f98989df0913f24e2f34d71cbfe3d6cb927d0683d08ed180b3e478924fcf2709",
+            "secondary": "fbaa49ee9a19f5c2fe2f12191e8b95c3818b16351dfa1cd1bb20cee5820b7c25",
+            "eternal": "6a7ffb12d051cafdb1eed650db1fedaa5abaceb52d27d13ce66b198b1f66d914",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "f3476532-611c-4385-b02e-71f2ffc3e25c",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:57.658117+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:57.658122+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        }
+      }
+    },
+    {
+      "operation": "wire-confirmation",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentId": "WC-20260612134958-3A4377",
+        "documentType": "WIRE_CONFIRMATION",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-12T13:49:58.008685+00:00",
+        "lickSeal": "d001181d6454315afab2dee9e0e2f23f836a51767b2d9fd02ecf296f944f4382",
+        "artifacts": [
+          {
+            "documentType": "WIRE_CONFIRMATION",
+            "documentId": "WC-20260612134958-3A4377",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+            "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - WIRE / LOCAL BOOK TRANSFER CONFIRMATION\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:58 UTC\n================================================================================\n\nWire Reference:       WIRE-0787CB5BBD68\nPayment ID:         LBT-20260601-29900000\nUETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:             ZAR 29,900,000.00\nOriginator:         KORE COLLECTIVE PTY LTD / 62792142095\nBeneficiary:        ENLOPROX (PTY) LTD / 62791811998\nLICK Seal:          e6f96a0b6f715898135275970cc91fc4f2efcf8f79bda259da7e731c60b5bf20\n================================================================================",
+            "contentBase64": null,
+            "lickSeal": "1169f3f25941692674ac1afaab9b824442b31d428dee680987d7bab183c3917b",
+            "generatedAt": "2026-06-12T13:49:58.005130+00:00"
+          },
+          {
+            "documentType": "WIRE_CONFIRMATION",
+            "documentId": "WC-20260612134958-3A4377",
+            "format": "PDF",
+            "fileName": "LBT-20260601-29900000_WIRE_CONFIRMATION.pdf",
+            "content": null,
+            "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1OCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1OCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNzE2Cj4+CnN0cmVhbQpHYXQ9KGdNWWIiJSI2SCduMWNHLjc/ZitPSD8/PC9SUUBMTUA2bjdUMzNgUSJGLEZOTEwmcTJIOzc6T2NPREoyU2ZTMmZaUzBMb1chaUxWIkc/Il86L2JJJGcuKTZVS1AiRGw2KHRtM0QlUTluNkEuIjtTJi1VKVBKMFhHKzFDIzdMISkzMlBsbyNtJF8jcSVLPjgiIjtlLixMYiNNTDM9bChgcVhaTEwmNkIkY1UlXSs4O0FfOzcvZyM5JnEiUSUpLUMnVzRyYW9EYz8kPVVSSiNYKDBdWEJ0Zi9aS2BOKiNIQ1VgQVdsSSFwTDQyNWImc2teTGUqMT5IVFUhV0Q6PCpoIytBVz9hSThpdHVBSHQ9WVw9Z0JQNzRqM2Q8Y1opTW1jUVBNXy1panJaTVErYHMmUG0oRGluPk9PQyhyX0o2NDI1VTlxUG9wM1Zxalh0dG50UEwoW05iVT9rUlcoY0VCW2RGS2FdMkhqbFY4L2tKL3IvR2BGYWVPQkYlZCphU0xEdTEiIjFBTkVWWlpaXCQkPlI6SUkoLHA/SFBGPT5NbFlaYkgpOChSZi0iU2hQbzJrOGByb0MuJk8nQms1XWVrXC5Fcis6TTs9Yi5NUG02VmVST11kNyRmNFgjYj49ZTk3PT04c1NJTDVqP0IrNT5FQWtjNEFBNzRBTGA5ND5CLVw/SyJJPmplTl41J0wrIjhUKkMsNkRYclBwUipYIitfU1tEX1RmZzNAcUI+VVwhUXA8biY0NkFOLDBCbWQzKVRzWXI8WipTTU0/NyVILC5TZFw1TnFXQS5YMEFCaSowaVUpVXFtMkpvQWJRU0AhSnJpKCM+c2lnQmsqbVlTKWlGPjtWOGk6QTEqPkIhTEVnUCRaWnBFbz1EM24yV1guMFlXKWU0SVhIdDdqSCU2ZDhBPHByTGZLTllLKW5JSipra2tHY1pVXj5+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDEwCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA3MyAwMDAwMCBuIAowMDAwMDAwMTI0IDAwMDAwIG4gCjAwMDAwMDAyMzEgMDAwMDAgbiAKMDAwMDAwMDM0MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCjAwMDAwMDA2NjUgMDAwMDAgbiAKMDAwMDAwMDczMyAwMDAwMCBuIAowMDAwMDAxMDE2IDAwMDAwIG4gCjAwMDAwMDEwNzUgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8YThlMDllNTdkZTkxMzUwZmIzMDMxYzg2ZWYwNGY1ODU+PGE4ZTA5ZTU3ZGU5MTM1MGZiMzAzMWM4NmVmMDRmNTg1Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKGh0dHA6Ly93d3cucmVwb3J0bGFiLmNvbSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDEwCj4+CnN0YXJ0eHJlZgoxODgxCiUlRU9GCg==",
+            "lickSeal": "1169f3f25941692674ac1afaab9b824442b31d428dee680987d7bab183c3917b",
+            "generatedAt": "2026-06-12T13:49:58.008313+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_WIRE_CONFIRMATION.pdf"
+        ],
+        "content": "================================================================================\nFIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - WIRE / LOCAL BOOK TRANSFER CONFIRMATION\nBank-Issued Official Document\nOmega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777\n================================================================================\nIssuing Bank:         First National Bank\nBIC:                  FIRNZAJJXXX\nBranch Code:          250655\nReg No:               1929/001225/06\nDate/Time Generated:  2026-06-12 13:49:58 UTC\n================================================================================\n\nWire Reference:       WIRE-0787CB5BBD68\nPayment ID:         LBT-20260601-29900000\nUETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:             ZAR 29,900,000.00\nOriginator:         KORE COLLECTIVE PTY LTD / 62792142095\nBeneficiary:        ENLOPROX (PTY) LTD / 62791811998\nLICK Seal:          e6f96a0b6f715898135275970cc91fc4f2efcf8f79bda259da7e731c60b5bf20\n================================================================================",
+        "contentBase64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZE9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA4IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMjEzNDk1OCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMjEzNDk1OCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gd3d3LnJlcG9ydGxhYi5jb20pIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNzE2Cj4+CnN0cmVhbQpHYXQ9KGdNWWIiJSI2SCduMWNHLjc/ZitPSD8/PC9SUUBMTUA2bjdUMzNgUSJGLEZOTEwmcTJIOzc6T2NPREoyU2ZTMmZaUzBMb1chaUxWIkc/Il86L2JJJGcuKTZVS1AiRGw2KHRtM0QlUTluNkEuIjtTJi1VKVBKMFhHKzFDIzdMISkzMlBsbyNtJF8jcSVLPjgiIjtlLixMYiNNTDM9bChgcVhaTEwmNkIkY1UlXSs4O0FfOzcvZyM5JnEiUSUpLUMnVzRyYW9EYz8kPVVSSiNYKDBdWEJ0Zi9aS2BOKiNIQ1VgQVdsSSFwTDQyNWImc2teTGUqMT5IVFUhV0Q6PCpoIytBVz9hSThpdHVBSHQ9WVw9Z0JQNzRqM2Q8Y1opTW1jUVBNXy1panJaTVErYHMmUG0oRGluPk9PQyhyX0o2NDI1VTlxUG9wM1Zxalh0dG50UEwoW05iVT9rUlcoY0VCW2RGS2FdMkhqbFY4L2tKL3IvR2BGYWVPQkYlZCphU0xEdTEiIjFBTkVWWlpaXCQkPlI6SUkoLHA/SFBGPT5NbFlaYkgpOChSZi0iU2hQbzJrOGByb0MuJk8nQms1XWVrXC5Fcis6TTs9Yi5NUG02VmVST11kNyRmNFgjYj49ZTk3PT04c1NJTDVqP0IrNT5FQWtjNEFBNzRBTGA5ND5CLVw/SyJJPmplTl41J0wrIjhUKkMsNkRYclBwUipYIitfU1tEX1RmZzNAcUI+VVwhUXA8biY0NkFOLDBCbWQzKVRzWXI8WipTTU0/NyVILC5TZFw1TnFXQS5YMEFCaSowaVUpVXFtMkpvQWJRU0AhSnJpKCM+c2lnQmsqbVlTKWlGPjtWOGk6QTEqPkIhTEVnUCRaWnBFbz1EM24yV1guMFlXKWU0SVhIdDdqSCU2ZDhBPHByTGZLTllLKW5JSipra2tHY1pVXj5+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDEwCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA3MyAwMDAwMCBuIAowMDAwMDAwMTI0IDAwMDAwIG4gCjAwMDAwMDAyMzEgMDAwMDAgbiAKMDAwMDAwMDM0MyAwMDAwMCBuIAowMDAwMDAwNDYyIDAwMDAwIG4gCjAwMDAwMDA2NjUgMDAwMDAgbiAKMDAwMDAwMDczMyAwMDAwMCBuIAowMDAwMDAxMDE2IDAwMDAwIG4gCjAwMDAwMDEwNzUgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8YThlMDllNTdkZTkxMzUwZmIzMDMxYzg2ZWYwNGY1ODU+PGE4ZTA5ZTU3ZGU5MTM1MGZiMzAzMWM4NmVmMDRmNTg1Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKGh0dHA6Ly93d3cucmVwb3J0bGFiLmNvbSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDEwCj4+CnN0YXJ0eHJlZgoxODgxCiUlRU9GCg==",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "b9923ecfce62d3215b312f3daca93a680427ea493ffdef8243d6b71f70226565",
+            "secondary": "786051c565192bc0596e0a8e338bf1f2d4277ea6e20206b8af671f8746bb90d2",
+            "eternal": "d001181d6454315afab2dee9e0e2f23f836a51767b2d9fd02ecf296f944f4382",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "e945888f-c4ba-483f-8dfc-48665b905ed5",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:58.008748+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:58.008753+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        }
+      }
+    },
+    {
+      "operation": "mt103-confirmation",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentId": "MT103-20260612134958-84742A",
+        "documentType": "MT103_CONFIRMATION",
+        "branding": "First National Bank",
+        "registrationNumber": "1929/001225/06",
+        "transactionId": "LBT-20260601-29900000",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "status": "GENERATED",
+        "generatedAt": "2026-06-12T13:49:58.367838+00:00",
+        "lickSeal": "271e35fc794b9131a2e8195348478229e63cc24a63b9a96f033c78a646b4e393",
+        "artifacts": [
+          {
+            "documentType": "MT103_CONFIRMATION",
+            "documentId": "MT103-20260612134958-84742A",
+            "format": "TXT",
+            "fileName": "LBT-20260601-29900000_MT103_CONFIRMATION.txt",
+            "content": "================================================================================\nINVESTEC BANK LIMITED \u2014 MT103 SINGLE CUSTOMER CREDIT TRANSFER\nBank-Issued Confirmation Document\n================================================================================\nDocument Type:        MT103 \u2014 Single Customer Credit Transfer\nIssuing Bank:         Investec Bank Limited\nBIC:                  IVESZAJJXXX\nBranch Code:          580105\nDate/Time Generated:  2026-06-12 13:49:58 UTC\n================================================================================\n\nTRANSACTION DETAILS\n-------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\n\nSENDER DETAILS\n--------------\nName:                 KORE COLLECTIVE PTY LTD\nBIC:                  FIRNZAJJ\nAccount:              62792142095\n\nBENEFICIARY DETAILS\n-------------------\nName:                 ENLOPROX (PTY) LTD\nBIC:                  FIRNZAJJXXX\nAccount:              62791811998\n\nSETTLEMENT DETAILS\n------------------\nSettlement Method:    RTGS (Real-Time Gross Settlement)\nSettlement Status:    SETTLED \u2014 T+0\nCompliance Status:    CLEARED \u2014 AML/CFT Screening Passed\nLICK Signature:       85f96252e666838c4afb536e33db9b0fefff8a966495788b17292e6e52de1212\n\n================================================================================\nThis document is bank-issued by Investec Bank Limited and constitutes\nofficial confirmation of the above transaction. LICK-signed and\nblockchain-anchored for immutable verification.\n\nInvestec Bank Limited | Reg No. 1969/004763/06\nAuthorised Financial Services Provider (FSP 587)\n================================================================================\n",
+            "contentBase64": null,
+            "lickSeal": "0528f93c51fa3a874d25cb0a39a58fcd4cea81354df21ac5fe6e7b5bee5ad878",
+            "generatedAt": "2026-06-12T13:49:58.367564+00:00"
+          }
+        ],
+        "artifactPaths": [
+          "bank_docs_output/LBT-20260601-29900000/LBT-20260601-29900000_MT103_CONFIRMATION.txt"
+        ],
+        "content": "================================================================================\nINVESTEC BANK LIMITED \u2014 MT103 SINGLE CUSTOMER CREDIT TRANSFER\nBank-Issued Confirmation Document\n================================================================================\nDocument Type:        MT103 \u2014 Single Customer Credit Transfer\nIssuing Bank:         Investec Bank Limited\nBIC:                  IVESZAJJXXX\nBranch Code:          580105\nDate/Time Generated:  2026-06-12 13:49:58 UTC\n================================================================================\n\nTRANSACTION DETAILS\n-------------------\nPayment ID:           LBT-20260601-29900000\nKoreID:               KORE-TXN-C017DBE2-E64C\nUETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c\nAmount:               ZAR 29,900,000.00\nValue Date:           2026-06-12\n\nSENDER DETAILS\n--------------\nName:                 KORE COLLECTIVE PTY LTD\nBIC:                  FIRNZAJJ\nAccount:              62792142095\n\nBENEFICIARY DETAILS\n-------------------\nName:                 ENLOPROX (PTY) LTD\nBIC:                  FIRNZAJJXXX\nAccount:              62791811998\n\nSETTLEMENT DETAILS\n------------------\nSettlement Method:    RTGS (Real-Time Gross Settlement)\nSettlement Status:    SETTLED \u2014 T+0\nCompliance Status:    CLEARED \u2014 AML/CFT Screening Passed\nLICK Signature:       85f96252e666838c4afb536e33db9b0fefff8a966495788b17292e6e52de1212\n\n================================================================================\nThis document is bank-issued by Investec Bank Limited and constitutes\nofficial confirmation of the above transaction. LICK-signed and\nblockchain-anchored for immutable verification.\n\nInvestec Bank Limited | Reg No. 1969/004763/06\nAuthorised Financial Services Provider (FSP 587)\n================================================================================\n",
+        "contentBase64": null,
+        "swiftFields": {
+          "field20": "OD5Z3XWTW4P",
+          "field32A": {
+            "currency": "ZAR",
+            "amount": 29900000.0
+          },
+          "block3": {
+            "tag108": "0787cb5b-bd68-5964-a0cd-22959beeb41c"
+          }
+        },
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "33a1521d3e2e1b2745d0fb98a7df281e6a1a0dc3f51194a8db40ad21739dcd5a",
+            "secondary": "d655baab0b551050b3ce5c5303f2e24986e7a667e155fc21c380e4100b5aee03",
+            "eternal": "271e35fc794b9131a2e8195348478229e63cc24a63b9a96f033c78a646b4e393",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "d56febda-cdf9-4ea5-b5fb-b4b07e3c2537",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:58.367888+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:58.367893+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        }
+      }
+    },
+    {
+      "operation": "pay-pack",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentId": "PACK-20260612134958-B57D64",
+        "documentType": "COMPREHENSIVE_PAY_PACK",
+        "version": "7.7.7",
+        "transactionId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "sections": [
+          "MT103_CONFIRMATION_WITH_BARCODE",
+          "PACS008_MESSAGE",
+          "PROOF_OF_PAYMENT",
+          "DEPOSIT_SLIP",
+          "COMPLIANCE_CERTIFICATE",
+          "RELEASE_NOTES",
+          "DEEP_ROOT_TRACE",
+          "KIP_RESYNC_GFO_MONITORING",
+          "OMEGA777_ETERNAL_SEAL",
+          "OMEGA_ULTRA_PNR_SEAL",
+          "SUPREME_SATOSHI_ANCHOR",
+          "ETERNAL_LIFE_CHAIN"
+        ],
+        "pageCount": 23,
+        "status": "PARTIAL",
+        "generatedAt": "2026-06-12T13:49:58.878430+00:00",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "e2de54ba21d53a7b5825023ea1827874ee5b849613f6ead0f9db76dd3e89b186",
+            "secondary": "4fb470630e2c74822519c6c731a419793d83cbab662f6bafdd8c721e71948180",
+            "eternal": "1ff03f69233e32ac0484484bba5f18a05c440fc8bf4f9de7ed08ec25c8f4d70b",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "49381643-7f73-468f-948f-bd5f2a7e530c",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:58.878508+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "1ff03f69233e32ac0484484bba5f18a05c440fc8bf4f9de7ed08ec25c8f4d70b",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:58.878517+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        },
+        "sovereignStack": {
+          "version": "7.7.7",
+          "layers": [
+            "OMEGA777",
+            "OMEGA_ULTRA",
+            "SUPREME_SATOSHI",
+            "ETERNAL_GODMODE",
+            "ETERNAL_LIFE"
+          ],
+          "crossIntegration": "COMPLETE",
+          "omegaUltra": {
+            "mode": "PNR_ARMED_MAD_FILTERED",
+            "pnrPreflight": "ARMED",
+            "madFiltered": true,
+            "signature": "bd13ab815d69cd3aee314ac2023d61cae0d69785825255c496793d62e69f6213"
+          },
+          "supremeSatoshi": {
+            "mode": "BTC_TREASURY_ANCHORED",
+            "btcTreasuryAnchor": "40bc39a05b27633076671fe4547b9f467c4a9e7b",
+            "crossChainBridge": "VERIFIED"
+          },
+          "eternalLife": {
+            "mode": "IMMUTABLE_LIFE_CHAIN",
+            "immutableChain": "e9c6776d1ce31fb09b96dbf4239be0ab2470468ab23a456af5009dbe0058cda0",
+            "lifeSeal": "1ff03f69233e32ac0484484bba5f18a05c440fc8bf4f9de7ed08ec25c8f4d70b"
+          },
+          "monitoring": {
+            "correlationId": "97ea5f49-ecb5-496a-9374-4887e9c5930a",
+            "validated": true,
+            "monitoredAt": "2026-06-12T13:49:58.878627+00:00"
+          }
+        }
+      }
+    },
+    {
+      "operation": "eternal",
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "documentType": "OMEGA777_ETERNAL_PACKAGE",
+        "version": "7.7.7",
+        "sovereignMode": "ETERNAL_GODMODE",
+        "gfoCode": "777",
+        "paymentId": "LBT-20260601-29900000",
+        "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        "koreId": "KORE-TXN-C017DBE2-E64C",
+        "amount": 29900000.0,
+        "currency": "ZAR",
+        "documents": [
+          "LBT-20260601-29900000_PROOF_OF_PAYMENT.txt",
+          "LBT-20260601-29900000_PROOF_OF_PAYMENT.pdf",
+          "LBT-20260601-29900000_DEPOSIT_SLIP.txt",
+          "LBT-20260601-29900000_DEPOSIT_SLIP.pdf",
+          "LBT-20260601-29900000_WIRE_CONFIRMATION.txt",
+          "LBT-20260601-29900000_WIRE_CONFIRMATION.pdf",
+          "LBT-20260601-29900000_MT103_CONFIRMATION.txt",
+          "LBT-20260601-29900000_RELEASE_NOTES.txt",
+          "LBT-20260601-29900000_COMPLIANCE_CERTIFICATE.txt",
+          "LBT-20260601-29900000_BLACKSCREEN.txt",
+          "LBT-20260601-29900000_OMEGA777_ETERNAL_PACKAGE.zip"
+        ],
+        "seals": {
+          "primary": "3490d49daf1aa747c7109262057b58fe63dcb1c7ceb02f6f7abe136495c9726b",
+          "secondary": "6c656feecc5b63983aeafadc1404a1ca438487d4063a29d31fc6f0f6f957deb0",
+          "eternal": "e38d22e1d6da12aa46e091bd195f45773fa2580bb642382a670f925a9fa07c32",
+          "algorithm": "HMAC-SHA256-OMEGA777",
+          "gfoCode": "777"
+        },
+        "generatedAt": "2026-06-12T13:49:59.255084+00:00",
+        "zipPath": "bank_docs_output/LBT-20260601-29900000/omega777_eternal/LBT-20260601-29900000_OMEGA777_ETERNAL_PACKAGE.zip",
+        "zipBase64": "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",
+        "artifactDir": "bank_docs_output/LBT-20260601-29900000/omega777_eternal",
+        "omega777": {
+          "version": "7.7.7",
+          "sovereignMode": "ETERNAL_GODMODE",
+          "gfoCode": "777",
+          "uvMode": "all",
+          "quantumHandshakeComplete": true,
+          "seals": {
+            "primary": "b73d8735cae32bf169783ca650dbe6995e06c739f76f4794bb2b960363d46978",
+            "secondary": "9e8e6ca4a894ca2f51c423914589bd87daa708e19a80903271b75e0ba86bc1d3",
+            "eternal": "76782a2ec554578ebd61f97f2c5fdbbbcdd245e45238be8d437e71e486f46ecc",
+            "algorithm": "HMAC-SHA256-OMEGA777",
+            "gfoCode": "777"
+          },
+          "correlationId": "93212726-b211-49ef-b677-274552059cbc",
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "notarizedAt": "2026-06-12T13:49:59.255148+00:00",
+          "bankBrand": "FNB",
+          "status": "SEALED"
+        },
+        "lickSeal": "76782a2ec554578ebd61f97f2c5fdbbbcdd245e45238be8d437e71e486f46ecc",
+        "digitalNotarization": {
+          "notarizedBy": "KORE_SOVEREIGN_DAO",
+          "timestamp": "2026-06-12T13:49:59.255152+00:00",
+          "sealTier": "OMEGA777_ETERNAL"
+        }
+      }
+    }
+  ]
+}

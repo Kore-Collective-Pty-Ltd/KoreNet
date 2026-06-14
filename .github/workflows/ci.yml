@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   push:
@@ -29,6 +29,40 @@ jobs:
       - name: Run register audit
         run: |
           python Scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
+
+  fleet-option3-verify:
+    name: Fleet Option3 Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install verifier dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyYAML
+
+      - name: Run option3 static verifier
+        run: |
+          python Scripts/verify_fleet_option3_profiles.py --github-summary "$GITHUB_STEP_SUMMARY" > fleet-option3-verify.json
+
+      - name: Run option3 profile tests
+        run: |
+          pip install pytest
+          pytest tests/test_fleet_option3_profiles.py -q
+
+      - name: Upload option3 verifier artifact
+        if: always() && hashFiles('fleet-option3-verify.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleet-option3-verify
+          path: fleet-option3-verify.json
 
   test:
     name: Test (Python ${{ matrix.python-version }})
@@ -116,7 +150,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -1059,7 +1093,7 @@ jobs:
             dockerfile: UniversalBridges.Service/Dockerfile
             image: universal-bridges
           - service: fastapi
-            context: api/fastapi
+            context: .
             dockerfile: api/fastapi/Dockerfile
             image: fastapi
           - service: korechain-api
@@ -1202,9 +1236,9 @@ jobs:
       - name: Azure login (OIDC -- no long-lived secrets)
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Build and push ${{ matrix.service }} to ACR
         run: |
@@ -1240,9 +1274,9 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Get AKS credentials
         run: |

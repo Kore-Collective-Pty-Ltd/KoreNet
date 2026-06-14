@@ -1,7 +1,7 @@
 ﻿{
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.19",
-  "version": "80.0.16",
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "80.0.4",
   "id": "6479bf13-bfc5-4524-ac92-229400f56156",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -78,21 +78,18 @@
     "messageTeamMembers"
   ],
   "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
     "korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "portal.korenet.cloud",
-    "crm.korenet.cloud",
-    "banking.korenet.cloud",
+    "*.korenet.cloud",
     "login.microsoftonline.com",
     "graph.microsoft.com",
-    "github.com",
-    "api.github.com",
     "management.azure.com",
-    "servicebus.windows.net",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
     "eventhubs.azure.net"
   ],
   "copilotAgents": {
@@ -133,10 +130,19 @@
         {
           "name": "OnlineMeeting.ReadWrite.Chat",
           "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Delegated"
         }
       ]
     }
   },
+  "supportsChannelFeatures": "tier1",
   "activities": {
     "activityTypes": [
       {

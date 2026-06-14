@@ -92,8 +92,16 @@ public class GoLiveController : ControllerBase
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateSystems(CancellationToken ct)
     {
-        var result = await _systemValidation.ValidateAllSystemsAsync(ct);
-        return result.AllHealthy ? Ok(result) : StatusCode(503, result);
+        try
+        {
+            var result = await _systemValidation.ValidateAllSystemsAsync(ct);
+            return result.AllHealthy ? Ok(result) : StatusCode(503, result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GO-LIVE HALTED: System validation failed");
+            return StatusCode(500, new { error = ex.Message, halted = true, section = "SYSTEM_VALIDATION" });
+        }
     }
 
     /// <summary>

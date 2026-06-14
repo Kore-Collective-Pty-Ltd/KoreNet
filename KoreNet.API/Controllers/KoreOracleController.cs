@@ -1,5 +1,7 @@
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -39,6 +41,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("price/{pair}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetPrice(string pair)
         {
             return Ok(new
@@ -63,6 +66,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("fx/{baseCurrency}/{quoteCurrency}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetFxRate(string baseCurrency, string quoteCurrency)
         {
             return Ok(new
@@ -110,6 +114,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("data-feed/{subscriptionId}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetDataFeed(string subscriptionId)
         {
             return Ok(new
@@ -133,7 +138,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Lick Authenticate.
@@ -145,6 +150,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
+        [AllowAnonymous]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
@@ -250,7 +256,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.

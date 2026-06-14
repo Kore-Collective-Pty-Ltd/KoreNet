@@ -29,7 +29,13 @@ logger = logging.getLogger("KoreNet.PostgreSQL")
 
 def _bootstrap_pg_connection_env() -> str:
     """Normalize KORENET_PG_CONNECTION_STRING to korenetprog at import."""
-    raw = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    raw = (
+        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        or os.environ.get("POSTGRES_CONNECTION_STRING", "").strip()
+        or os.environ.get("ConnectionStrings__PostgresConnection", "").strip()
+        or os.environ.get("AZURE_POSTGRESQL_CONNECTION_STRING", "").strip()
+        or os.environ.get("DATABASE_CONNECTION_STRING", "").strip()
+    )
     if not raw:
         return ""
     from korenet_infrastructure.persistence.sync_ledger_schema import (
@@ -196,6 +202,7 @@ class KoreNetPGDatabase:
         import psycopg2.extras
 
         params = _parse_connection_string(self._connection_string)
+        dsn = params.pop("dsn", None)
         # Normalize ADO.NET / non-standard key names to libpq key names that
         # psycopg2 accepts.  _parse_connection_string lowercases all keys, so
         # we only need to handle the lower-cased variants here.
@@ -241,8 +248,7 @@ class KoreNetPGDatabase:
         params = normalized
         if self._database:
             params["dbname"] = self._database
-        if "dsn" in params:
-            dsn = params.pop("dsn")
+        if dsn:
             conn = psycopg2.connect(dsn, **params)
         else:
             conn = psycopg2.connect(**params)

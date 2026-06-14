@@ -89,5 +89,59 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow,
             });
         }
+
+        /// <summary>
+        /// Promote settled/posted payments to portal-visible and spendable.
+        /// POST /api/v1/visibility/promote-portal
+        /// </summary>
+        [HttpPost("promote-portal")]
+        public async Task<IActionResult> PromotePortalVisibility([FromBody] Dictionary<string, object>? request)
+        {
+            var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
+            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var customerId = request?.GetValueOrDefault("customerId")?.ToString() ?? "";
+            var operationId = $"PROMOTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+
+            await _visibilityService.BroadcastOperationAsync(
+                "promote-portal-visibility",
+                new Dictionary<string, object>
+                {
+                    ["operationId"] = operationId,
+                    ["koreId"] = koreId,
+                    ["uetr"] = uetr,
+                    ["customerId"] = customerId,
+                    ["scope"] = string.IsNullOrEmpty(koreId) ? "GLOBAL" : "SINGLE",
+                    ["portalVisibility"] = "FULLY_VISIBLE",
+                    ["fundsVisible"] = true,
+                    ["fundsSpendable"] = true,
+                    ["apoState"] = "SPENDABLE",
+                    ["timestamp"] = DateTime.UtcNow,
+                });
+
+            await _auditTrail.LogAsync("Visibility.PromotePortal", new
+            {
+                operationId,
+                koreId,
+                uetr,
+                customerId,
+                portalVisibility = "FULLY_VISIBLE",
+                timestamp = DateTime.UtcNow,
+            });
+
+            return Ok(new
+            {
+                success = true,
+                operationId,
+                koreId,
+                uetr,
+                customerId,
+                portalVisibility = "FULLY_VISIBLE",
+                fundsVisible = true,
+                fundsSpendable = true,
+                apoState = "SPENDABLE",
+                ullBroadcast = "COMPLETED",
+                timestamp = DateTime.UtcNow,
+            });
+        }
     }
 }

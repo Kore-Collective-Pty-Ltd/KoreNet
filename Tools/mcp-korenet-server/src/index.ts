@@ -362,7 +362,18 @@ async function handleMcpHttpRequest(
     };
 
     session = { server, transport };
-    await server.connect(transport);
+    try {
+      await server.connect(transport);
+    } catch (connectErr: unknown) {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({
+        jsonrpc: '2.0',
+        error: { code: -32603, message: 'Internal error: transport connect failed' },
+        id: null,
+      });
+      return;
+    }
   } else {
     res.status(400).json({
       jsonrpc: '2.0',
@@ -375,10 +386,24 @@ async function handleMcpHttpRequest(
   await session.transport.handleRequest(req, res, req.body);
 }
 
+function ensureStreamableMcpAcceptHeader(req: Request): void {
+  const rawAccept = req.headers['accept'];
+  const values = Array.isArray(rawAccept) ? rawAccept.flatMap((v) => v.split(',')) : typeof rawAccept === 'string' ? rawAccept.split(',') : [];
+  const normalized = values.map((v) => v.trim().toLowerCase()).filter(Boolean);
+  if (normalized.some((v) => v.includes('application/json')) && normalized.some((v) => v.includes('text/event-stream'))) return;
+  const merged = Array.from(new Set([...values.map((v) => v.trim()).filter(Boolean), 'application/json', 'text/event-stream']));
+  const accept = merged.join(', ');
+  req.headers['accept'] = accept;
+  const rh = req.rawHeaders;
+  let patched = false;
+  for (let i = 0; i < rh.length; i += 2) { if (rh[i]?.toLowerCase() === 'accept') { rh[i + 1] = accept; patched = true; break; } }
+  if (!patched) { rh.push('accept', accept); }
+}
+
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-app.get('/healthz', (_req, res) => {
+app.get(['/health', '/healthz'], (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'mcp-korenet-server', timestamp: new Date().toISOString() });
 });
 
@@ -401,6 +426,7 @@ async function main(): Promise<void> {
     const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
+        ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         next(err);

@@ -54,6 +54,8 @@ globalFoundationBanks:
     swift: BOFAUS3N
     country: USA
     currency: USD
+    institution_context: Triple Seven Capital
+    beneficiary_name: Triple Seven Capital Corridor
     corridor_vault_id: BOFA_USD_CORRIDOR
   - bank: Truist Bank
     swift: SUNTUS33

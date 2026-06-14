@@ -10,4 +10,9 @@ spec:
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
       name: http
-  selector: {{ include "unify.selectorLabels" . | nindent 4 }}
+  selector:
+    {{- if .Values.service.selectorOverride }}
+    {{- toYaml .Values.service.selectorOverride | nindent 4 }}
+    {{- else }}
+    {{- include "unify.selectorLabels" . | nindent 4 }}
+    {{- end }}

@@ -32,6 +32,9 @@ public static class DependencyInjection
         // Register connector registry
         services.AddScoped<IConnectorRegistryService, ConnectorRegistryService>();
 
+        services.AddHttpClient(nameof(ConnectorObApiGatewayService));
+        services.AddScoped<IConnectorObApiGatewayService, ConnectorObApiGatewayService>();
+
         return services;
     }
 }

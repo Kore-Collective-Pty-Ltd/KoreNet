@@ -142,7 +142,11 @@ def _build_mlg_wf_txn(params: dict[str, Any]) -> dict[str, Any]:
 
 def _bootstrap_auth() -> tuple[Path, Path]:
     sys.path.insert(0, str(REPO))
+    from Scripts.resolve_korenet_sovereign_api_base import apply_sovereign_api_base_env  # noqa: WPS433
+
+    apply_sovereign_api_base_env()
     from generate_superadmin_jwt_token import generate_superadmin_jwt_token  # noqa: WPS433
+    from Scripts.korenet_lick_client import try_load_production_lick_key  # noqa: WPS433
 
     jwt = generate_superadmin_jwt_token()
     tmp = Path(os.environ.get("TEMP", REPO / ".tmp"))
@@ -152,16 +156,20 @@ def _bootstrap_auth() -> tuple[Path, Path]:
     os.environ["KORENET_PROD_TOKEN"] = jwt
     os.environ["JWT_BEARER"] = jwt
 
-    lick = os.environ.get("KORE_LICK_HMAC_KEY", "")
-    if not lick:
-        try:
-            lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-        except Exception:
-            lick = ""
     lick_path = tmp / "lick_bryan_maiden.txt"
-    if lick:
+    key_bytes = try_load_production_lick_key(REPO)
+    if key_bytes:
         # GFO-777 runner base64-decodes file content before HMAC
-        lick_path.write_text(lick.strip(), encoding="utf-8")
+        lick_path.write_text(base64.b64encode(key_bytes).decode("ascii"), encoding="utf-8")
+    else:
+        lick = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        if not lick:
+            try:
+                lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+            except Exception:
+                lick = ""
+        if lick:
+            lick_path.write_text(lick.strip(), encoding="utf-8")
     return jwt_path, lick_path
 
 
@@ -175,14 +183,6 @@ def _run_gfo777(txn: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     if lick_path.exists():
         gfo_mod.LICK_KEY_PATH = str(lick_path)
 
-    # Align GFO-777 LICK with API middleware (korenet_lick_client / LickHmac)
-    import Scripts.korenet_lick_client as lick_client  # noqa: WPS433
-
-    def _lick_sign_api(body: str, ts: str, key_b64: str) -> str:
-        canonical = lick_client.canonicalize(body if body else "")
-        return lick_client.compute_hex_hmac(canonical, ts, lick_client.load_lick_hmac_key())
-
-    gfo_mod._lick_sign = _lick_sign_api  # type: ignore[attr-defined]
     from rerun_18_payments_gfo_777_full_t0 import (  # noqa: WPS433
         KoreNetClient,
         _generate_pay_pack,

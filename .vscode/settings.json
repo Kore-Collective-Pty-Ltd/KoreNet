@@ -11,7 +11,7 @@
         "~/.copilot/skills": true,
         "~/.claude/skills": true,
         "~/.vscode/extensions/synapsevscode.synapse-1.23.0/copilot/skills": true,
-        "~/.vscode/extensions/synapsevscode.synapse-1.24.0/copilot/skills": true
+        "~/.vscode/extensions/synapsevscode.synapse-1.25.0/copilot/skills": true
     },
     "python-envs.defaultEnvManager": "ms-python.python:system",
     "chat.agent.maxRequests": 100000,
@@ -28,7 +28,7 @@
     "chat.allowAnonymousAccess": true,
     "prompty.currentModelConfiguration": "default",
     "chat.mcp.serverSampling": {
-        "KoreNet/.vscode/mcp.json: Azure AI Foundry MCP Server": {
+        "KoreNet/.vscode/mcp.json: Foundry Toolkit MCP Server": {
             "allowedModels": [
                 "copilot/auto",
                 "copilotcli/claude-sonnet-4.6",
@@ -68,7 +68,7 @@
                 "copilotcli/gpt-5.4-mini",
                 "copilot/gpt-5.4-mini",
                 "copilot/grok-code-fast-1",
-                "aitk-github/GitHub/gpt-5.1"
+                "foundry-toolkit/GitHub/gpt-5.1"
             ]
         }
     },
@@ -79,5 +79,10 @@
         "kubectl rollout": true,
         "kubectl get": true,
         ".\\.venv\\Scripts\\python.exe": true
+    },
+    "http.systemCertificates": true,
+    "http.proxyStrictSSL": true,
+    "terminal.integrated.env.windows": {
+        "NODE_EXTRA_CA_CERTS": "c:\\Code\\KoreNetFinal\\KoreNet\\.certs\\superadmin-quantum-mtls\\korenet-superadmin-quantum-root-ca.pem"
     }
 }

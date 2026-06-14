@@ -39,6 +39,11 @@ from typing import Any, Dict, List
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    print("ERROR: Environment variable KORE_LICK_HMAC_KEY is not set.")
+    print("Please set the KORE_LICK_HMAC_KEY environment variable before running this script.")
+    print("  Example: export KORE_LICK_HMAC_KEY='your-hmac-key-here'")
+    exit(1)
 
 # Clearance Configuration
 CLEARANCE_CONFIG = {

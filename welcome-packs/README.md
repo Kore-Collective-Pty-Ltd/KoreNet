@@ -17,6 +17,8 @@ This directory contains comprehensive integration welcome packs for SARB and all
 - **First National Bank (FNB)** - Real-time payments and EFT integration (SWIFT: FIRNZAJJ)
 - **Nedbank** - Corporate banking and treasury integration (SWIFT: NEDSZAJJ)
 - **Absa Bank** - Multi-currency settlement and SWIFT integration (SWIFT: ABSAZAJJ)
+- **Bank of Uganda** - Central bank onboarding and sovereign settlement integration (SWIFT: UGBAUGKA)
+- **Stanbic Bank Uganda** - Regional bank onboarding and payment rail integration (SWIFT: SBICUGKX)
 
 ### Investment Banks
 
