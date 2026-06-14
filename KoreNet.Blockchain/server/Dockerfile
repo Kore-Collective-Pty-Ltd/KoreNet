@@ -11,8 +11,9 @@ RUN adduser -S korepay -u 1001
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production && npm cache clean --force
+# Install production dependencies. This service branch does not commit a
+# package-lock.json, so npm install is required for hotfix image rebuilds.
+RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
 # Copy application code
 COPY . .
