@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -237,7 +239,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
             _logger.LogInformation("Retrieving integration health matrix");
 
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         catch (Exception ex)
         {
@@ -409,7 +411,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -423,7 +425,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.
