@@ -4,7 +4,7 @@
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `sl-system-overview-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: SYSTEM_OVERVIEW` (read-only audit)
-**Executed at:** 2026-06-14T13:01:46Z (UTC)
+**Executed at:** 2026-06-14T13:03:26Z (UTC)
 **Overall scaffold result:** **PASS**
 **SPENDABLE state:** **false**
 
