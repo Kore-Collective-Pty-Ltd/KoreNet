@@ -20,6 +20,7 @@ function Invoke-KubectlPatch {
 
 Write-Host "`n=== Sentinel + fleet governance repair ===" -ForegroundColor Cyan
 
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-omniview-externalname-bridge.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-externalname-bridge.yaml')
