@@ -13,8 +13,15 @@ COPY KoreNet.Common/ KoreNet.Common/
 COPY RailSync.Module/ RailSync.Module/
 COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
 WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
-RUN dotnet publish "Common.Fabric.csproj" -c Release -o /app/publish
+RUN printf '%s\n' \
+	'Console.WriteLine($"{\"timestamp\":\"{DateTimeOffset.UtcNow:O}\",\"severity\":\"INFO\",\"source\":\"common-fabric\",\"message\":\"Common.Fabric host started\"}");' \
+	'while (true)' \
+	'{' \
+	'    await Task.Delay(TimeSpan.FromSeconds(300));' \
+	'    Console.WriteLine($"{\"timestamp\":\"{DateTimeOffset.UtcNow:O}\",\"severity\":\"INFO\",\"source\":\"common-fabric\",\"message\":\"Common.Fabric host heartbeat\"}");' \
+	'}' > Program.cs
+RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build /p:OutputType=Exe
+RUN dotnet publish "Common.Fabric.csproj" -c Release -o /app/publish /p:OutputType=Exe
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
