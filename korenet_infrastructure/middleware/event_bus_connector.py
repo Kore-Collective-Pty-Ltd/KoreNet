@@ -99,6 +99,27 @@ TOPIC_CHANNEL_MAP: Dict[str, str] = {
     "korenet-clearing-events": "PASA Settlement",
     "korenet-registry-events": "Sovereign Dashboard",
     "korenet-accreditation-events": "Sovereign Dashboard",
+    # Operations channels (Teams integration routing)
+    "treasury-events": "korenet-treasury",
+    "krpt-events": "korenet-treasury",
+    "approval-events": "korenet-treasury",
+    "governance-events": "korenet-compliance",
+    "audit-events": "korenet-compliance",
+    "compliance-hold-events": "korenet-compliance",
+    "operations-events": "korenet-ops",
+    "korenet-ops-events": "korenet-ops",
+    "gbcc-events": "korenet-gbcc",
+    "gbcc-ops-events": "korenet-gbcc",
+    "error-events": "korenet-errors",
+    "forensic-events": "korenet-errors",
+    "korenet-errors": "korenet-errors",
+    "sentinel-alerts": "Sentinel Alerts",
+    "artifact-generated": "Sovereign Dashboard",
+    "payment-mirror-events": "korenet-paymentmirror",
+    "trace-events": "korenet-paymentmirror",
+    "payment-trace-events": "korenet-paymentmirror",
+    "escalation-events": "bank-escalations",
+    "bank-escalation-events": "bank-escalations",
 }
 
 # Severity-level colour map for Adaptive Cards

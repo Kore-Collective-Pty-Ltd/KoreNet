@@ -31,6 +31,8 @@ EVIDENCE_ROOT = (
 )
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 RUNBOOK_MCP = os.environ.get("RUNBOOK_MCP_URL", "http://127.0.0.1:9094/mcp")
+TODAY_UTC = datetime.now(timezone.utc).date().isoformat()
+SENDER_PAYS_FEE_BEARER = "OUR"
 
 KORE_COLLECTIVE_REF = "Kore Collective"
 PURPOSE_ATTORNEY = "SOV-KC-ATTORNEY-DISB"
@@ -229,6 +231,10 @@ def _write_swift_templates(out_dir: Path, payment: dict[str, Any]) -> list[str]:
     """Local SWIFT template stubs for dry-run evidence (no bank dispatch)."""
     uetr = uuid.uuid4().hex
     trn = f"PREP-{payment['key'].upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    execution_date = payment.get("executionDate", TODAY_UTC)
+    value_date = payment.get("valueDate", TODAY_UTC)
+    value_date_mt103 = value_date.replace("-", "")[2:]
+    fee_bearer = payment.get("feeBearer", SENDER_PAYS_FEE_BEARER)
     amount_field = f"{payment['currency']}{payment['amount']:,.2f}".replace(",", "")
     src = payment["source"]
     ben = payment["beneficiary"]
@@ -236,7 +242,7 @@ def _write_swift_templates(out_dir: Path, payment: dict[str, Any]) -> list[str]:
 
     mt103 = f""":20:{trn}
 :23B:CRED
-:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{payment['currency']}{int(payment['amount'])},00
+:32A:{value_date_mt103}{payment['currency']}{int(payment['amount'])},00
 :50K:/{src.get('hostAccountNumber', src.get('accountId'))}
 {src['holder']}
 :52A:{src['swift']}
@@ -244,7 +250,7 @@ def _write_swift_templates(out_dir: Path, payment: dict[str, Any]) -> list[str]:
 :59:/{ben_acct}
 {ben['name']}
 :70:/KORE/{CORRELATION_ID}/{payment['purposeCode']}
-:71A:OUR
+:71A:{fee_bearer}
 :72:/GFO36/T+0/{KORE_COLLECTIVE_REF}
 :121:{uetr}
 """
@@ -253,13 +259,15 @@ def _write_swift_templates(out_dir: Path, payment: dict[str, Any]) -> list[str]:
   <FIToFICstmrCdtTrf>
     <GrpHdr>
       <MsgId>{trn}</MsgId>
-      <CreDtTm>{datetime.now(timezone.utc).isoformat()}</CreDtTm>
+            <CreDtTm>{datetime.now(timezone.utc).isoformat()}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
-      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+            <SttlmInf><SttlmMtd>INDA</SttlmMtd><SttlmDt>{value_date}</SttlmDt></SttlmInf>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId><EndToEndId>{trn}</EndToEndId><UETR>{uetr}</UETR></PmtId>
       <IntrBkSttlmAmt Ccy="{payment['currency']}">{payment['amount']:.2f}</IntrBkSttlmAmt>
+            <IntrBkSttlmDt>{execution_date}</IntrBkSttlmDt>
+            <ChrgBr>DEBT</ChrgBr>
       <Dbtr><Nm>{src['holder']}</Nm></Dbtr>
       <DbtrAcct><Id><Othr><Id>{src.get('hostAccountNumber', '')}</Id></Othr></Id></DbtrAcct>
       <Cdtr><Nm>{ben['name']}</Nm></Cdtr>
@@ -278,6 +286,9 @@ def _write_swift_templates(out_dir: Path, payment: dict[str, Any]) -> list[str]:
         "correlationId": CORRELATION_ID,
         "uetr": uetr,
         "trn": trn,
+        "valueDate": value_date,
+        "executionDate": execution_date,
+        "feeBearer": fee_bearer,
         "purposeCode": payment["purposeCode"],
         "reference": payment["referenceLine"],
         "dryRun": True,
@@ -381,6 +392,10 @@ def main() -> int:
             "correlationId": CORRELATION_ID,
             "amount": payment["amount"],
             "currency": payment["currency"],
+            "valueDate": TODAY_UTC,
+            "executionDate": TODAY_UTC,
+            "feeBearer": SENDER_PAYS_FEE_BEARER,
+            "senderPaysFees": True,
             "purposeCode": payment["purposeCode"],
             "referenceLine": payment["referenceLine"],
             "gfoProtocol": payment["gfoProtocol"],

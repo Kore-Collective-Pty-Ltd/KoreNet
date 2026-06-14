@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/one-korenet
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 77.7.38
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -25,8 +25,8 @@ securityContext:
   readOnlyRootFilesystem: false
 service:
   type: ClusterIP
-  port: 5025
-  targetPort: 5025
+  port: 8080
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -57,13 +57,22 @@ resources:
   requests:
     cpu: 250m
     memory: 4Gi
-livenessProbe: {}
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 180
+  periodSeconds: 30
+  failureThreshold: 5
+  timeoutSeconds: 5
 readinessProbe:
   httpGet:
-    path: /health/live
-    port: 5025
-  initialDelaySeconds: 20
-  periodSeconds: 10
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  failureThreshold: 3
+  timeoutSeconds: 3
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -83,7 +92,11 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:5025
+    value: http://+:8080;http://+:50051
+  - name: ONE_KORENET_DAEMON_MODE
+    value: 'true'
+  - name: PCEL_CONTINUOUS_MODE
+    value: 'true'
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
@@ -333,8 +346,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

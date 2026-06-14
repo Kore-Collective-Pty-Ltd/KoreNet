@@ -62,6 +62,12 @@
       "serviceBus": {
         "secretName": "SERVICEBUS-CONNECTION-STRING",
         "environmentVariable": "SERVICEBUS_CONNECTION_STRING",
+        "environmentVariables": [
+          "SERVICEBUS_CONNECTION_STRING",
+          "SERVICE_BUS_CONNECTION_STRING",
+          "AZURE_SERVICEBUS_CONNECTION_STRING",
+          "AZURE_SERVICE_BUS_CONNECTION_STRING"
+        ],
         "description": "Azure Service Bus connection string for production messaging infrastructure",
         "usedBy": [
           "KoreNet.API",
@@ -72,6 +78,7 @@
           "Universal ledger sync (UBL, ULL, UAL, UTL)"
         ],
         "keyVaultReference": "@Microsoft.KeyVault(VaultName=koreconfigsa;SecretName=SERVICEBUS-CONNECTION-STRING)",
+        "keyVaultReferenceAlt": "@Microsoft.KeyVault(VaultName=koreconfigsa;SecretName=SERVICE-BUS-CONNECTION-STRING)",
         "rotationPolicy": "Manual - coordinate with DevOps team",
         "namespace": "korenet-prod",
         "setupScript": "config/add-servicebus-secret.ps1",

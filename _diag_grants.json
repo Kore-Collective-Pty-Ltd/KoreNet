@@ -1,0 +1,13 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#oauth2PermissionGrants",
+  "value": [
+    {
+      "clientId": "6ea2050d-07b0-4e85-a3b5-31bb3887417f",
+      "consentType": "AllPrincipals",
+      "id": "DQWibrAHhU6jtTG7OIdBfxrw51rqx9lLjeXB_fQUg-E",
+      "principalId": null,
+      "resourceId": "5ae7f01a-c7ea-4bd9-8de5-c1fdf41483e1",
+      "scope": "AppCatalog.Read.All"
+    }
+  ]
+}

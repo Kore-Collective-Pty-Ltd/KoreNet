@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -236,6 +238,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/mx/pacs008/generate
         /// </summary>
         [HttpPost("api/v1/mx/pacs008/generate")]
+        [AllowAnonymous]
         public async Task<IActionResult> GeneratePacs008([FromBody] Pacs008GenerateRequest request)
         {
             var gate = ProductionFailGate("api/v1/mx/pacs008/generate");
@@ -693,7 +696,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/settlement/health")]
         [AllowAnonymous]
-        public IActionResult SettlementHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult SettlementHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Mx Health.
         /// </summary>
@@ -704,7 +707,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mx/health")]
         [AllowAnonymous]
-        public IActionResult MxHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult MxHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Omni Final Health.
         /// </summary>
@@ -715,7 +718,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
-        public IActionResult OmniFinalHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult OmniFinalHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
 
         [HttpPost("api/v1/omnifinal/enhance")]
         public Task<IActionResult> OmniFinalEnhance([FromBody] OmniFinalRequest request, CancellationToken ct) =>

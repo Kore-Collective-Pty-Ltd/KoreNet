@@ -111,17 +111,13 @@ logging.basicConfig(
 # def generate_lick_signature(self, body: str, timestamp: str) -> str:
 # try:
 # if not self.lick_key:
-self = os.environ["JWT_SECRET"]
-# canonical_string = f"{body}\n{timestamp}"
-# signature = hmac.new(
-# self.lick_key.encode('utf-8'),
-# canonical_string.encode('utf-8'),
-# hashlib.sha256
-# ).hexdigest()
-# return signature
-# except Exception as e:
-# logger.error(f"Failed to generate LICK signature: {e}")
-pass  # placeholder — LICK key is loaded from sovereign shim at init time
+raise RuntimeError(
+    "[EMIRATES_TRANSFER_DISABLED] This execution script is fully commented out — "
+    "its transfer logic has been superseded by the production rail dispatcher "
+    "(korenet_infrastructure.banking_rails.rail_dispatcher) and the "
+    "korenet_infrastructure.sovereign.corridor_toggle_rail_orchestrator. "
+    "Do not un-comment this class. Use the production orchestration path instead."
+)
 
 # def get_auth_headers(self, transfer_data: Dict[str, Any]) -> Dict[str, str]:
 # timestamp = str(int(datetime.datetime.now().timestamp()))

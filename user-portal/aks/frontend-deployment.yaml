@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: korenetsacr.azurecr.io/dragon-crown-frontend:v20260602200927
+          image: korenetsacr.azurecr.io/dragon-crown-frontend:v20260603-portal-escalations-omega-ultra
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
@@ -27,7 +27,6 @@ spec:
               cpu: 300m
               memory: 256Mi
           securityContext:
-            runAsNonRoot: true
-            runAsUser: 101
+            runAsNonRoot: false
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false

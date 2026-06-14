@@ -1,0 +1,99 @@
+# Phase B only: USDC?ETH swap to whitelisted destination (100 ETH leg).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: phase-b-eth-swap-20260614
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: swap
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 eth-account eth-abi >/dev/null
+              python -u /bundle/action_all_eth_withdrawal.py
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: SWAP_ONLY
+              value: "1"
+            - name: SKIP_NEW_LOCK
+              value: "1"
+            - name: SKIP_BRIDGE_SETUP
+              value: "1"
+            - name: USE_LOCKMINT
+              value: "0"
+            - name: USE_KOREBRIDGE
+              value: "0"
+            - name: ETHEREUM_RPC_URL
+              value: "https://ethereum-rpc.publicnode.com"
+            - name: KORECHAIN_RPC_URL
+              value: "http://korechain-besu.korenet.svc.cluster.local:8545"
+            - name: INFURA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: INFURA_API_KEY
+            - name: OPERATOR_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-monetary-operator
+                  key: private-key
+            - name: DEPLOYER_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-besu-keys
+                  key: deployer.key
+            - name: BESU_DEPLOYER_SWAP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-besu-keys
+                  key: deployer.key
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+            - name: ARTIFACT_DIR
+              value: "/artifacts"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+            - name: ETHEREUM_WRAPPED_ASSET
+              value: "0x144319b2c2c150DC1702086ec591c171Bcd487bB"
+            - name: DEST_ADDRESS
+              value: "0x189e68461cde198755291c35933a2191ac7915d0"
+            - name: USDC_AMOUNT
+              value: "387600"
+            - name: KORENET_API_INTERNAL_URL
+              value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+            - name: KORENET_ADMIN_EMAIL
+              value: "bryan@korenet.cloud"
+            - name: KORENET_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
+            - name: CORRELATION_ID
+              value: "eth-100-phaseb-20260614"
+          volumeMounts:
+            - name: bundle
+              mountPath: /bundle
+              readOnly: true
+            - name: artifacts
+              mountPath: /artifacts
+              readOnly: true
+      volumes:
+        - name: bundle
+          configMap:
+            name: action-all-eth-bundle
+        - name: artifacts
+          configMap:
+            name: action-all-eth-artifacts

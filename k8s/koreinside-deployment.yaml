@@ -1,0 +1,142 @@
+---
+# KoreInside — Sovereign Internal Blockchain Integration Service
+# Omega777 / LIFE / ETERNAL / SATOSHI / GENESIS sovereign stack
+# Port 50089 (orchestrator registry) → internal 8080
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreinside
+  namespace: default
+  labels:
+    app: koreinside
+    app.kubernetes.io/name: koreinside
+    app.kubernetes.io/part-of: korenet
+    helm.sh/chart: koreinside-7.7.7
+    version: "7.7.7"
+    sovereign-tier: omega777
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreinside
+  template:
+    metadata:
+      labels:
+        app: koreinside
+        app.kubernetes.io/name: koreinside
+        version: "7.7.7"
+    spec:
+      containers:
+        - name: koreinside
+          # Reuse the korechain-api image — same sovereign blockchain runtime
+          image: korenetsacr.azurecr.io/korechain-api@sha256:38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "koreinside"
+            - name: SERVICE_PORT
+              value: "8080"
+            - name: OMEGA777_ENABLED
+              value: "true"
+            - name: OMEGA777_VARIANT
+              value: "777"
+            - name: SOVEREIGN_TIER
+              value: "OMEGA_ULTRA_ETERNAL_LIFE_SATOSHI_GENESIS"
+            - name: KORENET_API_URL
+              value: "https://api.korenet.cloud"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 1000
+      imagePullSecrets:
+        - name: acr-secret
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreinside
+  namespace: default
+  labels:
+    app: koreinside
+    app.kubernetes.io/name: koreinside
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: koreinside
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreinside
+  namespace: default
+  labels:
+    app: koreinside
+    app.kubernetes.io/name: koreinside
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    korenet.cloud/zero-trust: "enabled"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+    - hosts:
+        - koreinside.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: koreinside.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: koreinside
+                port:
+                  number: 80

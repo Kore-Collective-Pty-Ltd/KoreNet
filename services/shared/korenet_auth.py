@@ -31,8 +31,11 @@ Configuration (environment variables):
                               single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
-  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
+  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud") and
+                               AUTH_ALLOW_ALL_M365_USERS=false, only allow users
                                whose UPN ends in that domain
+  AUTH_ALLOW_ALL_M365_USERS   Defaults true: any valid M365/Entra user in the
+                               configured tenant can access the portal.
   AUTH_SUPERADMIN_EMAILS       Comma-separated M365 UPNs granted admin,
                                superadmin, and portal_admin roles.
   AUTH_SUPERADMIN_EXTRA_EMAILS Additional UPNs appended to the built-in
@@ -78,7 +81,22 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud"}
+_DEFAULT_SUPERADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "bryan.maiden@korenet.cloud",
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "guy@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "sarah@korenet.cloud",
+    "brett@korenet.cloud",
+    "thabiso@korenet.cloud",
+    "kris@korenet.cloud",
+    "michael@korenet.cloud",
+}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -96,18 +114,36 @@ def _superadmin_emails_from_env() -> set[str]:
     )
 
 
-def _grant_superadmin_roles(email: str, roles: list) -> list:
-    if email.lower() in _superadmin_emails_from_env():
+def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
+    if m365:
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    em = email.lower()
+    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     return roles
 
 
+def _env_first(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 _DEFAULT_BYPASS = {
     "/health",
+    "/health/live",
+    "/health/ready",
     "/healthz",
     "/ready",
     "/metrics",
     "/favicon.ico",
+    "/robots.txt",
     "/static",
     "/auth",
     "/ai-chat/widget.css",
@@ -427,12 +463,33 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """
 
     # ── Config ────────────────────────────────────────────────────────────────
-    tenant_id = os.environ.get("AZURE_TENANT_ID", "")
-    client_id = os.environ.get("AZURE_CLIENT_ID", "")
-    client_secret = os.environ.get("AZURE_CLIENT_SECRET", "")
+    tenant_id = _env_first(
+        "AZURE_TENANT_ID",
+        "AzureAd__TenantId",
+        "MicrosoftGraph__TenantId",
+        "GRAPH_TENANT_ID",
+        "M365_TENANT_ID",
+    )
+    client_id = _env_first(
+        "AZURE_CLIENT_ID",
+        "AzureAd__ClientId",
+        "MicrosoftGraph__ClientId",
+        "GRAPH_CLIENT_ID",
+        "M365_CLIENT_ID",
+    )
+    client_secret = _env_first(
+        "AZURE_CLIENT_SECRET",
+        "AzureAd__ClientSecret",
+        "MicrosoftGraph__ClientSecret",
+        "GRAPH_CLIENT_SECRET",
+        "M365_CLIENT_SECRET",
+    )
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
-    required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
+    required_domain = (
+        "" if allow_all_m365_users else os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    )
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
     # service. Falling back to a per-pod random value silently breaks
@@ -493,7 +550,11 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "preferred_username", claims.get("email", claims.get("upn", ""))
         )
         roles = sorted(
-            set(_grant_superadmin_roles(email, list(claims.get("roles", []))))
+            set(
+                _grant_superadmin_roles(
+                    email, list(claims.get("roles", [])), m365=True
+                )
+            )
             | set(_M365_USER_ROLES)
         )
         return {
@@ -514,7 +575,8 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
             roles = sorted(
-                set(_grant_superadmin_roles(email, roles)) | set(_M365_USER_ROLES)
+                set(_grant_superadmin_roles(email, roles, m365=True))
+                | set(_M365_USER_ROLES)
             )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
@@ -675,6 +737,41 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
+    @auth_bp.route("/portal-handoff")
+    def portal_handoff():
+        """Accept admin-portal JWT via query string and establish a dashboard session."""
+        token = (request.args.get("token") or "").strip()
+        next_url = request.args.get("next", "/")
+        if not token:
+            return redirect(f"/auth/login?next={next_url}")
+
+        identity = None
+        if tenant_id and client_id:
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            if claims:
+                upn = claims.get("preferred_username", "")
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                identity = _jwt_identity(claims, "aad_jwt")
+
+        if identity is None and jwt_secret:
+            claims = _validate_korenet_jwt(token, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "korenet_jwt")
+
+        if identity is None:
+            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+
+        session["user"] = identity
+        log.info(
+            "Portal handoff OK — %s [%s]",
+            identity["email"],
+            identity["auth_method"],
+        )
+        return redirect(next_url)
+
     @auth_bp.route("/logout")
     def logout():
         user = session.pop("user", {})
@@ -715,6 +812,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 "m365_configured": bool(tenant_id and client_id and client_secret),
                 "jwt_configured": bool(jwt_secret),
                 "service_key_configured": bool(service_key),
+                "allow_all_m365_users": allow_all_m365_users,
                 "required_domain": required_domain or None,
                 "tenant_id": tenant_id or None,
             }

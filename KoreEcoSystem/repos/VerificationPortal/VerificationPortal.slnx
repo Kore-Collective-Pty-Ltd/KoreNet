@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VerificationPortal.Api/VerificationPortal.Api.csproj" />
+    <Project Path="src/VerificationPortal.Core/VerificationPortal.Core.csproj" />
+    <Project Path="src/VerificationPortal.Infrastructure/VerificationPortal.Infrastructure.csproj" />
+    <Project Path="src/VerificationPortal.Service/VerificationPortal.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VerificationPortal.IntegrationTests/VerificationPortal.IntegrationTests.csproj" />
+    <Project Path="tests/VerificationPortal.UnitTests/VerificationPortal.UnitTests.csproj" />
+  </Folder>
+</Solution>

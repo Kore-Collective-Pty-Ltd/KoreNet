@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Data;
@@ -121,7 +123,7 @@ namespace KoreNet.API.Controllers
         }
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(CancellationToken ct)
@@ -129,7 +131,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var count = await _dbContext.EscrowSettlements.CountAsync(ct);
-                return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+                return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
             }
             catch (Exception ex)
             {

@@ -337,6 +337,15 @@ namespace KoreNet.API.Services
             return true;
         }
 
+        public async Task<ApprovalRequest[]> GetApprovalQueueAsync(int limit = 100, CancellationToken cancellationToken = default)
+        {
+            var pending = await GetAllPendingRequestsAsync();
+            return pending
+                .OrderByDescending(r => r.CreatedAt)
+                .Take(limit)
+                .ToArray();
+        }
+
         public async Task ProcessExpiredApprovalsAsync()
         {
             var pending = await GetAllPendingRequestsAsync();

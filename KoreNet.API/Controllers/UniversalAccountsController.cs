@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using global::Common.Fabric.Security;
@@ -51,6 +53,11 @@ namespace KoreNet.API.Controllers
                 ["HSBC-UK"] = new[] { "hbukgb4b", "hsbc uk", "hsbc-uk", "hsbc uk bank" },
                 ["EMIRIBAD"] = new[] { "emiribad", "emirates islamic", "emirates-islamic", "eib" },
                 ["EMIRATES_ISLAMIC"] = new[] { "emiribad", "emirates islamic", "emirates-islamic", "eib" },
+                ["dragon-vaults"] = new[] { "royal dragon vault", "royal-dragon-vault", "royal secure vault", "eternal dragon kingdom" },
+                ["dragon_vaults"] = new[] { "royal dragon vault", "royal-dragon-vault", "royal secure vault", "eternal dragon kingdom" },
+                ["royal-vaults"] = new[] { "royal dragon vault", "royal-dragon-vault", "royal secure vault", "eternal dragon kingdom" },
+                ["royal_vaults"] = new[] { "royal dragon vault", "royal-dragon-vault", "royal secure vault", "eternal dragon kingdom" },
+                ["eternal-dragon-kingdom"] = new[] { "royal dragon vault", "royal-dragon-vault", "royal secure vault", "eternal dragon kingdom" },
             };
 
         private static readonly string[] LickVariants = new[]
@@ -126,17 +133,8 @@ namespace KoreNet.API.Controllers
             return isValid;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
-            return StatusCode(503, new
-            {
-                success = false,
-                operation,
-                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
 
         private IActionResult LickUnauthorized()
         {
@@ -300,8 +298,31 @@ namespace KoreNet.API.Controllers
             var all = await GetAllVaultAccountsAsync();
             return all.Where(a =>
                 a.AccountName.ToLower().Contains("treasury") ||
-                a.AccountType == "TREASURY"
+                a.AccountType == "TREASURY" ||
+                IsRoyalDragonVault(a)
             ).ToList();
+        }
+
+        private static List<VaultAccountView> FilterTreasuryByInstitution(
+            IReadOnlyList<VaultAccountView> accounts,
+            string institution)
+        {
+            if (institution.Equals("dragon-vaults", StringComparison.OrdinalIgnoreCase) ||
+                institution.Equals("royal-vaults", StringComparison.OrdinalIgnoreCase) ||
+                institution.Equals("eternal-dragon-kingdom", StringComparison.OrdinalIgnoreCase))
+            {
+                return accounts.Where(IsRoyalDragonVault)
+                    .OrderBy(a => a.AccountId, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+
+            var terms = ResolveOpenBankingFilterTerms(institution);
+            return accounts.Where(a =>
+                    terms.Any(t =>
+                        a.AccountName.Contains(t, StringComparison.OrdinalIgnoreCase) ||
+                        a.AccountId.Contains(t, StringComparison.OrdinalIgnoreCase) ||
+                        (a.Bank?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false)))
+                .ToList();
         }
 
         private async Task<List<VaultAccountView>> GetOperationalAccountsAsync()
@@ -323,9 +344,15 @@ namespace KoreNet.API.Controllers
             ).ToList();
         }
 
+        private static bool IsRoyalDragonVault(VaultAccountView account) =>
+            account.AccountId.StartsWith("ROYAL-DRAGON-VAULT", StringComparison.OrdinalIgnoreCase) ||
+            account.AccountName.Contains("Royal Dragon Vault", StringComparison.OrdinalIgnoreCase) ||
+            account.AccountName.Contains("Royal Secure Vault", StringComparison.OrdinalIgnoreCase);
+
         private string DetermineAccountType(string vaultName)
         {
             var lower = vaultName.ToLower();
+            if (lower.Contains("royal dragon vault") || lower.Contains("royal secure vault")) return "TREASURY";
             if (lower.Contains("treasury")) return "TREASURY";
             if (lower.Contains("operational") || lower.Contains("operating")) return "OPERATIONAL";
             if (lower.Contains("nostro")) return "NOSTRO";
@@ -704,10 +731,7 @@ namespace KoreNet.API.Controllers
             if (!ValidateLickAuth()) return LickUnauthorized();
 
             var allTreasury = await GetTreasuryAccountsAsync();
-            var normalized = institution.ToLower().Replace("-", " ").Replace("_", " ");
-            var accounts = allTreasury.Where(a =>
-                a.AccountName.ToLower().Contains(normalized)
-            ).ToList();
+            var accounts = FilterTreasuryByInstitution(allTreasury, institution);
 
             return Ok(new
             {
@@ -732,10 +756,7 @@ namespace KoreNet.API.Controllers
             if (!ValidateLickAuth()) return LickUnauthorized();
 
             var allTreasury = await GetTreasuryAccountsAsync();
-            var normalized = institution.ToLower().Replace("-", " ").Replace("_", " ");
-            var accounts = allTreasury.Where(a =>
-                a.AccountName.ToLower().Contains(normalized)
-            ).ToList();
+            var accounts = FilterTreasuryByInstitution(allTreasury, institution);
 
             return Ok(new
             {
@@ -1453,7 +1474,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/universal-accounts/health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -1464,7 +1485,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/universal-accounts/readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
         /// Metrics.
         /// </summary>
