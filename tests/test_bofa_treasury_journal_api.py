@@ -21,7 +21,7 @@ PAYLOAD: Dict[str, Any] = {
     "purpose": "Legal Fees",
     "reference": "Kore Collective",
     "koreId": "KORE-TXN-TEST",
-    "uetr": "aaaaaaaa-bbbb-4ccc-dddd-eeeeeeeeeeee",
+    "uetr": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
     "settlement": "T+0",
     "ioltaDesignation": True,
 }
