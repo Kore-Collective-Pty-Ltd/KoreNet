@@ -10,6 +10,8 @@ on:
       - 'Common.Fabric/**'
       - 'KoreNet.API/**'
       - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
       - '!kip_pack/**'
       - '!.github/workflows/python-kip-pack.yml'
   push:
@@ -21,8 +23,15 @@ on:
       - 'Common.Fabric/**'
       - 'KoreNet.API/**'
       - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
       - '!kip_pack/**'
       - '!.github/workflows/python-kip-pack.yml'
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
 
 jobs:
   conflict-check:
@@ -53,7 +62,7 @@ jobs:
           FOUND=0
           while IFS= read -r f; do
             [[ -n "$f" && -f "$f" ]] || continue
-            if grep -nE '^(<<<<<<< |=======|>>>>>>> )' -H -- "$f"; then
+            if grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H -- "$f"; then
               FOUND=1
             fi
           done <<< "${FILTERED}"
@@ -69,21 +78,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
+
+      - name: Resolve build target
+        id: target
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "restore=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+          else
+            echo "restore=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Clean
         continue-on-error: true
-        run: dotnet clean KoreNet.Solution.sln
+        run: dotnet clean "${{ steps.target.outputs.build }}"
       - name: Restore
         id: restore
         continue-on-error: true
-        run: dotnet restore KoreNet.Solution.sln
+        run: dotnet restore "${{ steps.target.outputs.restore }}"
       - name: Build
         id: build
         continue-on-error: true
-        run: dotnet build KoreNet.Solution.sln -c Release --no-restore
+        run: dotnet build "${{ steps.target.outputs.build }}" -c Release --no-restore -m:1
       - name: Notify Teams (non-blocking)
         if: always()
         continue-on-error: true
