@@ -1,0 +1,19 @@
+# Bridge default-namespace enforce ingress to the korenet Helm release (real KoreNet.SentinelEnforce).
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-sentinel-enforce
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-enforce
+    app.kubernetes.io/component: enforce-bridge
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-sentinel-enforce.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      protocol: TCP
