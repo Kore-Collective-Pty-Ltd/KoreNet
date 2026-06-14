@@ -121,6 +121,7 @@ jobs:
 
       - name: Notify Teams
         if: always()
+        continue-on-error: true
         run: |
           STATUS="${{ job.status }}"
           MSG="Sentinel OmniView Console CI: ${STATUS} for version ${{ env.IMAGE_TAG }} on ${GITHUB_REF}"
