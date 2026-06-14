@@ -1,14 +1,15 @@
 # Full ETH withdrawal action-all: deploy bridge, lock KUSDv2, relay, gas, swap.
 # Bundle configmap (run from repo root):
 #   kubectl create configmap action-all-eth-bundle -n korenet \
-#     --from-file=action_all_eth_withdrawal.py=scripts/action_all_eth_withdrawal.py \
+#     --from-file=action_all_eth_withdrawal.py=Scripts/action_all_eth_withdrawal.py \
 #     --from-file=LockMintBridge.json=KoreNet.Blockchain/artifacts/contracts/bridge/LockMintBridge.sol/LockMintBridge.json \
 #     --from-file=WrappedAsset.json=KoreNet.Blockchain/artifacts/contracts/bridge/WrappedAsset.sol/WrappedAsset.json \
+#     --from-file=EscrowVault.json=KoreNet.Blockchain/artifacts/contracts/bridge/EscrowVault.sol/EscrowVault.json \
 #     --dry-run=client -o yaml | kubectl apply -f -
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: action-all-eth-withdrawal-20260612
+  name: action-all-eth-withdrawal-20260613
   namespace: korenet
 spec:
   backoffLimit: 0
@@ -70,8 +71,20 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_ADMIN_PASSWORD
+            - name: USE_LOCKMINT
+              value: "1"
+            - name: USE_KOREBRIDGE
+              value: "0"
+            - name: USE_ONCHAIN_SWAP
+              value: "1"
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+                  optional: true
             - name: CORRELATION_ID
-              value: "eth-100-binance-20260612"
+              value: "eth-100-binance-20260613"
           volumeMounts:
             - name: bundle
               mountPath: /bundle
