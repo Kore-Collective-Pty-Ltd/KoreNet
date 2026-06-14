@@ -36,8 +36,8 @@ Invoke-KubectlPatch ingress sentinel-omniview (Join-Path $Root '_cluster_patches
 Invoke-KubectlPatch ingress sentinel-live-monitor (Join-Path $Root '_cluster_patches/sentinel-live-monitor-ingress-http.json')
 
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-service.yaml')
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-ingress.yaml')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
 
 $bearer = $null
@@ -65,7 +65,16 @@ if (-not $SkipRollout) {
 }
 
 Write-Host "`nIn-cluster probes:" -ForegroundColor Cyan
-$probe = 'for u in http://sentinel-live-monitor.default.svc.cluster.local/health/live http://sentinel-omniview.default.svc.cluster.local/health/live http://korenet-sentinel.default.svc.cluster.local/health http://sentinelcli.default.svc.cluster.local/health/live http://korenet-sentinel-enforce.default.svc.cluster.local/health; do code=$(curl -sS -m 8 -o /tmp/b -w "%{http_code}" "$u" || echo 000); echo "$u -> $code"; done'
-kubectl run sentinel-probe --rm -i --restart=Never --image=curlimages/curl:8.5.0 -n default -- sh -c $probe 2>$null
+$probe = @'
+for u in \
+  "http://sentinel-live-monitor.default.svc.cluster.local/health/live" \
+  "http://sentinel-omniview.default.svc.cluster.local/health/live" \
+  "http://korenet-sentinel.default.svc.cluster.local/health" \
+  "http://sentinelcli.default.svc.cluster.local/health/live"; do
+  code=$(curl -sS -m 8 -o /tmp/b -w "%{http_code}" "$u" || echo 000)
+  echo "$u -> $code"
+done
+'@
+kubectl run sentinel-probe --rm -i --restart=Never --image=curlimages/curl:latest -n default -- sh -c $probe 2>$null
 
 Write-Host "`nDone." -ForegroundColor Green
