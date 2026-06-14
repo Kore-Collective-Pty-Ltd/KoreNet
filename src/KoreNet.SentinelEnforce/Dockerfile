@@ -6,6 +6,8 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Config/KoreNet.Config.csproj", "src/KoreNet.Config/"]
+COPY ["src/KoreNet.Shared.Contracts/KoreNet.Shared.Contracts.csproj", "src/KoreNet.Shared.Contracts/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/"]
@@ -24,6 +26,8 @@ COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
+COPY src/KoreNet.Config/ src/KoreNet.Config/
+COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/
 COPY src/modules/ src/modules/
 WORKDIR "/src/src/KoreNet.SentinelEnforce"
 RUN dotnet build "KoreNet.SentinelEnforce.csproj" -c Release -o /app/build
@@ -31,6 +35,7 @@ RUN dotnet publish "KoreNet.SentinelEnforce.csproj" -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
+ENV ASPNETCORE_URLS=http://+:80
 EXPOSE 80
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "KoreNet.SentinelEnforce.dll"]
