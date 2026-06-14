@@ -13,7 +13,7 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
 spec:
   ingressClassName: nginx
   tls:
@@ -28,118 +28,139 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/visibility
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/reconciliation
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/acknowledgment
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/confirmation
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/broadcast
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/settlement
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/settlements
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/client-apps
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/vault
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/credit
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/compliance
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/integration
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/index
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/node
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/finalize
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/gfo
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/v1/payments
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
           - path: /api/quantumhandshake
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/zero-trust
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
                 port:
                   number: 8080
