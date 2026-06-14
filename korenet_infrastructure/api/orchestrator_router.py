@@ -1,4 +1,4 @@
-"""Global release/resync, GFO-777 force, fleet corridor handoff, and transfer execution."""
+"""Global release/resync, GFO-777 force, and fleet corridor handoff routes."""
 
 from __future__ import annotations
 
@@ -6,45 +6,13 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body, HTTPException, Request
-
-from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
-from korenet_infrastructure.services.bofa_treasury_journal_service import (
-    BofaTreasuryJournalService,
-)
+from fastapi import APIRouter, Body
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
 
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
-    return getattr(request.app.state, "rail_dispatcher", None)
-
-
-def _journal_service(request: Request) -> BofaTreasuryJournalService:
-    return BofaTreasuryJournalService(rail_dispatcher=_rail_dispatcher(request))
-
-
-@orchestrator_router.post("/transfers/execute")
-async def transfers_execute(
-    request: Request,
-    body: Dict[str, Any] = Body(default_factory=dict),
-) -> Dict[str, Any]:
-    transfer_type = str(body.get("transferType") or body.get("type") or "").upper()
-    rail = str(body.get("rail") or "").upper()
-    if transfer_type in {"INTERNAL_BANK_JOURNAL", "INTERNAL_BANK_JOURNAL_ENTRY"} or rail == "LOCAL_BOOK":
-        return _journal_service(request).execute_orchestrated_transfer(body)
-    raise HTTPException(
-        status_code=422,
-        detail={
-            "status": "UNSUPPORTED_TRANSFER_TYPE",
-            "mode": "api_failclosed",
-            "error": f"Unsupported transferType/rail: {transfer_type}/{rail}",
-        },
-    )
 
 
 def _phase_response(
