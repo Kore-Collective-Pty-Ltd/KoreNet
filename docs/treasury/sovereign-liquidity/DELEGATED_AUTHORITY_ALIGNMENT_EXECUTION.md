@@ -5,7 +5,7 @@
 **Execution class:** Read-only threshold alignment audit (no funds movement)
 **Correlation ID:** `sl-da-alignment-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: DELEGATED_AUTHORITY_ALIGNMENT` (read-only re-run)
-**Executed at:** 2026-06-14T12:26:51Z (UTC)
+**Executed at:** 2026-06-14T12:54:07Z (UTC)
 **Overall result:** **PASS**
 **SPENDABLE state:** **false**
 
