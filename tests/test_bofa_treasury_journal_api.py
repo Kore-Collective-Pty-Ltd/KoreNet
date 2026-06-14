@@ -21,9 +21,7 @@ PAYLOAD: Dict[str, Any] = {
     "purpose": "Legal Fees",
     "reference": "Kore Collective",
     "koreId": "KORE-TXN-TEST",
-    "uetr": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-    "transferType": "INTERNAL_BANK_JOURNAL",
-    "rail": "LOCAL_BOOK",
+    "uetr": "aaaaaaaa-bbbb-4ccc-dddd-eeeeeeeeeeee",
     "settlement": "T+0",
     "ioltaDesignation": True,
 }
@@ -35,20 +33,16 @@ class _FakeDispatcher:
     def __init__(self) -> None:
         from korenet_infrastructure.banking_rails.bofa_connector import BofaConnector
 
-        connector = BofaConnector()
-        connector._connected = True
-        connector._connectivity_status = "CONNECTED"
-        self._connectors = {"BOFAUS3NXXX": connector}
+        self._connectors = {"BOFAUS3NXXX": BofaConnector()}
+        self._connectors["BOFAUS3NXXX"].connect({"client_id": "test"})
 
 
 def _client(dispatcher: Optional[_FakeDispatcher] = None) -> TestClient:
     from korenet_infrastructure.api.bofa_treasury_journal_router import router as bofa_router
-    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
 
     app = FastAPI()
     app.state.rail_dispatcher = dispatcher or _FakeDispatcher()
     app.include_router(bofa_router)
-    app.include_router(orchestrator_router)
     return TestClient(app)
 
 

@@ -7,6 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
 using KoreNet.API.Services.Fleet;
+using System.Net.Http;
+using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 
