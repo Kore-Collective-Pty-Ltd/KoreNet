@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
+using KoreNet.API.Services.Fleet;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 
@@ -17,17 +20,23 @@ namespace KoreNet.API.Controllers
         private readonly IMigrationOrchestrationService _orchestrationService;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
+        private readonly IFabricDbMigrationOrchestrator _fabricDbOrchestrator;
         private readonly ILogger<MigrationOrchestrationController> _logger;
 
         public MigrationOrchestrationController(
             IMigrationOrchestrationService orchestrationService,
             ILogger<MigrationOrchestrationController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IFleetSovereignStackOrchestrationService fleetSovereign,
+            IFabricDbMigrationOrchestrator fabricDbOrchestrator)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _orchestrationService = orchestrationService;
+            _fleetSovereign = fleetSovereign;
+            _fabricDbOrchestrator = fabricDbOrchestrator;
             _logger = logger;
         }
         /// <summary>
@@ -179,7 +188,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -193,7 +202,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.
@@ -311,10 +320,25 @@ namespace KoreNet.API.Controllers
     [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[{Service}] GFO Execute", "MigrationOrchestration");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "MigrationOrchestration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "MigrationOrchestration", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute via fleet sovereign orchestrator", "MigrationOrchestration");
+            var result = await _fleetSovereign.OrchestrateAsync(
+                new FleetSovereignStackRequest
+                {
+                    EntityId = "MigrationOrchestration",
+                    CorrelationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier
+                },
+                ct);
+            return Ok(new
+            {
+                success = result.Success,
+                executed = result.Success,
+                operation = result.Operation,
+                correlationId = result.CorrelationId,
+                targetsProcessed = result.TargetsProcessed,
+                details = result.Details,
+                service = "MigrationOrchestration",
+                timestamp = DateTime.UtcNow
+            });
         }
     /// <summary>
     /// Cross Integration Sync.
@@ -326,9 +350,26 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
     {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "MigrationOrchestration", timestamp = DateTime.UtcNow });
+        var result = await _fleetSovereign.CrossIntegrateAsync(
+            new FleetSovereignStackRequest
+            {
+                EntityId = "MigrationOrchestration",
+                CorrelationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier
+            },
+            ct);
+        return Ok(new
+        {
+            success = result.Success,
+            synced = result.Success,
+            targets = result.Targets,
+            targetsProcessed = result.TargetsProcessed,
+            targetsSucceeded = result.TargetsSucceeded,
+            details = result.Details,
+            service = "MigrationOrchestration",
+            timestamp = DateTime.UtcNow
+        });
     }
     /// <summary>
     /// Orchestrator Execute.
@@ -340,10 +381,68 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
     {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "MigrationOrchestration", timestamp = DateTime.UtcNow });
+        var result = await _fleetSovereign.OrchestrateAsync(
+            new FleetSovereignStackRequest
+            {
+                EntityId = "MigrationOrchestration",
+                CorrelationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier
+            },
+            ct);
+        return Ok(new
+        {
+            success = result.Success,
+            executed = result.Success,
+            workflow = "complete",
+            correlationId = result.CorrelationId,
+            escrowContract = true,
+            koreRouter = true,
+            details = result.Details,
+            service = "MigrationOrchestration",
+            timestamp = DateTime.UtcNow
+        });
     }
+
+    /// <summary>Run FabricDb EF migration orchestration (preflight, apply, verify, probe).</summary>
+    [HttpPost("fabric-db/run")]
+    [Authorize]
+    public async Task<IActionResult> RunFabricDbMigration(
+        [FromBody] FabricDbMigrationRunRequest? request,
+        CancellationToken ct = default)
+    {
+        var result = await _fabricDbOrchestrator.RunAsync(
+            new FabricDbMigrationOptions
+            {
+                VerifyOnly = request?.VerifyOnly ?? false,
+                SkipVerify = request?.SkipVerify ?? false,
+                ProbeOrchestrate = request?.ProbeOrchestrate ?? true,
+                Swift = request?.Swift ?? "SBZAZAJJ",
+                CorrelationId = request?.CorrelationId
+                    ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
+                    ?? HttpContext.TraceIdentifier
+            },
+            ct);
+
+        if (!result.Success)
+            return StatusCode(500, new { success = false, exitCode = result.ExitCode, stderr = result.StdErr, stdout = result.StdOut });
+
+        return Ok(new
+        {
+            success = true,
+            exitCode = result.ExitCode,
+            evidencePath = result.EvidencePath,
+            service = "MigrationOrchestration",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    public record FabricDbMigrationRunRequest(
+        bool VerifyOnly = false,
+        bool SkipVerify = false,
+        bool ProbeOrchestrate = true,
+        string Swift = "SBZAZAJJ",
+        string? CorrelationId = null);
 
 }
 
