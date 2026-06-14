@@ -10565,7 +10565,11 @@ def sync_m365_users():
             502,
         )
     users = graph_result.get("value", [])
-    synced_count = run_async(_q(users))
+    try:
+        synced_count = run_async(_q(users), timeout=120.0)
+    except Exception as exc:
+        log.exception("M365 user sync failed")
+        return jsonify({"status": "error", "message": str(exc)}), 500
     return jsonify({"status": "ok", "synced": synced_count, "as_at": _now_iso()})
 
 
