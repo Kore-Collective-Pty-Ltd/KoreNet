@@ -1,6 +1,6 @@
 ﻿"""
 KoreNet CRM Portal
-==================
+------------------
 Full CRM module at crm.korenet.cloud with:
  - Microsoft 365 integration (Teams, Outlook, Calendar, SharePoint, AAD Users)
  - Bank entities and institutions cross-linked as entities
