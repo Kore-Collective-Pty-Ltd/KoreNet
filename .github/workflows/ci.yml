@@ -28,7 +28,7 @@ jobs:
 
       - name: Run register audit
         run: |
-          python Scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
+          python scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
