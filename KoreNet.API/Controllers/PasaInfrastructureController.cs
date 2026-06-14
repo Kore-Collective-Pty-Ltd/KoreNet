@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -243,7 +245,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/pasa/health")]
         [AllowAnonymous]
-        public IActionResult PasaHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult PasaHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Pasa Readiness.
         /// </summary>
@@ -254,7 +256,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/pasa/readiness")]
         [AllowAnonymous]
-        public IActionResult PasaReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult PasaReadiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     }
 
     public class PasaNodeDeskRequest
