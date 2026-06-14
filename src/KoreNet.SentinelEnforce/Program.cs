@@ -50,7 +50,9 @@ static bool HasPostgresForGenesis(IConfiguration configuration) =>
     || HasConnection(configuration, "DefaultConnection")
     || HasConnection(configuration, "FabricDb")
     || HasConnection(configuration, "KoreNetDb")
-    || !string.IsNullOrWhiteSpace(configuration.GetValue<string>("Data:PostgresConnectionString"));
+    || HasConnection(configuration, "Postgres")
+    || !string.IsNullOrWhiteSpace(configuration.GetValue<string>("Data:PostgresConnectionString"))
+    || !string.IsNullOrWhiteSpace(configuration["POSTGRES_CONNECTION_STRING"]);
 
 static bool HasConnection(IConfiguration configuration, string name) =>
     !string.IsNullOrWhiteSpace(configuration.GetConnectionString(name));
