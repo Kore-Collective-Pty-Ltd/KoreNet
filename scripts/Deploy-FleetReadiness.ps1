@@ -37,7 +37,7 @@ if ($AssessOnly) {
 
 if (-not $SkipBuild) {
     Write-Host "`n=== ACR build: KoreNet.API ===" -ForegroundColor Cyan
-    az acr build --registry $AcrName --image "korenet/api:$ImageTag" --file KoreNet.API/Dockerfile .
+    az acr build --registry $AcrName --image "korenet-api:$ImageTag" --file KoreNet.API/Dockerfile .
     if ($LASTEXITCODE -ne 0) { throw "API ACR build failed" }
 
     Write-Host "`n=== ACR build: MSTeamsNotification ===" -ForegroundColor Cyan
@@ -45,22 +45,22 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "Teams ACR build failed" }
 }
 
-$apiImage = "$AcrName.azurecr.io/korenet/api:$ImageTag"
+$apiImage = "$AcrName.azurecr.io/korenet-api:$ImageTag"
 $teamsImage = "$AcrName.azurecr.io/msteams-notification:$ImageTag"
 
-Write-Host "`n=== Rollout API ($ApiDeployment) ===" -ForegroundColor Cyan
-kubectl set image "deployment/$ApiDeployment" -n $Namespace "*=$apiImage"
-kubectl set env "deployment/$ApiDeployment" -n $Namespace `
-    "Fleet__GovernanceProbeKey=sovereign-fleet-readiness" `
-    "Fleet__ExpectedAgentCount=43" `
-    "Fleet__HeartbeatStaleSeconds=300"
-kubectl rollout status "deployment/$ApiDeployment" -n $Namespace --timeout=600s
-
-# Mirror image on duplicate API deployment if present
-$dup = kubectl get deploy korenet-korenet-api -n $Namespace -o name 2>$null
-if ($dup) {
-    kubectl set image deployment/korenet-korenet-api -n $Namespace "*=$apiImage"
-    kubectl rollout status deployment/korenet-korenet-api -n $Namespace --timeout=600s
+Write-Host "`n=== Rollout API (korenet-korenet-api + korenet-api) ===" -ForegroundColor Cyan
+foreach ($deployName in @('korenet-korenet-api', $ApiDeployment)) {
+    $exists = kubectl get deploy $deployName -n $Namespace -o name 2>$null
+    if (-not $exists) { continue }
+    kubectl set image "deployment/$deployName" -n $Namespace "*=$apiImage"
+    kubectl set env "deployment/$deployName" -n $Namespace `
+        "Fleet__GovernanceProbeKey=sovereign-fleet-readiness" `
+        "Fleet__ExpectedAgentCount=43" `
+        "Fleet__HeartbeatStaleSeconds=300"
+    if ($deployName -eq $ApiDeployment) {
+        kubectl scale "deployment/$deployName" -n $Namespace --replicas=1 2>$null
+    }
+    kubectl rollout status "deployment/$deployName" -n $Namespace --timeout=600s
 }
 
 Write-Host "`n=== Rollout Teams ($TeamsDeployment) ===" -ForegroundColor Cyan
