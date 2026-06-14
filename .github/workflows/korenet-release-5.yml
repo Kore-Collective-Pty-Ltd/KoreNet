@@ -271,17 +271,16 @@ jobs:
           kubectl get pods -n "${{ env.NS }}" -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
             | sort -u > running_images.txt
 
-      - name: Post-deploy check images on target tag
-        env:
-          TAG: ${{ github.event.inputs.tag || '77777.7.7' }}
+      - name: "Post-deploy: check all on target tag"
         run: |
-          if grep -qv ":${TAG}$" running_images.txt 2>/dev/null; then
+          TAG="${{ github.event.inputs.tag || '77777.7.7' }}"
+          if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
           else
             echo "All running images are on ${TAG}"
           fi
-
-      - name: Post-deploy no simulation flags
+    
+      - name: "Post-deploy: no simulation flags"
         run: |
           kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
             | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1' \

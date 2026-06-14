@@ -55,7 +55,6 @@ mt199_trace_bozeman_pnc_*/
 *.p12
 *.pdb
 *.pdf
-!evidence/sovereign-liquidity/signatures/*_SIGN_OFF.pdf
 *.pem
 *.pfx
 *.pyc
@@ -82,8 +81,6 @@ mt199_trace_bozeman_pnc_*/
 .eggs/
 .env
 .env.*
-.cursor/
-.tmp-*.json
 .installed.cfg
 .terraform.lock.hcl
 .terraform/
