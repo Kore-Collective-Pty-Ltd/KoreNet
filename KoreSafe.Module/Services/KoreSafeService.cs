@@ -37,26 +37,50 @@ public class KoreSafeService : IKoreSafeService
         ));
     }
 
-    public Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request)
+    public async Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request)
     {
         var idBytes = new byte[16];
-        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        var wallet = new WalletInfo
+        RandomNumberGenerator.Fill(idBytes);
+        var walletId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var koreId = $"KOREID-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
+
+        var chains = request.SupportedChains.Count > 0
+            ? request.SupportedChains
+            : new List<string> { "ETH", "BTC", "TRON", "BSC" };
+
+        var addresses = new Dictionary<string, WalletAddress>(StringComparer.OrdinalIgnoreCase);
+        foreach (var chain in chains.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            WalletId = generatedId,
-            OwnerId = request.OwnerId,
-            WalletType = request.WalletType,
-            CreatedAt = DateTime.UtcNow
-        };
-        _wallets[generatedId] = wallet;
-        return Task.FromResult(new WalletCreationResult { Success = true, WalletId = generatedId });
+            var address = await GenerateAddressForChainAsync(chain, walletId);
+            addresses[address.Chain] = address;
+        }
+
+        var wallet = new WalletInfo(
+            WalletId: walletId,
+            Name: request.Name,
+            KoreId: koreId,
+            SecurityLevel: request.SecurityLevel,
+            Addresses: addresses,
+            CreatedAt: DateTime.UtcNow,
+            IsActive: true
+        );
+        _wallets[walletId] = wallet;
+
+        _logger.LogInformation("Created KoreSafe wallet {WalletId} with {ChainCount} chain addresses", walletId, addresses.Count);
+
+        return new WalletCreationResult(
+            Success: true,
+            WalletId: walletId,
+            KoreId: koreId,
+            Addresses: addresses,
+            Message: "Wallet created successfully"
+        );
     }
 
-    public Task<WalletInfo> GetWalletAsync(string walletId)
+    public Task<WalletInfo?> GetWalletAsync(string walletId)
     {
         _wallets.TryGetValue(walletId, out var wallet);
-        return Task.FromResult(wallet); // Production: sync result wrapped
+        return Task.FromResult(wallet);
     }
 
     public Task<List<WalletInfo>> GetAllWalletsAsync()
@@ -73,12 +97,12 @@ public class KoreSafeService : IKoreSafeService
                 return new TransactionResult(false, string.Empty, "Wallet not found");
             }
 
-            if (!wallet.Addresses.TryGetValue(request.Chain, out var address))
+            if (!wallet.Addresses.ContainsKey(request.Chain))
             {
                 return new TransactionResult(false, string.Empty, $"Chain {request.Chain} not supported in this wallet");
             }
 
-            var result = request.Chain.ToUpper() switch
+            var result = request.Chain.ToUpperInvariant() switch
             {
                 "BTC" or "BITCOIN" => await _bitcoinValidator.CreateBitcoinCoreTransactionAsync(request.ToAddress, request.Amount),
                 "TRON" or "TRX" => await _tronValidator.CreateTronTransactionAsync(request.ToAddress, request.Amount, request.Currency),
@@ -102,9 +126,9 @@ public class KoreSafeService : IKoreSafeService
         }
     }
 
-    private async Task<WalletAddress> GenerateAddressForChainAsync(string chain, string walletId)
+    private Task<WalletAddress> GenerateAddressForChainAsync(string chain, string walletId)
     {
-        return chain.ToUpper() switch
+        var address = chain.ToUpperInvariant() switch
         {
             "BTC" or "BITCOIN" => GenerateBitcoinAddress(walletId),
             "TRON" or "TRX" => GenerateTronAddress(walletId),
@@ -112,6 +136,7 @@ public class KoreSafeService : IKoreSafeService
             "ETH" or "ETHEREUM" => GenerateEthereumAddress(walletId),
             _ => throw new ArgumentException($"Unsupported chain: {chain}")
         };
+        return Task.FromResult(address);
     }
 
     private WalletAddress GenerateBitcoinAddress(string walletId)
@@ -174,22 +199,22 @@ public class KoreSafeService : IKoreSafeService
         );
     }
 
-    private string GenerateSecureKey(string chain)
+    private static string GenerateSecureKey(string chain)
     {
         var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToHexString(bytes).ToLower();
+        return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 
-    private string GeneratePublicKey(string chain)
+    private static string GeneratePublicKey(string chain)
     {
         var bytes = RandomNumberGenerator.GetBytes(33);
-        return Convert.ToHexString(bytes).ToLower();
+        return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 
-    private string GenerateAddressHash(string walletId, string chain)
+    private static string GenerateAddressHash(string walletId, string chain)
     {
         var data = $"{walletId}-{chain}-{DateTime.UtcNow.Ticks}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(data));
-        return Convert.ToHexString(hash).ToLower();
+        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 }
