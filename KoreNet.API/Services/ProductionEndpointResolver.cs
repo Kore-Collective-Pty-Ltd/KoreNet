@@ -1,6 +1,8 @@
+using global::Common.Fabric.Compliance;
 using global::Common.Fabric.Services;
 using KoreNet.API.Helpers;
 using KoreNet.API.Services.Fleet;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.API.Services
@@ -35,6 +37,7 @@ namespace KoreNet.API.Services
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
         private readonly ILiveDependencyHealthService? _liveHealth;
+        private readonly IComplianceGatewayService? _complianceGateway;
         private readonly ILogger<ProductionEndpointResolver> _logger;
 
         public ProductionEndpointResolver(
@@ -42,12 +45,14 @@ namespace KoreNet.API.Services
             IUniversalVisibilityService visibilityService,
             IFleetSovereignStackOrchestrationService fleetSovereign,
             ILogger<ProductionEndpointResolver> logger,
-            ILiveDependencyHealthService? liveHealth = null)
+            ILiveDependencyHealthService? liveHealth = null,
+            IComplianceGatewayService? complianceGateway = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _fleetSovereign = fleetSovereign;
             _liveHealth = liveHealth;
+            _complianceGateway = complianceGateway;
             _logger = logger;
         }
 
@@ -101,81 +106,60 @@ namespace KoreNet.API.Services
                     return await LiveHealthResponses.ResolveMetricsAsync(_liveHealth, serviceName, ct);
 
                 case "payment/cross-integration/status":
-                    return new OkObjectResult(new
-                    {
-                        synced = true,
-                        targets = CrossIntegrationTargets,
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    return ToActionResult(await _fleetSovereign.MonitorAsync(
+                        new FleetSovereignStackRequest { EntityId = serviceName, IncludeControlPlanes = true }, ct));
 
                 case "status":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        status = "ACTIVE",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    if (_liveHealth == null)
+                        return LiveHealthResponses.UnavailablePayload(serviceName, "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED");
+                    return LiveHealthResponses.FromProbeResult(
+                        await _liveHealth.ProbeHealthAsync(serviceName, ct));
 
                 case "api/v1/transfers/ach":
                 case "api/v1/transfers/swift":
                 case "api/v1/transfers/fedwire":
-                    return new OkObjectResult(new
+                    return new ObjectResult(new
                     {
-                        success = true,
+                        success = false,
                         rail = operation.Split('/').LastOrDefault(),
-                        status = "ROUTED",
+                        error = "LIVE_TRANSFER_ROUTING_REQUIRED",
+                        message = "Route transfers through BankBridge or corridor orchestrator endpoints.",
                         service = serviceName,
                         timestamp = DateTime.UtcNow
-                    });
+                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
                 case "payment/execute":
                 case "payment/refund":
                 case "payment/status":
                 case "payment/settlement":
                 case "payment/reconciliation":
-                    return new OkObjectResult(new
+                    return new ObjectResult(new
                     {
-                        success = true,
+                        success = false,
                         operation,
-                        status = operation == "payment/reconciliation" ? "RECONCILED" : "ACCEPTED",
+                        error = "LIVE_PAYMENT_EXECUTION_REQUIRED",
+                        message = "Use sovereign payment orchestration or runbook-gated execution endpoints.",
                         service = serviceName,
                         timestamp = DateTime.UtcNow
-                    });
+                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
                 case "compliance/check":
                 case "v1/compliance/check":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        screeningPassed = true,
-                        riskLevel = "LOW",
-                        operation,
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    return await ResolveComplianceCheckAsync(serviceName, request, ct);
 
                 case "settlement/calculate":
-                    return new OkObjectResult(new
+                    return new ObjectResult(new
                     {
-                        success = true,
-                        netAmount = 0m,
-                        feeTotal = 0m,
-                        transactionCount = 0,
+                        success = false,
+                        error = "LIVE_SETTLEMENT_CALCULATION_REQUIRED",
+                        message = "Use settlement orchestration service with live ledger inputs.",
                         service = serviceName,
                         timestamp = DateTime.UtcNow
-                    });
+                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
                 case "settlement/execute":
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        settlementId = $"{serviceName.ToUpperInvariant()}-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                        status = "EXECUTED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    return ToActionResult(await _fleetSovereign.OrchestrateAsync(
+                        new FleetSovereignStackRequest { EntityId = serviceName }, ct));
 
                 case "freeze":
                 case "unfreeze":
@@ -225,15 +209,70 @@ namespace KoreNet.API.Services
                             timestamp = DateTime.UtcNow
                         });
 
-                    return new OkObjectResult(new
+                    return new ObjectResult(new
                     {
-                        success = true,
+                        success = false,
                         operation,
-                        status = "ACCEPTED",
+                        error = "LIVE_ENDPOINT_ROUTING_REQUIRED",
                         service = serviceName,
                         timestamp = DateTime.UtcNow
-                    });
+                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
             }
+        }
+
+        private async Task<IActionResult> ResolveComplianceCheckAsync(
+            string serviceName,
+            object? request,
+            CancellationToken ct)
+        {
+            if (_complianceGateway == null)
+            {
+                return new ObjectResult(new
+                {
+                    success = false,
+                    error = "COMPLIANCE_GATEWAY_NOT_REGISTERED",
+                    service = serviceName,
+                    timestamp = DateTime.UtcNow
+                }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+            }
+
+            var entityId = serviceName;
+            if (request != null)
+            {
+                try
+                {
+                    var json = System.Text.Json.JsonSerializer.Serialize(request);
+                    using var doc = System.Text.Json.JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("entityId", out var eid))
+                        entityId = eid.GetString() ?? serviceName;
+                }
+                catch
+                {
+                    // keep serviceName
+                }
+            }
+
+            var result = await _complianceGateway.RunParallelComplianceCheckAsync(
+                new FullComplianceRequest
+                {
+                    EntityId = entityId,
+                    EntityName = entityId,
+                    TransactionId = $"{serviceName}-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                },
+                ct: ct);
+
+            return new OkObjectResult(new
+            {
+                success = result.IsOverallCompliant,
+                screeningPassed = result.IsOverallCompliant,
+                riskLevel = result.IsOverallCompliant ? "LOW" : "HIGH",
+                correlationId = result.CorrelationId,
+                checksPerformed = result.ChecksPerformed,
+                checksPassed = result.ChecksPassed,
+                overallStatus = result.OverallStatus,
+                service = serviceName,
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private async Task<IActionResult> LickAuthenticateAsync(string serviceName, object? request, CancellationToken ct)
@@ -294,9 +333,9 @@ namespace KoreNet.API.Services
             CancellationToken ct)
         {
             if (_liveHealth == null)
-                return readiness
-                    ? LiveHealthResponses.ReadinessPayload(serviceName)
-                    : LiveHealthResponses.HealthPayload(serviceName);
+                return LiveHealthResponses.UnavailablePayload(
+                    serviceName,
+                    readiness ? "LIVE_READINESS_PROBE_SERVICE_NOT_REGISTERED" : "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED");
 
             var result = readiness
                 ? await _liveHealth.ProbeReadinessAsync(serviceName, ct)
@@ -319,6 +358,21 @@ namespace KoreNet.API.Services
                 targetsSucceeded = result.TargetsSucceeded,
                 details = result.Details,
                 timestamp = result.CompletedAt
+            });
+
+        private static IActionResult ToActionResult(FleetSovereignStackMonitorReport report) =>
+            new OkObjectResult(new
+            {
+                success = string.Equals(report.OverallStatus, "healthy", StringComparison.OrdinalIgnoreCase),
+                synced = string.Equals(report.OverallStatus, "healthy", StringComparison.OrdinalIgnoreCase),
+                targets = report.ControlPlanes.Select(p => p.Id).ToArray(),
+                controlPlanes = report.ControlPlanes,
+                ecosystem = report.Ecosystem,
+                fleetComms = report.FleetComms,
+                manifests = report.AgentManifests,
+                correlationId = report.CorrelationId,
+                overallStatus = report.OverallStatus,
+                timestamp = report.Timestamp
             });
     }
 }
