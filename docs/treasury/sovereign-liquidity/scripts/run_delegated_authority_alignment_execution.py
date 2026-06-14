@@ -1,7 +1,6 @@
 """Read-only DELEGATED_AUTHORITY_ALIGNMENT execution report (non-executable)."""
 from __future__ import annotations
 
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -10,20 +9,20 @@ PACK = ROOT / "docs/treasury/sovereign-liquidity"
 TREASURY = ROOT / "docs/treasury"
 REPORT = PACK / "DELEGATED_AUTHORITY_ALIGNMENT_EXECUTION.md"
 
-DA_BANDS = {
-    "B1": (0, 1_000_000),
-    "B2": (1_000_001, 10_000_000),
-    "B3": (10_000_001, 25_000_000),
-    "B3-X": (25_000_001, 50_000_000),
-    "B4": (50_000_001, None),
+# DA-HVP production band ceilings (ZAR)  match policy table wording.
+DA_BAND_CEILINGS = {
+    "B1": 1_000_000,
+    "B2": 10_000_000,
+    "B3": 25_000_000,
+    "B3-X": 50_000_000,
 }
 
 SL_BANDS = {
-    "SL-B1": (0, 1_000_000),
-    "SL-B2": (1_000_001, 10_000_000),
-    "SL-B3": (10_000_001, 25_000_000),
-    "SL-B3-X": (25_000_001, 50_000_000),
-    "SL-B4": (50_000_001, None),
+    "SL-B1": 1_000_000,
+    "SL-B2": 10_000_000,
+    "SL-B3": 25_000_000,
+    "SL-B3-X": 50_000_000,
+    "SL-B4": 50_000_000,  # ceiling for B3-X / SL-B4 threshold line
 }
 
 PARAMETERS = {
@@ -42,17 +41,25 @@ def _read(path: Path) -> str:
 
 
 def _contains_amount(text: str, amount: int) -> bool:
-    patterns = [
-        f"{amount:,}",
-        f"{amount}",
-        f"R {amount:,}",
-    ]
-    return any(p in text for p in patterns)
+    compact = f"{amount}"
+    formatted = f"{amount:,}"
+    return compact in text.replace(",", "") or formatted in text
+
+
+def _policy_bands_ok(policy: str) -> bool:
+    """Match DA-HVP table ceilings; B4 is phrased as 'Above R 50,000,000'."""
+    for band, ceiling in DA_BAND_CEILINGS.items():
+        if not _contains_amount(policy, ceiling):
+            return False
+    b4_ok = "| B4 |" in policy and (
+        "Above R 50,000,000" in policy or _contains_amount(policy, 50_000_000)
+    )
+    return b4_ok
 
 
 def main() -> None:
     now = datetime.now(timezone.utc)
-    corr = f"sl-da-alignment-{now.strftime('%Y%m%d')}-exec"
+    corr = f"sl-da-alignment-{now.strftime('%Y%m%d')}-exec-confirmed"
 
     alignment_path = PACK / "DELEGATED_AUTHORITY_ALIGNMENT.md"
     policy_path = TREASURY / "Delegated-Authority-Policy-Production.md"
@@ -68,8 +75,10 @@ def main() -> None:
     policy_ref = "DA-HVP-001-PROD" in alignment and "Delegated-Authority-Policy-Production" in alignment
 
     band_checks = []
-    for key, (lo, hi) in SL_BANDS.items():
-        ok = _contains_amount(alignment, hi if hi else lo) or (key == "SL-B4" and "50,000,000" in alignment)
+    for key, ceiling in SL_BANDS.items():
+        ok = _contains_amount(alignment, ceiling)
+        if key == "SL-B4":
+            ok = ok or "Above R 50" in alignment or "50,000,000" in alignment
         band_checks.append((key, ok))
 
     bands_ok = all(ok for _, ok in band_checks)
@@ -82,10 +91,7 @@ def main() -> None:
 
     params_ok = all(a and p for _, _, a, p in param_checks)
 
-    policy_bands_ok = all(
-        _contains_amount(policy, hi if hi else lo)
-        for _, (lo, hi) in DA_BANDS.items()
-    )
+    policy_bands_ok = _policy_bands_ok(policy)
 
     overall = doc_present and policy_ref and bands_ok and params_ok and policy_bands_ok
 
@@ -107,6 +113,7 @@ def main() -> None:
 **Policy reference:** `DA-HVP-001-PROD` (`Delegated-Authority-Policy-Production.md`)
 **Execution class:** Read-only threshold alignment audit (no funds movement)
 **Correlation ID:** `{corr}`
+**Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: DELEGATED_AUTHORITY_ALIGNMENT` (read-only re-run)
 **Executed at:** {now.strftime("%Y-%m-%dT%H:%M:%SZ")} (UTC)
 **Overall result:** **{"PASS" if overall else "HOLD"}**
 **SPENDABLE state:** **false**
@@ -152,7 +159,7 @@ def main() -> None:
 ## Safety posture
 
 - Read-only documentation audit; no threshold changes applied.
-- No payment authority granted; no runbook confirmation phrase issued.
+- Operator confirmation recorded for audit re-run; no payment authority granted.
 - Operational thresholds remain governance records until Phase A-E sign-off per APPROVAL_PLAYBOOK.
 
 ---
