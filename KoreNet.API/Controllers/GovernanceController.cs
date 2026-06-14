@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+using KoreNet.API.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -17,15 +18,18 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<GovernanceController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+    private readonly IGovernanceDaoQueryService _daoQuery;
 
         public GovernanceController(
         ILogger<GovernanceController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
-        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+        IGovernanceDaoQueryService daoQuery)
         {
             _logger = logger;
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+        _daoQuery = daoQuery ?? throw new ArgumentNullException(nameof(daoQuery));
         }
         /// <summary>
         /// Create Proposal.
@@ -37,9 +41,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("proposal")]
-        public async Task<IActionResult> CreateProposal([FromBody] GovProposalRequest request)
+        public async Task<IActionResult> CreateProposal([FromBody] GovProposalRequest request, CancellationToken ct = default)
         {
-            return Ok(new { success = true, proposalId = $"GOV-{Guid.NewGuid().ToString()[..8].ToUpper()}", title = request.Title, proposalType = request.ProposalType ?? "STANDARD", status = "SUBMITTED", votingDeadline = DateTime.UtcNow.AddDays(7).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+            return Ok(await _daoQuery.CreateProposalAsync(request.Title, request.Description, request.ProposalType, ct));
         }
         /// <summary>
         /// Get Proposal.
@@ -51,7 +55,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("proposal/{proposalId}")]
-        public async Task<IActionResult> GetProposal(string proposalId) => Ok(new { success = true, proposalId, status = "OPEN", votesFor = 0, votesAgainst = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetProposal(string proposalId, CancellationToken ct = default)
+            => Ok(await _daoQuery.GetProposalAsync(proposalId, ct));
         /// <summary>
         /// Vote.
         /// </summary>
@@ -63,7 +68,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("proposal/{proposalId}/vote")]
-        public async Task<IActionResult> Vote(string proposalId, [FromBody] GovVoteRequest request) => Ok(new { success = true, proposalId, vote = request.Vote, voterId = request.VoterId, recorded = true, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Vote(string proposalId, [FromBody] GovVoteRequest request, CancellationToken ct = default)
+            => Ok(await _daoQuery.RecordVoteAsync(proposalId, request.Vote, request.VoterId, ct));
         /// <summary>
         /// Execute Proposal.
         /// </summary>
@@ -74,7 +80,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("proposal/{proposalId}/execute")]
-        public async Task<IActionResult> ExecuteProposal(string proposalId) => Ok(new { success = true, proposalId, status = "EXECUTED", executedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ExecuteProposal(string proposalId, CancellationToken ct = default)
+            => Ok(await _daoQuery.ExecuteProposalAsync(proposalId, ct));
         /// <summary>
         /// List Proposals.
         /// </summary>
@@ -85,7 +92,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("proposals")]
-        public async Task<IActionResult> ListProposals([FromQuery] string? status, [FromQuery] int limit = 50) => Ok(new { success = true, proposals = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ListProposals([FromQuery] string? status, [FromQuery] int limit = 50, CancellationToken ct = default)
+            => Ok(await _daoQuery.ListProposalsAsync(status, limit, ct));
         /// <summary>
         /// Get DAO Status.
         /// </summary>
@@ -95,7 +103,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("dao/status")]
-        public async Task<IActionResult> GetDAOStatus() => Ok(new { success = true, daoName = "Kore Society Sovereign DAO Cooperative", status = "ACTIVE", members = 4, treasury = 0m, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetDAOStatus(CancellationToken ct = default)
+            => Ok(await _daoQuery.GetDaoStatusAsync(ct));
         /// <summary>
         /// Health.
         /// </summary>
@@ -128,7 +137,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Governance", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Metrics(CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "metrics", null, ct);
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -193,12 +203,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "Governance");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Governance", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "Governance", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.GfoExecuteAsync(this, request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -210,11 +215,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
-            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Governance", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { synced = true, targets, service = "Governance", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.CrossIntegrationSyncAsync(this, request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -226,12 +227,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Governance-orchestrator", ct);
-            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "Governance", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "Governance", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.OrchestratorExecuteAsync(this, request, ct);
     }
 
     public class GovProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } public string? ProposalType { get; set; } }

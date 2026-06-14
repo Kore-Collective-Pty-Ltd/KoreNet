@@ -8,6 +8,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
+using KoreNet.API.Services;
+using KoreNet.API.Services.Fleet;
+using KoreNet.Sentinel.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -22,16 +25,30 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SentinelApiController> _logger;
         private readonly IDistributedCache _cache;
+        private readonly ISentinelModeService? _sentinelMode;
+        private readonly ISentinelIntegrationService? _sentinelIntegration;
+        private readonly IFleetSovereignStackOrchestrationService? _fleetOrchestrator;
+        private readonly ILiveDependencyHealthService? _liveHealth;
         private static readonly DistributedCacheEntryOptions ModeTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
 
-        public SentinelApiController(ILogger<SentinelApiController> logger, IDistributedCache cache,
+        public SentinelApiController(
+            ILogger<SentinelApiController> logger,
+            IDistributedCache cache,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            ISentinelModeService? sentinelMode = null,
+            ISentinelIntegrationService? sentinelIntegration = null,
+            IFleetSovereignStackOrchestrationService? fleetOrchestrator = null,
+            ILiveDependencyHealthService? liveHealth = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
             _cache = cache;
+            _sentinelMode = sentinelMode;
+            _sentinelIntegration = sentinelIntegration;
+            _fleetOrchestrator = fleetOrchestrator;
+            _liveHealth = liveHealth;
         }
         /// <summary>
         /// Get Observations.
@@ -45,22 +62,48 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/sentinel/observations")]
         [HttpGet("api/v1/sentinel/observations")]
-        public IActionResult GetObservations([FromQuery] string transactionId = null, [FromQuery] string status = null, [FromQuery] int limit = 100)
+        public async Task<IActionResult> GetObservations(
+            [FromQuery] string transactionId = null,
+            [FromQuery] string status = null,
+            [FromQuery] int limit = 100,
+            CancellationToken ct = default)
         {
             _logger.LogInformation("Sentinel observations request - TransactionId: {TransactionId}, Status: {Status}", transactionId, status);
 
-            return Ok(new
+            if (_sentinelIntegration == null)
             {
-                status = "operational",
-                observations = new List<object>(),
-                filters = new
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
                 {
-                    transactionId = transactionId ?? "all",
-                    status = status ?? "all",
-                    limit
-                },
-                timestamp = DateTime.UtcNow
-            });
+                    success = false,
+                    error = "SENTINEL_INTEGRATION_NOT_CONFIGURED",
+                    filters = new { transactionId = transactionId ?? "all", status = status ?? "all", limit },
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            try
+            {
+                var query = $"/api/v1/observations?limit={limit}";
+                if (!string.IsNullOrWhiteSpace(transactionId))
+                    query += $"&transactionId={Uri.EscapeDataString(transactionId)}";
+                if (!string.IsNullOrWhiteSpace(status))
+                    query += $"&status={Uri.EscapeDataString(status)}";
+
+                var payload = await _sentinelIntegration.GetAsync<object>(query);
+                return Ok(payload);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Sentinel observations upstream probe failed");
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    error = "SENTINEL_OBSERVATIONS_UPSTREAM_UNAVAILABLE",
+                    detail = ex.Message,
+                    filters = new { transactionId = transactionId ?? "all", status = status ?? "all", limit },
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Create Observation.
@@ -102,19 +145,40 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/sentinel/alerts")]
         [HttpGet("api/v1/sentinel/alerts")]
-        public IActionResult GetAlerts([FromQuery] string severity = null, [FromQuery] bool active = true)
+        public async Task<IActionResult> GetAlerts(
+            [FromQuery] string severity = null,
+            [FromQuery] bool active = true,
+            CancellationToken ct = default)
         {
-            return Ok(new
+            if (_sentinelIntegration == null)
             {
-                status = "operational",
-                alerts = new List<object>(),
-                filters = new
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
                 {
-                    severity = severity ?? "all",
-                    active
-                },
-                timestamp = DateTime.UtcNow
-            });
+                    success = false,
+                    error = "SENTINEL_INTEGRATION_NOT_CONFIGURED",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            try
+            {
+                var query = $"/api/v1/alerts?active={active.ToString().ToLowerInvariant()}";
+                if (!string.IsNullOrWhiteSpace(severity))
+                    query += $"&severity={Uri.EscapeDataString(severity)}";
+                var payload = await _sentinelIntegration.GetAsync<object>(query);
+                return Ok(payload);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Sentinel alerts upstream probe failed");
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    error = "SENTINEL_ALERTS_UPSTREAM_UNAVAILABLE",
+                    detail = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Get Status.
@@ -126,30 +190,32 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/sentinel/status")]
         [HttpGet("api/v1/sentinel/status")]
-        public IActionResult GetStatus()
+        public async Task<IActionResult> GetStatus(CancellationToken ct = default)
         {
-            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
-            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
-            
-            return Ok(new
+            if (_sentinelMode != null)
             {
-                service = "Sentinel",
-                status = "operational",
-                version = "7.7.7",
-                mode = currentMode,
-                policyBoundary = policyBoundary,
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
+                var report = await _sentinelMode.GetStatusReportAsync(ct);
+                var config = await _sentinelMode.GetModeConfigAsync(ct);
+                return Ok(new
                 {
-                    "transaction_monitoring",
-                    "observation_tracking",
-                    "alert_management",
-                    "compliance_reporting",
-                    "sla_monitoring",
-                    "ops_pack_generation",
-                    "evidence_capture",
-                    "escalation_management"
-                }
+                    service = "Sentinel",
+                    status = report.IsHealthy ? "operational" : "degraded",
+                    version = "7.7.7",
+                    mode = config.Mode.ToString(),
+                    policyBoundary = config.PolicyBoundary.ToString(),
+                    autoEscalate = config.AutoEscalate,
+                    autoCaptureEvidence = config.AutoCaptureEvidence,
+                    autoGenerateOpsPacks = config.AutoGenerateOpsPacks,
+                    report,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                error = "SENTINEL_MODE_SERVICE_NOT_REGISTERED",
+                timestamp = DateTime.UtcNow
             });
         }
         /// <summary>
@@ -158,37 +224,38 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/sentinel/mode")]
         [HttpGet("api/v1/sentinel/mode")]
-        public IActionResult GetMode()
+        public async Task<IActionResult> GetMode(CancellationToken ct = default)
         {
-            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
-            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
-            var autoGenerateOpsPacks = Environment.GetEnvironmentVariable("SENTINEL_AUTO_GENERATE_OPS_PACKS") ?? "true";
-            var humanGateActor = Environment.GetEnvironmentVariable("SENTINEL_HUMAN_GATE_ACTOR") ?? "bryan@korenet.cloud";
+            if (_sentinelMode != null)
+            {
+                var config = await _sentinelMode.GetModeConfigAsync(ct);
+                return Ok(new
+                {
+                    success = true,
+                    mode = config.Mode.ToString(),
+                    policyBoundary = config.PolicyBoundary.ToString(),
+                    autoGenerateOpsPacks = config.AutoGenerateOpsPacks,
+                    autoCaptureEvidence = config.AutoCaptureEvidence,
+                    autoEscalate = config.AutoEscalate,
+                    maxAutoEscalationTier = config.MaxAutoEscalationTier,
+                    humanGateActor = config.HumanGateActor,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var currentMode = await _cache.GetStringAsync("sentinel:mode", ct)
+                ?? Environment.GetEnvironmentVariable("SENTINEL_MODE")
+                ?? "Active";
+            var policyBoundary = await _cache.GetStringAsync("sentinel:policy_boundary", ct)
+                ?? Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY")
+                ?? "GeneratePacksOnly";
 
             return Ok(new
             {
                 success = true,
                 mode = currentMode,
-                modeDescription = currentMode switch
-                {
-                    "Observer" => "Monitor only, no actions taken. Passive monitoring of transaction states.",
-                    "Active" => "Generate ops packs. Creates operational packages for detected issues.",
-                    "Forensic" => "Auto-capture evidence. Automatically captures evidence on anomaly detection.",
-                    "Autonomous" => "Policy-bounded execution. Auto-escalates through tiers 0-4 with human gate at tier 5.",
-                    _ => "Unknown mode"
-                },
-                policyBoundary = policyBoundary,
-                autoGenerateOpsPacks = bool.Parse(autoGenerateOpsPacks),
-                humanGateActor = humanGateActor,
-                escalationTiers = new[]
-                {
-                    new { tier = 0, name = "OBSERVATION", slaHours = 24, autoTrigger = true },
-                    new { tier = 1, name = "TECHNICAL_NUDGE", slaHours = 48, autoTrigger = true },
-                    new { tier = 2, name = "OPERATIONS_ESCALATION", slaHours = 72, autoTrigger = true },
-                    new { tier = 3, name = "COMPLIANCE_NOTICE", slaHours = 120, autoTrigger = true },
-                    new { tier = 4, name = "EXECUTIVE_NOTICE", slaHours = 168, autoTrigger = true },
-                    new { tier = 5, name = "REGULATORY_READINESS", slaHours = 0, autoTrigger = false }
-                },
+                policyBoundary,
+                source = "cache_or_env_fallback",
                 timestamp = DateTime.UtcNow
             });
         }
@@ -372,10 +439,15 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[{Service}] GFO Execute", "SentinelApi");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SentinelApi", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "SentinelApi", timestamp = DateTime.UtcNow });
+            if (_fleetOrchestrator == null)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "FLEET_ORCHESTRATOR_NOT_REGISTERED" });
+
+            var result = await _fleetOrchestrator.OrchestrateAsync(new FleetSovereignStackRequest
+            {
+                EntityId = "SentinelApi",
+                CorrelationId = HttpContext.TraceIdentifier
+            }, ct);
+            return Ok(new { executed = result.Success, operations = result.TargetsProcessed, service = "SentinelApi", result, timestamp = DateTime.UtcNow });
         }
         /// <summary>
         /// Cross Integration Sync.
@@ -387,9 +459,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SentinelApi", timestamp = DateTime.UtcNow });
+            if (_fleetOrchestrator == null)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "FLEET_ORCHESTRATOR_NOT_REGISTERED" });
+
+            var result = await _fleetOrchestrator.CrossIntegrateAsync(new FleetSovereignStackRequest
+            {
+                EntityId = "SentinelApi",
+                CorrelationId = HttpContext.TraceIdentifier
+            }, ct);
+            return Ok(new { synced = result.Success, targets = result.Targets, service = "SentinelApi", result, timestamp = DateTime.UtcNow });
         }
         /// <summary>
         /// Orchestrator Execute.
@@ -401,9 +481,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SentinelApi", timestamp = DateTime.UtcNow });
+            if (_fleetOrchestrator == null)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "FLEET_ORCHESTRATOR_NOT_REGISTERED" });
+
+            var result = await _fleetOrchestrator.OrchestrateAsync(new FleetSovereignStackRequest
+            {
+                EntityId = "SentinelApi",
+                CorrelationId = HttpContext.TraceIdentifier
+            }, ct);
+            return Ok(new { executed = result.Success, workflow = result.Operation, service = "SentinelApi", result, timestamp = DateTime.UtcNow });
         }
         /// <summary>
         /// Readiness.
@@ -426,7 +514,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/sentinel/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelApi", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Metrics(CancellationToken ct = default) =>
+            await LiveHealthResponses.ResolveMetricsAsync(_liveHealth, "SentinelApi", ct);
 
 }
 

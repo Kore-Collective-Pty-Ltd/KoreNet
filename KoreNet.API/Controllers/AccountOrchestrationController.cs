@@ -255,26 +255,7 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[AccountOrchestration] GFO Execute");
-            var ops = new[]
-            {
-                "FORCED_VISIBILITY_OVERRIDE", "FORCED_SETTLEMENT_PUSH", "FORCED_LEDGER_COMMIT",
-                "FORCED_BALANCE_RECALC", "FORCED_FX_RATE_LOCK", "FORCED_COMPLIANCE_OVERRIDE",
-                "FORCED_ROUTING_OVERRIDE", "FORCED_QUEUE_FLUSH", "FORCED_CACHE_INVALIDATION",
-                "FORCED_WEBHOOK_REPLAY", "FORCED_NOTIFICATION_PUSH", "FORCED_AUDIT_SEAL",
-                "FORCED_RECONCILIATION", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"
-            };
-            var payload = JsonSerializer.Serialize(request ?? new { });
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new Dictionary<string, object>
-            {
-                ["operations"] = ops,
-                ["payload"] = payload,
-                ["service"] = "AccountOrchestration",
-                ["timestamp"] = DateTime.UtcNow
-            });
-            return Ok(new { executed = true, operations = ops.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -286,16 +267,7 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var targets = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault" };
-            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new Dictionary<string, object>
-            {
-                ["targets"] = targets,
-                ["service"] = "AccountOrchestration",
-                ["timestamp"] = DateTime.UtcNow
-            });
-            return Ok(new { synced = true, targets, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -307,27 +279,7 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[AccountOrchestration] OrchestratorExecute");
-            var payload = JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "account-orchestrator", ct);
-            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new Dictionary<string, object>
-            {
-                ["lickSignature"] = lickResult.Signature,
-                ["service"] = "AccountOrchestration",
-                ["timestamp"] = DateTime.UtcNow
-            });
-            return Ok(new
-            {
-                executed = true,
-                workflow = "complete",
-                escrowContract = true,
-                koreRouter = true,
-                lick_signature = lickResult.Signature,
-                service = "AccountOrchestration",
-                timestamp = DateTime.UtcNow
-            });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         /// <summary>
         /// Metrics.
         /// </summary>
