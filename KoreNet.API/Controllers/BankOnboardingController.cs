@@ -11,6 +11,8 @@ using KoreNet.API.Models.BankOnboarding;
 using KoreNet.API.Services.BankOnboarding;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -491,7 +493,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -502,7 +504,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
