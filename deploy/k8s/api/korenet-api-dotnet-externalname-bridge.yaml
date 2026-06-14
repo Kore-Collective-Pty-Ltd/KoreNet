@@ -6,10 +6,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: korenet-api-dotnet-bridge
-    app.kubernetes.io/component: api-bridge
+    app.kubernetes.io/component: dotnet-api-bridge
 spec:
   type: ExternalName
-  externalName: korenet-korenet-api.korenet.svc.cluster.local
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
   ports:
     - name: http
       port: 8080
