@@ -40,6 +40,20 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          - path: /api/v1/client-apps
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/settlements
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
           - path: /health
             pathType: Prefix
             backend:
