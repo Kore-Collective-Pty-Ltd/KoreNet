@@ -8,6 +8,8 @@ import os
 import json
 import logging
 import asyncio
+import sys
+import time
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 from pathlib import Path
@@ -497,7 +499,21 @@ async def main():
     for stage_name, stage_data in result.get("stages", {}).items():
         print(f"{stage_name.upper()}: {'✓' if stage_data.get('success') else '✗'}")
 
+    return bool(result.get("success"))
+
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(main())
+    run_once = os.getenv("RUN_ONCE", "").strip().lower() in ("1", "true", "yes")
+    interval_seconds = int(os.getenv("DIAGNOSTIC_INTERVAL_SECONDS", "300"))
+
+    while True:
+        ok = asyncio.run(main())
+        if run_once:
+            sys.exit(0 if ok else 1)
+
+        logging.info(
+            "Diagnostic workflow complete; sleeping %s seconds before next cycle",
+            interval_seconds,
+        )
+        time.sleep(interval_seconds)

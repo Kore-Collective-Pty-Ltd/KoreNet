@@ -28,11 +28,11 @@ RUN mkdir -p /src/CommonFabricHost && \
 	'  </ItemGroup>' \
 	'</Project>' > /src/CommonFabricHost/CommonFabricHost.csproj && \
 	printf '%s\n' \
-	'Console.WriteLine($"{\"timestamp\":\"{DateTimeOffset.UtcNow:O}\",\"severity\":\"INFO\",\"source\":\"common-fabric\",\"message\":\"Common.Fabric host started\"}");' \
+	'Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { timestamp = DateTimeOffset.UtcNow, severity = "INFO", source = "common-fabric", message = "Common.Fabric host started" }));' \
 	'while (true)' \
 	'{' \
 	'    await Task.Delay(TimeSpan.FromSeconds(300));' \
-	'    Console.WriteLine($"{\"timestamp\":\"{DateTimeOffset.UtcNow:O}\",\"severity\":\"INFO\",\"source\":\"common-fabric\",\"message\":\"Common.Fabric host heartbeat\"}");' \
+	'    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { timestamp = DateTimeOffset.UtcNow, severity = "INFO", source = "common-fabric", message = "Common.Fabric host heartbeat" }));' \
 	'}' > /src/CommonFabricHost/Program.cs
 WORKDIR "/src/CommonFabricHost"
 RUN dotnet publish "CommonFabricHost.csproj" -c Release -o /app/publish
