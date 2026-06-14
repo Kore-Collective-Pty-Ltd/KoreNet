@@ -6,8 +6,8 @@ tronpy==0.4.0              # TRON blockchain interaction
 web3==7.15.0               # Ethereum blockchain (if needed)
 
 # HTTP and API Libraries  
-requests==2.31.0           # HTTP requests
-aiohttp==3.8.6             # Async HTTP
+requests==2.32.5           # HTTP requests
+aiohttp==3.13.5             # Async HTTP
 
 # Cryptography and Security
 cryptography==46.0.7       # Encryption and signatures
@@ -21,7 +21,7 @@ decimal                    # Built-in decimal (Python standard)
 pandas==2.1.4              # Data analysis (for transaction records)
 
 # Logging and Monitoring
-python-dotenv==1.0.0       # Environment variable loading
+python-dotenv==1.2.1       # Environment variable loading
 colorama==0.4.6            # Colored terminal output
 
 # Exchange APIs (if using direct API calls)
@@ -33,5 +33,5 @@ python-dateutil==2.8.2     # Date/time utilities
 pytz==2023.3.post1         # Timezone handling
 
 # Development and Testing (optional)
-pytest==7.4.3             # Testing framework
+pytest==8.4.2             # Testing framework
 pytest-asyncio==0.21.1    # Async testing
