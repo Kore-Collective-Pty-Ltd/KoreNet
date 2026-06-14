@@ -21,7 +21,8 @@ public class GbccTeamsBridgeServiceTests
         var service = new GbccTeamsBridgeService(bus, NullLogger<GbccTeamsBridgeService>.Instance);
 
         using var cts = new CancellationTokenSource();
-        await service.InitializeSubscriptionsAsync(cts.Token);
+        await service.StartAsync(cts.Token);
+        await bus.WaitForSubscriptionAsync("gbcc-emergency-events", TimeSpan.FromSeconds(2));
 
         var payload = JsonDocument.Parse(
             """
@@ -41,6 +42,8 @@ public class GbccTeamsBridgeServiceTests
             dto.EventType == TeamsConstants.EventTypes.GbccEmergencyHoldActivated &&
             dto.Tags["channel"] == TeamsConstants.ChannelCategories.Gbcc &&
             dto.Trn == "HOLD-999");
+
+        await service.StopAsync(CancellationToken.None);
     }
 
     private sealed class FakeMessageBus : IMessageBus
@@ -78,6 +81,20 @@ public class GbccTeamsBridgeServiceTests
             }
 
             return handler(message!);
+        }
+
+        public async Task WaitForSubscriptionAsync(string topic, TimeSpan timeout)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (!_subscriptions.ContainsKey(topic))
+            {
+                if (DateTime.UtcNow >= deadline)
+                {
+                    throw new TimeoutException($"Subscription was not registered for topic '{topic}' within {timeout}.");
+                }
+
+                await Task.Delay(25);
+            }
         }
     }
 }

@@ -137,6 +137,12 @@ spec:
               secretKeyRef:
                 name: korenet-portal-auth
                 key: KORENET_JWT_SECRET
+          - name: AUTH_LOGIN_PATH
+            value: /login
+          - name: AUTH_BYPASS_PATHS
+            value: /login,/assets,/config.json,/vite.svg
+          - name: AUTH_REQUIRE_M365_DOMAIN
+            value: korenet.cloud
           - name: Sentinel__ConfigBasePath
             value: /config
         envFrom:
@@ -156,7 +162,7 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
           - name: config
-            mountPath: /usr/share/nginx/html/config.json
+            mountPath: /app/static/config.json
             subPath: config.json
           - name: nginx-cache
             mountPath: /var/cache/nginx

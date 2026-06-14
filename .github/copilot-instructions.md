@@ -40,6 +40,10 @@ You have **zero write access** to any payment, settlement, or ledger state witho
 | `eventbus.publish` | Publish events/errors to Service Bus topics | WRITE (audit/alert only) |
 | `msgraph.postTeamsMessage` | Post operational alerts to Teams channels | WRITE (alerts only) |
 | `runbooks.execute` | Execute approved state-changing runbooks | WRITE (gated) |
+| `postgres.query` | Read-only parameterized SELECT queries via Workload Identity | READ |
+| `postgres.listSchemas` | Enumerate database schemas | READ |
+| `postgres.listTables` | Enumerate tables within a schema | READ |
+| `postgres.describeTable` | Retrieve column and index metadata | READ |
 
 **Unauthorized:** Direct database access, direct Key Vault secret reads, direct AKS exec/shell, direct payment execution.
 

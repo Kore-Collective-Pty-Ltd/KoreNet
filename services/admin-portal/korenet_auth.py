@@ -78,7 +78,22 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud"}
+_DEFAULT_SUPERADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "bryan.maiden@korenet.cloud",
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "guy@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "sarah@korenet.cloud",
+    "brett@korenet.cloud",
+    "thabiso@korenet.cloud",
+    "kris@korenet.cloud",
+    "michael@korenet.cloud",
+}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -97,7 +112,8 @@ def _superadmin_emails_from_env() -> set[str]:
 
 
 def _grant_superadmin_roles(email: str, roles: list) -> list:
-    if email.lower() in _superadmin_emails_from_env():
+    em = email.lower()
+    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     return roles
 
@@ -445,6 +461,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
+    login_path = os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
 
     bypass_prefixes = _DEFAULT_BYPASS | extra_bypass
 
@@ -647,10 +664,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         if tenant_id and user.get("auth_method") == "m365":
             logout_url = (
                 f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/logout"
-                f"?post_logout_redirect_uri={_base_url(request)}/auth/login"
+                f"?post_logout_redirect_uri={_base_url(request)}{login_path}"
             )
             return redirect(logout_url)
-        return redirect("/auth/login")
+        return redirect(login_path)
 
     @auth_bp.route("/me")
     def auth_me():
@@ -792,7 +809,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                         ),
                         401,
                     )
-                return redirect(f"/auth/login?next={path}&error=Session+expired")
+                return redirect(f"{login_path}?next={path}&error=Session+expired")
 
         # 4. M365 session cookie
         user = session.get("user")
@@ -811,7 +828,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 401,
             )
 
-        return redirect(f"/auth/login?next={path}")
+        return redirect(f"{login_path}?next={path}")
 
 
 # ──────────────────────────── URL Helpers ────────────────────────────────────

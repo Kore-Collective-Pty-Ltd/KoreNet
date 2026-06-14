@@ -52,6 +52,16 @@ def main() -> int:
         action="store_true",
         help="Record Phase 2 severance (no payment execution)",
     )
+    parser.add_argument(
+        "--execute-phase3",
+        action="store_true",
+        help="Run Phase 3 fleet re-anchor after Phase 2",
+    )
+    parser.add_argument(
+        "--phase3-only",
+        action="store_true",
+        help="Phase 3 only (requires prior Phase 2 evidence + quorum)",
+    )
     parser.add_argument("--ceo-approval", action="store_true")
     parser.add_argument("--cfo-approval", action="store_true")
     parser.add_argument("--genesis-block-hash", default="")
@@ -82,6 +92,8 @@ def main() -> int:
         correlation_id=args.correlation_id or None,
         phase0_only=args.phase0_only,
         execute_phase2=args.execute_phase2,
+        execute_phase3=args.execute_phase3,
+        phase3_only=args.phase3_only,
         ceo_approval=args.ceo_approval,
         cfo_approval=args.cfo_approval,
         genesis_block_hash=args.genesis_block_hash,
@@ -96,7 +108,7 @@ def main() -> int:
 
     if result.execution_status in ("BLOCKED",):
         return 2
-    if result.execution_status in ("PHASE0_GREEN", "SEALED_AWAITING_PHASE2", "CUTOVER_COMPLETE"):
+    if result.execution_status in ("PHASE0_GREEN", "SEALED_AWAITING_PHASE2", "CUTOVER_COMPLETE", "CUTOVER_FULLY_COMPLETE", "PHASE3_PARTIAL"):
         return 0
     return 1
 

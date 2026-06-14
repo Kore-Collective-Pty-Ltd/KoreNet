@@ -12,6 +12,7 @@ app = FastAPI(title="KoreChain Listener Service")
 
 
 @app.get("/health")
+@app.get("/healthz")
 async def health_check():
     networks = os.getenv("NETWORKS", "ethereum,tron,bsc,solana")
     tokens = os.getenv("TOKENS", "USDT,ETH,SOUL,WOK")

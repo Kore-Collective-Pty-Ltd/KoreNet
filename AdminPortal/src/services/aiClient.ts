@@ -35,7 +35,7 @@ interface AIResponse {
 
 const VALID_RESPONSE_ITEM_ID = /^rs[_-]/i;
 
-const sanitizeInputItems = (items: unknown): unknown => {
+export const sanitizeInputItems = (items: unknown): unknown => {
   if (!Array.isArray(items)) {
     return items;
   }
@@ -61,7 +61,7 @@ const sanitizeInputItems = (items: unknown): unknown => {
   });
 };
 
-const sanitizeRequestPayload = (request: AIRequest, stream = false): Record<string, unknown> => {
+export const sanitizeRequestPayload = (request: AIRequest, stream = false): Record<string, unknown> => {
   const payload = {
     ...request,
     messages: Array.isArray(request.messages)
@@ -87,7 +87,7 @@ const sanitizeRequestPayload = (request: AIRequest, stream = false): Record<stri
       'koredex',          // Decentralized exchange
       'koreup',           // KoreUp operations
       'koreexchange',     // Exchange operations
-      'foundry',          // NVIDIA AI Foundry integration
+      'foundry',          // NVIDIA Foundry Toolkit integration
       'koreid',           // KoreID identity management
       'korepulse',        // KorePulse health monitoring
       'korevalues',       // KoreValues valuation

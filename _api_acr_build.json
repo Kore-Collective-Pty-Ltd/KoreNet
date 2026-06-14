@@ -1,0 +1,9 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding '.copilot/deploy-staging/adminportal/AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding '.git' based on default ignore rules
+WARNING: Excluding '.github/java-upgrade/.gitignore' based on default ignore rules
+WARNING: Excluding '.github/modernize/java-upgrade/.gitignore' based on default ignore rules
+WARNING: Excluding '.gitignore' based on default ignore rules
+WARNING: Excluding '.pytest_cache/.gitignore' based on default ignore rules
+WARNING: Excluding '.venv' directory for performance
+WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules

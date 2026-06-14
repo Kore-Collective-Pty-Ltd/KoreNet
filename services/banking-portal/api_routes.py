@@ -31,6 +31,7 @@ def cards_params(email: str) -> dict:
 # BFF paths on bank-api / korenet-api (avoid /api/korepayx/* — conflicts with KorePayXController).
 PAYMENT_RAILS = "/api/payment-rails"
 CURRENCIES = "/api/currencies"
-FX_RATES = "/api/fx/rates"
-FX_CONVERT = "/api/fx/convert"
+# Use banking BFF paths — /api/fx/rates conflicts with FXController + catch-all routing.
+FX_RATES = "/api/banking/fx/rates"
+FX_CONVERT = "/api/banking/fx/convert"
 TRANSFERS = "/api/banking/transfers"

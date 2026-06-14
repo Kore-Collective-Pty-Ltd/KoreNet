@@ -52,15 +52,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: teams-bot.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - teams.korenet.cloud
-    - teams-bot.korenet.cloud
 grpcIngress:
   enabled: true
   className: nginx
@@ -94,20 +89,23 @@ affinity: {}
 teams:
   enabled: true
   graph:
-    tenantId: ''
-    clientId: ''
+    tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c'
+    clientId: 'ec240c51-f030-4c33-8691-55d7a9dffb0b'
     certThumbprint: ''
-    teamId: ''
+    teamId: 'fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4'
     channels:
-      ops: ''
-      treasury: ''
-      compliance: ''
-      bankEscalations: ''
-      fnb: ''
-      capitec: ''
-      absa: ''
-      standardbank: ''
-      nedbank: ''
+      ops: '19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2'
+      gbcc: '19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2'
+      errors: '19:ef98285b118a4155a3d8f2378ea9cb4e@thread.tacv2'
+      paymentMirror: '19:944ba244359d4b2f9ecffc0cecc26b7c@thread.tacv2'
+      treasury: '19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2'
+      compliance: '19:3FGprmYw0VW-yltCn765zB_sRLcLOj15p337jC5KyOk1@thread.tacv2'
+      bankEscalations: '19:5af2329c078345b08b8bad6451af7b1f@thread.tacv2'
+      fnb: '19:eeec33b619764a81820b8b7da9af736f@thread.tacv2'
+      capitec: '19:893b84a846d74f98bff5104faa41fea4@thread.tacv2'
+      absa: '19:47d6742054aa4bdea5b96a04fe843ada@thread.tacv2'
+      standardbank: '19:ebfb568497cc460e8d40a8d8ba437826@thread.tacv2'
+      nedbank: '19:5929de85fddc4f7c9200e7940b1aed7f@thread.tacv2'
     allowListBanks:
     - FNB
     - CAPITEC
@@ -115,7 +113,7 @@ teams:
     - STANDARDBANK
     - NEDBANK
   bot:
-    appId: ''
+    appId: 'ec240c51-f030-4c33-8691-55d7a9dffb0b'
     messagingEndpoint: https://teams-bot.korenet.cloud/api/messages
   approval:
     requiredApprovers: 2
@@ -172,9 +170,9 @@ env:
   - name: GRPC_PORT
     value: '50051'
   - name: ASPNETCORE_URLS
-    value: http://+:8000
+    value: http://+:8080
   - name: HTTP_PORT
-    value: '8000'
+    value: '8080'
   - name: Fleet__ApiBaseUrl
     value: http://korenet-api
   - name: Fleet__HeartbeatIntervalSeconds
@@ -192,7 +190,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
-        key: ConnectionStrings__Redis
+        key: REDIS_CONNECTION_STRING
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
@@ -202,67 +200,91 @@ env:
       secretKeyRef:
         name: teams-secrets
         key: tenant-id
-        optional: true
   - name: Teams__Graph__ClientId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: client-id
-        optional: true
   - name: Teams__Graph__ClientSecret
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: client-secret
-        optional: true
   - name: Teams__Graph__TeamId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: team-id
-        optional: true
   - name: Teams__ChannelRouting__OpsChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: ops-channel-id
-        optional: true
   - name: Teams__ChannelRouting__GbccChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: gbcc-channel-id
-        optional: true
   - name: Teams__ChannelRouting__ErrorsChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: errors-channel-id
-        optional: true
   - name: Teams__ChannelRouting__PaymentMirrorChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: paymentmirror-channel-id
-        optional: true
   - name: Teams__ChannelRouting__TreasuryChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: treasury-channel-id
-        optional: true
   - name: Teams__ChannelRouting__ComplianceChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: compliance-channel-id
-        optional: true
   - name: Teams__ChannelRouting__BankEscalationsChannelId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: bank-escalations-channel-id
-        optional: true
+  - name: Teams__ChannelRouting__BankChannels__FNB
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: fnb-channel-id
+  - name: Teams__ChannelRouting__BankChannels__CAPITEC
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: capitec-channel-id
+  - name: Teams__ChannelRouting__BankChannels__ABSA
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: absa-channel-id
+  - name: Teams__ChannelRouting__BankChannels__STANDARDBANK
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: standardbank-channel-id
+  - name: Teams__ChannelRouting__BankChannels__NEDBANK
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: nedbank-channel-id
+  - name: TEAMS_EVENTBUS_CHANNEL_MAP
+    valueFrom:
+      configMapKeyRef:
+        name: teams-eventbus-channels
+        key: channel-map.json
+  - name: TEAMS_EVENTBUS_TOPIC_CHANNEL_MAP
+    valueFrom:
+      configMapKeyRef:
+        name: teams-eventbus-channels
+        key: topic-channel-map.json
   - name: Teams__Graph__UseCertificateAuth
     value: 'false'
   # Bot Framework authentication - ops bot (default)
@@ -273,19 +295,16 @@ env:
       secretKeyRef:
         name: teams-secrets
         key: tenant-id
-        optional: true
   - name: MicrosoftAppId
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: bot-app-id
-        optional: true
   - name: MicrosoftAppPassword
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: bot-app-password
-        optional: true
   # Bot agent credentials - 37 agent personas (passwords from Key Vault via teams-bot-agents secret).
   # Each AppId matches an entry under botAgents.agents below; the SecretProviderClass
   # mounts koreconfigsa secret "teams-bot-<slug>-secret" as the matching key in the
@@ -588,18 +607,64 @@ env:
         name: teams-bot-agents
         key: sovereign-cloud-secret
         optional: true
+  - name: BotAgents__37__AppId
+    value: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2
+  - name: BotAgents__37__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: emperor-satoshi-secret
+        optional: true
+  - name: BotAgents__38__AppId
+    value: c3d4e5f6-a7b8-4901-c234-56789abcde02
+  - name: BotAgents__38__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: invisible-force-secret
+        optional: true
+  - name: BotAgents__39__AppId
+    value: b2c3d4e5-f6a7-4890-b123-456789abcd01
+  - name: BotAgents__39__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: invisible-hand-secret
+        optional: true
+  - name: BotAgents__40__AppId
+    value: e5f6a7b8-c9d0-4123-e456-789abcdef104
+  - name: BotAgents__40__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: koredoctor-secret
+        optional: true
+  - name: BotAgents__41__AppId
+    value: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+  - name: BotAgents__41__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: morrison-secret
+        optional: true
+  - name: BotAgents__42__AppId
+    value: 9b804ef8-2310-428c-b105-bd9e58205019
+  - name: BotAgents__42__AppPassword
+    valueFrom:
+      secretKeyRef:
+        name: teams-bot-agents
+        key: tokoloshe-secret
+        optional: true
   - name: Teams__CardSecurity__HmacSecret
     valueFrom:
       secretKeyRef:
         name: teams-secrets
         key: card-hmac-secret
-        optional: true
   - name: Teams__ServiceBus__ConnectionString
     valueFrom:
       secretKeyRef:
-        name: teams-secrets
-        key: servicebus-connection
-        optional: true
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
   - name: Teams__ServiceBus__EventsTopic
     value: korenet-events
   - name: Teams__ServiceBus__Subscription
@@ -609,9 +674,8 @@ env:
   - name: Teams__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
-        name: teams-secrets
-        key: storage-connection
-        optional: true
+        name: korenet-secrets
+        key: storage-connection-string
   - name: AzureOpenAI__Endpoint
     valueFrom:
       secretKeyRef:
@@ -653,6 +717,18 @@ env:
   - name: AUDIT_MODE
     value: 'true'
   - name: QUANTUM_MODE
+    value: 'true'
+  - name: PRIMEVAL_MODE
+    value: 'true'
+  - name: GRANDMASTER_MODE
+    value: 'true'
+  - name: APEX_SOVEREIGN_MODE
+    value: 'true'
+  - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+    value: 'true'
+  - name: QUANTUM_GLOBAL_AUDIT
+    value: 'true'
+  - name: QUANTUM_GLOBAL_AUDIT_ENABLED
     value: 'true'
   - name: LICK_ENABLED
     value: 'true'
@@ -882,8 +958,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true
@@ -1110,7 +1186,7 @@ botAgents:
     enabled: true
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-    clientID: e824a6cc-047e-4c01-93ca-43c75759a40a
+    clientID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
   # Full 37-bot fleet. Every entry MUST set teamsBotSecret: true so the SPC
   # actually fetches the bot's client secret from koreconfigsa (Key Vault) and
   # materialises it under the matching key in the teams-bot-agents K8s secret.
@@ -1265,3 +1341,21 @@ botAgents:
       name: TheTart
       appId: d8abfd49-8e59-4786-9dc5-326e63a60a85
       teamsBotSecret: true
+    - slug: tokoloshe
+      name: Tokoloshe
+      appId: 9b804ef8-2310-428c-b105-bd9e58205019
+      teamsBotSecret: true
+
+
+
+
+
+
+
+
+
+
+
+
+
+

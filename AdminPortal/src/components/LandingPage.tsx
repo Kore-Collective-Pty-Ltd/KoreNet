@@ -1,6 +1,8 @@
 import React from 'react';
 import { Shield, Users, Lock, Monitor, ArrowRight, Globe, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SovereignTierBadge } from './SovereignTierBadge';
+import { SOVEREIGN_TIER_LABEL } from '../constants/sovereignProfile';
 
 export const LandingPage: React.FC = () => {
   const features = [
@@ -32,7 +34,7 @@ export const LandingPage: React.FC = () => {
     'KoreVault Asset Management',
     'Tactical Vault Operations',
     'Autoboxx Protocol Monitoring',
-    'AI Foundry Model Management'
+    'Foundry Toolkit Model Management'
   ];
 
   return (
@@ -44,6 +46,8 @@ export const LandingPage: React.FC = () => {
           <p className="hero-subtitle">
             Unified Administration Portal for the Complete KoreNet Ecosystem
           </p>
+          <p className="hero-tier"><SovereignTierBadge /></p>
+          <p className="hero-description" style={{ fontSize: '0.9rem', opacity: 0.85 }}>{SOVEREIGN_TIER_LABEL}</p>
           <p className="hero-description">
             Secure, comprehensive management of all KoreNet services with advanced 
             security filtering, AI-powered insights, and quantum-resistant protection.

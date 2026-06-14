@@ -1,12 +1,15 @@
 ﻿using System.Text;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
+using KoreNet.API.Services.KoreChain;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -19,18 +22,27 @@ namespace KoreNet.API.Controllers
 
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
+        private readonly IKoreChainCrossChainOrchestrator _crossChainOrchestrator;
+        private readonly IBlockchainAtomicSwapService _atomicSwapService;
+        private readonly IProductionBlockchainService _productionBlockchain;
 
-        public BlockchainController(IConfiguration configuration, ILogger<BlockchainController> logger,
+        public BlockchainController(
+            IConfiguration configuration,
+            ILogger<BlockchainController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IKoreChainCrossChainOrchestrator crossChainOrchestrator,
+            IBlockchainAtomicSwapService atomicSwapService,
+            IProductionBlockchainService productionBlockchain)
         {
-        _lickService = lickService;
-        _visibilityService = visibilityService;
-
-        _logger = logger;
-
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _logger = logger;
             _configuration = configuration;
             _httpClient = new HttpClient();
+            _crossChainOrchestrator = crossChainOrchestrator;
+            _atomicSwapService = atomicSwapService;
+            _productionBlockchain = productionBlockchain;
         }
         /// <summary>
         /// Execute Blockchain Transfer.
@@ -49,7 +61,7 @@ namespace KoreNet.API.Controllers
             {
                 // PRODUCTION MODE: No mock hashes allowed - must execute real blockchain transactions
                 var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
-                
+
                 if (string.IsNullOrEmpty(request.Asset) || string.IsNullOrEmpty(request.Destination) || request.Amount <= 0)
                 {
                     return BadRequest(new
@@ -182,7 +194,7 @@ namespace KoreNet.API.Controllers
                 return "ethereum";
             if (destination.StartsWith("1") || destination.StartsWith("3") || destination.StartsWith("bc1"))
                 return "bitcoin";
-            
+
             // Fallback to asset-based detection
             if (asset.ToUpper() == "TRX" || asset.ToUpper().Contains("TRC20"))
                 return "tron";
@@ -190,7 +202,7 @@ namespace KoreNet.API.Controllers
                 return "ethereum";
             if (asset.ToUpper() == "BTC")
                 return "bitcoin";
-            
+
             return "unknown";
         }
 
@@ -269,6 +281,17 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                if (string.Equals(request.Asset, "ETH", StringComparison.OrdinalIgnoreCase))
+                {
+                    var nativeEth = await _productionBlockchain.CreateEthereumTransferAsync(request.Amount, request.Destination);
+                    if (!nativeEth.Success)
+                    {
+                        return (false, null, null, nativeEth.Error ?? "Native ETH transfer failed");
+                    }
+
+                    return (true, nativeEth.TransactionId, nativeEth.TransactionId, null);
+                }
+
                 var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "https://mainnet.infura.io/v3";
                 var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
                 var infuraApiKey = _configuration["Blockchain:Ethereum:InfuraApiKey"];
@@ -276,12 +299,12 @@ namespace KoreNet.API.Controllers
 
                 if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
                 {
-                    nodeUrl = !string.IsNullOrEmpty(alchemyApiKey) 
+                    nodeUrl = !string.IsNullOrEmpty(alchemyApiKey)
                         ? $"https://eth-mainnet.g.alchemy.com/v2/{alchemyApiKey}"
                         : !string.IsNullOrEmpty(infuraApiKey)
                             ? $"https://mainnet.infura.io/v3/{infuraApiKey}"
                             : null;
-                    
+
                     if (string.IsNullOrEmpty(nodeUrl))
                     {
                         return (false, null, null, "Ethereum node URL not configured for production - configure Infura or Alchemy API key");
@@ -423,7 +446,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -437,7 +460,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.
@@ -587,11 +610,51 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bridge")]
-        public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request)
+        public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("Bridge transfer: {Amount} {Asset} from {SourceChain} to {TargetChain}", request.Amount, request.Asset, request.SourceChain, request.TargetChain);
             if (request.Amount <= 0) return BadRequest(new { success = false, error = "Amount must be positive" });
-            return Ok(new { success = true, bridgeId = $"BRG-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "BRIDGING", estimatedTime = "5-15 minutes", initiatedAt = DateTime.UtcNow.ToString("O") });
+
+            var transferRequest = new CCTransferRequest
+            {
+                SourceChain = request.SourceChain,
+                TargetChain = request.TargetChain,
+                Amount = request.Amount,
+                Asset = request.Asset,
+                FromAddress = request.FromAddress,
+                ToAddress = string.IsNullOrWhiteSpace(request.Destination) ? request.ToAddress : request.Destination,
+                CorrelationId = request.CorrelationId,
+                Metadata = request.Metadata
+            };
+
+            var result = await _crossChainOrchestrator.ExecuteTransferAsync(transferRequest, ct);
+            if (!result.Success)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    bridgeId = result.TransferId,
+                    error = result.Error,
+                    status = result.Status,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                bridgeId = result.TransferId,
+                transferId = result.TransferId,
+                transactionHash = result.TransactionHash,
+                anchorHash = result.AnchorHash,
+                sourceChain = result.SourceChain ?? request.SourceChain,
+                targetChain = result.TargetChain ?? request.TargetChain,
+                amount = request.Amount,
+                asset = request.Asset,
+                status = result.Status,
+                details = result.Details,
+                initiatedAt = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Atomic Swap.
@@ -603,10 +666,44 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("atomic-swap")]
-        public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request)
+        public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("Atomic swap: {GiveAmount} {GiveAsset} -> {ReceiveAsset}", request.GiveAmount, request.GiveAsset, request.ReceiveAsset);
-            return Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", giveAsset = request.GiveAsset, giveAmount = request.GiveAmount, receiveAsset = request.ReceiveAsset, estimatedReceiveAmount = request.GiveAmount, hashLock = $"0x{Guid.NewGuid():N}", status = "INITIATED", expiresAt = DateTime.UtcNow.AddMinutes(30).ToString("O"), initiatedAt = DateTime.UtcNow.ToString("O") });
+
+            var swapResult = await _atomicSwapService.ExecuteSwapAsync(new AtomicSwapRequest
+            {
+                GiveAsset = request.GiveAsset,
+                GiveAmount = (double)request.GiveAmount,
+                ReceiveAsset = request.ReceiveAsset,
+                FromAddress = request.FromAddress,
+                Network = request.Network,
+                CorrelationId = request.CorrelationId
+            }, ct);
+
+            if (!swapResult.Success)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    swapId = swapResult.SwapId,
+                    error = swapResult.Error,
+                    status = swapResult.Status,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                swapId = swapResult.SwapId,
+                giveAsset = request.GiveAsset,
+                giveAmount = request.GiveAmount,
+                receiveAsset = request.ReceiveAsset,
+                transactionHash = swapResult.TransactionHash,
+                status = swapResult.Status,
+                details = swapResult.Details,
+                initiatedAt = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Get Validators.
@@ -675,6 +772,10 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Asset { get; set; } = "USDT";
         public string Destination { get; set; } = string.Empty;
+        public string? ToAddress { get; set; }
+        public string? FromAddress { get; set; }
+        public string? CorrelationId { get; set; }
+        public Dictionary<string, string>? Metadata { get; set; }
     }
 
     public class AtomicSwapControllerRequest
@@ -682,6 +783,9 @@ namespace KoreNet.API.Controllers
         public string GiveAsset { get; set; } = string.Empty;
         public decimal GiveAmount { get; set; }
         public string ReceiveAsset { get; set; } = string.Empty;
+        public string? FromAddress { get; set; }
+        public string? Network { get; set; }
+        public string? CorrelationId { get; set; }
     }
 
 }
