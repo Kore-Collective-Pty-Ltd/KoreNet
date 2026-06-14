@@ -1,11 +1,38 @@
 name: Docs — check code refs
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  push:
+    branches: [main, master]
+    paths:
+      - 'docs/**/*.md'
+      - 'scripts/check_doc_code_refs.py'
+      - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'docs/**/*.md'
+      - 'scripts/check_doc_code_refs.py'
+      - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
   workflow_dispatch:
 jobs:
   check-code-refs:
