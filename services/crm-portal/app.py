@@ -10488,7 +10488,7 @@ def list_crm_users():
 @app.route("/api/users/sync-m365", methods=["POST"])
 def sync_m365_users():
     """Sync users from Microsoft 365 AAD into the CRM."""
-    started_at = _now_iso()
+    started_at = datetime.now(timezone.utc)
 
     async def _q(m365_users_list):
         synced = 0
