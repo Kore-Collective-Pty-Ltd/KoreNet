@@ -1,0 +1,37 @@
+# Nginx ingress does not reliably proxy ExternalName services; use manual Endpoints to the korenet release VIP.
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-sentinel-enforce
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-enforce
+    app.kubernetes.io/component: enforce-bridge
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      protocol: TCP
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: korenet-sentinel-enforce
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-enforce
+    app.kubernetes.io/component: enforce-bridge
+subsets:
+  - addresses:
+      - ip: 10.0.238.102
+    ports:
+      - name: http
+        port: 80
+        protocol: TCP
+      - name: grpc
+        port: 50051
+        protocol: TCP
