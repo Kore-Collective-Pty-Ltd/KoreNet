@@ -27,7 +27,7 @@ spec:
       containers:
         - name: sentinel-enforce
           image: korenetsacr.azurecr.io/sentinel-enforce:77.7.7
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 80
