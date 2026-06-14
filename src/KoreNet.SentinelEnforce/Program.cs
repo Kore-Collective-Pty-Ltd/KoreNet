@@ -28,8 +28,11 @@ builder.Services.AddScoped<SentinelEnforcementService>();
 
 if (HasPostgresForGenesis(builder.Configuration))
 {
+    // Pre-Genesis Readiness Assessment
     builder.Services.AddPreGenesisReadiness(builder.Configuration);
+    // Genesis Global Finalization
     builder.Services.AddGenesisFinalization(builder.Configuration);
+    // Post-Genesis Verification
     builder.Services.AddPostGenesisVerification(builder.Configuration);
 }
 
