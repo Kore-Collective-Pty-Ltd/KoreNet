@@ -3220,7 +3220,7 @@ function sortGridColumn(tblId, colIdx) {
     var na = parseFloat(ta.replace(/[^0-9.-]/g, ''));
     var nb = parseFloat(tb.replace(/[^0-9.-]/g, ''));
     var cmp;
-    if (!isNaN(na) && !isNaN(nb) && /\d/.test(ta) && /\d/.test(tb)) cmp = na - nb;
+    if (!isNaN(na) && !isNaN(nb) && /\\d/.test(ta) && /\\d/.test(tb)) cmp = na - nb;
     else cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
     return state.sortDir === 'asc' ? cmp : -cmp;
   });
