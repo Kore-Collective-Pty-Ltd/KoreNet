@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Common.Fabric.Configuration;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -38,10 +39,14 @@ public sealed class ApprovalsV1Controller : ControllerBase
         Ok(new
         {
             host = "approvals.korenet.cloud",
-            tier = "primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit",
-            displayName = "World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit",
+            tier = SovereignTierProfile.TierId,
+            displayName = SovereignTierProfile.DisplayName,
+            edition = SovereignTierProfile.Edition,
+            passportTier = SovereignTierProfile.PassportTier,
             m365IntegrationEnabled = true,
-            modes = new[] { "world", "expert", "enterprise", "military", "primeval", "grandmaster", "omega-ultra", "apex-sovereign", "quantum-global-audit" },
+            modes = SovereignTierProfile.Modes,
+            auditTiers = SovereignTierProfile.AuditTiers,
+            primeInfinityPlusPlusPlusMode = true,
             timestamp = DateTime.UtcNow
         });
 
@@ -145,11 +150,11 @@ public sealed class ApprovalsV1Controller : ControllerBase
 
         var auditTrail = new List<string>
         {
-            $"{request.CreatedAt:u} ó Request submitted by {request.InitiatedBy}"
+            $"{request.CreatedAt:u} ù Request submitted by {request.InitiatedBy}"
         };
         foreach (var vote in request.Votes)
         {
-            auditTrail.Add($"{vote.VotedAt:u} ó {vote.VoterUsername} voted {vote.Decision}");
+            auditTrail.Add($"{vote.VotedAt:u} ù {vote.VoterUsername} voted {vote.Decision}");
         }
 
         return new
