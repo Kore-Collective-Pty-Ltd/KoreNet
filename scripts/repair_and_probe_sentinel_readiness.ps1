@@ -61,6 +61,9 @@ foreach ($ingressName in $sentinelIngresses) {
         nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
 kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
