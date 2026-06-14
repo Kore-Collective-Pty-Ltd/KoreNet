@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Invisible Hand (agentId: b2c3d4e5-f6a7-4890-b123-456789abcd01). Set agentId='b2c3d4e5-f6a7-4890-b123-456789abcd01' and senderAgentId='b2c3d4e5-f6a7-4890-b123-456789abcd01' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-payment-errors. Domain topics (receive events on): liquidity.snapshot.published, market.stability.event. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Invisible Hand (agentId: e411b173-d423-4f55-a4b4-84e46c5bd18f). Set agentId='e411b173-d423-4f55-a4b4-84e46c5bd18f' and senderAgentId='e411b173-d423-4f55-a4b4-84e46c5bd18f' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-payment-errors. Domain topics (receive events on): liquidity.snapshot.published, market.stability.event. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
@@ -30,9 +30,9 @@
         "publishFanOut",
         "publishEventGridEvent",
         "handleEventGridCallback",
-        "getLickSuperadminAccess",
+        "getLickPlatformAccess",
         "getAgentLickSignature",
-        "getJwtSuperadminAccess",
+        "getJwtPlatformAccess",
         "getDevinAccess",
         "getGitHubRepositoryAccess",
         "getClusterRuntimeAccess",
@@ -134,15 +134,15 @@
       "description": "Receive Azure Event Grid webhook callbacks for inbound domain event delivery to this agent."
     },
     {
-      "name": "getLickSuperadminAccess",
-      "description": "Verify Grandmaster Omega Ultra LICK platform-operator HMAC signing posture including approved-grandmaster variant."
+      "name": "getLickPlatformAccess",
+      "description": "Verify KoreNet production capability tier LICK platform-operator HMAC signing posture including approved-platform-tier variant."
     },
     {
       "name": "getAgentLickSignature",
       "description": "Get the unique LICK signature identity and HMAC for this fleet agent. Always call with agentId set to your own botId before state-changing operations. Each agent has its own lickSignatureId and Key Vault lick-hmac-key reference."
     },
     {
-      "name": "getJwtSuperadminAccess",
+      "name": "getJwtPlatformAccess",
       "description": "Verify production KoreNet JWT platform-operator bearer posture with korenet-sovereign audience."
     },
     {
@@ -155,7 +155,7 @@
     },
     {
       "name": "getClusterRuntimeAccess",
-      "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Superadministrator and platform administrator access requires emergency-approved admin consent only and must access requires explicit approval if RBAC or workload identity is absent."
+      "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Platform administrator access requires emergency-approved admin consent only and must remain approval-required if RBAC or workload identity is absent."
     },
     {
       "name": "getEntraAgents365Access",
