@@ -40,6 +40,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
 from flask import Flask, Response, jsonify, render_template_string, request, send_file
+from markupsafe import Markup
 from flask_cors import CORS
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader as BrandPdfReader
@@ -3220,7 +3221,7 @@ function sortGridColumn(tblId, colIdx) {
     var na = parseFloat(ta.replace(/[^0-9.-]/g, ''));
     var nb = parseFloat(tb.replace(/[^0-9.-]/g, ''));
     var cmp;
-    if (!isNaN(na) && !isNaN(nb) && /\d/.test(ta) && /\d/.test(tb)) cmp = na - nb;
+    if (!isNaN(na) && !isNaN(nb) && /\\d/.test(ta) && /\\d/.test(tb)) cmp = na - nb;
     else cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
     return state.sortDir === 'asc' ? cmp : -cmp;
   });
@@ -3299,7 +3300,6 @@ async function loadRegistry() {
     var resp = await fetch(url);
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
-    }
     }
     var data = await resp.json();
     if (data.error) {
@@ -4073,7 +4073,7 @@ async function forensicReport(encodedId) {
   } catch (err) {
     alert('Error generating forensic report: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\uD83D\uDD0D Forensic'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\U0001f50d Forensic'; }
   }
 }
 async function regeneratePack(encodedId) {
@@ -4794,6 +4794,22 @@ async function unarchiveInstrument(encodedId) {
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+def _portal_page_context():
+    profile = build_sovereign_ui_config(
+        "ncd-portal",
+        public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
+        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        korenet_api_url=os.environ.get("KORENET_API_URL", ""),
+    )
+    grade = str(profile.get("apex_grade", "SOVEREIGN_APEX"))
+    return {
+        "sovereign_tier_badges": Markup(render_ncd_tier_badges_html(profile)),
+        "sovereign_banner_html": Markup(render_sovereign_banner_html(profile)),
+        "apex_grade_short": grade.split("_")[0] if grade else "APEX",
+        "apex_grade_sub": profile.get("tier_label", "SOVEREIGN APEX"),
+    }
+
+
 @app.route("/")
 def index():
     with _registry_lock:
@@ -4802,6 +4818,7 @@ def index():
         PORTAL_HTML,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         registry_count=_count,
+        **_portal_page_context(),
     )
 
 
