@@ -28,7 +28,7 @@ jobs:
 
       - name: Run register audit
         run: |
-          python Scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
+          python scripts/audit_korenet_readonly_register.py --strict --github-summary "$GITHUB_STEP_SUMMARY"
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
@@ -54,7 +54,7 @@ jobs:
 
       - name: Run option3 profile tests
         run: |
-          pip install pytest
+          pip install pytest requests
           pytest tests/test_fleet_option3_profiles.py -q
 
       - name: Upload option3 verifier artifact
