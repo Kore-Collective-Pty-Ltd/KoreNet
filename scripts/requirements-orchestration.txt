@@ -1,9 +1,9 @@
 # Sovereign orchestration scripts (4ONE7, emergency payroll, etc.)
 fastapi>=0.109.0
 uvicorn>=0.27.0
-azure-identity>=1.15.0
+azure-identity>=1.16.1
 azure-keyvault-secrets>=4.7.0
 PyYAML>=6.0.1
-requests>=2.31.0
+requests>=2.32.5
 qrcode[pil]>=7.4.2
 reportlab>=4.0.0
