@@ -260,6 +260,7 @@ jobs:
 
       - name: Notify Teams (non-blocking)
         if: always()
+        continue-on-error: true
         run: |
           STATUS="${{ job.status }}"
           SVC="${{ matrix.service }}"
