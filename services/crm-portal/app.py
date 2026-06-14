@@ -253,10 +253,9 @@ M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", 
 # Payroll pagination defaults / limits (kept strict to protect API latency).
 PAYROLL_DEFAULT_PAGE_SIZE = 100
 PAYROLL_MAX_PAGE_SIZE = 500
-PAYROLL_MAX_EMPLOYEES = max(
-    1,
-    int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(PAYROLL_MAX_PAGE_SIZE))),
-)
+from payroll_sovereign_policy import CRM_PAYROLL_EMPLOYEE_HARD_CAP, payroll_employee_cap
+
+PAYROLL_MAX_EMPLOYEES = payroll_employee_cap()
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
