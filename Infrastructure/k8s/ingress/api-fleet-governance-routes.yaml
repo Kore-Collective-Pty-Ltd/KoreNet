@@ -35,3 +35,24 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          - path: /api/v1/fleet/agents
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/fleet/sovereign
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/migration/orchestration
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
