@@ -9,6 +9,8 @@ using KoreNet.API.Services;
 using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
 using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
 using global::Common.Fabric.Services;
@@ -669,7 +671,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.
