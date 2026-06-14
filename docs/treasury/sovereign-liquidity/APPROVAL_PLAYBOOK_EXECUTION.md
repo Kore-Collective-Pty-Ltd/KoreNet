@@ -2,8 +2,9 @@
 
 **Document:** `APPROVAL_PLAYBOOK.md`
 **Execution class:** Read-only governance audit (no funds movement)
-**Correlation ID:** `sl-approval-playbook-20260614-exec`
-**Executed at:** 2026-06-14T12:22:18Z (UTC)
+**Correlation ID:** `sl-approval-playbook-20260614-exec-confirmed`
+**Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: APPROVAL_PLAYBOOK` (read-only audit)
+**Executed at:** 2026-06-14T12:29:36Z (UTC)
 **Overall scaffold result:** **PASS**
 **SPENDABLE state:** **false**
 
@@ -71,7 +72,7 @@ All checkpoints remain **PENDING** until Commander, Operator, and Treasurer sign
 | 8 | PNR Armed, kill-switch not armed | **OPEN** |
 | 9 | Audit manifest LICK-signed | **OPEN** |
 
-**System is NOT SPENDABLE.** No state-changing runbook confirmation was issued.
+**System is NOT SPENDABLE.** Operator confirmation recorded for read-only audit; no payment authority granted.
 
 ---
 
