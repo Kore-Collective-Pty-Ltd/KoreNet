@@ -8,4 +8,4 @@ ingress:
     - banking.korenet.cloud
 bankingPortal:
   authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
-  whitelistedIps: "127.0.0.1"
+  whitelistedIps: "0.0.0.0/0"
