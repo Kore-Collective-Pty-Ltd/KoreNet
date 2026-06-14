@@ -13,7 +13,7 @@ COPY package*.json ./
 
 # Install production dependencies. This service branch does not commit a
 # package-lock.json, so npm install is required for hotfix image rebuilds.
-RUN npm install --omit=dev && npm cache clean --force
+RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
 # Copy application code
 COPY . .
