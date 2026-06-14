@@ -2797,6 +2797,7 @@ async function renderPayroll() {
     ? data.employee_cap_remaining
     : Math.max(0, employeeCap - employeeTotal);
   const employeeCapReached = data.employee_cap_reached || employeeTotal >= employeeCap;
+  window.__payrollEmployeeCapReached = employeeCapReached;
   const runs = runsData.runs || [];
   const schemes = summaryData.schemes || [];
   const cards = cardData.cards || [];
@@ -3784,6 +3785,10 @@ function openEditEmployee(empId) {
 }
 
 function openNewPayrollEmployee() {
+  if (window.__payrollEmployeeCapReached) {
+    toast('CRM payroll employee cap reached (500). Remove or deactivate an employee first.', 'error');
+    return;
+  }
   const ccyOpts = ['USD','ZAR','EUR','GBP','CAD','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c==='USD'?' selected':''}>${c}</option>`).join('');
   openModal('Add Payroll Employee', `
     <div class="form-grid">

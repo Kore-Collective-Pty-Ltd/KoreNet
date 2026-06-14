@@ -12,4 +12,3 @@ frontend
 AdminPortal
 deploy/korenet-api/.acr-context
 deploy/korenet-api/.patch-context
-_tmp_*
