@@ -1,6 +1,6 @@
 [
   {
-    "op": "add",
+    "op": "replace",
     "path": "/metadata/annotations/nginx.ingress.kubernetes.io~1backend-protocol",
     "value": "HTTP"
   }
