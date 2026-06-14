@@ -2,11 +2,15 @@
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
 using KoreNet.API.Services.Fleet;
+using System.Net.Http;
+using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Controllers
 {
@@ -22,15 +26,21 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<SovereigntyFleetGenesisController> _logger;
         private readonly ISentinelSovereignOrchestrator _orchestrator;
         private readonly IFleetCommunicationHealthService _fleetHealth;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
         public SovereigntyFleetGenesisController(
             ILogger<SovereigntyFleetGenesisController> logger,
             ISentinelSovereignOrchestrator orchestrator,
-            IFleetCommunicationHealthService fleetHealth)
+            IFleetCommunicationHealthService fleetHealth,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
             _fleetHealth  = fleetHealth  ?? throw new ArgumentNullException(nameof(fleetHealth));
+            _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         }
 
         #region Sovereignty
@@ -551,7 +561,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/sovereignty/health")]
         [AllowAnonymous]
-        public IActionResult SovereigntyHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> SovereigntyHealth(CancellationToken ct = default) =>
+            ProbeDependencyHealthAsync("sovereignty", "Sovereignty:HealthUrl", "https://api.korenet.cloud/health", ct);
         /// <summary>
         /// Fleet Health.
         /// </summary>
@@ -592,7 +603,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/genesis/health")]
         [AllowAnonymous]
-        public IActionResult GenesisHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> GenesisHealth(CancellationToken ct = default) =>
+            ProbeDependencyHealthAsync("genesis", "Genesis:HealthUrl", "https://genesis-reconcile.korenet.cloud/health", ct);
         /// <summary>
         /// Mesh Health.
         /// </summary>
@@ -603,7 +615,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mesh/health")]
         [AllowAnonymous]
-        public IActionResult MeshHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> MeshHealth(CancellationToken ct = default) =>
+            ProbeDependencyHealthAsync("mesh", "Mesh:HealthUrl", "https://koremesh.korenet.cloud/health", ct);
         /// <summary>
         /// Life Health.
         /// </summary>
@@ -614,7 +627,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/life/health")]
         [AllowAnonymous]
-        public IActionResult LifeHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> LifeHealth(CancellationToken ct = default) =>
+            ProbeDependencyHealthAsync("life", "Life:HealthUrl", "http://life-orchestrator.korenet.svc.cluster.local/health", ct);
         /// <summary>
         /// Kors Health.
         /// </summary>
@@ -625,7 +639,45 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/kors/health")]
         [AllowAnonymous]
-        public IActionResult KorsHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> KorsHealth(CancellationToken ct = default) =>
+            ProbeDependencyHealthAsync("kors", "Kors:HealthUrl", "https://pnr.korenet.cloud/health", ct);
+
+        private async Task<IActionResult> ProbeDependencyHealthAsync(
+            string serviceName,
+            string configKey,
+            string defaultUrl,
+            CancellationToken ct)
+        {
+            var url = _configuration[configKey] ?? defaultUrl;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FleetHealth");
+                using var response = await client.GetAsync(url, ct);
+                var payload = new
+                {
+                    success = response.IsSuccessStatusCode,
+                    service = serviceName,
+                    url,
+                    statusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow
+                };
+                return response.IsSuccessStatusCode
+                    ? Ok(payload)
+                    : StatusCode(StatusCodes.Status503ServiceUnavailable, payload);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[{Service}] health probe failed for {Url}", serviceName, url);
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    service = serviceName,
+                    url,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+        }
 
         #endregion
     }
