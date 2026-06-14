@@ -225,7 +225,7 @@ class NostroReconciliationService:
 
         if not self.connect_db():
             logger.error("Cannot proceed without database connection")
-            sys.exit(1)
+            return False
 
         try:
             last_sync = self.get_last_sync_time()
@@ -244,15 +244,26 @@ class NostroReconciliationService:
             logger.info(
                 f"Reconciliation complete: {matched} matched, {len(mismatches)} mismatches"
             )
+            return True
 
         except Exception as e:
             logger.exception(f"Reconciliation failed: {e}")
-            sys.exit(1)
+            return False
         finally:
             if self.db_conn:
                 self.db_conn.close()
 
 
 if __name__ == "__main__":
-    service = NostroReconciliationService()
-    service.run()
+    run_once = os.getenv("RUN_ONCE", "").strip().lower() in ("1", "true", "yes")
+    interval_seconds = int(os.getenv("RECONCILE_INTERVAL_SECONDS", "300"))
+
+    while True:
+        service = NostroReconciliationService()
+        ok = service.run()
+        if run_once:
+            sys.exit(0 if ok else 1)
+        if not ok:
+            logger.warning("Reconciliation cycle failed; retrying after interval")
+        logger.info("Sleeping %s seconds before next reconciliation cycle", interval_seconds)
+        time.sleep(interval_seconds)
