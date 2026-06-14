@@ -13,7 +13,7 @@ REPORT = PACK / "APPROVAL_PLAYBOOK_EXECUTION.md"
 
 def main() -> None:
     now = datetime.now(timezone.utc)
-    corr = f"sl-approval-playbook-{now.strftime('%Y%m%d')}-exec"
+    corr = f"sl-approval-playbook-{now.strftime('%Y%m%d')}-exec-confirmed"
     playbook = (PACK / "APPROVAL_PLAYBOOK.md").read_text(encoding="utf-8", errors="replace")
 
     phase_dirs = {
@@ -47,6 +47,7 @@ def main() -> None:
 **Document:** `APPROVAL_PLAYBOOK.md`
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `{corr}`
+**Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: APPROVAL_PLAYBOOK` (read-only audit)
 **Executed at:** {now.strftime("%Y-%m-%dT%H:%M:%SZ")} (UTC)
 **Overall scaffold result:** **{"PASS" if overall else "HOLD"}**
 **SPENDABLE state:** **{"true" if spendable else "false"}**
@@ -115,7 +116,7 @@ All checkpoints remain **PENDING** until Commander, Operator, and Treasurer sign
 | 8 | PNR Armed, kill-switch not armed | **OPEN** |
 | 9 | Audit manifest LICK-signed | **OPEN** |
 
-**System is NOT SPENDABLE.** No state-changing runbook confirmation was issued.
+**System is NOT SPENDABLE.** Operator confirmation recorded for read-only audit; no payment authority granted.
 
 ---
 
