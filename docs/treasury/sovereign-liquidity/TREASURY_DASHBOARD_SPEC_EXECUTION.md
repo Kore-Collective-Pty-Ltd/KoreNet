@@ -4,7 +4,7 @@
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `sl-dashboard-spec-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: TREASURY_DASHBOARD_SPEC` (read-only audit)
-**Executed at:** 2026-06-14T12:35:59Z (UTC)
+**Executed at:** 2026-06-14T13:05:30Z (UTC)
 **Overall scaffold result:** **HOLD**
 **SPENDABLE state:** **false**
 
