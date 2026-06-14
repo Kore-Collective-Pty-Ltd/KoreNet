@@ -19,14 +19,16 @@ spec:
     spec:
       containers:
       - name: korenet-fastapi
-        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.7
+        image: korenetsacr.azurecr.io/korenet-fastapi:7.7.16
         ports:
         - containerPort: 8080
           name: http
           protocol: TCP
         env:
+        - name: KORENET_API_UPSTREAM
+          value: "http://korenet-korenet-api.korenet.svc.cluster.local:8080"
         - name: KORENET_API_URL
-          value: "https://api.korenet.cloud/api/v1"
+          value: "http://korenet-korenet-api.korenet.svc.cluster.local:8080"
         - name: JWT_BEARER
           valueFrom:
             secretKeyRef:
