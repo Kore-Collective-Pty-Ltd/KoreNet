@@ -4,8 +4,8 @@
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `sl-dashboard-spec-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: TREASURY_DASHBOARD_SPEC` (read-only audit)
-**Executed at:** 2026-06-14T13:05:30Z (UTC)
-**Overall scaffold result:** **HOLD**
+**Executed at:** 2026-06-14T13:06:19Z (UTC)
+**Overall scaffold result:** **PASS**
 **SPENDABLE state:** **false**
 
 ---
@@ -86,7 +86,7 @@
 | --- | --- |
 | `APPROVAL_PLAYBOOK` | PASS |
 | `AUDIT_EVIDENCE_PACK` | PASS |
-| `DELEGATED_AUTHORITY_ALIGNMENT` | FAIL |
+| `DELEGATED_AUTHORITY_ALIGNMENT` | PASS |
 
 ---
 
