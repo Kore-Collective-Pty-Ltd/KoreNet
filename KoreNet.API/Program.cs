@@ -890,6 +890,7 @@ builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
 // IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
 // GoLiveControlValidator FAILS CLOSED if this is not registered
 builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGovernanceStatusProvider, KoreNet.API.Services.GovernanceStatusProvider>();
+builder.Services.AddScoped<KoreNet.API.Services.IGovernanceDaoQueryService, KoreNet.API.Services.GovernanceDaoQueryService>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 8 GOVERNANCE DATA PROVIDERS — PostgreSQL-backed, querying real ledger,
