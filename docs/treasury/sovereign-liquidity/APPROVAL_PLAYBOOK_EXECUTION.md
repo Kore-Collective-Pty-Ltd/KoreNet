@@ -4,7 +4,7 @@
 **Execution class:** Read-only governance audit (no funds movement)
 **Correlation ID:** `sl-approval-playbook-20260614-exec-confirmed`
 **Operator confirmation:** `CONFIRM RUNBOOK EXECUTION: APPROVAL_PLAYBOOK` (read-only audit)
-**Executed at:** 2026-06-14T13:49:13Z (UTC)
+**Executed at:** 2026-06-14T16:59:39Z (UTC)
 **Overall scaffold result:** **PASS**
 **SPENDABLE state:** **false**
 
