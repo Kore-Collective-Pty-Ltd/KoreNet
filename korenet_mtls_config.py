@@ -789,25 +789,33 @@ def _fetch_keyvault_pem_pair(
         az = "az"
 
     def _show(name: str) -> str:
-        proc = subprocess.run(
-            [
-                az,
-                "keyvault",
-                "secret",
-                "show",
-                "--vault-name",
-                vault_name,
-                "--name",
-                name,
-                "--query",
-                "value",
-                "-o",
-                "tsv",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
+        try:
+            proc = subprocess.run(
+                [
+                    az,
+                    "keyvault",
+                    "secret",
+                    "show",
+                    "--vault-name",
+                    vault_name,
+                    "--name",
+                    name,
+                    "--query",
+                    "value",
+                    "-o",
+                    "tsv",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        except (FileNotFoundError, OSError, subprocess.SubprocessError) as exc:
+            logger.warning(
+                "Key Vault secret fetch via az CLI unavailable (%s); "
+                "falling back to other mTLS sources",
+                type(exc).__name__,
+            )
+            return ""
         if proc.returncode != 0:
             return ""
         return proc.stdout.strip()

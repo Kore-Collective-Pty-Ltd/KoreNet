@@ -22,6 +22,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .bofa_connector import BofaConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
@@ -44,6 +45,7 @@ __all__ = [
     "PaymentStatus",
     "SlipCapture",
     "SARailConnector",
+    "BofaConnector",
     "StandardBankConnector",
     "CapitecConnector",
     "CitibankConnector",

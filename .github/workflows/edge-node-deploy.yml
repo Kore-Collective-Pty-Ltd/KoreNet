@@ -232,7 +232,7 @@ jobs:
   # skip the configmap apply (the matrix uses fail-fast: false; individual
   # banks can fail without taking the rest of the deploy down).
   apply-ug-compliance-routes:
-    needs: deploy-edge-nodes-ug
+    continue-on-error: true
     if: |
       always() &&
       needs.deploy-edge-nodes-ug.result != 'cancelled' &&

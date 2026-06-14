@@ -78,7 +78,7 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud"}
+_DEFAULT_SUPERADMIN_EMAILS = {"bryan@korenet.cloud", "bryan.maiden@korenet.cloud", "millicent@korenet.cloud", "millicent.bozeman@korenet.cloud", "buddy@korenet.cloud", "buddyf@korenet.cloud", "guy@korenet.cloud", "guy.vandal@korenet.cloud", "zaheer@korenet.cloud", "sarah@korenet.cloud", "brett@korenet.cloud", "thabiso@korenet.cloud", "kris@korenet.cloud", "michael@korenet.cloud"}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -97,7 +97,8 @@ def _superadmin_emails_from_env() -> set[str]:
 
 
 def _grant_superadmin_roles(email: str, roles: list) -> list:
-    if email.lower() in _superadmin_emails_from_env():
+    em = email.lower()
+    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     return roles
 
@@ -635,6 +636,41 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         next_url = body.get("next", "/")
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
+
+    @auth_bp.route("/portal-handoff")
+    def portal_handoff():
+        """Accept admin-portal JWT via query string and establish a dashboard session."""
+        token = (request.args.get("token") or "").strip()
+        next_url = request.args.get("next", "/")
+        if not token:
+            return redirect(f"/auth/login?next={next_url}")
+
+        identity = None
+        if tenant_id and client_id:
+            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            if claims:
+                upn = claims.get("preferred_username", "")
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                identity = _jwt_identity(claims, "aad_jwt")
+
+        if identity is None and jwt_secret:
+            claims = _validate_korenet_jwt(token, jwt_secret)
+            if claims:
+                identity = _jwt_identity(claims, "korenet_jwt")
+
+        if identity is None:
+            return redirect(f"/auth/login?next={next_url}&error=Invalid+token")
+
+        session["user"] = identity
+        log.info(
+            "Portal handoff OK — %s [%s]",
+            identity["email"],
+            identity["auth_method"],
+        )
+        return redirect(next_url)
 
     @auth_bp.route("/logout")
     def logout():

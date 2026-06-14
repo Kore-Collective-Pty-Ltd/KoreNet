@@ -1,9 +1,9 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/koreoracle
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: "7.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -44,10 +44,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: oracle.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - koreoracle.korenet.cloud
+    - oracle.korenet.cloud
   backend:
     service:
       name: '{{ include "koreoracle.fullname" . }}'
@@ -367,8 +372,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: Omega Ultra Prime Infinity+++
-  edition: Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

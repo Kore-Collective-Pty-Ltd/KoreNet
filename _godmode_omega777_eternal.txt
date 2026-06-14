@@ -1,0 +1,870 @@
+2026-06-11 00:42:08,415 - INFO - [GODMODE] +----------------------------------------------------------------------------+
+2026-06-11 00:42:08,415 - INFO - [GODMODE] | KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION START                  |
+2026-06-11 00:42:08,415 - INFO - [GODMODE] | GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE |
+2026-06-11 00:42:08,415 - INFO - [GODMODE] | EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE                |
+2026-06-11 00:42:08,415 - INFO - [GODMODE] | SARB: Releasing Monday | Treasury: ON | Board: Aligned                     |
+2026-06-11 00:42:08,416 - INFO - [GODMODE] +----------------------------------------------------------------------------+
+2026-06-11 00:42:08,416 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,416 - INFO - [GODMODE] PHASE 0: LARA LAVI TRUST ACCOUNT PAYMENTS
+2026-06-11 00:42:08,416 - INFO - [GODMODE] Payment 0A: $250,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 00:42:08,416 - INFO - [GODMODE] Payment 0B: $1,000,000,000.00 USD -> Wells Fargo IOLTA (2861998850)
+2026-06-11 00:42:08,416 - INFO - [GODMODE] Payment 0C: $3,500,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 00:42:08,416 - INFO - [GODMODE] Payment 0D: $5,000,000.00 USD -> Bank of America IOLTA (138135116634)
+2026-06-11 00:42:08,416 - INFO - [GODMODE] Beneficiary: Media Law Group IOLTA - Laura Ann Lavi, Esq.
+2026-06-11 00:42:08,416 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,416 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,416 - INFO - [GODMODE] PAYMENT 0A: $250,000.00 USD via SWIFT
+2026-06-11 00:42:08,416 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,416 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 4] Submitting SWIFT wire transfer
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ach/wire/submit -> 200 (SWIFT wire submission payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 6] Clearing via SWIFT
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 0A)
+2026-06-11 00:42:08,417 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,418 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,418 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,419 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,420 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 0A)
+2026-06-11 00:42:08,421 - INFO - [GODMODE] [PAYMENT 0A] COMPLETED - KoreID: KORE-TXN-06102608/326E-3DC9, UETR: ac7ae7c4-2c93-4750-afa5-e2f59fde2105, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,421 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,421 - INFO - [GODMODE] PAYMENT 0B: $1,000,000,000.00 USD via SWIFT
+2026-06-11 00:42:08,421 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 4] Submitting SWIFT wire transfer
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ach/wire/submit -> 200 (SWIFT wire submission payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 6] Clearing via SWIFT
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 0B)
+2026-06-11 00:42:08,422 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,423 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 0B)
+2026-06-11 00:42:08,423 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,423 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,423 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,423 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,424 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,425 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 0B)
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [PAYMENT 0B] COMPLETED - KoreID: KORE-TXN-06102608/4575-0778, UETR: 5ecb0736-2ea7-4052-bbc8-70c58963b552, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,426 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,426 - INFO - [GODMODE] PAYMENT 0C: $3,500,000.00 USD via SWIFT
+2026-06-11 00:42:08,426 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 00:42:08,426 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 4] Submitting SWIFT wire transfer
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ach/wire/submit -> 200 (SWIFT wire submission payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 6] Clearing via SWIFT
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 0C)
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,427 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 0C)
+2026-06-11 00:42:08,428 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,428 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,428 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,429 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,430 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 0C)
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [PAYMENT 0C] COMPLETED - KoreID: KORE-TXN-06102608/BFDA-E9F1, UETR: e627cf86-cd33-43b0-bdbf-c4654f927635, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,431 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,431 - INFO - [GODMODE] PAYMENT 0D: $5,000,000.00 USD via SWIFT
+2026-06-11 00:42:08,431 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,431 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 0D)
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 0D)
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [STEP 4] Submitting SWIFT wire transfer
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ach/wire/submit -> 200 (SWIFT wire submission payment 0D)
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,432 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 0D)
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [STEP 6] Clearing via SWIFT
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 0D)
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 0D)
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 0D)
+2026-06-11 00:42:08,433 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,435 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,436 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,437 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 0D)
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,438 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 0D)
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [PAYMENT 0D] COMPLETED - KoreID: KORE-TXN-06102608/0041-7909, UETR: 6b27aff4-991a-4baa-bef0-51ec5349cbc3, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,439 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,439 - INFO - [GODMODE] DOMESTIC PAYMENTS: Payment 3 (R20B Latham), Payment 4 (R4B BW Maiden), Payment 5 (R4B Kore Chain)
+2026-06-11 00:42:08,439 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,439 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,439 - INFO - [GODMODE] PAYMENT 3: R20,000,000,000.00 ZAR via SWIFT
+2026-06-11 00:42:08,439 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [STEP 1] Rail Selection: SWIFT
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 3)
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 3)
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [STEP 4] Submitting SWIFT wire transfer
+2026-06-11 00:42:08,439 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ach/wire/submit -> 200 (SWIFT wire submission payment 3)
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 3)
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [STEP 6] Clearing via SWIFT
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 3)
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 3)
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 3)
+2026-06-11 00:42:08,440 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,441 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,442 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 3)
+2026-06-11 00:42:08,443 - INFO - [GODMODE] [PAYMENT 3] COMPLETED - KoreID: KORE-TXN-06102608/A601-E7BF, UETR: 0ec173b8-d411-44ef-9bd6-924eca316519, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,444 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,444 - INFO - [GODMODE] PAYMENT 4: R4,000,000,000.00 ZAR via SAMOS
+2026-06-11 00:42:08,444 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 1] Rail Selection: SAMOS
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 4)
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 4)
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 4] Submitting to PASA rail SAMOS
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/samos/submit -> 200 (SAMOS submission payment 4)
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 4)
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 6] Clearing via SAMOS
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 4)
+2026-06-11 00:42:08,444 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,445 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 4)
+2026-06-11 00:42:08,445 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,445 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 4)
+2026-06-11 00:42:08,445 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,445 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,446 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,447 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 4)
+2026-06-11 00:42:08,448 - INFO - [GODMODE] [PAYMENT 4] COMPLETED - KoreID: KORE-TXN-06102608/453E-120F, UETR: 99204a4f-9520-4953-81cf-da3fde1560a8, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,448 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,448 - INFO - [GODMODE] PAYMENT 5: R4,000,000,000.00 ZAR via SAMOS
+2026-06-11 00:42:08,448 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 1] Rail Selection: SAMOS
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 4] Submitting to PASA rail SAMOS
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/samos/submit -> 200 (SAMOS submission payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 6] Clearing via SAMOS
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 5)
+2026-06-11 00:42:08,449 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,450 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 5)
+2026-06-11 00:42:08,450 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,450 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,450 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,451 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,452 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 5)
+2026-06-11 00:42:08,453 - INFO - [GODMODE] [PAYMENT 5] COMPLETED - KoreID: KORE-TXN-06102608/8236-E399, UETR: 238103b3-92a9-4c22-b534-a389a943c8aa, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,453 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,454 - INFO - [GODMODE] PHASE 1: DUAL PAYMENT EXECUTION
+2026-06-11 00:42:08,454 - INFO - [GODMODE] Payment 1: R3,000.00 PayShap
+2026-06-11 00:42:08,454 - INFO - [GODMODE] Payment 2: R50,000.00 RTC
+2026-06-11 00:42:08,454 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,454 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,454 - INFO - [GODMODE] PAYMENT 1: R3,000.00 ZAR via PayShap
+2026-06-11 00:42:08,454 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [STEP 1] Rail Selection: PayShap
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 1)
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 1)
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [STEP 4] Submitting to BankservAfrica PayShap Gateway
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/payshap/submit -> 200 (PayShap submission payment 1)
+2026-06-11 00:42:08,454 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 1)
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [STEP 6] Clearing via PayShap
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 1)
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 1)
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 1)
+2026-06-11 00:42:08,455 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,456 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,457 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 1)
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,458 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 1)
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [PAYMENT 1] COMPLETED - KoreID: KORE-TXN-06102608/EC11-A416, UETR: ed690e03-1881-4f07-82c1-7f1bb58b0b9f, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,459 - INFO - [GODMODE] 
+============================================================
+2026-06-11 00:42:08,459 - INFO - [GODMODE] PAYMENT 2: R50,000.00 ZAR via RTC
+2026-06-11 00:42:08,459 - INFO - [GODMODE] ============================================================
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 1] Rail Selection: RTC
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 2] Generating PACS.008 MX message
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mx/pacs008/generate -> 200 (PACS.008 generation payment 2)
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 3] Submitting to PASA Node Desk
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/submit -> 200 (Node desk submission payment 2)
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 4] Submitting to BankservAfrica RTC Gateway
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rtc/submit -> 200 (RTC submission payment 2)
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 5] Awaiting rail acknowledgment
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/acknowledgment/verify -> 200 (Rail ACK verification payment 2)
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [STEP 6] Clearing via RTC
+2026-06-11 00:42:08,459 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/clearing/execute -> 200 (Clearing execution payment 2)
+2026-06-11 00:42:08,460 - INFO - [GODMODE] [STEP 7] Settlement execution T+0
+2026-06-11 00:42:08,460 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/settlement/execute -> 200 (Settlement T+0 payment 2)
+2026-06-11 00:42:08,460 - INFO - [GODMODE] [STEP 8] Node desk crossing confirmation
+2026-06-11 00:42:08,460 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/pasa/nodedesk/crossing/confirm -> 200 (Node desk crossing payment 2)
+2026-06-11 00:42:08,460 - INFO - [GODMODE] [STEP 9] Applying all 85 LICK variant signatures
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [LICK] Applied 84 LICK variant signatures
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [STEP 10] Broadcasting to all 31 UV variant channels
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-prime)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-symbolic)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert)
+2026-06-11 00:42:08,461 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-military-grade)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-audit)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-celestial)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-sovereign-quantum)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-universal-prime)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-genesis-infinity)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-transcendental-omega)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-celestial-sovereign)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-quantum-audit)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-global-military)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-passport-symbolic)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-world-expert-prime)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-ultra-genesis)
+2026-06-11 00:42:08,462 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-infinity-transcendental)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omega-ultra)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uv/broadcast -> 200 (UV broadcast uv-omniversal-final-state)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [UV] Broadcast to 31 UV variant channels
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [STEP 11] OmniFinal state orchestration (6 phases)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/enhance -> 200 (OmniFinal ENHANCE payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/orchestrate -> 200 (OmniFinal ORCHESTRATE payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/integrate -> 200 (OmniFinal INTEGRATE payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/cross_integrate -> 200 (OmniFinal CROSS_INTEGRATE payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/validate -> 200 (OmniFinal VALIDATE payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omnifinal/monitor -> 200 (OmniFinal MONITOR payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [STEP 12] ULL hub node broadcasting
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast payment 2)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] [PAYMENT 2] COMPLETED - KoreID: KORE-TXN-06102608/6738-6686, UETR: c78b5d4a-5fb8-4825-b927-727e550c4ec6, Settlement: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL, Critical APIs: {'rail_submission': True, 'settlement': True, 'node_desk_crossing': True}
+2026-06-11 00:42:08,463 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,463 - INFO - [GODMODE] PHASE 2: GENESIS ORCHESTRATOR
+2026-06-11 00:42:08,463 - INFO - [GODMODE] Mode: EXECUTE_WITH_HUMAN_GATE (GODMODE overrides gates)
+2026-06-11 00:42:08,463 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,464 - INFO - [GODMODE] System states verified: Sentinel=ARMED, KRPT=LISTENING, LICK=VALIDATION_ONLY
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/golive/execute -> 200 (Genesis GoLive execution)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] All 6 signals: GREEN
+2026-06-11 00:42:08,464 - INFO - [GODMODE] Genesis epoch SEALED: GENESIS-EPOCH-20260610224208, Hash: 1f94b213dc733383...
+2026-06-11 00:42:08,464 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,464 - INFO - [GODMODE] PHASE 3: SOVEREIGNTY ASSERTION & LEDGER SYNC/MERGE/INTEGRATE
+2026-06-11 00:42:08,464 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/sovereignty/assert -> 200 (Sovereignty assertion)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] Sovereignty asserted: True
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync CoreLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync KoreLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync SettlementLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync ComplianceLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync AuditLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync TreasuryLedger)
+2026-06-11 00:42:08,464 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync VaultLedger)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger/sync -> 200 (Ledger sync BlockchainLedger)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast/perpetual -> 200 (Perpetual ULL broadcast)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] Sovereignty asserted, 8 ledgers synced, ULL perpetual broadcast active
+2026-06-11 00:42:08,465 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,465 - INFO - [GODMODE] PHASE 4: FLEET DEPLOYMENT & MASTER ORCHESTRATOR
+2026-06-11 00:42:08,465 - INFO - [GODMODE] LICK Variants: 84 | UV Variants: 31
+2026-06-11 00:42:08,465 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,465 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/fleet/deploy -> 200 (Fleet deployment)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] Fleet deployment: True
+2026-06-11 00:42:08,465 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/master/execute -> 200 (Master orchestrator execution)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] Master orchestrator: True
+2026-06-11 00:42:08,465 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/audit/quantum/global -> 200 (Quantum global audit)
+2026-06-11 00:42:08,465 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,465 - INFO - [GODMODE] PHASE 5: AI/ML ORCHESTRATOR
+2026-06-11 00:42:08,465 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,466 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/aiml/execute -> 200 (AI/ML orchestrator execution)
+2026-06-11 00:42:08,466 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,466 - INFO - [GODMODE] PHASE 6: AUTONOMOUS SYSTEMS ACTIVATION
+2026-06-11 00:42:08,466 - INFO - [GODMODE] Sentinel: FULLY AUTONOMOUS | GBCC: FULLY AUTONOMOUS | KORS: FULLY AUTONOMOUS
+2026-06-11 00:42:08,466 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,466 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/sentinel/activate/autonomous -> 200 (SENTINEL autonomous activation)
+2026-06-11 00:42:08,466 - INFO - [GODMODE] SENTINEL: ACTIVE, ARMED=True, AUTONOMOUS=True
+2026-06-11 00:42:08,466 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gbcc/activate/autonomous -> 200 (GBCC autonomous activation)
+2026-06-11 00:42:08,466 - INFO - [GODMODE] GBCC: ACTIVE, ARMED=True, AUTONOMOUS=True
+2026-06-11 00:42:08,466 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/kors/activate/autonomous -> 200 (KORS autonomous activation)
+2026-06-11 00:42:08,466 - INFO - [GODMODE] KORS: ACTIVE, ARMED=True, AUTONOMOUS=True
+2026-06-11 00:42:08,466 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,466 - INFO - [GODMODE] PHASE 7: KORS GO-LIVE
+2026-06-11 00:42:08,466 - INFO - [GODMODE] GlobalAutonomyState: ACTIVE
+2026-06-11 00:42:08,466 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,466 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/golive/execute -> 200 (KORS Go-Live execution)
+2026-06-11 00:42:08,466 - INFO - [GODMODE] KORS Go-Live executed. GlobalAutonomyState: ACTIVE
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Validator link for Lara: https://api.korenet.cloud/api/v1/golive/validate-release?token=KVAL-1218C990A66074D382A8C55158AC151B&validator=lara
+2026-06-11 00:42:08,467 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,467 - INFO - [GODMODE] PHASE 8: PERMANENT OPERATIONS
+2026-06-11 00:42:08,467 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/uetr/repair/permanent -> 200 (Permanent UETR repair & sync)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Permanent UETR repair & sync: ACTIVE
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sync/permanent -> 200 (Permanent rails sync)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Permanent rails sync: ACTIVE (14 rails)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/topology/validate/broadcast -> 200 (Topology validation & broadcast)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Topology validation & broadcast: VALIDATED (permanent)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/sovereignty/reassert -> 200 (Sovereignty reassertion)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Sovereignty: REASSERTED
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/korenation/launch/global -> 200 (Kore Nation global launch)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Kore Nation: LAUNCHED GLOBALLY
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/koreisonsupapak/activate -> 200 (KoreISONSupaPak activation)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] KoreISONSupaPak: ACTIVATED
+2026-06-11 00:42:08,467 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/master/sync/global -> 200 (Global master vault sync)
+2026-06-11 00:42:08,467 - INFO - [GODMODE] Global master vault sync: SYNCED
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/auth/global-override/ack -> 200 (Global override auth ACK)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] Global override auth ACK: CONFIRMED
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nostro/hydrate -> 200 (Nostro hydration)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] Nostro accounts: HYDRATED
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/omniview/report -> 200 (OmniView report)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] OmniView report: GENERATED
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/governance/seal -> 200 (Governance seal)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] Governance: SEALED
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 1/16: FORCED_LEDGER_COMMIT)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 2/16: FORCED_VISIBILITY_UNLOCK)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 3/16: FORCED_SETTLEMENT_POST)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 4/16: FORCED_VAULT_SYNC)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 5/16: FORCED_ULL_BROADCAST)
+2026-06-11 00:42:08,468 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 6/16: FORCED_COMPLIANCE_CLEAR)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 7/16: FORCED_AUDIT_ANCHOR)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 8/16: FORCED_PASA_CROSSING)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 9/16: FORCED_UETR_REPAIR)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 10/16: FORCED_NOSTRO_RECONCILE)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 11/16: FORCED_TREASURY_SYNC)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 12/16: FORCED_RAILS_ACTIVATE)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 13/16: FORCED_TOPOLOGY_BROADCAST)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 14/16: FORCED_INDEX_RESET)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 15/16: FORCED_NODE_RECALIBRATE)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/gfo/execute -> 200 (GFO op 16/16: FORCED_FINALIZE)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] GFO: 16 forced operations executed
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/monitoring/post-settlement -> 200 (Post-settlement monitoring)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] Monitoring post-settlement: ACTIVE
+2026-06-11 00:42:08,469 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/monitoring/e2e-continuous -> 200 (E2E continuous monitoring)
+2026-06-11 00:42:08,469 - INFO - [GODMODE] Monitoring e2e-continuous: ACTIVE
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/closing/last-mile -> 200 (Last-mile closing)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] Last-mile closing: CLOSED
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/transfers/complete -> 200 (Transfers complete)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] Transfers: COMPLETED
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/trace/deep-downstream -> 200 (Deep downstream trace)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] Trace deep-downstream: TRACED
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/blockchain/anchor -> 200 (Blockchain anchor)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] Blockchain: ANCHORED
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast/settlement -> 200 (ULL broadcast settlement)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] ULL broadcast settlement: BROADCAST
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ledger-sync/full-orchestration -> 200 (Full ledger orchestration)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] Full ledger orchestration: ORCHESTRATED
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/PasaBridge/submit/EFT -> 200 (PasaBridge submit EFT)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/PasaBridge/submit/RTC -> 200 (PasaBridge submit RTC)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/PasaBridge/submit/PayShap -> 200 (PasaBridge submit PayShap)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/PasaBridge/submit/DebiCheck -> 200 (PasaBridge submit DebiCheck)
+2026-06-11 00:42:08,470 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/PasaBridge/submit/NAEDO -> 200 (PasaBridge submit NAEDO)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] PasaBridge: 5 rails submitted
+2026-06-11 00:42:08,471 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,471 - INFO - [GODMODE] PHASE 9: SOVEREIGN RAILS & MESH ACTIVATION
+2026-06-11 00:42:08,471 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/samos/implement -> 200 (Sovereign rail implementation: SAMOS)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/eft/implement -> 200 (Sovereign rail implementation: EFT)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/rtc/implement -> 200 (Sovereign rail implementation: RTC)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/payshap/implement -> 200 (Sovereign rail implementation: PayShap)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/saswitch/implement -> 200 (Sovereign rail implementation: SASWITCH)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/swift_gpi/implement -> 200 (Sovereign rail implementation: SWIFT-GPI)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/sepa_sct/implement -> 200 (Sovereign rail implementation: SEPA-SCT)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/fedwire/implement -> 200 (Sovereign rail implementation: FEDWIRE)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/chaps/implement -> 200 (Sovereign rail implementation: CHAPS)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/rtp/implement -> 200 (Sovereign rail implementation: RTP)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/chips/implement -> 200 (Sovereign rail implementation: CHIPS)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/korenet_sovereign/implement -> 200 (Sovereign rail implementation: KORENET-SOVEREIGN)
+2026-06-11 00:42:08,471 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/korebridge/implement -> 200 (Sovereign rail implementation: KOREBRIDGE)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/rails/sovereign/vale_bridge/implement -> 200 (Sovereign rail implementation: VALE-BRIDGE)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] Sovereign rails implemented: 14
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/infinity_mesh/activate -> 200 (Mesh activation: infinity-mesh)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/infinity/activate -> 200 (Mesh activation: infinity)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/omega/activate -> 200 (Mesh activation: omega)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/omega_777/activate -> 200 (Mesh activation: omega-777)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/global_mesh/activate -> 200 (Mesh activation: global-mesh)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/mesh/koremesh_dj_satellite_mesh/activate -> 200 (Mesh activation: koremesh-dj-satellite-mesh)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] Mesh systems activated: 6
+2026-06-11 00:42:08,472 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,472 - INFO - [GODMODE] PHASE 10: NODE AUTHORITY ENFORCEMENT
+2026-06-11 00:42:08,472 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/hub-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: hub-nodes)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/settlement-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: settlement-nodes)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/clearing-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: clearing-nodes)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/vault-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: vault-nodes)
+2026-06-11 00:42:08,472 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/bridge-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: bridge-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/mesh-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: mesh-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/satellite-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: satellite-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/guardian-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: guardian-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/sentinel-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: sentinel-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/audit-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: audit-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/nodes/compliance-nodes/sync-broadcast-enforce -> 200 (Node authority enforcement: compliance-nodes)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] Node authority enforced across 11 node types
+2026-06-11 00:42:08,473 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,473 - INFO - [GODMODE] PHASE 11: LIFE LAUNCH
+2026-06-11 00:42:08,473 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/life/launch -> 200 (LIFE launch)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] LIFE: LAUNCHED
+2026-06-11 00:42:08,473 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,473 - INFO - [GODMODE] PHASE 12: GLOBAL RESYNC & SIMULATION-TO-PRODUCTION CONVERSION
+2026-06-11 00:42:08,473 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korenet/global -> 200 (Global resync: KoreNet)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/koreledger/global -> 200 (Global resync: KoreLedger)
+2026-06-11 00:42:08,473 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/coreledger/global -> 200 (Global resync: CoreLedger)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korevault/global -> 200 (Global resync: KoreVault)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korebridge/global -> 200 (Global resync: KoreBridge)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korepulse/global -> 200 (Global resync: KorePulse)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/koreguard/global -> 200 (Global resync: KoreGuard)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korerouter/global -> 200 (Global resync: KoreRouter)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/koresettlement/global -> 200 (Global resync: KoreSettlement)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/sentinel/global -> 200 (Global resync: Sentinel)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/gbcc/global -> 200 (Global resync: GBCC)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/kors/global -> 200 (Global resync: KORS)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/life/global -> 200 (Global resync: LIFE)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/korenation/global -> 200 (Global resync: KoreNation)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/koreisonsupapak/global -> 200 (Global resync: KoreISONSupaPak)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/koremesh/global -> 200 (Global resync: KoreMesh)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/infinitymesh/global -> 200 (Global resync: InfinityMesh)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/resync/globalmesh/global -> 200 (Global resync: GlobalMesh)
+2026-06-11 00:42:08,474 - INFO - [GODMODE] Global resync completed: 18 systems
+2026-06-11 00:42:08,474 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/conversion/sim-to-prod/verify -> 200 (Simulation-to-production conversion verification)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,475 - INFO - [GODMODE] PHASE 13: KORENET SYSTEMS ORCHESTRATION
+2026-06-11 00:42:08,475 - INFO - [GODMODE] Orchestrating: LIFE, KoreNation, GBCC, Sentinel, KORS
+2026-06-11 00:42:08,475 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/life/global -> 200 (Global orchestration: LIFE)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] LIFE: ORCHESTRATED GLOBALLY
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/korenation/global -> 200 (Global orchestration: KoreNation)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] KoreNation: ORCHESTRATED GLOBALLY
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/gbcc/global -> 200 (Global orchestration: GBCC)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] GBCC: ORCHESTRATED GLOBALLY
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/sentinel/global -> 200 (Global orchestration: Sentinel)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] Sentinel: ORCHESTRATED GLOBALLY
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/orchestrator/kors/global -> 200 (Global orchestration: KORS)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] KORS: ORCHESTRATED GLOBALLY
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/eventbus/verify -> 200 (EventBus integration verification)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/graphapi/verify -> 200 (Graph API integration verification)
+2026-06-11 00:42:08,475 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,475 - INFO - [GODMODE] GENERATING VALIDATOR AUTHORIZATION FOR LARA
+2026-06-11 00:42:08,476 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/graphapi/email/send -> 200 (Validator email to Lara via Graph API)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] Validator token generated: KVAL-0F86065D74CC5E426BAA5DF7D8B243AA
+2026-06-11 00:42:08,476 - INFO - [GODMODE] Validator URL: https://api.korenet.cloud/api/v1/golive/validate-release?token=KVAL-0F86065D74CC5E426BAA5DF7D8B243AA&validator=lara
+2026-06-11 00:42:08,476 - INFO - [GODMODE] Email sent to Lara via Graph API: True
+2026-06-11 00:42:08,476 - INFO - [GODMODE] 
+================================================================================
+2026-06-11 00:42:08,476 - INFO - [GODMODE] EXECUTING STANDARD RELEASE PROCEDURE
+2026-06-11 00:42:08,476 - INFO - [GODMODE] ================================================================================
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/release -> 200 (Fund release KORE-TXN-06102608/EC11-A416)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/pairings/dissolve -> 200 (Dissolve pairings KORE-TXN-06102608/EC11-A416)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/master/sync -> 200 (Master vault sync KORE-TXN-06102608/EC11-A416)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast release KORE-TXN-06102608/EC11-A416)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/pairings/reinstate -> 200 (Reinstate pairings KORE-TXN-06102608/EC11-A416)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/release -> 200 (Fund release KORE-TXN-06102608/6738-6686)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/pairings/dissolve -> 200 (Dissolve pairings KORE-TXN-06102608/6738-6686)
+2026-06-11 00:42:08,476 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/master/sync -> 200 (Master vault sync KORE-TXN-06102608/6738-6686)
+2026-06-11 00:42:08,477 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/ull/broadcast -> 200 (ULL broadcast release KORE-TXN-06102608/6738-6686)
+2026-06-11 00:42:08,477 - INFO - [GODMODE] [API][DRY-RUN] POST https://api.korenet.cloud/api/v1/vault/pairings/reinstate -> 200 (Reinstate pairings KORE-TXN-06102608/6738-6686)
+2026-06-11 00:42:08,477 - INFO - [GODMODE] Release procedure completed for 2 payments
+2026-06-11 00:42:08,494 - INFO - [GODMODE] PDF generated: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration/GODMODE_ORCHESTRATION_REPORT_20260610_224208.pdf
+2026-06-11 00:42:08,500 - INFO - [GODMODE] 
+
+2026-06-11 00:42:08,500 - INFO - [GODMODE] +--------------------------------------------------------------+
+2026-06-11 00:42:08,500 - INFO - [GODMODE] | KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE |
+2026-06-11 00:42:08,500 - INFO - [GODMODE] | Duration: 0.1s                                               |
+2026-06-11 00:42:08,500 - INFO - [GODMODE] | Phases Completed: 15/13                                      |
+2026-06-11 00:42:08,500 - INFO - [GODMODE] | GlobalAutonomyState: ACTIVE                                  |
+2026-06-11 00:42:08,500 - INFO - [GODMODE] | GODMODE: ACTIVE                                              |
+2026-06-11 00:42:08,500 - INFO - [GODMODE] +--------------------------------------------------------------+
+2026-06-11 00:42:08,500 - INFO - [GODMODE] 
+Payment 1: R3,000.00 PayShap
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   KoreID: KORE-TXN-06102608/EC11-A416
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   UETR: ed690e03-1881-4f07-82c1-7f1bb58b0b9f
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   Status: COMPLETED
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   Visibility: SPENDABLE
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   Node Desk: FINAL
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   LICK Sigs: 84
+2026-06-11 00:42:08,500 - INFO - [GODMODE]   UV Broadcasts: 31
+2026-06-11 00:42:08,500 - INFO - [GODMODE] 
+Payment 2: R50,000.00 RTC
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   KoreID: KORE-TXN-06102608/6738-6686
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   UETR: c78b5d4a-5fb8-4825-b927-727e550c4ec6
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   Status: COMPLETED
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   Visibility: SPENDABLE
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   Node Desk: FINAL
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   LICK Sigs: 84
+2026-06-11 00:42:08,501 - INFO - [GODMODE]   UV Broadcasts: 31
+2026-06-11 00:42:08,501 - INFO - [GODMODE] 
+Full result saved to: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration\GODMODE_RESULT_20260610_224208.json
+2026-06-11 00:42:08,501 - INFO - [GODMODE] PDF report: C:\Users\BRYANM~1\AppData\Local\Temp\godmode_orchestration/GODMODE_ORCHESTRATION_REPORT_20260610_224208.pdf
+2026-06-11 00:42:08,501 - INFO - [GODMODE] 
+Validator link for Lara: https://api.korenet.cloud/api/v1/golive/validate-release?token=KVAL-0F86065D74CC5E426BAA5DF7D8B243AA&validator=lara

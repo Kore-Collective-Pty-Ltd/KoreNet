@@ -649,7 +649,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, toAddress);
+            var result = await TryExecuteUsdtErc20PayoutAsync(amount, toAddress);
 
             if (!result.Success)
             {
@@ -761,8 +761,21 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers)
+        public async Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers) =>
+            await ProcessLickExtractionAsync(new LickExtractionCommand
+            {
+                VaultId = vaultId,
+                Amount = amount,
+                ExtractionType = extractionType,
+                Signers = signers ?? Array.Empty<string>()
+            });
+
+        public async Task<TransferResult> ProcessLickExtractionAsync(LickExtractionCommand command)
         {
+            var vaultId = command.VaultId;
+            var amount = command.Amount;
+            var extractionType = command.ExtractionType;
+            var signers = command.Signers ?? Array.Empty<string>();
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
@@ -787,18 +800,254 @@ namespace KoreNet.API.Handlers
                     extractionType,
                     extractionResult,
                     signers,
+                    command.Asset,
+                    command.DestinationAddress,
+                    command.DestinationLabel,
+                    command.WhitelistProofId,
+                    command.CorrelationId,
                     timestamp = DateTime.UtcNow
                 });
+
+                string? blockchainTxId = null;
+                string? externalAddress = null;
+
+                if (ShouldExecuteUsdtWalletPayout(command))
+                {
+                    var payout = await TryExecuteUsdtErc20PayoutAsync(amount, command.DestinationAddress!);
+                    if (!payout.Success)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = payout.Error; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("LickExtractionWalletPayoutFailed", new
+                        {
+                            transferId,
+                            vaultId,
+                            amount,
+                            destinationAddress = command.DestinationAddress,
+                            error = payout.Error,
+                            correlationId = command.CorrelationId
+                        });
+                        return new TransferResult { Success = false, Error = payout.Error, TransferId = transferId, ExtractionResult = extractionResult };
+                    }
+
+                    blockchainTxId = payout.TransactionId;
+                    externalAddress = command.DestinationAddress;
+
+                    await _auditTrail.LogAsync("LickExtractionWalletPayoutCompleted", new
+                    {
+                        transferId,
+                        vaultId,
+                        amount,
+                        destinationAddress = command.DestinationAddress,
+                        destinationLabel = command.DestinationLabel,
+                        blockchainTxId,
+                        correlationId = command.CorrelationId
+                    });
+                }
 
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
-                return new TransferResult { Success = true, TransferId = transferId, ExtractionResult = extractionResult };
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    ExtractionResult = extractionResult,
+                    BlockchainTxId = blockchainTxId ?? string.Empty,
+                    ExternalAddress = externalAddress ?? string.Empty,
+                    Message = blockchainTxId != null ? "LICK extraction with ERC20 wallet payout completed" : "LICK extraction completed"
+                };
             }
             catch (Exception ex)
             {
                 throw;
             }
+        }
+
+        private static bool ShouldExecuteUsdtWalletPayout(LickExtractionCommand command) =>
+            string.Equals(command.Asset, "USDT", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(command.DestinationAddress)
+            && command.DestinationAddress.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            && command.DestinationAddress.Length == 42
+            && command.Amount > 0;
+
+        public async Task<TransferResult> ProcessFundTreasuryFromVaultAsync(FundTreasuryFromVaultCommand command)
+        {
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var vaultId = command.VaultId;
+            var amount = command.Amount;
+            var signers = command.Signers ?? Array.Empty<string>();
+            var asset = string.IsNullOrWhiteSpace(command.Asset) ? "USDT" : command.Asset;
+
+            try
+            {
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
+
+                if (!command.ApprovedExecution
+                    || !signers.Contains("bryan-maiden")
+                    || !signers.Contains("general-benjii"))
+                {
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Approved execution with required signers is mandatory");
+                }
+
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(vaultId, signers, 2);
+                if (!isValidSig)
+                {
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Invalid signatures");
+                }
+
+                if (amount <= 0)
+                {
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Amount must be greater than zero");
+                }
+
+                var vaultBalance = await _vaultHandler.GetBalanceAsync(vaultId);
+                if (vaultBalance < amount)
+                {
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount,
+                        $"Vault balance {vaultBalance} is insufficient for transfer amount {amount}");
+                }
+
+                var fundingDestination = ResolveWhitelistedFundingAddress(
+                    command.DestinationAddress ?? command.TreasuryAddress);
+                if (string.IsNullOrWhiteSpace(fundingDestination)
+                    || !fundingDestination.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    || fundingDestination.Length != 42)
+                {
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, "Whitelisted USDT funding address is not configured");
+                }
+
+                await _vaultHandler.UpdateBalanceAsync(vaultId, -amount);
+                var vaultCreditedBack = false;
+
+                try
+                {
+                    var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+
+                    var payout = await ExecuteOvexVaultFundingAsync(amount, fundingDestination, vaultId, asset);
+                    if (!payout.Success)
+                    {
+                        await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
+                        vaultCreditedBack = true;
+                        return await FailFundTreasuryAsync(transferId, vaultId, amount, payout.Error ?? "Treasury funding payout failed");
+                    }
+
+                    await _auditTrail.LogAsync("FundTreasuryFromVaultCompleted", new
+                    {
+                        transferId,
+                        vaultId,
+                        amount,
+                        asset,
+                        destinationAddress = fundingDestination,
+                        fundingProvider = "ovex",
+                        payoutRoute = payout.Network,
+                        extractionResult,
+                        blockchainTxId = payout.TransactionId,
+                        correlationId = command.CorrelationId,
+                        signers,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    return new TransferResult
+                    {
+                        Success = true,
+                        TransferId = transferId,
+                        BlockchainTxId = payout.TransactionId,
+                        ExternalAddress = fundingDestination,
+                        ExtractionResult = extractionResult,
+                        Message = "Vault funded whitelisted wallet via OVEX"
+                    };
+                }
+                catch (Exception ex)
+                {
+                    if (!vaultCreditedBack)
+                    {
+                        await _vaultHandler.UpdateBalanceAsync(vaultId, amount);
+                    }
+
+                    return await FailFundTreasuryAsync(transferId, vaultId, amount, ex.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FundTreasuryFromVaultError", new { transferId, vaultId, amount, error = ex.Message });
+                throw;
+            }
+        }
+
+        private string? ResolveWhitelistedFundingAddress(string? requestedAddress)
+        {
+            if (!string.IsNullOrWhiteSpace(requestedAddress))
+            {
+                return requestedAddress.Trim();
+            }
+
+            return _configuration["Treasury:WhitelistedUsdtFundingAddress"]
+                ?? _configuration["LickExtraction:DefaultDestinationAddress"]
+                ?? _configuration["Blockchain:Ovex:DefaultFundingAddress"];
+        }
+
+        private async Task<BlockchainTransactionResult> ExecuteOvexVaultFundingAsync(
+            double amount,
+            string destinationAddress,
+            string vaultId,
+            string asset)
+        {
+            var ovex = await _blockchainService.CreateOvexErc20TransferAsync(asset, amount, destinationAddress);
+            if (ovex.Success)
+            {
+                return ovex;
+            }
+
+            await _auditTrail.LogAsync("FundTreasuryOvexAttemptFailed", new
+            {
+                vaultId,
+                amount,
+                destinationAddress,
+                fundingProvider = "ovex",
+                error = ovex.Error
+            });
+
+            return ovex;
+        }
+
+        private async Task<TransferResult> FailFundTreasuryAsync(string transferId, string vaultId, double amount, string error)
+        {
+            { var __ts = await GetStatusAsync(transferId) ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = error; await SaveStatusAsync(__ts); }
+            await _auditTrail.LogAsync("FundTreasuryFromVaultFailed", new { transferId, vaultId, amount, error });
+            return new TransferResult { Success = false, Error = error, TransferId = transferId };
+        }
+
+        private async Task<BlockchainTransactionResult> TryExecuteUsdtErc20PayoutAsync(double amount, string toAddress)
+        {
+            var ovex = await _blockchainService.CreateOvexErc20TransferAsync("USDT", amount, toAddress);
+            if (ovex.Success)
+            {
+                return ovex;
+            }
+
+            await _auditTrail.LogAsync("UsdtErc20OvexPayoutAttemptFailed", new
+            {
+                amount,
+                toAddress,
+                ovexError = ovex.Error,
+                timestamp = DateTime.UtcNow
+            });
+
+            var direct = await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, toAddress);
+            if (direct.Success)
+            {
+                return direct;
+            }
+
+            return new BlockchainTransactionResult
+            {
+                Success = false,
+                Error = $"OVEX payout failed: {ovex.Error}; Direct payout failed: {direct.Error}",
+                TransactionId = string.Empty
+            };
         }
 
         public async Task<TransferStatus> GetTransferStatusAsync(string transferId)

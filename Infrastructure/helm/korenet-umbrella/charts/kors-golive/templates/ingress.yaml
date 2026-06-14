@@ -40,7 +40,7 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ include "kors-golive.fullname" $ }}
+                name: {{ default (include "kors-golive.fullname" $) $.Values.ingress.backendServiceName }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}

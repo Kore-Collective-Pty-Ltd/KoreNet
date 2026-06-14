@@ -43,6 +43,7 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .bofa_connector import BofaConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
@@ -237,12 +238,31 @@ class RailDispatcher:
             "status": wf_connector.connectivity_status,
         }
 
+        # Initialize Bank of America (US)
+        bofa_connector = BofaConnector(rail_type=BankingRailType.FEDWIRE)
+        bofa_connected = bofa_connector.connect(credentials)
+        self._connectors["BOFAUS3NXXX"] = bofa_connector
+        results["BOFAUS3NXXX"] = {
+            "bank": "Bank of America",
+            "connected": bofa_connected,
+            "status": bofa_connector.connectivity_status,
+        }
+
         # Initialize Citibank (US) — PACS.008 only, fail-gated
         citi_connector = CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008)
         citi_creds = {**credentials}
         citi_creds["lick_variants"] = lick_variants
         citi_creds["uv_variants"] = uv_variants
-        citi_connected = citi_connector.connect(citi_creds)
+        try:
+            citi_connected = citi_connector.connect(citi_creds)
+        except ConnectionError as exc:
+            # FAIL-GATE stays on the Citibank rail itself: the rail is marked
+            # disconnected and unusable, but one rail's missing mTLS material
+            # must not abort initialization of every other rail/API surface.
+            logger.critical(
+                "FAIL-GATE [RailDispatcher]: Citibank rail unavailable — %s", exc
+            )
+            citi_connected = False
         self._connectors["CITIUS33XXX"] = citi_connector
         results["CITIUS33XXX"] = {
             "bank": "Citibank N.A.",
@@ -255,7 +275,7 @@ class RailDispatcher:
 
         # Initialize international banks
         for intl_bic, intl_info in INTERNATIONAL_BANK_REGISTRY.items():
-            if intl_bic == "CITIUS33XXX":
+            if intl_bic in ("CITIUS33XXX", "BOFAUS3NXXX"):
                 continue
             intl_connector = InternationalConnector(
                 bank_name=intl_info["name"],
@@ -374,14 +394,7 @@ class RailDispatcher:
                 error_message="Call initialize() before dispatching payments",
             )
 
-        # Find sender connector (try exact match, then 8-char prefix)
-        sender_bic = request.sender_bic
-        if sender_bic not in self._connectors and len(sender_bic) >= 8:
-            prefix = sender_bic[:8]
-            for reg_bic in self._connectors:
-                if reg_bic.startswith(prefix):
-                    sender_bic = reg_bic
-                    break
+        sender_bic = self._resolve_connector_bic(request.sender_bic)
         if sender_bic not in self._connectors:
             return PaymentResponse(
                 kore_id=request.kore_id,
@@ -469,6 +482,7 @@ class RailDispatcher:
         self, sender_bic: str, rail_payment_id: str
     ) -> PaymentResponse:
         """Get payment status from the sender's connector."""
+        sender_bic = self._resolve_connector_bic(sender_bic)
         if sender_bic not in self._connectors:
             return PaymentResponse(
                 status=PaymentStatus.FAILED,
@@ -479,6 +493,7 @@ class RailDispatcher:
 
     def capture_slip(self, sender_bic: str, rail_payment_id: str) -> SlipCapture:
         """Capture bank slip from the sender's connector."""
+        sender_bic = self._resolve_connector_bic(sender_bic)
         if sender_bic not in self._connectors:
             return SlipCapture(
                 slip_type="ERROR",
@@ -487,8 +502,19 @@ class RailDispatcher:
         return self._connectors[sender_bic].capture_slip(rail_payment_id)
 
     def get_connector(self, bic: str) -> Optional[BankingRailConnector]:
-        """Get connector for a specific BIC."""
-        return self._connectors.get(bic)
+        """Get connector for a specific BIC (supports 8/11-char SWIFT forms)."""
+        return self._connectors.get(self._resolve_connector_bic(bic))
+
+    def _resolve_connector_bic(self, bic: str) -> str:
+        """Resolve BIC to a registered connector key with 8/11-char compatibility."""
+        if bic in self._connectors:
+            return bic
+        if len(bic) >= 8:
+            prefix = bic[:8]
+            for reg_bic in self._connectors:
+                if reg_bic.startswith(prefix):
+                    return reg_bic
+        return bic
 
     def get_swift_connector(self) -> Any:
         """Get the shared SWIFT connector instance.
@@ -510,6 +536,35 @@ class RailDispatcher:
     def get_dispatch_history(self) -> List[Dict[str, Any]]:
         """Get dispatch history."""
         return list(self._dispatch_history)
+
+    async def repair_routing_tables(self) -> Dict[str, Any]:
+        """Re-initialise any disconnected connectors and return a repair report.
+
+        Called by SovereignStackUnifiedOrchestrator every cycle to keep routing
+        tables current.  Connectors that are already connected are left
+        untouched.  Returns ``{"repaired": N}`` where N is the count of
+        connectors that were reconnected in this cycle.
+        """
+        repaired = 0
+        failed = []
+        for bic, connector in self._connectors.items():
+            if not connector.connected:
+                try:
+                    reconnected = connector.connect(self._default_credentials)
+                    if reconnected:
+                        repaired += 1
+                        logger.info("Repaired connector %s", bic)
+                    else:
+                        failed.append(bic)
+                        logger.warning("Connector %s reconnect returned False", bic)
+                except Exception as exc:  # noqa: BLE001
+                    failed.append(bic)
+                    logger.warning("Connector %s repair error: %s", bic, exc)
+        return {
+            "repaired": repaired,
+            "failed": failed,
+            "total": len(self._connectors),
+        }
 
     def health_check(self) -> Dict[str, Any]:
         """Full health check across all connectors."""

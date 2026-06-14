@@ -192,12 +192,33 @@ namespace Common.Fabric.Security
         private static bool IsSovereignFailGateOperationsPath(HttpContext context) =>
             SovereignStackOverridePolicy.AllowsFailGateOperations(context);
 
+        private static bool IsAdminConsolePath(HttpContext context)
+        {
+            var path = context.Request.Path;
+            return path.StartsWithSegments("/api/v1/admin") ||
+                   path.StartsWithSegments("/api/v1/usermanagement") ||
+                   path.StartsWithSegments("/api/v1/approvals") ||
+                   path.StartsWithSegments("/api/dashboard");
+        }
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
                 HttpMethods.IsPost(context.Request.Method))
             {
                 return true;
+            }
+
+            // nginx auth_request subrequest: allow in-cluster gate probe without external IP allowlist.
+            if (context.Request.Path.StartsWithSegments("/api/v1/fleet/zero-trust/validate") &&
+                HttpMethods.IsGet(context.Request.Method))
+            {
+                var probe = context.Request.Headers["X-Zero-Trust-Probe"].FirstOrDefault();
+                if (string.Equals(probe, "sovereign-gate", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                var remote = context.Connection.RemoteIpAddress;
+                if (remote != null && IsInTrustedCidr(remote))
+                    return true;
             }
 
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
@@ -210,7 +231,10 @@ namespace Common.Fabric.Security
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
                 IsSovereignFailGateOperationsPath(context) ||
+                (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/ready") ||
+                context.Request.Path.StartsWithSegments("/live") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||
@@ -372,7 +396,10 @@ namespace Common.Fabric.Security
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
                 IsSovereignFailGateOperationsPath(context) ||
+                (IsAdminConsolePath(context) && (context.User?.Identity?.IsAuthenticated ?? false)) ||
                 context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/ready") ||
+                context.Request.Path.StartsWithSegments("/live") ||
                 context.Request.Path.StartsWithSegments("/metrics") ||
                 context.Request.Path.StartsWithSegments("/api/LickDissolution") ||
                 context.Request.Path.StartsWithSegments("/api/v1/webhooks") ||

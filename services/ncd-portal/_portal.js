@@ -166,7 +166,10 @@ async function loadRegistry() {
     if (regBadge) regBadge.textContent = _registryData.length;
     if (kpiNotional) {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
+      var _domCcy = _registryData.length ? (_registryData.reduce(function(acc,m){ var c=m.currency||'USD'; acc[c]=(acc[c]||0)+(parseFloat(m.amount)||0); return acc; }, {}) ) : {};
+      var _topCcy = Object.keys(_domCcy).sort(function(a,b){return _domCcy[b]-_domCcy[a];})[0] || 'USD';
+      var _sym = _getCurrencySymbol(_topCcy);
+      kpiNotional.textContent = total >= 1e9 ? _sym + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? _sym + (total/1e6).toFixed(1) + 'M' : _sym + total.toLocaleString();
     }
     var q = (document.getElementById('registry-search') || {}).value || '';
     _registryFiltered = q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData;
@@ -332,6 +335,10 @@ function filterRegistry(query) {
   if (!_registryData.length) { loadRegistry(); return; }
   var q = query.toLowerCase().trim();
   renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q); }) : _registryData);
+}
+function _getCurrencySymbol(ccy) {
+  var _sym = {'USD':'$','ZAR':'R','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','AUD':'A$','CAD':'C$','CHF':'CHF ','HKD':'HK$','SGD':'S$','AED':'AED ','SAR':'SAR ','NGN':'₦','KES':'KSh ','GHS':'GH₵','ETB':'ETB ','TZS':'TSh ','UGX':'USh ','MAD':'MAD ','EGP':'E£','NAD':'N$','BWP':'P ','MUR':'Rs ','BTC':'₿','ETH':'Ξ','USDT':'USDT ','USDC':'USDC '};
+  return _sym[(ccy||'USD').toUpperCase()] || ((ccy||'USD').toUpperCase() + ' ');
 }
 function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -615,6 +622,9 @@ function buildEditFormHtml(m) {
   html += _editInp('beneficiary_account_number', 'Account Number', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('beneficiary_account_type', 'Account Type', 'text', m);
+  html += _editInp('beneficiary_swift_code', 'Beneficiary SWIFT/BIC', 'text', m);
+  html += '</div><div class="form-row">';
+  html += _editInp('beneficiary_routing_code', 'Beneficiary Routing Code', 'text', m);
   html += _editInp('cis_ref', 'CIS Document Ref', 'text', m);
   html += '</div><div class="form-row">';
   html += _editInp('binance_account_id', 'Binance Account ID', 'text', m);
@@ -742,7 +752,8 @@ async function saveInstrument() {
   var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
     'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
     'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes','cis_ref',
+    'beneficiary_account_type','beneficiary_swift_code','beneficiary_routing_code',
+    'binance_account_id','binance_email','okx_account_id','notes','cis_ref',
     'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address',
     'pof_euroclear_ref','pof_clearstream_ref','pof_account_ref','pof_custody_ref','pof_issuer_lei'];
   var data = { instrument_type: (document.getElementById('edit-instrument_type') || {}).value || orig.instrument_type };
@@ -1181,10 +1192,13 @@ async function updateKPIsOnly() {
     if (regBadge) regBadge.textContent = instruments.length;
     if (kpiNotional) {
       var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
-        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
-        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
-        : '$' + total.toLocaleString();
+      var _domCcy2 = instruments.length ? (instruments.reduce(function(acc,m){ var c=m.currency||'USD'; acc[c]=(acc[c]||0)+(parseFloat(m.amount)||0); return acc; }, {})) : {};
+      var _topCcy2 = Object.keys(_domCcy2).sort(function(a,b){return _domCcy2[b]-_domCcy2[a];})[0] || 'USD';
+      var _sym2 = _getCurrencySymbol(_topCcy2);
+      kpiNotional.textContent = total >= 1e12 ? _sym2 + (total/1e12).toFixed(2) + 'T'
+        : total >= 1e9 ? _sym2 + (total/1e9).toFixed(1) + 'B'
+        : total >= 1e6 ? _sym2 + (total/1e6).toFixed(1) + 'M'
+        : _sym2 + total.toLocaleString();
     }
   } catch(e) { /* silently ignore â€” KPIs stay at 0 */ }
   // Load CRM nostro/vostro summary (best-effort)

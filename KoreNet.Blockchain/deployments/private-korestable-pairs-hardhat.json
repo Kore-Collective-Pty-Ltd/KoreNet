@@ -80,88 +80,88 @@
   ],
   "pairs": [
     {
-      "key": "M0_KORESTABLE_PRIVATE",
-      "symbol": "M0/KUSDv2",
+      "key": "M0_DC_PRIVATE",
+      "symbol": "M0/DC",
       "pair": "0x1F708C24a0D3A740cD47cC0444E9480899f3dA7D",
       "token": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "M1_KORESTABLE_PRIVATE",
-      "symbol": "M1/KUSDv2",
+      "key": "M1_DC_PRIVATE",
+      "symbol": "M1/DC",
       "pair": "0xf41B47c54dEFF12f8fE830A411a09D865eBb120E",
       "token": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "M2_KORESTABLE_PRIVATE",
-      "symbol": "M2/KUSDv2",
+      "key": "M2_DC_PRIVATE",
+      "symbol": "M2/DC",
       "pair": "0x05242D4AC717Cdf38C36AF290F2b0DA99AA82c67",
       "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "M3_KORESTABLE_PRIVATE",
-      "symbol": "M3/KUSDv2",
+      "key": "M3_DC_PRIVATE",
+      "symbol": "M3/DC",
       "pair": "0x1655f30B495586cDC5E1E332844FabF7363b3667",
       "token": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "M4_KORESTABLE_PRIVATE",
-      "symbol": "M4/KUSDv2",
+      "key": "M4_DC_PRIVATE",
+      "symbol": "M4/DC",
       "pair": "0x1E01182454073691d6190FC0F977cB7D646981E1",
       "token": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "USDC_KORESTABLE_PRIVATE",
-      "symbol": "USDC/KUSDv2",
+      "key": "USDC_DC_PRIVATE",
+      "symbol": "USDC/DC",
       "pair": "0x436932D6361Db21CbDf440A39046093a1C12D2B4",
       "token": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "USDT_KORESTABLE_PRIVATE",
-      "symbol": "USDT/KUSDv2",
+      "key": "USDT_DC_PRIVATE",
+      "symbol": "USDT/DC",
       "pair": "0x235B28c74f19083a5CAce20C506513417a90BE29",
       "token": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "TRC20_KORESTABLE_PRIVATE",
-      "symbol": "TRC20/KUSDv2",
+      "key": "TRC20_DC_PRIVATE",
+      "symbol": "TRC20/DC",
       "pair": "0x46A9cF43B44f5CEb06747aF10955A02fD6671783",
       "token": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "BTC_KORESTABLE_PRIVATE",
-      "symbol": "BTC/KUSDv2",
+      "key": "BTC_DC_PRIVATE",
+      "symbol": "BTC/DC",
       "pair": "0x72D1fE35eB1aEb7437eEeCa567A93F67dD76A9dA",
       "token": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "KOREBTC_KORESTABLE_PRIVATE",
-      "symbol": "KoreBTC/KUSDv2",
+      "key": "KOREBTC_DC_PRIVATE",
+      "symbol": "KoreBTC/DC",
       "pair": "0xa8F7C1571e3522ED545F949558eCB7B8e72529B2",
       "token": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "traders": []
     },
     {
-      "key": "XRP_KORESTABLE_PRIVATE",
-      "symbol": "XRP/KUSDv2",
+      "key": "XRP_DC_PRIVATE",
+      "symbol": "XRP/DC",
       "pair": "0x9ace813B1adA8a75DF6518A6d1b50f1A418CdAB7",
       "token": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
       "koreStable": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
@@ -170,7 +170,7 @@
   ],
   "seededPairs": [
     {
-      "key": "M0_KORESTABLE_PRIVATE",
+      "key": "M0_DC_PRIVATE",
       "pair": "0x1F708C24a0D3A740cD47cC0444E9480899f3dA7D",
       "baseToken": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
       "baseSymbol": "M0",
@@ -189,7 +189,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "M1_KORESTABLE_PRIVATE",
+      "key": "M1_DC_PRIVATE",
       "pair": "0xf41B47c54dEFF12f8fE830A411a09D865eBb120E",
       "baseToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
       "baseSymbol": "M1",
@@ -208,7 +208,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "M2_KORESTABLE_PRIVATE",
+      "key": "M2_DC_PRIVATE",
       "pair": "0x05242D4AC717Cdf38C36AF290F2b0DA99AA82c67",
       "baseToken": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
       "baseSymbol": "M2",
@@ -227,7 +227,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "M3_KORESTABLE_PRIVATE",
+      "key": "M3_DC_PRIVATE",
       "pair": "0x1655f30B495586cDC5E1E332844FabF7363b3667",
       "baseToken": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
       "baseSymbol": "M3",
@@ -246,7 +246,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "M4_KORESTABLE_PRIVATE",
+      "key": "M4_DC_PRIVATE",
       "pair": "0x1E01182454073691d6190FC0F977cB7D646981E1",
       "baseToken": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
       "baseSymbol": "M4",
@@ -265,7 +265,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "USDC_KORESTABLE_PRIVATE",
+      "key": "USDC_DC_PRIVATE",
       "pair": "0x436932D6361Db21CbDf440A39046093a1C12D2B4",
       "baseToken": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
       "baseSymbol": "USDC",
@@ -284,7 +284,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "USDT_KORESTABLE_PRIVATE",
+      "key": "USDT_DC_PRIVATE",
       "pair": "0x235B28c74f19083a5CAce20C506513417a90BE29",
       "baseToken": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
       "baseSymbol": "USDT",
@@ -303,7 +303,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "TRC20_KORESTABLE_PRIVATE",
+      "key": "TRC20_DC_PRIVATE",
       "pair": "0x46A9cF43B44f5CEb06747aF10955A02fD6671783",
       "baseToken": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
       "baseSymbol": "TRC20",
@@ -322,7 +322,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "BTC_KORESTABLE_PRIVATE",
+      "key": "BTC_DC_PRIVATE",
       "pair": "0x72D1fE35eB1aEb7437eEeCa567A93F67dD76A9dA",
       "baseToken": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
       "baseSymbol": "BTC",
@@ -341,7 +341,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "KOREBTC_KORESTABLE_PRIVATE",
+      "key": "KOREBTC_DC_PRIVATE",
       "pair": "0xa8F7C1571e3522ED545F949558eCB7B8e72529B2",
       "baseToken": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
       "baseSymbol": "KOREBTC",
@@ -360,7 +360,7 @@
       "koreStableAmount": "1000000000000"
     },
     {
-      "key": "XRP_KORESTABLE_PRIVATE",
+      "key": "XRP_DC_PRIVATE",
       "pair": "0x9ace813B1adA8a75DF6518A6d1b50f1A418CdAB7",
       "baseToken": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
       "baseSymbol": "XRP",

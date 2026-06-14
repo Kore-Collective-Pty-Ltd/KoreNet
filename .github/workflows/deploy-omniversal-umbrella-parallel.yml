@@ -499,6 +499,7 @@ jobs:
             "chain.korenet.cloud"
             "ledger.korenet.cloud"
             "globalmesh.korenet.cloud"
+            "oracle.korenet.cloud"
           )
 
           for domain in "${critical_domains[@]}"; do

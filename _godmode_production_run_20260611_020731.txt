@@ -1,0 +1,4 @@
+2026-06-11 02:07:31,586 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_1_PROXY
+2026-06-11 02:07:31,586 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_2_ACCOUNT_NUMBER
+2026-06-11 02:07:31,587 - ERROR - [GODMODE] [CONFIG] Missing required env var: PAYMENT_5_ACCOUNT_NUMBER
+2026-06-11 02:07:31,587 - ERROR - [GODMODE] Aborting: required configuration is missing. Set the environment variables listed above.
