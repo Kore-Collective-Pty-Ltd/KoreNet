@@ -25,15 +25,24 @@ namespace KoreNet.API.Controllers
         public IActionResult RecordHeartbeat(string agentId, CancellationToken ct = default)
         {
             var agent = _fleetRegistry.Agents.FirstOrDefault(a => a.AgentId == agentId);
-            if (agent is null)
-                return NotFound(new { error = $"Agent {agentId} not found in fleet registry" });
-
             var source = Request.Headers["X-Heartbeat-Source"].FirstOrDefault() ?? "external";
             var errorCount = 0;
             if (int.TryParse(Request.Headers["X-Agent-Error-Count"].FirstOrDefault(), out var parsedErrors))
                 errorCount = parsedErrors;
 
             _heartbeatStore.Record(agentId, source, errorCount, load: 0.05f);
+
+            if (agent is null)
+            {
+                return Ok(new
+                {
+                    agentId,
+                    shortName = agentId,
+                    lastHeartbeat = DateTime.UtcNow,
+                    source,
+                    unregistered = true
+                });
+            }
 
             return Ok(new
             {
