@@ -29,14 +29,4 @@ metadata:
   labels:
     app.kubernetes.io/name: sentinel-enforce
     app.kubernetes.io/component: enforce-bridge
-subsets:
-  - addresses:
-      # Populated by Sync-SentinelEnforceBridge.ps1
-      - ip: 127.0.0.1
-    ports:
-      - name: http
-        port: 80
-        protocol: TCP
-      - name: grpc
-        port: 50051
-        protocol: TCP
+subsets: []
