@@ -1,0 +1,16 @@
+# Route default-namespace GBCC/treasury/visibility calls to live KoreNet.API in korenet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-api-dotnet-bridge
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api-dotnet-bridge
+    app.kubernetes.io/component: api-bridge
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-korenet-api.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP

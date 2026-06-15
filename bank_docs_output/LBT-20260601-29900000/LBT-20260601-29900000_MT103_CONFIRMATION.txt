@@ -6,7 +6,7 @@ Document Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)
 Issuing Bank:         First National Bank - A Division of FirstRand Bank Limited
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
-Date/Time Generated:  2026-06-13 08:47:50 UTC
+Date/Time Generated:  2026-06-15 07:41:38 UTC
 ================================================================================
 
 TRANSACTION DETAILS
@@ -15,8 +15,8 @@ Payment ID:           LBT-20260601-29900000
 KoreID:               KORE-TXN-C017DBE2-E64C
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
 Amount:               ZAR 29,900,000.00
-Value Date:           2026-06-12
-Execution Date:       2026-06-12
+Value Date:           2026-06-15
+Execution Date:       2026-06-15
 Charges (F71A):       OUR - SENDER pays all charges
 Charges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)
 
@@ -39,7 +39,7 @@ Settlement Status:    SETTLED — T+0
 Compliance Status:    CLEARED — AML/CFT Screening Passed
 Settlement Nature:    CASH — FULLY COMPENSATED
 Settlement Mode:      CASH - FULLY COMPENSATED
-LICK Signature:       5fb270572b79998f684d3d3b784779e16268b08aa3fbb63d4b929d6b3f48ba73
+LICK Signature:       c2e7b4df48d07ef44cf86567b182ab8effb0b3a99f7e634e44e2d0e39d87d52f
 
 ================================================================================
 This document is bank-issued by First National Bank - A Division of FirstRand Bank Limited and constitutes
