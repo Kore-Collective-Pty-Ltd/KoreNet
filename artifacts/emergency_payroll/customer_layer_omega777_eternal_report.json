@@ -1,0 +1,18 @@
+{
+  "runbookId": "EPR-RB-20260607211128-BCB3D24B",
+  "sovereignProfile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+  "registry": {
+    "registryPath": "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
+    "totalSettlements": 251,
+    "payrollEmployees": 232,
+    "partialBankCreditCount": 1,
+    "withCustomerId": 232
+  },
+  "timestamp": "2026-06-14T02:43:15.318828+00:00",
+  "configMap": {
+    "configMapDeleted": true,
+    "configMapCreated": true,
+    "rolloutTriggered": true,
+    "createOutput": "configmap/portal-visibility-settlements created"
+  }
+}
