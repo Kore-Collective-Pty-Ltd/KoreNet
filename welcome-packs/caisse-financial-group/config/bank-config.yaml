@@ -34,7 +34,6 @@ regulators:
   - "OSFI"
   - "BOC"
   - "FINTRAC"
-  - "DGCM"
 
 branding:
   primaryColorHex: "#00754A"
