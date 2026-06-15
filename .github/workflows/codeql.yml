@@ -80,8 +80,9 @@ jobs:
 
   analyze-scheduled-full:
     # Weekly full-matrix pass — includes java-kotlin which is excluded from
-    # the PR/push matrix above. Only runs on the cron schedule.
-    if: github.event_name == 'schedule'
+    # the PR/push matrix above. Triggered by either the cron schedule (when
+    # re-enabled) or by manual `workflow_dispatch` from the Actions tab.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Analyze (${{ matrix.language }}, weekly)
     runs-on: ubuntu-latest
     permissions:
