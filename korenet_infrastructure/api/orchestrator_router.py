@@ -6,9 +6,24 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends, Request
+
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.services.bofa_treasury_journal_service import (
+    BofaTreasuryJournalService,
+)
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
+
+
+def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
+    return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _orchestrator_journal_service(
+    rail_dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> BofaTreasuryJournalService:
+    return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
 
 
 def _now_iso() -> str:
@@ -103,6 +118,14 @@ async def gfo777_force(request: Dict[str, Any] = Body(default_factory=dict)) -> 
         "uetr": request.get("uetr"),
         "timestamp": _now_iso(),
     }
+
+
+@orchestrator_router.post("/transfers/execute")
+async def transfers_execute(
+    request: Dict[str, Any] = Body(default_factory=dict),
+    service: BofaTreasuryJournalService = Depends(_orchestrator_journal_service),
+) -> Dict[str, Any]:
+    return service.execute_orchestrated_transfer(request)
 
 
 @orchestrator_router.post("/settlement/execute")
