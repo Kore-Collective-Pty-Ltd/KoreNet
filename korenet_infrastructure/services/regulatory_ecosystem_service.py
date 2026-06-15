@@ -145,16 +145,19 @@ def validations_snapshot(*, correlation_id: Optional[str] = None) -> Dict[str, A
         checks.append({"domain": "vault_ecosystem", "valid": False, "error": str(exc)})
 
     try:
-        from korenet_infrastructure.sovereign.life_ladder_probe import run_life_ladder_probe
+        from korenet_infrastructure.services.life_ecosystem_service import (
+            life_ladder_dashboard,
+        )
 
-        life = run_life_ladder_probe(correlation_id=correlation_id, seal_evidence=False)
+        life = life_ladder_dashboard(correlation_id=correlation_id)
         checks.append(
             {
                 "domain": "life_ladder",
-                "valid": life.all_green,
-                "armedForCutover": life.armed_for_cutover,
-                "source": "life_ladder_probe",
-                "rungs": life.to_dict().get("lifeLadder"),
+                "valid": bool(life.get("armedForCutover")),
+                "allGreen": life.get("allGreen"),
+                "armedForCutover": life.get("armedForCutover"),
+                "source": "life_ecosystem_service",
+                "rungs": life.get("lifeLadder"),
             }
         )
     except Exception as exc:

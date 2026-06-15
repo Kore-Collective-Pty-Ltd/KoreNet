@@ -27,6 +27,13 @@ from korenet_infrastructure.services.regulatory_ecosystem_service import (
     validate_regulatory,
     validations_snapshot,
 )
+from korenet_infrastructure.services.life_ecosystem_service import (
+    life_cutover_gate_status,
+    life_ladder_dashboard,
+    life_ladder_snapshot,
+    life_rung_snapshot,
+    validate_life_ladder,
+)
 
 sovereign_ecosystem_router = APIRouter(
     prefix="/api/v1/sovereign/ecosystem",
@@ -46,6 +53,12 @@ class EcosystemCrossIntegrateRequest(BaseModel):
 
 class EcosystemValidateRequest(BaseModel):
     failClosed: bool = Field(default=True, alias="fail_closed")
+    correlationId: Optional[str] = Field(default=None, alias="correlation_id")
+
+
+class EcosystemLifeValidateRequest(BaseModel):
+    failClosed: bool = Field(default=True, alias="fail_closed")
+    allowAmber: bool = Field(default=False, alias="allow_amber")
     correlationId: Optional[str] = Field(default=None, alias="correlation_id")
 
 
@@ -183,4 +196,80 @@ async def sovereign_apply_parallel(
         correlation_id=body.correlationId,
         parallel=body.parallel,
         repeat=body.repeat,
+    )
+
+
+@sovereign_ecosystem_router.get("/life/ladder")
+async def sovereign_life_ladder(
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+    seal_evidence: bool = Query(default=False, alias="sealEvidence"),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        life_ladder_snapshot(correlation_id=correlation_id, seal_evidence=seal_evidence),
+        operation="LIFE_LADDER",
+    )
+
+
+@sovereign_ecosystem_router.get("/life/ladder/dashboard")
+async def sovereign_life_ladder_dashboard(
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        life_ladder_dashboard(correlation_id=correlation_id),
+        operation="LIFE_LADDER_DASHBOARD",
+    )
+
+
+@sovereign_ecosystem_router.get("/life/ladder/rungs/{rung}")
+async def sovereign_life_ladder_rung(
+    rung: str,
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        life_rung_snapshot(rung, correlation_id=correlation_id),
+        operation=f"LIFE_RUNG_{rung.upper()}",
+    )
+
+
+@sovereign_ecosystem_router.post("/life/ladder/validate")
+async def sovereign_life_ladder_validate(
+    body: EcosystemLifeValidateRequest = Body(default_factory=EcosystemLifeValidateRequest),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        validate_life_ladder(
+            correlation_id=body.correlationId,
+            fail_closed=body.failClosed,
+            allow_amber=body.allowAmber,
+        ),
+        operation="LIFE_VALIDATE",
+    )
+
+
+@sovereign_ecosystem_router.get("/life/cutover-gate")
+async def sovereign_life_cutover_gate(
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        life_cutover_gate_status(correlation_id=correlation_id),
+        operation="LIFE_CUTOVER_GATE",
     )
