@@ -1,4 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+
+using KoreNet.API.Helpers;
+
+using Microsoft.Extensions.DependencyInjection;
+
 using Microsoft.Extensions.Logging;
 
 using System;
@@ -13,8 +18,7 @@ using global::Common.Fabric.Services;
 
 using Microsoft.AspNetCore.Authorization;
 
-using KoreNet.API.Filters;
-using KoreNet.API.Helpers;
+
 
 namespace KoreNet.API.Controllers
 
@@ -88,13 +92,9 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("crypto/withdraw")]
 
-        [HttpPost("vaults/withdraw/crypto")]
+                [HttpPost("transfer/crypto-withdraw")]
 
-        [HttpPost("transfer/crypto-withdraw")]
-
-        [HttpPost("blockchain/btc/withdraw")]
-
-        public async Task<IActionResult> WithdrawCrypto([FromBody] CryptoWithdrawalRequest request)
+                public async Task<IActionResult> WithdrawCrypto([FromBody] CryptoWithdrawalRequest request)
 
         {
 
@@ -442,8 +442,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("gfo/execute")]
 
-        [HttpPost("gfo/execute")]
-    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
 
         /// <summary>
@@ -466,8 +465,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("cross-integration/sync")]
 
-        [HttpPost("cross-integration/sync")]
-    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
         /// <summary>
@@ -490,8 +488,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("orchestrator/execute")]
 
-        [HttpPost("orchestrator/execute")]
-    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
 
@@ -516,26 +513,41 @@ namespace KoreNet.API.Controllers
 
         // Route renamed to avoid AmbiguousMatchException.
 
-        [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/health")]
+
         [AllowAnonymous]
-        public IActionResult Health() => LiveHealthResponses.Health(this, "CryptoWithdrawal");
+
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+
+
 
         /// <summary>
 
         /// Readiness.
+
         /// </summary>
+
         /// <returns>An IActionResult with the operation result.</returns>
+
         /// <response code="200">Success</response>
+
         /// <response code="400">Bad Request</response>
+
         /// <response code="401">Unauthorized</response>
+
         /// <response code="500">Internal Server Error</response>
+
         // NOTE: api/v1/readiness is handled by V1CompatibilityController.
+
         // Route renamed to avoid AmbiguousMatchException.
-        [SkipProductionOperationalGuard]
+
         [HttpGet("crypto-withdrawal/readiness")]
+
         [AllowAnonymous]
-        public IActionResult Readiness() => LiveHealthResponses.Readiness(this, "CryptoWithdrawal");
+
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+
+
 
         /// <summary>
 
