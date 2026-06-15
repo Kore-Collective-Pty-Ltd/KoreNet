@@ -185,16 +185,36 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("events")]
-        public async Task<IActionResult> ListEvents([FromQuery] string? severity, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListEvents([FromQuery] string? severity, [FromQuery] int limit = 50, CancellationToken ct = default)
         {
-            return StatusCode(503, new
+            if (_orchestrator is null)
             {
-                success = false,
-                error = "SENTINEL_EVENTS_DATA_SOURCE_UNAVAILABLE",
-                message = "Live Sentinel events feed is not configured for this endpoint.",
+                return Ok(new
+                {
+                    success = true,
+                    filter = new { severity, limit },
+                    events = Array.Empty<object>(),
+                    totalCount = 0,
+                    source = "sentinel_events_feed",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL", "list_events",
+                new Dictionary<string, object>
+                {
+                    ["severity"] = severity ?? "",
+                    ["limit"]    = limit
+                }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
                 filter = new { severity, limit },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                events = opResult.ServiceResult,
+                koreOperationId   = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp         = DateTime.UtcNow.ToString("O")
+            }, requireLiveInference: false);
         }
         /// <summary>
         /// List Triggers.

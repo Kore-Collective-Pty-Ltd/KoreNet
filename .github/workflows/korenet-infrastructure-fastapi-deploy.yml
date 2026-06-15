@@ -7,7 +7,11 @@ on:
       - 'korenet_infrastructure/**'
       - 'korenet_mtls_config.py'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml'
       - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
+      - 'config/api/unified-api-rollout.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
@@ -123,6 +127,7 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
 
       - name: Build and push (cached)
         if: ${{ github.event_name != 'workflow_dispatch' || !github.event.inputs.no_cache }}
@@ -134,6 +139,7 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
+            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -167,6 +173,12 @@ jobs:
           kubelogin convert-kubeconfig -l azurecli
           kubectl config current-context
 
+      - name: Apply FastAPI deployment manifests
+        run: |
+          set -euo pipefail
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml
+
       - name: Roll out FastAPI deployment
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
@@ -197,6 +209,8 @@ jobs:
         run: |
           set -euo pipefail
           kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
 
       - name: Verify cluster health probes
         run: |

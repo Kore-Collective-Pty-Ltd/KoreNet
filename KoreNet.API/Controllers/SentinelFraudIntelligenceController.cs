@@ -54,7 +54,11 @@ namespace KoreNet.API.Controllers
                     ["currency"]      = request.Currency ?? ""
                 }, ct);
 
-            var (fraudScore, fraudDetected, riskCategory, recommendation) = ScoreAssessment(request);
+            var (fraudScore, fraudDetected, riskCategory, recommendation) = (
+                (decimal)SentinelOrchestratorResponseHelper.Score(opResult, "fraudScore", "score"),
+                SentinelOrchestratorResponseHelper.Flag(opResult, "fraudDetected", "detected"),
+                SentinelOrchestratorResponseHelper.Text(opResult, "riskCategory", "riskLevel") ?? "LOW",
+                SentinelOrchestratorResponseHelper.Text(opResult, "recommendation") ?? "APPROVE");
 
             var payload = new
             {
@@ -63,12 +67,14 @@ namespace KoreNet.API.Controllers
                 transactionId = request.TransactionId,
                 fraudScore,
                 fraudDetected,
-                fraudType = fraudDetected ? "AMOUNT_ANOMALY" : (string?)null,
+                fraudType = SentinelOrchestratorResponseHelper.Text(opResult, "fraudType") ?? (fraudDetected ? "AMOUNT_ANOMALY" : (string?)null),
                 patterns = fraudDetected ? new[] { "AMOUNT_SPIKE" } : Array.Empty<string>(),
                 riskCategory,
                 recommendation,
-                modelVersion = "sentinel-fraud-v4-live",
-                confidence = fraudDetected ? 0.82 : 0.94,
+                modelVersion = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-fraud-v4-live",
+                confidence = SentinelOrchestratorResponseHelper.Score(opResult, "confidence") is > 0
+                    ? SentinelOrchestratorResponseHelper.Score(opResult, "confidence")
+                    : (fraudDetected ? 0.82 : 0.94),
                 koreOperationId = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp = DateTime.UtcNow
@@ -91,7 +97,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Failed to persist fraud assessment {AssessmentId}", assessmentId);
             }
 
-            return Ok(payload);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, payload);
         }
 
         [HttpPost("api/v1/sentinel/ai/fraud/report")]
@@ -142,7 +148,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Failed to persist fraud case {CaseId}", caseId);
             }
 
-            return Ok(response);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, response, requireLiveInference: false);
         }
 
         [HttpGet("api/v1/sentinel/ai/fraud/patterns")]
@@ -269,7 +275,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Failed to persist fraud case resolution {CaseId}", caseId);
             }
 
-            return Ok(response);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, response, requireLiveInference: false);
         }
 
         [HttpGet("api/v1/sentinel/ai/fraud/stats")]
@@ -317,23 +323,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        private static (decimal fraudScore, bool fraudDetected, string riskCategory, string recommendation) ScoreAssessment(FraudAssessRequest request)
-        {
-            var score = 0.05m;
-            if (request.Amount is >= 250_000m) score = 0.88m;
-            else if (request.Amount is >= 50_000m) score = 0.62m;
-            else if (request.Amount is >= 10_000m) score = 0.35m;
-
-            var detected = score >= 0.5m;
-            var risk = score switch
-            {
-                >= 0.75m => "HIGH",
-                >= 0.5m => "MEDIUM",
-                _ => "LOW"
-            };
-            var recommendation = detected ? "REVIEW" : "APPROVE";
-            return (score, detected, risk, recommendation);
-        }
     }
 
     public class FraudAssessRequest

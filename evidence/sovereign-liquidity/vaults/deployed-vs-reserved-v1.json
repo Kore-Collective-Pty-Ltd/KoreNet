@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-prod-deploy-20260615-4847adbe",
-  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
+  "timestamp": "2026-06-15T01:21:41Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -23,6 +23,6 @@
   "inFlight": 125000.0,
   "escrow": 85000.0,
   "attestedTotal": 33905000.0,
-  "lickSignatureHex": "158f4441b30c27ad3df1356d0356d83ac17c65fe11107da79902cc6f8435c039",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\vaults-deployed-vs-reserved-v1-8887319bab83.json"
+  "lickSignatureHex": "cbb383cff7963642084295c7a05d83ed98de1a1bb3a0a9c98b2cc5793d2e8681",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\vaults-deployed-vs-reserved-v1-16451b75e109.json"
 }

@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/name: sentinel-enforce
     app.kubernetes.io/component: sentinel-enforce
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/instance: korenet

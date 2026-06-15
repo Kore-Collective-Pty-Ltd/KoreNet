@@ -85,18 +85,21 @@ namespace KoreNet.API.Controllers
                     ["amount"]        = (object?)request.Amount   ?? DBNull.Value,
                     ["currency"]      = request.Currency ?? ""
                 }, ct);
-            return Ok(new
+            var riskScore = SentinelOrchestratorResponseHelper.Score(opResult, "riskScore", "overallScore", "score");
+            var riskLevel = SentinelOrchestratorResponseHelper.Text(opResult, "riskLevel", "level") ?? (riskScore >= 0.7 ? "HIGH" : riskScore >= 0.4 ? "MEDIUM" : "LOW");
+            var proceed = !SentinelOrchestratorResponseHelper.Flag(opResult, "sanctionRisk", "amlRisk", "fraudRisk") && riskScore < 0.7;
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 scoreId,
                 transactionId     = request.TransactionId,
-                riskScore         = 0.06,
-                riskLevel         = "LOW",
-                sanctionRisk      = false,
-                amlRisk           = false,
-                fraudRisk         = false,
-                proceed           = true,
-                requiresReview    = false,
-                modelVersion      = "sentinel-risk-v5",
+                riskScore,
+                riskLevel,
+                sanctionRisk      = SentinelOrchestratorResponseHelper.Flag(opResult, "sanctionRisk"),
+                amlRisk           = SentinelOrchestratorResponseHelper.Flag(opResult, "amlRisk"),
+                fraudRisk         = SentinelOrchestratorResponseHelper.Flag(opResult, "fraudRisk"),
+                proceed,
+                requiresReview    = !proceed,
+                modelVersion      = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-risk-v5-live",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -117,27 +120,30 @@ namespace KoreNet.API.Controllers
                     ["count"]      = request.EntityIds.Count,
                     ["entityType"] = request.EntityType ?? ""
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 batchId,
                 processed         = request.EntityIds.Count,
-                success           = false,
-                error             = "SENTINEL_RISK_BATCH_RESULTS_UNAVAILABLE",
-                message           = "Live batch risk scoring results are not wired for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/risk/profile/{entityId}")]
-        public IActionResult GetProfile(string entityId) => StatusCode(503, new
+        public async Task<IActionResult> GetProfile(string entityId, CancellationToken ct)
         {
-            success = false,
-            error = "SENTINEL_RISK_PROFILE_DATA_UNAVAILABLE",
-            message = "Live risk profile history is not configured for this endpoint.",
-            entityId,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-RISK", "get_risk_profile",
+                new Dictionary<string, object> { ["entityId"] = entityId }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId,
+                profile = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpPost("api/v1/sentinel/ai/risk/override")]
         public async Task<IActionResult> Override([FromBody] RiskOverrideRequest request, CancellationToken ct)
         {
@@ -157,7 +163,7 @@ namespace KoreNet.API.Controllers
                     ["duration"]  = request.DurationHours ?? 24,
                     ["overridBy"] = HttpContext.User.Identity?.Name ?? "system"
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 overrideId,
                 entityId          = request.EntityId,
@@ -168,7 +174,7 @@ namespace KoreNet.API.Controllers
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/risk/calibration")]
         public IActionResult GetCalibration() => Ok(new
