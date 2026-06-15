@@ -17,6 +17,8 @@ using KoreNet.API.Services;
 
 using KoreNet.API.Services.KoreChain;
 
+using KoreNet.API.Filters;
+
 namespace KoreNet.API.Controllers
 
 {
