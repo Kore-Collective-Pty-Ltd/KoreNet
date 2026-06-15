@@ -1,0 +1,59 @@
+name: Run USDC-ETH Binance Swap Job
+
+on:
+  workflow_dispatch:
+    inputs:
+      usdc_amount:
+        description: USDC amount to swap (6 decimals whole units)
+        required: false
+        default: "387600"
+      job_name:
+        description: Kubernetes job name suffix
+        required: false
+        default: "20260614"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+  NAMESPACE: korenet
+
+jobs:
+  run-swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.CLUSTER_NAME }}
+
+      - name: Deploy bundle and job
+        run: |
+          JOB="usdc-eth-binance-swap-${{ inputs.job_name }}"
+          kubectl create configmap usdc-eth-binance-bundle -n "${{ env.NAMESPACE }}" \
+            --from-file=usdc_to_eth_binance_swap.py=scripts/usdc_to_eth_binance_swap.py \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl delete job "${JOB}" -n "${{ env.NAMESPACE }}" --ignore-not-found
+          sed "s/usdc-eth-binance-swap-20260614/${JOB}/; s/value: \"387600\"/value: \"${{ inputs.usdc_amount }}\"/" \
+            deploy/k8s/jobs/usdc-eth-binance-swap-job.yaml | kubectl apply -f -
+
+      - name: Wait and collect logs
+        run: |
+          JOB="usdc-eth-binance-swap-${{ inputs.job_name }}"
+          kubectl wait --for=condition=complete "job/${JOB}" -n "${{ env.NAMESPACE }}" --timeout=3600s
+          kubectl logs -n "${{ env.NAMESPACE }}" -l "job-name=${JOB}" --tail=200
