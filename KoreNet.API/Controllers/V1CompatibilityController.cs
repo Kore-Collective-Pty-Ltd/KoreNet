@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using KoreNet.API.Helpers;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,8 +36,17 @@ namespace KoreNet.API.Controllers
             _operationalGuard = operationalGuard;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation) =>
-            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
+        }
         /// <summary>
         /// </summary>
         [HttpPost("escrow/postpaymentreport")]
