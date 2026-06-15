@@ -82,6 +82,19 @@ namespace KoreNet.API.Controllers
                     ["persona"]   = request.Persona ?? "ENTERPRISE"
                 }, ct);
 
+            try
+            {
+                await SovereignPersistenceHelper.PersistCrmContactAsync(
+                    _db, contactId,
+                    new CrmContactFields(request.FirstName, request.LastName, request.Email, request.Phone, request.Organization, request.Persona ?? "ENTERPRISE", null),
+                    User.Identity?.Name, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "CRM contact persistence failed for {ContactId}", contactId);
+                return StatusCode(503, new { success = false, error = "crm_contact_store_unavailable", contactId });
+            }
+
             return Ok(new
             {
                 success           = true,
@@ -103,20 +116,26 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get a CRM contact by ID.</summary>
         [HttpGet("contacts/{contactId}")]
-        public IActionResult GetContact(string contactId)
+        public async Task<IActionResult> GetContact(string contactId)
         {
             if (string.IsNullOrWhiteSpace(contactId))
                 return BadRequest(new { error = "contactId is required" });
+            var contact = await _db.TreasuryOpsContacts.AsNoTracking().FirstOrDefaultAsync(c => c.ContactId == contactId);
+            if (contact == null)
+                return NotFound(new { error = "contact_not_found", contactId });
             return Ok(new
             {
-                contactId,
-                firstName    = "Enterprise",
-                lastName     = "Contact",
-                email        = "contact@korenet.cloud",
-                crmStatus    = "ACTIVE",
-                sovereignTier = "WORLD-EXPERT",
+                contactId = contact.ContactId,
+                firstName = contact.ContactName,
+                lastName = string.Empty,
+                email = contact.ContactEmail,
+                phone = contact.ContactPhone,
+                organization = contact.InstitutionName,
+                persona = contact.ContactType,
+                crmStatus = contact.Status,
+                sovereignTier = contact.VerificationLevel,
                 oneKoreLinked = true,
-                timestamp    = DateTime.UtcNow
+                timestamp = DateTime.UtcNow
             });
         }
         /// <summary>List all CRM contacts.</summary>
@@ -209,6 +228,19 @@ namespace KoreNet.API.Controllers
                     ["industry"]  = request.Industry,
                     ["tier"]      = request.Tier ?? "ENTERPRISE"
                 }, ct);
+
+            try
+            {
+                await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                    _db, accountId, "CRM_ACCOUNT", request.Name,
+                    new { accountId, name = request.Name, industry = request.Industry, tier = request.Tier ?? "ENTERPRISE" },
+                    "korenet", User.Identity?.Name, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "CRM account persistence failed for {AccountId}", accountId);
+                return StatusCode(503, new { success = false, error = "crm_account_store_unavailable", accountId });
+            }
 
             return Ok(new
             {

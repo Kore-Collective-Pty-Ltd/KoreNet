@@ -1155,7 +1155,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1AchTransfer([FromBody] V1AchTransferRequest request)
         {
-            return ProductionEndpointUnavailable("api/v1/transfers/ach");
+            return await KoreNet.API.Helpers.ProductionEndpointHelper.ResolveAsync(this, "api/v1/transfers/ach", request);
         }
         /// <summary>
         /// Submit SWIFT transfer
@@ -1165,7 +1165,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1SwiftTransfer([FromBody] V1AchTransferRequest request)
         {
-            return ProductionEndpointUnavailable("api/v1/transfers/swift");
+            return await KoreNet.API.Helpers.ProductionEndpointHelper.ResolveAsync(this, "api/v1/transfers/swift", request);
         }
         /// <summary>
         /// Submit FEDWIRE transfer
@@ -1175,7 +1175,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1FedwireTransfer([FromBody] V1AchTransferRequest request)
         {
-            return ProductionEndpointUnavailable("api/v1/transfers/fedwire");
+            return await KoreNet.API.Helpers.ProductionEndpointHelper.ResolveAsync(this, "api/v1/transfers/fedwire", request);
         }
 
         #endregion

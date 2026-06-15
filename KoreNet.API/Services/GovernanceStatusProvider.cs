@@ -285,7 +285,21 @@ public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
     {
         _logger.LogInformation("GOVERNANCE_STATUS: Querying Genesis sealed state from IGenesisAnchorRepository");
 
-        var currentEpoch = await _genesisAnchorRepository.GetCurrentEpochAsync(ct);
+        GenesisAnchorRecord? currentEpoch;
+        try
+        {
+            currentEpoch = await _genesisAnchorRepository.GetCurrentEpochAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GOVERNANCE_STATUS: Genesis repository probe failed");
+            return new GenesisSealedState(
+                IsSealed: false,
+                EpochId: null,
+                SealHash: null,
+                SealedAtUtc: null,
+                Detail: $"Genesis repository unavailable: {ex.Message}");
+        }
 
         if (currentEpoch == null)
         {
