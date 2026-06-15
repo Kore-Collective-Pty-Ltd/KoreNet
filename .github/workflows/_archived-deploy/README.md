@@ -1,0 +1,7 @@
+# Archived GitHub Actions deploy workflows
+
+These workflows are **not executed**. GitHub Actions is not used for production deploy.
+
+**Deploy path:** Azure DevOps Pipelines with GitHub as source (`pipelines/go-live-korenet-api.yml`), or `Scripts/manual-rollout-korenet-api.sh`.
+
+Files kept here for reference only. Do not move back to `.github/workflows/`.
