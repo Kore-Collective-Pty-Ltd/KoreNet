@@ -2930,6 +2930,19 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
+// Unified-gateway compat health probes must return HTTP 200 before ProductionOperationalGuard
+// or FastAPI upstream forwarding can intercept deploy/ingress verification routes.
+app.Use(async (context, next) =>
+{
+    if (KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context))
+    {
+        await KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.WriteHealthyStubAsync(context);
+        return;
+    }
+
+    await next();
+});
+
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
 // in [AllowAnonymous] controllers like GodmodeOrchestratorController).
