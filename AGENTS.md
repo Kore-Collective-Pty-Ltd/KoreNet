@@ -491,9 +491,8 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 **Azure DevOps:** use **Pipelines only** — connect to GitHub repo `Kore-Collective-Pty-Ltd/KoreNet`, YAML at `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
 
 ```bash
-# Portal: Pipelines → New → GitHub → KoreNet → pipelines/go-live-korenet-api.yml → Run
-# CLI:
-export AZURE_DEVOPS_EXT_PAT='...'
+# First time: capture PAT (gitignored .env.local) or set Cursor env secret AZURE_DEVOPS_EXT_PAT
+./Scripts/capture-ado-pat.sh
 ./Scripts/trigger-ado-go-live-korenet-api.sh
 SKIP_BUILD=true IMAGE_TAG=<12-char-sha> ./Scripts/trigger-ado-go-live-korenet-api.sh
 ```
