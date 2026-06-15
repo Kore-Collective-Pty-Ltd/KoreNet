@@ -2378,6 +2378,8 @@ def create_app(
             uv_variants=["UV-CORE", "UV-UNIVERSAL"],
         )
 
+    app.state.rail_dispatcher = rail_dispatcher
+
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
         rail_dispatcher=rail_dispatcher,
@@ -2385,7 +2387,6 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
-    app.state.rail_dispatcher = rail_dispatcher
     app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
@@ -2474,13 +2475,20 @@ def create_app(
     from korenet_infrastructure.api.bofa_treasury_journal_router import (
         router as bofa_treasury_journal_router,
     )
+    from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
+        bank_connector_router,
+        swift_compat_router,
+    )
 
     app.include_router(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    # BoFA treasury journal stubs — payment execution scripts (no auth; LICK/JWT on request)
     app.include_router(bofa_treasury_journal_router)
+    app.include_router(bank_connector_router)
+    app.include_router(swift_compat_router)
+    app.include_router(accounts_compat_router)
     # Bank onboarding / intake / open-banking / vault pairing (.NET API parity)
     app.include_router(onboard_router)
     app.include_router(intake_router)
