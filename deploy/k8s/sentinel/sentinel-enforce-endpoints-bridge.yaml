@@ -1,4 +1,8 @@
-# Nginx ingress does not reliably proxy ExternalName services; use manual Endpoints to the korenet release VIP.
+# Nginx ingress does not reliably proxy ExternalName services; use manual Endpoints
+# to the korenet release ClusterIP for sentinel-enforce.
+#
+# After apply, refresh the target IP from the live korenet service:
+#   pwsh -File deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1
 apiVersion: v1
 kind: Service
 metadata:
@@ -27,7 +31,8 @@ metadata:
     app.kubernetes.io/component: enforce-bridge
 subsets:
   - addresses:
-      - ip: 10.0.238.102
+      # Populated by Sync-SentinelEnforceBridge.ps1
+      - ip: 127.0.0.1
     ports:
       - name: http
         port: 80
