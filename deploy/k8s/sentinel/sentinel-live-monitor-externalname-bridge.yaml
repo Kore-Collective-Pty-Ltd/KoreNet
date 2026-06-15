@@ -1,0 +1,19 @@
+# Route default-namespace ingress to the healthy korenet live-monitor workload.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-live-monitor
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-live-monitor
+    app.kubernetes.io/component: monitor-bridge
+spec:
+  type: ExternalName
+  externalName: sentinel-live-monitor.korenet.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      protocol: TCP

@@ -102,6 +102,14 @@ async def bank_documentation_health() -> dict[str, Any]:
     return get_bank_documentation_service().get_health()
 
 
+@bank_documentation_router.get("/readiness")
+async def bank_documentation_readiness() -> dict[str, Any]:
+    health = get_bank_documentation_service().get_health()
+    if not health.get("success", True):
+        raise HTTPException(status_code=503, detail=health)
+    return {"ready": True, **health}
+
+
 @bank_documentation_router.get("/banks")
 async def list_supported_banks() -> dict[str, Any]:
     return get_bank_documentation_service().list_supported_banks()
@@ -245,6 +253,40 @@ async def monitor_documentation_stack(paymentId: Optional[str] = None) -> dict[s
     return get_bank_documentation_service().monitor(paymentId)
 
 
+# Legacy path aliases (forensic scripts / older clients)
+@bank_documentation_router.post("/health")
+async def bank_documentation_health_post() -> dict[str, Any]:
+    return get_bank_documentation_service().get_health()
+
+
+@bank_documentation_router.post("/omega777-eternal", dependencies=_auth_deps())
+async def generate_omega777_eternal_alias(request: DocumentRequest) -> dict[str, Any]:
+    try:
+        return get_bank_documentation_service().generate_eternal(request.to_params())
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@bank_documentation_router.post("/sovereign-stack-health")
+async def sovereign_stack_health_post_alias() -> dict[str, Any]:
+    return await sovereign_stack_health()
+
+
+@bank_documentation_router.get("/sovereign-stack-health")
+async def sovereign_stack_health_get_alias() -> dict[str, Any]:
+    return await sovereign_stack_health()
+
+
+@bank_documentation_router.post("/validate-pop", dependencies=_auth_deps())
+async def validate_pop_alias(request: ValidateDocRequest) -> dict[str, Any]:
+    return await validate_document_seals(request)
+
+
+@bank_documentation_router.post("/monitor", dependencies=_auth_deps())
+async def monitor_post_alias(paymentId: Optional[str] = None) -> dict[str, Any]:
+    return await monitor_documentation_stack(paymentId)
+
+
 @payment_documentation_router.post("/{uetr}/proof-of-payment", dependencies=_auth_deps())
 async def payments_v1_pop(uetr: str, request: DocumentRequest) -> dict[str, Any]:
     params = request.to_params()
@@ -271,6 +313,27 @@ async def payment_documentation_health() -> dict[str, Any]:
     return get_bank_documentation_service().get_health()
 
 
+@payment_documentation_router.get("/{reference}/proof-of-payment")
+async def payments_v1_get_pop(reference: str, request: Request) -> dict[str, Any]:
+    from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
+
+    return await _get_document_by_reference(reference, "pop", request)
+
+
+@payment_documentation_router.get("/{reference}/deposit-slip")
+async def payments_v1_get_deposit(reference: str, request: Request) -> dict[str, Any]:
+    from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
+
+    return await _get_document_by_reference(reference, "deposit-slip", request)
+
+
+@payment_documentation_router.get("/{reference}/wire-confirmation")
+async def payments_v1_get_wire(reference: str, request: Request) -> dict[str, Any]:
+    from korenet_infrastructure.api.bank_connector_router import _get_document_by_reference
+
+    return await _get_document_by_reference(reference, "wire-confirmation", request)
+
+
 @bank_docs_internal_router.post("/execute")
 async def bank_docs_execute(request: BankDocsExecuteRequest) -> dict[str, Any]:
     svc = get_bank_documentation_service()
@@ -293,9 +356,30 @@ async def bank_docs_internal_health() -> dict[str, Any]:
 
 @bank_docs_internal_router.get("/status/{doc_id}")
 async def bank_docs_status(doc_id: str) -> dict[str, Any]:
-    return {"id": doc_id, "status": "GENERATED", "service": "bank-docs", "sovereignMode": "ETERNAL_GODMODE"}
+    health = get_bank_documentation_service().get_health()
+    return {
+        "id": doc_id,
+        "status": health.get("status", "OPERATIONAL"),
+        "service": "bank-docs",
+        "sovereignMode": health.get("sovereignMode", "ETERNAL_GODMODE"),
+        "gfoCode": health.get("gfoCode"),
+    }
 
 
 @bank_docs_internal_router.get("/validate/{doc_id}")
-async def bank_docs_validate(doc_id: str) -> dict[str, Any]:
-    return {"id": doc_id, "valid": True, "service": "bank-docs"}
+async def bank_docs_validate(doc_id: str, paymentId: Optional[str] = None, uetr: Optional[str] = None) -> dict[str, Any]:
+    if not paymentId or not uetr:
+        return {
+            "id": doc_id,
+            "valid": False,
+            "error": "paymentId and uetr query parameters required for seal validation",
+            "service": "bank-docs",
+        }
+    result = get_bank_documentation_service().validate_doc(
+        payment_id=paymentId,
+        uetr=uetr,
+        document_type=doc_id,
+    )
+    result["id"] = doc_id
+    result["service"] = "bank-docs"
+    return result

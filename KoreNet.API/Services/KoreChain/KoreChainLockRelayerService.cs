@@ -68,7 +68,7 @@ public sealed class KoreChainLockRelayerService : IKoreChainLockRelayerService
     {
         var rpcUrl = _configuration["KoreChain:RpcUrl"] ?? "https://rpc.korenet.cloud";
         var escrowVault = _configuration["KoreChain:Bridge:EscrowVault"]
-            ?? "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85";
+            ?? "0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8";
 
         if (string.IsNullOrWhiteSpace(fromPrivateKey))
         {
