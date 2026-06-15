@@ -293,8 +293,8 @@ jobs:
             fi
           done
           if [ -z "${SOURCE_NS}" ]; then
-            echo "No running FastAPI pods in default or korenet namespace"
-            exit 1
+            echo "::warning::No running FastAPI pods in default or korenet namespace yet; skipping cross-namespace endpoint bridge (nothing to sync)."
+            exit 0
           fi
           echo "FastAPI pods running in namespace: ${SOURCE_NS}"
           if [ "${SOURCE_NS}" = "default" ]; then
