@@ -2,13 +2,8 @@
 # korenet-infrastructure-fastapi:8000, but the canonical Deployment lives in
 # the korenet namespace (Infrastructure/k8s/korenet-infrastructure-fastapi.yaml).
 #
-# Without this Service, nginx ingress paths that target FastAPI in default return
-# 503 when the local selector-backed Service has no ready endpoints.
-#
-# Apply during FastAPI deploy (see korenet-infrastructure-fastapi-deploy.yml).
-# If a selector-backed Service already exists, replace it:
-#   kubectl delete svc korenet-infrastructure-fastapi -n default --ignore-not-found
-#   kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
+# ExternalName Services are unreliable with nginx ingress (404/503). Use a
+# headless Service + Endpoints populated from korenet pod IPs during deploy.
 apiVersion: v1
 kind: Service
 metadata:
@@ -20,10 +15,18 @@ metadata:
     app.kubernetes.io/part-of: korenet-api
     korenet.cloud/bridge: korenet-namespace
 spec:
-  type: ExternalName
-  externalName: korenet-infrastructure-fastapi.korenet.svc.cluster.local
   ports:
     - name: http
       port: 8000
       protocol: TCP
       targetPort: 8000
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    korenet.cloud/bridge: korenet-namespace
+subsets: []
