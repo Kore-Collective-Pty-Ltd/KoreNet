@@ -6,6 +6,7 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from unittest.mock import patch
 
 os.environ.setdefault("KORENET_JWT_SECRET", "test-jwt-secret-ecosystem")
 os.environ.setdefault("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
@@ -113,3 +114,159 @@ def test_fleet_health_probe_inventory_load():
     keys = {s.get("key") for s in inv}
     assert "vaults" in keys
     assert "payments" in keys
+
+
+def test_regulatory_dashboard(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/regulatory/dashboard")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["success"] is True
+    assert "certifications" in body
+    assert "registrations" in body
+    assert "depository" in body
+    assert "validations" in body
+
+
+def test_regulatory_validate(client: TestClient):
+    resp = client.post(
+        "/api/v1/sovereign/ecosystem/regulatory/validate",
+        json={"fail_closed": False},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert "checks" in body
+    assert "dashboard" in body
+
+
+def test_topology_hydration_status(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/topology/hydration-status")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body.get("available") is True
+    assert body["dashboard"]["configured_banks"] == 18
+
+
+def test_certifications_snapshot(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/certifications")
+    assert resp.status_code == 200, resp.text
+    assert resp.json().get("available") is True
+
+
+def test_apply_parallel_ecosystem(client: TestClient):
+    resp = client.post(
+        "/api/v1/sovereign/ecosystem/apply-parallel",
+        json={"parallel": 4, "repeat": 2},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["operation"] == "APPLY_PARALLEL"
+    assert body["parallel"] == 4
+    assert body["repeat"] == 2
+    assert len(body["rounds"]) == 2
+    assert body["tasksPerRound"] > 50
+    assert body["totalTasksExecuted"] == body["tasksPerRound"] * 2
+    assert body["dataPolicy"] == "LIVE_SOURCES_ONLY_NO_MOCKS"
+    assert body["omega777"]["gfoCode"] == "777"
+
+
+def test_build_apply_tasks_coverage():
+    from korenet_infrastructure.services.ecosystem_parallel_apply import (
+        _build_apply_tasks,
+    )
+
+    tasks = _build_apply_tasks(correlation_id="test-cid")
+    kinds = {t["kind"] for t in tasks}
+    assert "fleet_probe" in kinds
+    assert "internal_probe" in kinds
+    assert "regulatory_snapshot" in kinds
+    assert "orchestration_phase" in kinds
+    assert "vault_validate" in kinds
+    assert "life_rung" in kinds
+    assert "life_ladder_full" in kinds
+    assert "life_gate" in kinds
+    assert len(tasks) >= 80
+
+
+@patch("korenet_infrastructure.services.life_ecosystem_service.run_life_ladder_probe")
+def test_life_ladder_dashboard_api(mock_probe, client: TestClient):
+    from korenet_infrastructure.sovereign.life_ladder_probe import (
+        LifeLadderProbeResult,
+        LifeRungResult,
+    )
+
+    mock_probe.return_value = LifeLadderProbeResult(
+        correlation_id="LIFE-API-TEST",
+        timestamp_utc="2026-06-15T00:00:00Z",
+        all_green=True,
+        armed_for_cutover=True,
+        rungs=[
+            LifeRungResult("L", "Liquidity", "GREEN", True),
+            LifeRungResult("I", "Identity", "GREEN", True),
+            LifeRungResult("F", "Finality", "GREEN", True),
+            LifeRungResult("E", "Evidence", "GREEN", True),
+        ],
+        blocking_findings=[],
+    )
+
+    resp = client.get("/api/v1/sovereign/ecosystem/life/ladder/dashboard")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["allGreen"] is True
+    assert body["armedForCutover"] is True
+    assert body["lifeLadder"] == {"L": "GREEN", "I": "GREEN", "F": "GREEN", "E": "GREEN"}
+    assert body["omega777"]["gfoCode"] == "777"
+
+
+@patch("korenet_infrastructure.services.life_ecosystem_service.run_life_ladder_probe")
+def test_life_ladder_validate_api(mock_probe, client: TestClient):
+    from korenet_infrastructure.sovereign.life_ladder_probe import (
+        LifeLadderProbeResult,
+        LifeRungResult,
+    )
+
+    mock_probe.return_value = LifeLadderProbeResult(
+        correlation_id="LIFE-VAL-TEST",
+        timestamp_utc="2026-06-15T00:00:00Z",
+        all_green=True,
+        armed_for_cutover=True,
+        rungs=[
+            LifeRungResult("L", "Liquidity", "GREEN", True),
+            LifeRungResult("I", "Identity", "GREEN", True),
+            LifeRungResult("F", "Finality", "GREEN", True),
+            LifeRungResult("E", "Evidence", "GREEN", True),
+        ],
+        blocking_findings=[],
+    )
+
+    resp = client.post(
+        "/api/v1/sovereign/ecosystem/life/ladder/validate",
+        json={"fail_closed": False},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["valid"] is True
+    assert body["status"] == "VALIDATED"
+    assert len(body["checks"]) >= 6
+
+
+@patch("korenet_infrastructure.services.life_ecosystem_service.run_life_ladder_probe")
+def test_life_cutover_gate_api(mock_probe, client: TestClient):
+    from korenet_infrastructure.sovereign.life_ladder_probe import (
+        LifeLadderProbeResult,
+        LifeRungResult,
+    )
+
+    mock_probe.return_value = LifeLadderProbeResult(
+        correlation_id="LIFE-GATE-TEST",
+        timestamp_utc="2026-06-15T00:00:00Z",
+        all_green=False,
+        armed_for_cutover=False,
+        rungs=[LifeRungResult("L", "Liquidity", "RED", False, ["fail"])],
+        blocking_findings=["L (Liquidity): fail"],
+    )
+
+    resp = client.get("/api/v1/sovereign/ecosystem/life/cutover-gate")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["gateStatus"] == "CLOSED"
+    assert body["armedForCutover"] is False

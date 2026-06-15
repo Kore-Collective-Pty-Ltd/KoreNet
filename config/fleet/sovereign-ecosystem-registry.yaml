@@ -56,14 +56,70 @@ domains:
   cryptoChain:
     fleetServices: [korechain, korebridge, crypto, cryptohost, flashloan]
     inventoryRef: config/vaults/vault-ecosystem-registry.yaml#korechain
+  regulatory:
+    regulators: [SARB, PASA, AFRA, ACB, CSRB, IFICH, UAK, FSCA, FIC]
+    internalPaths:
+      - /api/v1/certification/compliance/summary
+      - /api/v1/regulatory/reports/generate
+      - /api/BankRegistration/register-bank-account
+    fleetAgents: [the-dominatrix, inspector-gadget, lex, the-jurist]
+  registrations:
+    internalPaths:
+      - /api/onboard/status
+      - /api/BankRegistration/register-bank-account
+      - /api/v1/sovereign/stack/bank-registration/register
+    storeRef: bank_onboarding_compat_store
+  depository:
+    services: [Euroclear, Clearstream, Strate, CSD]
+    managerRef: PaymentCentralSecuritiesDepositoryR243
+    internalPaths: [/api/v1/sa-topology/dashboard]
+  certifications:
+    managerRef: SARBPASACertificationManager
+    types: [SARB_PAYSYS, PASA_CLEARING, PCI_DSS, ISO27001, SOC2]
+    internalPaths: [/api/v1/certification/dashboard]
+  validations:
+    sources: [life_ladder_probe, vault_ecosystem, bank_registration_validate_compliance]
+    failClosed: true
+  topology:
+    internalPaths:
+      - /api/v1/sa-topology/dashboard
+      - /api/v1/sa-topology/nodes
+    controlPlanesRef: KoreNet.API/Fleet/fleet-sovereign-control-planes.json
+  life:
+    probeRef: life_ladder_probe
+    serviceRef: life_ecosystem_service
+    requiredRungs: [L, I, F, E]
+    rungNames:
+      L: Liquidity
+      I: Identity
+      F: Finality
+      E: Evidence
+    cutoverRunbookId: sovereign-cutover-v1
+    internalPaths:
+      - /api/v1/sovereign/ecosystem/life/ladder
+      - /api/v1/sovereign/ecosystem/life/ladder/dashboard
+      - /api/v1/sovereign/ecosystem/life/ladder/validate
+      - /api/v1/sovereign/ecosystem/life/cutover-gate
+    failClosed: true
+
+parallelApply:
+  parallel: 40
+  repeat: 5
+  mode: FULL_ECOSYSTEM_SWEEP
+  dataPolicy: LIVE_SOURCES_ONLY_NO_MOCKS
 
 orchestrationPhases:
   - ENHANCE
   - VALIDATE
+  - REGULATORY_VALIDATE
+  - LIFE_GATE
+  - LIFE_LADDER
+  - TOPOLOGY_HYDRATION_STATUS
   - CROSS_INTEGRATE
   - ORCHESTRATE
   - MONITOR
   - DEPLOY
+  - APPLY_PARALLEL
 
 crossIntegrationTargets:
   - KoreChain

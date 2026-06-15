@@ -25,6 +25,19 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     lick_hash,
     triple_omega_seal,
 )
+from korenet_infrastructure.services.regulatory_ecosystem_service import (
+    probe_control_planes,
+    regulatory_dashboard,
+    topology_hydration_snapshot,
+    validate_regulatory,
+    validations_snapshot,
+)
+from korenet_infrastructure.services.life_ecosystem_service import (
+    life_cutover_gate_status,
+    life_ladder_dashboard,
+    life_ladder_snapshot,
+    validate_life_ladder,
+)
 from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
 from korenet_infrastructure.services.vault_ecosystem_orchestrator import (
     cross_integrate as vault_cross_integrate,
@@ -50,6 +63,8 @@ _DOMAIN_SERVICE_KEYS: Dict[str, List[str]] = {
     "portals": ["one", "cards", "vaults", "banking", "superadmin"],
     "banking": ["banking", "banks", "payments"],
     "cryptoChain": ["korechain", "korebridge", "crypto", "cryptohost"],
+    "regulatory": ["admin", "koreid", "kesf"],
+    "life": ["admin", "koreid", "sentinel"],
 }
 
 
@@ -151,17 +166,24 @@ def enhance(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     cid = correlation_id or str(uuid.uuid4())
     inv = vault_inventory()
     stack = stack_health()
-    reg = _load_registry()
+    reg_cfg = _load_registry()
+    reg_data = regulatory_dashboard(correlation_id=cid)
+    life_data = life_ladder_dashboard(correlation_id=cid)
 
     result = {
         "success": True,
         "operation": "ENHANCE",
         "correlationId": cid,
-        "registryVersion": reg.get("version"),
+        "registryVersion": reg_cfg.get("version"),
         "vaultInventory": inv,
         "sovereignStack": stack,
         "korechain": bridge_contracts(),
-        "domains": list((reg.get("domains") or {}).keys()),
+        "regulatory": reg_data,
+        "life": life_data,
+        "lifeCutoverGate": life_cutover_gate_status(correlation_id=cid),
+        "topology": topology_hydration_snapshot(),
+        "controlPlanes": probe_control_planes(),
+        "domains": list((reg_cfg.get("domains") or {}).keys()),
         "enhancedAt": _utc_now(),
     }
     return apply_omega777_envelope(result, operation="ENHANCE")
@@ -171,22 +193,40 @@ def validate(*, correlation_id: Optional[str] = None, fail_closed: bool = True) 
     """Validate vault registry, KoreChain wiring, and critical domain probes."""
     cid = correlation_id or str(uuid.uuid4())
     vault_val = vault_validate(correlation_id=cid, fail_closed=fail_closed)
+    reg_val = validate_regulatory(correlation_id=cid, fail_closed=fail_closed)
+    life_val = validate_life_ladder(correlation_id=cid, fail_closed=fail_closed)
     domain_results = {
         domain: _probe_domain(domain)
-        for domain in ("vaults", "payments", "sovereign", "banking", "portals")
+        for domain in (
+            "vaults",
+            "payments",
+            "sovereign",
+            "banking",
+            "portals",
+            "regulatory",
+            "life",
+        )
     }
 
     critical_live = all(
         r.get("summary", {}).get("live", 0) > 0 or r.get("summary", {}).get("total", 0) == 0
-        for r in domain_results.values()
+        for domain, r in domain_results.items()
+        if domain != "life"
     )
-    all_valid = vault_val.get("valid", False) and critical_live
+    all_valid = (
+        vault_val.get("valid", False)
+        and reg_val.get("valid", False)
+        and life_val.get("valid", False)
+        and critical_live
+    )
 
     result = {
         "success": all_valid or not fail_closed,
         "valid": all_valid,
         "correlationId": cid,
         "vaultValidation": vault_val,
+        "regulatoryValidation": reg_val,
+        "lifeValidation": life_val,
         "domainProbes": domain_results,
         "validatedAt": _utc_now(),
     }
@@ -288,6 +328,15 @@ def orchestrate(
         results["enhance"] = enhance(correlation_id=cid)
     if "VALIDATE" in phase_list:
         results["validate"] = validate(correlation_id=cid, fail_closed=True)
+    if "REGULATORY_VALIDATE" in phase_list:
+        results["regulatoryValidate"] = validate_regulatory(correlation_id=cid, fail_closed=True)
+    if "LIFE_GATE" in phase_list:
+        results["lifeGate"] = validate_life_ladder(correlation_id=cid, fail_closed=True)
+    if "LIFE_LADDER" in phase_list:
+        results["lifeLadder"] = life_ladder_snapshot(correlation_id=cid, seal_evidence=False)
+    if "TOPOLOGY_HYDRATION_STATUS" in phase_list:
+        results["topologyHydration"] = topology_hydration_snapshot()
+        results["controlPlanes"] = probe_control_planes()
     if "CROSS_INTEGRATE" in phase_list:
         results["crossIntegrate"] = cross_integrate(correlation_id=cid)
     if "ORCHESTRATE" in phase_list:
@@ -296,6 +345,18 @@ def orchestrate(
         results["monitor"] = monitor(correlation_id=cid)
     if "DEPLOY" in phase_list:
         results["deploy"] = deploy(correlation_id=cid)
+    if "APPLY_PARALLEL" in phase_list:
+        from korenet_infrastructure.services.ecosystem_parallel_apply import (
+            apply_parallel_ecosystem,
+        )
+
+        reg_parallel = (reg.get("parallelApply") or {}).get("parallel", 40)
+        reg_repeat = (reg.get("parallelApply") or {}).get("repeat", 5)
+        results["applyParallel"] = apply_parallel_ecosystem(
+            correlation_id=cid,
+            parallel=int(reg_parallel),
+            repeat=int(reg_repeat),
+        )
 
     all_ok = all(
         r.get("success", r.get("valid", True))
@@ -330,6 +391,23 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
 
     crm = _crm_dashboard()
     pmo = _pmo_stats()
+    regulatory = regulatory_dashboard(correlation_id=cid)
+    life = life_ladder_dashboard(correlation_id=cid)
+    life_gate = life_cutover_gate_status(correlation_id=cid)
+    topology = topology_hydration_snapshot()
+    control_planes = probe_control_planes()
+    cp_summary = probe_summary(
+        [{"healthy": p.get("healthy", False), "service": p.get("id")} for p in control_planes]
+    )
+
+    if not regulatory.get("validations", {}).get("valid"):
+        alerts.append("REGULATORY_VALIDATION_DEGRADED")
+    if not life.get("armedForCutover"):
+        alerts.append("LIFE_LADDER_GATE_CLOSED")
+        for finding in life.get("blockingFindings") or []:
+            alerts.append(f"LIFE_BLOCKING:{finding[:120]}")
+    if topology.get("available") and not topology.get("dashboard", {}).get("all_hydrated"):
+        alerts.append("TOPOLOGY_HYDRATION_INCOMPLETE")
 
     result = {
         "success": True,
@@ -338,6 +416,11 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         "domainMonitors": domain_monitors,
         "crm": crm,
         "projectManagement": pmo,
+        "regulatory": regulatory,
+        "life": life,
+        "lifeCutoverGate": life_gate,
+        "topology": topology,
+        "controlPlaneSummary": cp_summary,
         "sovereignStack": stack_health(),
         "alerts": alerts,
         "monitoredAt": _utc_now(),
