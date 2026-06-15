@@ -2932,6 +2932,7 @@ app.UseRouting();
 
 // Unified-gateway compat health probes must return HTTP 200 before ProductionOperationalGuard
 // or FastAPI upstream forwarding can intercept deploy/ingress verification routes.
+// Deploy gate: compat probes on api.korenet.cloud must stay 200 for ingress rollouts.
 app.Use(async (context, next) =>
 {
     if (KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context))
