@@ -144,20 +144,21 @@ namespace KoreNet.API.Controllers
             }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/threshold/performance")]
-        public IActionResult GetPerformance([FromQuery] int days = 7) => Ok(new
+        public async Task<IActionResult> GetPerformance([FromQuery] int days = 7, CancellationToken ct = default)
         {
-            period = $"last_{days}d",
-            engines = new
+            var windowDays = Math.Clamp(days, 1, 365);
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-THRESHOLD", "get_threshold_performance",
+                new Dictionary<string, object> { ["days"] = windowDays }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
-                anomalyDetection = new { precision = 0.94, recall = 0.91, f1Score = 0.925, falsePositiveRate = 0.003 },
-                fraudIntelligence = new { precision = 0.96, recall = 0.89, f1Score = 0.924, falsePositiveRate = 0.002 },
-                riskScoring = new { precision = 0.95, recall = 0.93, f1Score = 0.940, falsePositiveRate = 0.004 },
-                patternRecognition = new { precision = 0.97, recall = 0.88, f1Score = 0.923, falsePositiveRate = 0.001 },
-                behavioralAnalytics = new { precision = 0.93, recall = 0.90, f1Score = 0.915, falsePositiveRate = 0.005 }
-            },
-            overallF1 = 0.925,
-            timestamp = DateTime.UtcNow
-        });
+                period = $"last_{windowDays}d",
+                performance = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class ThresholdUpdateRequest

@@ -1,4 +1,4 @@
-# Unified API rollout — KoreNet.API gateway ? korenet_infrastructure/api/app.py
+# Unified API rollout - KoreNet.API gateway -> korenet_infrastructure/api/app.py
 #
 # Set armed: true ONLY after FastAPI upstream is deployed and wave probes pass.
 

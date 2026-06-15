@@ -177,15 +177,19 @@ namespace KoreNet.API.Controllers
             }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/risk/calibration")]
-        public IActionResult GetCalibration() => Ok(new
+        public async Task<IActionResult> GetCalibration(CancellationToken ct = default)
         {
-            lastCalibrated = DateTime.UtcNow.AddHours(-12),
-            nextCalibration = DateTime.UtcNow.AddHours(12),
-            modelAccuracy = 0.994,
-            giniCoefficient = 0.82,
-            ksStatistic = 0.68,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-RISK", "get_risk_calibration",
+                new Dictionary<string, object>(), ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                calibration = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class RiskScoreRequest
