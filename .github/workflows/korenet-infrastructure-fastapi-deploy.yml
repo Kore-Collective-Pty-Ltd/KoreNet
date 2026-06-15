@@ -61,7 +61,7 @@ on:
       bridge_target:
         description: Ingress bridge target for korenet-infrastructure-fastapi
         required: false
-        default: containerapp
+        default: auto
         type: choice
         options:
           - containerapp
@@ -216,7 +216,7 @@ jobs:
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
           NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
         run: |
           set -euo pipefail
           ROLLED=0
@@ -245,7 +245,7 @@ jobs:
       - name: Sync default-namespace FastAPI service
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
           CONTAINER_APP_NAME: ${{ github.event.inputs.container_app_name || 'korenet-infrastructure-fastapi' }}
           CONTAINER_APP_ENV: ${{ github.event.inputs.container_app_env || '' }}
         run: |
@@ -276,13 +276,20 @@ jobs:
               CONTAINER_APP_ENV="${CONTAINER_APP_ENV}" \
               deploy/korenet-infrastructure-fastapi/containerapp-deploy.sh | tail -1)"
             echo "Container App ingress FQDN: ${FQDN}"
-            CA_CODE="$(curl -s -o /tmp/ca-health.json -w '%{http_code}' \
-              "https://${FQDN}/api/v1/health" || true)"
-            echo "Container App /api/v1/health -> ${CA_CODE}"
-            if [ "${CA_CODE}" != "200" ]; then
+            CA_CODE=""
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              CA_CODE="$(curl -s -o /tmp/ca-health.json -w '%{http_code}' --max-time 60 \
+                "https://${FQDN}/api/v1/health" || true)"
+              echo "Container App /api/v1/health attempt ${attempt}/10 -> ${CA_CODE}"
+              if [ "${CA_CODE}" = "200" ]; then
+                break
+              fi
               cat /tmp/ca-health.json || true
-              exit 1
-            fi
+              if [ "${attempt}" -eq 10 ]; then
+                exit 1
+              fi
+              sleep 30
+            done
             scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
             exit 0
           fi
