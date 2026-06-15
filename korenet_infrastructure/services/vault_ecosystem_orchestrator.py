@@ -22,13 +22,21 @@ from korenet_infrastructure.services.omega777_sovereign_seal import (
     SOVEREIGN_MODE,
     lick_hash,
 )
+from korenet_infrastructure.services.ecosystem_bpm_bridge import (
+    attach_monitoring,
+    start_cross_integration_workflow,
+    start_orchestration_workflow,
+    start_treasury_release_workflow,
+)
 from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
 
 logger = logging.getLogger("KoreNet.VaultEcosystemOrchestrator")
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _REGISTRY_PATH = _REPO_ROOT / "config" / "vaults" / "vault-ecosystem-registry.yaml"
-_ROYAL_DRAGON_PATH = _REPO_ROOT / "config" / "vaults" / "royal-dragon-vault-cluster.yaml"
+_ROYAL_DRAGON_PATH = (
+    _REPO_ROOT / "config" / "vaults" / "royal-dragon-vault-cluster.yaml"
+)
 
 _CORPORATE_VAULT_IDS = (
     "KV-USD-CORPORATE-002",
@@ -76,9 +84,16 @@ def _royal_dragon_vaults() -> List[Dict[str, Any]]:
 def _corporate_vaults() -> List[Dict[str, Any]]:
     reg = _registry()
     royal_ids = {v["vault_id"] for v in _royal_dragon_vaults()}
-    ids = reg.get("families", {}).get("corporate", {}).get("seedIds") or list(_CORPORATE_VAULT_IDS)
+    ids = reg.get("families", {}).get("corporate", {}).get("seedIds") or list(
+        _CORPORATE_VAULT_IDS
+    )
     return [
-        {"vault_id": vid, "family": "corporate", "mandate": "Corporate", "state": "ACTIVE"}
+        {
+            "vault_id": vid,
+            "family": "corporate",
+            "mandate": "Corporate",
+            "state": "ACTIVE",
+        }
         for vid in ids
         if vid not in royal_ids
     ]
@@ -102,7 +117,12 @@ def _crypto_vaults() -> List[Dict[str, Any]]:
         )
     reserve = fam.get("reserveId") or _CRYPTO_VAULT_IDS[-1]
     vaults.append(
-        {"vault_id": reserve, "family": "crypto", "mandate": "Crypto Reserve", "state": "ACTIVE"}
+        {
+            "vault_id": reserve,
+            "family": "crypto",
+            "mandate": "Crypto Reserve",
+            "state": "ACTIVE",
+        }
     )
     return vaults
 
@@ -193,7 +213,9 @@ def validate_ecosystem(
 
     if vault_id:
         found = any(v["vault_id"] == vault_id for v in all_vaults)
-        checks.append({"check": "vault_id_registered", "valid": found, "vaultId": vault_id})
+        checks.append(
+            {"check": "vault_id_registered", "valid": found, "vaultId": vault_id}
+        )
 
     all_valid = all(c["valid"] for c in checks)
     if fail_closed and not all_valid:
@@ -221,6 +243,11 @@ def cross_integrate(
     cid = correlation_id or str(uuid.uuid4())
     reg = _registry()
     declared = targets or reg.get("crossIntegrationTargets") or []
+    bpm = start_cross_integration_workflow(
+        ecosystem_id="vault-ecosystem",
+        correlation_id=cid,
+        targets=declared,
+    )
     inv = vault_inventory()
     contracts = bridge_contracts()
 
@@ -238,7 +265,9 @@ def cross_integrate(
             entry.update(
                 {
                     "synced": bool(contracts.get("escrowVault", "").startswith("0x")),
-                    "healthStatus": "OPERATIONAL" if contracts.get("escrowVault") else "DEGRADED",
+                    "healthStatus": (
+                        "OPERATIONAL" if contracts.get("escrowVault") else "DEGRADED"
+                    ),
                     "contracts": contracts,
                     "vaultAnchorCapable": True,
                 }
@@ -286,6 +315,7 @@ def cross_integrate(
         "results": sync_results,
         "korechainAnchor": anchor,
         "sovereignStack": stack_health(),
+        "bpm": bpm,
         "integratedAt": _utc_now(),
     }
 
@@ -305,6 +335,11 @@ def orchestrate(
         "MONITOR",
         "SOVEREIGN_STACK_ENVELOPE",
     ]
+    bpm = start_orchestration_workflow(
+        ecosystem_id="vault-ecosystem",
+        correlation_id=cid,
+        phases=phase_list,
+    )
 
     results: Dict[str, Any] = {}
     if "VALIDATE" in phase_list:
@@ -345,6 +380,7 @@ def orchestrate(
         "correlationId": cid,
         "phasesExecuted": phase_list,
         "results": results,
+        "bpm": bpm,
         "sovereignMode": SOVEREIGN_MODE,
         "orchestratedAt": _utc_now(),
     }
@@ -353,6 +389,7 @@ def orchestrate(
 def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     """Runtime monitoring for vault families and ecosystem probes."""
     cid = correlation_id or str(uuid.uuid4())
+    bpm = attach_monitoring(correlation_id=cid)
     inv = vault_inventory()
     alerts: List[str] = []
 
@@ -375,6 +412,7 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         "metrics": metrics,
         "alerts": alerts,
         "vaultInventory": {"total": inv["total"], "families": list(inv.keys())},
+        "bpm": bpm,
         "monitoredAt": _utc_now(),
     }
 
@@ -398,7 +436,9 @@ def deploy_manifest(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         "helmReleases": reg.get("ecosystemModules", {}),
         "vaultFamilies": list(vault_inventory().keys()),
         "korechain": bridge_contracts(),
-        "deployReady": validate_ecosystem(correlation_id=cid, fail_closed=False).get("valid", False),
+        "deployReady": validate_ecosystem(correlation_id=cid, fail_closed=False).get(
+            "valid", False
+        ),
         "generatedAt": _utc_now(),
     }
 
@@ -409,8 +449,16 @@ def seal_vault_operation(
     payment_id: str,
     uetr: str,
     document_type: str = "VAULT_OPERATION",
+    correlation_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """LICK-seal a vault operation with KoreChain anchor for evidence packs."""
+    cid = correlation_id or str(uuid.uuid4())
+    bpm = start_treasury_release_workflow(
+        vault_id=vault_id,
+        payment_id=payment_id,
+        uetr=uetr,
+        correlation_id=cid,
+    )
     anchor = anchor_payload(
         kore_id=payment_id,
         uetr=uetr,
@@ -420,11 +468,13 @@ def seal_vault_operation(
     seal = lick_hash(f"{vault_id}|{payment_id}|{uetr}|{document_type}|{GFO_CODE}")
     return {
         "success": True,
+        "correlationId": cid,
         "vaultId": vault_id,
         "paymentId": payment_id,
         "uetr": uetr,
         "lickSeal": seal,
         "korechainAnchor": anchor,
+        "bpm": bpm,
         "sovereignMode": SOVEREIGN_MODE,
         "sealedAt": _utc_now(),
     }

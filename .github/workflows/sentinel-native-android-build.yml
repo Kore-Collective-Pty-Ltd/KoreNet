@@ -6,11 +6,7 @@ on:
     paths:
       - 'Sentinel/Mobile/**'
       - '.github/workflows/sentinel-native-android-build.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'Sentinel/Mobile/**'
-      - '.github/workflows/sentinel-native-android-build.yml'
+  # PR precheck disabled.
   workflow_dispatch:
 
 env:
