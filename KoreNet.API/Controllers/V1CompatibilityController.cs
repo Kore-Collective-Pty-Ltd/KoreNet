@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using KoreNet.API.Helpers;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
+using KoreNet.API.Filters;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -19,18 +19,34 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<V1CompatibilityController> _logger;
+        private readonly ICryptoWithdrawalReadinessService _readinessService;
+        private readonly IProductionOperationalGuard _operationalGuard;
 
-        public V1CompatibilityController(ILogger<V1CompatibilityController> logger,
+        public V1CompatibilityController(
+            ILogger<V1CompatibilityController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            ICryptoWithdrawalReadinessService readinessService,
+            IProductionOperationalGuard operationalGuard)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _readinessService = readinessService;
+            _operationalGuard = operationalGuard;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation) =>
-            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
+        }
         /// <summary>
         /// </summary>
         [HttpPost("escrow/postpaymentreport")]
@@ -99,9 +115,19 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        public async Task<IActionResult> Health(CancellationToken ct = default)
+        {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Healthy)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "V1Compatibility", timestamp = DateTime.UtcNow });
+        }
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -110,9 +136,19 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
+        {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Ready)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
+
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "V1Compatibility", timestamp = DateTime.UtcNow });
+        }
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -121,9 +157,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "V1Compatibility", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => _operationalGuard.Metrics("V1Compatibility");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -186,11 +223,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            return ProductionEndpointUnavailable("gfo/execute");
-        }
+        public Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => Task.FromResult(ProductionEndpointUnavailable("gfo/execute"));
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -200,11 +236,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("cross-integration/sync")]
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            return ProductionEndpointUnavailable("cross-integration/sync");
-        }
+        public Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => Task.FromResult(ProductionEndpointUnavailable("cross-integration/sync"));
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -214,11 +249,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpPost("orchestrator/execute")]
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            return ProductionEndpointUnavailable("orchestrator/execute");
-        }
+        public Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => Task.FromResult(ProductionEndpointUnavailable("orchestrator/execute"));
         /// <summary>
         /// V1 Admin: Link a bank account to the treasury system.
         /// Route: POST /api/v1/admin/treasury/link-account

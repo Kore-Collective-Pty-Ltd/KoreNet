@@ -1,11 +1,15 @@
 """Global release / GFO / settlement orchestrator routes proxied to KoreNet.API."""
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body, Request
+from fastapi import APIRouter, Body, Depends, Request
 
 from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.services.bofa_treasury_journal_service import (
+    BofaTreasuryJournalService,
+)
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
 
@@ -16,6 +20,16 @@ async def _proxy_post(
     body: Dict[str, Any],
 ) -> Any:
     return await proxy_to_korenet_api("POST", path, request, json_body=body)
+
+
+def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
+    return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _orchestrator_journal_service(
+    rail_dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> BofaTreasuryJournalService:
+    return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
 
 
 @orchestrator_router.post("/orchestrator/global/release/preflight")
@@ -72,6 +86,14 @@ async def gfo777_force(
     body: Dict[str, Any] = Body(default_factory=dict),
 ) -> Any:
     return await _proxy_post(request, "/api/v1/orchestrator/gfo777/force", body)
+
+
+@orchestrator_router.post("/transfers/execute")
+async def transfers_execute(
+    request: Dict[str, Any] = Body(default_factory=dict),
+    service: BofaTreasuryJournalService = Depends(_orchestrator_journal_service),
+) -> Dict[str, Any]:
+    return service.execute_orchestrated_transfer(request)
 
 
 @orchestrator_router.post("/settlement/execute")
