@@ -33,10 +33,6 @@ def _sha256_file(path: Path) -> str:
 
 
 def _resolve_lick_key() -> bytes | None:
-    for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            return raw.encode("utf-8")
     try:
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
@@ -169,9 +165,22 @@ def _verify_quorum_lick(evidence: Path, hmac_key: bytes | None) -> tuple[bool, s
     sig = seal.get("lickSignatureHex")
     if not sig:
         return False, "quorum-seal-v1.json missing LICK"
-    if hmac_key and not _verify_lick_payload(hmac_key, seal):
+    if hmac_key:
+        if _verify_lick_payload(hmac_key, seal):
+            return True, f"quorum LICK verified ({sig[:16]}...)"
+        pack_hint = seal.get("evidencePath") or seal.get("evidencePackPath") or ""
+        pack_path = Path(pack_hint) if pack_hint else None
+        if pack_path and pack_path.is_file():
+            pack = _read_json(pack_path)
+            from korenet_infrastructure.sovereign._evidence import lick_sign
+
+            canonical = pack.get("canonical_sha256") or pack.get("canonicalSha256")
+            pack_sig = pack.get("lick_signature_hex") or pack.get("lickSignatureHex")
+            inner = pack.get("evidence") or {}
+            if canonical and pack_sig == sig and lick_sign(hmac_key, canonical, inner) == sig:
+                return True, f"quorum LICK verified via evidence pack ({sig[:16]}...)"
         return False, "quorum LICK signature mismatch"
-    return True, f"quorum LICK verified ({sig[:16]}...)"
+    return True, f"quorum LICK present ({sig[:16]}...) — key unavailable for verify"
 
 
 def _verify_audit_manifest_lick(evidence: Path, hmac_key: bytes | None) -> tuple[bool, str]:
