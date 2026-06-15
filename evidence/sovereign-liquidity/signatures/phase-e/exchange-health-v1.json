@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
-  "timestamp": "2026-06-15T03:07:43Z",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "timestamp": "2026-06-15T03:22:24Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -24,6 +24,6 @@
     "kraken",
     "bybit"
   ],
-  "lickSignatureHex": "db72cd073fb6a17ac2ef943e667d516e5a23aee51981b0cfb1d961b0c53f3174",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-exchange-health-v1-dd6d33b4a57f.json"
+  "lickSignatureHex": "0aaa41471c84b8f4efb4a8a1f0bb8a2a76077549d49562458229f4f9a1c9b3f3",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-exchange-health-v1-e2a8e892e5e2.json"
 }
