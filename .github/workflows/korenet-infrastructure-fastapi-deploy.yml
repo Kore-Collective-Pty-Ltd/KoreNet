@@ -286,6 +286,7 @@ jobs:
               fi
               cat /tmp/ca-health.json || true
               if [ "${attempt}" -eq 10 ]; then
+                az containerapp logs show -g "${{ env.RESOURCE_GROUP }}" -n "${CONTAINER_APP_NAME}" --tail 30 || true
                 exit 1
               fi
               sleep 30
