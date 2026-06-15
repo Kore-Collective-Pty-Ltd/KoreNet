@@ -43,6 +43,60 @@ python Scripts/execute_sovereign_liquidity_production_deploy_v1.py --dry-run --s
 - `TEAMS_WEBHOOK_URL` for ops alerts
 - PNR preflight gate on runbook-executor MCP (state=Armed, kill-switch clear)
 
+## Phase 9 — platform wiring environment
+
+Phase 9 runs `docs/treasury/sovereign-liquidity/scripts/platform_wiring.py`, which reads these **exact** environment variable names:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `SERVICE_BUS_CONNECTION_STRING` | Live execute | Service Bus publish + `sentinel-events` fleet heartbeat |
+| `KORENET_EVENTHUB_CONNECTION_STRING` | Optional | Event Hub telemetry (`KORENET_EVENTHUB_NAME` hub) |
+| `KORENET_EVENTHUB_NAME` | Optional | Event Hub name (default `korenet-infrastructure-errors`) |
+| `TEAMS_WEBHOOK_URL` | Optional | Ops Teams adaptive-card alert |
+| `KORENET_API_BASE` | Optional | Fleet HTTP heartbeat URL (default `https://api.korenet.cloud`) |
+
+Key Vault (`koreconfigsa`) secret names:
+
+| Env var | AKV secret |
+| --- | --- |
+| `SERVICE_BUS_CONNECTION_STRING` | `ServiceBus-ConnectionString` |
+| `KORENET_EVENTHUB_CONNECTION_STRING` | `EVENTHUB-CONNECTION-STRING` |
+| `TEAMS_WEBHOOK_URL` | `teams-webhook-url` |
+
+Azure resources (from fleet wiring): Service Bus namespace `korenet-bond-servicebus` (`sentinel-events` topic), Event Hub namespace `korenet-eventhub-ns`, API `https://api.korenet.cloud`.
+
+### Operator setup (Windows PowerShell)
+
+**Option A — helper script (recommended):**
+
+```powershell
+cd C:\Code\KoreNetFinal\KoreNet
+.\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+# Optional: copy example and fill locally (gitignored)
+Copy-Item docs\treasury\sovereign-liquidity\scripts\.env.phase9.example docs\treasury\sovereign-liquidity\scripts\.env.phase9
+.\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+```
+
+**Option B — manual `az` fetch (current session only):**
+
+```powershell
+$vault = "koreconfigsa"
+$env:KORENET_API_BASE = "https://api.korenet.cloud"
+$env:KORENET_EVENTHUB_NAME = "korenet-infrastructure-errors"
+$env:SERVICE_BUS_CONNECTION_STRING = az keyvault secret show --vault-name $vault --name ServiceBus-ConnectionString --query value -o tsv
+$env:KORENET_EVENTHUB_CONNECTION_STRING = az keyvault secret show --vault-name $vault --name EVENTHUB-CONNECTION-STRING --query value -o tsv
+$env:TEAMS_WEBHOOK_URL = az keyvault secret show --vault-name $vault --name teams-webhook-url --query value -o tsv
+```
+
+Verify (no secret values printed):
+
+```powershell
+@("KORENET_API_BASE","SERVICE_BUS_CONNECTION_STRING","KORENET_EVENTHUB_CONNECTION_STRING","TEAMS_WEBHOOK_URL") |
+  ForEach-Object { "{0}: {1}" -f $_, ($(if ($env:$_) { "set" } else { "MISSING" })) }
+```
+
+Example files: `docs/treasury/sovereign-liquidity/scripts/.env.phase9.example`, runbook `secretSources` in `config/runbooks/sovereign-liquidity-production-deploy-v1.yaml`.
+
 ## Related runbooks
 
 - [RB-PNR-GOLIVE-ARM-20260612](../../../Scripts/execute_pnr_golive_arm_20260612.py) — cluster PNR arming
