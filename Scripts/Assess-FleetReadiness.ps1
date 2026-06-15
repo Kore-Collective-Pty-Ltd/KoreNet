@@ -155,6 +155,26 @@ if ($ExecuteDryRun) {
     Write-Block 'Dry-run skipped (pass -ExecuteDryRun to publish audit envelope only)'
 }
 
+# STEP 7 — LIFE ladder (L/I/F/E)
+Write-Host "`nSTEP 7 — LIFE ladder (L/I/F/E)" -ForegroundColor Cyan
+$lifeScript = Join-Path $PSScriptRoot 'Invoke-LifeLadderProbe.ps1'
+if (Test-Path $lifeScript) {
+    try {
+        & $lifeScript -CorrelationId $CorrelationId -ApiBaseUrl $ApiBaseUrl -GovernanceProbeKey $GovernanceProbeKey
+        if ($LASTEXITCODE -eq 0) {
+            Write-Pass 'LIFE ladder armed for cutover (all rungs GREEN or AMBER allowed)'
+        } elseif ($LASTEXITCODE -eq 2) {
+            Write-Block 'LIFE ladder not armed — one or more rungs RED/AMBER (see probe JSON above)'
+        } else {
+            Write-Fail "LIFE ladder probe failed (exit $LASTEXITCODE)"
+        }
+    } catch {
+        Write-Fail "LIFE ladder probe: $($_.Exception.Message)"
+    }
+} else {
+    Write-Block 'Invoke-LifeLadderProbe.ps1 missing'
+}
+
 # Summary
 Write-Host "`n=== SUMMARY ===" -ForegroundColor White
 Write-Host "Passed: $($passed.Count)  Failed: $($failed.Count)  Blocked: $($blocked.Count)"

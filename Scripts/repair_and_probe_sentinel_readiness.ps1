@@ -126,4 +126,23 @@ foreach ($url in $publicUrls) {
 }
 Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
+Write-Host "`nLIFE ladder probe (L/I/F/E):" -ForegroundColor Cyan
+$lifeArgs = @{
+    CorrelationId = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    ApiBaseUrl    = $ApiBaseUrl
+    GovernanceProbeKey = $GovernanceProbeKey
+}
+try {
+    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') @lifeArgs
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  [PASS] LIFE ladder armed for cutover" -ForegroundColor Green
+    } elseif ($LASTEXITCODE -eq 2) {
+        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2) — review rung findings above" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [FAIL] LIFE ladder probe failed (exit $LASTEXITCODE)" -ForegroundColor Red
+    }
+} catch {
+    Write-Host "  [FAIL] LIFE ladder probe: $($_.Exception.Message)" -ForegroundColor Red
+}
+
 Write-Host "`nDone." -ForegroundColor Green
