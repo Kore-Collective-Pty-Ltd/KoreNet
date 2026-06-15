@@ -1,7 +1,17 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-06-07T00:00:00Z",
+  "generatedAt": "2026-06-14T00:00:00Z",
   "source": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "notes": "Operator-reported partial beneficiary bank credits keyed by employeeId. When empty, reconciliation assumes full bank credit equals KoreNet settled amount.",
-  "credits": []
+  "credits": [
+    {
+      "employeeId": "EMP-669320",
+      "beneficiaryId": "EMP-669320",
+      "bankCreditReported": 206.77,
+      "currency": "USD",
+      "source": "BENEFICIARY_BANK_LEDGER",
+      "evidence": "operator_reported_partial_credit",
+      "notes": "Gregory Vierheilig partial BoFA credit observed; M1 reduced by credited amount."
+    }
+  ]
 }
