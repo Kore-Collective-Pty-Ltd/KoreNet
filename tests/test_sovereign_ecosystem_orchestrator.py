@@ -187,6 +187,31 @@ def test_build_apply_tasks_coverage():
     assert len(tasks) >= 80
 
 
+def test_fastapi_ingress_routes_include_sovereign_ecosystem():
+    from pathlib import Path
+
+    import yaml
+
+    ingress_path = (
+        Path(__file__).resolve().parents[1]
+        / "Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml"
+    )
+    doc = yaml.safe_load(ingress_path.read_text(encoding="utf-8"))
+    paths = {
+        p["path"]
+        for rule in doc["spec"]["rules"]
+        for p in rule["http"]["paths"]
+    }
+    required = {
+        "/api/v1/sovereign/ecosystem",
+        "/api/v1/vault-ecosystem",
+        "/api/v1/sa-topology",
+        "/api/v1/certification",
+        "/api/payments/v1",
+    }
+    assert required.issubset(paths)
+
+
 @patch("korenet_infrastructure.services.life_ecosystem_service.run_life_ladder_probe")
 def test_life_ladder_dashboard_api(mock_probe, client: TestClient):
     from korenet_infrastructure.sovereign.life_ladder_probe import (
