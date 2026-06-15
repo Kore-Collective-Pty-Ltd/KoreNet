@@ -3375,6 +3375,14 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
                !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/onboard") &&
+               !context.Request.Path.StartsWithSegments("/api/intake") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-documentation") &&
+               !context.Request.Path.StartsWithSegments("/api/bankconnector") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-docs") &&
+               !context.Request.Path.StartsWithSegments("/api/payments/v1") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/sovereign") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/vault-ecosystem") &&
                !context.Request.Path.StartsWithSegments("/api/banking") &&
                !context.Request.Path.StartsWithSegments("/banking") &&
                !context.Request.Path.StartsWithSegments("/api/korepayx") &&
