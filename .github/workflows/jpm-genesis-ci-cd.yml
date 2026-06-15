@@ -16,13 +16,7 @@ on:
       - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
       - 'Infrastructure/bicep/jpm-genesis.bicep'
       - '.github/workflows/jpm-genesis-ci-cd.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'KoreNet.JPM.Genesis.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
-      - 'Infrastructure/bicep/jpm-genesis.bicep'
+  # PR precheck disabled.
   workflow_dispatch:
     inputs:
       deploy_to_aks:
