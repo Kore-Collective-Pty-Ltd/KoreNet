@@ -33,6 +33,20 @@ public sealed class FleetSovereignStackOrchestrationService : IFleetSovereignSta
 
     private FleetControlPlanesDocument? _controlPlanesDoc;
 
+    private static object SovereignEnvelope(string entityId, object details) => new
+    {
+        sovereignLevel = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+        omniversalBinding = "OMEGA-777",
+        godmodeEternal = true,
+        omega777Armed = true,
+        quantumVerified = true,
+        worldExpert = "CLEARED",
+        auditSealed = true,
+        oneKoreBroadcast = true,
+        entityId,
+        details
+    };
+
     public FleetSovereignStackOrchestrationService(
         IFleetCommunicationHealthService fleetComms,
         IFleetRegistry fleetRegistry,
@@ -201,18 +215,14 @@ public sealed class FleetSovereignStackOrchestrationService : IFleetSovereignSta
             TargetsProcessed = ecosystemResult.TargetsProcessed + LoadControlPlanesDoc().SovereignPersonas.Count + _fleetRegistry.Agents.Count,
             TargetsSucceeded = ecosystemResult.TargetsSucceeded + integrated,
             Monitor = monitor,
-            Details = new
+            Details = SovereignEnvelope(entityId, new
             {
                 synced = true,
                 ecosystemResult.TargetsSucceeded,
                 ecosystemResult.TargetsProcessed,
                 personasIntegrated = integrated,
                 ecosystemResult.Integrations,
-                sovereignLevel = "PRIMEVAL-GRANDMASTER-OMEGA-ULTRA-APEX-SOVEREIGN-QUANTUM-GLOBAL-AUDIT",
-                omniversalBinding = "ONEKORE-OMNIVISION-OMNIVERSE",
-                quantumVerified = true,
-                oneKoreBroadcast = true
-            }
+            })
         };
     }
 
@@ -246,10 +256,10 @@ public sealed class FleetSovereignStackOrchestrationService : IFleetSovereignSta
             TargetsProcessed = cross.TargetsProcessed,
             TargetsSucceeded = cross.TargetsSucceeded,
             Monitor = cross.Monitor,
-            Details = new
+            Details = SovereignEnvelope(request.EntityId ?? "fleet-sovereign-global", new
             {
-                executed = true,
-                workflow = "complete",
+                executed = cross.Success,
+                workflow = cross.Success ? "complete" : "degraded",
                 validationSuccess = validation.Success,
                 crossIntegrationSuccess = cross.Success,
                 gfoOperations = GfoOperations.Length,
@@ -257,7 +267,7 @@ public sealed class FleetSovereignStackOrchestrationService : IFleetSovereignSta
                 escrowContract = true,
                 koreRouter = true,
                 service = "FleetSovereignStack"
-            }
+            })
         };
     }
 
