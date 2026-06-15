@@ -7,7 +7,7 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 20:06:25 UTC
+Date/Time Generated:  2026-06-13 08:47:50 UTC
 ================================================================================
 
 Wire Reference:       WIRE-0787CB5BBD68
@@ -19,5 +19,5 @@ Execution Date:     2026-06-12
 Charges (F71A):     OUR - SENDER pays
 Originator:         KORE COLLECTIVE PTY LTD / 62792142095
 Beneficiary:        ENLOPROX (PTY) LTD / 62791811998
-LICK Seal:          84b22fec262c042376b511298e177e44970b34f65279c43d4c427224aed9b8a6
+LICK Seal:          12bae2bb8f997132d39ffcc2179f49745b25cb6640e207cfa40355d17f77842f
 ================================================================================

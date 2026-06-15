@@ -6,7 +6,7 @@ Document Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)
 Issuing Bank:         First National Bank - A Division of FirstRand Bank Limited
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
-Date/Time Generated:  2026-06-12 20:06:25 UTC
+Date/Time Generated:  2026-06-13 08:47:50 UTC
 ================================================================================
 
 TRANSACTION DETAILS
@@ -39,7 +39,7 @@ Settlement Status:    SETTLED — T+0
 Compliance Status:    CLEARED — AML/CFT Screening Passed
 Settlement Nature:    CASH — FULLY COMPENSATED
 Settlement Mode:      CASH - FULLY COMPENSATED
-LICK Signature:       4affde0fcf09f138f481551c7df94367964cbc368639275c5d5ebb2d302eba8f
+LICK Signature:       5fb270572b79998f684d3d3b784779e16268b08aa3fbb63d4b929d6b3f48ba73
 
 ================================================================================
 This document is bank-issued by First National Bank - A Division of FirstRand Bank Limited and constitutes
