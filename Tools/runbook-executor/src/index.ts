@@ -60,6 +60,8 @@ const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-202
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID =
   'sovereign-liquidity-production-deploy-v1';
+const CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID =
+  'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
@@ -391,6 +393,75 @@ function dispatchSovereignLiquidityProductionDeployRunbook(
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
       PNR_PREFLIGHT_URL: process.env['PNR_PREFLIGHT_URL'] ?? 'https://pnr.korenet.cloud',
       ALIE_API_URL: process.env['ALIE_API_URL'] ?? 'https://alie.korenet.cloud/api/v1',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchCustomerVisibleFullStackGoLiveRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_customer_visible_full_stack_go_live_v1.py'
+  );
+  const dryRun =
+    parameters['dryRun'] !== false &&
+    parameters['dry_run'] !== false &&
+    parameters['execute'] !== true;
+  const args = [
+    scriptPath,
+    '--correlation-id',
+    correlationId,
+    '--confirmation-phrase',
+    confirmationPhrase,
+  ];
+  if (parameters['phase0Only'] === true || parameters['phase0_only'] === true) {
+    args.push('--phase0-only');
+  }
+  if (dryRun) {
+    args.push('--dry-run');
+  } else {
+    args.push('--execute');
+  }
+  if (parameters['skipPnrCheck'] === true || parameters['skip_pnr_check'] === true) {
+    args.push('--skip-pnr-check');
+  }
+  if (parameters['refreshPortalConfigMap'] === true || parameters['refresh_portal_configmap'] === true) {
+    args.push('--refresh-portal-configmap');
+  }
+  if (parameters['postClientApps'] === true || parameters['post_client_apps'] === true) {
+    args.push('--post-client-apps');
+  }
+  const m1Mode = parameters['m1SupplyMode'] ?? parameters['m1_supply_mode'];
+  if (typeof m1Mode === 'string' && m1Mode.trim()) {
+    args.push('--m1-supply-mode', m1Mode.trim());
+  }
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'evidence', 'customer-visible-go-live'),
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_API_BASE: process.env['KORENET_API_BASE'] ?? 'https://api.korenet.cloud',
+      PNR_PREFLIGHT_URL: process.env['PNR_PREFLIGHT_URL'] ?? 'https://pnr.korenet.cloud',
     },
   });
 
@@ -1669,6 +1740,14 @@ function createMcpServer(): McpServer {
               defaultDryRun: true,
             },
             {
+              runbookId: CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID,
+              title: 'Customer Visible Full-Stack Production Go-Live',
+              executable: true,
+              executionPath: 'python-script',
+              defaultDryRun: true,
+              m1Policy: 'M1_LEDGER to bank; KMIRROR forbidden',
+            },
+            {
               runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
               title: 'Stripe Card Issuing — KoreOne Production Activation',
               executable: true,
@@ -2416,6 +2495,39 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review evidence under evidence/sovereign-liquidity and script stderr.`
+        );
+      }
+    } else if (runbookId === CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID) {
+      const dispatched = dispatchCustomerVisibleFullStackGoLiveRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Verify PNR Armed, LIFE ladder, and M1_LEDGER policy (KMIRROR forbidden). ` +
+            `Review evidence under evidence/customer-visible-go-live and script stderr.`
         );
       }
     } else {
