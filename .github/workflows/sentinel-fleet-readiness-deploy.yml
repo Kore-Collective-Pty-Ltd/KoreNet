@@ -1,15 +1,8 @@
 name: Sentinel Fleet Readiness Deploy
 
+# Manual deploy only — no push trigger until go-live stabilizes.
+
 on:
-  push:
-    branches:
-      - main
-      - cursor/go-live-runbook-source-edits-22f2
-    paths:
-      - 'Scripts/repair_and_probe_sentinel_readiness.ps1'
-      - 'deploy/k8s/sentinel/**'
-      - '_cluster_patches/sentinel-enforce-service-grpc-port.json'
-      - '.github/workflows/sentinel-fleet-readiness-deploy.yml'
   workflow_dispatch:
     inputs:
       cluster_target:
