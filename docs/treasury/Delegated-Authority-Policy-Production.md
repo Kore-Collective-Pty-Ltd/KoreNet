@@ -146,3 +146,4 @@ Every override record must include:
 - [Quick Approver Checklist](High-Value-Payment-Quick-Checklist.md)
 - [Training Example](High-Value-Payment-Training-Example.md)
 - [Treasury Index](README.md)
+- [Sovereign Liquidity Pack](sovereign-liquidity/SYSTEM_OVERVIEW.md)
