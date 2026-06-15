@@ -113,3 +113,39 @@ def test_fleet_health_probe_inventory_load():
     keys = {s.get("key") for s in inv}
     assert "vaults" in keys
     assert "payments" in keys
+
+
+def test_regulatory_dashboard(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/regulatory/dashboard")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["success"] is True
+    assert "certifications" in body
+    assert "registrations" in body
+    assert "depository" in body
+    assert "validations" in body
+
+
+def test_regulatory_validate(client: TestClient):
+    resp = client.post(
+        "/api/v1/sovereign/ecosystem/regulatory/validate",
+        json={"fail_closed": False},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert "checks" in body
+    assert "dashboard" in body
+
+
+def test_topology_hydration_status(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/topology/hydration-status")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body.get("available") is True
+    assert body["dashboard"]["configured_banks"] == 18
+
+
+def test_certifications_snapshot(client: TestClient):
+    resp = client.get("/api/v1/sovereign/ecosystem/certifications")
+    assert resp.status_code == 200, resp.text
+    assert resp.json().get("available") is True
