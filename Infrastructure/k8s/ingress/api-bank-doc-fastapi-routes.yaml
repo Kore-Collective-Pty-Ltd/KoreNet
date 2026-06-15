@@ -9,6 +9,7 @@ metadata:
   namespace: default
   annotations:
     kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/priority: "1000"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
@@ -79,6 +80,27 @@ spec:
                 port:
                   number: 8000
           - path: /api/v1/admin/treasury
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/treasury/journal-entry
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/bofa/journal-entry
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/treasury/journal
             pathType: Prefix
             backend:
               service:

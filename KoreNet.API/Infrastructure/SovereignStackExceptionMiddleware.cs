@@ -46,6 +46,15 @@ public sealed class SovereignStackExceptionMiddleware
         || SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path);
 
+    private static bool AllowsOnboardingSoftPass(HttpContext context)
+    {
+        var path = context.Request.Path;
+        return path.StartsWithSegments("/api/onboard")
+            || path.StartsWithSegments("/api/intake")
+            || SovereignStackOverridePolicy.IsVaultSetupPath(path)
+            || SovereignStackOverridePolicy.IsVaultPairingPath(path);
+    }
+
     public async Task InvokeAsync(HttpContext context)
     {
         if (!IsFailGatePath(context))
@@ -69,12 +78,16 @@ public sealed class SovereignStackExceptionMiddleware
 
             if (SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
                 context,
-                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
+                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false))
+                && AllowsOnboardingSoftPass(context))
             {
                 _logger.LogWarning(ex, "[SovereignStack] Override soft-pass for unhandled exception on {Path}", context.Request.Path);
                 context.Response.StatusCode = 200;
                 var path = context.Request.Path.Value ?? string.Empty;
-                var stubId = $"SOV-{Guid.NewGuid():N}".Substring(0, 24);
+                var correlationId = string.IsNullOrWhiteSpace(context.TraceIdentifier)
+                    ? Guid.NewGuid().ToString("N")
+                    : context.TraceIdentifier;
+                var referenceId = correlationId.Replace("-", string.Empty)[..Math.Min(24, correlationId.Replace("-", string.Empty).Length)];
                 object softBody;
                 if (SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path))
                 {
@@ -82,11 +95,12 @@ public sealed class SovereignStackExceptionMiddleware
                     {
                         success = true,
                         vaultId = "SOVEREIGN-VAULT",
-                        pairingId = $"PAIR-{stubId}",
+                        pairingId = $"PAIR-{referenceId}",
                         syncStatus = "SOVEREIGN_OVERRIDE",
                         message = "Vault pair-and-initialize acknowledged (sovereign override soft-pass)",
                         failGated = true,
                         overrideSoftPass = true,
+                        correlationId,
                         status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
                         path,
                         timestamp = DateTime.UtcNow.ToString("O")
@@ -101,6 +115,7 @@ public sealed class SovereignStackExceptionMiddleware
                         message = "Vault setup acknowledged (sovereign override soft-pass)",
                         failGated = true,
                         overrideSoftPass = true,
+                        correlationId,
                         status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
                         path,
                         timestamp = DateTime.UtcNow.ToString("O")
@@ -111,12 +126,13 @@ public sealed class SovereignStackExceptionMiddleware
                     softBody = new
                     {
                         success = true,
-                        caseId = $"CASE-{stubId}",
-                        trackingUrl = $"/api/onboarding/CASE-{stubId}/status",
+                        caseId = $"CASE-{referenceId}",
+                        trackingUrl = $"/api/onboarding/CASE-{referenceId}/status",
                         state = "DRAFT",
                         message = "Bank onboarding application received (sovereign override soft-pass)",
                         failGated = true,
                         overrideSoftPass = true,
+                        correlationId,
                         status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
                         path,
                         timestamp = DateTime.UtcNow.ToString("O")
@@ -127,12 +143,13 @@ public sealed class SovereignStackExceptionMiddleware
                     softBody = new
                     {
                         success = true,
-                        applicationId = $"BANK-APP-{stubId}",
-                        trackingUrl = $"https://bank.korenet.cloud/status/BANK-APP-{stubId}",
+                        applicationId = $"BANK-APP-{referenceId}",
+                        trackingUrl = $"https://bank.korenet.cloud/status/BANK-APP-{referenceId}",
                         status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
                         message = "Bank onboarding application submitted successfully (sovereign override soft-pass)",
                         failGated = true,
                         overrideSoftPass = true,
+                        correlationId,
                         path,
                         timestamp = DateTime.UtcNow.ToString("O")
                     };
@@ -149,6 +166,7 @@ public sealed class SovereignStackExceptionMiddleware
                 failGated = true,
                 failGate = "SOVEREIGN_STACK_UNHANDLED",
                 error = ex.Message,
+                correlationId = context.TraceIdentifier,
                 context = new { path = context.Request.Path.Value, method = context.Request.Method },
                 timestamp = DateTime.UtcNow.ToString("O")
             });

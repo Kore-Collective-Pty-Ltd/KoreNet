@@ -254,6 +254,45 @@ const APPROVED_RUNBOOKS = [
     scriptPath:'runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py',
     parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
   },
+  {
+    id:'sovereign-liquidity-production-deploy-v1',
+    name:'Sovereign Liquidity Production Deploy and Phase Closure',
+    description:'Wire KoreChain addresses, sovereign stack (Omega777/Godmode/LIFE/Eternal/Genesis/Satoshi), ALIE, pool seed, bridge arm, PNR alignment, SPENDABLE gates. Dry-run default.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-LIQUIDITY-PROD-DEPLOY-v1',
+    scriptPath:'Scripts/execute_sovereign_liquidity_production_deploy_v1.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', description:'Seal evidence only (default true)', default:true },
+        armPnrLive: { type:'boolean', description:'Live POST /api/v1/pnr/go-live/arm when execute (requires PNR_BEARER_TOKEN)', default:false },
+        publishManifest: { type:'boolean', description:'LICK-sign audit manifest before gate eval', default:true },
+        skipAlieLive: { type:'boolean', description:'Skip live ALIE HTTP when unreachable', default:false },
+      },
+    },
+  },
+  {
+    id:'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1',
+    name:'Customer Visible Full-Stack Production Go-Live',
+    description:'Omega777/Omega Ultra/Godmode/Eternal/LIFE/Genesis/Supreme Satoshi/Apex audit - PNR+LIFE preflight, settlement to GL to M1 customer layer (not KMIRROR to bank), portal visibility, M1 vs coin policy seal.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-CUSTOMER-VISIBLE-GO-LIVE-V1',
+    scriptPath:'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', default:true },
+        phase0Only: { type:'boolean', default:false },
+        skipPnrCheck: { type:'boolean', default:false },
+        promoteEmergencyPayroll: { type:'boolean', default:true },
+        refreshPortalConfigMap: { type:'boolean', default:false },
+        postClientApps: { type:'boolean', default:false },
+        m1SupplyMode: { type:'string', enum:['M1_LEDGER','COIN_BRIDGE','M1_PLUS_ULL_ANCHOR'], default:'M1_LEDGER' },
+      },
+    },
+  },
 
 ];
 
@@ -274,6 +313,8 @@ const CONFIRMATION_ALIASES = {
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
   'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612': ['SOV-MBTC-CHF-500M-FIDELITER-20260612'],
   'RB-PAYROLL-VAULT-PREFUND-MULTI-001': ['SOV-PAYROLL-VAULT-PREFUND-MULTI-001'],
+  'sovereign-liquidity-production-deploy-v1': ['SOV-LIQUIDITY-PROD-DEPLOY-v1'],
+  'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': ['SOV-CUSTOMER-VISIBLE-GO-LIVE-V1'],
 };
 
 const TOOLS = [
@@ -366,7 +407,17 @@ function executeRunbook(args) {
     if (p.ceoApproval) pyArgs.push('--ceo-approval');
     if (p.cfoApproval) pyArgs.push('--cfo-approval');
     if (p.genesisBlockHash) pyArgs.push('--genesis-block-hash', String(p.genesisBlockHash));
-    if (p.dryRun) pyArgs.push('--dry-run');
+    if (runbookId === 'sovereign-liquidity-production-deploy-v1') {
+      if (p.dryRun !== false && p.execute !== true) pyArgs.push('--dry-run');
+      else pyArgs.push('--execute');
+      if (p.skipAlieLive) pyArgs.push('--skip-alie-live');
+      if (p.publishManifest === false) pyArgs.push('--no-publish-manifest');
+    } else if (p.execute && !p.dryRun) pyArgs.push('--execute');
+    else if (p.dryRun) pyArgs.push('--dry-run');
+    if (p.skipPnrCheck) pyArgs.push('--skip-pnr-check');
+    if (p.refreshPortalConfigMap) pyArgs.push('--refresh-portal-configmap');
+    if (p.postClientApps) pyArgs.push('--post-client-apps');
+    if (p.m1SupplyMode) pyArgs.push('--m1-supply-mode', String(p.m1SupplyMode));
     if (p.skipBankDocs) pyArgs.push('--skip-bank-docs');
     if (p.payloadPath) pyArgs.push('--payload-path', String(p.payloadPath));
     if (p.evidenceTag) pyArgs.push('--evidence-tag', String(p.evidenceTag));
