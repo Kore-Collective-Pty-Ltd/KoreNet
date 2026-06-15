@@ -80,13 +80,10 @@ namespace KoreNet.API.Controllers
                     ["count"]          = request.TransactionIds.Count,
                     ["priority"]       = request.Priority ?? "NORMAL"
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 batchId,
                 totalProcessed    = request.TransactionIds.Count,
-                success           = false,
-                error             = "SENTINEL_ANOMALY_BATCH_UNAVAILABLE",
-                message           = "Live anomaly batch results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -130,25 +127,36 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/anomaly/history/{transactionId}")]
-        public IActionResult GetHistory(string transactionId) => StatusCode(503, new
+        public async Task<IActionResult> GetHistory(string transactionId, CancellationToken ct)
         {
-            success = false,
-            error = "SENTINEL_ANOMALY_HISTORY_UNAVAILABLE",
-            message = "Live anomaly history is not configured for this endpoint.",
-            transactionId,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-ANOMALY", "get_anomaly_history",
+                new Dictionary<string, object> { ["transactionId"] = transactionId }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                transactionId,
+                history = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpGet("api/v1/sentinel/ai/anomaly/stats")]
-        public IActionResult GetStats([FromQuery] int hours = 24) => Ok(new
+        public async Task<IActionResult> GetStats([FromQuery] int hours = 24, CancellationToken ct = default)
         {
-            period = $"last_{hours}h",
-            totalChecked = 0,
-            totalAnomalies = 0,
-            falsePositiveRate = 0.001,
-            truePositiveRate = 0.999,
-            modelAccuracy = 0.997,
-            timestamp = DateTime.UtcNow
-        });
+            var windowHours = Math.Clamp(hours, 1, 168);
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-ANOMALY", "get_anomaly_stats",
+                new Dictionary<string, object> { ["hours"] = windowHours }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                period = $"last_{windowHours}h",
+                stats = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class AnomalyDetectRequest

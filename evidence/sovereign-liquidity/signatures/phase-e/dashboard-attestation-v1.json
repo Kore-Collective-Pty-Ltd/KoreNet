@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-prod-deploy-20260615-4847adbe",
-  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
+  "timestamp": "2026-06-15T01:21:41Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -21,6 +21,6 @@
   "checkpointId": "E2",
   "dashboardReady": true,
   "liquidityState": "AVAILABLE",
-  "lickSignatureHex": "f9db23d6ab47ce858d113e7a4f9dceeea3d8c5c5156ff43ffd3a3043263a9681",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-dashboard-attestation-v1-d38e83a1ce41.json"
+  "lickSignatureHex": "ad629a584f7385df930e234482e814a1a6a141fe3730d40406d0043da9a2be4d",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-dashboard-attestation-v1-e7fccedd6847.json"
 }

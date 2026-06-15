@@ -284,6 +284,60 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
 }
 
+static async Task<bool> TryForwardUnifiedApiWaveAsync(
+    HttpContext context,
+    KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy rollout,
+    string fastApiUpstream)
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    var method = context.Request.Method;
+
+    if (rollout.ShouldForwardToFastApi(path, method))
+    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return true;
+    }
+
+    if (!rollout.MayNeedBodyMatch(path))
+    {
+        return false;
+    }
+
+    if (context.Request.ContentLength is 0)
+    {
+        return false;
+    }
+
+    context.Request.EnableBuffering();
+    string bodyText;
+    using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true))
+    {
+        bodyText = await reader.ReadToEndAsync(context.RequestAborted);
+    }
+    context.Request.Body.Position = 0;
+
+    if (string.IsNullOrWhiteSpace(bodyText))
+    {
+        return false;
+    }
+
+    try
+    {
+        using var document = JsonDocument.Parse(bodyText);
+        if (rollout.ShouldForwardToFastApi(path, method, document.RootElement))
+        {
+            await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+            return true;
+        }
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    return false;
+}
+
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
 if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
 {
@@ -1205,7 +1259,7 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.IVerifyService, KoreNet.API.Services.VerifyService>();
             builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention()))
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
@@ -1816,15 +1870,6 @@ builder.Services.AddHttpClient<KoreNet.API.Services.PaystackService>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// PayShap - South Africa instant payment rail (PASA/SARB): credit push, RTP, proxy, QR
-builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
-{
-    var baseUrl = builder.Configuration["PayShap:ApiBaseUrl"] ?? "https://api.korenet.cloud/payshap";
-    client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(20);
-});
-
 // PayShap API Connector - direct BankservAfrica/PASA switch (bypasses internal proxy)
 builder.Services.AddScoped<KoreNet.API.Services.IPayShapApiConnector, KoreNet.API.Services.BankservAfricaPayShapConnector>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnector>(client =>
@@ -1835,6 +1880,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnect
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(15);
 });
+
+// PayShap facade — delegates to BankservAfrica connector (no self-proxy loop)
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
 
 // ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
 builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
@@ -2614,6 +2662,8 @@ builder.Services
     .LoadFromMemory(yarpRoutes, yarpClusters)
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddSingleton<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+
 // Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
 // or IKoreEventHubPublisher registrations have been shadowed by a later
 // AddSingleton/AddScoped, or if a pre-AddCommonFabric IMessageBus
@@ -2707,12 +2757,18 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Bank documentation + connector routes are fully implemented in FastAPI upstream.
+// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream.
 app.Use(async (context, next) =>
 {
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
         await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return;
+    }
+
+    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    {
         return;
     }
 
