@@ -1,6 +1,7 @@
 ﻿import hashlib
 import hmac
 import json
+import os
 import time
 from datetime import datetime, timezone
 
@@ -36,6 +37,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from live_settlements import fetch_settlements_payload, settlements_index  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
@@ -2161,101 +2163,20 @@ DETAILS_TEMPLATE = """
 </html>
 """
 
-LICK_HMAC_KEY = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
 
-SETTLEMENTS = {
-    "FINAL-ABSA-MARJORIE-20251022": {
-        "reference": "FINAL-ABSA-MARJORIE-20251022",
-        "confirmation": "CONF-54C2501FAFEB",
-        "amount": 300000000.0,
-        "currency": "ZAR",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x607e06a0cb9740588eeca9335d4f0296",
-        "escrow_contract": "ESC-ABSA-MARJORIE-6ECD9265",
-        "koreid": "KORE-TXN-ABSA-MARJORIE-001",
-        "bank_msg_id": "SWIFT-ABSA-20251022-001",
-        "swift_ref": "ABSAZAJJXXX-20251022-001",
-        "beneficiary": "MARJORIE BINGHAM TRUST",
-        "bank": "ABSA Bank Limited",
-    },
-    "FINAL-ABSA-STRYDOM-20251022": {
-        "reference": "FINAL-ABSA-STRYDOM-20251022",
-        "confirmation": "CONF-E37B4070121A",
-        "amount": 2500000.0,
-        "currency": "ZAR",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x1a2b3c4d5e6f7890abcdef1234567890",
-        "escrow_contract": "ESC-ABSA-STRYDOM-0D99A9C9",
-        "koreid": "KORE-TXN-ABSA-STRYDOM-002",
-        "bank_msg_id": "SWIFT-ABSA-20251022-002",
-        "swift_ref": "ABSAZAJJXXX-20251022-002",
-        "beneficiary": "DR LI STRYDOM",
-        "bank": "ABSA Bank Limited",
-    },
-    "FINAL-BOA-MEDIA-LAW-20251022": {
-        "reference": "FINAL-BOA-MEDIA-LAW-20251022",
-        "confirmation": "CONF-75D978A418B2",
-        "amount": 10000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x2b3c4d5e6f7890abcdef12345678901a",
-        "escrow_contract": "ESC-BOA-0A6479EB",
-        "koreid": "KORE-TXN-BOA-MEDIA-003",
-        "bank_msg_id": "SWIFT-BOA-20251022-003",
-        "swift_ref": "BOFAUS3NXXX-20251022-003",
-        "beneficiary": "BANK OF AMERICA MEDIA LAW GROUP IOLTA",
-        "bank": "Bank of America",
-    },
-    "FINAL-JPM-20251022": {
-        "reference": "FINAL-JPM-20251022",
-        "confirmation": "CONF-82539E10775A",
-        "amount": 200000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x3c4d5e6f7890abcdef12345678901a2b",
-        "escrow_contract": "ESC-JPM-E0017BE3",
-        "koreid": "KORE-TXN-JPM-004",
-        "bank_msg_id": "SWIFT-JPM-20251022-004",
-        "swift_ref": "CHASUS33XXX-20251022-004",
-        "beneficiary": "JPMORGAN CHASE BANK",
-        "bank": "JPMorgan Chase Bank",
-    },
-    "FINAL-BARCLAYS-SUISSE-20251022": {
-        "reference": "FINAL-BARCLAYS-SUISSE-20251022",
-        "confirmation": "CONF-EB519AF3D47F",
-        "amount": 5000000000.0,
-        "currency": "USD",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0x4d5e6f7890abcdef12345678901a2b3c",
-        "escrow_contract": "ESC-BARCLAYS-B1ED81D8",
-        "koreid": "KORE-TXN-BARCLAYS-005",
-        "bank_msg_id": "SWIFT-BARCLAYS-20251022-005",
-        "swift_ref": "BARCCHZZXXX-20251022-005",
-        "beneficiary": "BARCLAYS SUISSE (oneandonlyf)",
-        "bank": "Barclays Bank Suisse SA",
-    },
-    "FINAL-FIDELITY-BTC-20251022": {
-        "reference": "FINAL-FIDELITY-BTC-20251022",
-        "confirmation": "CONF-2AD9298F1A07",
-        "amount": 2500.0,
-        "currency": "BTC",
-        "status": "SETTLED",
-        "settlement_time": "2025-10-23T04:00:00Z",
-        "blockchain_anchor": "0xe458cffed9714112b7df0891a3d87e5a",
-        "escrow_contract": "ESC-FIDELITY-CF2CB3C9",
-        "koreid": "KORE-TXN-FIDELITY-BTC-006",
-        "bank_msg_id": "SWIFT-FIDELITY-20251022-006",
-        "swift_ref": "FIDELITYXXX-20251022-006",
-        "beneficiary": "FIDELITY DIGITAL ASSETS LLC",
-        "bank": "Fidelity Digital Assets",
-        "btc_equivalent_usd": 100000000.0,
-    },
-}
+
+def fetch_live_settlements_payload():
+    return fetch_settlements_payload(os.getenv("KORENET_API_URL"))
+
+
+def live_settlements_index():
+    return settlements_index(os.getenv("KORENET_API_URL"))
+
+
+def live_settlements_list():
+    return fetch_live_settlements_payload().get("settlements") or []
+
 
 stats = {
     "total_verifications": 1247,
@@ -2272,7 +2193,7 @@ def index():
 
 @app.route("/details/<reference>")
 def details(reference):
-    deal = SETTLEMENTS.get(reference)
+    deal = live_settlements_index().get(reference)
     if not deal:
         return "Deal not found", 404
     return render_template_string(DETAILS_TEMPLATE, deal=deal)
@@ -2392,7 +2313,7 @@ def verify_settlement():
     anchor = data.get("anchor", "")
 
     try:
-        settlement = SETTLEMENTS.get(reference)
+        settlement = live_settlements_index().get(reference)
 
         if settlement:
             conf_match = (
@@ -2894,7 +2815,7 @@ def transaction_search():
         filters = data.get("filters", {})
 
         results = []
-        for settlement in SETTLEMENTS_DATA["settlements"]:
+        for settlement in live_settlements_list():
             score = 0
 
             if query:
@@ -2973,7 +2894,7 @@ def transaction_history():
         currency = request.args.get("currency")
         status = request.args.get("status")
 
-        transactions = SETTLEMENTS_DATA["settlements"]
+        transactions = live_settlements_list()
         if currency:
             transactions = [t for t in transactions if t["currency"] == currency]
         if status:
@@ -3027,7 +2948,7 @@ def clone_transaction():
         modifications = data.get("modifications", {})
 
         source_txn = None
-        for settlement in SETTLEMENTS_DATA["settlements"]:
+        for settlement in live_settlements_list():
             if settlement["reference"] == source_reference:
                 source_txn = settlement
                 break

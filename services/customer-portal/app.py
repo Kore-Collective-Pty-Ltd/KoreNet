@@ -190,32 +190,12 @@ PROOF_OF_RESERVES_URL = os.getenv(
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
-FALLBACK_SETTLEMENTS = {
-    "settlements": [
-        {
-            "reference": "FINAL-ABSA-MARJORIE-20251022",
-            "amount": 300000000.00,
-            "currency": "ZAR",
-            "beneficiary": "MARJORIE BINGHAM TRUST",
-            "bank": "ABSA Bank Limited",
-            "status": "SETTLED",
-            "confirmation_code": "CONF-54C2501FAFEB",
-            "settlement_time": "2025-10-23T04:00:00Z",
-        }
-    ]
-}
+from live_settlements import fetch_settlements_payload, settlements_index
 
 
 def fetch_live_settlements():
-    """Fetch live settlements from KoreNet API"""
-    try:
-        print(f"Fetching settlements from {API_BASE_URL}/settlements")
-        response = requests.get(f"{API_BASE_URL}/settlements", timeout=5)
-        response.raise_for_status()
-        return response.json()
-    except RequestException as e:
-        print(f"âš  Failed to fetch settlements from API: {e}")
-        return FALLBACK_SETTLEMENTS
+    """Fetch live settlements from KoreNet.API (no static fallback)."""
+    return fetch_settlements_payload(API_BASE_URL)
 
 
 
