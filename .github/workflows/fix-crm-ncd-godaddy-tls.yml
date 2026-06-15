@@ -138,4 +138,4 @@ jobs:
             echo "$issuer"
             echo "$issuer" | grep -qi 'Go Daddy' || { echo "FAIL: ${h} not GoDaddy"; exit 1; }
           done
-          echo "All hosts present GoDaddy chain — browser ERR_CERT_AUTHORITY_INVALID should be resolved."
+          echo "All hosts present GoDaddy chain â€” browser ERR_CERT_AUTHORITY_INVALID should be resolved."

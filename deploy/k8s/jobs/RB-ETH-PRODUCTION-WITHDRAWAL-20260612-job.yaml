@@ -48,6 +48,10 @@ spec:
                   key: KORENET_ADMIN_PASSWORD
             - name: KORESAFE_WALLET_ADDRESS
               value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: BRIDGE_SOURCE_ASSET
+              value: "KUSDV2"
+            - name: BRIDGE_TOKEN_CONTRACT
+              value: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
             - name: ETHEREUM_TREASURY_ADDRESS
               value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
             - name: ETH_USD_RATE
@@ -107,6 +111,10 @@ spec:
                   key: KORENET_ADMIN_PASSWORD
             - name: KORESAFE_WALLET_ADDRESS
               value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: BRIDGE_SOURCE_ASSET
+              value: "KUSDV2"
+            - name: BRIDGE_TOKEN_CONTRACT
+              value: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
             - name: ETHEREUM_TREASURY_ADDRESS
               value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
             - name: ETH_USD_RATE

@@ -413,6 +413,7 @@ jobs:
 
       - name: Notify Teams
         if: always()
+        continue-on-error: true
         run: |
           STATUS="${{ job.status }}"
           CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"

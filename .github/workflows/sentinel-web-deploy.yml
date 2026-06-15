@@ -85,7 +85,7 @@ jobs:
           type=raw,value=latest,enable={{is_default_branch}}
           
     - name: Build and push Docker image
-      uses: docker/build-push-action@v5
+      uses: docker/build-push-action@v6
       with:
         context: .
         file: ./SentinelWebApp/Dockerfile
@@ -131,8 +131,8 @@ jobs:
         
     - name: Verify deployment
       run: |
-        echo "Verifying deployment to https://sentinelweb.korenet.cloud"
-        curl -f https://sentinelweb.korenet.cloud || exit 1
+        curl -f https://sentinel-web.korenet.cloud/health
+        curl -f https://sentinel-web.korenet.cloud
         
     - name: Notify deployment success
       if: success()
