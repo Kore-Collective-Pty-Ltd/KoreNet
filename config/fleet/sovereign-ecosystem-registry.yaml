@@ -1,0 +1,95 @@
+# Sovereign Ecosystem Registry - full-stack integration catalog (Option 3)
+version: "1.0.0"
+mode: FAIL_CLOSED
+tag: OMEGA777_ETERNAL_GODMODE_SOVEREIGN_ECOSYSTEM
+updatedAt: 2026-06-15T00:00:00Z
+
+sovereignModifiers:
+  omega777:
+    version: "7.7.7"
+    gfoCode: "777"
+    sovereignMode: ETERNAL_GODMODE
+  omegaUltra:
+    mode: PNR_ARMED_MAD_FILTERED
+  supremeSatoshi:
+    mode: BTC_TREASURY_ANCHORED
+  eternalLife:
+    mode: IMMUTABLE_LIFE_CHAIN
+  infinitePrime:
+    mode: INFINITE_PRIME_PASSPORT
+  oneKore:
+    mode: MILITARY_ONEKORE_HQ
+
+domains:
+  vaults:
+    inventoryRef: config/vaults/vault-ecosystem-registry.yaml
+    fleetServices: [vaults]
+    internalPaths: [/api/v1/vault-ecosystem/health]
+  payments:
+    fleetServices: [payments, escrow, atomic-settlement, stablecoin]
+    internalPaths: [/api/payments/v1/health, /api/bankconnector/health]
+  governance:
+    fleetServices: [kesf, admin, koreid, tenant]
+    fleetAgents: [the-dominatrix, inspector-gadget, the-scribe, general-benjii]
+  monitoring:
+    fleetServices: [korepulse, korevalues, korenow, sentinel]
+    serviceBusTopics: [sentinel-events, korenet-infrastructure-errors]
+  sovereign:
+    fleetServices: [omega777, korebridge, koreoracle]
+    internalPaths: [/api/v1/sovereign/stack/health, /api/bank-documentation/sovereign-stack/health]
+  portals:
+    fleetServices: [one, cards, vaults, banking, superadmin, admin]
+  banking:
+    fleetServices: [banking, banks, payments]
+    internalPaths: [/api/bank-documentation/health, /api/bankconnector/health]
+  crm:
+    internalPaths: [/api/v1/crm/dashboard]
+    externalHosts: [crm.korenet.cloud]
+  projectManagement:
+    internalPaths: [/api/v1/projects/health, /api/v1/pmo/initiatives]
+  hr:
+    fleetAgents: [emergency-payroll, frontliners]
+    internalPaths: []
+  intranet:
+    fleetServices: [one, admin, korehq]
+    externalHosts: [intranet.korenet.cloud]
+  cryptoChain:
+    fleetServices: [korechain, korebridge, crypto, cryptohost, flashloan]
+    inventoryRef: config/vaults/vault-ecosystem-registry.yaml#korechain
+
+orchestrationPhases:
+  - ENHANCE
+  - VALIDATE
+  - CROSS_INTEGRATE
+  - ORCHESTRATE
+  - MONITOR
+  - DEPLOY
+
+crossIntegrationTargets:
+  - KoreChain
+  - KoreBridge
+  - KoreOracle
+  - MasterVault
+  - ULL
+  - Omega777
+  - OmegaUltra
+  - Sentinel
+  - KoreMesh
+  - KoreHQ
+  - KESF
+  - ESC
+  - QUEST
+  - InfinitePrime
+  - OneKore
+  - KoreSettlement
+  - KorePulse
+  - KoreGuard
+
+deploy:
+  workflows:
+    - korenet-infrastructure-fastapi-deploy.yml
+  scripts:
+    - Scripts/Deploy-FullFleetSovereignStack.ps1
+  k8sJobs:
+    - deploy/k8s/jobs/scan-korechain-locks-job.yaml
+    - deploy/k8s/jobs/deploy-bridge-lockmint-job.yaml
