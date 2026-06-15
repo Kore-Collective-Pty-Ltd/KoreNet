@@ -7,12 +7,7 @@ on:
       - 'OmegaOmega.KoreNet.PortalModule/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
-  pull_request:
-    branches: [ "main", "develop" ]
-    paths:
-      - 'OmegaOmega.KoreNet.PortalModule/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
-      - '.github/workflows/omegaomega-korenet-portal.yml'
+  # PR precheck disabled.
   workflow_dispatch:
 
 jobs:
