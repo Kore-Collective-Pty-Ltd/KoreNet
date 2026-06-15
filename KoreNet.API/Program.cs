@@ -62,7 +62,6 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -521,6 +520,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
@@ -1262,6 +1262,7 @@ builder.Services.AddRailSyncModule();
 
 builder.Services.AddControllers(options =>
     {
+        options.Filters.Add<KoreNet.API.Filters.ProductionOperationalActionFilter>();
         options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
     })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
