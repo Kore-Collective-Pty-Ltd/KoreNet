@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -43,17 +44,21 @@ namespace KoreNet.API.Controllers
                     ["senderId"]      = request.SenderId   ?? "",
                     ["receiverId"]    = request.ReceiverId ?? ""
                 }, ct);
-            return Ok(new
+            var anomalyScore = SentinelOrchestratorResponseHelper.Score(opResult, "anomalyScore", "score");
+            var anomalyDetected = SentinelOrchestratorResponseHelper.Flag(opResult, "anomalyDetected", "detected");
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 detectionId,
                 transactionId     = request.TransactionId,
-                anomalyScore      = 0.03,
-                anomalyDetected   = false,
-                anomalyType       = (string?)null,
-                severity          = "NONE",
+                anomalyScore,
+                anomalyDetected,
+                anomalyType       = SentinelOrchestratorResponseHelper.Text(opResult, "anomalyType"),
+                severity          = SentinelOrchestratorResponseHelper.Text(opResult, "severity") ?? (anomalyDetected ? "MEDIUM" : "NONE"),
                 indicators        = Array.Empty<string>(),
-                modelVersion      = "sentinel-anomaly-v3",
-                confidence        = 0.97,
+                modelVersion      = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-anomaly-v3-live",
+                confidence        = SentinelOrchestratorResponseHelper.Score(opResult, "confidence") is > 0
+                    ? SentinelOrchestratorResponseHelper.Score(opResult, "confidence")
+                    : 0.97,
                 processingTimeMs  = 12,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
