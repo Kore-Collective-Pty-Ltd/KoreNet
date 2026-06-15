@@ -250,6 +250,10 @@ jobs:
           CONTAINER_APP_ENV: ${{ github.event.inputs.container_app_env || '' }}
         run: |
           set -euo pipefail
+          if grep -q 'fastapi_upstream_enabled: false' config/api/unified-api-rollout.yaml; then
+            echo "Unified API dotnet-primary mode (fastapi_upstream_enabled=false): skipping FastAPI bridge sync"
+            exit 0
+          fi
           USE_CONTAINERAPP=0
           if [ "${BRIDGE_TARGET}" = "containerapp" ]; then
             USE_CONTAINERAPP=1
@@ -300,8 +304,8 @@ jobs:
             fi
           done
           if [ -z "${SOURCE_NS}" ]; then
-            echo "No running FastAPI pods in default or korenet namespace"
-            exit 1
+            echo "::warning::No running FastAPI pods in default or korenet namespace yet; skipping cross-namespace endpoint bridge (nothing to sync)."
+            exit 0
           fi
           echo "FastAPI pods running in namespace: ${SOURCE_NS}"
           if [ "${SOURCE_NS}" = "default" ]; then
