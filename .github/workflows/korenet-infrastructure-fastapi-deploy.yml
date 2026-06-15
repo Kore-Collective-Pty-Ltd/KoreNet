@@ -216,7 +216,7 @@ jobs:
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
           NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
         run: |
           set -euo pipefail
           ROLLED=0
@@ -245,7 +245,7 @@ jobs:
       - name: Sync default-namespace FastAPI service
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
           CONTAINER_APP_NAME: ${{ github.event.inputs.container_app_name || 'korenet-infrastructure-fastapi' }}
           CONTAINER_APP_ENV: ${{ github.event.inputs.container_app_env || '' }}
         run: |
