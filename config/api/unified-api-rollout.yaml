@@ -1,14 +1,13 @@
-# Unified API rollout - KoreNet.API gateway -> korenet_infrastructure/api/app.py
-#
+# Unified API — KoreNet.API (.NET) is the sole public gateway.
 # Ingress on api.korenet.cloud routes to korenet-korenet-api (.NET gateway).
-# Armed waves + ShouldProxyBankDocumentationToFastApi forward to FastAPI upstream
-# before controller routing; unmatched /api/* paths fall through YARP catch-all.
+# fastapi_upstream_enabled: false — all armed waves are dotnet-primary; YARP catch-all disabled.
 #
-# Set armed: true ONLY after FastAPI upstream is deployed and wave probes pass.
+# Re-enable FastAPI upstream by setting fastapi_upstream_enabled: true and arming waves.
 
 version: 1
 gateway:
   dotnet_host: KoreNet.API
+  fastapi_upstream_enabled: false
   fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
   fastapi_upstream_default: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   yarp_catchall: /api/{**catch-all}
@@ -17,10 +16,10 @@ gateway:
 
 waves:
   - id: wave-0-bank-docs-connector
-    status: deployed
-    armed: true
-    notes: Hardcoded ShouldProxyBankDocumentationToFastApi in Program.cs
-    fastapi_primary:
+    status: dotnet-primary
+    armed: false
+    notes: Bank documentation and connector paths served by KoreNet.API controllers
+    dotnet_primary:
       - prefix: /api/bank-documentation
       - prefix: /api/bankconnector
       - prefix: /api/bank-docs
@@ -29,10 +28,10 @@ waves:
       - prefix: /api/accounts/v1
 
   - id: wave-1-treasury-journal
-    status: deployed
-    armed: true
-    notes: BoFA treasury journal + orchestrator transfer execute shadow bypass
-    fastapi_primary:
+    status: dotnet-primary
+    armed: false
+    notes: Treasury journal and transfer execute served by KoreNet.API controllers
+    dotnet_primary:
       - prefix: /api/v1/treasury/journal-entry
         methods: [POST]
       - prefix: /api/treasury/journal/log
@@ -56,13 +55,13 @@ waves:
       - controller: TransferExecutionController
         route: /api/v1/transfers/execute
         risk: high
-        action: forward_when_wave_armed
+        action: dotnet_primary
 
   - id: wave-2-onboarding-ecosystem
-    status: deployed
-    armed: true
-    notes: Onboarding, sovereign stack/ecosystem, vault ecosystem — also hardcoded in ShouldProxyBankDocumentationToFastApi
-    fastapi_primary:
+    status: dotnet-primary
+    armed: false
+    notes: Onboarding, sovereign stack/ecosystem, vault ecosystem served by KoreNet.API controllers
+    dotnet_primary:
       - prefix: /api/onboard
       - prefix: /api/intake
       - prefix: /api/open-banking

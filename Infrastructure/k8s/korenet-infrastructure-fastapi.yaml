@@ -1,24 +1,14 @@
-# korenet-infrastructure-fastapi
+# korenet-infrastructure-fastapi (legacy upstream — scaled to 0 in unified API mode)
 #
-# Deploys the FastAPI service that backs every route in
-# korenet_infrastructure/api/app.py (9,029 routes across ~521 top-level
-# prefixes). Served on cluster-internal port 8000.
+# Public traffic routes through KoreNet.API (.NET unified gateway) only.
+# See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: false).
 #
-# Traffic flow:
-#   Internet
-#     -> nginx ingress (api-korenet-cloud-ingress.yaml, host api.korenet.cloud)
-#     -> Service korenet-api:8080 (.NET gateway)
-#     -> KoreNet.API Program.cs YARP fall-through (fastapi-catchall route)
-#     -> Service korenet-infrastructure-fastapi:8000 (this manifest)
-#     -> FastAPI app (uvicorn, 2 workers, /api/v1/health probe)
-#
-# The YARP cluster destination in KoreNet.API/Program.cs resolves the
-# upstream address in this order:
-#   1. appsettings:ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address
+# The YARP cluster destination in KoreNet.API/Program.cs resolves the upstream in:
+#   1. appsettings ReverseProxy cluster Address
 #   2. env KORENET_FASTAPI_UPSTREAM
 #   3. http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
-# so the default-namespace Endpoints bridge (korenet-infrastructure-fastapi-default-bridge.yaml)
-# resolves pod IPs from the korenet namespace deployment. Override via (1) or (2) if needed.
+# The default-namespace Endpoints bridge (korenet-infrastructure-fastapi-default-bridge.yaml)
+# resolves pod IPs from the korenet namespace deployment when FastAPI upstream is re-enabled.
 
 apiVersion: v1
 kind: Service
@@ -48,8 +38,10 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
+# Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
 spec:
-  replicas: 2
+  replicas: 0
   strategy:
     type: RollingUpdate
     rollingUpdate:
