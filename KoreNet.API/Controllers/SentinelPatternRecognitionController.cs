@@ -41,17 +41,13 @@ namespace KoreNet.API.Controllers
                     ["entityId"]      = request.EntityId    ?? "",
                     ["patternIds"]    = request.PatternIds != null ? string.Join(",", request.PatternIds) : ""
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 matchId,
                 transactionId     = request.TransactionId,
-                patternsChecked   = 847,
-                matchesFound      = 0,
-                matches           = Array.Empty<object>(),
-                highestRiskPattern = (string?)null,
-                overallRisk       = "LOW",
-                modelVersion      = "sentinel-pattern-v4",
-                processingTimeMs  = 8,
+                success           = false,
+                error             = "SENTINEL_PATTERN_MATCH_RESULTS_UNAVAILABLE",
+                message           = "Live pattern match results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -71,14 +67,13 @@ namespace KoreNet.API.Controllers
                     ["entityId"]     = request.EntityId,
                     ["lookbackDays"] = request.LookbackDays ?? 30
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 scanId,
                 entityId                = request.EntityId,
-                transactionsScanned     = 0,
-                suspiciousPatternsFound = 0,
-                patternBreakdowns       = Array.Empty<object>(),
-                risk                    = "LOW",
+                success                 = false,
+                error                   = "SENTINEL_PATTERN_SCAN_RESULTS_UNAVAILABLE",
+                message                 = "Live entity pattern scan results are not configured for this endpoint.",
                 koreOperationId         = opResult.OperationId,
                 sovereignPassport       = opResult.Passport,
                 timestamp               = DateTime.UtcNow
@@ -141,14 +136,13 @@ namespace KoreNet.API.Controllers
                     ["depth"]    = request.Depth    ?? 3,
                     ["maxNodes"] = request.MaxNodes ?? 100
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 analysisId,
                 entityId          = request.EntityId,
-                networkSize       = 0,
-                suspiciousLinks   = 0,
-                riskScore         = 0.04,
-                clusters          = Array.Empty<object>(),
+                success           = false,
+                error             = "SENTINEL_PATTERN_NETWORK_RESULTS_UNAVAILABLE",
+                message           = "Live network pattern clustering results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow

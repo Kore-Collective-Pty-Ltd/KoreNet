@@ -77,11 +77,13 @@ namespace KoreNet.API.Controllers
                     ["count"]          = request.TransactionIds.Count,
                     ["fastMode"]       = request.FastMode ?? false
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 batchId,
                 processed         = request.TransactionIds.Count,
-                results           = Array.Empty<object>(),
+                success           = false,
+                error             = "SENTINEL_CLASSIFIER_BATCH_RESULTS_UNAVAILABLE",
+                message           = "Live batch classification results are not wired for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
