@@ -23,6 +23,7 @@ import copy
 import hashlib
 import json
 import logging
+import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -210,14 +211,19 @@ class SARailConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
-            # Sovereign override: KoreNet operates as sovereign rail authority.
-            # External bank OAuth2 endpoints may be unavailable in dev/sovereign mode.
-            # Mark as SOVEREIGN_CONNECTED so all SA domestic rails remain open.
-            logger.warning(
-                "SA rail external auth unavailable for %s (%s) — activating sovereign override",
-                self._bank_name,
-                exc,
-            )
+            from .sovereign_override_gate import allow_sovereign_override, is_production, require_live_oauth_or_raise
+
+            if is_production() and not allow_sovereign_override():
+                self._connected = False
+                self._connectivity_status = "DISCONNECTED"
+                logger.error(
+                    "FAIL-GATE [SA rail.connect]: external auth unavailable (%s) and sovereign override blocked in production",
+                    exc,
+                )
+                raise ConnectionError(
+                    f"SA rail OAuth unavailable for {self._bank_name}: {exc}"
+                ) from exc
+            require_live_oauth_or_raise(self._bank_name, exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"

@@ -1,8 +1,16 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using global::Common.Fabric.Services;
 
@@ -16,15 +24,18 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SaharaSandsController> _logger;
         private readonly IKoreIdService _koreIdService;
+        private readonly FabricDbContext _db;
 
         public SaharaSandsController(ILogger<SaharaSandsController> logger, IKoreIdService koreIdService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            FabricDbContext db)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
             _koreIdService = koreIdService;
+            _db = db;
         }
         /// <summary>
         /// Get Sahara Status.
@@ -35,15 +46,36 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
-        public async Task<IActionResult> GetSaharaStatus()
+        public async Task<IActionResult> GetSaharaStatus(CancellationToken ct = default)
         {
             _logger.LogInformation("Sahara Sands status requested");
+            var module = await _db.ModuleRegistrations
+                .AsNoTracking()
+                .Where(m => m.ModuleName == "SaharaSands" || m.ModuleId == "SaharaSands")
+                .OrderByDescending(m => m.UpdatedAt)
+                .FirstOrDefaultAsync(ct);
+
+            if (module == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    failClosed = true,
+                    error = "SAHARA_MODULE_NOT_REGISTERED",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
                 success = true,
                 service = "SaharaSands",
-                status = "OPERATIONAL",
-                region = "MENA",
+                status = module.Status,
+                moduleVersion = module.Version,
+                moduleId = module.ModuleId,
+                endpoint = module.Endpoint,
+                visibilityHealth = dashboard.SystemHealth.OverallHealth,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -56,17 +88,44 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initialize")]
-        public async Task<IActionResult> InitializeSaharaSands()
+        public async Task<IActionResult> InitializeSaharaSands(CancellationToken ct = default)
         {
             _logger.LogInformation("Initializing Sahara Sands trading platform");
-            var sessionId = $"SAHARA-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var now = DateTime.UtcNow;
+            var sessionGuid = Guid.NewGuid();
+            var sessionId = $"SAHARA-{sessionGuid:N}".ToUpperInvariant()[..20];
+
+            _db.KoreGuidRegistry.Add(new KoreGuidRegistry
+            {
+                DisplayId = sessionId,
+                FullGuid = sessionGuid,
+                Metadata = JsonSerializer.Serialize(new { entityType = "SaharaSession", createdAt = now })
+            });
+            _db.AuditEvents.Add(new AuditEventEntity
+            {
+                Id = Guid.NewGuid(),
+                EventType = "SAHARA_SESSION_INITIALIZED",
+                EntityId = sessionId,
+                EntityType = "SaharaSands",
+                Action = "INITIALIZE",
+                UserId = User.Identity?.Name ?? "system",
+                Timestamp = now,
+                CreatedAt = now
+            });
+
+            await _db.SaveChangesAsync(ct);
+            await _visibilityService.BroadcastOperationAsync("sahara-session-init", new Dictionary<string, object>
+            {
+                ["sessionId"] = sessionId
+            });
+
             return Ok(new
             {
                 success = true,
                 sessionId,
                 status = "INITIALIZED",
                 tradingEnabled = true,
-                timestamp = DateTime.UtcNow.ToString("O")
+                timestamp = now.ToString("O")
             });
         }
         /// <summary>
@@ -78,18 +137,36 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("tradex/status")]
-        public async Task<IActionResult> GetTradeXStatus()
+        public async Task<IActionResult> GetTradeXStatus(CancellationToken ct = default)
         {
             _logger.LogInformation("TradeX status requested");
+            var tradeX = await _db.ModuleRegistrations
+                .AsNoTracking()
+                .Where(m => m.ModuleName == "TradeX" || m.ModuleId == "TradeX")
+                .OrderByDescending(m => m.UpdatedAt)
+                .FirstOrDefaultAsync(ct);
+
+            if (tradeX == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    failClosed = true,
+                    error = "TRADEX_MODULE_NOT_REGISTERED",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
             return Ok(new
             {
                 success = true,
                 tradex = new
                 {
-                    status = "ACTIVE",
-                    liquidity = "HIGH",
-                    pairs = new[] { "BTC/USD", "ETH/USD", "SKR/USD", "GOLD/USD" },
-                    lastUpdated = DateTime.UtcNow.ToString("O")
+                    status = tradeX.Status,
+                    moduleId = tradeX.ModuleId,
+                    version = tradeX.Version,
+                    endpoint = tradeX.Endpoint,
+                    lastUpdated = tradeX.UpdatedAt.ToString("O")
                 }
             });
         }
@@ -103,16 +180,42 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("tradex/execute-trade")]
-        public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData)
+        public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData, CancellationToken ct = default)
         {
             _logger.LogInformation("TradeX trade execution requested");
-            var tradeId = $"TRADE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var now = DateTime.UtcNow;
+            var tradeId = $"TRADE-{Guid.NewGuid():N}".ToUpperInvariant()[..18];
+            var payload = tradeData.ValueKind == JsonValueKind.Undefined ? "{}" : tradeData.GetRawText();
+            var amount = TryGetTradeAmount(tradeData);
+
+            var lick = await _lickService.GenerateLickSignatureAsync(payload, "SaharaSands-tradex", ct);
+            _db.AuditEvents.Add(new AuditEventEntity
+            {
+                Id = Guid.NewGuid(),
+                EventType = "SAHARA_TRADE_EXECUTION_REQUESTED",
+                EntityId = tradeId,
+                EntityType = "SaharaTrade",
+                Action = "EXECUTE",
+                UserId = User.Identity?.Name ?? "system",
+                DetailsJson = JsonSerializer.Serialize(new
+                {
+                    amount,
+                    payload,
+                    lickSignature = lick.Signature,
+                    lickSignerId = lick.SignerId
+                }),
+                Timestamp = now,
+                CreatedAt = now
+            });
+            await _db.SaveChangesAsync(ct);
+
             return Ok(new
             {
                 success = true,
                 tradeId,
-                status = "EXECUTED",
-                executedAt = DateTime.UtcNow.ToString("O")
+                status = "EXECUTION_ACCEPTED",
+                lickSignerId = lick.SignerId,
+                executedAt = now.ToString("O")
             });
         }
         /// <summary>
@@ -124,18 +227,45 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard")]
-        public async Task<IActionResult> GetSaharaDashboard()
+        public async Task<IActionResult> GetSaharaDashboard(CancellationToken ct = default)
         {
             _logger.LogInformation("Sahara Sands dashboard requested");
+            var recentTrades = await _db.AuditEvents
+                .AsNoTracking()
+                .Where(e => e.EntityType == "SaharaTrade" && e.EventType == "SAHARA_TRADE_EXECUTION_REQUESTED")
+                .OrderByDescending(e => e.Timestamp)
+                .Take(500)
+                .ToListAsync(ct);
+
+            var initializedSessions = await _db.AuditEvents
+                .AsNoTracking()
+                .CountAsync(e => e.EntityType == "SaharaSands" && e.EventType == "SAHARA_SESSION_INITIALIZED", ct);
+
+            if (initializedSessions == 0 && recentTrades.Count == 0)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    failClosed = true,
+                    error = "SAHARA_DASHBOARD_NO_AUTHORITATIVE_DATA",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            var totalVolume = recentTrades
+                .Select(t => ParseTradeAmount(t.DetailsJson))
+                .Sum();
+
             return Ok(new
             {
                 success = true,
                 dashboard = new
                 {
-                    region = "MENA",
-                    activeTrades = 0,
-                    totalVolume = 0m,
+                    activeSessions = initializedSessions,
+                    activeTrades = recentTrades.Count,
+                    totalVolume,
                     currency = "USD",
+                    source = "audit_events",
                     lastSync = DateTime.UtcNow.ToString("O")
                 }
             });
@@ -200,25 +330,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
-        public IActionResult GetCrossIntegrationStatus()
-        {
-            return Ok(new
-            {
-                service = "SaharaSands",
-                crossIntegration = new
-                {
-                    lick = new { connected = true, variants = 34, keyRotation = "active" },
-                    uv = new { connected = true, modes = 18, apoState = "SPENDABLE" },
-                    sentinel = new { connected = true, tiers = 6, mode = "LIVE" },
-                    ull = new { connected = true, hubs = 15, broadcastVerify = true },
-                    gfo = new { connected = true, operations = 16, replayEnabled = true },
-                    gbcc = new { connected = true, authority = "ENABLED", perBankOverrides = true },
-                    koreChain = new { connected = true, anchorEnabled = true },
-                    pasaValidation = new { connected = true, nodeDeskVerification = true }
-                },
-                timestamp = DateTime.UtcNow
-            });
-        }
+        public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -283,12 +396,7 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "SaharaSands");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SaharaSands", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "SaharaSands", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
     /// <summary>
     /// Cross Integration Sync.
     /// </summary>
@@ -299,10 +407,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SaharaSands", timestamp = DateTime.UtcNow });
-    }
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
     /// <summary>
     /// Orchestrator Execute.
     /// </summary>
@@ -313,11 +419,60 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+    private static decimal TryGetTradeAmount(JsonElement tradeData)
     {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SaharaSands", timestamp = DateTime.UtcNow });
+        if (tradeData.ValueKind == JsonValueKind.Object &&
+            tradeData.TryGetProperty("amount", out var amountElement) &&
+            amountElement.ValueKind is JsonValueKind.Number or JsonValueKind.String)
+        {
+            if (amountElement.TryGetDecimal(out var amount))
+            {
+                return amount;
+            }
+
+            if (decimal.TryParse(amountElement.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out amount))
+            {
+                return amount;
+            }
+        }
+
+        return 0m;
+    }
+
+    private static decimal ParseTradeAmount(string? detailsJson)
+    {
+        if (string.IsNullOrWhiteSpace(detailsJson))
+        {
+            return 0m;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(detailsJson);
+            if (doc.RootElement.TryGetProperty("amount", out var amountElement))
+            {
+                if (amountElement.TryGetDecimal(out var amount))
+                {
+                    return amount;
+                }
+
+                if (amountElement.ValueKind == JsonValueKind.String &&
+                    decimal.TryParse(amountElement.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out amount))
+                {
+                    return amount;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore malformed legacy records and continue aggregate.
+        }
+
+        return 0m;
     }
 
 }
-
 }

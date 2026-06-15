@@ -67,7 +67,7 @@ spec:
     spec:
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -111,6 +111,18 @@ spec:
               key: KORENET_PG_CONNECTION_STRING
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
           value: "true"
+        - name: LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: UNIVERSAL_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+          value: /tmp/sovereign-evidence
         resources:
           requests:
             memory: "512Mi"

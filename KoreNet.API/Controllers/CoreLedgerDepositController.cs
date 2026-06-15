@@ -9,7 +9,9 @@ using Fabric.Data.Data.Models;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
-using global::Common.Fabric.Services;
+using Microsoft.EntityFrameworkCore;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
@@ -181,9 +183,18 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("deposit/{depositId}")]
         [AllowAnonymous]
-        public IActionResult GetDeposit(string depositId)
+        public async Task<IActionResult> GetDeposit(string depositId, CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("get_coreledger_deposit");
+            if (string.IsNullOrWhiteSpace(depositId))
+                return BadRequest(new { error = "depositId is required" });
+
+            var transfer = await _context.TreasuryTransfers.AsNoTracking()
+                .FirstOrDefaultAsync(t => t.TransferId == depositId && t.TransferType == "coreledger_deposit", ct);
+
+            if (transfer == null)
+                return NotFound(new { error = "deposit_not_found", depositId });
+
+            return Ok(MapTransferToDeposit(transfer));
         }
         /// <summary>
         /// List all deposits
@@ -192,9 +203,28 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("deposits")]
         [AllowAnonymous]
-        public IActionResult ListDeposits([FromQuery] string? bankId = null, [FromQuery] string? depositType = null)
+        public async Task<IActionResult> ListDeposits(
+            [FromQuery] string? bankId = null,
+            [FromQuery] string? depositType = null,
+            CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("list_coreledger_deposits");
+            var query = _context.TreasuryTransfers.AsNoTracking()
+                .Where(t => t.TransferType == "coreledger_deposit");
+
+            if (!string.IsNullOrWhiteSpace(bankId))
+                query = query.Where(t => t.FromVaultId == bankId);
+
+            if (!string.IsNullOrWhiteSpace(depositType))
+                query = query.Where(t => t.Method == depositType);
+
+            var rows = await query.OrderByDescending(t => t.CreatedAt).Take(500).ToListAsync(ct);
+            return Ok(new
+            {
+                deposits = rows.Select(MapTransferToDeposit),
+                totalCount = rows.Count,
+                source = "fabric_treasury_transfers",
+                timestamp = DateTime.UtcNow
+            });
         }
         /// <summary>
         /// Bulk create deposits
@@ -203,10 +233,75 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("deposits/bulk")]
         [AllowAnonymous]
-        public IActionResult CreateBulkDeposits([FromBody] BulkDepositRequest request)
+        public async Task<IActionResult> CreateBulkDeposits([FromBody] BulkDepositRequest request, CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("create_bulk_coreledger_deposits");
+            if (request.Deposits == null || request.Deposits.Count == 0)
+                return BadRequest(new { error = "deposits list is required" });
+
+            var body = JsonSerializer.Serialize(request);
+            if (!ValidateLickAuth(body))
+                return Unauthorized(new { error = "lick_auth_failed", message = "Invalid or missing LICK authentication headers." });
+
+            var created = new List<object>();
+            foreach (var item in request.Deposits)
+            {
+                if (string.IsNullOrEmpty(item.BankId))
+                    continue;
+
+                var transferId = $"CLDEP-{Guid.NewGuid():N}";
+                var transfer = new TreasuryTransfer
+                {
+                    TransferId = transferId,
+                    FromVaultId = item.BankId,
+                    ToRecipientCode = "KORENET-CORELEDGER",
+                    Amount = item.Amount,
+                    Currency = item.Currency ?? "ZAR",
+                    TransferType = "coreledger_deposit",
+                    Status = "processing",
+                    Provider = item.BankSwift ?? item.BankId,
+                    Method = item.DepositType ?? "COURTESY_DEPOSIT",
+                    DestinationDetails = JsonSerializer.Serialize(new { item.NcdIsin, item.NcdFaceValue, item.NcdMaturityDate, item.InstrumentType }),
+                    Metadata = JsonSerializer.Serialize(new { item.BankName, item.BankLei, item.BankCountry, item.DepositorName, item.DepositorRegistration, item.DepositorLei, item.ClearstreamRegistered }),
+                    ProviderReference = item.Reference,
+                    InitiatedBy = "api-bulk",
+                    CreatedAt = DateTime.UtcNow,
+                };
+                _context.TreasuryTransfers.Add(transfer);
+                created.Add(new
+                {
+                    transfer_id = transferId,
+                    status = "processing",
+                    bank_id = item.BankId,
+                    amount = item.Amount,
+                    currency = transfer.Currency,
+                    created_at = transfer.CreatedAt
+                });
+            }
+
+            await _context.SaveChangesAsync(ct);
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                createdCount = created.Count,
+                deposits = created,
+                timestamp = DateTime.UtcNow
+            });
         }
+
+        private static object MapTransferToDeposit(TreasuryTransfer transfer) => new
+        {
+            deposit_id = transfer.TransferId,
+            transfer_id = transfer.TransferId,
+            bank_id = transfer.FromVaultId,
+            amount = transfer.Amount,
+            currency = transfer.Currency,
+            deposit_type = transfer.Method,
+            status = transfer.Status,
+            provider = transfer.Provider,
+            destination_details = transfer.DestinationDetails,
+            metadata = transfer.Metadata,
+            reference = transfer.ProviderReference,
+            created_at = transfer.CreatedAt
+        };
 
         /// <summary>
         /// Computes SHA256 hash of input string
@@ -314,12 +409,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "CoreLedgerDeposit");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CoreLedgerDeposit", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "CoreLedgerDeposit", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -331,11 +421,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
-            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CoreLedgerDeposit", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { synced = true, targets, service = "CoreLedgerDeposit", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -347,12 +433,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedgerDeposit-orchestrator", ct);
-            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "CoreLedgerDeposit", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "CoreLedgerDeposit", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
     }
 
