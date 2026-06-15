@@ -1,4 +1,4 @@
-# Customer-visible full-stack production go-live ó RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
+# Customer-visible full-stack production go-live ù RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
 # Fail-closed. No live customer-layer mutation without --execute + exact confirmation phrase.
 # Wires Omega777, Omega Ultra, Godmode, LIFE, Eternal, Genesis, Supreme Satoshi,
 # Apex Sovereign Quantum Global Audit, PNR, settlement?GL?M1?portal visibility.
@@ -75,6 +75,12 @@ phases:
       - config/portal/visibility_settlements.json
     k8s:
       configMap: portal-visibility-settlements
+  phase6b:
+    name: CRM/NCD/M365 ecosystem sync
+    endpoints:
+      - POST https://crm.korenet.cloud/api/sync/ncd-instruments
+      - POST https://crm.korenet.cloud/api/users/sync-m365
+    note: Attestation-only in dry-run; live sync requires --execute
   phase7:
     name: M1 vs coin/token policy seal + ULL anchor attestation
   phase8:
@@ -89,6 +95,7 @@ environment:
   PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
   VISIBILITY_SETTLEMENTS_PATH: korenet_portal/visibility_settlements.json
   BENEFICIARY_BANK_CREDITS_PATH: config/portal/beneficiary_bank_credits.json
+  CRM_PORTAL_BASE: https://crm.korenet.cloud
   EMERGENCY_PAYROLL_RUNBOOK_ID: EPR-RB-20260607211128-BCB3D24B
   auditTopic: korenet-infrastructure-errors
 
@@ -130,6 +137,16 @@ parameters:
     type: boolean
     default: false
     description: Per-settlement client-apps/update (requires vault account mapping)
+  skipEcosystemSync:
+    type: boolean
+    default: false
+    description: Skip CRM NCD + M365 sync phase
+  skipNcdSync:
+    type: boolean
+    default: false
+  skipM365Sync:
+    type: boolean
+    default: false
   m1SupplyMode:
     type: string
     enum: [M1_LEDGER, COIN_BRIDGE, M1_PLUS_ULL_ANCHOR]
