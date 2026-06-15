@@ -2458,7 +2458,7 @@ def create_app(
 
     bind_bank_documentation_auth(auth_mw.require_auth)
     from korenet_infrastructure.api.bofa_treasury_journal_router import (
-        router as bofa_journal_router,
+        router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
@@ -2486,7 +2486,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    app.include_router(bofa_journal_router)
+    app.include_router(bofa_treasury_journal_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
