@@ -466,6 +466,26 @@ def run_life_ladder_probe(
     return result
 
 
+def probe_single_rung(
+    rung: str,
+    *,
+    env: Optional[Dict[str, str]] = None,
+) -> LifeRungResult:
+    """Probe one LIFE rung (L, I, F, or E)."""
+    e = dict(env if env is not None else os.environ)
+    e.setdefault("REPO_ROOT", str(Path(__file__).resolve().parents[2]))
+    key = rung.strip().upper()
+    runners = {
+        "L": _probe_liquidity,
+        "I": _probe_identity,
+        "F": _probe_finality,
+        "E": _probe_evidence,
+    }
+    if key not in runners:
+        raise ValueError(f"Unknown LIFE rung: {rung!r}; expected L, I, F, or E")
+    return runners[key](e)
+
+
 def validate_confirmation_phrase(phrase: str, runbook_id: str = "sovereign-cutover-v1") -> bool:
     expected = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
     return phrase == expected
