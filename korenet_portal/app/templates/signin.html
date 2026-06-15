@@ -3,37 +3,50 @@
 {% block content %}
 <div style="max-width: 520px; margin: 40px auto;">
   <div class="card">
-    <h2>Tenant Sign In</h2>
+    <h2>Operator Sign In</h2>
     <p style="font-size: 13px;">
-      Use your OAuth 2.0 <code>client_id</code> and <code>client_secret</code>
-      from the welcome pack <code>CREDENTIALS.txt</code>.
+      Bank operators sign in with <code>email</code> and password for scoped deal visibility
+      (e.g. Uganda corridor only).
     </p>
     {% if error %}
       <div class="error">{{ error }}</div>
     {% endif %}
     <form method="post" action="/signin">
-      <label>client_id
-        <input name="client_id" required autocomplete="username">
+      <label>email
+        <input name="operator_email" type="email" autocomplete="username" placeholder="philip@korenet.cloud">
       </label>
-      <label>client_secret
-        <input name="client_secret" type="password" required autocomplete="current-password">
+      <label>password
+        <input name="operator_password" type="password" autocomplete="current-password">
       </label>
       <div style="margin-top: 16px;">
-        <button type="submit">Sign In</button>
+        <button type="submit">Operator Sign In</button>
       </div>
     </form>
-    <p style="font-size: 11px; color: var(--navy); margin-top: 18px; line-height: 1.5;">
-      In production, this endpoint is fronted by mTLS. The portal enforces
-      cert ↔ client binding, Sentinel Tier-{{ 'A/B' }} monitoring, and LICK
-      signature on every state change.
+  </div>
+
+  <div class="card">
+    <h2>Tenant Sign In</h2>
+    <p style="font-size: 13px;">
+      Tenants use OAuth 2.0 <code>client_id</code> and <code>client_secret</code>
+      from the welcome pack <code>CREDENTIALS.txt</code>.
     </p>
+    <form method="post" action="/signin">
+      <label>client_id
+        <input name="client_id" autocomplete="username">
+      </label>
+      <label>client_secret
+        <input name="client_secret" type="password" autocomplete="current-password">
+      </label>
+      <div style="margin-top: 16px;">
+        <button type="submit" class="alt">Tenant Sign In</button>
+      </div>
+    </form>
   </div>
 
   <div class="card" style="font-size: 12px; line-height: 1.6;">
     <h3>Don't have a pack yet?</h3>
-    Browse <a href="/packs">Welcome Packs</a> for Vector Zulu, SARB, Absa, and
-    Investec. Every credential inside is already provisioned server-side and
-    ready for use.
+    Browse <a href="/packs">Welcome Packs</a> for Vector Zulu, SARB, Absa, Uganda banks, and
+    Investec.
   </div>
 </div>
 {% endblock %}
