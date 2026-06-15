@@ -217,32 +217,8 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
-static bool IsUnifiedGatewayHealthProbe(HttpContext context)
-{
-    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
-    {
-        return false;
-    }
-
-    var path = context.Request.Path.Value ?? string.Empty;
-    if (!path.EndsWith("/health", StringComparison.OrdinalIgnoreCase)
-        && !path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase))
-    {
-        return false;
-    }
-
-    return path.StartsWith("/api/bank-documentation", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/bankconnector", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
-}
+static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
+    KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
 
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
