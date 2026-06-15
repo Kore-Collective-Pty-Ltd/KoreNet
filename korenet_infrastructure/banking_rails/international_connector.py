@@ -18,7 +18,9 @@ Supported international banks:
 
 import copy
 import hashlib
+import json
 import logging
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -154,6 +156,8 @@ class InternationalConnector(BankingRailConnector):
         self._token_expiry: Optional[datetime] = None
         self._client_id: str = ""
         self._client_secret: str = ""
+        self._api_base_url: str = os.environ.get("INTL_BANK_API_BASE", "").strip()
+        self._api_key: str = os.environ.get("INTL_BANK_API_KEY", "").strip()
         self._payment_history: Dict[str, PaymentResponse] = {}
 
     def get_supported_rails(self) -> List[BankingRailType]:
@@ -167,6 +171,12 @@ class InternationalConnector(BankingRailConnector):
         """
         self._client_id = credentials.get("client_id", "")
         self._client_secret = credentials.get("client_secret", "")
+        if credentials.get("api_base_url"):
+            self._api_base_url = str(credentials["api_base_url"]).strip()
+        elif credentials.get(f"{self._bic}_api_base_url"):
+            self._api_base_url = str(credentials[f"{self._bic}_api_base_url"]).strip()
+        if credentials.get("api_key"):
+            self._api_key = str(credentials["api_key"]).strip()
 
         try:
             now = datetime.now(timezone.utc)
@@ -193,6 +203,180 @@ class InternationalConnector(BankingRailConnector):
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"
             return True
+
+    def _live_api_configured(self) -> bool:
+        return bool(self._api_base_url)
+
+    def _is_sovereign_override(self) -> bool:
+        return self._oauth_token == "SOVEREIGN_OVERRIDE"
+
+    def _build_swift_payload(self, request: PaymentRequest) -> Dict[str, Any]:
+        return {
+            "kore_id": request.kore_id,
+            "uetr": request.uetr,
+            "amount": str(request.amount),
+            "currency": request.currency,
+            "sender_account": request.sender_account,
+            "sender_bic": request.sender_bic or self._bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_bic": request.beneficiary_bic,
+            "payment_reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "rail": self._rail_type.value,
+            "message_type": (
+                "pacs.008"
+                if self._rail_type == BankingRailType.SWIFT_PACS008
+                else "MT103"
+            ),
+        }
+
+    def _dispatch_via_api(self, request: PaymentRequest) -> PaymentResponse:
+        """Submit SWIFT payment via configured bank HTTP API (fail-closed on rejection)."""
+        payload = self._build_swift_payload(request)
+        api_result = self._http_post(
+            f"{self._api_base_url.rstrip('/')}/payments/pacs008/initiate",
+            payload,
+            token=self._oauth_token,
+            extra_headers={"x-api-key": self._api_key} if self._api_key else None,
+        )
+        body = api_result.get("body", {})
+        if isinstance(body, str):
+            try:
+                body = json.loads(body)
+            except json.JSONDecodeError:
+                body = {"raw": body}
+
+        if not api_result.get("ok"):
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="INTL_BANK_API_REJECTED",
+                status_message=f"{self._bank_name} SWIFT API rejected the payment",
+                error_code="INTL_BANK_API_REJECTED",
+                error_message=str(body),
+                rail_type=self._rail_type,
+                raw_response={
+                    "http_status": api_result.get("status_code", 0),
+                    "api_body": body,
+                    "bank": self._bank_name,
+                    "bic": self._bic,
+                },
+            )
+
+        now = datetime.now(timezone.utc)
+        rail_payment_id = (
+            body.get("payment_id")
+            or body.get("paymentId")
+            or body.get("rail_payment_id")
+            or f"INTL-{self._bic[:4]}-{uuid.uuid4().hex[:16].upper()}"
+        )
+        swift_ref = (
+            body.get("reference")
+            or body.get("swift_reference")
+            or body.get("rail_reference")
+            or f"SWIFT-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+        api_status = str(body.get("status", "DISPATCHED")).upper()
+        status_map = {
+            "SETTLED": PaymentStatus.SETTLED,
+            "ACSC": PaymentStatus.SETTLED,
+            "ACCEPTED": PaymentStatus.DISPATCHED,
+            "PENDING": PaymentStatus.DISPATCHED,
+            "DISPATCHED": PaymentStatus.DISPATCHED,
+            "REJECTED": PaymentStatus.REJECTED,
+            "FAILED": PaymentStatus.FAILED,
+        }
+
+        response = PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=rail_payment_id,
+            rail_reference=swift_ref,
+            status=status_map.get(api_status, PaymentStatus.DISPATCHED),
+            rail_status=body.get("rail_status") or body.get("railStatus") or "ACCEPTED_SETTLEMENT_IN_PROCESS",
+            status_message=body.get("status_message") or f"Payment submitted via {self._bank_name} API",
+            rail_type=self._rail_type,
+            settlement_date=body.get("settlement_date") or (now + timedelta(days=1)).strftime("%Y-%m-%d"),
+            settlement_reference=swift_ref,
+            confirmation_number=body.get("confirmation_number") or body.get("confirmationNumber", ""),
+            bank_slip_available=True,
+            submitted_at=now.isoformat(),
+            acknowledged_at=now.isoformat(),
+            fee_amount=float(body.get("fee_amount", 35.0)),
+            fee_currency=self._currency,
+            raw_response={
+                "bank": self._bank_name,
+                "bic": self._bic,
+                "country": self._country,
+                "swift_reference": swift_ref,
+                "message_type": payload["message_type"],
+                "rail": self._rail_type.value,
+                "http_status": api_result.get("status_code", 202),
+                "api_body": body,
+            },
+        )
+        self._payment_history[rail_payment_id] = response
+        logger.info(
+            "%s payment submitted via API: %s, %.2f %s",
+            self._bank_name,
+            rail_payment_id,
+            request.amount,
+            request.currency,
+        )
+        return response
+
+    def _dispatch_synthetic(self, request: PaymentRequest) -> PaymentResponse:
+        """Dev/sovereign-override local dispatch when live bank HTTP is unavailable."""
+        now = datetime.now(timezone.utc)
+        rail_payment_id = f"INTL-{self._bic[:4]}-{uuid.uuid4().hex[:16].upper()}"
+        swift_ref = f"SWIFT-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        confirmation_number = f"INTL-CNF-{uuid.uuid4().hex[:10].upper()}"
+
+        response = PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=rail_payment_id,
+            rail_reference=swift_ref,
+            status=PaymentStatus.DISPATCHED,
+            rail_status="ACCEPTED_SETTLEMENT_IN_PROCESS",
+            status_message=f"Payment dispatched via SWIFT to {self._bank_name}",
+            rail_type=self._rail_type,
+            settlement_date=(now + timedelta(days=1)).strftime("%Y-%m-%d"),
+            settlement_reference=swift_ref,
+            confirmation_number=confirmation_number,
+            bank_slip_available=True,
+            submitted_at=now.isoformat(),
+            acknowledged_at=now.isoformat(),
+            fee_amount=35.00,
+            fee_currency=self._currency,
+            raw_response={
+                "bank": self._bank_name,
+                "bic": self._bic,
+                "country": self._country,
+                "swift_reference": swift_ref,
+                "message_type": (
+                    "pacs.008"
+                    if self._rail_type == BankingRailType.SWIFT_PACS008
+                    else "MT103"
+                ),
+                "rail": self._rail_type.value,
+                "http_status": 202,
+                "correlation_id": str(uuid.uuid4()),
+                "synthetic": True,
+            },
+        )
+
+        self._payment_history[rail_payment_id] = response
+        logger.info(
+            "%s payment dispatched (synthetic): %s, %.2f %s via %s",
+            self._bank_name,
+            rail_payment_id,
+            request.amount,
+            request.currency,
+            self._rail_type.value,
+        )
+        return response
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
@@ -225,48 +409,48 @@ class InternationalConnector(BankingRailConnector):
                 rail_type=self._rail_type,
             )
 
-        now = datetime.now(timezone.utc)
-        rail_payment_id = f"INTL-{self._bic[:4]}-{uuid.uuid4().hex[:16].upper()}"
-        swift_ref = f"SWIFT-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        confirmation_number = f"INTL-CNF-{uuid.uuid4().hex[:10].upper()}"
+        if not self._connected:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="NOT_CONNECTED",
+                status_message=f"{self._bank_name} connector is not connected",
+                error_code="NOT_CONNECTED",
+                error_message="International bank connector not connected",
+                rail_type=self._rail_type,
+            )
 
-        response = PaymentResponse(
-            kore_id=request.kore_id,
-            uetr=request.uetr,
-            rail_payment_id=rail_payment_id,
-            rail_reference=swift_ref,
-            status=PaymentStatus.DISPATCHED,
-            rail_status="ACCEPTED_SETTLEMENT_IN_PROCESS",
-            status_message=f"Payment dispatched via SWIFT to {self._bank_name}",
-            rail_type=self._rail_type,
-            settlement_date=(now + timedelta(days=1)).strftime("%Y-%m-%d"),
-            settlement_reference=swift_ref,
-            confirmation_number=confirmation_number,
-            bank_slip_available=True,
-            submitted_at=now.isoformat(),
-            acknowledged_at=now.isoformat(),
-            fee_amount=35.00,
-            fee_currency=self._currency,
-            raw_response={
-                "bank": self._bank_name,
-                "bic": self._bic,
-                "country": self._country,
-                "swift_reference": swift_ref,
-                "message_type": "pacs.008" if self._rail_type == BankingRailType.SWIFT_PACS008 else "MT103",
-                "rail": self._rail_type.value,
-                "http_status": 202,
-                "correlation_id": str(uuid.uuid4()),
-            },
-        )
+        from .sovereign_override_gate import allow_sovereign_override, is_production
 
-        self._payment_history[rail_payment_id] = response
-        logger.info(
-            "%s payment dispatched: %s, %.2f %s via %s",
-            self._bank_name, rail_payment_id, request.amount,
-            request.currency, self._rail_type.value,
-        )
+        if self._is_sovereign_override() and is_production() and not allow_sovereign_override():
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="SOVEREIGN_OVERRIDE_BLOCKED",
+                status_message="SWIFT dispatch blocked: sovereign override not allowed in production",
+                error_code="SOVEREIGN_OVERRIDE_BLOCKED",
+                error_message="Configure INTL_BANK_API_BASE for live SWIFT posting",
+                rail_type=self._rail_type,
+            )
 
-        return response
+        if self._live_api_configured() and not self._is_sovereign_override():
+            return self._dispatch_via_api(request)
+
+        if is_production() and not allow_sovereign_override():
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="LIVE_BANK_API_NOT_CONFIGURED",
+                status_message=f"{self._bank_name} requires INTL_BANK_API_BASE in production",
+                error_code="LIVE_BANK_API_NOT_CONFIGURED",
+                error_message="Configure INTL_BANK_API_BASE and INTL_BANK_API_KEY",
+                rail_type=self._rail_type,
+            )
+
+        return self._dispatch_synthetic(request)
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Poll for payment status."""
