@@ -217,6 +217,9 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
+static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
+    KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -2840,6 +2843,14 @@ app.Use(async (context, next) =>
 
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
+        // Deploy/ingress health gates must be served by dotnet-primary stubs — never forwarded
+        // to FastAPI (upstream 5xx produced empty HTTP 500 on api.korenet.cloud probes).
+        if (IsUnifiedGatewayHealthProbe(context))
+        {
+            await next();
+            return;
+        }
+
         if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
         {
             return;
@@ -2849,7 +2860,8 @@ app.Use(async (context, next) =>
         return;
     }
 
-    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    if (!IsUnifiedGatewayHealthProbe(context)
+        && await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
     }
@@ -3372,6 +3384,7 @@ app.UseWhen(
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !IsUnifiedGatewayHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
