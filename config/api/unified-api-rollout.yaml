@@ -1,19 +1,25 @@
-# Unified API rollout - KoreNet.API gateway -> korenet_infrastructure/api/app.py
+# Unified API — KoreNet.API gateway -> korenet_infrastructure/api/app.py
 #
-# Set armed: true ONLY after FastAPI upstream is deployed and wave probes pass.
+# Ingress on api.korenet.cloud routes to korenet-korenet-api (.NET gateway).
+# Armed waves + ShouldProxyBankDocumentationToFastApi forward to FastAPI upstream;
+# unmatched /api/* paths fall through YARP catch-all when fastApiUpstreamEnabled.
 
 version: 1
 gateway:
-  dotnet_host: KoreNet.API
-  fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
-  yarp_catchall: /api/{**catch-all}
+  dotnetHost: KoreNet.API
+  fastApiUpstreamEnabled: true
+  fastApiUpstreamEnv: KORENET_FASTAPI_UPSTREAM
+  fastApiUpstreamDefault: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+  yarpCatchall: /api/{**catch-all}
+  ingressService: korenet-korenet-api
+  ingressPort: 8080
 
 waves:
   - id: wave-0-bank-docs-connector
     status: deployed
     armed: true
-    notes: Hardcoded ShouldProxyBankDocumentationToFastApi in Program.cs
-    fastapi_primary:
+    notes: Bank documentation and connector paths (also hardcoded in ShouldProxyBankDocumentationToFastApi)
+    fastapiPrimary:
       - prefix: /api/bank-documentation
       - prefix: /api/bankconnector
       - prefix: /api/bank-docs
@@ -25,7 +31,7 @@ waves:
     status: deployed
     armed: true
     notes: BoFA treasury journal + orchestrator transfer execute shadow bypass
-    fastapi_primary:
+    fastapiPrimary:
       - prefix: /api/v1/treasury/journal-entry
         methods: [POST]
       - prefix: /api/treasury/journal/log
@@ -45,8 +51,28 @@ waves:
               values:
                 - LOCAL_BOOK
                 - INTERNAL_BANK_JOURNAL
-    dotnet_shadows:
+    dotnetShadows:
       - controller: TransferExecutionController
         route: /api/v1/transfers/execute
         risk: high
         action: forward_when_wave_armed
+
+  - id: wave-2-onboarding-ecosystem
+    status: deployed
+    armed: true
+    notes: Onboarding, sovereign stack/ecosystem, vault ecosystem
+    fastapiPrimary:
+      - prefix: /api/onboard
+      - prefix: /api/intake
+      - prefix: /api/open-banking
+      - prefix: /api/v1/open-banking
+      - prefix: /api/v1/sovereign/stack
+      - prefix: /api/v1/sovereign/ecosystem
+      - prefix: /api/v1/vault-ecosystem
+      - prefix: /api/v1/sa-topology
+      - prefix: /api/v1/certification
+      - prefix: /api/VaultPairing
+      - prefix: /api/BankRegistration
+      - prefix: /api/v1/admin/treasury
+      - prefix: /api/v1/BankBridge
+      - prefix: /api/v1/settlements
