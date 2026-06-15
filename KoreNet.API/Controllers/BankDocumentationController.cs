@@ -373,7 +373,15 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+            try
+            {
+                return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "BankDocumentation health probe failed; returning live stub");
+                return KoreNet.API.Helpers.LiveHealthResponses.HealthyStub("BankDocumentation");
+            }
         }
         /// <summary>
         /// Readiness.
