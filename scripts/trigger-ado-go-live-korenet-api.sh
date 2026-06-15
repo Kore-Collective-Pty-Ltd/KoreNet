@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Trigger Azure DevOps Go-Live KoreNet.API pipeline (bypasses GitHub Actions billing).
+set -euo pipefail
+
+ORG="${ADO_ORG:-https://dev.azure.com/KoreNet}"
+PROJECT="${ADO_PROJECT:-KoreNet}"
+PIPELINE_NAME="${ADO_PIPELINE_NAME:-Go-Live KoreNet API}"
+BRANCH="${ADO_BRANCH:-main}"
+SKIP_BUILD="${SKIP_BUILD:-false}"
+IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short=12 HEAD 2>/dev/null || echo '')}"
+
+if ! command -v az >/dev/null 2>&1; then
+  echo "Azure CLI required. Install: curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash"
+  exit 1
+fi
+
+if ! az extension show --name azure-devops >/dev/null 2>&1; then
+  echo "Installing azure-devops extension..."
+  az extension add --name azure-devops --yes
+fi
+
+if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
+  echo "ERROR: Set AZURE_DEVOPS_EXT_PAT (DevOps PAT with Build Read & execute scope)."
+  echo "  export AZURE_DEVOPS_EXT_PAT='...'"
+  echo "  Or run from Azure DevOps portal: Pipelines ? Go-Live KoreNet API ? Run pipeline"
+  exit 3
+fi
+
+az devops configure --defaults organization="${ORG}" project="${PROJECT}"
+
+PIPELINE_ID="$(az pipelines list --name "${PIPELINE_NAME}" --query '[0].id' -o tsv 2>/dev/null || true)"
+if [[ -z "${PIPELINE_ID}" ]]; then
+  echo "Pipeline '${PIPELINE_NAME}' not found. Creating from pipelines/go-live-korenet-api.yml ..."
+  az pipelines create \
+    --name "${PIPELINE_NAME}" \
+    --description "Go-Live KoreNet.API AKS rollout (DevOps path)" \
+    --yaml-path pipelines/go-live-korenet-api.yml \
+    --branch "${BRANCH}" \
+    --skip-first-run true
+  PIPELINE_ID="$(az pipelines list --name "${PIPELINE_NAME}" --query '[0].id' -o tsv)"
+fi
+
+PARAMS=()
+PARAMS+=("skipBuild=${SKIP_BUILD}")
+PARAMS+=("clusterTarget=akskoreneet")
+if [[ -n "${IMAGE_TAG}" ]]; then
+  PARAMS+=("imageTag=${IMAGE_TAG}")
+fi
+
+echo "Running pipeline ${PIPELINE_NAME} (id=${PIPELINE_ID}) on ${BRANCH} ..."
+RUN_ID="$(az pipelines run \
+  --id "${PIPELINE_ID}" \
+  --branch "${BRANCH}" \
+  --parameters "${PARAMS[@]}" \
+  --query id -o tsv)"
+
+echo "Run id: ${RUN_ID}"
+echo "Open: ${ORG}/${PROJECT}/_build/results?buildId=${RUN_ID}"
+az pipelines runs show --id "${RUN_ID}" --query '{status:status,result:result,url:url}' -o json
