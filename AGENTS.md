@@ -488,7 +488,7 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 
 **GitHub Actions:** disabled for deploy (workflows archived). CI (tests/lint) may still use GHA.
 
-**Azure DevOps:** use **Pipelines only** — connect to GitHub repo `Kore-Collective-Pty-Ltd/KoreNet`, YAML at `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
+**Azure DevOps:** pipeline **`korenet-api-go-live-deploy`** — GitHub source `Kore-Collective-Pty-Ltd/KoreNet`, YAML `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
 
 **Cursor Cloud Agent:** add **Runtime Secret** `AZURE_DEVOPS_EXT_PAT` on the Cloud Agents environment that includes this repo (not Build Secret). Start a **new** agent run after saving — existing sessions do not reload secrets. On boot, `.cursor/environment.json` install step logs whether the PAT was injected.
 
