@@ -102,13 +102,25 @@ def monitor_stack(*, payment_id: Optional[str] = None) -> Dict[str, Any]:
     if payment_id:
         metrics["trackedPayment"] = payment_id
 
+    alerts: List[str] = []
+    try:
+        from korenet_infrastructure.services.vault_ecosystem_orchestrator import (
+            monitor as vault_ecosystem_monitor,
+        )
+
+        vault_mon = vault_ecosystem_monitor(correlation_id=correlation_id)
+        metrics["vaultEcosystem"] = vault_mon.get("metrics", {})
+        alerts.extend(vault_mon.get("alerts") or [])
+    except Exception:
+        metrics["vaultEcosystem"] = {"status": "UNAVAILABLE"}
+
     return {
         "success": True,
         "correlationId": correlation_id,
         "sovereignMode": SOVEREIGN_MODE,
         "layers": list(STACK_LAYERS),
         "metrics": metrics,
-        "alerts": [],
+        "alerts": alerts,
         "monitoredAt": _now_iso(),
     }
 
