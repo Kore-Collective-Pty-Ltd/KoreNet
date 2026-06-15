@@ -5,13 +5,26 @@ namespace KoreNet.API.Services.Ecosystem;
 
 /// <summary>
 /// Workflow-engine adapter for Omega777 / Eternal Godmode ecosystem orchestration phases.
-/// Uses <see cref="IWorkflowEngineService"/> for durable step dispatch and optional
-/// <see cref="IGodModeAutonomousOrchestrator"/> for read-only anomaly attestation.
+/// Supreme Life Satoshi Eternal Genesis modifiers flow through every step parameter set.
 /// </summary>
 public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
 {
     private const string OrchestrationWorkflowType = "SOVEREIGN_ECOSYSTEM_ORCHESTRATE";
     private const string CrossIntegrateWorkflowType = "SOVEREIGN_ECOSYSTEM_CROSS_INTEGRATE";
+    private const string TreasuryReleaseWorkflowType = "TREASURY_RELEASE_SOVEREIGN_GATE";
+
+    private static readonly IReadOnlyDictionary<string, object> GodmodeModifiers = new Dictionary<string, object>
+    {
+        ["omega777"] = "7.7.7",
+        ["gfoCode"] = "777",
+        ["sovereignMode"] = "ETERNAL_GODMODE",
+        ["omegaUltra"] = "PNR_ARMED_MAD_FILTERED",
+        ["supremeSatoshi"] = "BTC_TREASURY_ANCHORED",
+        ["eternalLife"] = "IMMUTABLE_LIFE_CHAIN",
+        ["eternalGenesis"] = "GENESIS_ORCHESTRATION",
+        ["infinitePrime"] = "INFINITE_PRIME_PASSPORT",
+        ["oneKore"] = "MILITARY_ONEKORE_HQ",
+    };
 
     private readonly IWorkflowEngineService _workflowEngine;
     private readonly IGodModeAutonomousOrchestrator _godMode;
@@ -81,7 +94,7 @@ public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
     {
         var normalizedTargets = targets.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (normalizedTargets.Count == 0)
-            normalizedTargets = new List<string> { "Omega777", "KoreChain", "MasterVault", "Sentinel" };
+            normalizedTargets = new List<string> { "Omega777", "KoreChain", "MasterVault", "Sentinel", "KoreSettlement" };
 
         var phaseLabels = normalizedTargets.Select(t => $"CROSS_{t.ToUpperInvariant()}").ToList();
         try
@@ -120,6 +133,52 @@ public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
         }
     }
 
+    public async Task<BpmWorkflowStartResult> StartTreasuryReleaseWorkflowAsync(
+        string vaultId,
+        string paymentId,
+        string uetr,
+        string correlationId,
+        CancellationToken ct = default)
+    {
+        var phases = new[] { "TREASURY_RELEASE_GATE", "VAULT_SEAL", "ULL_BROADCAST", "SETTLEMENT_COMPLETE" };
+        try
+        {
+            var definition = BuildDefinition(
+                TreasuryReleaseWorkflowType,
+                $"treasury-{vaultId}-{paymentId}",
+                phases,
+                correlationId,
+                ecosystemId: "vault-ecosystem",
+                topic: "korenet.workflow.treasury-release",
+                extraParameters: new Dictionary<string, object>
+                {
+                    ["vaultId"] = vaultId,
+                    ["paymentId"] = paymentId,
+                    ["uetr"] = uetr,
+                });
+
+            var workflowId = await _workflowEngine.StartWorkflowAsync(definition);
+            return new BpmWorkflowStartResult
+            {
+                Started = true,
+                WorkflowId = workflowId,
+                WorkflowType = TreasuryReleaseWorkflowType,
+                Phases = phases,
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Treasury BPM workflow failed vault={VaultId} payment={PaymentId}", vaultId, paymentId);
+            return new BpmWorkflowStartResult
+            {
+                Started = false,
+                WorkflowType = TreasuryReleaseWorkflowType,
+                Phases = phases,
+                Error = ex.Message,
+            };
+        }
+    }
+
     public async Task<BpmWorkflowMonitorResult> AttachMonitoringAsync(
         string correlationId,
         string? workflowId,
@@ -145,13 +204,14 @@ public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
         };
     }
 
-    private static IReadOnlyList<string> NormalizePhases(IReadOnlyList<string> phases)
+    public static IReadOnlyList<string> NormalizePhases(IReadOnlyList<string> phases)
     {
         if (phases == null || phases.Count == 0)
         {
             return new[]
             {
-                "ENHANCE", "VALIDATE", "LIFE_GATE", "CROSS_INTEGRATE", "ORCHESTRATE", "MONITOR", "DEPLOY",
+                "ENHANCE", "VALIDATE", "REGULATORY_VALIDATE", "LIFE_GATE", "LIFE_LADDER",
+                "TOPOLOGY_HYDRATION_STATUS", "CROSS_INTEGRATE", "ORCHESTRATE", "MONITOR", "DEPLOY",
             };
         }
 
@@ -171,42 +231,40 @@ public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
         for (var i = 0; i < phaseLabels.Count; i++)
         {
             var phase = phaseLabels[i];
+            var stepParams = BuildStepParameters(correlationId, ecosystemId, phase);
+            if (extraParameters != null)
+            {
+                foreach (var (key, value) in extraParameters)
+                    stepParams[key] = value;
+            }
+
             steps.Add(new WorkflowStepDefinition
             {
                 StepId = $"S{i + 1:D3}",
                 StepName = phase,
+                StepType = "ECOSYSTEM_PHASE",
+                Parameters = stepParams,
+            });
+            steps.Add(new WorkflowStepDefinition
+            {
+                StepId = $"S{i + 1:D3}A",
+                StepName = $"{phase}_AUDIT",
                 StepType = "AUDIT",
-                Parameters = new Dictionary<string, object>
-                {
-                    ["correlationId"] = correlationId,
-                    ["ecosystemId"] = ecosystemId,
-                    ["phase"] = phase,
-                    ["sovereignMode"] = "ETERNAL_GODMODE",
-                    ["omega777"] = "7.7.7",
-                },
+                Parameters = stepParams,
             });
             steps.Add(new WorkflowStepDefinition
             {
                 StepId = $"S{i + 1:D3}P",
                 StepName = $"{phase}_PUBLISH",
                 StepType = "PUBLISH_EVENT",
-                Parameters = new Dictionary<string, object>
+                Parameters = new Dictionary<string, object>(stepParams)
                 {
                     ["topic"] = topic,
-                    ["correlationId"] = correlationId,
-                    ["ecosystemId"] = ecosystemId,
-                    ["phase"] = phase,
                 },
             });
         }
 
-        var configuration = new Dictionary<string, object>
-        {
-            ["correlationId"] = correlationId,
-            ["ecosystemId"] = ecosystemId,
-            ["sovereignMode"] = "ETERNAL_GODMODE",
-            ["omega777"] = "7.7.7",
-        };
+        var configuration = BuildStepParameters(correlationId, ecosystemId, "WORKFLOW");
         if (extraParameters != null)
         {
             foreach (var (key, value) in extraParameters)
@@ -221,6 +279,22 @@ public sealed class EcosystemBpmWorkflowAdapter : IEcosystemBpmWorkflowAdapter
             Configuration = configuration,
             Parameters = new Dictionary<string, object> { ["correlationId"] = correlationId },
         };
+    }
+
+    private static Dictionary<string, object> BuildStepParameters(
+        string correlationId,
+        string ecosystemId,
+        string phase)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            ["correlationId"] = correlationId,
+            ["ecosystemId"] = ecosystemId,
+            ["phase"] = phase,
+        };
+        foreach (var (key, value) in GodmodeModifiers)
+            parameters[key] = value;
+        return parameters;
     }
 
     private async Task<object?> TryScanAnomaliesAsync(IReadOnlyList<string> phases, CancellationToken ct)

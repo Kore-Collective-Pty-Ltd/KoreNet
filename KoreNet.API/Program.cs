@@ -1137,6 +1137,8 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrc
     KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemBpmWorkflowAdapter,
     KoreNet.API.Services.Ecosystem.EcosystemBpmWorkflowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemWorkflowPhaseHandler,
+    KoreNet.API.Services.Ecosystem.EcosystemWorkflowPhaseHandler>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
