@@ -1,11 +1,21 @@
 """Global release / GFO / settlement orchestrator routes proxied to KoreNet.API."""
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
+<<<<<<< HEAD
 from fastapi import APIRouter, Body, Request
 
 from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
+=======
+from fastapi import APIRouter, Body, Depends, Request
+
+from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.services.bofa_treasury_journal_service import (
+    BofaTreasuryJournalService,
+)
+>>>>>>> origin/main
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
 
@@ -18,6 +28,19 @@ async def _proxy_post(
     return await proxy_to_korenet_api("POST", path, request, json_body=body)
 
 
+<<<<<<< HEAD
+=======
+def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
+    return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _orchestrator_journal_service(
+    rail_dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> BofaTreasuryJournalService:
+    return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
+
+
+>>>>>>> origin/main
 @orchestrator_router.post("/orchestrator/global/release/preflight")
 async def global_release_preflight(
     request: Request,
