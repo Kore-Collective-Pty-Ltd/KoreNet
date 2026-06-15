@@ -386,6 +386,16 @@ services:
       health: 200
     adapterHints: [auth-entrypoint, tenant-provisioning]
 
+  - key: morrisonbank
+    aliases: [morrison, neobank]
+    host: morrisonbank.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, neobank, double-entry-ledger, card-lifecycle]
+
   - key: tenant
     aliases: [tenant-provisioning]
     host: null
