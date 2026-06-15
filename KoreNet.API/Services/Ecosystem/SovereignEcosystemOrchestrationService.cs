@@ -12,6 +12,7 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
     private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
     private readonly IVaultEcosystemOrchestrationService _vaultEcosystem;
     private readonly LifeLadderProbeService _lifeLadder;
+    private readonly IEcosystemBpmWorkflowAdapter _bpmWorkflow;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
@@ -24,6 +25,7 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         IFleetSovereignStackOrchestrationService fleetSovereign,
         IVaultEcosystemOrchestrationService vaultEcosystem,
         LifeLadderProbeService lifeLadder,
+        IEcosystemBpmWorkflowAdapter bpmWorkflow,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IWebHostEnvironment environment,
@@ -33,6 +35,7 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         _fleetSovereign = fleetSovereign;
         _vaultEcosystem = vaultEcosystem;
         _lifeLadder = lifeLadder;
+        _bpmWorkflow = bpmWorkflow;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _environment = environment;
@@ -135,13 +138,18 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
             EntityId = "sovereign-ecosystem",
         }, ct);
 
+        var resolvedTargets = targets ?? LoadRegistry().CrossIntegrationTargets;
+        var bpm = await _bpmWorkflow.StartCrossIntegrationWorkflowAsync(
+            "sovereign-ecosystem", cid, resolvedTargets, ct);
+
         return OmegaEnvelope(new
         {
             success = ecosystemResult.Success && fleetResult.Success,
             correlationId = cid,
-            targets = targets ?? LoadRegistry().CrossIntegrationTargets,
+            targets = resolvedTargets,
             ecosystem = ecosystemResult,
             fleet = fleetResult,
+            bpmWorkflow = bpm,
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "CROSS_INTEGRATE");
     }
@@ -159,13 +167,18 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
             IncludeOmegaOrchestration = true,
         }, ct);
 
+        var resolvedPhases = phases ?? LoadRegistry().OrchestrationPhases;
+        var bpm = await _bpmWorkflow.StartOrchestrationWorkflowAsync(
+            "sovereign-ecosystem", cid, resolvedPhases, ct);
+
         return OmegaEnvelope(new
         {
             success = result.Success,
             correlationId = cid,
-            phases = phases ?? LoadRegistry().OrchestrationPhases,
+            phases = resolvedPhases,
             monitor = result.Monitor,
             details = result.Details,
+            bpmWorkflow = bpm,
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "ORCHESTRATE");
     }
@@ -179,6 +192,9 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
             FailClosed = true,
         }, ct);
 
+        var bpmMonitor = await _bpmWorkflow.AttachMonitoringAsync(
+            monitor.CorrelationId ?? correlationId ?? ResolveCorrelationId(null), null, ct);
+
         return OmegaEnvelope(new
         {
             success = !monitor.FailClosed,
@@ -186,6 +202,7 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
             overallStatus = monitor.OverallStatus,
             failClosed = monitor.FailClosed,
             monitor,
+            bpmWorkflow = bpmMonitor,
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "MONITOR");
     }
