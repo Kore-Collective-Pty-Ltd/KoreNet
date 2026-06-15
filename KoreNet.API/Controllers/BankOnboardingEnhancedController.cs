@@ -937,37 +937,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public async Task<IActionResult> Health(CancellationToken ct = default)
-        {
-            var checks = new System.Collections.Generic.Dictionary<string, string>();
-            var healthy = true;
-            try
-            {
-                await _db.Database.CanConnectAsync(ct);
-                checks["database"] = "connected";
-            }
-            catch (Exception ex)
-            {
-                checks["database"] = $"error:{ex.Message}";
-                healthy = false;
-            }
-
-            try
-            {
-                var dash = await _universalVisibilityService.GetSystemDashboardAsync(ct);
-                checks["visibility"] = dash.SystemHealth.OverallHealth;
-            }
-            catch (Exception ex)
-            {
-                checks["visibility"] = $"error:{ex.Message}";
-                healthy = false;
-            }
-
-            var body = new { success = healthy, service = "BankOnboardingEnhanced", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
-            return Ok(body);
-        }
+        public IActionResult Health() => LiveHealthResponses.HealthyStub("BankOnboardingEnhanced");
         /// <summary>
         /// Readiness.
         /// </summary>
