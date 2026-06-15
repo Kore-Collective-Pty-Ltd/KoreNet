@@ -11,13 +11,21 @@ on:
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml'
+<<<<<<< HEAD
+=======
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml'
+>>>>>>> origin/main
       - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml'
+      - 'config/api/unified-api-rollout.yaml'
       - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
+<<<<<<< HEAD
       - 'config/api/unified-api-rollout.yaml'
+=======
+>>>>>>> origin/main
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
@@ -216,39 +224,55 @@ jobs:
             exit 1
           fi
 
-      - name: Sync default-namespace FastAPI bridge endpoints
+      - name: Sync default-namespace FastAPI service
         run: |
           set -euo pipefail
-          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
-          mapfile -t POD_IPS < <(kubectl get pods -n korenet -l app=korenet-infrastructure-fastapi \
-            -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.status.podIP}{"\n"}{end}' | sed '/^$/d')
-          if [ "${#POD_IPS[@]}" -eq 0 ]; then
-            echo "No running FastAPI pods in korenet namespace for bridge sync"
+          SOURCE_NS=""
+          for NS in default korenet; do
+            RUNNING="$(kubectl get pods -n "${NS}" -l app=korenet-infrastructure-fastapi \
+              --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+            if [ "${RUNNING}" -gt 0 ]; then
+              SOURCE_NS="${NS}"
+              break
+            fi
+          done
+          if [ -z "${SOURCE_NS}" ]; then
+            echo "No running FastAPI pods in default or korenet namespace"
             exit 1
           fi
-          BRIDGE_FILE="$(mktemp)"
-          {
-            echo "apiVersion: v1"
-            echo "kind: Endpoints"
-            echo "metadata:"
-            echo "  name: korenet-infrastructure-fastapi"
-            echo "  namespace: default"
-            echo "  labels:"
-            echo "    app: korenet-infrastructure-fastapi"
-            echo "    korenet.cloud/bridge: korenet-namespace"
-            echo "subsets:"
-            echo "  - addresses:"
-            for ip in "${POD_IPS[@]}"; do
-              echo "      - ip: ${ip}"
-            done
-            echo "    ports:"
-            echo "      - name: http"
-            echo "        port: 8000"
-            echo "        protocol: TCP"
-          } > "${BRIDGE_FILE}"
-          kubectl apply -f "${BRIDGE_FILE}"
-          rm -f "${BRIDGE_FILE}"
-          echo "Bridged ${#POD_IPS[@]} FastAPI pod(s) into default namespace"
+          echo "FastAPI pods running in namespace: ${SOURCE_NS}"
+          if [ "${SOURCE_NS}" = "default" ]; then
+            kubectl delete endpoints korenet-infrastructure-fastapi -n default --ignore-not-found
+            kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml
+            echo "Applied selector-backed FastAPI service in default namespace"
+          else
+            kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
+            mapfile -t POD_IPS < <(kubectl get pods -n korenet -l app=korenet-infrastructure-fastapi \
+              -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.status.podIP}{"\n"}{end}' | sed '/^$/d')
+            BRIDGE_FILE="$(mktemp)"
+            {
+              echo "apiVersion: v1"
+              echo "kind: Endpoints"
+              echo "metadata:"
+              echo "  name: korenet-infrastructure-fastapi"
+              echo "  namespace: default"
+              echo "  labels:"
+              echo "    app: korenet-infrastructure-fastapi"
+              echo "    korenet.cloud/bridge: korenet-namespace"
+              echo "subsets:"
+              echo "  - addresses:"
+              for ip in "${POD_IPS[@]}"; do
+                echo "      - ip: ${ip}"
+              done
+              echo "    ports:"
+              echo "      - name: http"
+              echo "        port: 8000"
+              echo "        protocol: TCP"
+            } > "${BRIDGE_FILE}"
+            kubectl apply -f "${BRIDGE_FILE}"
+            rm -f "${BRIDGE_FILE}"
+            echo "Bridged ${#POD_IPS[@]} korenet FastAPI pod(s) into default namespace"
+          fi
 
       - name: Apply bank-doc FastAPI ingress routes
         run: |
