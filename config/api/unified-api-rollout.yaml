@@ -1,12 +1,19 @@
 # Unified API rollout - KoreNet.API gateway -> korenet_infrastructure/api/app.py
 #
+# Ingress on api.korenet.cloud routes to korenet-korenet-api (.NET gateway).
+# Armed waves + ShouldProxyBankDocumentationToFastApi forward to FastAPI upstream
+# before controller routing; unmatched /api/* paths fall through YARP catch-all.
+#
 # Set armed: true ONLY after FastAPI upstream is deployed and wave probes pass.
 
 version: 1
 gateway:
   dotnet_host: KoreNet.API
   fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
+  fastapi_upstream_default: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   yarp_catchall: /api/{**catch-all}
+  ingress_service: korenet-korenet-api
+  ingress_port: 8080
 
 waves:
   - id: wave-0-bank-docs-connector
@@ -50,3 +57,23 @@ waves:
         route: /api/v1/transfers/execute
         risk: high
         action: forward_when_wave_armed
+
+  - id: wave-2-onboarding-ecosystem
+    status: deployed
+    armed: true
+    notes: Onboarding, sovereign stack/ecosystem, vault ecosystem — also hardcoded in ShouldProxyBankDocumentationToFastApi
+    fastapi_primary:
+      - prefix: /api/onboard
+      - prefix: /api/intake
+      - prefix: /api/open-banking
+      - prefix: /api/v1/open-banking
+      - prefix: /api/v1/sovereign/stack
+      - prefix: /api/v1/sovereign/ecosystem
+      - prefix: /api/v1/vault-ecosystem
+      - prefix: /api/v1/sa-topology
+      - prefix: /api/v1/certification
+      - prefix: /api/VaultPairing
+      - prefix: /api/BankRegistration
+      - prefix: /api/v1/admin/treasury
+      - prefix: /api/v1/BankBridge
+      - prefix: /api/v1/settlements
