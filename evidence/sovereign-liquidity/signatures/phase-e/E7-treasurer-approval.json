@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Treasurer)",
   "artifactRef": "go-live-arming-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "74c85bae5dd8c824f9c4e7b0516d3c336791ce9cb84aabea099367d7ba4850ad",
+  "signerId": "gv2026",
   "checkpointId": "E7",
   "role": "Treasurer",
-  "signerName": null,
+  "signerName": "Guy R Vandal",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-E7-gv2026",
   "phase": "phase-e",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "checkpoint-joint",
@@ -19,5 +19,6 @@
       "Commander",
       "Treasurer"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }
