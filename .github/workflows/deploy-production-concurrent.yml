@@ -1,4 +1,6 @@
-name: Deploy All Images to Production AKS (Concurrent)
+name: Deploy All Images to Production AKS (Concurrent) (deploy disabled)
+
+# Concurrent production deploy via GitHub Actions is disabled — manual only.
 
 on:
   workflow_dispatch:
@@ -22,8 +24,18 @@ env:
   CLUSTER_NAME: akskoreneet
 
 jobs:
-  discover-modules:
+  deploy-disabled:
+    name: Deploy disabled — manual only
     runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Concurrent AKS deploy via GitHub Actions is disabled."
+          echo "Use Scripts/manual-rollout-korenet-api.sh or deploy/korenet-prod/scripts/deploy-prod.sh"
+          exit 1
+
+  discover-modules:
+    needs: deploy-disabled
+    if: false
     outputs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:

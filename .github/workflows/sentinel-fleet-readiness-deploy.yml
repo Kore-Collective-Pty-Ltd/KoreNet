@@ -1,19 +1,9 @@
-name: Sentinel Fleet Readiness Deploy
+name: Sentinel Fleet Readiness Deploy (deploy disabled)
 
-# Manual deploy only — no push trigger until go-live stabilizes.
+# Sentinel fleet deploy via GitHub Actions is disabled. Use
+# Scripts/repair_and_probe_sentinel_readiness.ps1 from az login.
 
 on:
-  push:
-    branches:
-      - main
-      - cursor/go-live-runbook-source-edits-22f2
-    paths:
-      - 'Scripts/repair_and_probe_sentinel_readiness.ps1'
-      - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
-      - 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml'
-      - 'deploy/k8s/sentinel/**'
-      - '_cluster_patches/sentinel-enforce-service-grpc-port.json'
-      - '.github/workflows/sentinel-fleet-readiness-deploy.yml'
   workflow_dispatch:
     inputs:
       cluster_target:
@@ -39,10 +29,19 @@ env:
   RESOURCE_GROUP: korenetprod
 
 jobs:
+  deploy-disabled:
+    name: Deploy disabled — manual only
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Sentinel fleet deploy via GitHub Actions is disabled."
+          echo "Use Scripts/repair_and_probe_sentinel_readiness.ps1 from az login."
+          exit 1
+
   deploy:
     name: Apply sentinel bridges and probe health
-    runs-on: ubuntu-latest
-    environment: production
+    needs: deploy-disabled
+    if: false
     steps:
       - uses: actions/checkout@v4
 
