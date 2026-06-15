@@ -37,13 +37,42 @@ python Scripts/execute_sovereign_liquidity_production_deploy_v1.py --dry-run --s
 
 ## Live execute blockers
 
-- All 39 approval JSONs must be `APPROVED` (gates 1–4)
+- All 39 approval JSONs must be `APPROVED` (gates 1ï¿½4)
 - `SERVICE_BUS_CONNECTION_STRING` for live bus publish
-- `PNR_BEARER_TOKEN` or `SENTINEL_BEARER` for live PNR verify/arm
-- `TEAMS_WEBHOOK_URL` for ops alerts
+- `SENTINEL_BEARER` (Key Vault `SENTINEL-BEARER`) or `PNR_BEARER_TOKEN` for live PNR verify/arm
+- `TEAMS_WEBHOOK_URL` for ops alerts (optional but recommended)
 - PNR preflight gate on runbook-executor MCP (state=Armed, kill-switch clear)
 
-## Phase 9 — platform wiring environment
+## Live PNR arm (`armPnrLive`)
+
+Phase 5 can POST `/api/v1/pnr/go-live/arm` when `--execute` and `armPnrLive=true`. Phase 8 re-verifies with the same bearer via `korenet_infrastructure.runbook.http_auth`.
+
+KoreOps.PNR.Module (`PnrSentinelAuthAttribute`) accepts:
+
+- `Authorization: Bearer <SENTINEL_BEARER>`
+- `X-API-Key: <CRM_API_KEY>`
+- JWT with claim `permission=sentinel.admin`
+
+### Operator live execute (PowerShell)
+
+```powershell
+cd C:\Code\KoreNetFinal\KoreNet
+. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+@("SERVICE_BUS_CONNECTION_STRING","TEAMS_WEBHOOK_URL","SENTINEL_BEARER") | ForEach-Object { "{0}: {1}" -f $_, ($(if (Get-Item -Path "Env:$_" -ErrorAction SilentlyContinue) { "set" } else { "MISSING" })) }
+$env:KORENET_RUNBOOK_PARAMETERS = '{"armPnrLive":true,"skipAlieLive":true}'
+python Scripts/execute_sovereign_liquidity_production_deploy_v1.py --execute --arm-pnr-live --skip-alie-live --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: sovereign-liquidity-production-deploy-v1"
+```
+
+Shorthand: `$env:KORENET_ARM_PNR_LIVE = "true"` plus `--arm-pnr-live`.
+
+Manual bearer (if loaders cannot reach Key Vault):
+
+```powershell
+$env:SENTINEL_BEARER = az keyvault secret show --vault-name koreconfigsa --name SENTINEL-BEARER --query value -o tsv
+$env:PNR_BEARER_TOKEN = $env:SENTINEL_BEARER
+```
+
+## Phase 9 ï¿½ platform wiring environment
 
 Phase 9 runs `docs/treasury/sovereign-liquidity/scripts/platform_wiring.py`, which reads these **exact** environment variable names:
 
@@ -61,23 +90,26 @@ Key Vault (`koreconfigsa`) secret names:
 | --- | --- |
 | `SERVICE_BUS_CONNECTION_STRING` | `ServiceBus-ConnectionString` |
 | `KORENET_EVENTHUB_CONNECTION_STRING` | `EVENTHUB-CONNECTION-STRING` |
-| `TEAMS_WEBHOOK_URL` | `teams-webhook-url` |
+| `TEAMS_WEBHOOK_URL` | `teams-webhook-url` (`koreconfigsa` or `korenet-kv`) |
+| `SENTINEL_BEARER` | `SENTINEL-BEARER` (`koreconfigsa`) |
+| `PNR_BEARER_TOKEN` | alias of `SENTINEL-BEARER` |
 
 Azure resources (from fleet wiring): Service Bus namespace `korenet-bond-servicebus` (`sentinel-events` topic), Event Hub namespace `korenet-eventhub-ns`, API `https://api.korenet.cloud`.
 
 ### Operator setup (Windows PowerShell)
 
-**Option A — helper script (recommended):**
+**Option A ï¿½ helper script (recommended):**
 
 ```powershell
 cd C:\Code\KoreNetFinal\KoreNet
-.\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+# loads Phase 9 + PNR auth (calls load_pnr_env.ps1)
 # Optional: copy example and fill locally (gitignored)
 Copy-Item docs\treasury\sovereign-liquidity\scripts\.env.phase9.example docs\treasury\sovereign-liquidity\scripts\.env.phase9
-.\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
 ```
 
-**Option B — manual `az` fetch (current session only):**
+**Option B ï¿½ manual `az` fetch (current session only):**
 
 ```powershell
 $vault = "koreconfigsa"
@@ -85,7 +117,8 @@ $env:KORENET_API_BASE = "https://api.korenet.cloud"
 $env:KORENET_EVENTHUB_NAME = "korenet-infrastructure-errors"
 $env:SERVICE_BUS_CONNECTION_STRING = az keyvault secret show --vault-name $vault --name ServiceBus-ConnectionString --query value -o tsv
 $env:KORENET_EVENTHUB_CONNECTION_STRING = az keyvault secret show --vault-name $vault --name EVENTHUB-CONNECTION-STRING --query value -o tsv
-$env:TEAMS_WEBHOOK_URL = az keyvault secret show --vault-name $vault --name teams-webhook-url --query value -o tsv
+$env:TEAMS_WEBHOOK_URL = az keyvault secret show --vault-name korenet-kv --name teams-webhook-url --query value -o tsv
+$env:SENTINEL_BEARER = az keyvault secret show --vault-name $vault --name SENTINEL-BEARER --query value -o tsv
 ```
 
 Verify (no secret values printed):
@@ -95,9 +128,9 @@ Verify (no secret values printed):
   ForEach-Object { "{0}: {1}" -f $_, ($(if ($env:$_) { "set" } else { "MISSING" })) }
 ```
 
-Example files: `docs/treasury/sovereign-liquidity/scripts/.env.phase9.example`, runbook `secretSources` in `config/runbooks/sovereign-liquidity-production-deploy-v1.yaml`.
+Example files: `config/sovereign-liquidity/phase9-platform.env.example`, `docs/treasury/sovereign-liquidity/scripts/.env.phase9.example`, runbook `secretSources` in `config/runbooks/sovereign-liquidity-production-deploy-v1.yaml`.
 
 ## Related runbooks
 
-- [RB-PNR-GOLIVE-ARM-20260612](../../../Scripts/execute_pnr_golive_arm_20260612.py) — cluster PNR arming
-- `sovereign-liquidity-quorum-finalize-v1` — quorum seal via `finalize_quorum.py`
+- [RB-PNR-GOLIVE-ARM-20260612](../../../Scripts/execute_pnr_golive_arm_20260612.py) ï¿½ cluster PNR arming
+- `sovereign-liquidity-quorum-finalize-v1` ï¿½ quorum seal via `finalize_quorum.py`
