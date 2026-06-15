@@ -2781,7 +2781,8 @@ app.Use(async (context, next) =>
 });
 
 // Bank documentation + armed unified-api rollout waves forward to FastAPI upstream
-// when fastapi_upstream_enabled is true in unified-api-rollout.yaml.
+// only when gateway.fastapi_upstream_enabled is true in config/api/unified-api-rollout.yaml.
+// When false (dotnet-primary mode), this middleware is a no-op and KoreNet.API controllers serve traffic.
 app.Use(async (context, next) =>
 {
     var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
