@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-commit-prep-20260615",
-  "timestamp": "2026-06-15T00:57:56Z",
+  "correlationId": "SL-PROD-DEPLOY-20260615",
+  "timestamp": "2026-06-15T10:16:30Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -42,6 +42,6 @@
       "status": "ARMED"
     }
   ],
-  "lickSignatureHex": "d6fd262cfeabb0fa79de29e4d2c07444565b4755c4f6bb781d901744f30b72cb",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\bridges-corridor-register-v1-dea9904ca7d8.json"
+  "lickSignatureHex": "28dbcea2b743ef1a839101d10802b6979c32e24d938036b395656cd939f38f37",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\bridges-corridor-register-v1-7588271b29c0.json"
 }

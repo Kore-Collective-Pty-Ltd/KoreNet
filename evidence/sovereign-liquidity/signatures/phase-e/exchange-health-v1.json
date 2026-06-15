@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-commit-prep-20260615",
-  "timestamp": "2026-06-15T00:57:56Z",
+  "correlationId": "SL-PROD-DEPLOY-20260615",
+  "timestamp": "2026-06-15T10:16:30Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -20,6 +20,6 @@
   },
   "checkpointId": "E3",
   "exchangeHealth": "GREEN",
-  "lickSignatureHex": "7748ee9e1a51789d6a588c9bbda2e7eb1fc5cfca4ff4116aee78182f1b31bd86",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-exchange-health-v1-9b666a97867e.json"
+  "lickSignatureHex": "10d9a977664992369b8ca60c1b597a1667980a6f48a8de75896761d263cec618",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-exchange-health-v1-2bc2e77bc08e.json"
 }
