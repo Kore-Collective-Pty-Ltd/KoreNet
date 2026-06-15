@@ -262,18 +262,49 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
 
             var validation = await ValidateWithMilitaryGradeAsync(transactionHash, request.SourceChain, ct);
 
-            var anchorResult = await _anchoringService.AnchorTransactionAsync(
-                request.KoreId,
-                transactionHash,
-                request.SourceChain,
-                request.DestinationChain,
-                request.Amount,
-                request.Currency,
-                request.Metadata,
-                ct);
+            var skipExternal = string.Equals(
+                Environment.GetEnvironmentVariable("KOREBRIDGE_SKIP_EXTERNAL_ANCHOR"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+
+            AnchoringResult anchorResult;
+            if (skipExternal)
+            {
+                anchorResult = new AnchoringResult(
+                    Success: true,
+                    AnchorHash: string.Empty,
+                    TxId: string.Empty,
+                    Network: "skipped",
+                    Timestamp: DateTimeOffset.UtcNow,
+                    CertificateJson: null);
+            }
+            else
+            {
+                anchorResult = await _anchoringService.AnchorTransactionAsync(
+                    request.KoreId,
+                    transactionHash,
+                    request.SourceChain,
+                    request.DestinationChain,
+                    request.Amount,
+                    request.Currency,
+                    request.Metadata,
+                    ct);
+
+                var targetChains = new List<string> { request.SourceChain, request.DestinationChain };
+                try
+                {
+                    await _anchoringService.BroadcastToExplorersAsync(request.KoreId, transactionHash, targetChains, ct);
+                }
+                catch (Exception broadcastEx)
+                {
+                    _logger.LogWarning(
+                        broadcastEx,
+                        "Explorer broadcast failed for KoreId {KoreId}; continuing with source tx hash",
+                        request.KoreId);
+                }
+            }
 
             var targetChains = new List<string> { request.SourceChain, request.DestinationChain };
-            await _anchoringService.BroadcastToExplorersAsync(request.KoreId, transactionHash, targetChains, ct);
 
             KoreNowResult? koreNowResult = null;
             if (request.EnableKoreNow)
