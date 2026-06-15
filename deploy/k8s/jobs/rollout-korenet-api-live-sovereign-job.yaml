@@ -19,6 +19,7 @@ spec:
               set -e
               BASE="http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
               echo "=== Live sovereign endpoint probes ==="
+              fail=0
               for path in \
                 "/health" \
                 "/api/v1/governance/sovereign/status" \
@@ -27,5 +28,13 @@ spec:
                 "/api/sentinel/status"; do
                 code=$(curl -sS -m 15 -o /tmp/probe -w "%{http_code}" "${BASE}${path}" || echo 000)
                 echo "${BASE}${path} -> ${code}"
+                case "$code" in
+                  200|503) ;;
+                  *) fail=1 ;;
+                esac
               done
+              if [ "$fail" -ne 0 ]; then
+                echo "Probe job failed: one or more endpoints returned unexpected status"
+                exit 1
+              fi
               echo "Probe job complete"

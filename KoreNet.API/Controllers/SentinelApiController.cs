@@ -192,7 +192,17 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/sentinel/status")]
         public async Task<IActionResult> GetStatus(CancellationToken ct = default)
         {
-            if (_sentinelMode != null)
+            if (_sentinelMode == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    error = "SENTINEL_MODE_SERVICE_NOT_REGISTERED",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            try
             {
                 var report = await _sentinelMode.GetStatusReportAsync(ct);
                 var config = await _sentinelMode.GetModeConfigAsync(ct);
@@ -206,18 +216,48 @@ namespace KoreNet.API.Controllers
                     autoEscalate = config.AutoEscalate,
                     autoCaptureEvidence = config.AutoCaptureEvidence,
                     autoGenerateOpsPacks = config.AutoGenerateOpsPacks,
-                    report,
+                    report = MapSentinelStatusReport(report),
                     timestamp = DateTime.UtcNow
                 });
             }
-
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            catch (Exception ex)
             {
-                success = false,
-                error = "SENTINEL_MODE_SERVICE_NOT_REGISTERED",
-                timestamp = DateTime.UtcNow
-            });
+                _logger.LogError(ex, "Sentinel status probe failed");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    service = "Sentinel",
+                    status = "degraded",
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
+
+        private static object MapSentinelStatusReport(KoreNet.Sentinel.Models.SentinelStatusReport report) =>
+            new
+            {
+                report.CurrentMode,
+                report.CurrentPolicyBoundary,
+                report.ReportGeneratedAtUtc,
+                report.ActiveAnomalies,
+                report.PendingOpsPacks,
+                report.PendingEvidenceBundles,
+                report.EscalatedCases,
+                report.AwaitingHumanAck,
+                anomaliesByType = report.AnomaliesByType.ToDictionary(
+                    static kv => kv.Key.ToString(),
+                    static kv => kv.Value),
+                anomaliesBySeverity = report.AnomaliesBySeverity.ToDictionary(
+                    static kv => kv.Key.ToString(),
+                    static kv => kv.Value),
+                casesByEscalationTier = report.CasesByEscalationTier,
+                report.LastAnomalyDetectedAtUtc,
+                report.LastOpsPackGeneratedAtUtc,
+                report.LastEscalationAtUtc,
+                report.IsHealthy,
+                report.HealthIssues
+            };
         /// <summary>
         /// Get current Sentinel operational mode.
         /// Modes: Observer (0), Active (1), Forensic (2), Autonomous (3)

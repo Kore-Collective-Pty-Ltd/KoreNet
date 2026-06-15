@@ -24,6 +24,12 @@ foreach ($f in $required) {
 }
 
 $FullImage = "${Registry}/${ImageName}:${Tag}"
+$RegistryName = ($Registry -replace '\.azurecr\.io$','')
+
+Write-Host "Authenticating to ACR ($RegistryName) ..."
+az acr login --name $RegistryName | Out-Null
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 Write-Host "Building $FullImage ..."
 docker build -f KoreNet.API/Dockerfile -t $FullImage .
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -40,7 +46,7 @@ foreach ($Deployment in $Deployments) {
     }
 
     Write-Host "Rolling out $Deployment in $Namespace ..."
-    kubectl set image "deployment/$Deployment" "${Deployment}=$FullImage" -n $Namespace
+    kubectl set image "deployment/$Deployment" "korenet-api=$FullImage" -n $Namespace
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=420s
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

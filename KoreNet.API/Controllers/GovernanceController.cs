@@ -103,6 +103,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("dao/status")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetDAOStatus(CancellationToken ct = default)
             => Ok(await _daoQuery.GetDaoStatusAsync(ct));
         /// <summary>
