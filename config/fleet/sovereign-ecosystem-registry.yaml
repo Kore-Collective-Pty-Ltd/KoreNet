@@ -87,7 +87,19 @@ domains:
     controlPlanesRef: KoreNet.API/Fleet/fleet-sovereign-control-planes.json
   life:
     probeRef: life_ladder_probe
+    serviceRef: life_ecosystem_service
     requiredRungs: [L, I, F, E]
+    rungNames:
+      L: Liquidity
+      I: Identity
+      F: Finality
+      E: Evidence
+    cutoverRunbookId: sovereign-cutover-v1
+    internalPaths:
+      - /api/v1/sovereign/ecosystem/life/ladder
+      - /api/v1/sovereign/ecosystem/life/ladder/dashboard
+      - /api/v1/sovereign/ecosystem/life/ladder/validate
+      - /api/v1/sovereign/ecosystem/life/cutover-gate
     failClosed: true
 
 parallelApply:
@@ -101,6 +113,7 @@ orchestrationPhases:
   - VALIDATE
   - REGULATORY_VALIDATE
   - LIFE_GATE
+  - LIFE_LADDER
   - TOPOLOGY_HYDRATION_STATUS
   - CROSS_INTEGRATE
   - ORCHESTRATE

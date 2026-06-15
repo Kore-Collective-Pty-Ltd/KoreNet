@@ -25,6 +25,12 @@ from korenet_infrastructure.services.regulatory_ecosystem_service import (
     validate_regulatory,
     validations_snapshot,
 )
+from korenet_infrastructure.services.life_ecosystem_service import (
+    life_ladder_dashboard,
+    validate_life_ladder,
+    life_rung_snapshot,
+    life_ladder_snapshot,
+)
 from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
     _api_base,
     _load_registry,
@@ -64,7 +70,8 @@ def _register_phase_runners() -> None:
             "REGULATORY_VALIDATE": lambda cid: validate_regulatory(
                 correlation_id=cid, fail_closed=False
             ),
-            "LIFE_GATE": lambda cid: validations_snapshot(correlation_id=cid),
+            "LIFE_GATE": lambda cid: validate_life_ladder(correlation_id=cid, fail_closed=False),
+            "LIFE_LADDER": lambda cid: life_ladder_snapshot(correlation_id=cid, seal_evidence=False),
             "TOPOLOGY_HYDRATION_STATUS": lambda cid: {
                 "topology": topology_hydration_snapshot(),
                 "controlPlanes": probe_control_planes(),
@@ -236,6 +243,40 @@ def _build_apply_tasks(*, correlation_id: str) -> List[Dict[str, Any]]:
         }
     )
 
+    seq += 1
+    tasks.append(
+        {
+            "taskId": f"T{seq:04d}",
+            "kind": "life_ladder_full",
+            "target": "life_ladder",
+            "domain": "life",
+            "correlationId": correlation_id,
+        }
+    )
+
+    for rung in ("L", "I", "F", "E"):
+        seq += 1
+        tasks.append(
+            {
+                "taskId": f"T{seq:04d}",
+                "kind": "life_rung",
+                "target": rung,
+                "domain": "life",
+                "correlationId": correlation_id,
+            }
+        )
+
+    seq += 1
+    tasks.append(
+        {
+            "taskId": f"T{seq:04d}",
+            "kind": "life_gate",
+            "target": "cutover_gate",
+            "domain": "life",
+            "correlationId": correlation_id,
+        }
+    )
+
     return tasks
 
 
@@ -298,6 +339,16 @@ def _execute_task(task: Dict[str, Any], *, round_num: int) -> Dict[str, Any]:
         elif kind == "vault_validate":
             detail = vault_validate(correlation_id=cid, fail_closed=False)
             success = bool(detail.get("valid"))
+        elif kind == "life_ladder_full":
+            detail = life_ladder_snapshot(correlation_id=cid, seal_evidence=False)
+            success = bool(detail.get("available")) and bool(detail.get("allGreen"))
+        elif kind == "life_rung":
+            detail = life_rung_snapshot(str(target), correlation_id=cid)
+            rung = detail.get("rung") or {}
+            success = bool(detail.get("available")) and rung.get("status") == "GREEN"
+        elif kind == "life_gate":
+            detail = validate_life_ladder(correlation_id=cid, fail_closed=False)
+            success = bool(detail.get("armedForCutover"))
         else:
             detail = {"error": f"unknown_kind:{kind}"}
             success = False
