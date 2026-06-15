@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Filters;
 using KoreNet.API.Helpers;
-using KoreNet.API.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
