@@ -36,6 +36,7 @@ namespace KoreNet.API.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
+        private readonly TransferRailRoutingService _transferRails;
         private readonly ILiveDependencyHealthService? _liveHealth;
         private readonly IComplianceGatewayService? _complianceGateway;
         private readonly ILogger<ProductionEndpointResolver> _logger;
@@ -44,6 +45,7 @@ namespace KoreNet.API.Services
             IUniversalLickService lickService,
             IUniversalVisibilityService visibilityService,
             IFleetSovereignStackOrchestrationService fleetSovereign,
+            TransferRailRoutingService transferRails,
             ILogger<ProductionEndpointResolver> logger,
             ILiveDependencyHealthService? liveHealth = null,
             IComplianceGatewayService? complianceGateway = null)
@@ -51,6 +53,7 @@ namespace KoreNet.API.Services
             _lickService = lickService;
             _visibilityService = visibilityService;
             _fleetSovereign = fleetSovereign;
+            _transferRails = transferRails;
             _liveHealth = liveHealth;
             _complianceGateway = complianceGateway;
             _logger = logger;
@@ -118,44 +121,28 @@ namespace KoreNet.API.Services
                 case "api/v1/transfers/ach":
                 case "api/v1/transfers/swift":
                 case "api/v1/transfers/fedwire":
-                    return new ObjectResult(new
-                    {
-                        success = false,
-                        rail = operation.Split('/').LastOrDefault(),
-                        error = "LIVE_TRANSFER_ROUTING_REQUIRED",
-                        message = "Route transfers through BankBridge or corridor orchestrator endpoints.",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+                    return await _transferRails.RouteAsync(operation, request, serviceName, ct);
 
                 case "payment/execute":
                 case "payment/refund":
                 case "payment/status":
-                case "payment/settlement":
-                case "payment/reconciliation":
-                    return new ObjectResult(new
-                    {
-                        success = false,
-                        operation,
-                        error = "LIVE_PAYMENT_EXECUTION_REQUIRED",
-                        message = "Use sovereign payment orchestration or runbook-gated execution endpoints.",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+                    return await _transferRails.RouteAsync(
+                        request is not null && request.ToString()!.Contains("swift", StringComparison.OrdinalIgnoreCase)
+                            ? "api/v1/transfers/swift"
+                            : "api/v1/transfers/ach",
+                        request,
+                        serviceName,
+                        ct);
 
                 case "compliance/check":
                 case "v1/compliance/check":
                     return await ResolveComplianceCheckAsync(serviceName, request, ct);
 
+                case "payment/settlement":
+                case "payment/reconciliation":
                 case "settlement/calculate":
-                    return new ObjectResult(new
-                    {
-                        success = false,
-                        error = "LIVE_SETTLEMENT_CALCULATION_REQUIRED",
-                        message = "Use settlement orchestration service with live ledger inputs.",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
+                    return ToActionResult(await _fleetSovereign.OrchestrateAsync(
+                        new FleetSovereignStackRequest { EntityId = serviceName }, ct));
 
                 case "settlement/execute":
                     return ToActionResult(await _fleetSovereign.OrchestrateAsync(
@@ -199,15 +186,15 @@ namespace KoreNet.API.Services
                         || operation.StartsWith("filing/", StringComparison.OrdinalIgnoreCase)
                         || operation.StartsWith("clearstream_", StringComparison.OrdinalIgnoreCase)
                         || operation.Contains("coreledger", StringComparison.OrdinalIgnoreCase))
-                        return new OkObjectResult(new
+                        return new ObjectResult(new
                         {
-                            success = true,
+                            success = false,
                             operation,
-                            status = "RECORDED",
-                            referenceId = $"{serviceName.ToUpperInvariant()}-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                            error = "LIVE_ENDPOINT_ROUTING_REQUIRED",
+                            message = "Use the dedicated live controller or orchestrator endpoint for this operation.",
                             service = serviceName,
                             timestamp = DateTime.UtcNow
-                        });
+                        }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
                     return new ObjectResult(new
                     {

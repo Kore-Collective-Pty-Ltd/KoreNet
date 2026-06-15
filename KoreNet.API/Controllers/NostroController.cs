@@ -10,6 +10,7 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using Fabric.Data.Data;
+using Fabric.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 namespace KoreNet.API.Controllers
 {
@@ -46,17 +47,64 @@ namespace KoreNet.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> RegisterNostroAccount([FromBody] NostroRegisterRequest request)
         {
-            return Ok(new
+            if (string.IsNullOrWhiteSpace(request.BankName) ||
+                string.IsNullOrWhiteSpace(request.SwiftCode) ||
+                string.IsNullOrWhiteSpace(request.AccountNumber))
             {
-                success = true,
-                nostroId = $"NST-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                bankName = request.BankName,
-                swiftCode = request.SwiftCode,
-                accountNumber = request.AccountNumber,
-                currency = request.Currency,
-                status = "REGISTERED",
-                createdAt = DateTime.UtcNow.ToString("O")
-            });
+                return BadRequest(new { success = false, error = "bank_swift_and_account_required" });
+            }
+
+            try
+            {
+                var nostroId = $"NST-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+                var vaultId = $"VAULT-{nostroId}";
+                var now = DateTime.UtcNow;
+                var currency = (request.Currency ?? "USD").ToUpperInvariant();
+                var entity = new NostroAccountEntity
+                {
+                    NostroAccountId = nostroId,
+                    VaultId = vaultId,
+                    BankName = request.BankName.Trim(),
+                    SwiftCode = request.SwiftCode.Trim(),
+                    AccountNumber = request.AccountNumber.Trim(),
+                    Currency = currency,
+                    Status = "REGISTERED",
+                    IsActive = true,
+                    IsReconciled = false,
+                    CreatedAt = now,
+                    UpdatedAt = now,
+                    CreatedBy = User.Identity?.Name ?? "nostro-api",
+                };
+                _dbContext.NostroAccounts.Add(entity);
+                await _dbContext.SaveChangesAsync();
+                var upstream = await _nostroService.ExecuteAsync(
+                    "register",
+                    new Dictionary<string, object>
+                    {
+                        ["nostroId"] = nostroId,
+                        ["bankName"] = entity.BankName,
+                        ["swiftCode"] = entity.SwiftCode,
+                        ["accountNumber"] = entity.AccountNumber,
+                        ["currency"] = entity.Currency,
+                    });
+                return Ok(new
+                {
+                    success = true,
+                    nostroId,
+                    bankName = entity.BankName,
+                    swiftCode = entity.SwiftCode,
+                    accountNumber = entity.AccountNumber,
+                    currency = entity.Currency,
+                    status = entity.Status,
+                    createdAt = entity.CreatedAt.ToString("O"),
+                    upstream,
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to register nostro account");
+                return StatusCode(503, new { success = false, error = "nostro_register_unavailable" });
+            }
         }
         /// <summary>
         /// Get Balance.
@@ -131,15 +179,40 @@ namespace KoreNet.API.Controllers
         [HttpPost("{nostroId}/reconcile")]
         public async Task<IActionResult> Reconcile(string nostroId)
         {
-            return Ok(new
+            try
             {
-                success = true,
-                nostroId,
-                reconciliationId = $"RECON-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                status = "RECONCILED",
-                discrepancies = 0,
-                reconciledAt = DateTime.UtcNow.ToString("O")
-            });
+                var account = await _dbContext.NostroAccounts
+                    .FirstOrDefaultAsync(n => n.NostroAccountId == nostroId || n.AccountNumber == nostroId);
+                if (account == null)
+                    return NotFound(new { success = false, error = "nostro_account_not_found", nostroId });
+
+                var transactions = await _dbContext.NostroTransactions.AsNoTracking()
+                    .Where(t => t.TargetNostroAccountId == account.NostroAccountId).ToListAsync();
+                var netMovement = transactions.Sum(t => t.Amount);
+                var expectedBalance = transactions.Count == 0 ? account.CurrentBalance : netMovement;
+                var discrepancies = Math.Abs(account.CurrentBalance - expectedBalance) > 0.01 ? 1 : 0;
+                var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var reconciledAt = DateTime.UtcNow;
+                account.IsReconciled = discrepancies == 0;
+                account.LastReconciliationDate = reconciledAt;
+                account.UpdatedAt = reconciledAt;
+                await _dbContext.SaveChangesAsync();
+                return Ok(new
+                {
+                    success = true,
+                    nostroId = account.NostroAccountId,
+                    reconciliationId,
+                    status = discrepancies == 0 ? "RECONCILED" : "REVIEW_REQUIRED",
+                    discrepancies,
+                    transactionsReviewed = transactions.Count,
+                    reconciledAt = reconciledAt.ToString("O"),
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed nostro reconcile for {NostroId}", nostroId);
+                return StatusCode(503, new { success = false, error = "nostro_reconcile_unavailable" });
+            }
         }
         /// <summary>
         /// Transfer.
@@ -154,18 +227,62 @@ namespace KoreNet.API.Controllers
         [HttpPost("{nostroId}/transfer")]
         public async Task<IActionResult> Transfer(string nostroId, [FromBody] NostroTransferRequest request)
         {
-            return Ok(new
+            if (request.Amount <= 0)
+                return BadRequest(new { success = false, error = "invalid_amount" });
+            try
             {
-                success = true,
-                transferId = $"NSTT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                fromNostro = nostroId,
-                toAccount = request.ToAccount,
-                amount = request.Amount,
-                currency = request.Currency,
-                uetr = Guid.NewGuid().ToString().ToUpper(),
-                status = "INITIATED",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var account = await _dbContext.NostroAccounts
+                    .FirstOrDefaultAsync(n => n.NostroAccountId == nostroId || n.AccountNumber == nostroId);
+                if (account == null)
+                    return NotFound(new { success = false, error = "nostro_account_not_found", nostroId });
+                var transferId = $"NSTT-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+                var uetr = Guid.NewGuid().ToString().ToUpperInvariant();
+                var now = DateTime.UtcNow;
+                var currency = (request.Currency ?? account.Currency ?? "USD").ToUpperInvariant();
+                var amount = (double)request.Amount;
+                var transaction = new NostroTransactionEntity
+                {
+                    TransactionId = transferId,
+                    PaymentId = transferId,
+                    UETR = uetr,
+                    SourceVaultId = account.VaultId,
+                    TargetNostroAccountId = account.NostroAccountId,
+                    Amount = -amount,
+                    Currency = currency,
+                    PaymentReference = request.ToAccount,
+                    PaymentPurpose = "NOSTRO_TRANSFER",
+                    Status = "INITIATED",
+                    ExecutedAt = now,
+                    SettlementDate = now,
+                    CreatedAt = now,
+                    Signers = User.Identity?.Name ?? "nostro-api",
+                };
+                account.CurrentBalance -= amount;
+                account.PendingAmount += amount;
+                account.PendingTransactions += 1;
+                account.LastTransactionDate = now;
+                account.UpdatedAt = now;
+                _dbContext.NostroTransactions.Add(transaction);
+                await _dbContext.SaveChangesAsync();
+                return Ok(new
+                {
+                    success = true,
+                    transferId,
+                    fromNostro = account.NostroAccountId,
+                    toAccount = request.ToAccount,
+                    amount = request.Amount,
+                    currency,
+                    uetr,
+                    status = transaction.Status,
+                    balanceAfter = account.CurrentBalance,
+                    timestamp = now.ToString("O"),
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed nostro transfer for {NostroId}", nostroId);
+                return StatusCode(503, new { success = false, error = "nostro_transfer_unavailable" });
+            }
         }
         /// <summary>
         /// List Accounts.
@@ -459,54 +576,69 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("/api/v1/nostro/reconcile-global")]
-        public IActionResult ReconcileGlobal([FromBody] NostroGlobalReconcileRequest request)
+        public async Task<IActionResult> ReconcileGlobal([FromBody] NostroGlobalReconcileRequest request)
         {
             _logger.LogInformation("Global nostro reconciliation for UETR: {Uetr}, Accounts: {Count}",
                 request.Uetr, request.Accounts?.Count ?? 0);
-
-            var reconciledAccounts = new List<object>();
-            if (request.Accounts != null)
+            try
             {
-                foreach (var account in request.Accounts)
+                var reconciledAccounts = new List<object>();
+                var reconciliationId = $"GRECON-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var reconciledAt = DateTime.UtcNow;
+                var discrepanciesTotal = 0;
+                if (request.Accounts != null)
                 {
-                    reconciledAccounts.Add(new
+                    foreach (var account in request.Accounts)
                     {
-                        accountId = account.AccountId,
-                        bankName = account.BankName,
-                        swiftCode = account.SwiftCode,
-                        currency = account.Currency,
-                        openingBalance = account.OpeningBalance,
-                        closingBalance = account.ClosingBalance,
-                        status = "RECONCILED",
-                        discrepancies = 0,
-                        reconciledAt = DateTime.UtcNow.ToString("O")
-                    });
+                        var nostro = await _dbContext.NostroAccounts.FirstOrDefaultAsync(n =>
+                            n.NostroAccountId == account.AccountId || n.AccountNumber == account.AccountId);
+                        var discrepancies = 0;
+                        if (nostro != null)
+                        {
+                            double closingBalance = 0;
+                            double.TryParse(account.ClosingBalance, out closingBalance);
+                            discrepancies = Math.Abs(nostro.CurrentBalance - closingBalance) > 0.01 ? 1 : 0;
+                            discrepanciesTotal += discrepancies;
+                            nostro.CurrentBalance = closingBalance;
+                            nostro.IsReconciled = discrepancies == 0;
+                            nostro.LastReconciliationDate = reconciledAt;
+                            nostro.UpdatedAt = reconciledAt;
+                        }
+                        reconciledAccounts.Add(new
+                        {
+                            accountId = account.AccountId,
+                            bankName = account.BankName,
+                            swiftCode = account.SwiftCode,
+                            currency = account.Currency,
+                            openingBalance = account.OpeningBalance,
+                            closingBalance = account.ClosingBalance,
+                            status = discrepancies == 0 ? "RECONCILED" : "REVIEW_REQUIRED",
+                            discrepancies,
+                            reconciledAt = reconciledAt.ToString("O"),
+                            persisted = nostro != null,
+                        });
+                    }
+                    await _dbContext.SaveChangesAsync();
                 }
-            }
-
-            return Ok(new
-            {
-                success = true,
-                reconciliationId = $"GRECON-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                uetr = request.Uetr,
-                koreId = request.KoreId,
-                controller = "KoreNet Treasury Operations",
-                totalAccounts = reconciledAccounts.Count,
-                reconciledAccounts,
-                currencies = new[] { "CHF", "ZAR", "USD", "GBP", "EUR" },
-                clearingSystems = new[] { "SWIFT", "RTGS", "TARGET2", "SIC", "CHAPS", "FEDWIRE", "SAMOS" },
-                uetrIntegrity = new
+                return Ok(new
                 {
+                    success = true,
+                    reconciliationId,
                     uetr = request.Uetr,
-                    formatValid = true,
-                    propagation = new[] { "ABORMETROBANK", "SCBLSGSG", "BSPBPHMMXXX", "MBTCPHMMXXX" },
-                    cutOffDetected = false,
-                    integrity = "100%"
-                },
-                status = "RECONCILED",
-                completedAt = DateTime.UtcNow.ToString("O"),
-                service = "Nostro"
-            });
+                    koreId = request.KoreId,
+                    totalAccounts = reconciledAccounts.Count,
+                    reconciledAccounts,
+                    discrepancies = discrepanciesTotal,
+                    status = discrepanciesTotal == 0 ? "RECONCILED" : "REVIEW_REQUIRED",
+                    completedAt = reconciledAt.ToString("O"),
+                    service = "Nostro",
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Global nostro reconciliation failed");
+                return StatusCode(503, new { success = false, error = "nostro_global_reconcile_unavailable" });
+            }
         }
 }
 

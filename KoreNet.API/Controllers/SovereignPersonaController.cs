@@ -94,6 +94,19 @@ namespace KoreNet.API.Controllers
                     ["clearanceRank"] = rank
                 }, ct);
 
+            try
+            {
+                await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                    _db, personaId, "SOVEREIGN_PERSONA", request.PersonaName,
+                    new { personaId, personaName = request.PersonaName, personaType = request.PersonaType, ownerId = request.OwnerId, clearanceRank = rank },
+                    "korenet", User.Identity?.Name, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Persona persistence failed for {PersonaId}", personaId);
+                return StatusCode(503, new { success = false, error = "persona_store_unavailable", personaId });
+            }
+
             return Ok(new
             {
                 success               = true,

@@ -10,7 +10,9 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
+using System.Text.Json;
 using Fabric.Data.Data;
+using Fabric.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 namespace KoreNet.API.Controllers
 {
@@ -47,19 +49,13 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("fund-release")]
         public async Task<IActionResult> FundRelease([FromBody] TreasuryFundReleaseRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("fund-release", new Dictionary<string, object>
             {
-                success = true,
-                releaseId = $"TREL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                vaultId = request.VaultId,
-                destinationAccount = request.DestinationAccount,
-                status = "RELEASED",
-                releasedAt = DateTime.UtcNow.ToString("O")
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency ?? "USD",
+                ["vaultId"] = request.VaultId ?? string.Empty,
+                ["destinationAccount"] = request.DestinationAccount ?? string.Empty,
             });
-        }
         /// <summary>
         /// Vault Dissolution.
         /// </summary>
@@ -71,18 +67,11 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-dissolution")]
         public async Task<IActionResult> VaultDissolution([FromBody] VaultDissolutionRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("vault-dissolution", new Dictionary<string, object>
             {
-                success = true,
-                dissolutionId = $"VDIS-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                vaultId = request.VaultId,
-                fundsTransferred = true,
-                destinationVault = request.DestinationVault ?? "MASTER_VAULT",
-                status = "DISSOLVED",
-                dissolvedAt = DateTime.UtcNow.ToString("O")
+                ["vaultId"] = request.VaultId ?? string.Empty,
+                ["destinationVault"] = request.DestinationVault ?? "MASTER_VAULT",
             });
-        }
         /// <summary>
         /// Master Vault Sync.
         /// </summary>
@@ -94,18 +83,11 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("master-vault-sync")]
         public async Task<IActionResult> MasterVaultSync([FromBody] MasterVaultSyncRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("master-vault-sync", new Dictionary<string, object>
             {
-                success = true,
-                syncId = $"MVS-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                masterVaultId = request.MasterVaultId ?? "MASTER-VAULT-001",
-                syncedVaults = request.VaultIds?.Length ?? 0,
-                totalBalance = 0m,
-                status = "SYNCED",
-                syncedAt = DateTime.UtcNow.ToString("O")
+                ["masterVaultId"] = request.MasterVaultId ?? "MASTER-VAULT-001",
+                ["vaultIds"] = request.VaultIds ?? Array.Empty<string>(),
             });
-        }
         /// <summary>
         /// Pairing Reinstatement.
         /// </summary>
@@ -117,17 +99,11 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("pairing-reinstatement")]
         public async Task<IActionResult> PairingReinstatement([FromBody] PairingReinstatementRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("pairing-reinstatement", new Dictionary<string, object>
             {
-                success = true,
-                reinstatementId = $"PRST-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                vaultId = request.VaultId,
-                pairedEntities = request.EntityIds?.Length ?? 0,
-                status = "REINSTATED",
-                reinstatedAt = DateTime.UtcNow.ToString("O")
+                ["vaultId"] = request.VaultId ?? string.Empty,
+                ["entityIds"] = request.EntityIds ?? Array.Empty<string>(),
             });
-        }
         /// <summary>
         /// Drawdown.
         /// </summary>
@@ -139,18 +115,12 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("drawdown")]
         public async Task<IActionResult> Drawdown([FromBody] TreasuryDrawdownRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("drawdown", new Dictionary<string, object>
             {
-                success = true,
-                drawdownId = $"DD-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                sourceVault = request.SourceVault,
-                status = "COMPLETED",
-                timestamp = DateTime.UtcNow.ToString("O")
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency ?? "USD",
+                ["sourceVault"] = request.SourceVault ?? string.Empty,
             });
-        }
         /// <summary>
         /// Immediate Pay And Clear.
         /// </summary>
@@ -162,20 +132,12 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("immediate-pay-and-clear")]
         public async Task<IActionResult> ImmediatePayAndClear([FromBody] ImmediatePayAndClearRequest request)
-        {
-            return Ok(new
+            => await ExecuteTreasuryOperation("immediate-pay-and-clear", new Dictionary<string, object>
             {
-                success = true,
-                paymentId = $"IPC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                settled = true,
-                cleared = true,
-                settlementTime = "T+0",
-                status = "CLEARED",
-                timestamp = DateTime.UtcNow.ToString("O")
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency ?? "USD",
+                ["destinationAccount"] = request.DestinationAccount ?? string.Empty,
             });
-        }
         /// <summary>
         /// Get Reserves.
         /// </summary>
@@ -343,7 +305,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("rebalance")]
-        public async Task<IActionResult> Rebalance([FromBody] TreasuryRebalanceRequest request) => Ok(new { success = true, rebalanceId = $"TRBL-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceVault = request.SourceVault, targetVault = request.TargetVault, amount = request.Amount, currency = request.Currency ?? "USD", status = "REBALANCED", rebalancedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Rebalance([FromBody] TreasuryRebalanceRequest request)
+            => await ExecuteTreasuryOperation("rebalance", new Dictionary<string, object>
+            {
+                ["sourceVault"] = request.SourceVault ?? string.Empty,
+                ["targetVault"] = request.TargetVault ?? string.Empty,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency ?? "USD",
+            });
         /// <summary>
         /// Get Treasury Operations.
         /// </summary>
@@ -446,6 +415,47 @@ namespace KoreNet.API.Controllers
                 averageLatencyMs = 0,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
+        }
+
+        private async Task<IActionResult> ExecuteTreasuryOperation(
+            string operation,
+            Dictionary<string, object> parameters,
+            CancellationToken ct = default)
+        {
+            object result;
+            try
+            {
+                result = await _treasuryExtendedService.ExecuteAsync(operation, parameters, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Treasury operation {Operation} failed", operation);
+                return StatusCode(503, new { success = false, error = "treasury_operation_unavailable", operation });
+            }
+
+            try
+            {
+                var now = DateTime.UtcNow;
+                _dbContext.AuditEvents.Add(new AuditEventEntity
+                {
+                    Id = Guid.NewGuid(),
+                    EventType = $"TREASURY_{operation.Replace("-", "_").ToUpperInvariant()}",
+                    EntityId = operation,
+                    EntityType = "TreasuryOperation",
+                    Action = "EXECUTE",
+                    UserId = User.Identity?.Name ?? "treasury-api",
+                    DetailsJson = JsonSerializer.Serialize(new { operation, parameters, result }),
+                    Timestamp = now,
+                    CreatedAt = now,
+                });
+                await _dbContext.SaveChangesAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to persist treasury audit for {Operation}", operation);
+            }
+
+            return Ok(result);
         }
 
 }

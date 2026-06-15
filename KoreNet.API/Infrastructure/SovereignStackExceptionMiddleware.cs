@@ -44,7 +44,11 @@ public sealed class SovereignStackExceptionMiddleware
         || context.Request.Path.StartsWithSegments("/api/onboard")
         || context.Request.Path.StartsWithSegments("/api/intake")
         || SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path)
-        || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path);
+        || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path)
+        || context.Request.Path.StartsWithSegments("/api/v1/governance/sovereign")
+        || context.Request.Path.StartsWithSegments("/api/governance")
+        || context.Request.Path.StartsWithSegments("/api/sentinel")
+        || context.Request.Path.StartsWithSegments("/api/v1/sentinel");
 
     public async Task InvokeAsync(HttpContext context)
     {
