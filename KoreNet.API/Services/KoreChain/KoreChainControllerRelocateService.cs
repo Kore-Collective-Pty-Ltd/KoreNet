@@ -94,7 +94,7 @@ public sealed class KoreChainControllerRelocateService : IKoreChainControllerRel
             var burnFn = token.GetFunction("burn");
             var mintFn = token.GetFunction("mint");
 
-            var burnGas = await burnFn.EstimateGasAsync(account.Address, null, null, fromAddress, amountRaw, reason);
+            var burnGas = await burnFn.EstimateGasAsync(fromAddress, null, null, fromAddress, amountRaw, reason);
             var burnTx = await burnFn.SendTransactionAsync(
                 account.Address, burnGas, null, fromAddress, amountRaw, reason);
 
