@@ -77,6 +77,10 @@ spec:
               value: "/tmp/evidence/customer-visible-go-live"
             - name: LIFE_ALLOW_AMBER
               value: "1"
+            - name: PYTHONPATH
+              value: "/app"
+            - name: VISIBILITY_SETTLEMENTS_PATH
+              value: "/tmp/visibility_settlements.json"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -128,6 +132,9 @@ spec:
             - name: python-stub
               mountPath: /app/korenet_infrastructure/runbook/http_auth.py
               subPath: http_auth.py
+            - name: python-stub
+              mountPath: /app/Scripts/execute_customer_visible_full_stack_go_live_v1.py
+              subPath: execute_customer_visible_full_stack_go_live_v1.py
 
       volumes:
         - name: tmp
