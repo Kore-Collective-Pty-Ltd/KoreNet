@@ -273,11 +273,33 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
         }
     }
 
-    using var response = await client.SendAsync(
-        forwardRequest,
-        HttpCompletionOption.ResponseHeadersRead,
-        context.RequestAborted);
+    HttpResponseMessage response;
+    try
+    {
+        response = await client.SendAsync(
+            forwardRequest,
+            HttpCompletionOption.ResponseHeadersRead,
+            context.RequestAborted);
+    }
+    catch (HttpRequestException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status502BadGateway;
+        await context.Response.WriteAsync("FastAPI upstream unavailable", context.RequestAborted);
+        var logger = context.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("FastApiUpstreamForward");
+        logger.LogWarning(ex, "FastAPI upstream request failed for {Path}", context.Request.Path.Value);
+        return;
+    }
+    catch (TaskCanceledException) when (!context.RequestAborted.IsCancellationRequested)
+    {
+        context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
+        await context.Response.WriteAsync("FastAPI upstream timeout", context.RequestAborted);
+        return;
+    }
 
+    using (response)
+    {
     context.Response.StatusCode = (int)response.StatusCode;
     foreach (var header in response.Headers)
     {
@@ -291,6 +313,7 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
 
     await using var responseStream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
+    }
 }
 
 static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
