@@ -2375,6 +2375,8 @@ def create_app(
             uv_variants=["UV-CORE", "UV-UNIVERSAL"],
         )
 
+    app.state.rail_dispatcher = rail_dispatcher
+
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
         rail_dispatcher=rail_dispatcher,
@@ -2473,9 +2475,9 @@ def create_app(
         dashboard_upstream_router,
     )
     from korenet_infrastructure.api.bank_connector_router import (
-        accounts_compat_router,
         bank_connector_router,
         swift_compat_router,
+        accounts_compat_router,
     )
 
     app.include_router(
