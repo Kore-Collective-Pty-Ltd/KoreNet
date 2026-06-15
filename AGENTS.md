@@ -105,6 +105,9 @@ the inventory or contract explicitly identifies a domain-specific difference.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.
 - Do not hallucinate tool outputs; if a tool fails, report the failure.
+- Do not deploy to production via GitHub Actions workflows or Azure DevOps pipelines.
+  Use manual scripts from an `az login` session (KoreNet.API: `Scripts/manual-rollout-korenet-api.sh`).
+  Do not dispatch, re-enable, or add CI/CD deploy workflows without explicit operator approval.
 
 ---
 
