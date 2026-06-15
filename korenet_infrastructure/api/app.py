@@ -136,22 +136,54 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
 ]
 
 
+_EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
+# Synthetic parent package for the file-path-loaded external router modules.
+# Without it, intra-package relative imports inside those modules (e.g.
+# transaction_endpoints' ``from .pipeline_endpoints import ...``) raise
+# "attempted relative import with no known parent package" and the whole
+# router silently fails to mount.
+_EXTERNAL_FASTAPI_PACKAGE = "korenet_external_fastapi"
+
+
+def _ensure_external_fastapi_package() -> None:
+    """Register a synthetic package so external modules can use relative imports."""
+    import sys
+    import types
+
+    if sys.modules.get(_EXTERNAL_FASTAPI_PACKAGE) is not None:
+        return
+    package = types.ModuleType(_EXTERNAL_FASTAPI_PACKAGE)
+    package.__path__ = [str(_EXTERNAL_FASTAPI_DIR)]  # type: ignore[attr-defined]
+    package.__package__ = _EXTERNAL_FASTAPI_PACKAGE
+    sys.modules[_EXTERNAL_FASTAPI_PACKAGE] = package
+
+
 def _load_external_fastapi_router(module_name: str):
-    module_path = (
-        Path(__file__).resolve().parents[2] / "api" / "fastapi" / f"{module_name}.py"
-    )
+    import sys
+
+    module_path = _EXTERNAL_FASTAPI_DIR / f"{module_name}.py"
     if not module_path.exists():
         logger.warning("External FastAPI router module missing: %s", module_path)
         return None
 
+    qualified_name = f"{_EXTERNAL_FASTAPI_PACKAGE}.{module_name}"
     try:
+        _ensure_external_fastapi_package()
         spec = importlib.util.spec_from_file_location(
-            f"korenet_external_fastapi_{module_name}", module_path
+            qualified_name,
+            module_path,
+            submodule_search_locations=[str(_EXTERNAL_FASTAPI_DIR)],
         )
         if spec is None or spec.loader is None:
             raise ImportError(f"Unable to load spec for {module_name}")
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Register before executing so intra-package relative imports resolve.
+        sys.modules[qualified_name] = module
+        try:
+            spec.loader.exec_module(module)
+        except Exception:
+            sys.modules.pop(qualified_name, None)
+            raise
         router = getattr(module, "router", None)
         if router is None:
             raise AttributeError(f"{module_name} does not expose 'router'")
@@ -2344,7 +2376,6 @@ def create_app(
         )
 
     app.state.rail_dispatcher = rail_dispatcher
-    app.state.persistence_db = db
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
@@ -2353,6 +2384,7 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)

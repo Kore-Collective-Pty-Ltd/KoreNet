@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: full-deploy-20260608
+  tag: deploy-20260613-prime-infinity
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -86,8 +86,8 @@ tolerations: []
 affinity: {}
 config:
   apiBaseUrl: https://api.korenet.cloud
-  consoleTier: primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit
-  consoleDisplayName: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
+  consoleTier: primeval-grandmaster-omega-ultra-prime-infinity-plus-plus-plus-apex-sovereign-quantum-global-audit
+  consoleDisplayName: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit
   m365CertificationEnabled: true
   m365AuthEnabled: true
   mlPredictionsEndpoint: https://api.korenet.cloud/api/v1/admin/ml/predictions
@@ -362,8 +362,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
-  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

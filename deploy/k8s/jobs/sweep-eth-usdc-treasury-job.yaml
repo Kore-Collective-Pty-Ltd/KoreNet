@@ -1,0 +1,216 @@
+# Sweep mainnet ETH/USDC from keyed liquidity wallets to deployer + treasury.
+# KoreChain native: sweep to monetary operator (main treasury on chain).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sweep-eth-usdc-treasury-20260613
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: sweep
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 eth-account >/dev/null
+              python - <<'PY'
+              import os
+              from eth_account import Account
+              from web3 import Web3
+              from web3.middleware import ExtraDataToPOAMiddleware
+
+              USDC = Web3.to_checksum_address("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48")
+              DEPLOYER = Web3.to_checksum_address("0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4")
+              MONETARY_OPS = Web3.to_checksum_address("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+              TREASURY = Web3.to_checksum_address("0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524")
+              KORESAFE = Web3.to_checksum_address("0x5b73C48d5829F8454B4f7087535480B55EA1Fc25")
+
+              def pk(raw):
+                  raw = raw.strip()
+                  return raw if raw.startswith("0x") else "0x" + raw
+
+              def send_native(w3, acct, to_addr, value_wei, gas_price=None):
+                  if value_wei <= 0:
+                      return None
+                  gas_price = gas_price or w3.eth.gas_price
+                  gas_limit = 21000
+                  cost = gas_limit * gas_price
+                  bal = w3.eth.get_balance(acct.address)
+                  if bal <= cost:
+                      print("skip_native", acct.address, "insufficient for gas", bal, value_wei)
+                      return None
+                  send_val = min(value_wei, bal - cost)
+                  if send_val <= 0:
+                      return None
+                  tx = {
+                      "from": acct.address,
+                      "to": Web3.to_checksum_address(to_addr),
+                      "value": send_val,
+                      "nonce": w3.eth.get_transaction_count(acct.address),
+                      "chainId": w3.eth.chain_id,
+                      "gas": gas_limit,
+                      "gasPrice": gas_price,
+                  }
+                  signed = acct.sign_transaction(tx)
+                  h = w3.eth.send_raw_transaction(signed.raw_transaction)
+                  rc = w3.eth.wait_for_transaction_receipt(h, timeout=180)
+                  print("native_transfer", acct.address, "->", to_addr, send_val, h.hex(), rc.status)
+                  return h.hex()
+
+              def send_usdc(w3, acct, to_addr, amount_raw):
+                  if amount_raw <= 0:
+                      return None
+                  abi = [
+                      {"constant": False, "inputs": [{"name": "_to", "type": "address"}, {"name": "_value", "type": "uint256"}], "name": "transfer", "outputs": [{"name": "", "type": "bool"}], "type": "function"},
+                      {"constant": True, "inputs": [{"name": "_owner", "type": "address"}], "name": "balanceOf", "outputs": [{"name": "balance", "type": "uint256"}], "type": "function"},
+                  ]
+                  token = w3.eth.contract(address=USDC, abi=abi)
+                  bal = token.functions.balanceOf(acct.address).call()
+                  amt = min(amount_raw, bal)
+                  if amt <= 0:
+                      return None
+                  gas_price = w3.eth.gas_price
+                  eth_bal = w3.eth.get_balance(acct.address)
+                  if eth_bal < 50000 * gas_price:
+                      print("skip_usdc", acct.address, "no eth for gas", eth_bal)
+                      return None
+                  fn = token.functions.transfer(Web3.to_checksum_address(to_addr), amt)
+                  tx = fn.build_transaction({
+                      "from": acct.address,
+                      "nonce": w3.eth.get_transaction_count(acct.address),
+                      "chainId": w3.eth.chain_id,
+                      "gas": 120000,
+                      "gasPrice": gas_price,
+                  })
+                  signed = acct.sign_transaction(tx)
+                  h = w3.eth.send_raw_transaction(signed.raw_transaction)
+                  rc = w3.eth.wait_for_transaction_receipt(h, timeout=180)
+                  print("usdc_transfer", acct.address, "->", to_addr, amt, h.hex(), rc.status)
+                  return h.hex()
+
+              def probe_mainnet(w3, label, addr):
+                  a = Web3.to_checksum_address(addr)
+                  usdc_abi = [{"constant": True, "inputs": [{"name": "a", "type": "address"}], "name": "balanceOf", "outputs": [{"type": "uint256"}], "type": "function"}]
+                  c = w3.eth.contract(address=USDC, abi=usdc_abi)
+                  print(f"mainnet_{label}_eth", w3.eth.get_balance(a) / 1e18)
+                  print(f"mainnet_{label}_usdc", c.functions.balanceOf(a).call() / 1e6)
+
+              inf = os.environ["INFURA_API_KEY"]
+              rpc = os.environ.get("ETHEREUM_RPC_URL", "").strip() or f"https://mainnet.infura.io/v3/{inf}"
+              w3m = Web3(Web3.HTTPProvider(rpc))
+              w3k = Web3(Web3.HTTPProvider(os.environ["KORECHAIN_RPC_URL"]))
+              w3k.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+
+              KKUSD = Web3.to_checksum_address("0x144319b2c2c150DC1702086ec591c171Bcd487bB")
+              for label, addr in [
+                  ("deployer", DEPLOYER),
+                  ("monetary_ops", MONETARY_OPS),
+                  ("treasury", TREASURY),
+                  ("koresafe", KORESAFE),
+              ]:
+                  probe_mainnet(w3m, label, addr)
+                  a = Web3.to_checksum_address(addr)
+                  kabi = [{"constant": True, "inputs": [{"name": "a", "type": "address"}], "name": "balanceOf", "outputs": [{"type": "uint256"}], "type": "function"}]
+                  kc = w3m.eth.contract(address=KKUSD, abi=kabi)
+                  print(f"mainnet_{label}_kkusd", kc.functions.balanceOf(a).call() / 1e6)
+
+              print("korechain_monetary_ops_native", w3k.eth.get_balance(MONETARY_OPS) / 1e18)
+              print("korechain_deployer_native", w3k.eth.get_balance(DEPLOYER) / 1e18)
+
+              deployer_target_wei = int(float(os.environ.get("DEPLOYER_ETH_TARGET", "0.08")) * 1e18)
+              treasury_gas_wei = int(float(os.environ.get("TREASURY_ETH_TARGET", "0.02")) * 1e18)
+
+              sources = []
+              if os.environ.get("LIQUIDITY_PRIVATE_KEY"):
+                  sources.append(("liquidity", pk(os.environ["LIQUIDITY_PRIVATE_KEY"])))
+              if os.environ.get("DEPLOYER_PRIVATE_KEY"):
+                  sources.append(("besu_deployer", pk(os.environ["DEPLOYER_PRIVATE_KEY"])))
+              if os.environ.get("OPERATOR_PRIVATE_KEY"):
+                  sources.append(("operator", pk(os.environ["OPERATOR_PRIVATE_KEY"])))
+
+              dests_mainnet = {DEPLOYER, MONETARY_OPS, TREASURY, KORESAFE}
+
+              for name, private_key in sources:
+                  acct = Account.from_key(private_key)
+                  usdc_abi = [{"constant": True, "inputs": [{"name": "a", "type": "address"}], "name": "balanceOf", "outputs": [{"type": "uint256"}], "type": "function"}]
+                  usdc_c = w3m.eth.contract(address=USDC, abi=usdc_abi)
+                  usdc_bal = usdc_c.functions.balanceOf(acct.address).call()
+                  eth_bal = w3m.eth.get_balance(acct.address)
+                  k_bal = w3k.eth.get_balance(acct.address)
+                  print("source", name, acct.address, "mainnet_eth", eth_bal / 1e18, "mainnet_usdc", usdc_bal / 1e6, "korechain_native", k_bal / 1e18)
+
+                  if acct.address not in dests_mainnet and usdc_bal > 0:
+                      send_usdc(w3m, acct, TREASURY, usdc_bal)
+                      eth_bal = w3m.eth.get_balance(acct.address)
+                  if acct.address not in dests_mainnet and eth_bal > 0:
+                      dep_need = max(0, deployer_target_wei - w3m.eth.get_balance(DEPLOYER))
+                      if dep_need > 0 and acct.address != DEPLOYER:
+                          send_native(w3m, acct, DEPLOYER, dep_need)
+                          eth_bal = w3m.eth.get_balance(acct.address)
+                      tre_need = max(0, treasury_gas_wei - w3m.eth.get_balance(TREASURY))
+                      if tre_need > 0 and eth_bal > 50000 * w3m.eth.gas_price and acct.address != TREASURY:
+                          send_native(w3m, acct, TREASURY, tre_need)
+                          eth_bal = w3m.eth.get_balance(acct.address)
+                      gas_reserve = 50000 * w3m.eth.gas_price
+                      if eth_bal > gas_reserve * 2 and acct.address != MONETARY_OPS:
+                          send_native(w3m, acct, MONETARY_OPS, eth_bal // 2)
+                          eth_bal = w3m.eth.get_balance(acct.address)
+                      if eth_bal > gas_reserve * 2 and acct.address != TREASURY:
+                          send_native(w3m, acct, TREASURY, eth_bal - gas_reserve)
+
+              # KoreChain native: sweep besu deployer -> monetary ops
+              if os.environ.get("DEPLOYER_PRIVATE_KEY"):
+                  dep_acct = Account.from_key(pk(os.environ["DEPLOYER_PRIVATE_KEY"]))
+                  if dep_acct.address != MONETARY_OPS:
+                      bal = w3k.eth.get_balance(dep_acct.address)
+                      gas = w3k.eth.gas_price
+                      if bal > 21000 * gas * 2:
+                          send_native(w3k, dep_acct, MONETARY_OPS, bal - 21000 * gas)
+
+              print("POST_SWEEP_BALANCES")
+              for label, addr in [
+                  ("deployer", DEPLOYER),
+                  ("monetary_ops", MONETARY_OPS),
+                  ("treasury", TREASURY),
+              ]:
+                  probe_mainnet(w3m, label, addr)
+              print("korechain_monetary_ops_native", w3k.eth.get_balance(MONETARY_OPS) / 1e18)
+              PY
+          env:
+            - name: INFURA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: INFURA_API_KEY
+            - name: ETHEREUM_RPC_URL
+              value: "https://ethereum-rpc.publicnode.com"
+            - name: KORECHAIN_RPC_URL
+              value: "http://korechain-besu.korenet.svc.cluster.local:8545"
+            - name: LIQUIDITY_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+                  optional: true
+            - name: DEPLOYER_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-besu-keys
+                  key: deployer.key
+                  optional: true
+            - name: OPERATOR_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-monetary-operator
+                  key: private-key
+                  optional: true
+            - name: DEPLOYER_ETH_TARGET
+              value: "0.08"
+            - name: TREASURY_ETH_TARGET
+              value: "0.02"
