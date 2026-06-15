@@ -1,4 +1,5 @@
-# Route orchestrator journal transfers to FastAPI (bypasses .NET TransferExecutionController shadow).
+# Route orchestrator journal transfers through KoreNet.API unified gateway
+# (wave-1 forwards matching POST /api/v1/transfers/execute to FastAPI upstream).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -29,6 +30,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080

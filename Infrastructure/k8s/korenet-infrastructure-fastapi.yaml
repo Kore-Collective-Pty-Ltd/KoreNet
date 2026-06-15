@@ -16,9 +16,9 @@
 # upstream address in this order:
 #   1. appsettings:ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address
 #   2. env KORENET_FASTAPI_UPSTREAM
-#   3. http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
-# so this Service lives in the `korenet` namespace matching the hardcoded
-# default in Program.cs. Override via (1) or (2) if needed.
+#   3. http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+# so the default-namespace Endpoints bridge (korenet-infrastructure-fastapi-default-bridge.yaml)
+# resolves pod IPs from the korenet namespace deployment. Override via (1) or (2) if needed.
 
 apiVersion: v1
 kind: Service
