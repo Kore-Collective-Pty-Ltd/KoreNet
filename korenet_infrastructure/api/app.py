@@ -2085,8 +2085,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
-        return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        stub_list = data.get("stubManifests")
+        if stub_list is None:
+            return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        slugs = [entry.get("slug") for entry in stub_list if entry.get("slug")]
+        return frozenset(slugs)
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
