@@ -12,6 +12,7 @@ os.environ.setdefault("KORENET_JWT_SECRET", "test-jwt-secret-ecosystem")
 os.environ.setdefault("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
 os.environ.setdefault("KORE_LICK_HMAC_KEY", "test-lick-key-ecosystem")
 os.environ.setdefault("KORENET_ADMIN_PASSWORD", "admin")
+os.environ.setdefault("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", "1")
 
 
 @pytest.fixture(scope="module")
