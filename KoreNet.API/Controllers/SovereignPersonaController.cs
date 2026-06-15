@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+using Fabric.Data.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
@@ -22,6 +25,7 @@ namespace KoreNet.API.Controllers
     public class SovereignPersonaController : ControllerBase
     {
         private readonly ILogger<SovereignPersonaController> _logger;
+        private readonly FabricDbContext _db;
         private readonly ISentinelSovereignOrchestrator _orchestrator;
 
         // All 13 sovereign persona types
@@ -52,9 +56,11 @@ namespace KoreNet.API.Controllers
 
         public SovereignPersonaController(
             ILogger<SovereignPersonaController> logger,
+            FabricDbContext db,
             ISentinelSovereignOrchestrator orchestrator)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
+            _db           = db           ?? throw new ArgumentNullException(nameof(db));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
 
@@ -124,30 +130,90 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get a persona by ID.</summary>
         [HttpGet("{personaId}")]
-        public IActionResult GetPersona(string personaId)
+        public async Task<IActionResult> GetPersona(string personaId)
         {
             if (string.IsNullOrWhiteSpace(personaId))
                 return BadRequest(new { error = "personaId is required" });
+
+            var personaRow = await _db.SentinelOperators
+                .AsNoTracking()
+                .Where(p => p.OperatorId == personaId || p.Id.ToString() == personaId)
+                .Select(p => new
+                {
+                    personaId = p.OperatorId,
+                    personaName = p.DisplayName ?? p.OperatorName,
+                    personaType = p.Role,
+                    ownerId = p.CreatedBy ?? p.OperatorId,
+                    status = p.IsActive ? "ACTIVE" : "INACTIVE",
+                    sovereignClearance = p.TrustLevel ?? "ENTERPRISE",
+                    omniversalBinding = "OMEGA-777",
+                    timestamp = p.UpdatedAt ?? p.CreatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (personaRow is null)
+                return NotFound(new { error = $"persona '{personaId}' was not found" });
+
             return Ok(new
             {
-                personaId,
-                personaType       = "WORLD-EXPERT",
-                status            = "ACTIVE",
-                sovereignClearance = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                omniversalBinding = "OMEGA-777",
-                timestamp         = DateTime.UtcNow
+                personaRow.personaId,
+                personaRow.personaName,
+                personaRow.personaType,
+                personaRow.ownerId,
+                personaRow.status,
+                clearanceRank = PersonaClearanceRank.GetValueOrDefault(personaRow.personaType ?? string.Empty, 1),
+                personaRow.sovereignClearance,
+                personaRow.omniversalBinding,
+                personaRow.timestamp
             });
         }
         /// <summary>List all registered personas.</summary>
         [HttpGet]
-        public IActionResult ListPersonas([FromQuery] string? personaType, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListPersonas([FromQuery] string? personaType, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.SentinelOperators.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(personaType))
+            {
+                var personaTypeFilter = personaType.Trim();
+                query = query.Where(p => p.Role == personaTypeFilter || p.OperatorType == personaTypeFilter);
+            }
+
+            var totalCount = await query.CountAsync();
+            var personaRows = await query
+                .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt)
+                .Take(cappedLimit)
+                .Select(p => new
+                {
+                    personaId = p.OperatorId,
+                    personaName = p.DisplayName ?? p.OperatorName,
+                    personaType = p.Role,
+                    ownerId = p.CreatedBy ?? p.OperatorId,
+                    status = p.IsActive ? "ACTIVE" : "INACTIVE",
+                    authorized = p.IsAuthorized,
+                    updatedAt = p.UpdatedAt ?? p.CreatedAt
+                })
+                .ToListAsync();
+            var personas = personaRows
+                .Select(p => new
+                {
+                    p.personaId,
+                    p.personaName,
+                    p.personaType,
+                    p.ownerId,
+                    p.status,
+                    clearanceRank = PersonaClearanceRank.GetValueOrDefault(p.personaType ?? string.Empty, 1),
+                    p.authorized,
+                    p.updatedAt
+                })
+                .ToList();
+
             return Ok(new
             {
-                personas          = Array.Empty<object>(),
-                totalCount        = 0,
+                personas,
+                totalCount,
                 availableTypes    = PersonaTypes,
-                filter            = new { personaType, limit },
+                filter            = new { personaType, limit = cappedLimit },
                 timestamp         = DateTime.UtcNow
             });
         }
@@ -271,15 +337,39 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get all entities bound to a persona.</summary>
         [HttpGet("{personaId}/bindings")]
-        public IActionResult GetPersonaBindings(string personaId, [FromQuery] string? entityType)
+        public async Task<IActionResult> GetPersonaBindings(string personaId, [FromQuery] string? entityType)
         {
             if (string.IsNullOrWhiteSpace(personaId))
                 return BadRequest(new { error = "personaId is required" });
+
+            var query = _db.AuditEvents
+                .AsNoTracking()
+                .Where(e => e.UserId == personaId || e.EntityId == personaId);
+            if (!string.IsNullOrWhiteSpace(entityType))
+            {
+                var entityTypeFilter = entityType.Trim();
+                query = query.Where(e => e.EntityType == entityTypeFilter);
+            }
+
+            var bindings = await query
+                .OrderByDescending(e => e.Timestamp)
+                .Take(100)
+                .Select(e => new
+                {
+                    bindingId = e.Id,
+                    personaId,
+                    entityId = e.EntityId,
+                    entityType = e.EntityType ?? "UNKNOWN",
+                    action = e.Action,
+                    boundAt = e.Timestamp
+                })
+                .ToListAsync();
+
             return Ok(new
             {
                 personaId,
-                bindings      = Array.Empty<object>(),
-                totalCount    = 0,
+                bindings,
+                totalCount    = bindings.Count,
                 filter        = new { entityType },
                 timestamp     = DateTime.UtcNow
             });

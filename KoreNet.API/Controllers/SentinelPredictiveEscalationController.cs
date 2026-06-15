@@ -99,12 +99,11 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/escalation/queue")]
-        public IActionResult GetQueue([FromQuery] string? level = null, [FromQuery] string? team = null) => Ok(new
+        public IActionResult GetQueue([FromQuery] string? level = null, [FromQuery] string? team = null) => StatusCode(503, new
         {
-            queue = Array.Empty<object>(),
-            total = 0,
-            byLevel = new { l1 = 0, l2 = 0, l3 = 0, critical = 0 },
-            avgWaitMinutes = 0,
+            success = false,
+            error = "SENTINEL_ESCALATION_QUEUE_UNAVAILABLE",
+            message = "Live escalation queue backing store is not configured for this endpoint.",
             level = level ?? "ALL",
             team = team ?? "ALL",
             timestamp = DateTime.UtcNow

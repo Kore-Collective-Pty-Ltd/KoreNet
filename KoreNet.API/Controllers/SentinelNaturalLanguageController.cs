@@ -41,17 +41,12 @@ namespace KoreNet.API.Controllers
                     ["language"] = request.Language ?? "auto",
                     ["context"]  = request.Context  ?? ""
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 analysisId,
-                sentiment      = "NEUTRAL",
-                sentimentScore = 0.0,
-                entities       = Array.Empty<object>(),
-                intent         = "TRANSACTION_DESCRIPTION",
-                riskKeywords   = Array.Empty<string>(),
-                language       = "en",
-                modelVersion   = "sentinel-nlp-v2",
-                confidence     = 0.92,
+                success        = false,
+                error          = "SENTINEL_NLP_ANALYSIS_UNAVAILABLE",
+                message        = "Live NLP entity extraction is not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -125,16 +120,12 @@ namespace KoreNet.API.Controllers
                     ["text"]     = request.Text.Length > 512 ? request.Text[..512] : request.Text,
                     ["language"] = request.Language ?? "auto"
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 extractionId,
-                entities          = Array.Empty<object>(),
-                organizations     = Array.Empty<string>(),
-                persons           = Array.Empty<string>(),
-                locations         = Array.Empty<string>(),
-                amounts           = Array.Empty<object>(),
-                dates             = Array.Empty<string>(),
-                modelVersion      = "sentinel-nlp-v2",
+                success           = false,
+                error             = "SENTINEL_NLP_EXTRACTION_UNAVAILABLE",
+                message           = "Live NLP extraction pipeline is not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow

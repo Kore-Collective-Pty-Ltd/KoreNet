@@ -75,13 +75,13 @@ namespace KoreNet.API.Controllers
                     ["count"]          = request.TransactionIds.Count,
                     ["priority"]       = request.Priority ?? "NORMAL"
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 batchId,
                 totalProcessed    = request.TransactionIds.Count,
-                anomaliesDetected = 0,
-                results           = Array.Empty<object>(),
-                modelVersion      = "sentinel-anomaly-v3",
+                success           = false,
+                error             = "SENTINEL_ANOMALY_BATCH_UNAVAILABLE",
+                message           = "Live anomaly batch results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -125,12 +125,12 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/anomaly/history/{transactionId}")]
-        public IActionResult GetHistory(string transactionId) => Ok(new
+        public IActionResult GetHistory(string transactionId) => StatusCode(503, new
         {
+            success = false,
+            error = "SENTINEL_ANOMALY_HISTORY_UNAVAILABLE",
+            message = "Live anomaly history is not configured for this endpoint.",
             transactionId,
-            history = Array.Empty<object>(),
-            totalChecks = 0,
-            anomaliesFound = 0,
             timestamp = DateTime.UtcNow
         });
         [HttpGet("api/v1/sentinel/ai/anomaly/stats")]

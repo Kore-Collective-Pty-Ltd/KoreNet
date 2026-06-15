@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddVisibilityEngineSaInfrastructure(builder.Configuration);
 builder.Services.AddVisibilityEngineSaApplication();
+builder.Services.AddHttpClient();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

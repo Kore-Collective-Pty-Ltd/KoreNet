@@ -42,21 +42,13 @@ namespace KoreNet.API.Controllers
                     ["maxNodes"]       = request.MaxNodes ?? 500,
                     ["includeWeights"] = request.IncludeWeights ?? false
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 analysisId,
                 entityId               = request.EntityId,
-                nodeCount              = 0,
-                edgeCount              = 0,
-                depth                  = request.Depth ?? 3,
-                centralityScore        = 0.12,
-                clusteringCoefficient  = 0.08,
-                suspiciousNodes        = 0,
-                suspiciousEdges        = 0,
-                riskScore              = 0.05,
-                riskLevel              = "LOW",
-                communities            = Array.Empty<object>(),
-                modelVersion           = "sentinel-graph-v3",
+                success                = false,
+                error                  = "SENTINEL_GRAPH_ANALYSIS_UNAVAILABLE",
+                message                = "Live graph community analysis is not configured for this endpoint.",
                 koreOperationId        = opResult.OperationId,
                 sovereignPassport      = opResult.Passport,
                 timestamp              = DateTime.UtcNow
@@ -109,28 +101,27 @@ namespace KoreNet.API.Controllers
                     ["algorithm"]      = request.Algorithm       ?? "LOUVAIN",
                     ["minClusterSize"] = request.MinClusterSize  ?? 3
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 clusterId,
                 entityIds         = request.EntityIds,
-                clusters          = Array.Empty<object>(),
-                clusterCount      = 0,
-                algorithm         = request.Algorithm ?? "LOUVAIN",
-                modularity        = 0.0,
+                success           = false,
+                error             = "SENTINEL_GRAPH_CLUSTERING_UNAVAILABLE",
+                message           = "Live graph clustering results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/graph/entity/{entityId}/connections")]
-        public IActionResult GetConnections(string entityId, [FromQuery] int? depth = null, [FromQuery] string? type = null) => Ok(new
+        public IActionResult GetConnections(string entityId, [FromQuery] int? depth = null, [FromQuery] string? type = null) => StatusCode(503, new
         {
+            success = false,
+            error = "SENTINEL_GRAPH_CONNECTIONS_UNAVAILABLE",
+            message = "Live graph connection data is not configured for this endpoint.",
             entityId,
             depth = depth ?? 1,
             type = type ?? "ALL",
-            connections = Array.Empty<object>(),
-            totalConnections = 0,
-            directConnections = 0,
             timestamp = DateTime.UtcNow
         });
         [HttpPost("api/v1/sentinel/ai/graph/suspicious-subgraph")]

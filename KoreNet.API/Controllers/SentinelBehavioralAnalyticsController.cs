@@ -85,22 +85,12 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/behavior/profile/{entityId}")]
-        public IActionResult GetProfile(string entityId) => Ok(new
+        public IActionResult GetProfile(string entityId) => StatusCode(503, new
         {
+            success = false,
+            error = "SENTINEL_BEHAVIOR_PROFILE_UNAVAILABLE",
+            message = "Live behavioral profile history is not configured for this endpoint.",
             entityId,
-            profileExists = true,
-            maturityScore = 0.85,
-            baselinePeriodDays = 90,
-            lastUpdated = DateTime.UtcNow.AddHours(-1),
-            currentBehaviorClass = "NORMAL",
-            deviationHistory = Array.Empty<object>(),
-            features = new
-            {
-                avgDailyTransactions = 75,
-                avgDailyVolume = 125000,
-                preferredCounterparties = Array.Empty<string>(),
-                activeHours = new[] { 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
-            },
             timestamp = DateTime.UtcNow
         });
         [HttpPost("api/v1/sentinel/ai/behavior/deviation/report")]
@@ -144,10 +134,11 @@ namespace KoreNet.API.Controllers
             timestamp = DateTime.UtcNow
         });
         [HttpGet("api/v1/sentinel/ai/behavior/alerts")]
-        public IActionResult GetAlerts([FromQuery] string? entityId = null, [FromQuery] string? level = null) => Ok(new
+        public IActionResult GetAlerts([FromQuery] string? entityId = null, [FromQuery] string? level = null) => StatusCode(503, new
         {
-            alerts = Array.Empty<object>(),
-            total = 0,
+            success = false,
+            error = "SENTINEL_BEHAVIOR_ALERTS_UNAVAILABLE",
+            message = "Live behavioral alerts feed is not configured for this endpoint.",
             entityId = entityId ?? "ALL",
             level = level ?? "ALL",
             timestamp = DateTime.UtcNow
