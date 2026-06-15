@@ -1,0 +1,52 @@
+# Unified API rollout - KoreNet.API gateway -> korenet_infrastructure/api/app.py
+#
+# Set armed: true ONLY after FastAPI upstream is deployed and wave probes pass.
+
+version: 1
+gateway:
+  dotnet_host: KoreNet.API
+  fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
+  yarp_catchall: /api/{**catch-all}
+
+waves:
+  - id: wave-0-bank-docs-connector
+    status: deployed
+    armed: true
+    notes: Hardcoded ShouldProxyBankDocumentationToFastApi in Program.cs
+    fastapi_primary:
+      - prefix: /api/bank-documentation
+      - prefix: /api/bankconnector
+      - prefix: /api/bank-docs
+      - prefix: /api/payments/v1
+      - prefix: /api/swift/v1/messages
+      - prefix: /api/accounts/v1
+
+  - id: wave-1-treasury-journal
+    status: deployed
+    armed: true
+    notes: BoFA treasury journal + orchestrator transfer execute shadow bypass
+    fastapi_primary:
+      - prefix: /api/v1/treasury/journal-entry
+        methods: [POST]
+      - prefix: /api/treasury/journal/log
+        methods: [POST]
+      - prefix: /api/treasury/journal/entry
+        methods: [POST]
+      - prefix: /api/v1/bofa/journal-entry
+        methods: [POST]
+      - prefix: /api/v1/transfers/execute
+        methods: [POST]
+        bodyMatch:
+          anyOf:
+            - field: journalType
+              values:
+                - INTERNAL_BANK_JOURNAL_ENTRY
+            - field: settlementRail
+              values:
+                - LOCAL_BOOK
+                - INTERNAL_BANK_JOURNAL
+    dotnet_shadows:
+      - controller: TransferExecutionController
+        route: /api/v1/transfers/execute
+        risk: high
+        action: forward_when_wave_armed

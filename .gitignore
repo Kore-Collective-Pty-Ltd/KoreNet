@@ -81,6 +81,7 @@ mt199_trace_bozeman_pnc_*/
 .eggs/
 .env
 .env.*
+!.env.phase9.example
 .installed.cfg
 .terraform.lock.hcl
 .terraform/
@@ -251,3 +252,7 @@ bank_docs_output/
 # Cursor IDE local port-forward logs (machine-specific)
 .cursor/port-forwards/
 .cursor/port-forwards
+
+# Large execution summaries
+_acr_runbook_staging/**/*.json
+

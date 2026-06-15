@@ -52,6 +52,7 @@ RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDup
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY --from=build /src/config /app/config
 # Drop to non-root user before process starts
 USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

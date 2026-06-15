@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -42,24 +43,13 @@ namespace KoreNet.API.Controllers
                     ["maxNodes"]       = request.MaxNodes ?? 500,
                     ["includeWeights"] = request.IncludeWeights ?? false
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 analysisId,
-                entityId               = request.EntityId,
-                nodeCount              = 0,
-                edgeCount              = 0,
-                depth                  = request.Depth ?? 3,
-                centralityScore        = 0.12,
-                clusteringCoefficient  = 0.08,
-                suspiciousNodes        = 0,
-                suspiciousEdges        = 0,
-                riskScore              = 0.05,
-                riskLevel              = "LOW",
-                communities            = Array.Empty<object>(),
-                modelVersion           = "sentinel-graph-v3",
-                koreOperationId        = opResult.OperationId,
-                sovereignPassport      = opResult.Passport,
-                timestamp              = DateTime.UtcNow
+                entityId          = request.EntityId,
+                koreOperationId   = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp         = DateTime.UtcNow
             });
         }
         [HttpPost("api/v1/sentinel/ai/graph/shortest-path")]
@@ -79,16 +69,17 @@ namespace KoreNet.API.Controllers
                     ["targetEntityId"] = request.TargetEntityId,
                     ["maxDepth"]       = request.MaxDepth ?? 6
                 }, ct);
-            return Ok(new
+            var connected = SentinelOrchestratorResponseHelper.Flag(opResult, "connected");
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 pathId,
                 sourceEntityId    = request.SourceEntityId,
                 targetEntityId    = request.TargetEntityId,
-                connected         = false,
-                pathLength        = (int?)null,
+                connected,
+                pathLength        = connected ? (int?)SentinelOrchestratorResponseHelper.Score(opResult, "pathLength") : null,
                 path              = Array.Empty<string>(),
                 totalValue        = (decimal?)null,
-                riskScore         = 0.0,
+                riskScore         = SentinelOrchestratorResponseHelper.Score(opResult, "riskScore"),
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -109,30 +100,37 @@ namespace KoreNet.API.Controllers
                     ["algorithm"]      = request.Algorithm       ?? "LOUVAIN",
                     ["minClusterSize"] = request.MinClusterSize  ?? 3
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 clusterId,
                 entityIds         = request.EntityIds,
-                clusters          = Array.Empty<object>(),
-                clusterCount      = 0,
-                algorithm         = request.Algorithm ?? "LOUVAIN",
-                modularity        = 0.0,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/graph/entity/{entityId}/connections")]
-        public IActionResult GetConnections(string entityId, [FromQuery] int? depth = null, [FromQuery] string? type = null) => Ok(new
+        public async Task<IActionResult> GetConnections(string entityId, [FromQuery] int? depth = null, [FromQuery] string? type = null, CancellationToken ct = default)
         {
-            entityId,
-            depth = depth ?? 1,
-            type = type ?? "ALL",
-            connections = Array.Empty<object>(),
-            totalConnections = 0,
-            directConnections = 0,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-GRAPH", "get_graph_connections",
+                new Dictionary<string, object>
+                {
+                    ["entityId"] = entityId,
+                    ["depth"] = depth ?? 1,
+                    ["type"] = type ?? "ALL"
+                }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId,
+                depth = depth ?? 1,
+                type = type ?? "ALL",
+                connections = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpPost("api/v1/sentinel/ai/graph/suspicious-subgraph")]
         public async Task<IActionResult> FindSuspiciousSubgraph([FromBody] SuspiciousSubgraphRequest request, CancellationToken ct)
         {
@@ -146,39 +144,46 @@ namespace KoreNet.API.Controllers
                     ["minNodes"]   = request.MinNodes    ?? 3,
                     ["minDensity"] = request.MinDensity  ?? 0.6
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 jobId,
-                status            = "QUEUED",
+                status            = SentinelOrchestratorResponseHelper.Text(opResult, "status") ?? "QUEUED",
                 estimatedMinutes  = 2,
                 parameters        = new { algorithm = request.Algorithm ?? "DENSITY_SCAN", minNodes = request.MinNodes ?? 3 },
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/graph/centrality/{entityId}")]
-        public IActionResult GetCentrality(string entityId) => Ok(new
+        public async Task<IActionResult> GetCentrality(string entityId, CancellationToken ct = default)
         {
-            entityId,
-            degreeCentrality = 0.12,
-            betweennessCentrality = 0.05,
-            closenessCentrality = 0.18,
-            pageRankScore = 0.003,
-            influenceScore = 0.09,
-            riskExposure = "LOW",
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-GRAPH", "get_graph_centrality",
+                new Dictionary<string, object> { ["entityId"] = entityId }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId,
+                centrality = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpGet("api/v1/sentinel/ai/graph/stats")]
-        public IActionResult GetStats() => Ok(new
+        public async Task<IActionResult> GetStats(CancellationToken ct = default)
         {
-            totalNodes = 0,
-            totalEdges = 0,
-            suspiciousClusters = 0,
-            avgClusterSize = 0.0,
-            lastUpdated = DateTime.UtcNow,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-GRAPH", "get_graph_stats",
+                new Dictionary<string, object>(), ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                stats = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class GraphAnalysisRequest
