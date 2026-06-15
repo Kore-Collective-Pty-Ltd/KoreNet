@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
@@ -43,17 +44,8 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
-        private IActionResult ProductionEndpointUnavailable(string operation)
-        {
-            _logger.LogWarning("[PAIR-AND-INIT] Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
-            return StatusCode(503, new
-            {
-                success = false,
-                operation,
-                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
         /// <summary>
         /// Pair And Initialize Vault With Bank.
         /// </summary>
@@ -369,7 +361,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -380,7 +372,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
         /// Metrics.
         /// </summary>

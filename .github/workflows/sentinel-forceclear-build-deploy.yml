@@ -177,6 +177,7 @@ jobs:
 
       - name: Notify Teams on success
         if: success()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then
@@ -194,6 +195,7 @@ jobs:
 
       - name: Notify Teams on failure
         if: failure()
+        continue-on-error: true
         run: |
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
           if [[ -z "${WEBHOOK}" ]]; then

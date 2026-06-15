@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System.Text.Json;
@@ -34,12 +36,12 @@ public class UllBroadcastController : ControllerBase
     /// Health.
     /// </summary>
     [HttpGet("health")]
-    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     /// <summary>
     /// Readiness.
     /// </summary>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+    public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// List Hubs.
     /// </summary>

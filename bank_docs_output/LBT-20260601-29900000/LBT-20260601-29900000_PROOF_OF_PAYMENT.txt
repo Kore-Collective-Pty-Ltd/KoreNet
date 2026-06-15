@@ -7,28 +7,28 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 15:55:33 UTC
+Date/Time Generated:  2026-06-15 03:53:29 UTC
 ================================================================================
 
 TRANSACTION DETAILS
 ----------------------------------------
 Payment ID:           LBT-20260601-29900000
-KoreID:               KORE-TXN-C017DBE2-E64C
+KoreID:               KORE-TXN-42B1F604
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Reference:            OD5Z3XWTW4P
+Reference:            REF-LBT-20260601
 Amount:               ZAR 29,900,000.00
-Value Date:           2026-06-12
-Execution Date:       2026-06-12
+Value Date:           2026-06-15
+Execution Date:       2026-06-15
 Charges (F71A):       OUR - SENDER pays all charges
 Charges Detail:       Sender pays all transaction charges (MT103 F71A: OUR)
 Settlement:           T+0 CASH LOCAL BOOK TRANSFER - FULLY COMPENSATED
-Purpose:              Fuel Investment
+Purpose:              N/A
 
 DEBTOR (SOURCE)
 ----------------------------------------
-Name:                 KORE COLLECTIVE PTY LTD
-Account:              62792142095
-BIC:                  FIRNZAJJ
+Name:                 N/A
+Account:              N/A
+BIC:                  FIRNZAJJXXX
 
 BENEFICIARY (FULLY COMPENSATED)
 ----------------------------------------
@@ -44,8 +44,8 @@ Settlement Mode:      CASH - FULLY COMPENSATED
 
 Settlement Nature:      CASH
 Compensation:         FULLY COMPENSATED
-Value Date:             2026-06-12
-Execution Date:         2026-06-12
+Value Date:             2026-06-15
+Execution Date:         2026-06-15
 Charges (F71A):         OUR - SENDER pays
 KoreNation policy: all payments are cash settlements, fully compensated at source. No credit facility, unsecured credit transfer, or lending characterization applies.
 
