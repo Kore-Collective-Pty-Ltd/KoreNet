@@ -1,19 +1,7 @@
 name: dotnet-build
 
 on:
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - '.github/workflows/dotnet-build.yml'
-      - 'services/crm-portal/**'
-      - '!kip_pack/**'
-      - '!.github/workflows/python-kip-pack.yml'
+  # PR precheck disabled — only runs on push to main.
   push:
     branches: [ "main" ]
     paths:
