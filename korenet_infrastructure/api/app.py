@@ -2411,17 +2411,29 @@ def create_app(
     if not auth_engine.list_users():
         _admin_password = os.environ.get("KORENET_ADMIN_PASSWORD")
         if not _admin_password:
-            raise RuntimeError(
-                "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
-                "Cannot create initial admin user with an insecure default password. "
-                "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
+            if os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").strip().lower() in {
+                "1",
+                "true",
+                "yes",
+                "on",
+            }:
+                logger.warning(
+                    "KORENET_ADMIN_PASSWORD unset; skipping initial admin bootstrap "
+                    "(KORENET_SKIP_PG_SCHEMA_ON_BOOT lightweight mode)"
+                )
+            else:
+                raise RuntimeError(
+                    "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
+                    "Cannot create initial admin user with an insecure default password. "
+                    "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
+                )
+        else:
+            auth_engine.create_user(
+                username="admin",
+                password=_admin_password,
+                email="admin@korenet.cloud",
+                role=Role.ADMIN,
             )
-        auth_engine.create_user(
-            username="admin",
-            password=_admin_password,
-            email="admin@korenet.cloud",
-            role=Role.ADMIN,
-        )
 
     try:
         os.makedirs(paypack_output_dir, exist_ok=True)
