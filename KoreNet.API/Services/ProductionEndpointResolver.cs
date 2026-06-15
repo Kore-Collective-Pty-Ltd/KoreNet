@@ -37,6 +37,7 @@ namespace KoreNet.API.Services
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
         private readonly TransferRailRoutingService _transferRails;
+        private readonly ICardsService _cardsService;
         private readonly ILiveDependencyHealthService? _liveHealth;
         private readonly IComplianceGatewayService? _complianceGateway;
         private readonly ILogger<ProductionEndpointResolver> _logger;
@@ -46,6 +47,7 @@ namespace KoreNet.API.Services
             IUniversalVisibilityService visibilityService,
             IFleetSovereignStackOrchestrationService fleetSovereign,
             TransferRailRoutingService transferRails,
+            ICardsService cardsService,
             ILogger<ProductionEndpointResolver> logger,
             ILiveDependencyHealthService? liveHealth = null,
             IComplianceGatewayService? complianceGateway = null)
@@ -54,6 +56,7 @@ namespace KoreNet.API.Services
             _visibilityService = visibilityService;
             _fleetSovereign = fleetSovereign;
             _transferRails = transferRails;
+            _cardsService = cardsService;
             _liveHealth = liveHealth;
             _complianceGateway = complianceGateway;
             _logger = logger;
@@ -161,22 +164,7 @@ namespace KoreNet.API.Services
                 case "orchestrate/pair":
                 case "orchestrate/sync":
                 case "orchestrate/initialize":
-                    await _visibilityService.BroadcastOperationAsync(
-                        $"cards-{Normalize(operation)}",
-                        new Dictionary<string, object>
-                        {
-                            ["service"] = serviceName,
-                            ["operation"] = operation,
-                            ["timestamp"] = DateTime.UtcNow
-                        });
-                    return new OkObjectResult(new
-                    {
-                        success = true,
-                        operation,
-                        status = "ORCHESTRATED",
-                        service = serviceName,
-                        timestamp = DateTime.UtcNow
-                    });
+                    return await ResolveCardOperationAsync(operation, serviceName, request, ct);
 
                 default:
                     if (operation.StartsWith("uv/", StringComparison.OrdinalIgnoreCase))
@@ -205,6 +193,87 @@ namespace KoreNet.API.Services
                         timestamp = DateTime.UtcNow
                     }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
             }
+        }
+
+        private async Task<IActionResult> ResolveCardOperationAsync(
+            string operation,
+            string serviceName,
+            object? request,
+            CancellationToken ct)
+        {
+            var parameters = new Dictionary<string, object>
+            {
+                ["service"] = serviceName,
+                ["operation"] = operation,
+                ["timestamp"] = DateTime.UtcNow
+            };
+
+            if (request != null)
+            {
+                try
+                {
+                    var json = System.Text.Json.JsonSerializer.Serialize(request);
+                    using var doc = System.Text.Json.JsonDocument.Parse(json);
+                    foreach (var prop in doc.RootElement.EnumerateObject())
+                    {
+                        parameters[prop.Name] = prop.Value.ValueKind switch
+                        {
+                            System.Text.Json.JsonValueKind.String => prop.Value.GetString() ?? string.Empty,
+                            System.Text.Json.JsonValueKind.Number => prop.Value.GetDecimal(),
+                            System.Text.Json.JsonValueKind.True => true,
+                            System.Text.Json.JsonValueKind.False => false,
+                            _ => prop.Value.GetRawText()
+                        };
+                    }
+                }
+                catch
+                {
+                    parameters["payload"] = request;
+                }
+            }
+
+            var result = await _cardsService.ExecuteAsync(operation, parameters, ct);
+
+            await _visibilityService.BroadcastOperationAsync(
+                $"cards-{Normalize(operation)}",
+                parameters);
+
+            if (IsCardsFailure(result))
+            {
+                return new ObjectResult(result)
+                {
+                    StatusCode = StatusCodes.Status503ServiceUnavailable
+                };
+            }
+
+            return new OkObjectResult(result);
+        }
+
+        private static bool IsCardsFailure(object result)
+        {
+            try
+            {
+                var json = System.Text.Json.JsonSerializer.Serialize(result);
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                if (doc.RootElement.TryGetProperty("success", out var success)
+                    && success.ValueKind == System.Text.Json.JsonValueKind.False)
+                {
+                    return true;
+                }
+
+                if (doc.RootElement.TryGetProperty("error", out var error)
+                    && error.ValueKind == System.Text.Json.JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(error.GetString()))
+                {
+                    return true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            return false;
         }
 
         private async Task<IActionResult> ResolveComplianceCheckAsync(

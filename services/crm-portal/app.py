@@ -3963,6 +3963,15 @@ def update_payment(payment_id):
 @app.route("/api/pipelines/stages", methods=["GET"])
 def list_pipeline_stages():
     pipeline_name = request.args.get("pipeline", "DEFAULT")
+    api_data = _crm_korenet_get("/api/v1/crm/pipelines/stages")
+    if api_data.get("stages"):
+        stages = api_data.get("stages") or api_data.get("data") or []
+        if pipeline_name and pipeline_name != "DEFAULT":
+            stages = [
+                s for s in stages
+                if (s.get("pipeline_name") or "DEFAULT") == pipeline_name
+            ]
+        return jsonify({"stages": stages, "data": stages, "source": "korenet-api"})
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -3980,9 +3989,24 @@ def list_deals():
     stage_id = request.args.get("stage_id", "")
     status = request.args.get("status", "")
     owner = request.args.get("owner", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "500")
     page_size = min(500, int(_limit))
+
+    qs = f"page={page}&page_size={page_size}"
+    if stage_id:
+        qs += f"&stage_id={stage_id}"
+    if status:
+        qs += f"&status={status}"
+    if owner:
+        qs += f"&owner={owner}"
+    if instrument_id:
+        qs += f"&instrument_id={instrument_id}"
+    api_data = _crm_korenet_get(f"/api/v1/crm/pipelines/deals?{qs}")
+    if api_data.get("deals") or api_data.get("data"):
+        return jsonify(api_data)
+
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4070,7 +4094,9 @@ def create_deal():
             )
         return _serialize_row(row)
 
-    return jsonify(run_async(_q())), 201
+    result = run_async(_q())
+    _crm_push_pipeline_deal_to_api(result)
+    return jsonify(result), 201
 
 
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
@@ -4108,6 +4134,7 @@ def update_deal(deal_id):
     result = run_async(_q())
     if not result:
         return _err("Deal not found", 404)
+    _crm_patch_pipeline_deal_to_api(deal_id, updates)
     return jsonify(result)
 
 
@@ -4227,9 +4254,24 @@ def list_essl():
     lifecycle_stage = request.args.get("lifecycle_stage", "")
     status = request.args.get("status", "")
     beneficiary_id = request.args.get("beneficiary_id", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "50")
     page_size = min(200, int(_limit))
+
+    qs = f"page={page}&page_size={page_size}"
+    if lifecycle_stage:
+        qs += f"&lifecycle_stage={lifecycle_stage}"
+    if status:
+        qs += f"&status={status}"
+    if beneficiary_id:
+        qs += f"&beneficiary_id={beneficiary_id}"
+    if instrument_id:
+        qs += f"&instrument_id={instrument_id}"
+    api_data = _crm_korenet_get(f"/api/v1/crm/essl?{qs}")
+    if api_data.get("records") or api_data.get("data"):
+        return jsonify(api_data)
+
     offset = (page - 1) * page_size
 
     async def _q():
@@ -4327,7 +4369,9 @@ def create_essl():
         return _serialize_row(row)
 
     try:
-        return jsonify(run_async(_q())), 201
+        result = run_async(_q())
+        _crm_push_essl_to_api(result)
+        return jsonify(result), 201
     except ValueError as e:
         return _err(str(e), 404)
 
@@ -4358,6 +4402,7 @@ def update_essl(essl_id):
     result = run_async(_q())
     if not result:
         return _err("ESSL record not found", 404)
+    _crm_patch_essl_to_api(essl_id, updates)
     return jsonify(result)
 
 
@@ -16910,6 +16955,78 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_korenet_patch(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
+        resp = requests.patch(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        if resp.ok:
+            return resp.json()
+        log.warning("korenet-api PATCH %s -> HTTP %d", path, resp.status_code)
+    except Exception as exc:
+        log.error("korenet-api PATCH %s error: %s", path, exc)
+    return {}
+
+
+def _crm_push_pipeline_deal_to_api(deal_row: dict) -> None:
+    if not deal_row:
+        return
+    payload = {
+        "id": str(deal_row.get("id", "")),
+        "deal_ref": deal_row.get("deal_ref"),
+        "title": deal_row.get("title"),
+        "stage_id": str(deal_row.get("stage_id", "")),
+        "contact_id": str(deal_row.get("contact_id") or "") or None,
+        "beneficiary_id": str(deal_row.get("beneficiary_id") or "") or None,
+        "value": float(deal_row.get("value") or 0),
+        "currency": deal_row.get("currency"),
+        "probability": deal_row.get("probability"),
+        "expected_close": deal_row.get("expected_close"),
+        "owner_m365_id": deal_row.get("owner_m365_id"),
+        "status": deal_row.get("status"),
+        "notes": deal_row.get("notes"),
+        "instrument_id": deal_row.get("instrument_id"),
+        "ncd_id": deal_row.get("ncd_id"),
+    }
+    _crm_korenet_post("/api/v1/crm/pipelines/deals", payload)
+
+
+def _crm_push_essl_to_api(essl_row: dict) -> None:
+    if not essl_row:
+        return
+    payload = {
+        "id": str(essl_row.get("id", "")),
+        "essl_ref": essl_row.get("essl_ref"),
+        "beneficiary_id": str(essl_row.get("beneficiary_id", "")),
+        "instrument_id": str(essl_row.get("instrument_id") or "") or None,
+        "ncd_id": essl_row.get("ncd_id"),
+        "corridor_id": str(essl_row.get("corridor_id") or "") or None,
+        "lifecycle_stage": essl_row.get("lifecycle_stage"),
+        "settlement_type": essl_row.get("settlement_type"),
+        "trade_date": essl_row.get("trade_date"),
+        "settlement_date": essl_row.get("settlement_date"),
+        "amount": float(essl_row.get("amount") or 0) if essl_row.get("amount") is not None else None,
+        "currency": essl_row.get("currency"),
+        "counterparty_bic": essl_row.get("counterparty_bic"),
+        "csd_reference": essl_row.get("csd_reference"),
+        "status": essl_row.get("status"),
+    }
+    _crm_korenet_post("/api/v1/crm/essl", payload)
+
+
+def _crm_patch_pipeline_deal_to_api(deal_id: str, updates: dict) -> None:
+    if not deal_id or not updates:
+        return
+    _crm_korenet_patch(f"/api/v1/crm/pipelines/deals/{deal_id}", updates)
+
+
+def _crm_patch_essl_to_api(essl_id: str, updates: dict) -> None:
+    if not essl_id or not updates:
+        return
+    _crm_korenet_patch(f"/api/v1/crm/essl/{essl_id}", updates)
+
+
 def _crm_ncd_headers() -> dict[str, str]:
     if not _NCD_SERVICE_KEY:
         return {}
@@ -17045,6 +17162,37 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
     if not items:
         return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
     upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
+    _crm_korenet_post(
+        "/api/v1/crm/sync/ncd-instruments",
+        {
+            "source": "crm-portal",
+            "instrumentIds": [
+                str(i.get("ncd_id") or i.get("isin") or "")
+                for i in items
+                if i.get("ncd_id") or i.get("isin")
+            ],
+        },
+    )
+    essl_items = []
+    for item in items:
+        ben = item.get("crm_beneficiary_id") or item.get("beneficiary_id")
+        ncd_id = item.get("ncd_id") or item.get("isin")
+        if not ben or not ncd_id:
+            continue
+        essl_items.append(
+            {
+                "ncdId": str(ncd_id),
+                "instrumentId": str(ncd_id),
+                "beneficiaryId": str(ben),
+                "amount": item.get("amount") or item.get("face_value"),
+                "currency": item.get("currency"),
+            }
+        )
+    if essl_items:
+        _crm_korenet_post(
+            "/api/v1/crm/sync/essl-from-ncd-instruments",
+            {"instruments": essl_items},
+        )
     _crm_audit_log(
         "NCD_INSTRUMENTS_SYNCED",
         "crm-portal",

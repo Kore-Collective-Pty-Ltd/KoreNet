@@ -1,4 +1,4 @@
-"""BoFA treasury journal entry API routes (real implementation ? no stubs)."""
+"""BoFA treasury journal entry API routes (real implementation - no stubs)."""
 
 from __future__ import annotations
 

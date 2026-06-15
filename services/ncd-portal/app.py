@@ -7139,6 +7139,93 @@ def api_crm_summary():
     )
 
 
+@app.route("/api/crm/pipelines/deals")
+def api_crm_pipeline_deals():
+    """Pipeline deals for an NCD instrument — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/pipelines/deals"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("deals") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/pipelines/deals?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "deals": data.get("deals", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/pipelines/stages")
+def api_crm_pipeline_stages():
+    """Pipeline stages from live KoreNet API."""
+    pipeline = request.args.get("pipeline", "DEFAULT")
+    data = _korenet_api_get(f"/api/v1/crm/pipelines/stages?pipeline={pipeline}")
+    return jsonify(
+        {
+            "pipeline": pipeline,
+            "stages": data.get("stages", data.get("data", [])),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl")
+def api_crm_essl():
+    """ESSL settlement records for CRM/NCD — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/essl"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("records") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "records": data.get("records", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl/sync-from-instrument", methods=["POST"])
+def api_crm_essl_sync_from_instrument():
+    """Create ESSL lifecycle record for an NCD instrument via KoreNet API."""
+    body = request.get_json(force=True) or {}
+    ncd_id = body.get("ncd_id") or body.get("instrument_id")
+    beneficiary_id = body.get("beneficiary_id") or body.get("crm_beneficiary_id")
+    if not ncd_id or not beneficiary_id:
+        return jsonify({"error": "ncd_id and beneficiary_id required"}), 400
+    payload = {
+        "instruments": [
+            {
+                "ncdId": str(ncd_id),
+                "instrumentId": str(ncd_id),
+                "beneficiaryId": str(beneficiary_id),
+                "amount": body.get("amount"),
+                "currency": body.get("currency"),
+            }
+        ]
+    }
+    data = _korenet_api_post("/api/v1/crm/sync/essl-from-ncd-instruments", payload)
+    return jsonify({"success": True, **data, "source": "korenet-api"})
+
+
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 # M365 ROUTES
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
