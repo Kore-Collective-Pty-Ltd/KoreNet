@@ -1,4 +1,5 @@
-# Route orchestrator journal transfers to KoreNet.API (TransferExecutionController).
+# Route orchestrator journal transfers through KoreNet.API unified gateway
+# (wave-1 forwards matching POST /api/v1/transfers/execute to FastAPI upstream).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
