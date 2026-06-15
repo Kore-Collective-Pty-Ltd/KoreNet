@@ -29,6 +29,8 @@ COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_202
 COPY Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
 COPY Scripts/execute_korenet_go_live_prod_001.py ./Scripts/execute_korenet_go_live_prod_001.py
+COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+COPY Scripts/probe_life_ladder_phase0.py ./Scripts/probe_life_ladder_phase0.py
 COPY Scripts/execute_ingress_wave_runbook.py ./Scripts/execute_ingress_wave_runbook.py
 COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
 COPY deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json ./deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
@@ -43,6 +45,12 @@ COPY korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py ./korene
 COPY korenet_infrastructure/sovereign/fourone7_standard_bank_h2h_dispatch.py ./korenet_infrastructure/sovereign/fourone7_standard_bank_h2h_dispatch.py
 COPY korenet_infrastructure/sovereign/fourone7_live_swift_dispatch.py ./korenet_infrastructure/sovereign/fourone7_live_swift_dispatch.py
 COPY korenet_infrastructure/sovereign/_evidence.py ./korenet_infrastructure/sovereign/_evidence.py
+COPY korenet_infrastructure/sovereign/beneficiary_bank_reconciliation.py ./korenet_infrastructure/sovereign/beneficiary_bank_reconciliation.py
+COPY korenet_infrastructure/sovereign/life_ladder_probe.py ./korenet_infrastructure/sovereign/life_ladder_probe.py
+COPY korenet_infrastructure/services/__init__.py ./korenet_infrastructure/services/__init__.py
+COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_infrastructure/services/sovereign_stack_orchestrator.py
+COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
+COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
 COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
