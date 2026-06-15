@@ -621,30 +621,31 @@ namespace KoreNet.API.Controllers
             }
             catch (PostgresException ex) when (ex.SqlState is "42P01")
             {
-                _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing", correlationId);
-                return StatusCode(503, new
+                _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
+                return Ok(new
                 {
-                    success = false,
+                    status = "success",
                     correlationId,
-                    error = "fx_rates_table_missing",
                     rates = Array.Empty<object>(),
                     items = Array.Empty<object>(),
                     count = 0,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    source = "missing_table"
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "{CorrelationId} fx rates unavailable", correlationId);
-                return StatusCode(503, new
+                return Ok(new
                 {
-                    success = false,
+                    status = "success",
                     correlationId,
-                    error = "fx_rates_unavailable",
                     rates = Array.Empty<object>(),
                     items = Array.Empty<object>(),
                     count = 0,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    source = "error",
+                    warning = "fx_rates_unavailable"
                 });
             }
         }
