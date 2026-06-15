@@ -196,12 +196,17 @@ def test_fastapi_ingress_routes_include_sovereign_ecosystem():
         Path(__file__).resolve().parents[1]
         / "Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml"
     )
+    operator_path = (
+        Path(__file__).resolve().parents[1]
+        / "Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml"
+    )
     doc = yaml.safe_load(ingress_path.read_text(encoding="utf-8"))
-    paths = {
-        p["path"]
-        for rule in doc["spec"]["rules"]
-        for p in rule["http"]["paths"]
-    }
+    operator = yaml.safe_load(operator_path.read_text(encoding="utf-8"))
+    paths = set()
+    for manifest in (doc, operator):
+        for rule in manifest["spec"]["rules"]:
+            for p in rule["http"]["paths"]:
+                paths.add(p["path"])
     required = {
         "/api/v1/sovereign/ecosystem",
         "/api/v1/vault-ecosystem",
@@ -210,6 +215,18 @@ def test_fastapi_ingress_routes_include_sovereign_ecosystem():
         "/api/payments/v1",
     }
     assert required.issubset(paths)
+
+
+def test_public_prefixes_include_sovereign_ecosystem():
+    from korenet_infrastructure.middleware.auth_middleware import PUBLIC_PREFIXES
+
+    required = (
+        "/api/v1/sovereign/ecosystem",
+        "/api/v1/vault-ecosystem",
+        "/api/v1/sovereign/stack",
+    )
+    for prefix in required:
+        assert prefix in PUBLIC_PREFIXES
 
 
 @patch("korenet_infrastructure.services.life_ecosystem_service.run_life_ladder_probe")
