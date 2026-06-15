@@ -77,6 +77,8 @@ spec:
               value: "/tmp/evidence/customer-visible-go-live"
             - name: LIFE_ALLOW_AMBER
               value: "1"
+            - name: PYTHONPATH
+              value: "/app"
 
           securityContext:
             allowPrivilegeEscalation: false
