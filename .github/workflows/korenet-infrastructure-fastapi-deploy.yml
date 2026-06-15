@@ -69,6 +69,8 @@ jobs:
   test:
     name: FastAPI compat tests
     runs-on: ubuntu-latest
+    env:
+      KORENET_SOVEREIGN_OVERRIDE_ALLOWED: "1"
     steps:
       - uses: actions/checkout@v4
 
