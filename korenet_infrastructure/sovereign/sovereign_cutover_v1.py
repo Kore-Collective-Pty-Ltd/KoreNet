@@ -30,6 +30,7 @@ from korenet_infrastructure.sovereign._evidence import (
 )
 from korenet_infrastructure.sovereign.life_ladder_probe import (
     REQUIRED_CONFIRMATION,
+    bootstrap_life_ladder_env,
     run_life_ladder_probe,
     validate_confirmation_phrase,
 )
@@ -298,6 +299,7 @@ def execute_sovereign_cutover_v1(
     Run sovereign-cutover-v1. Fail-closed unless LIFE is GREEN and phrase matches.
     """
     e = dict(env if env is not None else os.environ)
+    bootstrap_life_ladder_env(e)
     corr = correlation_id or e.get("SOVEREIGN_CUTOVER_CORRELATION_ID") or f"SOV-CUTOVER-{uuid.uuid4()}"
     hmac_key = load_hmac_key_from_env(e)
     root = Path(evidence_dir(e))
