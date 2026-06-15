@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "multisig-roster-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "7b8c35c5594ae3f1dbf36d8d5a6f9440317589e5aa3cdfdb07b63d6d88a5624f",
+  "signerId": "bm2026",
   "checkpointId": "A8",
   "role": "Commander",
-  "signerName": null,
+  "signerName": "Bryan Wayne Maiden",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-A8-bm2026",
   "phase": "phase-a",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "checkpoint-joint",
@@ -19,5 +19,6 @@
       "Commander",
       "Operator"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

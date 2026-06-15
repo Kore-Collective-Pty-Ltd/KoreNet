@@ -7,12 +7,12 @@
   "killSwitchArmed": false,
   "pnrModule": "KoreOps.PNR.Module",
   "preflightPath": "/api/v1/pnr/go-live/status",
-  "correlationId": "sl-prod-deploy-20260615-4c697336",
-  "timestamp": "2026-06-15T00:55:58Z",
-  "armingId": "PNR-GOLIVE-SL-20260615005558",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
+  "timestamp": "2026-06-15T01:16:58Z",
+  "armingId": "PNR-GOLIVE-SL-20260615011658",
   "dryRunAttestation": true,
   "livePreflight": null,
   "quorumAligned": true,
-  "lickSignatureHex": "2ee12fb6677aa1706c2ed014c1bdc4f7582a0920e753a71fa2d792bcf0d750f9",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\signatures-pnr-preflight-v1-225f78e437ad.json"
+  "lickSignatureHex": "2b9e97eb137f1a1b7ff241f2387bccdcd3ce1585b0e46f0f21c9fce6d180734f",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\signatures-pnr-preflight-v1-e26597c10661.json"
 }

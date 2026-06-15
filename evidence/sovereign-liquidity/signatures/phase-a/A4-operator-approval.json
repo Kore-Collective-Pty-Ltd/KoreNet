@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
   "artifactRef": "bridge-escrow-design-v1.pdf",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "500e9590c714fd02e884bb459ca8c031c9a5bcc241c632d7887e6744fbe242a0",
+  "signerId": "ml2026",
   "checkpointId": "A4",
   "role": "Operator",
-  "signerName": null,
+  "signerName": "Millicent E Bozeman",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-A4-ml2026",
   "phase": "phase-a",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "phase-minimum",
@@ -19,5 +19,6 @@
       "Commander",
       "Operator"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }
