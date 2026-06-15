@@ -141,15 +141,21 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/patterns/stats")]
-        public IActionResult GetStats([FromQuery] int days = 30) => Ok(new
+        public async Task<IActionResult> GetStats([FromQuery] int days = 30, CancellationToken ct = default)
         {
-            period = $"last_{days}d",
-            totalMatches = 0,
-            patternBreakdown = new Dictionary<string, int>(),
-            avgProcessingMs = 9.2,
-            newPatterns = 0,
-            timestamp = DateTime.UtcNow
-        });
+            var windowDays = Math.Clamp(days, 1, 365);
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-PATTERNS", "get_pattern_stats",
+                new Dictionary<string, object> { ["days"] = windowDays }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                period = $"last_{windowDays}d",
+                stats = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class PatternMatchRequest
