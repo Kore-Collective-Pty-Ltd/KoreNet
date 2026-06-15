@@ -216,7 +216,7 @@ jobs:
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
           NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
         run: |
           set -euo pipefail
           ROLLED=0
@@ -245,14 +245,15 @@ jobs:
       - name: Sync default-namespace FastAPI service
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
           CONTAINER_APP_NAME: ${{ github.event.inputs.container_app_name || 'korenet-infrastructure-fastapi' }}
           CONTAINER_APP_ENV: ${{ github.event.inputs.container_app_env || '' }}
         run: |
           set -euo pipefail
+          DOTNET_PRIMARY=0
           if grep -q 'fastapi_upstream_enabled: false' config/api/unified-api-rollout.yaml; then
-            echo "Unified API dotnet-primary mode (fastapi_upstream_enabled=false): skipping FastAPI bridge sync"
-            exit 0
+            DOTNET_PRIMARY=1
+            echo "Unified API dotnet-primary mode (fastapi_upstream_enabled=false)"
           fi
           USE_CONTAINERAPP=0
           if [ "${BRIDGE_TARGET}" = "containerapp" ]; then
@@ -292,6 +293,11 @@ jobs:
               sleep 30
             done
             scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
+            exit 0
+          fi
+
+          if [ "${DOTNET_PRIMARY}" -eq 1 ]; then
+            echo "dotnet-primary mode: skipping AKS FastAPI endpoint bridge sync"
             exit 0
           fi
 
