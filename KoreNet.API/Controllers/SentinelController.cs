@@ -187,11 +187,11 @@ namespace KoreNet.API.Controllers
         [HttpGet("events")]
         public async Task<IActionResult> ListEvents([FromQuery] string? severity, [FromQuery] int limit = 50)
         {
-            return Ok(new
+            return StatusCode(503, new
             {
-                success = true,
-                events = Array.Empty<object>(),
-                totalCount = 0,
+                success = false,
+                error = "SENTINEL_EVENTS_DATA_SOURCE_UNAVAILABLE",
+                message = "Live Sentinel events feed is not configured for this endpoint.",
                 filter = new { severity, limit },
                 timestamp = DateTime.UtcNow.ToString("O")
             });

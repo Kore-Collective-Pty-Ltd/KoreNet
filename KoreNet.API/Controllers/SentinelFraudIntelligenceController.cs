@@ -103,11 +103,13 @@ namespace KoreNet.API.Controllers
             timestamp = DateTime.UtcNow
         });
         [HttpGet("api/v1/sentinel/ai/fraud/cases")]
-        public IActionResult GetCases([FromQuery] string? status = null, [FromQuery] int limit = 50) => Ok(new
+        public IActionResult GetCases([FromQuery] string? status = null, [FromQuery] int limit = 50) => StatusCode(503, new
         {
-            cases = Array.Empty<object>(),
-            total = 0,
+            success = false,
+            error = "SENTINEL_FRAUD_CASES_UNAVAILABLE",
+            message = "Live fraud case store is not configured for this endpoint.",
             status = status ?? "ALL",
+            limit,
             timestamp = DateTime.UtcNow
         });
         [HttpGet("api/v1/sentinel/ai/fraud/cases/{caseId}")]

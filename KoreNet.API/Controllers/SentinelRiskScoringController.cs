@@ -114,28 +114,25 @@ namespace KoreNet.API.Controllers
                     ["count"]      = request.EntityIds.Count,
                     ["entityType"] = request.EntityType ?? ""
                 }, ct);
-            return Ok(new
+            return StatusCode(503, new
             {
                 batchId,
                 processed         = request.EntityIds.Count,
-                results           = Array.Empty<object>(),
-                avgScore          = 0.07,
-                highRiskCount     = 0,
+                success           = false,
+                error             = "SENTINEL_RISK_BATCH_RESULTS_UNAVAILABLE",
+                message           = "Live batch risk scoring results are not wired for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/risk/profile/{entityId}")]
-        public IActionResult GetProfile(string entityId) => Ok(new
+        public IActionResult GetProfile(string entityId) => StatusCode(503, new
         {
+            success = false,
+            error = "SENTINEL_RISK_PROFILE_DATA_UNAVAILABLE",
+            message = "Live risk profile history is not configured for this endpoint.",
             entityId,
-            currentScore = 0.08,
-            riskLevel = "LOW",
-            scoreHistory = Array.Empty<object>(),
-            lastAssessed = DateTime.UtcNow.AddMinutes(-5),
-            nextReassessment = DateTime.UtcNow.AddHours(4),
-            flags = Array.Empty<string>(),
             timestamp = DateTime.UtcNow
         });
         [HttpPost("api/v1/sentinel/ai/risk/override")]
