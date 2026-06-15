@@ -3,8 +3,8 @@
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-liquidity-production-deploy-v1",
   "phase": "phase4-alie",
-  "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
-  "timestamp": "2026-06-15T03:08:02Z",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "timestamp": "2026-06-15T03:22:40Z",
   "alieModule": "Common.Fabric.ALIE",
   "alieApiBase": "https://alie.korenet.cloud/api/v1",
   "objective": {
@@ -63,6 +63,6 @@
   "objectiveRegistered": false,
   "skippedLive": true,
   "note": "ALIE live registration skipped (--skip-alie-live)",
-  "lickSignatureHex": "0487645fb66039c713495716a2e02b8be624486f3fb3563fb1f19b8d32eb3199",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-alie-wiring-v1-5dfac9cd2575.json"
+  "lickSignatureHex": "43b95b933f4e1925d1dd73227471a6adcbc2d0ba7efc6d0308bd1b5e6addc6bf",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-alie-wiring-v1-ae2c1145dfa2.json"
 }
