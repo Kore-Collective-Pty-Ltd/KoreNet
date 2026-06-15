@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+using Fabric.Data.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -25,6 +27,7 @@ namespace KoreNet.API.Controllers
     public class SovereignAgentController : ControllerBase
     {
         private readonly ILogger<SovereignAgentController> _logger;
+        private readonly FabricDbContext _db;
         private readonly ISentinelSovereignOrchestrator _orchestrator;
 
         private static readonly string[] AgentTypes = new[]
@@ -45,9 +48,11 @@ namespace KoreNet.API.Controllers
 
         public SovereignAgentController(
             ILogger<SovereignAgentController> logger,
+            FabricDbContext db,
             ISentinelSovereignOrchestrator orchestrator)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
+            _db           = db           ?? throw new ArgumentNullException(nameof(db));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
 
@@ -116,30 +121,79 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get an agent by ID.</summary>
         [HttpGet("{agentId}")]
-        public IActionResult GetAgent(string agentId)
+        public async Task<IActionResult> GetAgent(string agentId)
         {
             if (string.IsNullOrWhiteSpace(agentId))
                 return BadRequest(new { error = "agentId is required" });
-            return Ok(new
-            {
-                agentId,
-                agentType      = "SENTINEL-MONITOR",
-                status         = "ACTIVE",
-                sovereignClass = "OMEGA-INFINITY-AGENT",
-                omniversalBinding = "OMEGA-777",
-                timestamp      = DateTime.UtcNow
-            });
+
+            var agent = await _db.SentinelOperators
+                .AsNoTracking()
+                .Where(a => a.OperatorId == agentId || a.Id.ToString() == agentId)
+                .Select(a => new
+                {
+                    agentId = a.OperatorId,
+                    agentName = a.DisplayName ?? a.OperatorName,
+                    agentType = a.OperatorType,
+                    role = a.Role,
+                    status = a.IsActive ? "ACTIVE" : "INACTIVE",
+                    sovereignClass = "OMEGA-INFINITY-AGENT",
+                    omniversalBinding = "OMEGA-777",
+                    timestamp = a.UpdatedAt ?? a.CreatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (agent is null)
+                return NotFound(new { error = $"agent '{agentId}' was not found" });
+
+            return Ok(agent);
         }
         /// <summary>List all registered agents.</summary>
         [HttpGet]
-        public IActionResult ListAgents([FromQuery] string? agentType, [FromQuery] string? status, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListAgents([FromQuery] string? agentType, [FromQuery] string? status, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.SentinelOperators.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(agentType))
+            {
+                var typeFilter = agentType.Trim();
+                query = query.Where(a => a.OperatorType == typeFilter || a.Role == typeFilter);
+            }
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                var statusFilter = status.Trim();
+                if (string.Equals(statusFilter, "ACTIVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(a => a.IsActive);
+                }
+                else if (string.Equals(statusFilter, "INACTIVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(a => !a.IsActive);
+                }
+            }
+
+            var totalCount = await query.CountAsync();
+            var agents = await query
+                .OrderByDescending(a => a.UpdatedAt ?? a.CreatedAt)
+                .Take(cappedLimit)
+                .Select(a => new
+                {
+                    agentId = a.OperatorId,
+                    agentName = a.DisplayName ?? a.OperatorName,
+                    agentType = a.OperatorType,
+                    role = a.Role,
+                    status = a.IsActive ? "ACTIVE" : "INACTIVE",
+                    authorized = a.IsAuthorized,
+                    lastActivityAt = a.LastActivityAt,
+                    updatedAt = a.UpdatedAt ?? a.CreatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                agents         = Array.Empty<object>(),
-                totalCount     = 0,
+                agents,
+                totalCount,
                 availableTypes = AgentTypes,
-                filter         = new { agentType, status, limit },
+                filter         = new { agentType, status, limit = cappedLimit },
                 timestamp      = DateTime.UtcNow
             });
         }
@@ -279,16 +333,35 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get invocation history for an agent.</summary>
         [HttpGet("{agentId}/history")]
-        public IActionResult GetAgentHistory(string agentId, [FromQuery] int limit = 50)
+        public async Task<IActionResult> GetAgentHistory(string agentId, [FromQuery] int limit = 50)
         {
             if (string.IsNullOrWhiteSpace(agentId))
                 return BadRequest(new { error = "agentId is required" });
+
+            var cappedLimit = Math.Clamp(limit, 1, 500);
+            var invocations = await _db.AuditEvents
+                .AsNoTracking()
+                .Where(e => e.EntityId == agentId || e.UserId == agentId)
+                .OrderByDescending(e => e.Timestamp)
+                .Take(cappedLimit)
+                .Select(e => new
+                {
+                    invocationId = e.Id,
+                    operation = e.Action ?? e.EventType,
+                    eventType = e.EventType,
+                    entityType = e.EntityType,
+                    userId = e.UserId,
+                    details = e.DetailsJson,
+                    timestamp = e.Timestamp
+                })
+                .ToListAsync();
+
             return Ok(new
             {
                 agentId,
-                invocations  = Array.Empty<object>(),
-                totalCount   = 0,
-                filter       = new { limit },
+                invocations,
+                totalCount   = invocations.Count,
+                filter       = new { limit = cappedLimit },
                 timestamp    = DateTime.UtcNow
             });
         }

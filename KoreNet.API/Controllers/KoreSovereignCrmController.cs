@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+using Fabric.Data.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
@@ -23,6 +26,7 @@ namespace KoreNet.API.Controllers
     public class KoreSovereignCrmController : ControllerBase
     {
         private readonly ILogger<KoreSovereignCrmController> _logger;
+        private readonly FabricDbContext _db;
         private readonly ISentinelSovereignOrchestrator _orchestrator;
 
         // ── Sovereign stack manifest embedded in every CRM response ──────────────
@@ -42,9 +46,11 @@ namespace KoreNet.API.Controllers
 
         public KoreSovereignCrmController(
             ILogger<KoreSovereignCrmController> logger,
+            FabricDbContext db,
             ISentinelSovereignOrchestrator orchestrator)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
+            _db           = db           ?? throw new ArgumentNullException(nameof(db));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
 
@@ -115,13 +121,46 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List all CRM contacts.</summary>
         [HttpGet("contacts")]
-        public IActionResult ListContacts([FromQuery] string? persona, [FromQuery] int limit = 50, [FromQuery] int offset = 0)
+        public async Task<IActionResult> ListContacts([FromQuery] string? persona, [FromQuery] int limit = 50, [FromQuery] int offset = 0)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var safeOffset = Math.Max(0, offset);
+
+            var query = _db.TreasuryOpsContacts.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(persona))
+            {
+                var personaFilter = persona.Trim();
+                query = query.Where(c =>
+                    c.ContactType == personaFilter ||
+                    c.Metadata.Contains(personaFilter) ||
+                    c.Department.Contains(personaFilter));
+            }
+
+            var totalCount = await query.CountAsync();
+            var contacts = await query
+                .OrderByDescending(c => c.UpdatedAt)
+                .Skip(safeOffset)
+                .Take(cappedLimit)
+                .Select(c => new
+                {
+                    contactId = c.ContactId,
+                    firstName = c.ContactName,
+                    lastName = string.Empty,
+                    email = c.ContactEmail,
+                    phone = c.ContactPhone,
+                    organization = c.InstitutionName,
+                    persona = c.ContactType,
+                    crmStatus = c.Status,
+                    sovereignTier = c.VerificationLevel,
+                    updatedAt = c.UpdatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                contacts   = Array.Empty<object>(),
-                totalCount = 0,
-                filter     = new { persona, limit, offset },
+                contacts,
+                totalCount,
+                filter = new { persona, limit = cappedLimit, offset = safeOffset },
                 timestamp  = DateTime.UtcNow
             });
         }
@@ -210,13 +249,40 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List all CRM accounts.</summary>
         [HttpGet("accounts")]
-        public IActionResult ListAccounts([FromQuery] string? tier, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListAccounts([FromQuery] string? tier, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.TreasuryOpsContacts.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(tier))
+            {
+                var tierFilter = tier.Trim();
+                query = query.Where(c =>
+                    c.VerificationLevel == tierFilter ||
+                    c.Status == tierFilter);
+            }
+
+            var accountRows = await query
+                .GroupBy(c => c.InstitutionName)
+                .Select(g => new
+                {
+                    accountId = $"CRM-ACC-{g.Key.ToUpper().Replace(" ", "-")}",
+                    name = g.Key,
+                    industry = g.Select(x => x.InstitutionType).FirstOrDefault() ?? "UNKNOWN",
+                    tier = g.Max(x => x.VerificationLevel),
+                    crmStatus = g.Max(x => x.Status),
+                    contactCount = g.Count(),
+                    updatedAt = g.Max(x => x.UpdatedAt)
+                })
+                .OrderByDescending(a => a.updatedAt)
+                .Take(cappedLimit)
+                .ToListAsync();
+
             return Ok(new
             {
-                accounts   = Array.Empty<object>(),
-                totalCount = 0,
-                filter     = new { tier, limit },
+                accounts = accountRows,
+                totalCount = accountRows.Count,
+                filter = new { tier, limit = cappedLimit },
                 timestamp  = DateTime.UtcNow
             });
         }
@@ -328,13 +394,39 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List all CRM leads.</summary>
         [HttpGet("leads")]
-        public IActionResult ListLeads([FromQuery] string? status, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListLeads([FromQuery] string? status, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.TreasuryOpsOutreachLogs.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                var statusFilter = status.Trim();
+                query = query.Where(l => l.Status == statusFilter || l.EmailDeliveryStatus == statusFilter);
+            }
+
+            var totalCount = await query.CountAsync();
+            var leads = await query
+                .OrderByDescending(l => l.CreatedAt)
+                .Take(cappedLimit)
+                .Select(l => new
+                {
+                    leadId = l.OutreachId,
+                    name = l.RecipientName,
+                    source = l.RequestType,
+                    email = l.RecipientEmail,
+                    status = l.Status,
+                    priority = l.PriorityLevel,
+                    institution = l.InstitutionName,
+                    createdAt = l.CreatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                leads      = Array.Empty<object>(),
-                totalCount = 0,
-                filter     = new { status, limit },
+                leads,
+                totalCount,
+                filter = new { status, limit = cappedLimit },
                 timestamp  = DateTime.UtcNow
             });
         }
@@ -491,13 +583,44 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List opportunities.</summary>
         [HttpGet("opportunities")]
-        public IActionResult ListOpportunities([FromQuery] string? stage, [FromQuery] string? accountId, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListOpportunities([FromQuery] string? stage, [FromQuery] string? accountId, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.TreasuryOpsOutreachLogs.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(stage))
+            {
+                var stageFilter = stage.Trim();
+                query = query.Where(o => o.Status == stageFilter || o.EmailDeliveryStatus == stageFilter);
+            }
+            if (!string.IsNullOrWhiteSpace(accountId))
+            {
+                var accountFilter = accountId.Trim();
+                query = query.Where(o => o.ContactId == accountFilter || o.InstitutionName.Contains(accountFilter));
+            }
+
+            var totalCount = await query.CountAsync();
+            var opportunities = await query
+                .OrderByDescending(o => o.UpdatedAt)
+                .Take(cappedLimit)
+                .Select(o => new
+                {
+                    opportunityId = o.OutreachId,
+                    accountId = o.ContactId,
+                    stage = o.Status,
+                    channel = o.RequestType,
+                    priority = o.PriorityLevel,
+                    institution = o.InstitutionName,
+                    slaBreached = o.SlaBreached,
+                    updatedAt = o.UpdatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                opportunities = Array.Empty<object>(),
-                totalCount    = 0,
-                filter        = new { stage, accountId, limit },
+                opportunities,
+                totalCount,
+                filter = new { stage, accountId, limit = cappedLimit },
                 timestamp     = DateTime.UtcNow
             });
         }
@@ -548,13 +671,43 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List CRM activities for a related entity.</summary>
         [HttpGet("activities")]
-        public IActionResult ListActivities([FromQuery] string? relatedId, [FromQuery] string? type, [FromQuery] int limit = 50)
+        public async Task<IActionResult> ListActivities([FromQuery] string? relatedId, [FromQuery] string? type, [FromQuery] int limit = 50)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 200);
+            var query = _db.TreasuryOpsOutreachLogs.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(relatedId))
+            {
+                var relatedFilter = relatedId.Trim();
+                query = query.Where(a => a.ContactId == relatedFilter || a.OutreachId == relatedFilter);
+            }
+            if (!string.IsNullOrWhiteSpace(type))
+            {
+                var typeFilter = type.Trim();
+                query = query.Where(a => a.RequestType == typeFilter || a.EmailDeliveryStatus == typeFilter);
+            }
+
+            var totalCount = await query.CountAsync();
+            var activities = await query
+                .OrderByDescending(a => a.UpdatedAt)
+                .Take(cappedLimit)
+                .Select(a => new
+                {
+                    activityId = a.OutreachId,
+                    relatedId = a.ContactId,
+                    type = a.RequestType,
+                    subject = a.EmailSubject,
+                    status = a.Status,
+                    sentAt = a.EmailSentAt,
+                    updatedAt = a.UpdatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                activities = Array.Empty<object>(),
-                totalCount = 0,
-                filter     = new { relatedId, type, limit },
+                activities,
+                totalCount,
+                filter = new { relatedId, type, limit = cappedLimit },
                 timestamp  = DateTime.UtcNow
             });
         }
@@ -662,12 +815,45 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>List all CRM agents.</summary>
         [HttpGet("agents")]
-        public IActionResult ListAgents([FromQuery] string? agentType, [FromQuery] string? status)
+        public async Task<IActionResult> ListAgents([FromQuery] string? agentType, [FromQuery] string? status)
         {
+            var query = _db.SentinelOperators.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(agentType))
+            {
+                var typeFilter = agentType.Trim();
+                query = query.Where(a => a.Role == typeFilter || a.OperatorType == typeFilter);
+            }
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                var statusFilter = status.Trim();
+                if (string.Equals(statusFilter, "ACTIVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(a => a.IsActive);
+                }
+                else if (string.Equals(statusFilter, "INACTIVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(a => !a.IsActive);
+                }
+            }
+
+            var agents = await query
+                .OrderByDescending(a => a.UpdatedAt ?? a.CreatedAt)
+                .Select(a => new
+                {
+                    agentId = a.OperatorId,
+                    agentName = a.DisplayName ?? a.OperatorName,
+                    agentType = a.OperatorType,
+                    role = a.Role,
+                    status = a.IsActive ? "ACTIVE" : "INACTIVE",
+                    authorized = a.IsAuthorized,
+                    updatedAt = a.UpdatedAt ?? a.CreatedAt
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                agents     = Array.Empty<object>(),
-                totalCount = 0,
+                agents,
+                totalCount = agents.Count,
                 filter     = new { agentType, status },
                 timestamp  = DateTime.UtcNow
             });
@@ -733,15 +919,39 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Get CRM sovereign audit log.</summary>
         [HttpGet("audit")]
-        public IActionResult GetAuditLog([FromQuery] string? entityId, [FromQuery] int limit = 100)
+        public async Task<IActionResult> GetAuditLog([FromQuery] string? entityId, [FromQuery] int limit = 100)
         {
+            var cappedLimit = Math.Clamp(limit, 1, 500);
+            var query = _db.AuditEvents.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(entityId))
+            {
+                var entityFilter = entityId.Trim();
+                query = query.Where(a => a.EntityId == entityFilter);
+            }
+
+            var totalCount = await query.CountAsync();
+            var auditEntries = await query
+                .OrderByDescending(a => a.Timestamp)
+                .Take(cappedLimit)
+                .Select(a => new
+                {
+                    id = a.Id,
+                    eventType = a.EventType,
+                    entityId = a.EntityId,
+                    entityType = a.EntityType,
+                    action = a.Action,
+                    userId = a.UserId,
+                    timestamp = a.Timestamp
+                })
+                .ToListAsync();
+
             return Ok(new
             {
-                auditEntries   = Array.Empty<object>(),
-                totalCount     = 0,
+                auditEntries,
+                totalCount,
                 sovereignAudit = true,
                 immutable      = true,
-                filter         = new { entityId, limit },
+                filter         = new { entityId, limit = cappedLimit },
                 timestamp      = DateTime.UtcNow
             });
         }

@@ -102,13 +102,13 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/threshold/history/{engine}")]
-        public IActionResult GetHistory(string engine, [FromQuery] int days = 30) => Ok(new
+        public IActionResult GetHistory(string engine, [FromQuery] int days = 30) => StatusCode(503, new
         {
+            success = false,
+            error = "SENTINEL_THRESHOLD_HISTORY_UNAVAILABLE",
+            message = "Live threshold history store is not configured for this endpoint.",
             engine,
             period = $"last_{days}d",
-            changes = Array.Empty<object>(),
-            adaptations = 0,
-            avgDrift = 0.02,
             timestamp = DateTime.UtcNow
         });
         [HttpPost("api/v1/sentinel/ai/threshold/reset")]
