@@ -71,7 +71,8 @@ if (!string.IsNullOrEmpty(connectionString))
 }
 else
 {
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
+    Console.WriteLine("Watchdog database connection string is not configured; starting degraded in-memory monitoring mode. Set ConnectionStrings:WatchdogDb, Database:ConnectionString, or WATCHDOG_DB_CONNECTION_STRING to enable persistence.");
+    builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
 }
 
 // Watchdog service — delegates to real monitoring infrastructure via HTTP
