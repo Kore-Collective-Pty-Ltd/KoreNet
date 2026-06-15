@@ -58,11 +58,9 @@ TEAMS_BOT_KV_SLUGS = frozenset(
 
 
 def _needs_teams_bot_secret(agent: dict) -> bool:
-    """True when this agent has a teams-bot-{slug}-secret provisioned in Key Vault."""
+    """True when agent is registered for Azure Bot Service (KV secret optional at runtime)."""
     channels = agent.get("channels") or {}
-    if not channels.get("azureBotService"):
-        return False
-    return agent["slug"] in TEAMS_BOT_KV_SLUGS
+    return bool(channels.get("azureBotService"))
 
 
 def main() -> int:
