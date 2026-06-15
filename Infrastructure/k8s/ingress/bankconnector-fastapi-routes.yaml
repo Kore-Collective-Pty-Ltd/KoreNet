@@ -1,4 +1,4 @@
-# Route bankconnector.korenet.cloud to korenet-infrastructure-fastapi (BoFA journal + connector).
+# Route bankconnector.korenet.cloud to KoreNet.API unified gateway.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -28,6 +28,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
