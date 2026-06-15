@@ -105,9 +105,9 @@ the inventory or contract explicitly identifies a domain-specific difference.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.
 - Do not hallucinate tool outputs; if a tool fails, report the failure.
-- Do not deploy to production via GitHub Actions workflows or Azure DevOps pipelines.
-  Use manual scripts from an `az login` session (KoreNet.API: `Scripts/manual-rollout-korenet-api.sh`).
-  Do not dispatch, re-enable, or add CI/CD deploy workflows without explicit operator approval.
+- Do not deploy to production via GitHub Actions workflows (deploy workflows are archived under `.github/workflows/_archived-deploy/`).
+- Do not mirror this repository into Azure DevOps Repos. Code stays on GitHub.
+- Production KoreNet.API deploy: Azure DevOps **Pipelines** with GitHub as external source (`pipelines/go-live-korenet-api.yml`), or fallback `Scripts/manual-rollout-korenet-api.sh` from `az login`.
 
 ---
 
@@ -486,16 +486,19 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 
 ### Production deploy (KoreNet.API)
 
-**Do not deploy via GitHub Actions or Azure DevOps.** The go-live workflows are
-intentionally disabled. Use the manual script from a machine with Azure credentials:
+**GitHub Actions:** disabled for deploy (workflows archived). CI (tests/lint) may still use GHA.
+
+**Azure DevOps:** use **Pipelines only** — connect to GitHub repo `Kore-Collective-Pty-Ltd/KoreNet`, YAML at `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
 
 ```bash
-./Scripts/manual-rollout-korenet-api.sh
-# rollout only (image already in ACR):
-SKIP_BUILD=true TAG=<12-char-sha> ./Scripts/manual-rollout-korenet-api.sh
+# Portal: Pipelines → New → GitHub → KoreNet → pipelines/go-live-korenet-api.yml → Run
+# CLI:
+export AZURE_DEVOPS_EXT_PAT='...'
+./Scripts/trigger-ado-go-live-korenet-api.sh
+SKIP_BUILD=true IMAGE_TAG=<12-char-sha> ./Scripts/trigger-ado-go-live-korenet-api.sh
 ```
 
-Requires `az login` or `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET` / `AZURE_TENANT_ID`.
+**Fallback (no DevOps):** `Scripts/manual-rollout-korenet-api.sh` from `az login`.
 
 ### Key caveats
 
