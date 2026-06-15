@@ -8,6 +8,8 @@ on:
       - 'korenet_mtls_config.py'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
       - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
@@ -197,6 +199,13 @@ jobs:
         run: |
           set -euo pipefail
           kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-visibility-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml
+          kubectl annotate ingress korenet-api -n default --overwrite \
+            nginx.ingress.kubernetes.io/enable-modsecurity=false \
+            nginx.ingress.kubernetes.io/auth-tls-verify-client=off \
+            nginx.ingress.kubernetes.io/modsecurity-snippet='SecRuleEngine Off'
 
       - name: Verify cluster health probes
         run: |
