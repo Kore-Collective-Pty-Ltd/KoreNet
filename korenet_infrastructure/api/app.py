@@ -2376,7 +2376,6 @@ def create_app(
         )
 
     app.state.rail_dispatcher = rail_dispatcher
-    app.state.persistence_db = db
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
@@ -2385,6 +2384,7 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
