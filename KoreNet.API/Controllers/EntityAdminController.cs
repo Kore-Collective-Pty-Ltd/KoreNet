@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.EntityIntegration;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
@@ -743,7 +745,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -757,7 +759,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.

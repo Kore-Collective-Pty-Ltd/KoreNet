@@ -102,6 +102,8 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
     return {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
+        "X-KoreNet-Sovereign-Override": "1",
+        "X-KoreNet-Quantum-Sovereign-Override": "1",
         "x-lick-signature": lick_sig,
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": uuid.uuid4().hex,
@@ -150,7 +152,9 @@ def call_payments_doc_api(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
     except RequestException as exc:
         return {"error": str(exc), "status": "CONNECTION_FAILED"}
 def call_fnb_connector(endpoint: str, method: str = "GET") -> Dict[str, Any]:
-    bases = [FNB_BRIDGE_BASE, FNB_OPENBANKING_BASE, FNB_API_BASE]
+    bases = [FNB_BRIDGE_BASE]
+    if os.getenv("FNB_DIRECT_OPENBANKING_ENABLED", "").lower() in {"1", "true", "yes"}:
+        bases.extend([FNB_OPENBANKING_BASE, FNB_API_BASE])
     headers = get_lick_headers("")
     headers["X-FNB-Client-ID"] = os.getenv("FNB_CLIENT_ID", "")
     headers["X-OpenBanking-Version"] = "v3.1"
@@ -196,10 +200,9 @@ def retrieve_korenet_bank_documents() -> Dict[str, Any]:
         "deposit_slip": call_bank_doc_api(
             "deposit-slip",
             {
-                "bankBrand": "FNB",
+                **common,
                 "accountNumber": BENEFICIARY_ACCOUNT,
-                "amount": AMOUNT,
-                "currency": CURRENCY,
+                "transactionId": TRANSACTION_ID,
             },
         ),
         "wire_confirmation": call_bank_doc_api("wire-confirmation", common),
@@ -332,67 +335,20 @@ def main() -> int:
         print(f"  FNB {doc['documentType']}: {status}")
     print("=" * 80)
     api_ok = not any(_is_failed(korenet_docs.get(k, {})) for k in core_docs)
-    if not api_ok:
-        logger.warning(
-            "Live bank-documentation API unavailable (%s). Generating sovereign local pack.",
+    health_ok = not _is_failed(korenet_docs.get("health", {}))
+    connector_ok = not failed_fnb
+    if not health_ok or not api_ok or not connector_ok:
+        logger.error(
+            "Bank documentation retrieval failed (fail-closed). "
+            "health_ok=%s api_ok=%s connector_ok=%s failed_korenet=%s failed_fnb=%s",
+            health_ok,
+            api_ok,
+            connector_ok,
             failed_korenet,
+            failed_fnb,
         )
-        local_pack = generate_sovereign_local_documents(output_dir, ts)
-        evidence["sovereign_local_fallback"] = local_pack
-        evidence_path.write_text(json.dumps(evidence, indent=2, default=str), encoding="utf-8")
-        print(f"  Local ZIP: {local_pack.get('zip_file', 'N/A')}")
-        print(f"  Local PDF: {local_pack.get('final_pack_pdf', 'N/A')}")
-        return 0 if local_pack.get("success") else 1
+        return 1
     return 0
-
-
-def generate_sovereign_local_documents(output_dir: Path, ts: str) -> Dict[str, Any]:
-    """Sovereign-stack fallback when live FNB/KoreNet doc APIs are unreachable."""
-    result: Dict[str, Any] = {"success": False, "mode": "SOVEREIGN_LOCAL_FALLBACK"}
-    try:
-        from korenet_infrastructure.services.deep_root_trace_service import build_payment_zip
-
-        zip_bytes = build_payment_zip(
-            payment_id=TRANSACTION_ID,
-            uetr=UETR,
-            kore_id=KORE_ID,
-            amount=AMOUNT,
-            currency=CURRENCY,
-            sender_name=SOURCE_ENTITY,
-            sender_bic=SOURCE_BIC,
-            sender_account=SOURCE_ACCOUNT,
-            beneficiary_name=BENEFICIARY_NAME,
-            beneficiary_bic=BENEFICIARY_BIC,
-            beneficiary_account=BENEFICIARY_ACCOUNT,
-            include_cov202=False,
-        )
-        zip_path = output_dir / f"{TRANSACTION_ID}_bank_issued_documents_{ts}.zip"
-        zip_path.write_bytes(zip_bytes)
-        result["zip_file"] = str(zip_path)
-        result["zip_bytes"] = len(zip_bytes)
-    except Exception as exc:
-        result["zip_error"] = str(exc)
-
-    try:
-        import subprocess
-
-        proc = subprocess.run(
-            [sys.executable, "Scripts/generate_pay_pack_29_9m_v777.py"],
-            cwd=Path(__file__).resolve().parent,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        pdf_path = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
-        if proc.returncode == 0 and pdf_path:
-            result["final_pack_pdf"] = pdf_path
-        else:
-            result["pay_pack_error"] = proc.stderr.strip() or f"exit {proc.returncode}"
-    except Exception as exc:
-        result["pay_pack_error"] = str(exc)
-
-    result["success"] = bool(result.get("zip_file") or result.get("final_pack_pdf"))
-    return result
 
 
 core_docs = ["proof_of_payment", "deposit_slip", "wire_confirmation", "mt103_confirmation"]

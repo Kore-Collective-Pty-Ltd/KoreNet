@@ -1,0 +1,170 @@
+# Prep + bridge 100 ETH leg: controller relocate, lock KUSDv2, KoreBridge USDC release.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prep-bridge-100-eth-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prep
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 >/dev/null
+              python - <<'PY'
+              import base64, json, os, subprocess, time, urllib.error, urllib.request
+              from eth_account import Account
+              from web3 import Web3
+
+              def http_json(method, url, body=None, token=None, timeout=180):
+                  headers = {"Content-Type": "application/json", "Accept": "application/json"}
+                  if token:
+                      headers["Authorization"] = f"Bearer {token}"
+                  data = json.dumps(body).encode() if body is not None else None
+                  req = urllib.request.Request(url, data=data, headers=headers, method=method)
+                  with urllib.request.urlopen(req, timeout=timeout) as resp:
+                      return json.loads(resp.read().decode())
+
+              rpc = os.environ["KORECHAIN_RPC_URL"]
+              pk = os.environ["ETHEREUM_PRIVATE_KEY"].strip()
+              if not pk.startswith("0x"):
+                  pk = "0x" + pk
+              ksafe = Web3.to_checksum_address(os.environ["KORESAFE_ADDRESS"])
+              treasury = Web3.to_checksum_address(os.environ["ETHEREUM_TREASURY_ADDRESS"])
+              kusdv2 = Web3.to_checksum_address("0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512")
+              escrow = Web3.to_checksum_address("0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85")
+              amount_whole = float(os.environ["BRIDGE_AMOUNT_WHOLE"])
+              amount_raw = int(amount_whole * 1_000_000)
+
+              w3 = Web3(Web3.HTTPProvider(rpc))
+              acct = Account.from_key(pk)
+              print("operator", acct.address)
+
+              token_abi = [
+                  {"inputs":[{"name":"from","type":"address"},{"name":"amount","type":"uint256"},{"name":"reason","type":"string"}],"name":"burn","outputs":[],"stateMutability":"nonpayable","type":"function"},
+                  {"inputs":[{"name":"to","type":"address"},{"name":"amount","type":"uint256"},{"name":"reason","type":"string"}],"name":"mint","outputs":[],"stateMutability":"nonpayable","type":"function"},
+                  {"constant":False,"inputs":[{"name":"spender","type":"address"},{"name":"value","type":"uint256"}],"name":"approve","outputs":[{"type":"bool"}],"type":"function"},
+                  {"constant":True,"inputs":[{"name":"a","type":"address"}],"name":"balanceOf","outputs":[{"type":"uint256"}],"type":"function"},
+              ]
+              vault_abi = [{
+                  "inputs":[{"name":"token","type":"address"},{"name":"amount","type":"uint256"},{"name":"destChainId","type":"uint256"},{"name":"destRecipient","type":"bytes32"}],
+                  "name":"lockERC20","outputs":[{"name":"lockId","type":"uint256"}],"stateMutability":"nonpayable","type":"function",
+              }]
+
+              token = w3.eth.contract(address=kusdv2, abi=token_abi)
+              reason = "RB-ETH-WITHDRAWAL-RELOCATE-100ETH"
+              nonce = w3.eth.get_transaction_count(acct.address)
+              gas_price = w3.eth.gas_price
+
+              burn_tx = token.functions.burn(ksafe, amount_raw, reason).build_transaction({
+                  "from": acct.address, "nonce": nonce, "chainId": w3.eth.chain_id, "gas": 500000, "gasPrice": gas_price,
+              })
+              signed = acct.sign_transaction(burn_tx)
+              burn_hash = w3.eth.send_raw_transaction(signed.raw_transaction).hex()
+              w3.eth.wait_for_transaction_receipt(burn_hash, timeout=180)
+              nonce += 1
+              print("burn_tx", burn_hash)
+
+              mint_tx = token.functions.mint(acct.address, amount_raw, reason).build_transaction({
+                  "from": acct.address, "nonce": nonce, "chainId": w3.eth.chain_id, "gas": 500000, "gasPrice": gas_price,
+              })
+              signed = acct.sign_transaction(mint_tx)
+              mint_hash = w3.eth.send_raw_transaction(signed.raw_transaction).hex()
+              w3.eth.wait_for_transaction_receipt(mint_hash, timeout=180)
+              nonce += 1
+              print("mint_tx", mint_hash, "operator_kusdv2", token.functions.balanceOf(acct.address).call() / 1e6)
+
+              approve_tx = token.functions.approve(escrow, amount_raw).build_transaction({
+                  "from": acct.address, "nonce": nonce, "chainId": w3.eth.chain_id, "gas": 120000, "gasPrice": gas_price,
+              })
+              signed = acct.sign_transaction(approve_tx)
+              approve_hash = w3.eth.send_raw_transaction(signed.raw_transaction).hex()
+              w3.eth.wait_for_transaction_receipt(approve_hash, timeout=180)
+              nonce += 1
+              print("approve_tx", approve_hash)
+
+              dest_recipient = b"\x00" * 12 + bytes.fromhex(treasury[2:])
+              vault = w3.eth.contract(address=escrow, abi=vault_abi)
+              lock_tx = vault.functions.lockERC20(kusdv2, amount_raw, 1, dest_recipient).build_transaction({
+                  "from": acct.address, "nonce": nonce, "chainId": w3.eth.chain_id, "gas": 500000, "gasPrice": gas_price,
+              })
+              signed = acct.sign_transaction(lock_tx)
+              lock_hash = w3.eth.send_raw_transaction(signed.raw_transaction).hex()
+              receipt = w3.eth.wait_for_transaction_receipt(lock_hash, timeout=180)
+              print("lock_tx", lock_hash, "status", receipt.status)
+              if receipt.status != 1:
+                  raise SystemExit("lock failed")
+
+              api = os.environ["KORENET_API_INTERNAL_URL"].rstrip("/")
+              login = http_json("POST", f"{api}/api/auth/login", {
+                  "email": os.environ["KORENET_ADMIN_EMAIL"],
+                  "password": os.environ["KORENET_ADMIN_PASSWORD"],
+              })
+              token = login.get("token") or login.get("access_token") or login.get("sessionToken")
+              if not token:
+                  raise SystemExit(f"login failed: {login}")
+
+              correlation = os.environ.get("CORRELATION_ID", "eth-100-binance-20260612")
+              payload = {
+                  "sourceChain": "korechain",
+                  "targetChain": "ethereum",
+                  "amount": amount_whole,
+                  "asset": "KUSDV2",
+                  "currency": "USDC",
+                  "koreId": f"ETH-WD-{correlation[:8].upper()}",
+                  "fromAddress": acct.address,
+                  "toAddress": treasury,
+                  "correlationId": correlation,
+                  "tokenContract": kusdv2,
+                  "tokenDecimals": 6,
+                  "enableEscrow": True,
+                  "enableOracle": True,
+                  "enableRouter": True,
+                  "enableKoreNow": True,
+                  "enableUniversalLick": True,
+                  "personaIds": ["koresafe", "korebridge", "omega777"],
+                  "metadata": {
+                      "source_tx_hash": lock_hash,
+                      "controller_relocate_burn_tx": burn_hash,
+                      "controller_relocate_mint_tx": mint_hash,
+                      "runbookId": "RB-ETH-PRODUCTION-WITHDRAWAL-20260612",
+                      "correlationId": correlation,
+                  },
+              }
+              bridge = http_json("POST", f"{api}/api/CrossChain/transfer", payload, token=token)
+              print("bridge_response", json.dumps(bridge, indent=2))
+              if not bridge.get("success"):
+                  raise SystemExit("bridge API failed")
+              PY
+          env:
+            - name: KORECHAIN_RPC_URL
+              value: "http://korechain-besu.korenet.svc.cluster.local:8545"
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-monetary-operator
+                  key: private-key
+            - name: KORESAFE_ADDRESS
+              value: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+            - name: BRIDGE_AMOUNT_WHOLE
+              value: "387600"
+            - name: KORENET_API_INTERNAL_URL
+              value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+            - name: KORENET_ADMIN_EMAIL
+              value: "bryan@korenet.cloud"
+            - name: KORENET_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
+            - name: CORRELATION_ID
+              value: "eth-100-binance-20260612"

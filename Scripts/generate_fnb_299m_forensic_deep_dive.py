@@ -45,6 +45,10 @@ from korenet_infrastructure.services.inspector_gadget_forensic_audit import (
     generate_forensic_audit_package,
     generate_rpp_downstream_trace,
 )
+from korenet_infrastructure.services.fnb_299m_bank_evidence_collector import (
+    collect_bank_api_evidence,
+    merge_api_evidence_register,
+)
 
 PAYMENT_ID = "LBT-20260601-29900000"
 OUTPUT_DIR = REPO_ROOT / "fnb_299m_forensic_deep_dive"
@@ -182,7 +186,14 @@ def main() -> int:
     remediation = regenerate_corrected_bank_documents(bank_docs_dir)
     print("Document remediation (MT103 / wire):", json.dumps(remediation, indent=2))
 
-    evidence = build_evidence_register(REPO_ROOT)
+    print("Collecting live bank API evidence...")
+    api_summary = collect_bank_api_evidence(out_dir)
+    print(
+        f"  API evidence: retrieved={len(api_summary.get('retrieved', []))} "
+        f"failed={len(api_summary.get('failed', []))}"
+    )
+
+    evidence = merge_api_evidence_register(build_evidence_register(REPO_ROOT), api_summary)
     trace_paths = export_trace_artifacts(out_dir, params)
 
     audit_result = generate_forensic_audit_package(params, output_dir=out_dir / "forensic")
@@ -197,6 +208,7 @@ def main() -> int:
         remediation=remediation,
         ts=ts,
     )
+    manifest["bankApiEvidence"] = api_summary
     manifest_path = out_dir / f"FNB_299M_Forensic_Manifest_{ts}.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
