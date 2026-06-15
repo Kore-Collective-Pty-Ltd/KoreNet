@@ -7,17 +7,17 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 20:06:25 UTC
+Date/Time Generated:  2026-06-15 03:53:29 UTC
 ================================================================================
 
 Wire Reference:       WIRE-0787CB5BBD68
 Payment ID:         LBT-20260601-29900000
 UETR:               0787cb5b-bd68-5964-a0cd-22959beeb41c
 Amount:             ZAR 29,900,000.00
-Value Date:         2026-06-12
-Execution Date:     2026-06-12
+Value Date:         2026-06-15
+Execution Date:     2026-06-15
 Charges (F71A):     OUR - SENDER pays
 Originator:         KORE COLLECTIVE PTY LTD / 62792142095
 Beneficiary:        ENLOPROX (PTY) LTD / 62791811998
-LICK Seal:          84b22fec262c042376b511298e177e44970b34f65279c43d4c427224aed9b8a6
+LICK Seal:          5c0114e7f217ed4c728e77faff23c179235b1d2395d9dc10feeec2d1a55de5f8
 ================================================================================
