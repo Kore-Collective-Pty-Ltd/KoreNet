@@ -1,5 +1,7 @@
 # Route bank-documentation, bank-connector, and sovereign onboarding API paths
-# to KoreNet.API unified gateway on api.korenet.cloud (dotnet-primary).
+# through the KoreNet.API unified gateway on api.korenet.cloud (dotnet-primary).
+# Longer Prefix paths win over the korenet-api catch-all (/), which enforces
+# strict edge mTLS (403 for Cursor/dev runners without fleet client certs).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -28,14 +30,6 @@ spec:
     - host: api.korenet.cloud
       http:
         paths:
-          # CI post-deploy probes: compat health from FastAPI (stable during KoreNet.API rollout).
-          - path: /api/open-banking/health
-            pathType: Exact
-            backend:
-              service:
-                name: korenet-infrastructure-fastapi
-                port:
-                  number: 8000
           - path: /api/onboard
             pathType: Prefix
             backend:
@@ -75,30 +69,30 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/vault-ecosystem
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/sa-topology
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/certification
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/VaultPairing
             pathType: Prefix
             backend:
