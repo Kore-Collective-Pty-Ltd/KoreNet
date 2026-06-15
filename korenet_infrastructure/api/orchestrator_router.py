@@ -74,6 +74,14 @@ async def gfo777_force(
     return await _proxy_post(request, "/api/v1/orchestrator/gfo777/force", body)
 
 
+@orchestrator_router.post("/transfers/execute")
+async def transfers_execute(
+    request: Request,
+    body: Dict[str, Any] = Body(default_factory=dict),
+) -> Any:
+    return await _proxy_post(request, "/api/v1/transfers/execute", body)
+
+
 @orchestrator_router.post("/settlement/execute")
 async def settlement_execute(
     request: Request,
