@@ -1,6 +1,7 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
+using System.Text.Json;
 using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
@@ -216,6 +217,9 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
+static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
+    KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -225,7 +229,15 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
         || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
 }
 
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
@@ -264,11 +276,33 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
         }
     }
 
-    using var response = await client.SendAsync(
-        forwardRequest,
-        HttpCompletionOption.ResponseHeadersRead,
-        context.RequestAborted);
+    HttpResponseMessage response;
+    try
+    {
+        response = await client.SendAsync(
+            forwardRequest,
+            HttpCompletionOption.ResponseHeadersRead,
+            context.RequestAborted);
+    }
+    catch (HttpRequestException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status502BadGateway;
+        await context.Response.WriteAsync("FastAPI upstream unavailable", context.RequestAborted);
+        var logger = context.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("FastApiUpstreamForward");
+        logger.LogWarning(ex, "FastAPI upstream request failed for {Path}", context.Request.Path.Value);
+        return;
+    }
+    catch (TaskCanceledException) when (!context.RequestAborted.IsCancellationRequested)
+    {
+        context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
+        await context.Response.WriteAsync("FastAPI upstream timeout", context.RequestAborted);
+        return;
+    }
 
+    using (response)
+    {
     context.Response.StatusCode = (int)response.StatusCode;
     foreach (var header in response.Headers)
     {
@@ -282,6 +316,32 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
 
     await using var responseStream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
+    }
+}
+
+static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
+{
+    try
+    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return true;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException)
+    {
+        var logger = context.RequestServices.GetService<ILogger<ApiProgramMarker>>();
+        logger?.LogWarning(
+            ex,
+            "FastAPI upstream unavailable for {Method} {Path}; falling through to KoreNet.API controllers",
+            context.Request.Method,
+            context.Request.Path);
+
+        if (!context.Response.HasStarted)
+        {
+            context.Response.Clear();
+        }
+
+        return false;
+    }
 }
 
 static async Task<bool> TryForwardUnifiedApiWaveAsync(
@@ -294,8 +354,7 @@ static async Task<bool> TryForwardUnifiedApiWaveAsync(
 
     if (rollout.ShouldForwardToFastApi(path, method))
     {
-        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-        return true;
+        return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
     }
 
     if (!rollout.MayNeedBodyMatch(path))
@@ -326,8 +385,7 @@ static async Task<bool> TryForwardUnifiedApiWaveAsync(
         using var document = JsonDocument.Parse(bodyText);
         if (rollout.ShouldForwardToFastApi(path, method, document.RootElement))
         {
-            await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-            return true;
+            return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
         }
     }
     catch (JsonException)
@@ -521,6 +579,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
@@ -1262,6 +1321,7 @@ builder.Services.AddRailSyncModule();
 
 builder.Services.AddControllers(options =>
     {
+        options.Filters.Add<KoreNet.API.Filters.ProductionOperationalActionFilter>();
         options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
     })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
@@ -2609,64 +2669,72 @@ else
 //
 // Config-based routes (if present in appsettings / env overrides) take
 // precedence over the in-code defaults via AddReverseProxy().LoadFrom… order.
+var unifiedApiRollout = new KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy(
+    builder.Configuration,
+    builder.Environment);
+var fastApiUpstreamEnabled = unifiedApiRollout.FastApiUpstreamEnabled;
+
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
-    ?? "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000";
+    ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000";
 
-var yarpRoutes = new[]
+if (fastApiUpstreamEnabled)
 {
-    new Yarp.ReverseProxy.Configuration.RouteConfig
+    var yarpRoutes = new[]
     {
-        RouteId = "fastapi-api-catchall",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-dashboard",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-dashboard-root",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
-    },
-    // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
-    // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
-    // are already reachable via the /api/{**catch-all} route above, so no
-    // dedicated /docs or /redoc YARP routes are needed.
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-openapi-schema",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
-    }
-};
-
-var yarpClusters = new[]
-{
-    new Yarp.ReverseProxy.Configuration.ClusterConfig
-    {
-        ClusterId = "fastapi",
-        Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
+        new Yarp.ReverseProxy.Configuration.RouteConfig
         {
-            ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
+            RouteId = "fastapi-api-catchall",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+        },
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-dashboard",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
+        },
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-dashboard-root",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
+        },
+        // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
+        // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
+        // are already reachable via the /api/{**catch-all} route above, so no
+        // dedicated /docs or /redoc YARP routes are needed.
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-openapi-schema",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
+        }
+    };
+
+    var yarpClusters = new[]
+    {
+        new Yarp.ReverseProxy.Configuration.ClusterConfig
+        {
+            ClusterId = "fastapi",
+            Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
             {
-                Address = fastApiUpstream
+                ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
+                {
+                    Address = fastApiUpstream
+                }
             }
         }
-    }
-};
+    };
 
-builder.Services
-    .AddReverseProxy()
-    .LoadFromMemory(yarpRoutes, yarpClusters)
-    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+    builder.Services
+        .AddReverseProxy()
+        .LoadFromMemory(yarpRoutes, yarpClusters)
+        .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+}
 
-builder.Services.AddSingleton<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+builder.Services.AddSingleton(unifiedApiRollout);
 
 // Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
 // or IKoreEventHubPublisher registrations have been shadowed by a later
@@ -2761,17 +2829,39 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream.
+// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream
+// only when gateway.fastapi_upstream_enabled is true in config/api/unified-api-rollout.yaml.
+// When false (dotnet-primary mode), this middleware is a no-op and KoreNet.API controllers serve traffic.
 app.Use(async (context, next) =>
 {
-    if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
+    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+    if (!rollout.FastApiUpstreamEnabled)
     {
-        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        await next();
         return;
     }
 
-    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
-    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
+    {
+        // Deploy/ingress health gates must be served by dotnet-primary stubs — never forwarded
+        // to FastAPI (upstream 5xx produced empty HTTP 500 on api.korenet.cloud probes).
+        if (IsUnifiedGatewayHealthProbe(context))
+        {
+            await next();
+            return;
+        }
+
+        if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
+        {
+            return;
+        }
+
+        await next();
+        return;
+    }
+
+    if (!IsUnifiedGatewayHealthProbe(context)
+        && await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
     }
@@ -2928,7 +3018,8 @@ app.Use(async (context, next) =>
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
     if ((context.Request.Path.StartsWithSegments("/api/onboard")
-         || context.Request.Path.StartsWithSegments("/api/intake"))
+         || context.Request.Path.StartsWithSegments("/api/intake")
+         || context.Request.Path.StartsWithSegments("/api/open-banking"))
         && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
             || SovereignStackOverridePolicy.HasOverrideEnvironment()))
     {
@@ -3293,6 +3384,7 @@ app.UseWhen(
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !IsUnifiedGatewayHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
@@ -3345,20 +3437,11 @@ app.MapMetrics("/metrics");
 // Banking BFF health is served only by CoreLedgerAccountsController.BankingBff (no duplicate MapGet —
 // duplicate registration caused AmbiguousMatchException → empty HTTP 500 on /api/banking/health).
 
-// Mount FastAPI upstream via YARP. Registered AFTER MapControllers so that
-// every existing .NET controller keeps its path: ASP.NET endpoint routing
-// prefers the most-specific literal match, so a controller action like
-// `api/sentinel/event` or `api/v1/swift/internal/mt199` still wins over the
-// YARP catch-all at `/api/{**catch-all}`. Any /api/*, /dashboard*, /docs*,
-// /redoc* or /openapi.json path with no .NET controller match falls through
-// to the FastAPI service in korenet_infrastructure/api/app.py.
-//
-// .RequireRateLimiting("ApiPolicy") matches the policy already applied to
-// MapControllers above — without this, all YARP-proxied paths would bypass
-// the gateway's rate-limiter (100 req/min fixed window, queue 10) that
-// protects every other /api/* endpoint, allowing an attacker to flood the
-// FastAPI upstream directly.
-app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
+// Mount FastAPI upstream via YARP when unified-api rollout keeps fastapi_upstream_enabled.
+if (fastApiUpstreamEnabled)
+{
+    app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
+}
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
