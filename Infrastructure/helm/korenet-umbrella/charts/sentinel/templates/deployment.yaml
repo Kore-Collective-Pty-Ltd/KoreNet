@@ -128,8 +128,12 @@ spec:
               mountPath: /config/sentinel
               readOnly: true
           {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:

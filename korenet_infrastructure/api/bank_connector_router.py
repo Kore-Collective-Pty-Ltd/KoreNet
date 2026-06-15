@@ -231,6 +231,11 @@ async def connector_get_deposit(reference: str, request: Request) -> Dict[str, A
     return await _get_document_by_reference(reference, "deposit-slip", request)
 
 
+@bank_connector_router.get("/payments/v1/{reference}/wire-confirmation")
+async def connector_get_wire(reference: str, request: Request) -> Dict[str, Any]:
+    return await _get_document_by_reference(reference, "wire-confirmation", request)
+
+
 @bank_connector_router.get("/accounts/v1/{reference}/statement-extract")
 async def connector_get_statement(reference: str, request: Request) -> Dict[str, Any]:
     return await _get_document_by_reference(reference, "release-notes", request)

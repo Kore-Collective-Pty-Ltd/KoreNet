@@ -1,11 +1,14 @@
 name: Deploy Stripe Webhook to Azure AKS
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  push:
+    branches: [ main ]
+    paths:
+      - 'KoreNet.StripeWebhook/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/stripehook/**'
+      - '.github/workflows/stripe-webhook-deploy.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -73,7 +76,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ./KoreNet.StripeWebhook/Dockerfile

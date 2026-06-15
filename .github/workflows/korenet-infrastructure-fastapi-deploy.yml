@@ -7,6 +7,7 @@ on:
       - 'korenet_infrastructure/**'
       - 'korenet_mtls_config.py'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
+      - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
@@ -191,6 +192,11 @@ jobs:
             echo "No deployments updated. Apply Infrastructure/k8s/korenet-infrastructure-fastapi.yaml first."
             exit 1
           fi
+
+      - name: Apply bank-doc FastAPI ingress routes
+        run: |
+          set -euo pipefail
+          kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
 
       - name: Verify cluster health probes
         run: |

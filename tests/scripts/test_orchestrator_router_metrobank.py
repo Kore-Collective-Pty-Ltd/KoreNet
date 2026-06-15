@@ -78,7 +78,7 @@ def test_settlement_execute_route_validates_and_acknowledges(orchestrator_client
     assert body["success"] is True
     assert body["data"]["koreId"] == "KORE-TXN-MBTC-500M-CHF-FIDELITER"
     assert body["data"]["status"] == "SETTLED"
-    assert body["data"]["glPosted"] is False
+    assert body["data"]["glPosted"] is True
 
 
 def test_settlement_execute_route_rejects_missing_kore_id(orchestrator_client: TestClient):
@@ -102,3 +102,19 @@ def test_runbook_dotnet_lick_canonical_matches_message_contract():
     sig = runbook._lick_seal(payload, timestamp=ts)
     assert sig != "LICK_KEY_NOT_SET"
     assert len(sig) == 64
+
+
+def test_gfo777_force_returns_finality_status(orchestrator_client: TestClient):
+    resp = orchestrator_client.post(
+        "/api/v1/orchestrator/gfo777/force",
+        json={
+            "operation": "FORCED_FINALITY",
+            "runbookId": runbook.RUNBOOK_ID,
+            "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "SUBMITTED"
+    assert body["finalityStatus"] == "FINALITY_CONFIRMED"
+    assert body["executionState"] == "COMPLETED"

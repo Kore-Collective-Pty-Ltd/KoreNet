@@ -59,6 +59,7 @@ for _p in (_here, _shared):
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from settlement_reconciliation import enrich_settlement, normalize_reconciliation  # noqa: E402
 
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
@@ -184,55 +185,131 @@ def require_auth(f):
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+KORENET_API_INTERNAL = os.getenv(
+    "KORENET_API_INTERNAL",
+    "http://korenet-api-dotnet-bridge.default.svc.cluster.local:8080/api/v1",
+)
+VISIBILITY_SETTLEMENTS_PATH = os.getenv(
+    "VISIBILITY_SETTLEMENTS_PATH",
+    os.path.join(os.path.dirname(__file__), "visibility_settlements.json"),
+)
 PROOF_OF_RESERVES_URL = os.getenv(
     "POR_URL", "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json"
 )
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
-FALLBACK_SETTLEMENTS = {
-    "settlements": [
-        {
-            "reference": "FINAL-ABSA-MARJORIE-20251022",
-            "amount": 300000000.00,
-            "currency": "ZAR",
-            "beneficiary": "MARJORIE BINGHAM TRUST",
-            "bank": "ABSA Bank Limited",
-            "status": "SETTLED",
-            "confirmation_code": "CONF-54C2501FAFEB",
-            "settlement_time": "2025-10-23T04:00:00Z",
-        }
+FALLBACK_SETTLEMENTS = {"settlements": []}
+
+
+def _load_local_visibility_settlements():
+    """Load treasury-posted portal-visible settlements from bundled registry."""
+    paths = [
+        VISIBILITY_SETTLEMENTS_PATH,
+        os.path.join(
+            os.path.dirname(__file__), "..", "..", "config", "portal", "visibility_settlements.json"
+        ),
     ]
-}
+    for path in paths:
+        try:
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as handle:
+                    data = json.load(handle)
+                if data.get("settlements"):
+                    return data
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Failed to read visibility settlements from {path}: {exc}")
+    return {"settlements": []}
 
 
 def fetch_live_settlements():
-    """Fetch live settlements from KoreNet API"""
-    try:
-        print(f"Fetching settlements from {API_BASE_URL}/settlements")
-        response = requests.get(f"{API_BASE_URL}/settlements", timeout=5)
-        response.raise_for_status()
-        return response.json()
-    except RequestException as e:
-        print(f"âš  Failed to fetch settlements from API: {e}")
-        return FALLBACK_SETTLEMENTS
+    """Fetch live settlements from KoreNet API with local registry fallback."""
+    local = _load_local_visibility_settlements()
+    urls = [
+        f"{KORENET_API_INTERNAL.rstrip('/')}/settlements",
+        f"{API_BASE_URL.rstrip('/')}/settlements",
+    ]
+    for url in urls:
+        try:
+            print(f"Fetching settlements from {url}")
+            response = requests.get(url, timeout=8)
+            response.raise_for_status()
+            payload = response.json()
+            remote = payload.get("settlements") or payload.get("Settlements") or []
+            if remote:
+                merged = {
+                    s.get("reference") or s.get("koreId"): s
+                    for s in local.get("settlements", [])
+                }
+                for item in remote:
+                    key = item.get("reference") or item.get("koreId")
+                    if key:
+                        merged[key] = item
+                settlements = [enrich_settlement(item) for item in merged.values()]
+                return {"settlements": settlements}
+        except RequestException as exc:
+            print(f"Failed to fetch settlements from {url}: {exc}")
+    payload = local if local.get("settlements") else FALLBACK_SETTLEMENTS
+    settlements = [enrich_settlement(item) for item in payload.get("settlements", [])]
+    return {"settlements": settlements}
+
+
+
+def _por_local_paths():
+    base_dir = os.path.dirname(__file__)
+    repo_root = os.path.abspath(os.path.join(base_dir, "..", ".."))
+    paths = [
+        os.getenv("POR_LOCAL_PATH", "").strip(),
+        os.path.join(base_dir, "comprehensive_vault_proof_of_reserves.json"),
+        os.path.join(repo_root, "config", "portal", "comprehensive_vault_proof_of_reserves.json"),
+        os.path.join(repo_root, "frontend", "public", "comprehensive_vault_proof_of_reserves.json"),
+    ]
+    return [item for item in paths if item]
+
+
+def _load_local_proof_of_reserves():
+    for path in _por_local_paths():
+        try:
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as handle:
+                    data = json.load(handle)
+                if isinstance(data, dict):
+                    data.setdefault("success", True)
+                    data["source"] = path
+                    return data
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Failed to read local proof of reserves from {path}: {exc}")
+    return None
 
 
 def fetch_proof_of_reserves():
-    """Fetch proof of reserves data"""
-    try:
-        print(f"Fetching proof of reserves from {PROOF_OF_RESERVES_URL}")
-        response = requests.get(PROOF_OF_RESERVES_URL, timeout=5)
-        response.raise_for_status()
-        data = response.json()
-        return data
-    except RequestException as e:
-        print(f"âš  Failed to fetch proof of reserves: {e}")
-        return {
-            "total_vaults": 114,
-            "grand_total_usd_equivalent": 99001669894893744,
-            "bunker_and_crypto_summary": {"total_crypto_usd_equivalent": 359750000000},
-        }
+    for url in (
+        PROOF_OF_RESERVES_URL,
+        "https://portal.korenet.cloud/api/v1/proof-of-reserves",
+    ):
+        try:
+            response = requests.get(url, timeout=8)
+            response.raise_for_status()
+            data = response.json()
+            if isinstance(data, dict):
+                payload = data.get("proofOfReserves") if "proofOfReserves" in data else data
+                if isinstance(payload, dict):
+                    payload.setdefault("success", True)
+                    payload["source"] = url
+                    return payload
+        except RequestException as exc:
+            print(f"Failed to fetch proof of reserves from {url}: {exc}")
+
+    local = _load_local_proof_of_reserves()
+    if local:
+        return local
+
+    return {
+        "success": False,
+        "error": "proof_of_reserves_unavailable",
+        "source": PROOF_OF_RESERVES_URL,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 def generate_lick_signature(data):
@@ -1290,11 +1367,83 @@ def payments():
     )
 
 
+PROOF_OF_RESERVES_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KoreNet Proof of Reserves</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Segoe UI, sans-serif; background: #667eea; min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header, .panel { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+        .nav a { margin-right: 10px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .card { background: #f8f9fc; border-radius: 8px; padding: 16px; }
+        .error { color: #721c24; background: #f8d7da; padding: 12px; border-radius: 8px; }
+        pre { background: #f8f9fc; padding: 12px; overflow: auto; max-height: 480px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header"><h1>Proof of Reserves</h1></div>
+        <div class="nav">
+            <a href="/">Settlements</a>
+            <a href="/payments">Payments</a>
+            <a href="/proof-of-reserves">Proof of Reserves</a>
+            <a href="/api/v1/proof-of-reserves">JSON Feed</a>
+        </div>
+        {% if not por.success %}
+        <div class="panel"><p class="error">Proof of reserves unavailable. Source: {{ por.source or 'unknown' }}</p></div>
+        {% else %}
+        <div class="cards">
+            <div class="card"><strong>{{ por.total_vaults or 'N/A' }}</strong><div>Total vaults</div></div>
+            <div class="card"><strong>${{ grand_total_display }}</strong><div>Grand total (USD eq.)</div></div>
+            <div class="card"><strong>${{ crypto_total_display }}</strong><div>Crypto reserves (USD eq.)</div></div>
+        </div>
+        <div class="panel"><h2>Attestation JSON</h2><pre>{{ por_json }}</pre></div>
+        {% endif %}
+    </div>
+</body>
+</html>
+"""
+
+
+def _por_display_amount(value):
+    if value in (None, ""):
+        return "N/A"
+    try:
+        return f"{float(value):,.0f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+@app.route("/comprehensive_vault_proof_of_reserves.json")
+def comprehensive_vault_proof_of_reserves_json():
+    local = _load_local_proof_of_reserves()
+    if local:
+        return jsonify(local)
+    return jsonify({"success": False, "error": "proof_of_reserves_unavailable"}), 404
+
+
 @app.route("/proof-of-reserves")
 @require_auth
 def proof_of_reserves():
     por_data = fetch_proof_of_reserves()
-    return jsonify(por_data)
+    crypto_summary = por_data.get("bunker_and_crypto_summary") or {}
+    return render_template_string(
+        PROOF_OF_RESERVES_TEMPLATE,
+        por=por_data,
+        por_json=json.dumps(por_data, indent=2, default=str),
+        grand_total_display=_por_display_amount(por_data.get("grand_total_usd_equivalent")),
+        crypto_total_display=_por_display_amount(crypto_summary.get("total_crypto_usd_equivalent")),
+    )
+
+
+@app.route("/api/v1/proof-of-reserves")
+def proof_of_reserves_feed():
+    return jsonify(fetch_proof_of_reserves())
 
 
 @app.route("/api/ai/persona/<persona>", methods=["POST"])

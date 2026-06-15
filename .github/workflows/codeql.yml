@@ -13,11 +13,26 @@
 name: "CodeQL Advanced"
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.txt'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'Infrastructure/helm/**/templates/**'
+      - 'infrastructure/helm/**/templates/**'
+  pull_request:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.txt'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'Infrastructure/helm/**/templates/**'
+      - 'infrastructure/helm/**/templates/**'
+  schedule:
+    - cron: '20 23 * * 0'
   workflow_dispatch:
 jobs:
   analyze:

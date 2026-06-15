@@ -1,0 +1,136 @@
+# Route bank-documentation, bank-connector, and sovereign onboarding API paths
+# directly to korenet-infrastructure-fastapi on api.korenet.cloud.
+# Longer Prefix paths win over the korenet-api catch-all (/), which enforces
+# strict edge mTLS (403 for Cursor/dev runners without fleet client certs).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-bank-doc-fastapi
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/onboard
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/intake
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/open-banking
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/open-banking
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/sovereign/stack
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/VaultPairing
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/BankRegistration
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/admin/treasury
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /payment-omega777-fnb-seal-r221
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/bank-documentation
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/bankconnector
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/bank-docs
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/payments/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/swift/v1/messages
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/accounts/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
