@@ -293,6 +293,31 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
 }
 
+static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
+{
+    try
+    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return true;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException)
+    {
+        var logger = context.RequestServices.GetService<ILogger<ApiProgramMarker>>();
+        logger?.LogWarning(
+            ex,
+            "FastAPI upstream unavailable for {Method} {Path}; falling through to KoreNet.API controllers",
+            context.Request.Method,
+            context.Request.Path);
+
+        if (!context.Response.HasStarted)
+        {
+            context.Response.Clear();
+        }
+
+        return false;
+    }
+}
+
 static async Task<bool> TryForwardUnifiedApiWaveAsync(
     HttpContext context,
     KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy rollout,
@@ -303,8 +328,7 @@ static async Task<bool> TryForwardUnifiedApiWaveAsync(
 
     if (rollout.ShouldForwardToFastApi(path, method))
     {
-        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-        return true;
+        return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
     }
 
     if (!rollout.MayNeedBodyMatch(path))
@@ -335,8 +359,7 @@ static async Task<bool> TryForwardUnifiedApiWaveAsync(
         using var document = JsonDocument.Parse(bodyText);
         if (rollout.ShouldForwardToFastApi(path, method, document.RootElement))
         {
-            await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-            return true;
+            return await TryForwardHttpToFastApiAsync(context, fastApiUpstream);
         }
     }
     catch (JsonException)
@@ -2794,7 +2817,12 @@ app.Use(async (context, next) =>
 
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
-        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
+        {
+            return;
+        }
+
+        await next();
         return;
     }
 
