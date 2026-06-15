@@ -8,6 +8,9 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
 spec:
   ingressClassName: nginx
   tls:
@@ -24,4 +27,4 @@ spec:
               service:
                 name: sentinel-web
                 port:
-                  number: 80
+                  number: 8080
