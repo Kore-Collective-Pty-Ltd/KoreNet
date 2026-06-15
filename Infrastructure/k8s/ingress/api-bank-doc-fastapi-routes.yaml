@@ -64,6 +64,34 @@ spec:
                 name: korenet-infrastructure-fastapi
                 port:
                   number: 8000
+          - path: /api/v1/sovereign/ecosystem
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/vault-ecosystem
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/sa-topology
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
+          - path: /api/v1/certification
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
           - path: /api/VaultPairing
             pathType: Prefix
             backend:
