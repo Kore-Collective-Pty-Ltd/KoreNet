@@ -708,7 +708,7 @@ def _sync_ecosystem(
 
     if sync_m365:
         url = f"{crm_base}/api/users/sync-m365"
-        status, body, detail = _http_json("POST", url, body={})
+        status, body, detail = _http_json("POST", url, body={}, headers=_crm_auth_headers())
         calls.append(
             {
                 "endpoint": "/api/users/sync-m365",
