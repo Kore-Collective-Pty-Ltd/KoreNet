@@ -275,7 +275,7 @@ const APPROVED_RUNBOOKS = [
   {
     id:'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1',
     name:'Customer Visible Full-Stack Production Go-Live',
-    description:'Omega777/Omega Ultra/Godmode/Eternal/LIFE/Genesis/Supreme Satoshi/Apex audit - PNR+LIFE preflight, settlement to GL to M1 customer layer, portal visibility, M1 vs coin policy seal.',
+    description:'Omega777/Omega Ultra/Godmode/Eternal/LIFE/Genesis/Supreme Satoshi/Apex audit - PNR+LIFE preflight, settlement to GL to M1 customer layer (not KMIRROR to bank), portal visibility, M1 vs coin policy seal.',
     risk:'CRITICAL',
     requiresConfirmation: true,
     correlationIdAlias:'SOV-CUSTOMER-VISIBLE-GO-LIVE-V1',

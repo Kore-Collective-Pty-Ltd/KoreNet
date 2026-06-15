@@ -13,14 +13,17 @@ This runbook does **not** originate new settlement payments. It promotes already
 
 ---
 
-## M1 vs coin — operator decision
+## M1 vs KMIRROR vs coin - operator decision
 
-| Layer | What supplies it | Customer sees |
-|-------|------------------|---------------|
+| Layer | What supplies it | Customer / bank sees |
+|-------|------------------|----------------------|
 | **Settlement rail** | Nostro / GPI / RTGS settled truth | Bank credit (MT950 / correspondent) |
 | **General ledger** | `POST /api/ledger/post`, `POST /api/posting/apply` | Treasury / vault subledger |
-| **M1 (default)** | Customer ledger credits via `AVAILABLE_SPENDABLE` | Portal + app spendable balance |
-| **Coin / token** | KoreChain ULL anchor only | Audit proof — **not** a substitute for M1 on fiat payroll |
+| **M1 (default)** | Customer ledger credits via `AVAILABLE_SPENDABLE` | Portal + app + **beneficiary bank spendable balance** |
+| **KMIRROR** | KoreChain ecosystem mirror token (`0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc`) | **Forbidden** as bank/customer spendable substitute |
+| **Coin / token** | KoreChain ULL anchor only | Audit proof - **not** a substitute for M1 on fiat payroll |
+
+**Hard rule:** Post **M1** to the bank and customer visible layer. **Never KMIRROR** in place of M1 for beneficiary bank credit or CBS spendable posting.
 
 **Production payroll default (`m1SupplyMode: M1_LEDGER`):**
 
@@ -28,7 +31,8 @@ This runbook does **not** originate new settlement payments. It promotes already
 2. GL posts settled amount to treasury/vault accounts.
 3. Customer layer posts **M1** = `availableM1` from beneficiary bank reconciliation.
 4. Partial beneficiary bank credit **reduces** M1 (fiat already released at bank).
-5. On-chain coin mint runs only when `m1SupplyMode: COIN_BRIDGE` or `M1_PLUS_ULL_ANCHOR` and corridor policy requires it.
+5. KMIRROR may exist on KoreChain for mirror/audit drift monitoring only - it does **not** satisfy payroll bank visibility.
+6. On-chain coin mint runs only when `m1SupplyMode: COIN_BRIDGE` or `M1_PLUS_ULL_ANCHOR` and corridor policy requires it (still not KMIRROR).
 
 ---
 
@@ -50,7 +54,7 @@ VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE
 
 ## Prerequisites
 
-1. **PNR GO-LIVE Armed** — `GET /api/v1/pnr/go-live/status` ? `state=Armed`, `killSwitchArmed=false`.
+1. **PNR GO-LIVE Armed** - `GET /api/v1/pnr/go-live/status` ? `state=Armed`, `killSwitchArmed=false`.
 2. **LIFE ladder GREEN** (or `LIFE_ALLOW_AMBER=1` audit-only).
 3. `LICK_HMAC_KEY` available for evidence sealing.
 4. Emergency payroll evidence present if `promoteEmergencyPayroll=true`:
@@ -59,7 +63,7 @@ VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE
 
 ---
 
-## Phase 0 — probe only (no mutation)
+## Phase 0 - probe only (no mutation)
 
 ```bash
 python Scripts/execute_customer_visible_full_stack_go_live_v1.py --phase0-only
@@ -75,7 +79,7 @@ Exit code `0` = armed; `2` = blocked.
 
 ---
 
-## Dry-run (default — evidence seal only)
+## Dry-run (default - evidence seal only)
 
 ```bash
 python Scripts/execute_customer_visible_full_stack_go_live_v1.py \
@@ -101,14 +105,14 @@ python Scripts/execute_customer_visible_full_stack_go_live_v1.py \
 
 Optional flags:
 
-- `--refresh-portal-configmap` — recreate `portal-visibility-settlements` ConfigMap (kubectl required).
-- `--post-client-apps` — per-settlement `client-apps/update` (vault mapping required; IBAN payroll may 400).
+- `--refresh-portal-configmap` - recreate `portal-visibility-settlements` ConfigMap (kubectl required).
+- `--post-client-apps` - per-settlement `client-apps/update` (vault mapping required; IBAN payroll may 400).
 
 ---
 
 ## MCP / fleet execution
 
-- **Watchdog MCP:** `infra/mcp-watchdog/servers/runbook-mcp.js` — `runbooks.execute` with:
+- **Watchdog MCP:** `infra/mcp-watchdog/servers/runbook-mcp.js` - `runbooks.execute` with:
   - `runbookId`: `RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1`
   - `confirmationPhrase`: `CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1`
   - `parameters`: `{ "dryRun": false, "promoteEmergencyPayroll": true }`
