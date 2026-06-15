@@ -22,6 +22,6 @@
   "note": "Populate after Phase B",
   "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "addressRegistryRef": "contracts/address-registry-v1.json",
-  "lickSignatureHex": "42566bd83703ea9b06eda598c08a1723c94b6218982f32054f56ec07ebfad00b",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-manifest-v1-d99b6ab557e0.json"
+  "lickSignatureHex": "57616545c6ce2e46b8b94b6c06298aff23aec4eb04da871d586b51e5b60c64b1",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-manifest-v1-3713cafee738.json"
 }

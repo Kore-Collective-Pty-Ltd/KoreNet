@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-14T02:43:15.299114+00:00",
+  "generatedAt": "2026-06-15T10:18:39.358073+00:00",
   "source": "omega777-godmode-eternal-customer-layer",
   "runbookId": "EPR-RB-20260607211128-BCB3D24B",
   "sovereignProfile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
@@ -30,7 +30,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292536+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347139+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -74,7 +75,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292574+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347200+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -118,7 +120,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292594+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347234+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -162,7 +165,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292609+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347258+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -206,7 +210,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292623+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347281+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -250,7 +255,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292636+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347304+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -294,7 +300,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292649+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347326+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -338,7 +345,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292662+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347352+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -382,7 +390,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292675+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347377+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -426,7 +435,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292687+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347401+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -470,7 +480,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292699+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347425+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -514,7 +525,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292711+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347448+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -558,7 +570,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292730+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347473+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -602,7 +615,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292742+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347495+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -646,7 +660,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292754+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347518+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -690,7 +705,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292766+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347544+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -734,7 +750,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292778+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347566+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -778,7 +795,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292793+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347594+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -822,7 +840,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292807+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347619+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -866,7 +885,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292821+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347643+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -910,7 +930,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292835+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347669+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -954,7 +975,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292847+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347692+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -998,7 +1020,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292861+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347719+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1042,7 +1065,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292874+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347744+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1086,7 +1110,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292889+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347766+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1130,7 +1155,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292902+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347789+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1174,7 +1200,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292917+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347812+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1218,7 +1245,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292931+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347837+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1262,7 +1290,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292944+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347863+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1306,7 +1335,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292957+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347888+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1350,7 +1380,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292969+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347910+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1394,7 +1425,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292981+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347933+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1438,7 +1470,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.292995+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347957+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1482,7 +1515,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293007+00:00"
+        "liftedAt": "2026-06-15T10:18:39.347982+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1526,7 +1560,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293019+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348004+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1570,7 +1605,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293033+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348027+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1614,7 +1650,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293046+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348049+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1658,7 +1695,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293059+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348074+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1702,7 +1740,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293071+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348098+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1746,7 +1785,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293084+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348125+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1790,7 +1830,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293096+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348150+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1834,7 +1875,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293108+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348174+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1878,7 +1920,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293121+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348200+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1922,7 +1965,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293133+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348223+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -1966,7 +2010,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.293145+00:00"
+        "liftedAt": "2026-06-15T10:18:39.348247+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2010,7 +2055,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296580+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353427+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2054,7 +2100,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296612+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353476+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2098,7 +2145,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296629+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353510+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2142,7 +2190,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296642+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353533+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2186,7 +2235,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296658+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353560+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2230,7 +2280,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296671+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353582+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2274,7 +2325,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296685+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353605+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2318,7 +2370,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296704+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353630+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2362,7 +2415,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296717+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353653+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2406,7 +2460,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296730+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353678+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2450,7 +2505,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296743+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353701+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2494,7 +2550,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296755+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353724+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2538,7 +2595,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296771+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353750+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2582,7 +2640,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296783+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353775+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2626,7 +2685,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296796+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353796+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2670,7 +2730,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296808+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353819+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2714,7 +2775,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296820+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353842+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2758,7 +2820,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296833+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353866+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2802,7 +2865,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296851+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353889+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2846,7 +2910,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296863+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353912+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2890,7 +2955,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296877+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353942+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2934,7 +3000,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296889+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353964+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -2978,7 +3045,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296909+00:00"
+        "liftedAt": "2026-06-15T10:18:39.353990+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3022,7 +3090,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296921+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354012+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3066,7 +3135,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296933+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354035+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3110,7 +3180,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296945+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354057+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3154,7 +3225,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296957+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354079+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3198,7 +3270,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296973+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354105+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3242,7 +3315,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296986+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354130+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3286,7 +3360,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.296998+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354153+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3330,7 +3405,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297016+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354180+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3374,7 +3450,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297032+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354207+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3418,7 +3495,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297047+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354234+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3462,7 +3540,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297060+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354257+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3506,7 +3585,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297072+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354279+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3550,7 +3630,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297084+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354302+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3594,7 +3675,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297096+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354327+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3638,7 +3720,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297111+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354351+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3682,7 +3765,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297125+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354373+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3726,7 +3810,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297137+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354395+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3770,7 +3855,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297149+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354417+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3814,7 +3900,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297161+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354443+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3858,7 +3945,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297174+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354468+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3902,7 +3990,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297186+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354490+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3946,7 +4035,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297199+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354512+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -3990,7 +4080,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297211+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354533+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4034,7 +4125,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297223+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354558+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4078,7 +4170,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297236+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354585+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4122,7 +4215,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297249+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354609+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4166,7 +4260,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297261+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354632+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4210,7 +4305,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297273+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354656+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4254,7 +4350,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297285+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354679+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4298,7 +4395,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297298+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354705+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4342,7 +4440,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297312+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354731+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4386,7 +4485,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297324+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354753+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4430,7 +4530,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297338+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354777+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4474,7 +4575,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297350+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354799+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4518,7 +4620,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297363+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354824+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4562,7 +4665,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297375+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354847+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4606,7 +4710,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297387+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354900+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4650,7 +4755,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297399+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354926+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4694,7 +4800,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297411+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354951+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4738,7 +4845,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297425+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354976+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4782,7 +4890,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297437+00:00"
+        "liftedAt": "2026-06-15T10:18:39.354999+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4826,7 +4935,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297449+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355023+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4870,7 +4980,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297461+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355045+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4914,7 +5025,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297474+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355068+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -4958,7 +5070,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297488+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355126+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5002,7 +5115,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297501+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355159+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5046,7 +5160,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297525+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355183+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5090,7 +5205,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297551+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355206+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5134,7 +5250,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297565+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355229+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5178,7 +5295,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297579+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355254+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5222,7 +5340,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297592+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355280+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5266,7 +5385,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297604+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355303+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5310,7 +5430,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297617+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355327+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5354,7 +5475,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297630+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355349+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5398,7 +5520,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297644+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355374+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5442,7 +5565,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297656+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355399+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5486,7 +5610,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297669+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355422+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5530,7 +5655,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297682+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355448+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5574,7 +5700,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297695+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355472+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5618,7 +5745,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297708+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355498+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5662,7 +5790,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297720+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355521+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5706,7 +5835,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297734+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355551+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5750,7 +5880,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297747+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355575+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5794,7 +5925,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297780+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355597+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5838,7 +5970,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297795+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355626+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5882,7 +6015,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297807+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355647+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5926,7 +6060,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297819+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355670+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -5970,7 +6105,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297831+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355694+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6014,7 +6150,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297843+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355718+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6058,7 +6195,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297857+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355746+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6102,7 +6240,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297869+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355769+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6146,7 +6285,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297881+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355793+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6190,7 +6330,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297893+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355813+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6234,7 +6375,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297908+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355832+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6278,7 +6420,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297921+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355858+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6322,7 +6465,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297934+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355883+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6366,7 +6510,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297946+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355905+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6410,7 +6555,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297958+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355932+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6454,7 +6600,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297972+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355955+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6498,7 +6645,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297986+00:00"
+        "liftedAt": "2026-06-15T10:18:39.355980+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6542,7 +6690,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.297998+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356004+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6586,7 +6735,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298011+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356029+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6630,7 +6780,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298028+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356058+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "PARTIAL_BANK_CREDIT",
@@ -6674,7 +6825,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298043+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356082+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6718,7 +6870,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298057+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356106+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6762,7 +6915,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298071+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356128+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6806,7 +6960,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298084+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356151+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6850,7 +7005,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298096+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356175+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6894,7 +7050,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298108+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356200+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6938,7 +7095,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298122+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356226+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -6982,7 +7140,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298140+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356249+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7026,7 +7185,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298152+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356271+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7070,7 +7230,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298164+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356295+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7114,7 +7275,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298176+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356320+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7158,7 +7320,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298190+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356345+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7202,7 +7365,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298202+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356369+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7246,7 +7410,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298214+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356392+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7290,7 +7455,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298228+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356415+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7334,7 +7500,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298241+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356438+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7378,7 +7545,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298254+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356462+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7422,7 +7590,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298266+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356485+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7466,7 +7635,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298278+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356508+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7510,7 +7680,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298290+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356531+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7554,7 +7725,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298302+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356555+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7598,7 +7770,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298318+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356579+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7642,7 +7815,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298331+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356604+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7686,7 +7860,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298343+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356630+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7730,7 +7905,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298356+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356655+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7774,7 +7950,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298368+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356679+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7818,7 +7995,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298387+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356705+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7862,7 +8040,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298401+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356727+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7906,7 +8085,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298413+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356750+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7950,7 +8130,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298425+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356772+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -7994,7 +8175,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298437+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356795+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8038,7 +8220,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298453+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356822+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8082,7 +8265,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298466+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356845+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8126,7 +8310,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298482+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356871+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8170,7 +8355,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298494+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356927+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8214,7 +8400,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298506+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356952+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8258,7 +8445,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298523+00:00"
+        "liftedAt": "2026-06-15T10:18:39.356978+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8302,7 +8490,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298536+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357002+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8346,7 +8535,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298548+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357025+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8390,7 +8580,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298560+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357048+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8434,7 +8625,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298572+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357072+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8478,7 +8670,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298587+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357098+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8522,7 +8715,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298599+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357122+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8566,7 +8760,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298613+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357143+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8610,7 +8805,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298626+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357165+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8654,7 +8850,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298638+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357188+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8698,7 +8895,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298655+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357212+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8742,7 +8940,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298668+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357235+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8786,7 +8985,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298680+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357260+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8830,7 +9030,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298693+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357285+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8874,7 +9075,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298706+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357309+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8918,7 +9120,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298721+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357334+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -8962,7 +9165,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298735+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357358+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9006,7 +9210,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298747+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357381+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9050,7 +9255,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298759+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357403+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9094,7 +9300,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298771+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357427+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9138,7 +9345,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298784+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357452+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9182,7 +9390,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298796+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357477+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9226,7 +9435,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298810+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357500+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9270,7 +9480,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298823+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357523+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9314,7 +9525,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298835+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357547+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9358,7 +9570,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298851+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357573+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9402,7 +9615,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298863+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357597+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9446,7 +9660,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298875+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357619+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9490,7 +9705,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298887+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357643+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9534,7 +9750,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298901+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357666+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9578,7 +9795,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298915+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357691+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9622,7 +9840,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298927+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357714+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9666,7 +9885,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298939+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357737+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9710,7 +9930,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298951+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357760+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9754,7 +9975,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298963+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357785+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9798,7 +10020,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298976+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357810+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9842,7 +10065,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.298988+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357836+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9886,7 +10110,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299000+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357860+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9930,7 +10155,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299012+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357883+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -9974,7 +10200,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299024+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357910+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -10018,7 +10245,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299038+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357938+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -10062,7 +10290,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299051+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357960+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -10106,7 +10335,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299063+00:00"
+        "liftedAt": "2026-06-15T10:18:39.357982+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -10150,7 +10380,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299075+00:00"
+        "liftedAt": "2026-06-15T10:18:39.358006+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
@@ -10194,7 +10425,8 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-14T02:43:15.299087+00:00"
+        "liftedAt": "2026-06-15T10:18:39.358027+00:00",
+        "customerLayer": "PROMOTED"
       },
       "reconciliation": {
         "status": "FULL_BANK_CREDIT",
