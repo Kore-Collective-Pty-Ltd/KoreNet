@@ -31,7 +31,7 @@ public sealed class UnifiedApiRolloutPolicy
         }
 
         var document = LoadDocument(path);
-        _waves = document?.Waves ?? Array.Empty<UnifiedApiWave>();
+        _waves = document?.Waves ?? new List<UnifiedApiWave>();
         FastApiUpstreamEnabled = document?.Gateway?.FastApiUpstreamEnabled
             ?? configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", true);
     }
