@@ -1,3 +1,4 @@
+using KoreNet.API.Filters;
 using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +12,12 @@ namespace KoreNet.API.Controllers;
 [Route("api/v1/sovereign/ecosystem")]
 public sealed class SovereignEcosystemController : ControllerBase
 {
+    [SkipProductionOperationalGuard]
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
 
+    [SkipProductionOperationalGuard]
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
