@@ -3,11 +3,11 @@
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-liquidity-production-deploy-v1",
   "phase": "summary",
-  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
-  "timestamp": "2026-06-15T01:21:34Z",
-  "execId": "C0B6AA7532393F4E",
-  "overallStatus": "DRY_RUN_COMPLETE",
-  "dryRun": true,
+  "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
+  "timestamp": "2026-06-15T03:07:26Z",
+  "execId": "E653290A9D00D500",
+  "overallStatus": "EXECUTED_GATES_OPEN",
+  "dryRun": false,
   "spendable": false,
   "phasesCompleted": [
     "phase0",
@@ -15,6 +15,7 @@
     "phase2",
     "phase3",
     "phase4",
+    "phase4_5",
     "phase5",
     "phase6",
     "phase7",
@@ -22,6 +23,6 @@
     "phase9",
     "phase10"
   ],
-  "lickSignatureHex": "abdbbcb98f5af8bdcd545f10fc3b8bbbbdcc758d93026a462d637d0952238125",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-summary-v1-b8e49def3e97.json"
+  "lickSignatureHex": "fdf5d689b17631857bcb66ef1309229eafc8e77ba1e575c17fd7a6aeea928e79",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-summary-v1-e3230029066c.json"
 }
