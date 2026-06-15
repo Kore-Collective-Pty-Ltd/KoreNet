@@ -90,6 +90,12 @@ domains:
     requiredRungs: [L, I, F, E]
     failClosed: true
 
+parallelApply:
+  parallel: 40
+  repeat: 5
+  mode: FULL_ECOSYSTEM_SWEEP
+  dataPolicy: LIVE_SOURCES_ONLY_NO_MOCKS
+
 orchestrationPhases:
   - ENHANCE
   - VALIDATE
@@ -100,6 +106,7 @@ orchestrationPhases:
   - ORCHESTRATE
   - MONITOR
   - DEPLOY
+  - APPLY_PARALLEL
 
 crossIntegrationTargets:
   - KoreChain
