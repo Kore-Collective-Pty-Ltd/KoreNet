@@ -29,7 +29,9 @@ concurrency:
 jobs:
   helm-lint:
     name: Helm Lint (PR)
-    if: github.event_name == 'pull_request'
+    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
+    # while the org-level Actions billing block keeps `pull_request` triggers disabled (see `on:` above).
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -41,7 +43,9 @@ jobs:
           helm lint Infrastructure/helm/korenet-umbrella/charts/stripehook
 
   build-and-push:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
+    # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -88,7 +92,9 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
+    # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: build-and-push
     runs-on: ubuntu-latest
     environment: production
