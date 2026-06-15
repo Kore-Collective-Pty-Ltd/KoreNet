@@ -74,10 +74,13 @@ foreach ($ingressName in $sentinelIngresses) {
         nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
-kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 2>$null | Out-Null
+# Bridge mode: manual Endpoints to korenet release (no local enforce pod).
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
+if (kubectl get deployment korenet-sentinel-enforce -n $Namespace 2>$null) {
+    kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 | Out-Null
+}
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
 kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
