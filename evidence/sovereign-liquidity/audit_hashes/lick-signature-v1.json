@@ -1,0 +1,8 @@
+{
+  "signature": "eda043ee85593c8463d77d35ca170b2d5e304bcf26037443a1541be97ae2423d",
+  "algorithm": "HMAC-SHA256",
+  "timestamp": "2026-06-15T00:55:58.561158+00:00",
+  "manifestId": "sovereign-liquidity-manifest-v1",
+  "rootHash": "f30b7d100052d651264830fb19ee9db9642e3f8542d928ad8265f58f25dfc214",
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\audit-manifest-v1-028baee35f93.json"
+}
