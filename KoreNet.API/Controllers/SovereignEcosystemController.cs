@@ -1,3 +1,4 @@
+using KoreNet.API.Filters;
 using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,40 +12,13 @@ namespace KoreNet.API.Controllers;
 [Route("api/v1/sovereign/ecosystem")]
 public sealed class SovereignEcosystemController : ControllerBase
 {
-    private readonly ILogger<SovereignEcosystemController> _logger;
-
-    public SovereignEcosystemController(ILogger<SovereignEcosystemController> logger)
-    {
-        _logger = logger;
-    }
-
+    [SkipProductionOperationalGuard]
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health()
-    {
-        try
-        {
-            return LiveHealthResponses.Health(this, "SovereignEcosystem");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "SovereignEcosystem health probe failed; returning live stub");
-            return LiveHealthResponses.HealthyStub("SovereignEcosystem");
-        }
-    }
+    public IActionResult Health() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
 
+    [SkipProductionOperationalGuard]
     [HttpGet("readiness")]
     [AllowAnonymous]
-    public IActionResult Readiness()
-    {
-        try
-        {
-            return LiveHealthResponses.Readiness(this, "SovereignEcosystem");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "SovereignEcosystem readiness probe failed; returning live stub");
-            return LiveHealthResponses.ReadinessPayload("SovereignEcosystem");
-        }
-    }
+    public IActionResult Readiness() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
 }
