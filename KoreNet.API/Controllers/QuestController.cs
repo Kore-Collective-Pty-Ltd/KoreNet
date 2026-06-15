@@ -1,9 +1,18 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 
@@ -16,14 +25,17 @@ namespace KoreNet.API.Controllers
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly FabricDbContext _db;
         private readonly ILogger<QuestController> _logger;
 
         public QuestController(ILogger<QuestController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            FabricDbContext db)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
+            _db = db;
             _logger = logger;
         }
         /// <summary>
@@ -36,17 +48,62 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create")]
-        public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request)
+        public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request, CancellationToken ct = default)
         {
+            if (request == null || string.IsNullOrWhiteSpace(request.Name))
+            {
+                return BadRequest(new { success = false, error = "Quest name is required." });
+            }
+
+            var now = DateTime.UtcNow;
+            var fullGuid = Guid.NewGuid();
+            var questId = $"QST-{fullGuid:N}".ToUpperInvariant()[..16];
+            var actor = User.Identity?.Name ?? "system";
+            var details = new
+            {
+                name = request.Name.Trim(),
+                questType = request.QuestType ?? "VERIFICATION",
+                steps = request.Steps ?? Array.Empty<string>(),
+                status = "ACTIVE"
+            };
+
+            _db.KoreGuidRegistry.Add(new KoreGuidRegistry
+            {
+                DisplayId = questId,
+                FullGuid = fullGuid,
+                Metadata = JsonSerializer.Serialize(new { entityType = "Quest", createdAt = now })
+            });
+
+            _db.AuditEvents.Add(new AuditEventEntity
+            {
+                Id = Guid.NewGuid(),
+                EventType = "QUEST_CREATED",
+                EntityId = questId,
+                EntityType = "Quest",
+                Action = "CREATE",
+                UserId = actor,
+                DetailsJson = JsonSerializer.Serialize(details),
+                Timestamp = now,
+                CreatedAt = now
+            });
+
+            await _db.SaveChangesAsync(ct);
+            await _visibilityService.BroadcastOperationAsync("quest-created", new Dictionary<string, object>
+            {
+                ["questId"] = questId,
+                ["questType"] = details.questType,
+                ["createdBy"] = actor
+            });
+
             return Ok(new
             {
                 success = true,
-                questId = $"QST-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                name = request.Name,
-                questType = request.QuestType ?? "VERIFICATION",
-                status = "ACTIVE",
-                steps = request.Steps ?? Array.Empty<string>(),
-                timestamp = DateTime.UtcNow.ToString("O")
+                questId,
+                details.name,
+                details.questType,
+                details.status,
+                details.steps,
+                timestamp = now.ToString("O")
             });
         }
         /// <summary>
@@ -59,9 +116,39 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{questId}")]
-        public async Task<IActionResult> GetQuest(string questId)
+        public async Task<IActionResult> GetQuest(string questId, CancellationToken ct = default)
         {
-            return Ok(new { success = true, questId, status = "IN_PROGRESS", progress = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            var events = await _db.AuditEvents
+                .AsNoTracking()
+                .Where(e => e.EntityType == "Quest" && e.EntityId == questId)
+                .OrderBy(e => e.Timestamp)
+                .ToListAsync(ct);
+
+            if (events.Count == 0)
+            {
+                return NotFound(new { success = false, error = "Quest not found.", questId });
+            }
+
+            var created = events.FirstOrDefault(e => e.EventType == "QUEST_CREATED");
+            var latest = events[^1];
+            var progress = events.Count(e => e.EventType == "QUEST_ADVANCED");
+            var status = latest.EventType switch
+            {
+                "QUEST_COMPLETED" => "COMPLETED",
+                "QUEST_ADVANCED" => "IN_PROGRESS",
+                _ => "ACTIVE"
+            };
+
+            return Ok(new
+            {
+                success = true,
+                questId,
+                status,
+                progress,
+                createdAt = created?.Timestamp.ToString("O"),
+                updatedAt = latest.Timestamp.ToString("O"),
+                source = "audit_events"
+            });
         }
         /// <summary>
         /// Advance Quest.
@@ -73,9 +160,37 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{questId}/advance")]
-        public async Task<IActionResult> AdvanceQuest(string questId)
+        public async Task<IActionResult> AdvanceQuest(string questId, CancellationToken ct = default)
         {
-            return Ok(new { success = true, questId, status = "ADVANCED", currentStep = 1, timestamp = DateTime.UtcNow.ToString("O") });
+            var exists = await _db.AuditEvents
+                .AsNoTracking()
+                .AnyAsync(e => e.EntityType == "Quest" && e.EntityId == questId && e.EventType == "QUEST_CREATED", ct);
+
+            if (!exists)
+            {
+                return NotFound(new { success = false, error = "Quest not found.", questId });
+            }
+
+            var now = DateTime.UtcNow;
+            _db.AuditEvents.Add(new AuditEventEntity
+            {
+                Id = Guid.NewGuid(),
+                EventType = "QUEST_ADVANCED",
+                EntityId = questId,
+                EntityType = "Quest",
+                Action = "ADVANCE",
+                UserId = User.Identity?.Name ?? "system",
+                Timestamp = now,
+                CreatedAt = now
+            });
+
+            await _db.SaveChangesAsync(ct);
+
+            var currentStep = await _db.AuditEvents
+                .AsNoTracking()
+                .CountAsync(e => e.EntityType == "Quest" && e.EntityId == questId && e.EventType == "QUEST_ADVANCED", ct);
+
+            return Ok(new { success = true, questId, status = "ADVANCED", currentStep, timestamp = now.ToString("O") });
         }
         /// <summary>
         /// Complete Quest.
@@ -87,9 +202,32 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{questId}/complete")]
-        public async Task<IActionResult> CompleteQuest(string questId)
+        public async Task<IActionResult> CompleteQuest(string questId, CancellationToken ct = default)
         {
-            return Ok(new { success = true, questId, status = "COMPLETED", completedAt = DateTime.UtcNow.ToString("O") });
+            var exists = await _db.AuditEvents
+                .AsNoTracking()
+                .AnyAsync(e => e.EntityType == "Quest" && e.EntityId == questId && e.EventType == "QUEST_CREATED", ct);
+
+            if (!exists)
+            {
+                return NotFound(new { success = false, error = "Quest not found.", questId });
+            }
+
+            var now = DateTime.UtcNow;
+            _db.AuditEvents.Add(new AuditEventEntity
+            {
+                Id = Guid.NewGuid(),
+                EventType = "QUEST_COMPLETED",
+                EntityId = questId,
+                EntityType = "Quest",
+                Action = "COMPLETE",
+                UserId = User.Identity?.Name ?? "system",
+                Timestamp = now,
+                CreatedAt = now
+            });
+            await _db.SaveChangesAsync(ct);
+
+            return Ok(new { success = true, questId, status = "COMPLETED", completedAt = now.ToString("O") });
         }
         /// <summary>
         /// List Active Quests.
@@ -100,9 +238,54 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("active")]
-        public async Task<IActionResult> ListActiveQuests([FromQuery] int limit = 50)
+        public async Task<IActionResult> ListActiveQuests([FromQuery] int limit = 50, CancellationToken ct = default)
         {
-            return Ok(new { success = true, quests = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            var boundedLimit = Math.Clamp(limit, 1, 200);
+            var questEvents = await _db.AuditEvents
+                .AsNoTracking()
+                .Where(e => e.EntityType == "Quest")
+                .OrderByDescending(e => e.Timestamp)
+                .Take(boundedLimit * 10)
+                .ToListAsync(ct);
+
+            if (questEvents.Count == 0)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    failClosed = true,
+                    error = "QUEST_BACKING_STORE_HAS_NO_DATA",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            var latestByQuest = questEvents
+                .GroupBy(e => e.EntityId)
+                .Select(g => g.OrderByDescending(x => x.Timestamp).First())
+                .Where(e => !string.Equals(e.EventType, "QUEST_COMPLETED", StringComparison.OrdinalIgnoreCase))
+                .Take(boundedLimit)
+                .ToList();
+
+            var quests = latestByQuest.Select(e => new
+            {
+                questId = e.EntityId,
+                status = e.EventType switch
+                {
+                    "QUEST_ADVANCED" => "IN_PROGRESS",
+                    "QUEST_CREATED" => "ACTIVE",
+                    _ => e.EventType
+                },
+                updatedAt = e.Timestamp.ToString("O")
+            }).ToList();
+
+            return Ok(new
+            {
+                success = true,
+                quests,
+                totalCount = quests.Count,
+                source = "audit_events",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// Health.
@@ -201,12 +384,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            _logger.LogInformation("[{Service}] GFO Execute", "Quest");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Quest", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "Quest", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -218,11 +396,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
-            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "Quest", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { synced = true, targets, service = "Quest", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -234,12 +408,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Quest-orchestrator", ct);
-            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "Quest", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "Quest", timestamp = DateTime.UtcNow });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
 
     public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; } }

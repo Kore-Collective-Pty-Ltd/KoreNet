@@ -1,0 +1,98 @@
+{
+  "canonical_sha256": "ffc5183649031fea9060d92f80954af268aff89b8de7df7309f9d59898a3de04",
+  "evidence": {
+    "armingId": "PNR-GOLIVE-SL-20260615030802",
+    "checkpointId": "E7",
+    "commanderSignerId": "bm2026",
+    "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
+    "crossRefRunbook": "RB-PNR-GOLIVE-ARM-20260612",
+    "crossRefRunbookNote": "Production cluster arming uses RB-PNR-GOLIVE-ARM-20260612 with executionIntentObject and sovereign signer payload.",
+    "dryRun": false,
+    "fabricLickAttestation": {
+      "canonicalSha256": "3c753dde8b9bd071b7e77d7ac8b3751cb9ef52f5db356fb7cfb212a4929effa7",
+      "primaryLickHex": "5616a4fdb99e2f8f67ca91b003f99375c185c190c564432d34480cb0ff82aa5a",
+      "uvMode": "all",
+      "variantCount": "11",
+      "variants": [
+        "world-expert",
+        "primeval",
+        "grandmaster",
+        "military",
+        "celestial",
+        "omega",
+        "sovereign",
+        "quantum",
+        "audit",
+        "universal",
+        "supreme"
+      ]
+    },
+    "killSwitchArmed": false,
+    "liveArmAttempted": true,
+    "liveArmResult": {
+      "mode": "already_armed",
+      "preStatus": {
+        "allowed": true,
+        "already_armed": true,
+        "killSwitchArmed": false,
+        "rawStatus": {
+          "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
+          "armedBy": "Bryan Maiden",
+          "authoritativeTopics": [
+            "pnr.ingested",
+            "pnr.classified",
+            "pnr.ticket.created",
+            "pnr.acknowledged",
+            "pnr.assigned",
+            "pnr.approval.requested",
+            "pnr.approval.approved",
+            "pnr.approval.rejected",
+            "pnr.executed",
+            "pnr.verified",
+            "pnr.audit.complete",
+            "pnr.sla.warning",
+            "pnr.sla.breached",
+            "pnr.policy.violation",
+            "pnr.go_live.armed",
+            "pnr.go_live.revoked",
+            "pnr.kill.armed",
+            "pnr.kill.revoked",
+            "pnr.day1.attested",
+            "pnr.ready",
+            "pnr.not.ready"
+          ],
+          "killSwitchArmed": false,
+          "killSwitchArmedAtUtc": null,
+          "state": 1
+        },
+        "reachable": true,
+        "state": 1
+      }
+    },
+    "multisigTxRef": "PNR-GOLIVE-SL-20260615030802",
+    "note": "pnrArmed=true attests PNR GO-LIVE Armed for runbook gate 8. spendableArmed=false by design until all SPENDABLE 9.2 gates PASS.",
+    "phase": "phase5-pnr-arming",
+    "pnrAligned": true,
+    "pnrArmed": true,
+    "pnrState": 1,
+    "policyVersion": "1.0.0",
+    "quorumNote": "multisig roster SEALED + quorum LICK present",
+    "quorumSealRef": "signatures/quorum-seal-v1.json",
+    "quorumState": "SEALED",
+    "rosterRef": "signatures/multisig-roster-v1.json",
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "sovereignStack": {
+      "modules": [
+        "PNR",
+        "KoreOps.PNR.Module",
+        "Common.Fabric"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "spendableArmed": false,
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T03:08:02Z",
+    "treasurerSignerId": "gv2026"
+  },
+  "lick_signature_hex": "564faea7d3dbab718cd799bc76059ad6db98d870d7c6858cfe43df11d221a332"
+}
