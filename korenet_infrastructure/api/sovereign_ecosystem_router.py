@@ -49,6 +49,12 @@ class EcosystemValidateRequest(BaseModel):
     correlationId: Optional[str] = Field(default=None, alias="correlation_id")
 
 
+class EcosystemApplyParallelRequest(BaseModel):
+    parallel: int = Field(default=40, ge=1, le=128)
+    repeat: int = Field(default=5, ge=1, le=20)
+    correlationId: Optional[str] = Field(default=None, alias="correlation_id")
+
+
 @sovereign_ecosystem_router.get("/health")
 async def sovereign_ecosystem_health(
     correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
@@ -163,3 +169,18 @@ async def sovereign_control_planes() -> Dict[str, Any]:
     planes = probe_control_planes()
     live = sum(1 for p in planes if p.get("healthy"))
     return {"total": len(planes), "live": live, "controlPlanes": planes}
+
+
+@sovereign_ecosystem_router.post("/apply-parallel")
+async def sovereign_apply_parallel(
+    body: EcosystemApplyParallelRequest = Body(default_factory=EcosystemApplyParallelRequest),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.ecosystem_parallel_apply import (
+        apply_parallel_ecosystem,
+    )
+
+    return apply_parallel_ecosystem(
+        correlation_id=body.correlationId,
+        parallel=body.parallel,
+        repeat=body.repeat,
+    )
