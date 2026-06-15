@@ -62,7 +62,6 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -1203,7 +1202,10 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.IVerifyService, KoreNet.API.Services.VerifyService>();
             builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
+    })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
