@@ -2466,6 +2466,8 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bofa_treasury_journal_router import (
         router as bofa_treasury_journal_router,
     )
@@ -2491,6 +2493,8 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(sovereign_ecosystem_router)
+    app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
     # Per-route auth via _auth_deps(); health must stay public for probes/CI.

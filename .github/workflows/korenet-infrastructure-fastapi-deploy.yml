@@ -13,6 +13,9 @@ on:
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
+      - 'tests/test_sovereign_ecosystem_orchestrator.py'
+      - 'config/fleet/sovereign-ecosystem-registry.yaml'
+      - 'config/vaults/vault-ecosystem-registry.yaml'
       - 'KoreNet.API/Program.cs'
       - '.github/workflows/korenet-infrastructure-fastapi-deploy.yml'
   workflow_dispatch:
