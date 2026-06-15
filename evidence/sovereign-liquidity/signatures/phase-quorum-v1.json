@@ -1,5 +1,5 @@
 {
-  "status": "TEMPLATE",
+  "status": "SEALED",
   "policyVersion": "1.0.0",
   "source": "docs/treasury/sovereign-liquidity/APPROVAL_PLAYBOOK.md section 3",
   "globalQuorum": "2-of-3",
@@ -53,7 +53,7 @@
       ],
       "artifacts": [
         "multisig-roster-v1.json",
-        "key-ceremony-log"
+        "key-ceremony-log-v1.json"
       ]
     },
     "E7": {
@@ -65,5 +65,11 @@
         "go-live-arming-v1.json"
       ]
     }
-  }
+  },
+  "quorumState": "SEALED",
+  "finalizedAt": "2026-06-15T01:15:10Z",
+  "correlationId": "sl-quorum-finalize-20260615",
+  "approvalCount": 39,
+  "sealedAt": "2026-06-15T01:15:10Z",
+  "lickSignatureHex": "8bdfaeb541989e28044bb79be2483425471aa131638de3e118f06817d2fd928e"
 }

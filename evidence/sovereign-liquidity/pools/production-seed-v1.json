@@ -3,8 +3,8 @@
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-liquidity-production-deploy-v1",
   "phase": "phase5-pool-seed",
-  "correlationId": "sl-prod-deploy-20260615-4c697336",
-  "timestamp": "2026-06-15T00:55:58Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
+  "timestamp": "2026-06-15T01:16:58Z",
   "executeMode": false,
   "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "liquidityFactory": "PrivateKoreLiquidityFactory",
@@ -31,6 +31,6 @@
     }
   ],
   "note": "On-chain seed requires execute=true; dry-run seals attestation only",
-  "lickSignatureHex": "aa148fd64815f14b4e5f5b5ef6fe42aaa7ee6f9149b88ef9d5ae11912f1b0eda",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-pool-seed-v1-7850ebb8fb49.json"
+  "lickSignatureHex": "cc8682824499c685db3b493798d6a3b22c8cfd1fa9265826f1cf3a6f797494d8",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-pool-seed-v1-e782772a47ad.json"
 }

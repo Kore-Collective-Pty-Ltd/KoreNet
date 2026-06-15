@@ -3,16 +3,16 @@
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-liquidity-production-deploy-v1",
   "phase": "phase5-pnr-arming",
-  "correlationId": "sl-prod-deploy-20260615-4c697336",
-  "timestamp": "2026-06-15T00:55:58Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
+  "timestamp": "2026-06-15T01:16:58Z",
   "checkpointId": "E7",
-  "armingId": "PNR-GOLIVE-SL-20260615005558",
+  "armingId": "PNR-GOLIVE-SL-20260615011658",
   "pnrState": "Armed",
   "pnrArmed": true,
   "spendableArmed": false,
   "pnrAligned": true,
   "killSwitchArmed": false,
-  "multisigTxRef": "PNR-GOLIVE-SL-20260615005558",
+  "multisigTxRef": "PNR-GOLIVE-SL-20260615011658",
   "commanderSignerId": "bm2026",
   "treasurerSignerId": "gv2026",
   "quorumState": "SEALED",
@@ -25,9 +25,22 @@
   "crossRefRunbook": "RB-PNR-GOLIVE-ARM-20260612",
   "crossRefRunbookNote": "Production cluster arming uses RB-PNR-GOLIVE-ARM-20260612 with executionIntentObject and sovereign signer payload.",
   "fabricLickAttestation": {
-    "canonicalSha256": "5d11db78f906bf019b95caf0dd8718a893f75ad78621cb3cdb31b8eff1ef01e8",
-    "primaryLickHex": "31c0c8c30bd1765f695c4c95b8e179d6e06ed6603b0b958ca6ec20b2371aecc1",
+    "canonicalSha256": "62a1d59568ba78241c4c65874fa9af7e620274c5b2fafcf7262d9a23ee01ff67",
+    "primaryLickHex": "e8a973b2a1ec07526796c6e3aac909bbad188b7ee5fee6bd45b07e4bd415e63b",
     "variantCount": "11",
+    "variants": [
+      "world-expert",
+      "primeval",
+      "grandmaster",
+      "military",
+      "celestial",
+      "omega",
+      "sovereign",
+      "quantum",
+      "audit",
+      "universal",
+      "supreme"
+    ],
     "uvMode": "all"
   },
   "note": "pnrArmed=true attests PNR GO-LIVE Armed for runbook gate 8. spendableArmed=false by design until all SPENDABLE 9.2 gates PASS.",
@@ -39,6 +52,6 @@
       "Common.Fabric"
     ]
   },
-  "lickSignatureHex": "af9568dc3ac105ecf4ce03ec2a789e5fc9e53c9ea3071e760e62e001a7dfaf15",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\signatures-go-live-arming-v1-1e524e62b037.json"
+  "lickSignatureHex": "b3cd2b4fd2881679fe9254b0619bf0b79b367dfc1d3feb84107def03c40ec898",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\signatures-go-live-arming-v1-eeacd31c296a.json"
 }
