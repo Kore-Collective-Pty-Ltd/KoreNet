@@ -200,11 +200,43 @@ jobs:
             exit 1
           fi
 
+      - name: Sync default-namespace FastAPI bridge endpoints
+        run: |
+          set -euo pipefail
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
+          mapfile -t POD_IPS < <(kubectl get pods -n korenet -l app=korenet-infrastructure-fastapi \
+            -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.status.podIP}{"\n"}{end}' | sed '/^$/d')
+          if [ "${#POD_IPS[@]}" -eq 0 ]; then
+            echo "No running FastAPI pods in korenet namespace for bridge sync"
+            exit 1
+          fi
+          BRIDGE_FILE="$(mktemp)"
+          {
+            echo "apiVersion: v1"
+            echo "kind: Endpoints"
+            echo "metadata:"
+            echo "  name: korenet-infrastructure-fastapi"
+            echo "  namespace: default"
+            echo "  labels:"
+            echo "    app: korenet-infrastructure-fastapi"
+            echo "    korenet.cloud/bridge: korenet-namespace"
+            echo "subsets:"
+            echo "  - addresses:"
+            for ip in "${POD_IPS[@]}"; do
+              echo "      - ip: ${ip}"
+            done
+            echo "    ports:"
+            echo "      - name: http"
+            echo "        port: 8000"
+            echo "        protocol: TCP"
+          } > "${BRIDGE_FILE}"
+          kubectl apply -f "${BRIDGE_FILE}"
+          rm -f "${BRIDGE_FILE}"
+          echo "Bridged ${#POD_IPS[@]} FastAPI pod(s) into default namespace"
+
       - name: Apply bank-doc FastAPI ingress routes
         run: |
           set -euo pipefail
-          kubectl delete svc korenet-infrastructure-fastapi -n default --ignore-not-found
-          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
           kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/api-visibility-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml
