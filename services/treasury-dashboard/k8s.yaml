@@ -62,10 +62,10 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
-            - name: AUTH_REQUIRE_M365_DOMAIN
-              value: "korenet.cloud"
-            - name: AUTH_BYPASS_PATHS
-              value: "/health,/metrics,/auth,/static"
+            # Shared Flask portal session secret. All replicas MUST sign the
+            # session cookie with the same key so the OAuth `auth_state`
+            # round-trip survives load-balanced delivery. korenet_auth.py
+            # now fails closed if this is unset (PR #4892).
             - name: AUTH_SESSION_SECRET
               valueFrom:
                 secretKeyRef:
@@ -76,26 +76,6 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
-            - name: KORENET_SERVICE_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: KORENET_SERVICE_SECRET
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_TENANT_ID
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_CLIENT_ID
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-portal-auth
-                  key: AZURE_CLIENT_SECRET
           resources:
             requests:
               memory: "128Mi"
