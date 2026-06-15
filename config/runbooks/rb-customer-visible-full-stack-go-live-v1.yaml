@@ -1,0 +1,131 @@
+# Customer-visible full-stack production go-live — RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
+# Fail-closed. No live customer-layer mutation without --execute + exact confirmation phrase.
+# Wires Omega777, Omega Ultra, Godmode, LIFE, Eternal, Genesis, Supreme Satoshi,
+# Apex Sovereign Quantum Global Audit, PNR, settlement?GL?M1?portal visibility.
+
+runbookId: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
+title: Customer Visible Full-Stack Production Go-Live
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
+
+sovereignProfile: >-
+  omega777 omega ultra godmode eternal life genesis supreme satoshi
+  apex sovereign quantum global audit
+
+m1TokenPolicy:
+  customerVisibleSupply: M1_LEDGER
+  settlementSource: NOSTRO_GL_TRUTH
+  chainAnchor: ULL_COIN_ATTESTATION_ONLY
+  rule: >-
+    Settlement posts treasury/GL settled truth. Customer SPENDABLE layer receives
+    M1 credits adjusted by beneficiary bank reconciliation. On-chain coin/token mint
+    does NOT substitute for M1 on fiat payroll corridors; chain anchoring is audit-only
+    unless the corridor explicitly requires bridge settlement tokens.
+
+phases:
+  phase0:
+    name: PNR preflight + LIFE ladder (L/I/F/E)
+    script: Scripts/probe_life_ladder_phase0.py
+    requires:
+      - pnr_state_armed
+      - pnr_kill_switch_clear
+  phase1:
+    name: Sovereign stack protocol attestation
+    protocols:
+      - Omega777
+      - OmegaUltra
+      - Godmode
+      - Life
+      - Eternal
+      - Genesis
+      - SupremeSatoshi
+      - ApexSovereignQuantumGlobalAudit
+  phase2:
+    name: Settlement finality verification
+    sources:
+      - korenet_portal/visibility_settlements.json
+      - artifacts/emergency_payroll/last-run.json
+  phase3:
+    name: Beneficiary bank reconciliation (M1 adjustment)
+    module: korenet_infrastructure.sovereign.beneficiary_bank_reconciliation
+    creditsRegistry: config/portal/beneficiary_bank_credits.json
+  phase4:
+    name: General ledger posting gate
+    endpoints:
+      - POST /api/ledger/post
+      - POST /api/posting/apply
+    note: Attestation-only in dry-run; live posts require vault mapping
+  phase5:
+    name: Customer layer promotion (APO SPENDABLE)
+    endpoints:
+      - POST /api/v1/visibility/global-lift-blanket
+      - POST /api/v1/visibility/promote-portal
+      - POST /api/v1/client-apps/update
+    apoPipeline: VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE
+  phase6:
+    name: Portal/app/web/bank visibility registry refresh
+    artifacts:
+      - korenet_portal/visibility_settlements.json
+      - config/portal/visibility_settlements.json
+    k8s:
+      configMap: portal-visibility-settlements
+  phase7:
+    name: M1 vs coin/token policy seal + ULL anchor attestation
+  phase8:
+    name: Post-go-live verification
+    endpoints:
+      - GET /api/v1/settlements
+      - GET /api/v1/pnr/go-live/status
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/customer-visible-go-live
+  KORENET_API_BASE: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  VISIBILITY_SETTLEMENTS_PATH: korenet_portal/visibility_settlements.json
+  BENEFICIARY_BANK_CREDITS_PATH: config/portal/beneficiary_bank_credits.json
+  EMERGENCY_PAYROLL_RUNBOOK_ID: EPR-RB-20260607211128-BCB3D24B
+  auditTopic: korenet-infrastructure-errors
+
+relatedRunbooks:
+  - id: RB-PNR-GOLIVE-ARM-20260612
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612"
+    purpose: Live cluster PNR arming via POST /api/v1/pnr/go-live/arm
+  - id: RB-KORENET-GO-LIVE-PROD-001
+    purpose: KORS 16-section production go-live pipeline (orthogonal)
+  - id: sovereign-liquidity-production-deploy-v1
+    purpose: Multi-chain liquidity + SPENDABLE gate closure (orthogonal)
+
+signatories:
+  - Commander
+  - Treasurer
+  - Operator
+  - The Scribe
+
+scriptPath: Scripts/execute_customer_visible_full_stack_go_live_v1.py
+
+parameters:
+  dryRun:
+    type: boolean
+    default: true
+  phase0Only:
+    type: boolean
+    default: false
+  skipPnrCheck:
+    type: boolean
+    default: false
+  promoteEmergencyPayroll:
+    type: boolean
+    default: true
+  refreshPortalConfigMap:
+    type: boolean
+    default: false
+    description: When true with execute, kubectl recreate portal-visibility-settlements ConfigMap
+  postClientApps:
+    type: boolean
+    default: false
+    description: Per-settlement client-apps/update (requires vault account mapping)
+  m1SupplyMode:
+    type: string
+    enum: [M1_LEDGER, COIN_BRIDGE, M1_PLUS_ULL_ANCHOR]
+    default: M1_LEDGER
