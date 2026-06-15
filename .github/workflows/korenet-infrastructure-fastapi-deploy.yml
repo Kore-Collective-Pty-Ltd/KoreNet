@@ -10,9 +10,11 @@ on:
       - 'korenet_mtls_config.py'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi.yaml'
       - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml'
+      - 'Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml'
       - 'Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
       - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
       - 'config/api/unified-api-rollout.yaml'
@@ -217,6 +219,8 @@ jobs:
       - name: Apply bank-doc FastAPI ingress routes
         run: |
           set -euo pipefail
+          kubectl delete svc korenet-infrastructure-fastapi -n default --ignore-not-found
+          kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-bridge.yaml
           kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
@@ -246,13 +250,35 @@ jobs:
         run: |
           set -euo pipefail
           HDR=(-H "X-KoreNet-Sovereign-Override: 1" -H "Content-Type: application/json")
-          for ROUTE_PATH in /api/onboard/health /api/onboard/enhanced/health /api/open-banking/health; do
-            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
-            echo "${ROUTE_PATH} -> ${CODE}"
-            if [ "${CODE}" != "200" ]; then
-              cat /tmp/body.json || true
+          PROBE_PATHS=(
+            /api/onboard/health
+            /api/onboard/enhanced/health
+            /api/open-banking/health
+            /api/bank-documentation/health
+            /api/bankconnector/health
+            /api/payments/v1/health
+            /api/v1/sovereign/ecosystem/health
+            /api/v1/vault-ecosystem/health
+            /api/v1/sovereign/stack/health
+          )
+          for attempt in 1 2 3 4 5; do
+            echo "Probe attempt ${attempt}/5"
+            FAILED=0
+            for ROUTE_PATH in "${PROBE_PATHS[@]}"; do
+              CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+              echo "${ROUTE_PATH} -> ${CODE}"
+              if [ "${CODE}" != "200" ]; then
+                cat /tmp/body.json || true
+                FAILED=1
+              fi
+            done
+            if [ "${FAILED}" -eq 0 ]; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
               exit 1
             fi
+            sleep 15
           done
           CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' -X POST "https://api.korenet.cloud/api/onboard" \
             "${HDR[@]}" \
@@ -262,25 +288,4 @@ jobs:
             cat /tmp/body.json || true
             exit 1
           fi
-          echo "Bank onboarding compat routes are live on api.korenet.cloud"
-          for ROUTE_PATH in /api/bank-documentation/health /api/bankconnector/health /api/payments/v1/health; do
-            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
-            echo "${ROUTE_PATH} -> ${CODE}"
-            if [ "${CODE}" != "200" ]; then
-              cat /tmp/body.json || true
-              exit 1
-            fi
-          done
-          echo "Bank documentation and connector health routes are live"
-          for ROUTE_PATH in \
-            /api/v1/sovereign/ecosystem/health \
-            /api/v1/vault-ecosystem/health \
-            /api/v1/sovereign/stack/health; do
-            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
-            echo "${ROUTE_PATH} -> ${CODE}"
-            if [ "${CODE}" != "200" ]; then
-              cat /tmp/body.json || true
-              exit 1
-            fi
-          done
-          echo "Sovereign and vault ecosystem health routes are live on FastAPI"
+          echo "Bank onboarding, ecosystem, and compat health routes are live on api.korenet.cloud"
