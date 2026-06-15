@@ -1,4 +1,4 @@
-replicaCount: 1
+replicaCount: 2
 zeroTrust:
   enabled: false
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
@@ -11,7 +11,7 @@ swiftGpi:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: rma-20260612-sovereign
+  tag: deploy-20260613-prime-infinity
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -181,9 +181,13 @@ resources:
   requests:
     cpu: 500m
     memory: 512Mi
+# No HPA template ships with this chart, so autoscaling.enabled must stay false
+# for replicaCount to be honored. The zero-trust validate endpoint is the
+# external-auth backend for every gated fleet ingress, so it runs 2 replicas to
+# stay available across pod restarts / node drains and avoid fleet-wide 500s.
 autoscaling:
-  enabled: true
-  minReplicas: 1
+  enabled: false
+  minReplicas: 2
   maxReplicas: 2
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
@@ -198,10 +202,27 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: KORENET_FASTAPI_UPSTREAM
+    value: http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
+  - name: SENTINEL_BEARER
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-BEARER
+  - name: SENTINEL_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-SHARED-KEY
+  - name: SentinelServices__Bearer
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: SENTINEL-BEARER
   - name: Fleet__ExpectedAgentCount
     value: '43'
   - name: Fleet__HeartbeatStaleSeconds

@@ -28,6 +28,15 @@
     { "id": "LIFE", "category": "orchestration", "clusterHost": "life-orchestrator.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["lick"], "capabilities": ["lane-orchestration", "settlement-lanes"] },
     { "id": "KoreOrchestrator", "category": "orchestration", "clusterHost": "koreorchestrator.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["m365", "lick"], "capabilities": ["omega-orchestration", "omniversal-integration"] },
     { "id": "OmniView", "category": "monitoring", "clusterHost": "omniview.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["m365"], "capabilities": ["omnivision", "telemetry-ingestion"] },
-    { "id": "Symbolic", "category": "reasoning", "clusterHost": "symbolic-reasoning.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["passport", "lick"], "capabilities": ["symbolic-reasoning", "knowledge-graph"] }
+    { "id": "Symbolic", "category": "reasoning", "clusterHost": "symbolic-reasoning.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["passport", "lick"], "capabilities": ["symbolic-reasoning", "knowledge-graph"] },
+    { "id": "Quest", "category": "orchestration", "clusterHost": "quest.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["m365", "lick"], "capabilities": ["quest-campaigns", "decision-log", "eventhub-bridge"] },
+    { "id": "WorldExpert", "category": "reasoning", "clusterHost": "world-expert.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["passport", "lick"], "capabilities": ["world-expert", "advanced-master"] },
+    { "id": "ApexSovereign", "category": "sovereign", "clusterHost": "apex-sovereign.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["m365", "lick", "passport"], "capabilities": ["apex-sovereign", "omega-ultra"] },
+    { "id": "Mass", "category": "fleet", "clusterHost": "mass.korenet.svc", "port": 80, "healthPath": "/health", "auth": ["m365"], "capabilities": ["mass-orchestration", "teams-broadcast"] },
+    { "id": "MCPControlPlane", "category": "control-plane", "externalUrl": "https://mcp-control-plane.korenet.cloud", "healthPath": "/health", "auth": ["lick", "mtls"], "capabilities": ["mcp", "tool-routing"] },
+    { "id": "MicrosoftGraph", "category": "control-plane", "externalUrl": "https://mcp-graph.korenet.cloud", "healthPath": "/health", "auth": ["m365"], "capabilities": ["graph", "teams-messages"] },
+    { "id": "ServiceBus", "category": "control-plane", "externalUrl": "https://mcp-eventbus.korenet.cloud", "healthPath": "/health", "auth": ["lick"], "capabilities": ["service-bus", "event-hub"] },
+    { "id": "Fabric", "category": "control-plane", "externalUrl": "https://mcp-fabric-proxy.korenet.cloud", "healthPath": "/health", "auth": ["m365"], "capabilities": ["fabric", "lakehouse"] },
+    { "id": "TeamsBots", "category": "control-plane", "externalUrl": "https://msteams.korenet.cloud", "healthPath": "/health", "auth": ["m365"], "capabilities": ["teams-bots", "copilot-agents"] }
   ]
 }

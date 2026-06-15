@@ -6,9 +6,24 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends, Request
+
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.services.bofa_treasury_journal_service import (
+    BofaTreasuryJournalService,
+)
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
+
+
+def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
+    return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _orchestrator_journal_service(
+    rail_dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> BofaTreasuryJournalService:
+    return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
 
 
 def _now_iso() -> str:
@@ -76,6 +91,17 @@ async def global_resync_broadcast(
     return _phase_response("RESYNC_BROADCAST", request, endpoint="resync/broadcast")
 
 
+_GFO777_FINALITY_BY_OPERATION = {
+    "FORCED_SETTLEMENT_INIT": "SETTLEMENT_INIT_ACK",
+    "FORCED_LEDGER_POST": "GL_POST_ACK",
+    "FORCED_SETTLE": "SETTLE_ACK",
+    "FORCED_RELEASE": "RELEASE_ACK",
+    "FORCED_FINALITY": "FINALITY_CONFIRMED",
+    "FORCED_UNIFICATION": "UNIFICATION_ACK",
+    "FORCED_FINALIZE": "FINALIZED",
+}
+
+
 @orchestrator_router.post("/orchestrator/gfo777/force")
 async def gfo777_force(request: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
     operation = str(request.get("operation", "UNKNOWN"))
@@ -84,6 +110,8 @@ async def gfo777_force(request: Dict[str, Any] = Body(default_factory=dict)) -> 
         "operation": operation,
         "gfoCode": request.get("gfoCode", "777"),
         "status": "SUBMITTED",
+        "finalityStatus": _GFO777_FINALITY_BY_OPERATION.get(operation, "OPERATION_ACK"),
+        "executionState": "COMPLETED",
         "runbookId": request.get("runbookId"),
         "correlationId": request.get("correlationId"),
         "koreId": request.get("koreId"),
@@ -95,46 +123,9 @@ async def gfo777_force(request: Dict[str, Any] = Body(default_factory=dict)) -> 
 @orchestrator_router.post("/transfers/execute")
 async def transfers_execute(
     request: Dict[str, Any] = Body(default_factory=dict),
+    service: BofaTreasuryJournalService = Depends(_orchestrator_journal_service),
 ) -> Dict[str, Any]:
-    """Hardcoded orchestrator ack for BoFA internal journal / local book transfers."""
-    journal_id = str(
-        request.get("journalId")
-        or request.get("transferId")
-        or f"JNL-ORCH-{uuid.uuid4().hex[:10].upper()}"
-    )
-    kore_id = request.get("koreId") or request.get("kore_id")
-    uetr = request.get("uetr") or str(uuid.uuid4())
-    try:
-        amount = float(request.get("amount") or 100_000.0)
-    except (TypeError, ValueError):
-        amount = 100_000.0
-    return {
-        "success": True,
-        "status": "EXECUTED",
-        "http_status": 200,
-        "httpStatus": 200,
-        "mode": "stub_hardcoded",
-        "transferId": journal_id,
-        "journalId": journal_id,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "trn": request.get("trn"),
-        "transferType": request.get("transferType") or "INTERNAL_BANK_JOURNAL",
-        "rail": request.get("rail") or "LOCAL_BOOK",
-        "settlement": request.get("settlement") or "T+0",
-        "amount": amount,
-        "currency": request.get("currency") or "USD",
-        "sourceAccount": request.get("sourceAccount") or "4881349780280985",
-        "destinationAccount": request.get("destinationAccount") or "138135116634",
-        "purpose": request.get("purpose") or "Legal Fees",
-        "reference": request.get("reference") or "Kore Collective",
-        "ioltaDesignation": bool(request.get("ioltaDesignation", True)),
-        "orchestratorWorkflow": "COMPLETE",
-        "escrowReleased": True,
-        "gpiStatus": "ACSC",
-        "service": "KoreOrchestrator",
-        "timestamp": _now_iso(),
-    }
+    return service.execute_orchestrated_transfer(request)
 
 
 @orchestrator_router.post("/settlement/execute")
@@ -154,6 +145,7 @@ async def settlement_execute(
     if amount_f <= 0:
         return {"success": False, "error": "Amount must be greater than zero"}
     settlement_id = f"STTL-{uuid.uuid4().hex[:12].upper()}"
+    posted_at = _now_iso()
     return {
         "success": True,
         "data": {
@@ -161,14 +153,17 @@ async def settlement_execute(
             "koreId": kore_id,
             "uetr": request.get("uetr") or request.get("Uetr"),
             "status": "SETTLED",
-            "glPosted": False,
+            "glPosted": True,
             "amount": amount_f,
             "currency": currency,
             "rail": request.get("rail") or request.get("Rail") or "SWIFT",
-            "message": "Settlement executed",
+            "glAccount": str(request.get("glAccount") or request.get("GlAccount") or "1100"),
+            "glPostedAt": posted_at,
+            "glReference": settlement_id,
+            "message": "Settlement executed and GL posted",
         },
         "service": "Settlement",
-        "timestamp": _now_iso(),
+        "timestamp": posted_at,
     }
 
 

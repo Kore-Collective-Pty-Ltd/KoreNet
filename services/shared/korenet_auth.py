@@ -31,8 +31,11 @@ Configuration (environment variables):
                               single-replica dev environments only.
   AUTH_BYPASS_PATHS           Comma-separated path prefixes that skip auth
                                (default: /health,/metrics,/auth,/static)
-  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
+  AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud") and
+                               AUTH_ALLOW_ALL_M365_USERS=false, only allow users
                                whose UPN ends in that domain
+  AUTH_ALLOW_ALL_M365_USERS   Defaults true: any valid M365/Entra user in the
+                               configured tenant can access the portal.
   AUTH_SUPERADMIN_EMAILS       Comma-separated M365 UPNs granted admin,
                                superadmin, and portal_admin roles.
   AUTH_SUPERADMIN_EXTRA_EMAILS Additional UPNs appended to the built-in
@@ -111,11 +114,25 @@ def _superadmin_emails_from_env() -> set[str]:
     )
 
 
-def _grant_superadmin_roles(email: str, roles: list) -> list:
+def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
+    if m365:
+        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     em = email.lower()
     if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     return roles
+
+
+def _env_first(*names: str) -> str:
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 _DEFAULT_BYPASS = {
@@ -446,12 +463,33 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     """
 
     # ── Config ────────────────────────────────────────────────────────────────
-    tenant_id = os.environ.get("AZURE_TENANT_ID", "")
-    client_id = os.environ.get("AZURE_CLIENT_ID", "")
-    client_secret = os.environ.get("AZURE_CLIENT_SECRET", "")
+    tenant_id = _env_first(
+        "AZURE_TENANT_ID",
+        "AzureAd__TenantId",
+        "MicrosoftGraph__TenantId",
+        "GRAPH_TENANT_ID",
+        "M365_TENANT_ID",
+    )
+    client_id = _env_first(
+        "AZURE_CLIENT_ID",
+        "AzureAd__ClientId",
+        "MicrosoftGraph__ClientId",
+        "GRAPH_CLIENT_ID",
+        "M365_CLIENT_ID",
+    )
+    client_secret = _env_first(
+        "AZURE_CLIENT_SECRET",
+        "AzureAd__ClientSecret",
+        "MicrosoftGraph__ClientSecret",
+        "GRAPH_CLIENT_SECRET",
+        "M365_CLIENT_SECRET",
+    )
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
-    required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
+    required_domain = (
+        "" if allow_all_m365_users else os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    )
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
     # service. Falling back to a per-pod random value silently breaks
@@ -512,7 +550,11 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "preferred_username", claims.get("email", claims.get("upn", ""))
         )
         roles = sorted(
-            set(_grant_superadmin_roles(email, list(claims.get("roles", []))))
+            set(
+                _grant_superadmin_roles(
+                    email, list(claims.get("roles", [])), m365=True
+                )
+            )
             | set(_M365_USER_ROLES)
         )
         return {
@@ -533,7 +575,8 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         roles = list(claims.get("roles", []))
         if method == "aad_jwt":
             roles = sorted(
-                set(_grant_superadmin_roles(email, roles)) | set(_M365_USER_ROLES)
+                set(_grant_superadmin_roles(email, roles, m365=True))
+                | set(_M365_USER_ROLES)
             )
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
@@ -769,6 +812,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 "m365_configured": bool(tenant_id and client_id and client_secret),
                 "jwt_configured": bool(jwt_secret),
                 "service_key_configured": bool(service_key),
+                "allow_all_m365_users": allow_all_m365_users,
                 "required_domain": required_domain or None,
                 "tenant_id": tenant_id or None,
             }

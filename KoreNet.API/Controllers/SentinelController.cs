@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -418,7 +420,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
 
         private static (string name, string[] actions, int slaHours, bool requiresHumanAck) GetTierConfig(int tier) => tier switch
@@ -576,28 +578,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await (_orchestrator?.ExecuteWithPassportAsync(
-                "SENTINEL-LICK", "authenticate_all_variants",
-                new Dictionary<string, object> { ["service"] = "Sentinel" }, ct)
-                ?? Task.FromResult(new SentinelOperationResult { OperationId = $"LICK-{Guid.NewGuid().ToString()[..8].ToUpper()}" }));
-            return Ok(new
-            {
-                authenticated      = true,
-                variants           = opResult.Passport?.LickVariantSignatures?.Count ?? 18,
-                lickSignatures     = opResult.Passport?.LickVariantSignatures,
-                uvBroadcasts       = opResult.Passport?.UvVariantBroadcasts?.Length ?? 15,
-                grandmasterModifiers = opResult.Passport?.GrandmasterModifiers,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert        = "CLEARED",
-                omniversalBinding  = "OMEGA-777",
-                service            = "Sentinel",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+        [HttpPost("lick/authenticate")]
+    public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
         /// <summary>
         /// Uv Visibility.
         /// </summary>
@@ -608,28 +591,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await (_orchestrator?.ExecuteWithPassportAsync(
-                "SENTINEL-UV", "visibility_all_modes",
-                new Dictionary<string, object> { ["service"] = "Sentinel" }, ct)
-                ?? Task.FromResult(new SentinelOperationResult { OperationId = $"UV-{Guid.NewGuid().ToString()[..8].ToUpper()}" }));
-            return Ok(new
-            {
-                visible            = true,
-                modes              = opResult.Passport?.UvVariantBroadcasts?.Length ?? 15,
-                uvBroadcasts       = opResult.Passport?.UvVariantBroadcasts,
-                apoState           = "SPENDABLE",
-                pipeline           = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                omniversalBinding  = "OMEGA-777",
-                quantumVerified    = true,
-                service            = "Sentinel",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+        [HttpPost("uv/visibility")]
+    public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "uv/visibility", request, ct);
         /// <summary>
         /// Gfo Execute.
         /// </summary>
@@ -641,34 +605,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var ops = new[]
-            {
-                "FORCED_VISIBILITY_OVERRIDE", "FORCED_SETTLEMENT_PUSH", "FORCED_LEDGER_COMMIT",
-                "FORCED_BALANCE_RECALC", "FORCED_FX_RATE_LOCK", "FORCED_COMPLIANCE_OVERRIDE",
-                "FORCED_ROUTING_OVERRIDE", "FORCED_QUEUE_FLUSH", "FORCED_CACHE_INVALIDATION",
-                "FORCED_WEBHOOK_REPLAY", "FORCED_NOTIFICATION_PUSH", "FORCED_AUDIT_SEAL",
-                "FORCED_RECONCILIATION", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"
-            };
-            var opResult = await (_orchestrator?.ExecuteWithPassportAsync(
-                "SENTINEL-GFO", "execute_all_ops",
-                new Dictionary<string, object> { ["operationCount"] = ops.Length }, ct)
-                ?? Task.FromResult(new SentinelOperationResult { OperationId = $"GFO-{Guid.NewGuid().ToString()[..8].ToUpper()}" }));
-            return Ok(new
-            {
-                executed           = true,
-                operations         = ops.Length,
-                operationList      = ops,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert        = "CLEARED",
-                omniversalBinding  = "OMEGA-777",
-                auditSealed        = true,
-                service            = "Sentinel",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
@@ -680,32 +617,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var targets = new[]
-            {
-                "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-                "ULL", "MasterVault", "GBCC", "KORS", "WATCHDOG", "OPS", "ONEKORE",
-                "CRM-SOVEREIGN", "OMEGA-777", "OMEGA-INFINITY"
-            };
-            var opResult = await (_orchestrator?.ExecuteWithPassportAsync(
-                "SENTINEL-CROSS", "sync_all_targets",
-                new Dictionary<string, object> { ["targets"] = targets.Length }, ct)
-                ?? Task.FromResult(new SentinelOperationResult { OperationId = $"SYNC-{Guid.NewGuid().ToString()[..8].ToUpper()}" }));
-            return Ok(new
-            {
-                synced             = true,
-                targets,
-                targetCount        = targets.Length,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                omniversalBinding  = "OMEGA-777",
-                quantumVerified    = true,
-                oneKoreBroadcast   = true,
-                service            = "Sentinel",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
@@ -717,41 +629,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await (_orchestrator?.ExecuteWithPassportAsync(
-                "SENTINEL-ORCH", "execute_workflow",
-                new Dictionary<string, object>
-                {
-                    ["workflow"]      = "complete",
-                    ["escrowContract"] = true,
-                    ["koreRouter"]    = true
-                }, ct)
-                ?? Task.FromResult(new SentinelOperationResult { OperationId = $"ORCH-{Guid.NewGuid().ToString()[..8].ToUpper()}" }));
-            return Ok(new
-            {
-                executed            = true,
-                workflow            = "complete",
-                escrowContract      = true,
-                koreRouter          = true,
-                sovereignLevel      = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert         = "CLEARED",
-                enterprisePassport  = "ACTIVE",
-                omniversalBinding   = "OMEGA-777",
-                quantumVerified     = true,
-                globalApexCompliant = true,
-                auditSealed         = true,
-                oneKoreBroadcast    = true,
-                sentinelActive      = true,
-                gbccOperational     = true,
-                korsArmed           = true,
-                watchdogMonitoring  = true,
-                crmIntegrated       = true,
-                service             = "Sentinel",
-                koreOperationId     = opResult.OperationId,
-                sovereignPassport   = opResult.Passport,
-                timestamp           = DateTime.UtcNow
-            });
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         /// <summary>
         /// Escalate Tier0.
         /// </summary>
@@ -982,7 +860,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.

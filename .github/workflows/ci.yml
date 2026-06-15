@@ -55,7 +55,7 @@ jobs:
 
       - name: Run option3 profile tests
         run: |
-          pip install pytest
+          pip install pytest requests
           pytest tests/test_fleet_option3_profiles.py -q
 
       - name: Upload option3 verifier artifact
@@ -1094,7 +1094,7 @@ jobs:
             dockerfile: UniversalBridges.Service/Dockerfile
             image: universal-bridges
           - service: fastapi
-            context: api/fastapi
+            context: .
             dockerfile: api/fastapi/Dockerfile
             image: fastapi
           - service: korechain-api

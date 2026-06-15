@@ -1,0 +1,23 @@
+# ClusterIP front door for default-namespace enforce ingress (no ExternalName - nginx 502/504).
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-sentinel-enforce
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sentinel-enforce
+    app.kubernetes.io/component: enforce-local
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/name: sentinel-enforce
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: grpc
+      protocol: TCP
