@@ -1,0 +1,42 @@
+name: Go-Live KoreNet API Deploy (disabled)
+
+# Production KoreNet.API rollouts are manual-only — do not use GitHub Actions or
+# Azure DevOps for deploy. Run Scripts/manual-rollout-korenet-api.sh from a
+# workstation with `az login` or service-principal credentials.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Unused — workflow disabled
+        required: false
+        default: ''
+      cluster_target:
+        description: Unused — workflow disabled
+        required: false
+        default: akskoreneet
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      skip_build:
+        description: Unused — workflow disabled
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  disabled:
+    name: Deploy disabled — use manual rollout script
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse automated deploy
+        run: |
+          echo "::error::Go-Live KoreNet API Deploy is disabled."
+          echo "Use manual rollout: SKIP_BUILD=false ./Scripts/manual-rollout-korenet-api.sh"
+          echo "See Scripts/manual-rollout-korenet-api.sh for az login / service-principal options."
+          exit 1
