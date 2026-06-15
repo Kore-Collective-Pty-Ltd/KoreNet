@@ -70050,21 +70050,25 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
+    fleet_agent = _get_fleet().get_agent(agent.get("agentId") or agent_id) or {}
+    last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
+    events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {
         "agentId": agent["agentId"],
         "botId": agent["botId"],
         "shortName": agent["name"],
         "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
-        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
-        "eventsProcessed": 0,
+        "lastHeartbeat": last_heartbeat,
+        "eventsProcessed": events_processed,
         "errorCount": (
             0
             if agent["health"]["healthy"]
             else len(agent["health"].get("missingInstructionMarkers", []))
             + len(agent["health"].get("missingFunctions", []))
         ),
-        "currentLoad": 0.0,
+        "currentLoad": float(fleet_agent.get("uptime_pct") or 0.0) / 100.0,
         "manifestHealth": agent["health"],
+        "fleetAgent": fleet_agent,
         "fleetDashboard": fleet_dashboard,
     }
 
