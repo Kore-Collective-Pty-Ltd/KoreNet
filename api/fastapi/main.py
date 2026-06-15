@@ -21,6 +21,8 @@ import hmac
 import time
 import os
 
+from korenet_api_proxy import proxy_to_korenet_api, raise_proxy_disabled
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -132,12 +134,14 @@ except Exception as e:
     logger.warning(f"⚠️ Could not load QUEST sovereign endpoints: {e}")
 
 try:
-    from gbcc_sentinel_endpoints import router as gbcc_sentinel_router
+    from gbcc_sentinel_live_proxy import router as gbcc_sentinel_live_router
 
-    app.include_router(gbcc_sentinel_router)
-    logger.info("✅ GBCC & Sentinel endpoints loaded successfully")
+    app.include_router(gbcc_sentinel_live_router)
+    logger.info("✅ GBCC/Sentinel/KORS live proxy (KoreNet.API upstream) loaded")
 except Exception as e:
-    logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
+    logger.warning(f"⚠️ Could not load GBCC/Sentinel live proxy: {e}")
+
+# Legacy gbcc_sentinel_endpoints.py stubs disabled — all GBCC/Sentinel traffic proxies to KoreNet.API
 
 try:
     from control_plane_endpoints import router as control_plane_router
@@ -651,19 +655,6 @@ def _extract_lick_auth(request: Request) -> tuple[str, str]:
     return sig, ts
 
 
-def _raise_stub_disabled(endpoint: str) -> None:
-    """Fail-closed response for legacy/demo handlers that must not serve synthetic data."""
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail={
-            "error": "STUB_ENDPOINT_DISABLED",
-            "message": f"Endpoint {endpoint} is disabled until backed by production implementation",
-            "endpoint": endpoint,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "request_id": str(uuid4()),
-        },
-    )
-
 
 # Utility Functions
 def generate_token() -> str:
@@ -754,55 +745,54 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
 
 
 # Authentication Endpoints
-@app.post("/auth/login", response_model=AuthResponse, tags=["Authentication"])
-async def login_user(request: LoginRequest):
+@app.post("/auth/login", tags=["Authentication"])
+async def login_user(request: LoginRequest, http_request: Request):
     """Authenticate user and return JWT token"""
-    _raise_stub_disabled("/auth/login")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/auth/login",
+        http_request,
+        json_body=request.model_dump(),
+    )
 
 
-@app.post("/auth/refresh", response_model=AuthResponse, tags=["Authentication"])
-async def refresh_token(request: RefreshRequest):
+@app.post("/auth/refresh", tags=["Authentication"])
+async def refresh_token(request: RefreshRequest, http_request: Request):
     """Refresh JWT token using refresh token"""
-    _raise_stub_disabled("/auth/refresh")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/auth/superadmin/token",
+        http_request,
+        json_body={"refreshToken": request.refresh_token},
+    )
 
 
 # Payment Endpoints
-@app.post("/payments", response_model=PaymentResponse, tags=["Payments"])
-async def initiate_payment(request: PaymentRequest, user: dict = Depends(verify_token)):
-    """Initiate a new payment transaction"""
-
-    # Check permissions
+@app.post("/payments", tags=["Payments"])
+async def initiate_payment(
+    request: PaymentRequest,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
+    """Initiate a new payment transaction via KoreNet.API."""
     if "payments:write" not in user.get("permissions", []):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
         )
 
-    # Create payment
-    payment_id = uuid4()
-    created_at = datetime.now(timezone.utc)
-
-    payment = Payment(
-        payment_id=payment_id,
-        amount=request.amount,
-        currency=request.currency,
-        from_account=request.from_account,
-        to_account=request.to_account,
-        reference=request.reference,
-        description=request.description,
-        status="PENDING",
-        created_at=created_at,
-        metadata=request.metadata,
-        fees=request.amount * 0.001,  # Demo fee calculation
-        exchange_rate=1.0 if request.currency == "USD" else 0.85,  # Demo exchange rate
-    )
-
-    payments[payment_id] = payment
-
-    return PaymentResponse(
-        payment_id=payment_id,
-        status="PENDING",
-        created_at=created_at,
-        estimated_completion=created_at + timedelta(minutes=15),
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/v1/payment/execute",
+        http_request,
+        json_body={
+            "sourceVaultId": request.from_account,
+            "beneficiaryAccount": request.to_account,
+            "beneficiaryName": request.reference or "Beneficiary",
+            "amount": request.amount,
+            "currency": request.currency,
+            "reference": request.reference,
+            "paymentType": "RTGS",
+        },
     )
 
 
@@ -978,15 +968,33 @@ async def get_payments_history(
 
 # Settlement Endpoints
 @app.post("/settlement/calculate", tags=["Settlement"])
-async def calculate_settlement(request: dict, user: dict = Depends(verify_token)):
+async def calculate_settlement(
+    request: dict,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
     """Calculate net settlement for a batch of transactions"""
-    _raise_stub_disabled("/settlement/calculate")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/settlement/calculate",
+        http_request,
+        json_body=request,
+    )
 
 
 @app.post("/settlement/execute", tags=["Settlement"])
-async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
+async def execute_settlement(
+    request: dict,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
     """Execute settlement on blockchain"""
-    _raise_stub_disabled("/settlement/execute")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/settlement/execute",
+        http_request,
+        json_body=request,
+    )
 
 
 # Vault Endpoints
@@ -1055,28 +1063,54 @@ async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
 
 # Open Banking Endpoints
 @app.get("/open-banking/accounts", tags=["OpenBanking"])
-async def get_accounts(user: dict = Depends(verify_token)):
+async def get_accounts(http_request: Request, user: dict = Depends(verify_token)):
     """Get list of bank accounts (Open Banking API)"""
-    _raise_stub_disabled("/open-banking/accounts")
+    return await proxy_to_korenet_api("GET", "/api/open-banking/accounts", http_request)
 
 
 @app.get("/open-banking/accounts/{account_id}/balance", tags=["OpenBanking"])
-async def get_account_balance(account_id: str, user: dict = Depends(verify_token)):
+async def get_account_balance(
+    account_id: str,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
     """Get balance for specific account (Open Banking API)"""
-    _raise_stub_disabled("/open-banking/accounts/{account_id}/balance")
+    return await proxy_to_korenet_api(
+        "GET",
+        f"/api/open-banking/accounts/{account_id}/balance",
+        http_request,
+    )
 
 
 # Compliance Endpoints
 @app.post("/compliance/aml-check", tags=["Compliance"])
-async def aml_check(request: dict, user: dict = Depends(verify_token)):
+async def aml_check(
+    request: dict,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
     """Perform Anti-Money Laundering screening"""
-    _raise_stub_disabled("/compliance/aml-check")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/v1/compliance/check",
+        http_request,
+        json_body={**request, "screeningType": "aml"},
+    )
 
 
 @app.post("/compliance/sanctions-check", tags=["Compliance"])
-async def sanctions_check(request: dict, user: dict = Depends(verify_token)):
+async def sanctions_check(
+    request: dict,
+    http_request: Request,
+    user: dict = Depends(verify_token),
+):
     """Perform sanctions list screening"""
-    _raise_stub_disabled("/compliance/sanctions-check")
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/v1/compliance/check",
+        http_request,
+        json_body={**request, "screeningType": "sanctions"},
+    )
 
 
 # Monitoring Endpoints
@@ -1123,9 +1157,9 @@ async def create_webhook(request: dict, user: dict = Depends(verify_token)):
 
 
 @app.get("/webhooks", tags=["Webhooks"])
-async def list_webhooks(user: dict = Depends(verify_token)):
+async def list_webhooks(http_request: Request, user: dict = Depends(verify_token)):
     """List all webhook subscriptions"""
-    _raise_stub_disabled("/webhooks")
+    return await proxy_to_korenet_api("GET", "/api/v1/webhooks", http_request)
 
 
 # Error Handlers

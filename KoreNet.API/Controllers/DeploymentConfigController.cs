@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using System;
@@ -165,7 +167,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
         /// <summary>
         /// Readiness.
@@ -179,7 +181,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.

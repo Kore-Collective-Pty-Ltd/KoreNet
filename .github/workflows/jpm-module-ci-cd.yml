@@ -125,7 +125,7 @@ jobs:
             type=ref,event=pr
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ./JPM.Module/Dockerfile
@@ -265,6 +265,7 @@ jobs:
     
     steps:
       - name: Send Teams notification
+        continue-on-error: true
         run: |
           STATUS="${{ needs.deploy-helm.result }}"
           if [ "$STATUS" == "success" ]; then
