@@ -37,6 +37,11 @@ on:
       - '.github/workflows/build-new-structure.yml'
   workflow_dispatch:
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -45,22 +50,50 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
+      - name: Resolve build target
+        id: target
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "restore=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.API/KoreNet.API.csproj" >> "$GITHUB_OUTPUT"
+            echo "run_tests=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "restore=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+            echo "build=KoreNet.Solution.sln" >> "$GITHUB_OUTPUT"
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Restore dependencies
         continue-on-error: true
-        run: dotnet restore KoreNet.Solution.sln
+        run: dotnet restore "${{ steps.target.outputs.restore }}"
 
       - name: Build
         continue-on-error: true
-        run: dotnet build KoreNet.Solution.sln --configuration Release --no-restore
+        run: dotnet build "${{ steps.target.outputs.build }}" --configuration Release --no-restore
 
       - name: Run tests
+        if: steps.target.outputs.run_tests == 'true'
         continue-on-error: true
-        run: dotnet test KoreNet.Solution.sln --no-build --verbosity normal
+        run: dotnet test KoreNet.Solution.sln --no-build --verbosity minimal
+
+      - name: Prune build intermediates
+        if: always()
+        run: |
+          find . -type d \( -name bin -o -name obj \) -prune -exec rm -rf '{}' + 2>/dev/null || true
+          dotnet nuget locals http-cache --clear 2>/dev/null || true
+          df -h
 
       - name: Publish
         if: github.ref == 'refs/heads/main'
@@ -72,3 +105,5 @@ jobs:
         with:
           name: korenet-app
           path: ./publish
+          retention-days: 7
+          compression-level: 9

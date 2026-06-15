@@ -17,6 +17,14 @@ from typing import Any
 
 # Immutable locked policy (env may only tighten, not override locks)
 
+CRM_PAYROLL_EMPLOYEE_HARD_CAP = 500
+
+
+def payroll_employee_cap() -> int:
+    """Hard cap at 500 employees; env may only lower the limit."""
+    requested = int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(CRM_PAYROLL_EMPLOYEE_HARD_CAP)))
+    return min(CRM_PAYROLL_EMPLOYEE_HARD_CAP, max(1, requested))
+
 SOVEREIGN_SALARY_PURPOSE_CODE = os.environ.get(
     "KORENET_SOVEREIGN_SALARY_PURPOSE_CODE", "SOV-SALARY"
 ).strip().upper()
@@ -43,10 +51,7 @@ _SSI_REF_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
 def payroll_policy_snapshot() -> dict[str, Any]:
     """Read-only policy block for API/UI."""
-    max_employees = max(
-        1,
-        int(os.environ.get("PAYROLL_MAX_EMPLOYEES", "500")),
-    )
+    max_employees = payroll_employee_cap()
     return {
         "payroll_config_locked": PAYROLL_CONFIG_LOCKED,
         "payroll_max_employees": max_employees,

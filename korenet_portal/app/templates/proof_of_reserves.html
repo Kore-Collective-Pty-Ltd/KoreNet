@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Proof of Reserves ù KoreNet Tenant Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Proof of Reserves</h2>
+  <p style="font-size: 13px; line-height: 1.6;">
+    Sovereign vault attestation for <span class="mono">{{ portal_host }}</span>.
+    JSON feed: <a class="mono" href="{{ feed_url }}">{{ feed_url }}</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Reserve Attestation</h2>
+  {% if por.success is defined and not por.success %}
+  <p class="error">Proof of reserves unavailable: {{ por.detail or por.error }}</p>
+  {% else %}
+  <pre style="font-size:12px;overflow:auto;max-height:480px;background:#fff;padding:16px;border:1px solid rgba(10,26,58,0.12);">{{ por_json }}</pre>
+  {% endif %}
+</div>
+{% endblock %}

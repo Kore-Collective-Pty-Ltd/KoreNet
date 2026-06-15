@@ -1,0 +1,15 @@
+{
+  "status": "PENDING",
+  "notes": "Template — sign role form before setting status to APPROVED",
+  "artifactRef": "pools/treasury-ownership-v1.json",
+  "artifactHash": null,
+  "signerId": null,
+  "checkpointId": "C3",
+  "role": "Treasurer",
+  "signerName": null,
+  "policyVersion": "1.0.0",
+  "multisigTxRef": null,
+  "phase": "phase-c",
+  "timestamp": null,
+  "correlationId": null
+}
