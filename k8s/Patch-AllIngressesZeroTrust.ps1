@@ -5,9 +5,9 @@
 
 .DESCRIPTION
     Applies three annotation blocks depending on the ingress type:
-      1. mTLS variant  ù ingresses whose name matches $MtlsNames (korenet-api, wildcard).
-      2. Teams-embed   ù ingresses whose name matches $TeamsEmbedNames (teams-static-tabs).
-      3. auth-url      ù all other ingresses (routes to non-korenet-api backend services).
+      1. mTLS variant  ? ingresses whose name matches $MtlsNames (korenet-api, wildcard).
+      2. Teams-embed   ? ingresses whose name matches $TeamsEmbedNames (teams-static-tabs).
+      3. auth-url      ? all other ingresses (routes to non-korenet-api backend services).
 
     Idempotent: --overwrite is passed to kubectl annotate so re-runs are safe.
     Requires kubectl authenticated to akskoreneet.
@@ -42,7 +42,7 @@ $CommonAnnotations = @{
 }
 
 $AuthUrlAnnotations = @{
-    "nginx.ingress.kubernetes.io/auth-url"              = "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    "nginx.ingress.kubernetes.io/auth-url"              = "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     "nginx.ingress.kubernetes.io/auth-response-headers" = "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
     "nginx.ingress.kubernetes.io/auth-snippet"          = "proxy_set_header X-Zero-Trust-Probe `"sovereign-gate`";`nproxy_set_header X-Original-URI `$request_uri;"
 } + $CommonAnnotations
@@ -96,6 +96,9 @@ $PortalM365Names = @(
     "exchange-dashboard",
     "vault-dashboard",
     "korevault-master",
+    "korevault",
+    "koresafe",
+    "swift-dashboard",
     "kma"
 )
 
@@ -200,7 +203,7 @@ foreach ($ing in $ingresses) {
         ) + $annotArgs)
         $patched++
     } catch {
-        Write-Warning "  FAILED $ns/$name ù $_"
+        Write-Warning "  FAILED $ns/$name ? $_"
         $failed++
     }
 }

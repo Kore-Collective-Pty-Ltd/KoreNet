@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -170,15 +172,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("api/v1/wise/health")]
         [AllowAnonymous]
-        public IActionResult WiseHealth() => StatusCode(503, new { success = false, status = "NOT_CONFIGURED", isSimulated = false, error = "Live Wise health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult WiseHealth() => KoreNet.API.Helpers.LiveHealthResponses.ProviderHealth("Wise");
 
         [HttpGet("api/v1/revolut/health")]
         [AllowAnonymous]
-        public IActionResult RevolutHealth() => StatusCode(503, new { success = false, status = "NOT_CONFIGURED", isSimulated = false, error = "Live Revolut health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult RevolutHealth() => KoreNet.API.Helpers.LiveHealthResponses.ProviderHealth("Revolut");
 
         [HttpGet("api/v1/abnamro/health")]
         [AllowAnonymous]
-        public IActionResult AbnAmroHealth() => StatusCode(503, new { success = false, status = "NOT_CONFIGURED", isSimulated = false, error = "Live ABN AMRO health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult AbnAmroHealth() => KoreNet.API.Helpers.LiveHealthResponses.ProviderHealth("ABN AMRO");
 
         #endregion
     }

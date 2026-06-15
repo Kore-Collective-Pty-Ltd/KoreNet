@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korebridge-auth-transfer-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: bridge
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir requests >/dev/null
+              python - <<'PY'
+              import json, os, requests
+              base = os.environ["KOREBRIDGE_URL"].rstrip("/")
+              token = os.environ.get("JWT_SECRET", "")
+              headers = {"Content-Type": "application/json"}
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              payload = {
+                  "koreId": "KUSDV2-100ETH-D800BF",
+                  "sourceChain": "korechain",
+                  "destinationChain": "ethereum",
+                  "fromAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+                  "toAddress": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+                  "amount": 387600,
+                  "currency": "USDC",
+                  "enableEscrow": False,
+                  "enableOracle": False,
+                  "enableRouter": False,
+                  "enableKoreNow": False,
+                  "enableUniversalLick": False,
+                  "metadata": {"source_tx_hash": "d800bf2873613f8f46eb4520787f62ed424103f83a6bdf7b2b454edb40471012"},
+              }
+              r = requests.post(f"{base}/api/CrossChain/transfer", json=payload, headers=headers, timeout=120)
+              print("status", r.status_code)
+              print(r.text[:3000])
+              PY
+          env:
+            - name: KOREBRIDGE_URL
+              value: "http://korenet-akskoreneet-korebridge.korenet.svc.cluster.local:8008"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret

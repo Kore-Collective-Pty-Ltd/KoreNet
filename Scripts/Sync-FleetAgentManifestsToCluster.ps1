@@ -5,8 +5,9 @@
 #>
 param(
     [string]$Namespace = 'default',
-    [string]$AppLabel = 'korenet-api',
-    [string]$Container = 'korenet-api',
+    [string]$DeploymentName = 'korenet-korenet-api',
+    [string]$PodLabelSelector = 'app.kubernetes.io/name=korenet-api',
+    [string]$Container = 'korenet-korenet-api',
     [string]$MountPath = '/var/tmp/fleet-manifests',
     [string]$ManifestSubdir = 'current'
 )
@@ -21,14 +22,14 @@ $remoteManifestRoot = "$MountPath/$ManifestSubdir"
 function Get-RunningPod {
     $deadline = (Get-Date).AddSeconds(120)
     while ((Get-Date) -lt $deadline) {
-        $pods = kubectl get pods -n $Namespace -l "app=$AppLabel" -o json 2>$null | ConvertFrom-Json
+        $pods = kubectl get pods -n $Namespace -l $PodLabelSelector -o json 2>$null | ConvertFrom-Json
         $running = $pods.items | Where-Object { $_.status.phase -eq 'Running' } | Sort-Object {
             [datetime]$_.metadata.creationTimestamp
         } -Descending | Select-Object -First 1
         if ($running) { return $running.metadata.name }
         Start-Sleep -Seconds 3
     }
-    throw "No Running pod with label app=$AppLabel in $Namespace within 120s"
+    throw "No Running pod with label $PodLabelSelector in $Namespace within 120s"
 }
 
 function Sync-ManifestTarToPod {
@@ -70,7 +71,7 @@ if (Test-Path $registryJson) {
     } catch { }
 }
 
-$currentRoot = kubectl get deploy $AppLabel -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="Fleet__ManifestsRoot")].value}' 2>$null
+$currentRoot = kubectl get deploy $DeploymentName -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="Fleet__ManifestsRoot")].value}' 2>$null
 $needsRollout = $currentRoot -ne $remoteManifestRoot
 
 $staging = Join-Path $env:TEMP ("fleet-manifests-{0}" -f [guid]::NewGuid().ToString('N'))
@@ -108,9 +109,9 @@ try {
         } | ConvertTo-Json -Depth 10 -Compress
         $patchFile = Join-Path $env:TEMP 'korenet-api-fleet-manifests-patch.json'
         $patch | Set-Content -Path $patchFile -Encoding utf8
-        kubectl patch deployment $AppLabel -n $Namespace --type=strategic --patch-file $patchFile | Out-Null
+        kubectl patch deployment $DeploymentName -n $Namespace --type=strategic --patch-file $patchFile | Out-Null
         Remove-Item $patchFile -Force -ErrorAction SilentlyContinue
-        kubectl rollout status "deployment/$AppLabel" -n $Namespace --timeout=180s
+        kubectl rollout status "deployment/$DeploymentName" -n $Namespace --timeout=180s
     }
 
     $pod = Get-RunningPod

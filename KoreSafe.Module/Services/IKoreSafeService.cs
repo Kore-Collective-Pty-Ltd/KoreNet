@@ -4,7 +4,7 @@ public interface IKoreSafeService
 {
     Task<HealthStatus> GetHealthAsync();
     Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request);
-    Task<WalletInfo> GetWalletAsync(string walletId);
+    Task<WalletInfo?> GetWalletAsync(string walletId);
     Task<List<WalletInfo>> GetAllWalletsAsync();
     Task<TransactionResult> ExecuteTransactionAsync(TransactionRequest request);
 }

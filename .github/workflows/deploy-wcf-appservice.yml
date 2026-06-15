@@ -2,13 +2,22 @@
 name: Deploy WCF to Azure App Service
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  # push trigger disabled — no WCF solution files in src/
+  # push:
+  #   branches: [ main, develop ]
+  #   paths:
+  #     - 'src/**'
+  #     - '.github/workflows/deploy-wcf-appservice.yml'
   workflow_dispatch:
-
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
 env:
   AZURE_WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
   RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
