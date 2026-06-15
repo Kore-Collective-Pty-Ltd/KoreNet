@@ -272,3 +272,15 @@ jobs:
             fi
           done
           echo "Bank documentation and connector health routes are live"
+          for ROUTE_PATH in \
+            /api/v1/sovereign/ecosystem/health \
+            /api/v1/vault-ecosystem/health \
+            /api/v1/sovereign/stack/health; do
+            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+            echo "${ROUTE_PATH} -> ${CODE}"
+            if [ "${CODE}" != "200" ]; then
+              cat /tmp/body.json || true
+              exit 1
+            fi
+          done
+          echo "Sovereign and vault ecosystem health routes are live on FastAPI"
