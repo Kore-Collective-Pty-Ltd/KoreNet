@@ -64,13 +64,39 @@ environment:
   KORENET_API_BASE: https://api.korenet.cloud
   PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
   ALIE_API_URL: https://alie.korenet.cloud/api/v1
+  # Phase 9 platform_wiring.py — load via docs/treasury/sovereign-liquidity/scripts/load_phase9_env.ps1
   SERVICE_BUS_CONNECTION_STRING: required-for-live-bus
   KORENET_EVENTHUB_CONNECTION_STRING: optional-telemetry
+  KORENET_EVENTHUB_NAME: korenet-infrastructure-errors
   TEAMS_WEBHOOK_URL: optional-ops-alert
   KORECHAIN_DEPLOYMENT: KoreNet.Blockchain/deployments/korechain-production-20260611.json
   LOCKMINT_BRIDGE_DEPLOYMENT: KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
   KOREBTC_BRIDGE_DEPLOYMENT: KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
   auditTopic: korenet-infrastructure-errors
+
+# Key Vault secret sources (koreconfigsa) — values never stored in this repo
+secretSources:
+  keyVault: koreconfigsa
+  vaultUri: https://koreconfigsa.vault.azure.net
+  operatorLoader: docs/treasury/sovereign-liquidity/scripts/load_phase9_env.ps1
+  exampleEnv: docs/treasury/sovereign-liquidity/scripts/.env.phase9.example
+  mappings:
+    - env: SERVICE_BUS_CONNECTION_STRING
+      secret: ServiceBus-ConnectionString
+      required: true
+      azureResource: korenet-bond-servicebus (sentinel-events) or korenet-prod.servicebus.windows.net
+      k8sAlias: SERVICEBUS_CONNECTION_STRING
+    - env: KORENET_EVENTHUB_CONNECTION_STRING
+      secret: EVENTHUB-CONNECTION-STRING
+      required: false
+      azureResource: korenet-eventhub-ns.servicebus.windows.net
+    - env: TEAMS_WEBHOOK_URL
+      secret: teams-webhook-url
+      required: false
+      k8sAlias: MSTEAMS_OPS_WEBHOOK
+    - env: KORENET_API_BASE
+      secret: null
+      default: https://api.korenet.cloud
 
 relatedRunbooks:
   - id: RB-PNR-GOLIVE-ARM-20260612
