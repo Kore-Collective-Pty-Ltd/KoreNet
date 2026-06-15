@@ -97,10 +97,12 @@ public sealed class KoreChainControllerRelocateService : IKoreChainControllerRel
             var burnGas = await burnFn.EstimateGasAsync(fromAddress, null, null, fromAddress, amountRaw, reason);
             var burnTx = await burnFn.SendTransactionAsync(
                 account.Address, burnGas, null, fromAddress, amountRaw, reason);
+            await WaitForReceiptAsync(web3, burnTx);
 
             var mintGas = await mintFn.EstimateGasAsync(account.Address, null, null, toAddress, amountRaw, reason);
             var mintTx = await mintFn.SendTransactionAsync(
                 account.Address, mintGas, null, toAddress, amountRaw, reason);
+            await WaitForReceiptAsync(web3, mintTx);
 
             await _auditTrail.LogAsync("KoreChainControllerRelocate.Completed", new
             {
@@ -141,5 +143,23 @@ public sealed class KoreChainControllerRelocateService : IKoreChainControllerRel
             frac = frac[..decimals];
         }
         return whole + BigInteger.Parse(frac, CultureInfo.InvariantCulture);
+    }
+
+    private static async Task WaitForReceiptAsync(Web3 web3, string txHash)
+    {
+        for (var i = 0; i < 90; i++)
+        {
+            var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
+            if (receipt != null)
+            {
+                if (receipt.Status?.Value != 1)
+                {
+                    throw new InvalidOperationException($"Transaction {txHash} reverted");
+                }
+                return;
+            }
+            await Task.Delay(2000);
+        }
+        throw new InvalidOperationException($"Transaction {txHash} not confirmed");
     }
 }

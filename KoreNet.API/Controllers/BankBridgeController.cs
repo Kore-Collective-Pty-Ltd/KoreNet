@@ -28,8 +28,6 @@ using KoreNet.API.Services;
 
 using global::Common.Fabric.Services;
 
-
-
 using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
@@ -781,10 +779,9 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("gfo/execute")]
-
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-
         /// <summary>
 
         /// Cross Integration Sync.
@@ -804,10 +801,9 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("cross-integration/sync")]
-
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
         /// <summary>
 
         /// Orchestrator Execute.
@@ -829,54 +825,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
 
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-
-        {
-
-            var payload = JsonSerializer.Serialize(request ?? new { });
-
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "BankBridge-orchestrator", ct);
-
-            await _visibilityService.BroadcastOperationAsync(
-
-                "orchestrator-execute",
-
-                new Dictionary<string, object>
-
-                {
-
-                    ["lickSignature"] = lickResult.Signature,
-
-                    ["signerId"] = lickResult.SignerId,
-
-                    ["service"] = "BankBridge",
-
-                    ["timestamp"] = DateTime.UtcNow
-
-                });
-
-            return Ok(new
-
-            {
-
-                executed = true,
-
-                workflow = "complete",
-
-                escrowContract = true,
-
-                koreRouter = true,
-
-                lick_signature = lickResult.Signature,
-
-                signerId = lickResult.SignerId,
-
-                service = "BankBridge",
-
-                timestamp = DateTime.UtcNow
-
-            });
-
-        }
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
 
 
