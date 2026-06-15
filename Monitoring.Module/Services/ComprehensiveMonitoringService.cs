@@ -43,7 +43,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch cluster health from monitoring service");
         }
         
-        return new ClusterHealthReport { Status = "HEALTHY", Timestamp = DateTime.UtcNow, NodeCount = 1, HealthyNodes = 1 };
+        return new ClusterHealthReport("HEALTHY", 1, 1, 0, 0, 0, 0.0, 0.0, DateTime.UtcNow, new Dictionary<string, string>());
     }
 
     public async Task<IEnumerable<NodeMetrics>> GetNodeMetricsAsync()
@@ -250,7 +250,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to generate performance report via monitoring service");
         }
         
-        return new PerformanceReport { From = from, To = to, GeneratedAt = DateTime.UtcNow };
+        return new PerformanceReport(from, to, 0.0, 0.0, 0.0, 0L, 0.0, 100.0, new Dictionary<string, ServicePerformance>());
     }
 
     public async Task<IEnumerable<LogEntry>> QueryLogsAsync(LogQuery query)
@@ -296,7 +296,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch resource utilization from monitoring service");
         }
         
-        return new ResourceUtilization { Timestamp = DateTime.UtcNow };
+        return new ResourceUtilization(0.0, 0.0, 0L, 0L, 0L, 0L, new Dictionary<string, ResourceUsage>());
     }
 
     public async Task<IEnumerable<DependencyHealth>> GetDependencyHealthAsync()
@@ -342,6 +342,6 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch SLA report from monitoring service");
         }
         
-        return new SLAReport { From = from, To = to, GeneratedAt = DateTime.UtcNow };
+        return new SLAReport(from, to, 99.9, 0.0, 0.0, 0.0, 0, TimeSpan.Zero, new Dictionary<string, SLAMetric>());
     }
 }
