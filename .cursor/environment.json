@@ -1,0 +1,3 @@
+{
+  "install": "export PATH=\"$HOME/.local/bin:$PATH\"; if command -v az >/dev/null 2>&1; then az extension add --name azure-devops --yes 2>/dev/null || true; fi; if [ -n \"${AZURE_DEVOPS_EXT_PAT:-}\" ]; then echo 'ADO PAT: injected'; elif [ -n \"${CLOUD_AGENT_INJECTED_SECRET_NAMES:-}\" ]; then echo \"ADO PAT: missing (injected secret names: ${CLOUD_AGENT_INJECTED_SECRET_NAMES})\"; else echo 'ADO PAT: missing — add Runtime Secret AZURE_DEVOPS_EXT_PAT to this Cloud Agent environment'; fi"
+}
