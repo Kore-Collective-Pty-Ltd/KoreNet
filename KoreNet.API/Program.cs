@@ -2622,7 +2622,7 @@ else
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
-    ?? "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000";
+    ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000";
 
 var yarpRoutes = new[]
 {
