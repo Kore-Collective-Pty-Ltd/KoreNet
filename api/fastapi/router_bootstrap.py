@@ -64,6 +64,14 @@ LEGACY_STUB_MODULES: tuple[str, ...] = (
 def register_routers(app) -> None:
     """Mount live sovereign proxies; legacy _ok() stubs only when explicitly enabled."""
     try:
+        from life_ladder_endpoints import router as life_ladder_router
+
+        app.include_router(life_ladder_router)
+        logger.info("LIFE ladder probe endpoints loaded")
+    except Exception as exc:
+        logger.warning("Could not load LIFE ladder endpoints: %s", exc)
+
+    try:
         from sovereign_stack_live_proxy import router as sovereign_live_router
 
         app.include_router(sovereign_live_router)
