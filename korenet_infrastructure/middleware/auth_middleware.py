@@ -63,6 +63,13 @@ PUBLIC_PREFIXES = (
     "/api/v1/open-banking",
     "/api/VaultPairing",
     "/api/v1/sovereign/stack",
+    "/api/v1/sovereign/ecosystem",
+    "/api/v1/vault-ecosystem",
+    "/api/v1/sa-topology",
+    "/api/v1/certification",
+    "/api/payments/v1",
+    "/api/bank-documentation",
+    "/api/bankconnector",
     "/api/v1/admin/treasury",
     "/api/BankRegistration",
 )
