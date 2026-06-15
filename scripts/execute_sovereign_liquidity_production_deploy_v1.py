@@ -68,22 +68,6 @@ def _parse_bool(value: Any, default: bool = False) -> bool:
 
 
 def _load_module(name: str, path: Path):
-    pyc = path.parent / "__pycache__" / f"{path.stem}.cpython-313.pyc"
-    source = path.read_text(encoding="utf-8") if path.is_file() else ""
-    if pyc.is_file() and "SourcelessFileLoader" in source:
-        from importlib.machinery import SourcelessFileLoader
-
-        mod = SourcelessFileLoader(name, str(pyc)).load_module(name)
-        # Bytecode was compiled from .py under scripts/; __file__ in pyc breaks parents[4].
-        mod.REPO = REPO
-        mod.EVIDENCE = EVIDENCE
-        if hasattr(mod, "SIGNATURES"):
-            mod.SIGNATURES = EVIDENCE / "signatures"
-        if hasattr(mod, "DEFAULT_EVIDENCE"):
-            mod.DEFAULT_EVIDENCE = EVIDENCE
-        if hasattr(mod, "ROOT"):
-            mod.ROOT = REPO
-        return mod
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
