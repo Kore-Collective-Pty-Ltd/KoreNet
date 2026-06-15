@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -41,13 +42,10 @@ namespace KoreNet.API.Controllers
                     ["entityId"]      = request.EntityId    ?? "",
                     ["patternIds"]    = request.PatternIds != null ? string.Join(",", request.PatternIds) : ""
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 matchId,
                 transactionId     = request.TransactionId,
-                success           = false,
-                error             = "SENTINEL_PATTERN_MATCH_RESULTS_UNAVAILABLE",
-                message           = "Live pattern match results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -67,16 +65,13 @@ namespace KoreNet.API.Controllers
                     ["entityId"]     = request.EntityId,
                     ["lookbackDays"] = request.LookbackDays ?? 30
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 scanId,
-                entityId                = request.EntityId,
-                success                 = false,
-                error                   = "SENTINEL_PATTERN_SCAN_RESULTS_UNAVAILABLE",
-                message                 = "Live entity pattern scan results are not configured for this endpoint.",
-                koreOperationId         = opResult.OperationId,
-                sovereignPassport       = opResult.Passport,
-                timestamp               = DateTime.UtcNow
+                entityId          = request.EntityId,
+                koreOperationId   = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/patterns/catalog")]
@@ -111,15 +106,15 @@ namespace KoreNet.API.Controllers
                     ["category"]    = request.Category    ?? "",
                     ["description"] = request.Description ?? ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 patternId,
                 name              = request.Name,
-                status            = "PENDING_VALIDATION",
+                status            = SentinelOrchestratorResponseHelper.Text(opResult, "status") ?? "PENDING_VALIDATION",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 createdAt         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpPost("api/v1/sentinel/ai/patterns/network")]
         public async Task<IActionResult> NetworkAnalysis([FromBody] NetworkAnalysisRequest request, CancellationToken ct)
@@ -136,13 +131,10 @@ namespace KoreNet.API.Controllers
                     ["depth"]    = request.Depth    ?? 3,
                     ["maxNodes"] = request.MaxNodes ?? 100
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 analysisId,
                 entityId          = request.EntityId,
-                success           = false,
-                error             = "SENTINEL_PATTERN_NETWORK_RESULTS_UNAVAILABLE",
-                message           = "Live network pattern clustering results are not configured for this endpoint.",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow

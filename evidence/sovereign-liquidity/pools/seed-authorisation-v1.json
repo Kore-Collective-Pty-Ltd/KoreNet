@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-prod-deploy-20260615-4847adbe",
-  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
+  "timestamp": "2026-06-15T01:21:41Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -45,6 +45,6 @@
       "status": "AUTHORISED"
     }
   ],
-  "lickSignatureHex": "25303206fd0fbb7412ef2d3f14ace6c0e7a7384724c8e3db266d800f70266472",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\pools-seed-authorisation-v1-82c432db378c.json"
+  "lickSignatureHex": "e39cc77c2ce3f8c6b0ff1c8d858ada9c165c50d23c2034288bcb319f733f4d9f",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\pools-seed-authorisation-v1-ed16e5874f5a.json"
 }

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -27,21 +28,19 @@ namespace KoreNet.API.Controllers
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
         [HttpGet("api/v1/sentinel/ai/threshold/current")]
-        public IActionResult GetCurrentThresholds([FromQuery] string? engine = null) => Ok(new
+        public async Task<IActionResult> GetCurrentThresholds([FromQuery] string? engine = null, CancellationToken ct = default)
         {
-            engine = engine ?? "ALL",
-            thresholds = new
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-THRESHOLD", "get_current_thresholds",
+                new Dictionary<string, object> { ["engine"] = engine ?? "ALL" }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
-                anomalyDetection = new { warning = 0.60, alert = 0.75, block = 0.90, autoTuned = true },
-                fraudIntelligence = new { warning = 0.55, alert = 0.70, block = 0.85, autoTuned = true },
-                riskScoring = new { low = 0.30, medium = 0.60, high = 0.80, critical = 0.95, autoTuned = true },
-                patternRecognition = new { match = 0.65, alert = 0.80, autoTuned = true },
-                behavioralAnalytics = new { deviation = 0.40, alert = 0.65, block = 0.85, autoTuned = true }
-            },
-            lastAdaptedAt = DateTime.UtcNow.AddHours(-6),
-            nextAdaptationAt = DateTime.UtcNow.AddHours(18),
-            timestamp = DateTime.UtcNow
-        });
+                engine = engine ?? "ALL",
+                lastAdaptedAt = DateTime.UtcNow.AddHours(-6),
+                nextAdaptationAt = DateTime.UtcNow.AddHours(18),
+                timestamp = DateTime.UtcNow
+            });
+        }
         [HttpPost("api/v1/sentinel/ai/threshold/update")]
         public async Task<IActionResult> UpdateThreshold([FromBody] ThresholdUpdateRequest request, CancellationToken ct)
         {
@@ -60,12 +59,12 @@ namespace KoreNet.API.Controllers
                     ["value"]        = request.Value,
                     ["reason"]       = request.Reason ?? ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 updateId,
                 engine            = request.Engine,
                 thresholdKey      = request.ThresholdKey,
-                previousValue     = 0.75,
+                previousValue     = SentinelOrchestratorResponseHelper.Score(opResult, "previousValue"),
                 newValue          = request.Value,
                 changedBy         = HttpContext.User.Identity?.Name ?? "system",
                 reason            = request.Reason,
@@ -73,7 +72,7 @@ namespace KoreNet.API.Controllers
                 expiresAt         = request.ExpiresAt,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport
-            });
+            }, requireLiveInference: false);
         }
         [HttpPost("api/v1/sentinel/ai/threshold/adapt")]
         public async Task<IActionResult> TriggerAdaptation([FromBody] AdaptationRequest request, CancellationToken ct)
@@ -88,29 +87,39 @@ namespace KoreNet.API.Controllers
                     ["strategy"]           = request.Strategy           ?? "BAYESIAN_OPTIMIZATION",
                     ["optimizationTarget"] = request.OptimizationTarget ?? "F1_SCORE"
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 jobId,
                 engine               = request.Engine ?? "ALL",
-                status               = "QUEUED",
+                status               = SentinelOrchestratorResponseHelper.Text(opResult, "status") ?? "QUEUED",
                 strategy             = request.Strategy           ?? "BAYESIAN_OPTIMIZATION",
                 optimizationTarget   = request.OptimizationTarget ?? "F1_SCORE",
                 estimatedMinutes     = 10,
                 koreOperationId      = opResult.OperationId,
                 sovereignPassport    = opResult.Passport,
                 startedAt            = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/threshold/history/{engine}")]
-        public IActionResult GetHistory(string engine, [FromQuery] int days = 30) => StatusCode(503, new
+        public async Task<IActionResult> GetHistory(string engine, [FromQuery] int days = 30, CancellationToken ct = default)
         {
-            success = false,
-            error = "SENTINEL_THRESHOLD_HISTORY_UNAVAILABLE",
-            message = "Live threshold history store is not configured for this endpoint.",
-            engine,
-            period = $"last_{days}d",
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-THRESHOLD", "get_threshold_history",
+                new Dictionary<string, object>
+                {
+                    ["engine"] = engine,
+                    ["days"] = Math.Clamp(days, 1, 365)
+                }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                engine,
+                period = $"last_{days}d",
+                history = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpPost("api/v1/sentinel/ai/threshold/reset")]
         public async Task<IActionResult> Reset([FromBody] ThresholdResetRequest request, CancellationToken ct)
         {
@@ -124,7 +133,7 @@ namespace KoreNet.API.Controllers
                     ["engine"] = request.Engine,
                     ["reason"] = request.Reason ?? ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 engine            = request.Engine,
                 resetTo           = "FACTORY_DEFAULTS",
@@ -132,7 +141,7 @@ namespace KoreNet.API.Controllers
                 reason            = request.Reason,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/threshold/performance")]
         public IActionResult GetPerformance([FromQuery] int days = 7) => Ok(new

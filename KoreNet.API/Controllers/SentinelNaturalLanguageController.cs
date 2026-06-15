@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
+using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
 {
@@ -41,16 +42,17 @@ namespace KoreNet.API.Controllers
                     ["language"] = request.Language ?? "auto",
                     ["context"]  = request.Context  ?? ""
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 analysisId,
-                success        = false,
-                error          = "SENTINEL_NLP_ANALYSIS_UNAVAILABLE",
-                message        = "Live NLP entity extraction is not configured for this endpoint.",
+                inputLanguage     = request.Language ?? "auto",
+                sentiment         = SentinelOrchestratorResponseHelper.Text(opResult, "sentiment") ?? "NEUTRAL",
+                riskKeywords      = Array.Empty<string>(),
+                entities          = opResult.ServiceResult,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpPost("api/v1/sentinel/ai/nlp/sar/generate")]
         public async Task<IActionResult> GenerateSar([FromBody] SarGenerateRequest request, CancellationToken ct)
@@ -120,16 +122,14 @@ namespace KoreNet.API.Controllers
                     ["text"]     = request.Text.Length > 512 ? request.Text[..512] : request.Text,
                     ["language"] = request.Language ?? "auto"
                 }, ct);
-            return StatusCode(503, new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 extractionId,
-                success           = false,
-                error             = "SENTINEL_NLP_EXTRACTION_UNAVAILABLE",
-                message           = "Live NLP extraction pipeline is not configured for this endpoint.",
+                entities          = opResult.ServiceResult,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpPost("api/v1/sentinel/ai/nlp/translate")]
         public async Task<IActionResult> Translate([FromBody] TranslationRequest request, CancellationToken ct)

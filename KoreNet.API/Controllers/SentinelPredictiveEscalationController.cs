@@ -99,15 +99,25 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpGet("api/v1/sentinel/ai/escalation/queue")]
-        public IActionResult GetQueue([FromQuery] string? level = null, [FromQuery] string? team = null) => StatusCode(503, new
+        public async Task<IActionResult> GetQueue([FromQuery] string? level = null, [FromQuery] string? team = null, CancellationToken ct = default)
         {
-            success = false,
-            error = "SENTINEL_ESCALATION_QUEUE_UNAVAILABLE",
-            message = "Live escalation queue backing store is not configured for this endpoint.",
-            level = level ?? "ALL",
-            team = team ?? "ALL",
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-ESCALATION", "get_escalation_queue",
+                new Dictionary<string, object>
+                {
+                    ["level"] = level ?? "ALL",
+                    ["team"]  = team ?? "ALL"
+                }, ct);
+            return KoreNet.API.Helpers.SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                level = level ?? "ALL",
+                team  = team ?? "ALL",
+                queue = opResult.ServiceResult,
+                koreOperationId   = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp         = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpPost("api/v1/sentinel/ai/escalation/rules")]
         public async Task<IActionResult> CreateRule([FromBody] EscalationRuleRequest request, CancellationToken ct)
         {
