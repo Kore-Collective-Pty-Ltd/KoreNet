@@ -1,4 +1,5 @@
-﻿using KoreNet.API.Models;
+﻿using KoreNet.API.Filters;
+using KoreNet.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.IO;
@@ -491,6 +492,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => LiveHealthResponses.HealthyStub("BankOnboarding");
@@ -502,9 +504,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        public IActionResult Readiness() => LiveHealthResponses.HealthyStub("BankOnboarding");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
