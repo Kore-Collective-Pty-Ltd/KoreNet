@@ -26,14 +26,14 @@ public sealed class UnifiedApiRolloutPolicy
         if (path is null)
         {
             _waves = Array.Empty<UnifiedApiWave>();
-            FastApiUpstreamEnabled = configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", true);
+            FastApiUpstreamEnabled = configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", false);
             return;
         }
 
         var document = LoadDocument(path);
         _waves = document?.Waves ?? new List<UnifiedApiWave>();
         FastApiUpstreamEnabled = document?.Gateway?.FastApiUpstreamEnabled
-            ?? configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", true);
+            ?? configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", false);
     }
 
     /// <summary>
@@ -148,7 +148,7 @@ public sealed class UnifiedApiRolloutDocument
 public sealed class UnifiedApiRolloutGateway
 {
     public string DotnetHost { get; set; } = "KoreNet.API";
-    public bool FastApiUpstreamEnabled { get; set; } = true;
+    public bool FastApiUpstreamEnabled { get; set; } = false;
     public string FastApiUpstreamEnv { get; set; } = "KORENET_FASTAPI_UPSTREAM";
     public string YarpCatchall { get; set; } = "/api/{**catch-all}";
 }

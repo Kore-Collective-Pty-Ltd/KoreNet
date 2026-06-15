@@ -295,7 +295,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "PaymentDocumentation health probe failed; returning configured stub");
-                return KoreNet.API.Helpers.LiveHealthResponses.HealthPayload("Bank Documentation");
+                return KoreNet.API.Helpers.LiveHealthResponses.HealthyStub("Bank Documentation");
             }
         }
     }
