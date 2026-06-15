@@ -1,12 +1,40 @@
 #!/usr/bin/env bash
 # Load AZURE_DEVOPS_EXT_PAT without echoing it. Sources (in order):
-#   1. Already exported AZURE_DEVOPS_EXT_PAT
-#   2. Repo-root .env.local (AZURE_DEVOPS_EXT_PAT=...)
-#   3. Azure Key Vault koreconfigsa secret AZURE-DEVOPS-EXT-PAT (requires az login)
+#   1. AZURE_DEVOPS_EXT_PAT (or alias ADO_PAT / AZURE_DEVOPS_PAT)
+#   2. Cursor runtime secrets listed in CLOUD_AGENT_INJECTED_SECRET_NAMES
+#   3. Repo-root .env.local
+#   4. Key Vault koreconfigsa / AZURE-DEVOPS-EXT-PAT (requires az login)
 set -euo pipefail
 
+_normalize_pat_aliases() {
+  if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
+    AZURE_DEVOPS_EXT_PAT="${ADO_PAT:-${AZURE_DEVOPS_PAT:-}}"
+  fi
+  if [[ -n "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
+    export AZURE_DEVOPS_EXT_PAT
+  fi
+}
+
+_normalize_pat_aliases
 if [[ -n "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
   return 0 2>/dev/null || exit 0
+fi
+
+if [[ -n "${CLOUD_AGENT_INJECTED_SECRET_NAMES:-}" ]]; then
+  IFS=',' read -ra _secret_names <<< "${CLOUD_AGENT_INJECTED_SECRET_NAMES}"
+  for _name in "${_secret_names[@]}"; do
+    _name="${_name// /}"
+    [[ -z "${_name}" ]] && continue
+    _val="${!_name:-}"
+    if [[ -n "${_val}" ]]; then
+      case "${_name}" in
+        AZURE_DEVOPS_EXT_PAT|ADO_PAT|AZURE_DEVOPS_PAT|AZURE_DEVOPS_PAT_TOKEN)
+          export AZURE_DEVOPS_EXT_PAT="${_val}"
+          return 0 2>/dev/null || exit 0
+          ;;
+      esac
+    fi
+  done
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
