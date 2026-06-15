@@ -707,8 +707,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("api/banking/transfers")]
-        [HttpPost("banking/transfers")]
-        [AllowAnonymous]
+                [AllowAnonymous]
         public async Task<IActionResult> BankingTransfer(
             [FromBody] Dictionary<string, object?>? payload,
             CancellationToken ct = default)
