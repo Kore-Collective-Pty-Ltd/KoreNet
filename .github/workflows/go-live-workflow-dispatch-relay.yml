@@ -8,6 +8,7 @@ name: Go-Live Workflow Dispatch Relay
 on:
   push:
     branches:
+      - main
       - cursor/go-live-runbook-source-edits-22f2
     paths:
       - '.github/workflows/go-live-workflow-dispatch-relay.yml'
