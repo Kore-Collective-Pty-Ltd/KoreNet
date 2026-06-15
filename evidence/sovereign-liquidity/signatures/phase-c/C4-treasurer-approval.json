@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Treasurer)",
   "artifactRef": "vaults/kbtc-mint-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "e685c7ed15b071094f545afcb34728e337335b6b8e8348ba39568cd247a3de70",
+  "signerId": "gv2026",
   "checkpointId": "C4",
   "role": "Treasurer",
-  "signerName": null,
+  "signerName": "Guy R Vandal",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-C4-gv2026",
   "phase": "phase-c",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "phase-minimum",
@@ -19,5 +19,6 @@
       "Treasurer",
       "Commander"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

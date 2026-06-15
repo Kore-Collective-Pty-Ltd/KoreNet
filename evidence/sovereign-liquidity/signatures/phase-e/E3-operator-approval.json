@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
   "artifactRef": "exchange-health-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "dbb734ec5378ca61dcafcb893faa922c8cfebee3ae7e436e82aa272db9c67c8d",
+  "signerId": "ml2026",
   "checkpointId": "E3",
   "role": "Operator",
-  "signerName": null,
+  "signerName": "Millicent E Bozeman",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-E3-ml2026",
   "phase": "phase-e",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "phase-minimum",
@@ -19,5 +19,6 @@
       "Commander",
       "Treasurer"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

@@ -1,17 +1,17 @@
 {
-  "status": "PENDING",
-  "notes": "Template \u2014 sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "bridges/corridor-register-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "1ed8c7a70a43093fc77d9d6bb9481071e9b649bfbe15b43d386a14ec323cc891",
+  "signerId": "bm2026",
   "checkpointId": "D1",
   "role": "Commander",
-  "signerName": null,
+  "signerName": "Bryan Wayne Maiden",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-D1-bm2026",
   "phase": "phase-d",
-  "timestamp": null,
-  "correlationId": null,
+  "timestamp": "2026-06-15T01:15:56Z",
+  "correlationId": "sl-prod-deploy-20260615-4847adbe",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
     "type": "phase-minimum",
@@ -19,5 +19,6 @@
       "Commander",
       "Operator"
     ]
-  }
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }
