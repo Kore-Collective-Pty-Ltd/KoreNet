@@ -26,14 +26,13 @@ public sealed class UnifiedApiRolloutPolicy
         if (path is null)
         {
             _waves = Array.Empty<UnifiedApiWave>();
-            FastApiUpstreamEnabled = configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", false);
+            FastApiUpstreamEnabled = ResolveFastApiUpstreamEnabled(configuration, null);
             return;
         }
 
         var document = LoadDocument(path);
         _waves = document?.Waves ?? new List<UnifiedApiWave>();
-        FastApiUpstreamEnabled = document?.Gateway?.FastApiUpstreamEnabled
-            ?? configuration.GetValue("UnifiedApi:FastApiUpstreamEnabled", false);
+        FastApiUpstreamEnabled = ResolveFastApiUpstreamEnabled(configuration, document);
     }
 
     /// <summary>
@@ -125,6 +124,23 @@ public sealed class UnifiedApiRolloutPolicy
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Helm/appsettings <c>UnifiedApi:FastApiUpstreamEnabled</c> wins over rollout YAML so deploy
+    /// can arm or disable FastAPI upstream without editing the checked-in wave manifest.
+    /// </summary>
+    private static bool ResolveFastApiUpstreamEnabled(
+        IConfiguration configuration,
+        UnifiedApiRolloutDocument? document)
+    {
+        var configured = configuration["UnifiedApi:FastApiUpstreamEnabled"];
+        if (!string.IsNullOrWhiteSpace(configured) && bool.TryParse(configured, out var explicitFlag))
+        {
+            return explicitFlag;
+        }
+
+        return document?.Gateway?.FastApiUpstreamEnabled ?? false;
     }
 
     private static UnifiedApiRolloutDocument? LoadDocument(string path)
