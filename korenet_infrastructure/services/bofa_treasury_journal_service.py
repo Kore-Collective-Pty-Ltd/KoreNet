@@ -1,4 +1,4 @@
-"""BoFA treasury internal journal entry service  validation, LICK evidence, rail dispatch."""
+"""BoFA treasury internal journal entry service Â validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
 
