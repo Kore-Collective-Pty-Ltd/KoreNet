@@ -231,7 +231,10 @@ public class ControlledDegradationRequest
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
+<<<<<<< HEAD
+=======
     [HttpPost("cross-integration/sync")]
+>>>>>>> origin/main
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
     /// <summary>
@@ -244,7 +247,10 @@ public class ControlledDegradationRequest
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
+<<<<<<< HEAD
+=======
     [HttpPost("orchestrator/execute")]
+>>>>>>> origin/main
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
