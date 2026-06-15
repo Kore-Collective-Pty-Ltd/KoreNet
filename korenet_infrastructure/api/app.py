@@ -2384,6 +2384,7 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.rail_dispatcher = rail_dispatcher
     app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
@@ -2456,6 +2457,9 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
+    from korenet_infrastructure.api.bofa_treasury_journal_router import (
+        router as bofa_journal_router,
+    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
@@ -2466,11 +2470,12 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.dashboard_upstream_router import (
+        dashboard_upstream_enabled,
+        dashboard_upstream_router,
+    )
     from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
     from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
-    from korenet_infrastructure.api.bofa_treasury_journal_router import (
-        router as bofa_treasury_journal_router,
-    )
     from korenet_infrastructure.api.bank_connector_router import (
         accounts_compat_router,
         bank_connector_router,
@@ -2481,7 +2486,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    app.include_router(bofa_treasury_journal_router)
+    app.include_router(bofa_journal_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2493,6 +2498,8 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    if dashboard_upstream_enabled():
+        app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
     app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
@@ -70085,21 +70092,25 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
+    fleet_agent = _get_fleet().get_agent(agent.get("agentId") or agent_id) or {}
+    last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
+    events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {
         "agentId": agent["agentId"],
         "botId": agent["botId"],
         "shortName": agent["name"],
         "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
-        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
-        "eventsProcessed": 0,
+        "lastHeartbeat": last_heartbeat,
+        "eventsProcessed": events_processed,
         "errorCount": (
             0
             if agent["health"]["healthy"]
             else len(agent["health"].get("missingInstructionMarkers", []))
             + len(agent["health"].get("missingFunctions", []))
         ),
-        "currentLoad": 0.0,
+        "currentLoad": float(fleet_agent.get("uptime_pct") or 0.0) / 100.0,
         "manifestHealth": agent["health"],
+        "fleetAgent": fleet_agent,
         "fleetDashboard": fleet_dashboard,
     }
 

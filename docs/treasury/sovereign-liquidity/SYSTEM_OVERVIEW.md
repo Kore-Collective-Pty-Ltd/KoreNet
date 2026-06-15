@@ -1,4 +1,4 @@
-# Sovereign Multi-Chain Liquidity — System Overview
+# Sovereign Multi-Chain Liquidity ï¿½ System Overview
 
 **Document class:** Architecture overview (non-executable)  
 **System:** Treasury-controlled multi-chain liquidity  
@@ -15,15 +15,17 @@ This document maps the sovereign liquidity system from raw chain reserves throug
 
 ## 2. Design Principles
 
-| Principle | Statement |
-| --- | --- |
-| Treasury control | All deployable liquidity originates from Vaults VII–IX under multisig |
-| Fail-closed | No SPENDABLE state without full governance chain (see APPROVAL_PLAYBOOK) |
-| Atomic bridge | Bridge operations complete fully or roll back per corridor policy |
-| Reserve-backed KBTC | KBTC supply never exceeds attested BTC in Vault VII × policy ratio |
-| Segregated escrow | Vault X isolates in-flight bridge assets from pool reserves |
-| Observable | Every layer surfaces VISIBLE ? AVAILABLE ? SPENDABLE states |
-| Auditable | UETR-indexed evidence across pools, bridges, and exchanges |
+
+| Principle           | Statement                                                                |
+| ------------------- | ------------------------------------------------------------------------ |
+| Treasury control    | All deployable liquidity originates from Vaults VIIï¿½IX under multisig    |
+| Fail-closed         | No SPENDABLE state without full governance chain (see APPROVAL_PLAYBOOK) |
+| Atomic bridge       | Bridge operations complete fully or roll back per corridor policy        |
+| Reserve-backed KBTC | KBTC supply never exceeds attested BTC in Vault VII ï¿½ policy ratio       |
+| Segregated escrow   | Vault X isolates in-flight bridge assets from pool reserves              |
+| Observable          | Every layer surfaces VISIBLE ? AVAILABLE ? SPENDABLE states              |
+| Auditable           | UETR-indexed evidence across pools, bridges, and exchanges               |
+
 
 ---
 
@@ -33,58 +35,66 @@ This document maps the sovereign liquidity system from raw chain reserves throug
 
 ```
 ???????????????????????????????????????????????????????????????????
-? M4 — Trading Layer                                              ?
+? M4 ï¿½ Trading Layer                                              ?
 ?  Swaps, bridge quotes, exchange routing, slippage governance    ?
 ???????????????????????????????????????????????????????????????????
-? M3 — Liquidity Pools                                            ?
+? M3 ï¿½ Liquidity Pools                                            ?
 ?  ETH/BTC, ETH/USDC, ETH/USDT, BTC/USDC, BTC/USDT                ?
 ???????????????????????????????????????????????????????????????????
-? M2 — Treasury Structure                                         ?
-?  Vault VII, VIII, IX, X · multisig · deployed vs reserved      ?
+? M2 ï¿½ Treasury Structure                                         ?
+?  Vault VII, VIII, IX, X ï¿½ multisig ï¿½ deployed vs reserved      ?
 ???????????????????????????????????????????????????????????????????
-? M1 — Internal Sovereign Tokens                                  ?
-?  KUSD, KSOV (policy tokens · ledger representations)            ?
+? M1 ï¿½ Internal Sovereign Tokens                                  ?
+?  KUSD, KSOV (policy tokens ï¿½ ledger representations)            ?
 ???????????????????????????????????????????????????????????????????
-? M0 — Chain Reserves                                             ?
-?  Native BTC · Native ETH · USDC/USDT on-chain · KBTC            ?
+? M0 ï¿½ Chain Reserves                                             ?
+?  Native BTC ï¿½ Native ETH ï¿½ USDC/USDT on-chain ï¿½ KBTC            ?
 ???????????????????????????????????????????????????????????????????
 ```
 
-### 3.2 M0 — BTC + ETH reserves (and on-chain stables)
+### 3.2 M0 ï¿½ BTC + ETH reserves (and on-chain stables)
 
-| Component | Vault | Placeholder | Role |
-| --- | --- | --- | --- |
-| Native BTC | Vault VII | `<BTC_VAULT_SOURCE>` | Sovereign BTC reserve |
-| Native ETH | Vault VIII | `<ETH_VAULT_SOURCE>` | Sovereign ETH reserve |
-| USDC / USDT | Vault IX | `<STABLE_VAULT_SOURCE>` | Stablecoin reserves |
-| KBTC | On-chain (ETH) | `<KBTC_TOKEN_ADDRESS>` | Wrapped BTC; backed by Vault VII |
-| Bridge escrow custody | Vault X | `<BRIDGE_ESCROW_ADDRESS>` | In-flight bridge assets |
+
+| Component             | Vault          | Placeholder               | Role                             |
+| --------------------- | -------------- | ------------------------- | -------------------------------- |
+| Native BTC            | Vault VII      | `<BTC_VAULT_SOURCE>`      | Sovereign BTC reserve            |
+| Native ETH            | Vault VIII     | `<ETH_VAULT_SOURCE>`      | Sovereign ETH reserve            |
+| USDC / USDT           | Vault IX       | `<STABLE_VAULT_SOURCE>`   | Stablecoin reserves              |
+| KBTC                  | On-chain (ETH) | `<KBTC_TOKEN_ADDRESS>`    | Wrapped BTC; backed by Vault VII |
+| Bridge escrow custody | Vault X        | `<BRIDGE_ESCROW_ADDRESS>` | In-flight bridge assets          |
+
 
 **M0 outputs:** Attested balances feeding M2; KBTC as tradeable M0 asset on Ethereum.
 
-### 3.3 M1 — Internal sovereign tokens (KUSD / KSOV)
+### 3.3 M1 ï¿½ Internal sovereign tokens (KUSD / KSOV)
 
-| Token | Role | Backing |
-| --- | --- | --- |
+
+| Token    | Role                                                         | Backing                             |
+| -------- | ------------------------------------------------------------ | ----------------------------------- |
 | **KUSD** | Internal USD-denominated ledger unit for treasury accounting | Stable reserves (Vault IX) + policy |
-| **KSOV** | Sovereign unit for cross-module position keeping | Aggregate treasury envelope |
+| **KSOV** | Sovereign unit for cross-module position keeping             | Aggregate treasury envelope         |
+
 
 M1 tokens are **not** retail stablecoins in this design pack; they are internal accounting and policy instruments that map to M0/M2 positions for KoreTreasury-style position books.
 
-| Property | Rule |
-| --- | --- |
-| Mint authority | Treasurer + multisig |
-| Visibility | VISIBLE when ledger published; SPENDABLE only when parent vault layer SPENDABLE |
-| Traceability | Every KUSD/KSOV movement references vault UETR |
 
-### 3.4 M2 — Treasury structure
+| Property       | Rule                                                                            |
+| -------------- | ------------------------------------------------------------------------------- |
+| Mint authority | Treasurer + multisig                                                            |
+| Visibility     | VISIBLE when ledger published; SPENDABLE only when parent vault layer SPENDABLE |
+| Traceability   | Every KUSD/KSOV movement references vault UETR                                  |
 
-| Vault | Asset scope | Deployment targets |
-| --- | --- | --- |
-| Vault VII | BTC | BTC pools, BTC bridge legs, KBTC backing |
-| Vault VIII | ETH | ETH pools, ETH bridge legs |
-| Vault IX | USDC, USDT | Stable-side pools, stable bridge legs |
-| Vault X | Escrow (multi-asset) | All bridge lock/release paths |
+
+### 3.4 M2 ï¿½ Treasury structure
+
+
+| Vault      | Asset scope          | Deployment targets                       |
+| ---------- | -------------------- | ---------------------------------------- |
+| Vault VII  | BTC                  | BTC pools, BTC bridge legs, KBTC backing |
+| Vault VIII | ETH                  | ETH pools, ETH bridge legs               |
+| Vault IX   | USDC, USDT           | Stable-side pools, stable bridge legs    |
+| Vault X    | Escrow (multi-asset) | All bridge lock/release paths            |
+
 
 **M2 controls:**
 
@@ -93,31 +103,35 @@ M1 tokens are **not** retail stablecoins in this design pack; they are internal 
 - Daily `deployed-vs-reserved` reconciliation
 - Commander policy on concentration and corridors
 
-**Treasury terminus:** `<TREASURY_SAFE_ADDRESS>` — sovereign custody anchor for LP ownership and governance.
+**Treasury terminus:** `<TREASURY_SAFE_ADDRESS>` ï¿½ sovereign custody anchor for LP ownership and governance.
 
-### 3.5 M3 — Liquidity pools
+### 3.5 M3 ï¿½ Liquidity pools
 
-| Pool ID | Pair | Primary vault sources |
-| --- | --- | --- |
-| `POOL-ETH-BTC` | ETH/BTC | Vault VIII + Vault VII |
-| `POOL-ETH-USDC` | ETH/USDC | Vault VIII + Vault IX |
-| `POOL-ETH-USDT` | ETH/USDT | Vault VIII + Vault IX |
-| `POOL-BTC-USDC` | BTC/USDC | Vault VII + Vault IX |
-| `POOL-BTC-USDT` | BTC/USDT | Vault VII + Vault IX |
+
+| Pool ID         | Pair     | Primary vault sources  |
+| --------------- | -------- | ---------------------- |
+| `POOL-ETH-BTC`  | ETH/BTC  | Vault VIII + Vault VII |
+| `POOL-ETH-USDC` | ETH/USDC | Vault VIII + Vault IX  |
+| `POOL-ETH-USDT` | ETH/USDT | Vault VIII + Vault IX  |
+| `POOL-BTC-USDC` | BTC/USDC | Vault VII + Vault IX   |
+| `POOL-BTC-USDT` | BTC/USDT | Vault VII + Vault IX   |
+
 
 **Registry anchor:** `<POOL_REGISTRY_ADDRESS>`
 
 Pools are constant-product or policy-selected AMM design (implementation outside this pack); governance owns LP positions.
 
-### 3.6 M4 — Trading layer
+### 3.6 M4 ï¿½ Trading layer
 
-| Function | Description |
-| --- | --- |
-| Internal swap | Trade against M3 pools within slippage bands |
-| Bridge orchestration | Quote ? lock ? swap ? settle ? release via Vault X |
-| Exchange assist | Kraken / Bybit backfill when internal depth insufficient |
-| KBTC mint/burn | Wrapped BTC operations tied to Vault VII |
-| Risk gates | Oracle staleness, depth floors, corridor budgets, kill-switch |
+
+| Function             | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| Internal swap        | Trade against M3 pools within slippage bands                  |
+| Bridge orchestration | Quote ? lock ? swap ? settle ? release via Vault X            |
+| Exchange assist      | Kraken / Bybit backfill when internal depth insufficient      |
+| KBTC mint/burn       | Wrapped BTC operations tied to Vault VII                      |
+| Risk gates           | Oracle staleness, depth floors, corridor budgets, kill-switch |
+
 
 M4 is the only layer that accepts **external operational traffic** when system state = SPENDABLE.
 
@@ -125,19 +139,21 @@ M4 is the only layer that accepts **external operational traffic** when system s
 
 ## 4. Component Map
 
-| Component | Layer | Interacts with |
-| --- | --- | --- |
-| Vault VII | M0/M2 | Pools, bridge, KBTC backing |
-| Vault VIII | M0/M2 | Pools, bridge |
-| Vault IX | M0/M2 | Pools, bridge |
-| Vault X | M2 | Bridge escrow only |
-| KBTC | M0 | Vault VII, ETH pools, bridge |
-| KUSD / KSOV | M1 | Treasury ledger, dashboard |
-| Pool registry | M3 | All pools, M4 swap router |
-| Bridge coordinator | M4 | Vault X, observers, pools |
-| Exchange mirror | M4 | Kraken, Bybit, M2 reconciliation |
-| Multisig governance | M2/M4 | All spend paths |
-| Dashboard | Cross-layer | VISIBLE / AVAILABLE / SPENDABLE |
+
+| Component           | Layer       | Interacts with                   |
+| ------------------- | ----------- | -------------------------------- |
+| Vault VII           | M0/M2       | Pools, bridge, KBTC backing      |
+| Vault VIII          | M0/M2       | Pools, bridge                    |
+| Vault IX            | M0/M2       | Pools, bridge                    |
+| Vault X             | M2          | Bridge escrow only               |
+| KBTC                | M0          | Vault VII, ETH pools, bridge     |
+| KUSD / KSOV         | M1          | Treasury ledger, dashboard       |
+| Pool registry       | M3          | All pools, M4 swap router        |
+| Bridge coordinator  | M4          | Vault X, observers, pools        |
+| Exchange mirror     | M4          | Kraken, Bybit, M2 reconciliation |
+| Multisig governance | M2/M4       | All spend paths                  |
+| Dashboard           | Cross-layer | VISIBLE / AVAILABLE / SPENDABLE  |
+
 
 ---
 
@@ -197,7 +213,7 @@ User / treasury bridge request (M4)
         ???? Internal swap in M3 pool (if policy routes via pool)
         ?
         ?
-   Settle (both legs ready · HTLC / atomic policy)
+   Settle (both legs ready ï¿½ HTLC / atomic policy)
         ?
         ?
    Release on destination chain
@@ -217,7 +233,7 @@ M4 routing: EXCHANGE_ASSIST
         ???? Kraken (primary) or Bybit (failover)
         ?
         ?
-Trade execution (conceptual · evidence only)
+Trade execution (conceptual ï¿½ evidence only)
         ?
         ?
 Withdraw to vault sources (<BTC_VAULT_SOURCE>, etc.)
@@ -243,44 +259,52 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 
 ### 6.1 Actors
 
-| Actor | Interaction |
-| --- | --- |
-| Treasury (LP owner) | Seeds pools; receives fees; authorizes rebalancing |
-| Internal swap router (M4) | Executes swaps against pool curves |
-| Bridge coordinator (M4) | May route through pools for asset conversion |
-| Exchange assist (M4) | Refills pool reserves from CEX |
-| Observers | Confirm on-chain reserve changes |
-| Dashboard | Displays depth, state, exposure |
+
+| Actor                     | Interaction                                        |
+| ------------------------- | -------------------------------------------------- |
+| Treasury (LP owner)       | Seeds pools; receives fees; authorizes rebalancing |
+| Internal swap router (M4) | Executes swaps against pool curves                 |
+| Bridge coordinator (M4)   | May route through pools for asset conversion       |
+| Exchange assist (M4)      | Refills pool reserves from CEX                     |
+| Observers                 | Confirm on-chain reserve changes                   |
+| Dashboard                 | Displays depth, state, exposure                    |
+
 
 ### 6.2 Swap interaction sequence
 
-| Step | Action | State required |
-| --- | --- | --- |
-| 1 | Validate system SPENDABLE | SPENDABLE |
-| 2 | Load pool reserves from M3 | AVAILABLE or SPENDABLE |
-| 3 | Simulate slippage vs policy band | — |
-| 4 | If slippage OK ? execute against pool | SPENDABLE |
-| 5 | If slippage fail ? route EXCHANGE_ASSIST or reject | SPENDABLE |
-| 6 | Update vault deployed-vs-reserved | Post-trade |
-| 7 | Emit evidence + dashboard metrics | Always |
+
+| Step | Action                                             | State required         |
+| ---- | -------------------------------------------------- | ---------------------- |
+| 1    | Validate system SPENDABLE                          | SPENDABLE              |
+| 2    | Load pool reserves from M3                         | AVAILABLE or SPENDABLE |
+| 3    | Simulate slippage vs policy band                   | ï¿½                      |
+| 4    | If slippage OK ? execute against pool              | SPENDABLE              |
+| 5    | If slippage fail ? route EXCHANGE_ASSIST or reject | SPENDABLE              |
+| 6    | Update vault deployed-vs-reserved                  | Post-trade             |
+| 7    | Emit evidence + dashboard metrics                  | Always                 |
+
 
 ### 6.3 Pool ? vault accounting
 
-| Event | Vault VII | Vault VIII | Vault IX |
-| --- | --- | --- | --- |
-| Seed POOL-ETH-BTC | ?BTC deployed | ?ETH deployed | — |
-| Swap ETH?BTC in pool | +BTC deployed | ?ETH deployed | — |
-| Seed POOL-ETH-USDC | — | ?ETH deployed | ?USDC deployed |
-| Bridge draws stable pool | — | — | ?stable deployed / +in-flight |
+
+| Event                    | Vault VII     | Vault VIII    | Vault IX                      |
+| ------------------------ | ------------- | ------------- | ----------------------------- |
+| Seed POOL-ETH-BTC        | ?BTC deployed | ?ETH deployed | ï¿½                             |
+| Swap ETH?BTC in pool     | +BTC deployed | ?ETH deployed | ï¿½                             |
+| Seed POOL-ETH-USDC       | ï¿½             | ?ETH deployed | ?USDC deployed                |
+| Bridge draws stable pool | ï¿½             | ï¿½             | ?stable deployed / +in-flight |
+
 
 ### 6.4 Pool risk parameters (governance-owned)
 
-| Parameter | Purpose |
-| --- | --- |
-| `minDepth` | Trigger exchange backfill |
-| `maxTradeSize` | Per-swap cap |
-| `maxSlippageBps` | Reject or escalate |
+
+| Parameter          | Purpose                       |
+| ------------------ | ----------------------------- |
+| `minDepth`         | Trigger exchange backfill     |
+| `maxTradeSize`     | Per-swap cap                  |
+| `maxSlippageBps`   | Reject or escalate            |
 | `concentrationCap` | Max % of vault in single pool |
+
 
 ---
 
@@ -288,14 +312,16 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 
 ### 7.1 Bridge components
 
-| Component | Role |
-| --- | --- |
-| Corridor register | Authorised paths, rate bands, risk budgets |
-| Vault X escrow | Custody during in-flight |
-| Bridge coordinator | Orchestrates lifecycle stages |
-| Chain observers | BTC, ETH confirmation tracking |
-| Pool router | Optional conversion leg |
+
+| Component                | Role                                                   |
+| ------------------------ | ------------------------------------------------------ |
+| Corridor register        | Authorised paths, rate bands, risk budgets             |
+| Vault X escrow           | Custody during in-flight                               |
+| Bridge coordinator       | Orchestrates lifecycle stages                          |
+| Chain observers          | BTC, ETH confirmation tracking                         |
+| Pool router              | Optional conversion leg                                |
 | Preimage / quorum policy | Release authorization (governance; no secrets in docs) |
+
 
 ### 7.2 Bridge path topology
 
@@ -319,34 +345,40 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 
 ### 7.3 Bridge operation states
 
-| State | Description | SPENDABLE required |
-| --- | --- | --- |
-| `QUOTED` | Rate and corridor budget reserved | Yes |
-| `LOCKED` | Source asset in escrow | Yes |
-| `SWAPPING` | Internal conversion if applicable | Yes |
-| `SETTLING` | Both legs approaching finality | Yes |
-| `RELEASED` | Destination credited | Yes (at quote time) |
-| `FAILED` | Rollback or manual resolution | — |
-| `HOLD` | Risk gate or kill-switch | — |
+
+| State      | Description                       | SPENDABLE required  |
+| ---------- | --------------------------------- | ------------------- |
+| `QUOTED`   | Rate and corridor budget reserved | Yes                 |
+| `LOCKED`   | Source asset in escrow            | Yes                 |
+| `SWAPPING` | Internal conversion if applicable | Yes                 |
+| `SETTLING` | Both legs approaching finality    | Yes                 |
+| `RELEASED` | Destination credited              | Yes (at quote time) |
+| `FAILED`   | Rollback or manual resolution     | ï¿½                   |
+| `HOLD`     | Risk gate or kill-switch          | ï¿½                   |
+
 
 ### 7.4 Bridge ? pool interactions
 
-| Scenario | Pool involvement |
-| --- | --- |
-| ETH?USDC bridge | May draw `POOL-ETH-USDC` or direct vault transfer |
-| BTC?ETH bridge | May involve `POOL-ETH-BTC` after BTC?KBTC policy step |
-| Stable bridge | Stable pools or direct Vault IX movement |
-| Insufficient pool depth | EXCHANGE_ASSIST before bridge release |
+
+| Scenario                | Pool involvement                                      |
+| ----------------------- | ----------------------------------------------------- |
+| ETH?USDC bridge         | May draw `POOL-ETH-USDC` or direct vault transfer     |
+| BTC?ETH bridge          | May involve `POOL-ETH-BTC` after BTC?KBTC policy step |
+| Stable bridge           | Stable pools or direct Vault IX movement              |
+| Insufficient pool depth | EXCHANGE_ASSIST before bridge release                 |
+
 
 ### 7.5 Failure modes
 
-| Failure | Response |
-| --- | --- |
-| Lock without release (timeout) | Escrow rollback per timelock policy |
-| Destination reorg | HOLD releases; observer re-validation |
-| Corridor budget exhausted | Reject new quotes; Commander review |
-| Escrow undercollateralized | BLOCK new locks; Treasurer alert |
-| Kill-switch armed | All bridge states ? HOLD |
+
+| Failure                        | Response                              |
+| ------------------------------ | ------------------------------------- |
+| Lock without release (timeout) | Escrow rollback per timelock policy   |
+| Destination reorg              | HOLD releases; observer re-validation |
+| Corridor budget exhausted      | Reject new quotes; Commander review   |
+| Escrow undercollateralized     | BLOCK new locks; Treasurer alert      |
+| Kill-switch armed              | All bridge states ? HOLD              |
+
 
 ---
 
@@ -354,7 +386,7 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 
 ```
 ????????????????????????????????????????????
-?  Commander · Operator · Treasurer        ?
+?  Commander ï¿½ Operator ï¿½ Treasurer        ?
 ?  2-of-3 multisig on spend paths            ?
 ????????????????????????????????????????????
                    ?
@@ -368,17 +400,22 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 
 ## 9. Cross-Document Index
 
-| Topic | Document |
-| --- | --- |
-| Approval phases and SPENDABLE | APPROVAL_PLAYBOOK.md |
-| Evidence artifacts | AUDIT_EVIDENCE_PACK.md |
-| Kraken / Bybit | EXCHANGE_INTEGRATION_PLAN.md |
-| Dashboard metrics | TREASURY_DASHBOARD_SPEC.md |
+
+| Topic                         | Document                     |
+| ----------------------------- | ---------------------------- |
+| Approval phases and SPENDABLE | APPROVAL_PLAYBOOK.md         |
+| Evidence artifacts            | AUDIT_EVIDENCE_PACK.md       |
+| Kraken / Bybit                | EXCHANGE_INTEGRATION_PLAN.md |
+| Dashboard metrics             | TREASURY_DASHBOARD_SPEC.md   |
+
 
 ---
 
 ## 10. Document Control
 
-| Version | Date | Author | Change |
-| --- | --- | --- | --- |
-| 1.0.0 | `<DOC_DATE>` | Treasury Governance | Initial system overview |
+
+| Version | Date         | Author              | Change                  |
+| ------- | ------------ | ------------------- | ----------------------- |
+| 1.0.0   | `<DOC_DATE>` | Treasury Governance | Initial system overview |
+
+
