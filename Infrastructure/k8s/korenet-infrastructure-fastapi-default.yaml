@@ -48,9 +48,10 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0
+# unless compat health routes require a live upstream (set replicas >= 1).
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -112,6 +113,8 @@ spec:
               key: KORENET_PG_CONNECTION_STRING
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
           value: "true"
+        - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
+          value: "1"
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
