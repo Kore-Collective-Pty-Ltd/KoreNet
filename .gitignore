@@ -71,7 +71,6 @@ mt199_trace_bozeman_pnc_*/
 *.user
 *.yml
 !.github/workflows/*.yml
-!pipelines/**/*.yml
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt

@@ -1,27 +1,24 @@
-name: Go-Live Workflow Dispatch Relay
+name: Go-Live Workflow Dispatch Relay (disabled)
 
-# Cloud agents and PATs without workflow dispatch scope hit HTTP 403 on
-# `gh workflow run`. This relay runs inside GitHub Actions with
-# permissions.actions=write and uses GITHUB_TOKEN to dispatch protected
-# production workflows from the go-live branch ref.
-
-# Manual deploy only — no push trigger until go-live stabilizes.
+# Production deploy relays are disabled. Do not dispatch downstream deploy
+# workflows from GitHub Actions. Use Scripts/manual-rollout-korenet-api.sh or
+# service-specific manual runbooks instead.
 
 on:
   workflow_dispatch:
     inputs:
       dispatch_fastapi:
-        description: Dispatch KoreNet Infrastructure FastAPI deploy
+        description: Unused — workflow disabled
         required: false
-        default: true
+        default: false
         type: boolean
       dispatch_production_aks:
-        description: Dispatch Production AKS Deployment (full stack)
+        description: Unused — workflow disabled
         required: false
         default: false
         type: boolean
       cluster_target:
-        description: Target AKS cluster
+        description: Unused — workflow disabled
         required: false
         default: akskoreneet
         type: choice
@@ -31,51 +28,15 @@ on:
           - akskoreneet-southafricanorth
 
 permissions:
-  actions: write
   contents: read
 
 jobs:
-  relay:
-    name: Dispatch downstream deploy workflows
+  disabled:
+    name: Relay disabled — manual deploy only
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch FastAPI deploy
-        if: github.event.inputs.dispatch_fastapi == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const ref = context.ref.replace('refs/heads/', '');
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'korenet-infrastructure-fastapi-deploy.yml',
-              ref,
-              inputs: {
-                cluster_target: '${{ github.event.inputs.cluster_target || 'akskoreneet' }}',
-                verify_onboarding: 'true',
-                no_cache: 'false',
-              },
-            });
-            core.info(`Dispatched FastAPI deploy on ref ${ref}`);
-
-      - name: Dispatch Production AKS deploy
-        if: >-
-          github.event_name == 'workflow_dispatch' &&
-          github.event.inputs.dispatch_production_aks == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const ref = context.ref.replace('refs/heads/', '');
-            const tag = context.sha.slice(0, 12);
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'deploy-aks-production.yml',
-              ref,
-              inputs: {
-                cluster_target: '${{ github.event.inputs.cluster_target || 'akskoreneet' }}',
-                image_tag: tag,
-                enable_monitoring: 'false',
-              },
-            });
-            core.info(`Dispatched Production AKS deploy on ref ${ref} tag ${tag}`);
+      - name: Refuse automated deploy relay
+        run: |
+          echo "::error::Go-Live workflow dispatch relay is disabled."
+          echo "Do not deploy via GitHub Actions. Use Scripts/manual-rollout-korenet-api.sh."
+          exit 1
