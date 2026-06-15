@@ -18,6 +18,7 @@ AGENT_ID = "sovereign-liquidity-production-deploy"
 SENTINEL_TOPIC = "sentinel-events"
 INFRA_ERRORS_TOPIC = "korenet-infrastructure-errors"
 TREASURY_TOPIC = "treasury-events"
+TREASURY_TOPIC_FALLBACKS = ("approval-events", "krpt-events", "korenet-infrastructure-errors")
 EH_HUB_DEFAULT = "korenet-infrastructure-errors"
 
 
@@ -38,6 +39,22 @@ def _publish_service_bus(topic: str, payload: dict[str, Any]) -> dict[str, Any]:
         return bus.publish(topic, payload)
     except Exception as exc:
         return {"topic": topic, "status": "ERROR", "reason": str(exc)[:300]}
+
+
+def _publish_service_bus_resilient(
+    topic: str,
+    payload: dict[str, Any],
+    *,
+    fallbacks: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    result = _publish_service_bus(topic, payload)
+    if result.get("status") == "OK":
+        return result
+    for fallback in fallbacks:
+        alt = _publish_service_bus(fallback, payload)
+        if alt.get("status") == "OK":
+            return {**alt, "fallbackFrom": topic, "requestedTopic": topic}
+    return {**result, "requestedTopic": topic, "fallbacksAttempted": list(fallbacks)}
 
 
 def _publish_event_hub(hub: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -221,9 +238,10 @@ def wire_platform_integrations(
         INFRA_ERRORS_TOPIC if severity == "CRITICAL" else "korenet-ops-events",
         audit_payload,
     )
-    sb_treasury = _publish_service_bus(
+    sb_treasury = _publish_service_bus_resilient(
         TREASURY_TOPIC,
         {**audit_payload, "event_type": "TREASURY_LIQUIDITY_DEPLOY"},
+        fallbacks=TREASURY_TOPIC_FALLBACKS,
     )
 
     eh_hub = os.environ.get("KORENET_EVENTHUB_NAME", EH_HUB_DEFAULT)

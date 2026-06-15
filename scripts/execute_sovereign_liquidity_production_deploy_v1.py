@@ -75,15 +75,6 @@ def _load_module(name: str, path: Path):
 
 
 def _resolve_lick_key() -> bytes:
-    for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            if raw.startswith("0x"):
-                return bytes.fromhex(raw[2:])
-            try:
-                return bytes.fromhex(raw)
-            except ValueError:
-                return raw.encode("utf-8")
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
@@ -616,6 +607,17 @@ def execute_production_deploy(
         overall_status="IN_PROGRESS",
         spendable=False,
     )
+
+    # Phase 9.5: quorum re-seal (refresh LICK anchor before spendable gate evaluation)
+    if execute:
+        fq_mod = _load_module("finalize_quorum", SCRIPTS / "finalize_quorum.py")
+        seal_result = fq_mod.SealQuorum(
+            correlation_id=correlation_id,
+            confirmation_phrase=confirmation_phrase,
+        )
+        phases["phase9.5"] = seal_result
+        if seal_result.get("result") != "SEALED":
+            raise RuntimeError(f"Phase 9.5 SealQuorum failed: {seal_result}")
 
     # Phase 10: spendable gates + report refresh
     sg = _load_module("spendable_gates", SCRIPTS / "spendable_gates.py")
