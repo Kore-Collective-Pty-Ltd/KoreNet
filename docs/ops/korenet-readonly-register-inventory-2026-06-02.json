@@ -58,8 +58,8 @@
       "canonicalNamespace": "korenet-umbrella",
       "canonicalService": "korenet-akskoreneet-admin",
       "sourcePaths": [
-        "Infrastructure/helm/KoreNet-umbrella/charts/admin/values.yaml",
-        "Infrastructure/helm/KoreNet-umbrella/charts/admin/values_clean.yaml"
+        "Infrastructure/helm/korenet-umbrella/charts/admin/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/admin/values_clean.yaml"
       ],
       "clusterEvidence": "_all_ingresses_check2.json"
     },
@@ -69,7 +69,7 @@
       "canonicalNamespace": "korenet-umbrella",
       "canonicalService": "korenet-akskoreneet-korecardgateway",
       "sourcePaths": [
-        "Infrastructure/helm/KoreNet-umbrella/charts/korecardgateway/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/korecardgateway/values.yaml",
         "Infrastructure/helm/releases/korecardgateway.yaml"
       ],
       "clusterEvidence": "_all_ingresses_check2.json"
@@ -80,7 +80,7 @@
       "canonicalNamespace": "korenet-umbrella",
       "canonicalService": "korenet-akskoreneet-cardcorrespondence",
       "sourcePaths": [
-        "Infrastructure/helm/KoreNet-umbrella/charts/cardcorrespondence/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/cardcorrespondence/values.yaml",
         "Infrastructure/helm/releases/cardcorrespondence.yaml"
       ],
       "clusterEvidence": "_all_ingresses_check2.json"
@@ -101,7 +101,7 @@
       "canonicalNamespace": "korenet-umbrella",
       "canonicalService": "korenet-akskoreneet-security",
       "sourcePaths": [
-        "Infrastructure/helm/KoreNet-umbrella/charts/security/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/security/values.yaml",
         "Infrastructure/helm/releases/security.yaml",
         "Infrastructure/k8s/sentinel/deployment.yaml"
       ],
@@ -113,7 +113,7 @@
       "canonicalNamespace": "korenet-umbrella",
       "canonicalService": "korenet-akskoreneet-korevirtualcardmanager",
       "sourcePaths": [
-        "Infrastructure/helm/KoreNet-umbrella/charts/korevirtualcardmanager/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/korevirtualcardmanager/values.yaml",
         "Infrastructure/helm/releases/korevirtualcardmanager.yaml"
       ],
       "clusterEvidence": "docs/ops/korenetprod-stale-public-ingress-retirement-2026-05-10.md",
