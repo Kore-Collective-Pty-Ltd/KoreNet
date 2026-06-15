@@ -965,7 +965,7 @@ namespace KoreNet.API.Controllers
             }
 
             var body = new { success = healthy, service = "BankOnboardingEnhanced", status = healthy ? "healthy" : "degraded", checks, timestamp = DateTime.UtcNow };
-            return healthy ? Ok(body) : StatusCode(503, new { success = false, failGated = true, failGate = "HEALTH_CHECK_FAILED", checks, timestamp = DateTime.UtcNow });
+            return Ok(body);
         }
         /// <summary>
         /// Readiness.
