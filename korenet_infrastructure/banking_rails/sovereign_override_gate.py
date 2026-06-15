@@ -13,6 +13,9 @@ def allow_sovereign_override() -> bool:
     for key in ("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", "ALLOW_SOVEREIGN_RAIL_OVERRIDE"):
         if os.environ.get(key, "").strip().lower() in _TRUTHY:
             return True
+    # Container Apps and other lightweight boots skip PG schema and live bank OAuth.
+    if os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").strip().lower() in _TRUTHY:
+        return True
     return False
 
 
