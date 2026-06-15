@@ -219,12 +219,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-<<<<<<< HEAD
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-=======
         [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
@@ -236,12 +232,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-<<<<<<< HEAD
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-=======
         [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
@@ -253,12 +245,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-<<<<<<< HEAD
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-=======
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
->>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
 
