@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -41,23 +42,25 @@ namespace KoreNet.API.Controllers
                     ["transactionId"] = request.TransactionId ?? "",
                     ["eventType"]     = request.EventType     ?? ""
                 }, ct);
-            return Ok(new
+            var deviationScore = SentinelOrchestratorResponseHelper.Score(opResult, "deviationScore", "score");
+            var behaviorClass = SentinelOrchestratorResponseHelper.Text(opResult, "behaviorClass", "class") ?? (deviationScore >= 0.65 ? "ANOMALOUS" : "NORMAL");
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 analysisId,
                 entityId       = request.EntityId,
-                deviationScore = 0.05,
-                behaviorClass  = "NORMAL",
+                deviationScore,
+                behaviorClass,
                 profile = new
                 {
-                    typicalTransactionVolume = "50-200/day",
-                    typicalAmountRange       = "$1,000 - $500,000",
-                    typicalCounterparties    = "3-15",
-                    typicalHours             = "08:00-18:00 UTC",
+                    typicalTransactionVolume = SentinelOrchestratorResponseHelper.Text(opResult, "typicalTransactionVolume") ?? "50-200/day",
+                    typicalAmountRange       = SentinelOrchestratorResponseHelper.Text(opResult, "typicalAmountRange") ?? "$1,000 - $500,000",
+                    typicalCounterparties    = SentinelOrchestratorResponseHelper.Text(opResult, "typicalCounterparties") ?? "3-15",
+                    typicalHours             = SentinelOrchestratorResponseHelper.Text(opResult, "typicalHours") ?? "08:00-18:00 UTC",
                     primaryJurisdictions     = new[] { "ZA", "GB", "US" }
                 },
                 currentDeviations = Array.Empty<string>(),
-                alertLevel        = "NONE",
-                modelVersion      = "sentinel-behavior-v2",
+                alertLevel        = SentinelOrchestratorResponseHelper.Text(opResult, "alertLevel") ?? (deviationScore >= 0.65 ? "MEDIUM" : "NONE"),
+                modelVersion      = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-behavior-v2-live",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -73,26 +76,32 @@ namespace KoreNet.API.Controllers
             var opResult = await _orchestrator.ExecuteWithPassportAsync(
                 "SENTINEL-BEHAVIOR", "build_behavior_profile",
                 new Dictionary<string, object> { ["entityId"] = request.EntityId }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 jobId,
                 entityId          = request.EntityId,
-                status            = "QUEUED",
+                status            = SentinelOrchestratorResponseHelper.Text(opResult, "status") ?? "QUEUED",
                 estimatedMinutes  = 5,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/behavior/profile/{entityId}")]
-        public IActionResult GetProfile(string entityId) => StatusCode(503, new
+        public async Task<IActionResult> GetProfile(string entityId, CancellationToken ct)
         {
-            success = false,
-            error = "SENTINEL_BEHAVIOR_PROFILE_UNAVAILABLE",
-            message = "Live behavioral profile history is not configured for this endpoint.",
-            entityId,
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-BEHAVIOR", "get_behavior_profile",
+                new Dictionary<string, object> { ["entityId"] = entityId }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId,
+                profile = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpPost("api/v1/sentinel/ai/behavior/deviation/report")]
         public async Task<IActionResult> ReportDeviation([FromBody] BehaviorDeviationRequest request, CancellationToken ct)
         {
@@ -109,40 +118,59 @@ namespace KoreNet.API.Controllers
                     ["entityId"]      = request.EntityId,
                     ["deviationType"] = request.DeviationType
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 reportId,
                 entityId          = request.EntityId,
                 deviationType     = request.DeviationType,
-                severity          = "LOW",
-                autoRemediation   = false,
-                escalated         = false,
+                severity          = SentinelOrchestratorResponseHelper.Text(opResult, "severity") ?? "LOW",
+                autoRemediation   = SentinelOrchestratorResponseHelper.Flag(opResult, "autoRemediation"),
+                escalated         = SentinelOrchestratorResponseHelper.Flag(opResult, "escalated"),
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/behavior/peer-comparison/{entityId}")]
-        public IActionResult PeerComparison(string entityId, [FromQuery] string? peerGroup = null) => Ok(new
+        public async Task<IActionResult> PeerComparison(string entityId, [FromQuery] string? peerGroup = null, CancellationToken ct = default)
         {
-            entityId,
-            peerGroup = peerGroup ?? "SIMILAR_ENTITIES",
-            peerCount = 42,
-            percentile = 65,
-            deviationFromPeer = 0.08,
-            riskRelativeToPeer = "BELOW_AVERAGE",
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-BEHAVIOR", "peer_comparison",
+                new Dictionary<string, object>
+                {
+                    ["entityId"] = entityId,
+                    ["peerGroup"] = peerGroup ?? "SIMILAR_ENTITIES"
+                }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId,
+                peerGroup = peerGroup ?? "SIMILAR_ENTITIES",
+                comparison = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
         [HttpGet("api/v1/sentinel/ai/behavior/alerts")]
-        public IActionResult GetAlerts([FromQuery] string? entityId = null, [FromQuery] string? level = null) => StatusCode(503, new
+        public async Task<IActionResult> GetAlerts([FromQuery] string? entityId = null, [FromQuery] string? level = null, CancellationToken ct = default)
         {
-            success = false,
-            error = "SENTINEL_BEHAVIOR_ALERTS_UNAVAILABLE",
-            message = "Live behavioral alerts feed is not configured for this endpoint.",
-            entityId = entityId ?? "ALL",
-            level = level ?? "ALL",
-            timestamp = DateTime.UtcNow
-        });
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-BEHAVIOR", "get_behavior_alerts",
+                new Dictionary<string, object>
+                {
+                    ["entityId"] = entityId ?? "ALL",
+                    ["level"] = level ?? "ALL"
+                }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                entityId = entityId ?? "ALL",
+                level = level ?? "ALL",
+                alerts = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class BehaviorAnalyzeRequest

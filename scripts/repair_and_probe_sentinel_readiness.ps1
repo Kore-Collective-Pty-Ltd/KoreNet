@@ -31,21 +31,55 @@ foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
     $first = kubectl get deployment $deploy -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].name}' 2>$null
     if ($first -eq 'african-ai-sidecar') {
         $patch = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-remove-sidecar.json' } else { 'sentinel-omniview-remove-sidecar.json' }
-        Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$patch")
+        Invoke-KubectlPatch deployment $deploy (Join-Path (Join-Path $Root '_cluster_patches') $patch)
     }
     $bind = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-bind-http.json' } else { 'sentinel-omniview-bind-http.json' }
-    Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$bind")
+    Invoke-KubectlPatch deployment $deploy (Join-Path (Join-Path $Root '_cluster_patches') $bind)
 }
 
-Invoke-KubectlPatch service sentinelcli (Join-Path $Root '_cluster_patches/sentinelcli-service-ports.json')
-Invoke-KubectlPatch ingress sentinelcli (Join-Path $Root '_cluster_patches/sentinelcli-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-omniview (Join-Path $Root '_cluster_patches/sentinel-omniview-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-live-monitor (Join-Path $Root '_cluster_patches/sentinel-live-monitor-ingress-http.json')
+Invoke-KubectlPatch service sentinelcli (Join-Path (Join-Path $Root '_cluster_patches') 'sentinelcli-service-ports.json')
+Invoke-KubectlPatch ingress sentinelcli (Join-Path (Join-Path $Root '_cluster_patches') 'sentinelcli-ingress-http.json')
+Invoke-KubectlPatch ingress sentinel-omniview (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-omniview-ingress-http.json')
+Invoke-KubectlPatch ingress sentinel-live-monitor (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-live-monitor-ingress-http.json')
 
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
-Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
-Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
+kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 2>$null | Out-Null
+foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
+    if (kubectl get deployment $deploy -n $Namespace 2>$null) {
+        kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
+    }
+}
+
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-enforce-service-http-port.json')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-enforce-service-grpc-port.json')
+Invoke-KubectlPatch ingress korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'korenet-sentinel-enforce-ingress-http.json')
+Invoke-KubectlPatch ingress korenet-sentinel (Join-Path (Join-Path $Root '_cluster_patches') 'korenet-sentinel-ingress-http.json')
+Invoke-KubectlPatch ingress sentinel-api (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-api-ingress-http.json')
+Invoke-KubectlPatch ingress sentinel-dashboard (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-dashboard-ingress-http.json')
+Invoke-KubectlPatch ingress sentinel-web (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-web-ingress-http.json')
+
+$sentinelIngresses = @(
+    'korenet-sentinel', 'korenet-sentinel-enforce', 'korenet-sentinel-grpc',
+    'korenet-sentinel-ledger-finality', 'korenet-sentinel-persona', 'koresentinel',
+    'sentinel-api', 'sentinel-dashboard', 'sentinel-forceclear-engine',
+    'sentinel-forceclear-service', 'sentinel-inbound-worker', 'sentinel-krpt-api',
+    'sentinel-live-monitor', 'sentinel-omniview', 'sentinel-web',
+    'sentinel-web-legacy-alias', 'sentinelcli'
+)
+foreach ($ingressName in $sentinelIngresses) {
+    if (-not (kubectl get ingress $ingressName -n $Namespace 2>$null)) { continue }
+    kubectl annotate ingress $ingressName -n $Namespace --overwrite `
+        nginx.ingress.kubernetes.io/enable-modsecurity=false `
+        nginx.ingress.kubernetes.io/auth-url- `
+        nginx.ingress.kubernetes.io/auth-snippet- `
+        nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
+}
+
+kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
+
+Start-Sleep -Seconds 10
 
 $bearer = $null
 if (Get-Command az -ErrorAction SilentlyContinue) {
@@ -63,7 +97,7 @@ foreach ($base in @('http://sentinel-api.default.svc.cluster.local', 'http://kor
 }
 
 if (-not $SkipRollout) {
-    foreach ($d in @('sentinel-omniview', 'sentinel-live-monitor', 'sentinelcli', 'korenet-sentinel-enforce', 'korenet-sentinel')) {
+    foreach ($d in @('sentinelcli', 'korenet-sentinel')) {
         if (kubectl get deployment $d -n $Namespace 2>$null) {
             kubectl rollout restart deployment/$d -n $Namespace | Out-Null
             kubectl rollout status deployment/$d -n $Namespace --timeout=420s
@@ -82,7 +116,11 @@ $publicUrls = @(
     'https://sentinelcli.korenet.cloud/health/live',
     'https://sentinel-live-monitor.korenet.cloud/health/live',
     'https://sentinel-omniview.korenet.cloud/health',
-    'https://sentinel-enforce.korenet.cloud/health'
+    'https://sentinel-enforce.korenet.cloud/health',
+    'https://sentinel-krpt.korenet.cloud/health',
+    'https://sentinel-dashboard.korenet.cloud/health',
+    'https://sentinel-web.korenet.cloud/',
+    'https://sentinelweb.korenet.cloud/'
 )
 $pass = 0
 foreach ($url in $publicUrls) {

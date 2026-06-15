@@ -1,9 +1,9 @@
 {
   "manifestId": "sovereign-liquidity-manifest-v1",
-  "rootHash": "f40c7df1c980901fff81fc7cb88ff4824254e8f595c9cb287b58b1c73f964ed0",
+  "rootHash": "3b6afa5c0a147a61641e08fc29e53ef6a4af55cd564918e15b7214588676fd94",
   "algorithm": "HMAC-SHA256",
-  "sealed_at": "2026-06-15T01:16:58Z",
-  "correlationId": "sl-prod-deploy-20260615-4847adbe",
-  "lickSignatureHex": "2f96dba4f6d576cb82d637d8ab4f9542ddfca8776781af9524e851dd39b82550",
-  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\audit-manifest-v1-ace17c970fb1.json"
+  "sealed_at": "2026-06-15T01:22:01Z",
+  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
+  "lickSignatureHex": "f07eef36d7f3c91d923403fa4ed9fc833bdcb8bbdc019bcc92f2b4cb20dc59d8",
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\audit-manifest-v1-9347ea5b9086.json"
 }
