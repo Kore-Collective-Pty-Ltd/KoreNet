@@ -1,4 +1,4 @@
-∩╗┐using System.Text;
+using System.Text;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
