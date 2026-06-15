@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Canonical manual KoreNet.API production rollout (ACR build + AKS image update).
-# Do NOT use GitHub Actions or Azure DevOps for this deploy path.
+# Fallback manual KoreNet.API production rollout when Azure DevOps Pipelines is unavailable.
+# Preferred path: pipelines/go-live-korenet-api.yml via Azure DevOps (GitHub source, not Azure Repos).
+# Do NOT use GitHub Actions for deploy.
 #
 # Prerequisites: az CLI, kubectl, optional kubelogin; az login or service principal.
 #
