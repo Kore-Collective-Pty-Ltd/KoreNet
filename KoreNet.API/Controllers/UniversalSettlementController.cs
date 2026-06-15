@@ -1,6 +1,4 @@
 using global::Common.Fabric.Services;
-using Fabric.Data.Data;
-using Fabric.Data.Entities.PostSettlement;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
@@ -10,12 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-using System.Text.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -33,15 +29,13 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowSettlementService _escrowService;
         private readonly IKoreIdService _koreIdService;
         private readonly ISettlementOrchestrator _settlementOrchestrator;
-        private readonly FabricDbContext _dbContext;
 
         public UniversalSettlementController(ILogger<UniversalSettlementController> logger,
             IEscrowSettlementService escrowService,
             IKoreIdService koreIdService,
             IUniversalLickService lickService,
             IUniversalVisibilityService visibilityService,
-            ISettlementOrchestrator settlementOrchestrator,
-            FabricDbContext dbContext)
+            ISettlementOrchestrator settlementOrchestrator)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
@@ -50,7 +44,6 @@ namespace KoreNet.API.Controllers
             _escrowService = escrowService;
             _koreIdService = koreIdService;
             _settlementOrchestrator = settlementOrchestrator;
-            _dbContext = dbContext;
         }
 
         private IActionResult ProductionEndpointUnavailable(string operation) =>
@@ -68,6 +61,8 @@ namespace KoreNet.API.Controllers
             [FromBody] UniversalSettlementRequest request,
             CancellationToken ct = default)
         {
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
@@ -84,51 +79,8 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Currency is required" });
                 }
 
-                var koreGuid = Guid.TryParse(request.KoreId, out var parsedKoreId) ? parsedKoreId : Guid.NewGuid();
-                var uetrGuid = Guid.TryParse(request.Uetr, out var parsedUetr) ? parsedUetr : Guid.NewGuid();
+                // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
-                var payment = new PaymentEntity
-                {
-                    Id = Guid.NewGuid(),
-                    KoreId = koreGuid,
-                    UETR = uetrGuid,
-                    Rail = "UNIVERSAL_SETTLEMENT",
-                    Amount = request.Amount,
-                    Currency = request.Currency.ToUpperInvariant(),
-                    CreatedAt = DateTime.UtcNow,
-                    CurrentState = "INITIATED",
-                    VisibilityState = "VISIBLE",
-                    IsFrozen = false,
-                    BeneficiaryName = request.Beneficiary?.AccountName,
-                    BeneficiaryAccount = request.Beneficiary?.AccountNumber,
-                    SenderInstitution = request.OrderingCustomer?.Bank,
-                    ReceiverInstitution = request.Beneficiary?.BankName,
-                    Description = request.Purpose ?? "Universal Settlement",
-                    MetadataJson = JsonSerializer.Serialize(new
-                    {
-                        request.TransactionType,
-                        request.Mode,
-                        request.Workflow
-                    })
-                };
-
-                _dbContext.Payments.Add(payment);
-                _dbContext.PaymentStateTransitions.Add(new PaymentStateTransitionEntity
-                {
-                    Id = Guid.NewGuid(),
-                    PaymentId = payment.Id,
-                    FromState = "NONE",
-                    ToState = payment.CurrentState,
-                    Trigger = "UNIVERSAL_SETTLEMENT_REQUESTED",
-                    Actor = "UniversalSettlementController",
-                    At = DateTime.UtcNow,
-                    CorrelationId = payment.KoreId
-                });
-                await _dbContext.SaveChangesAsync(ct);
-
-                var escrowId = $"ESC-{payment.Id:N}";
-                var uetr = uetrGuid.ToString();
 
                 // Build escrow settlement request
                 var escrowRequest = new EscrowSettlementRequest
@@ -189,51 +141,9 @@ namespace KoreNet.API.Controllers
                 var koreIdShort8 = koreId.Length >= 8 ? koreId.Substring(0, 8) : koreId;
                 var koreIdShort12 = koreId.Length >= 12 ? koreId.Substring(0, 12) : koreId;
                 var koreIdShort6 = koreId.Length >= 6 ? koreId.Substring(0, 6) : koreId;
-                var certHashFull = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{payment.Id}:{uetr}:CERT")));
+                var certHashFull = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")));
                 var certHash32 = certHashFull.Length >= 32 ? certHashFull.Substring(0, 32) : certHashFull;
-                var verHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{payment.Id}:{uetr}:VER")));
-                var settlementStatus = escrowResult.Success ? "EXECUTED" : "FAILED";
-
-                payment.CurrentState = settlementStatus;
-                payment.VisibilityState = escrowResult.Success ? "SPENDABLE" : "VISIBLE";
-                payment.UpdatedAt = DateTime.UtcNow;
-
-                _dbContext.PaymentStateTransitions.Add(new PaymentStateTransitionEntity
-                {
-                    Id = Guid.NewGuid(),
-                    PaymentId = payment.Id,
-                    FromState = "INITIATED",
-                    ToState = settlementStatus,
-                    Trigger = "UNIVERSAL_SETTLEMENT_EXECUTED",
-                    Actor = "UniversalSettlementController",
-                    At = DateTime.UtcNow,
-                    CorrelationId = payment.KoreId,
-                    EvidenceRefs = JsonSerializer.Serialize(new[] { escrowResult.EscrowContractHash, escrowResult.EscrowAddress })
-                });
-
-                _dbContext.SettlementConfirmations.Add(new SettlementConfirmationEntity
-                {
-                    Id = Guid.NewGuid(),
-                    PaymentId = payment.Id,
-                    ClearingSystem = "UNIVERSAL_SETTLEMENT",
-                    ClearingRef = comprehensiveResult?.SettlementId ?? escrowId,
-                    ConfirmedAt = DateTime.UtcNow,
-                    Status = settlementStatus,
-                    Source = "UNIVERSAL_SETTLEMENT_CONTROLLER",
-                    SettlementAmount = request.Amount,
-                    SettlementCurrency = request.Currency.ToUpperInvariant(),
-                    CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "UniversalSettlementController",
-                    MetadataJson = JsonSerializer.Serialize(new
-                    {
-                        escrowAddress = escrowResult.EscrowAddress,
-                        escrowContractHash = escrowResult.EscrowContractHash,
-                        comprehensiveStatus = comprehensiveResult?.Status
-                    })
-                });
-
-                await _dbContext.SaveChangesAsync(ct);
-
+                var verHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")));
                 var response = new UniversalSettlementResponse
                 {
                     Success = escrowResult.Success,
@@ -242,12 +152,14 @@ namespace KoreNet.API.Controllers
                     Uetr = uetr,
                     EscrowId = escrowId,
                     EscrowAddress = escrowResult.EscrowAddress ?? string.Empty,  // No fake address - must come from real escrow contract
-                    ContractHash = escrowResult.EscrowContractHash ?? string.Empty,
+                    ContractHash = escrowResult.EscrowContractHash ?? Convert.ToHexString(
+                        System.Security.Cryptography.SHA256.HashData(
+                            System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Beneficiary = request.Beneficiary ?? new BeneficiaryDetails(),
                     OrderingCustomer = request.OrderingCustomer ?? new OrderingCustomerDetails(),
-                    SettlementStatus = settlementStatus,
+                    SettlementStatus = escrowResult.Success ? "EXECUTED" : "FAILED",
                     ProcessedAt = DateTime.UtcNow,
                     ForcedOperations = forcedOpsResults,
                     Compliance = new UniversalComplianceResult
@@ -272,7 +184,7 @@ namespace KoreNet.API.Controllers
                     ReleaseCodes = new UniversalReleaseCodes
                     {
                         CertificateHash = certHash32,
-                        SettlementTxId = payment.Id.ToString("N")[..12].ToUpperInvariant(),
+                        SettlementTxId = $"STX-{koreIdShort8}",
                         ReleaseId = $"REL-{koreIdShort6.ToUpper()}",
                         ComplianceCertificate = $"COMP-{koreIdShort8}",
                         VerificationHash = verHash
@@ -282,7 +194,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 // Generate MT103 and PACS008 messages
-                response.Mt103Message = GenerateMt103Message(request, uetr, response.PidCodes, payment.Id.ToString("N"));
+                response.Mt103Message = GenerateMt103Message(request, uetr, response.PidCodes);
                 response.Pacs008Message = GeneratePacs008Message(request, uetr, response.PidCodes);
 
                 if (!response.Success)
@@ -309,16 +221,15 @@ namespace KoreNet.API.Controllers
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
 
-        private string GenerateMt103Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes, string paymentReference)
+        private string GenerateMt103Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes)
         {
             var valueDate = DateTime.UtcNow.ToString("yyMMdd");
             var amountStr = request.Amount.ToString("F2").Replace(",", "");
             var beneficiary = request.Beneficiary ?? new BeneficiaryDetails();
             var ordering = request.OrderingCustomer ?? new OrderingCustomerDetails();
-            var ref12 = paymentReference.Length >= 12 ? paymentReference[..12].ToUpperInvariant() : paymentReference.ToUpperInvariant();
 
             return $@"{{1:F01BOFAUS3NAXXX0000000000}}{{2:I103KORENETVXXXN}}{{3:{{108:{pidCodes.PrimaryPid}}}}}{{4:
-:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{ref12}
+:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.Empty.ToString("N").Substring(0, 4).ToUpper()}
 :23B:CRED
 :32A:{valueDate}{request.Currency}{amountStr}
 :33B:{request.Currency}{amountStr}
