@@ -149,3 +149,35 @@ def test_certifications_snapshot(client: TestClient):
     resp = client.get("/api/v1/sovereign/ecosystem/certifications")
     assert resp.status_code == 200, resp.text
     assert resp.json().get("available") is True
+
+
+def test_apply_parallel_ecosystem(client: TestClient):
+    resp = client.post(
+        "/api/v1/sovereign/ecosystem/apply-parallel",
+        json={"parallel": 4, "repeat": 2},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["operation"] == "APPLY_PARALLEL"
+    assert body["parallel"] == 4
+    assert body["repeat"] == 2
+    assert len(body["rounds"]) == 2
+    assert body["tasksPerRound"] > 50
+    assert body["totalTasksExecuted"] == body["tasksPerRound"] * 2
+    assert body["dataPolicy"] == "LIVE_SOURCES_ONLY_NO_MOCKS"
+    assert body["omega777"]["gfoCode"] == "777"
+
+
+def test_build_apply_tasks_coverage():
+    from korenet_infrastructure.services.ecosystem_parallel_apply import (
+        _build_apply_tasks,
+    )
+
+    tasks = _build_apply_tasks(correlation_id="test-cid")
+    kinds = {t["kind"] for t in tasks}
+    assert "fleet_probe" in kinds
+    assert "internal_probe" in kinds
+    assert "regulatory_snapshot" in kinds
+    assert "orchestration_phase" in kinds
+    assert "vault_validate" in kinds
+    assert len(tasks) >= 80

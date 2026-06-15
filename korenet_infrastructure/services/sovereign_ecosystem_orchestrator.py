@@ -317,6 +317,18 @@ def orchestrate(
         results["monitor"] = monitor(correlation_id=cid)
     if "DEPLOY" in phase_list:
         results["deploy"] = deploy(correlation_id=cid)
+    if "APPLY_PARALLEL" in phase_list:
+        from korenet_infrastructure.services.ecosystem_parallel_apply import (
+            apply_parallel_ecosystem,
+        )
+
+        reg_parallel = (reg.get("parallelApply") or {}).get("parallel", 40)
+        reg_repeat = (reg.get("parallelApply") or {}).get("repeat", 5)
+        results["applyParallel"] = apply_parallel_ecosystem(
+            correlation_id=cid,
+            parallel=int(reg_parallel),
+            repeat=int(reg_repeat),
+        )
 
     all_ok = all(
         r.get("success", r.get("valid", True))
