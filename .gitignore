@@ -81,6 +81,7 @@ mt199_trace_bozeman_pnc_*/
 .eggs/
 .env
 .env.*
+!.env.phase9.example
 .installed.cfg
 .terraform.lock.hcl
 .terraform/
