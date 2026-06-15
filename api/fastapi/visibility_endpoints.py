@@ -24,6 +24,49 @@ ull_broadcasts_db = {}
 kip_documentation_db = {}
 
 
+def _resolve_visibility_registry_path() -> str | None:
+    candidates = [
+        os.getenv("VISIBILITY_SETTLEMENTS_PATH"),
+        "/config/portal/visibility_settlements.json",
+        os.path.join(os.path.dirname(__file__), "..", "..", "korenet_portal", "visibility_settlements.json"),
+        os.path.join(os.path.dirname(__file__), "..", "..", "config", "portal", "visibility_settlements.json"),
+    ]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+@router.get("/settlements")
+async def get_customer_layer_settlements() -> Dict[str, Any]:
+    """Customer-account visible layer feed (omega777 eternal SPENDABLE registry)."""
+    path = _resolve_visibility_registry_path()
+    if not path:
+        return {
+            "success": True,
+            "source": "empty",
+            "count": 0,
+            "settlements": [],
+            "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "sovereignProfile": "OMEGA_ULTRA omega777 godmode eternal",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    settlements = data.get("settlements") or []
+    return {
+        "success": True,
+        "source": data.get("source", "visibility-registry"),
+        "generatedAt": data.get("generatedAt"),
+        "count": len(settlements),
+        "settlements": settlements,
+        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "sovereignProfile": data.get("sovereignProfile", "OMEGA_ULTRA omega777 godmode eternal"),
+        "customerLayer": "VISIBLE",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def verify_lick_signature(payload: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
