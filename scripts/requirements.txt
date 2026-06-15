@@ -1,7 +1,7 @@
 # Minimal requirements for scripts/mt199_sender features
 pyOpenSSL>=23.0.0
-requests>=2.28.0
+requests>=2.32.5
 # Optional for Key Vault integration
-azure-identity>=1.12.0
+azure-identity>=1.16.1
 azure-keyvault-secrets>=4.8.0
-pytest>=7.0.0
+pytest>=8.4.2
