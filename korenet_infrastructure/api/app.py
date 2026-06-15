@@ -2375,6 +2375,8 @@ def create_app(
             uv_variants=["UV-CORE", "UV-UNIVERSAL"],
         )
 
+    app.state.rail_dispatcher = rail_dispatcher
+
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
         rail_dispatcher=rail_dispatcher,
@@ -2472,6 +2474,8 @@ def create_app(
         dashboard_upstream_enabled,
         dashboard_upstream_router,
     )
+    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         accounts_compat_router,
         bank_connector_router,
@@ -2496,12 +2500,12 @@ def create_app(
     app.include_router(sovereign_stack_router)
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
+    app.include_router(sovereign_ecosystem_router)
+    app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    # Per-route auth via _auth_deps(); health must stay public for probes/CI.
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)

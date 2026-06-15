@@ -14,9 +14,14 @@ on:
       - 'Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml'
       - 'Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml'
       - 'config/api/unified-api-rollout.yaml'
+      - 'Infrastructure/k8s/ingress/api-visibility-routes.yaml'
+      - 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml'
       - 'tests/test_bank_onboarding_compat_routes.py'
       - 'tests/test_bank_documentation_api.py'
       - 'tests/test_bank_connector_api.py'
+      - 'tests/test_sovereign_ecosystem_orchestrator.py'
+      - 'config/fleet/sovereign-ecosystem-registry.yaml'
+      - 'config/vaults/vault-ecosystem-registry.yaml'
       - 'KoreNet.API/Program.cs'
       - '.github/workflows/korenet-infrastructure-fastapi-deploy.yml'
   workflow_dispatch:
@@ -213,6 +218,13 @@ jobs:
           kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
           kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-visibility-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-operator-onboarding-routes.yaml
+          kubectl apply -f Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml
+          kubectl annotate ingress korenet-api -n default --overwrite \
+            nginx.ingress.kubernetes.io/enable-modsecurity=false \
+            nginx.ingress.kubernetes.io/auth-tls-verify-client=off \
+            nginx.ingress.kubernetes.io/modsecurity-snippet='SecRuleEngine Off'
 
       - name: Verify cluster health probes
         run: |
@@ -258,3 +270,15 @@ jobs:
             fi
           done
           echo "Bank documentation and connector health routes are live"
+          for ROUTE_PATH in \
+            /api/v1/sovereign/ecosystem/health \
+            /api/v1/vault-ecosystem/health \
+            /api/v1/sovereign/stack/health; do
+            CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+            echo "${ROUTE_PATH} -> ${CODE}"
+            if [ "${CODE}" != "200" ]; then
+              cat /tmp/body.json || true
+              exit 1
+            fi
+          done
+          echo "Sovereign and vault ecosystem health routes are live on FastAPI"

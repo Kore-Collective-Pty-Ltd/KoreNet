@@ -1,10 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [ main, master, 'remediation/*', 'feature/*' ]
-  pull_request:
-    branches: [ main, master ]
+  # Auto-triggers disabled while the org-level GitHub Actions billing
+  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
+  # Re-enable by restoring the original triggers once the spending limit
+  # is increased. The workflow can still be invoked manually via the
+  # Actions tab while disabled.
   workflow_dispatch:
 
 jobs:
