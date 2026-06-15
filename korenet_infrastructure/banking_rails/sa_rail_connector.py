@@ -211,25 +211,19 @@ class SARailConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
-            allow_override = os.environ.get("ALLOW_SOVEREIGN_RAIL_OVERRIDE", "").lower() in {"1", "true", "yes"} \
-                or os.environ.get("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", "").lower() in {"1", "true", "yes", "on"}
-            if not allow_override:
+            from .sovereign_override_gate import allow_sovereign_override, is_production, require_live_oauth_or_raise
+
+            if is_production() and not allow_sovereign_override():
                 self._connected = False
                 self._connectivity_status = "DISCONNECTED"
                 logger.error(
-                    "SA rail auth failed for %s (%s) — sovereign override disabled",
-                    self._bank_name,
+                    "FAIL-GATE [SA rail.connect]: external auth unavailable (%s) and sovereign override blocked in production",
                     exc,
                 )
                 raise ConnectionError(
                     f"SA rail OAuth unavailable for {self._bank_name}: {exc}"
                 ) from exc
-
-            logger.warning(
-                "SA rail external auth unavailable for %s (%s) — sovereign override enabled",
-                self._bank_name,
-                exc,
-            )
+            require_live_oauth_or_raise(self._bank_name, exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"

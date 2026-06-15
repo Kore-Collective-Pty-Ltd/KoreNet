@@ -90,6 +90,21 @@ class BofaConnector(InternationalConnector):
                 rail_type=self._rail_type,
             )
 
+        if getattr(self, "_oauth_token", "") == "SOVEREIGN_OVERRIDE":
+            from .sovereign_override_gate import allow_sovereign_override, is_production
+
+            if is_production() and not allow_sovereign_override():
+                return PaymentResponse(
+                    kore_id=request.kore_id,
+                    uetr=request.uetr,
+                    status=PaymentStatus.FAILED,
+                    rail_status="SOVEREIGN_OVERRIDE_BLOCKED",
+                    status_message="BoFA journal posting blocked: sovereign override not allowed in production",
+                    error_code="SOVEREIGN_OVERRIDE_BLOCKED",
+                    error_message="Set KORENET_SOVEREIGN_OVERRIDE_ALLOWED=1 only for sovereign test environments",
+                    rail_type=self._rail_type,
+                )
+
         now = datetime.now(timezone.utc)
         rail_payment_id = f"BOFA-JNL-{uuid.uuid4().hex[:16].upper()}"
         posting_reference = (
