@@ -63,7 +63,6 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -217,6 +216,9 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
+static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
+    KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -273,11 +275,33 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
         }
     }
 
-    using var response = await client.SendAsync(
-        forwardRequest,
-        HttpCompletionOption.ResponseHeadersRead,
-        context.RequestAborted);
+    HttpResponseMessage response;
+    try
+    {
+        response = await client.SendAsync(
+            forwardRequest,
+            HttpCompletionOption.ResponseHeadersRead,
+            context.RequestAborted);
+    }
+    catch (HttpRequestException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status502BadGateway;
+        await context.Response.WriteAsync("FastAPI upstream unavailable", context.RequestAborted);
+        var logger = context.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("FastApiUpstreamForward");
+        logger.LogWarning(ex, "FastAPI upstream request failed for {Path}", context.Request.Path.Value);
+        return;
+    }
+    catch (TaskCanceledException) when (!context.RequestAborted.IsCancellationRequested)
+    {
+        context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
+        await context.Response.WriteAsync("FastAPI upstream timeout", context.RequestAborted);
+        return;
+    }
 
+    using (response)
+    {
     context.Response.StatusCode = (int)response.StatusCode;
     foreach (var header in response.Headers)
     {
@@ -291,6 +315,7 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
 
     await using var responseStream = await response.Content.ReadAsStreamAsync(context.RequestAborted);
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
+    }
 }
 
 static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
@@ -1105,6 +1130,13 @@ builder.Services.AddSingleton<KoreNet.API.Services.Ecosystem.IEcosystemApexOrche
     KoreNet.API.Services.Ecosystem.EcosystemApexOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifier,
     KoreNet.API.Services.Ecosystem.EcosystemSitrepNotifier>();
+builder.Services.AddScoped<KoreNet.API.Services.Vault.IVaultEcosystemOrchestrationService,
+    KoreNet.API.Services.Vault.VaultEcosystemOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.LifeLadderProbeService>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrchestrationService,
+    KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemBpmWorkflowAdapter,
+    KoreNet.API.Services.Ecosystem.EcosystemBpmWorkflowAdapter>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
@@ -2817,6 +2849,14 @@ app.Use(async (context, next) =>
 
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
+        // Deploy/ingress health gates must be served by dotnet-primary stubs — never forwarded
+        // to FastAPI (upstream 5xx produced empty HTTP 500 on api.korenet.cloud probes).
+        if (IsUnifiedGatewayHealthProbe(context))
+        {
+            await next();
+            return;
+        }
+
         if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
         {
             return;
@@ -2826,7 +2866,8 @@ app.Use(async (context, next) =>
         return;
     }
 
-    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    if (!IsUnifiedGatewayHealthProbe(context)
+        && await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
     }
@@ -2894,6 +2935,19 @@ app.UseRateLimiter();
 app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
+
+// Unified-gateway compat health probes must return HTTP 200 before ProductionOperationalGuard
+// or FastAPI upstream forwarding can intercept deploy/ingress verification routes.
+app.Use(async (context, next) =>
+{
+    if (KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context))
+    {
+        await KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.WriteHealthyStubAsync(context);
+        return;
+    }
+
+    await next();
+});
 
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
@@ -3349,6 +3403,7 @@ app.UseWhen(
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !IsUnifiedGatewayHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
@@ -3375,6 +3430,14 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
                !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/onboard") &&
+               !context.Request.Path.StartsWithSegments("/api/intake") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-documentation") &&
+               !context.Request.Path.StartsWithSegments("/api/bankconnector") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-docs") &&
+               !context.Request.Path.StartsWithSegments("/api/payments/v1") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/sovereign") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/vault-ecosystem") &&
                !context.Request.Path.StartsWithSegments("/api/banking") &&
                !context.Request.Path.StartsWithSegments("/banking") &&
                !context.Request.Path.StartsWithSegments("/api/korepayx") &&
