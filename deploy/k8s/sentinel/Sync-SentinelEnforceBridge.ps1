@@ -1,7 +1,11 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Refresh korenet-sentinel-enforce Endpoints from live korenet enforce pod IPs.
+    Refresh korenet-sentinel-enforce Endpoints from the live korenet release service.
+.DESCRIPTION
+    default/korenet-sentinel-enforce ingress uses ClusterIP + manual Endpoints because
+    nginx ingress does not reliably proxy ExternalName backends. Target the upstream
+    korenet release ClusterIP (routable from default) rather than pod IPs that go stale.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -11,28 +15,18 @@ $upstreamServices = @(
     'korenet-sentinel-enforce'
 )
 
-$endpointJson = $null
+$clusterIp = $null
 foreach ($name in $upstreamServices) {
-    $endpointJson = kubectl get endpoints $name -n korenet -o json 2>$null
-    if ($LASTEXITCODE -eq 0) { break }
+    $clusterIp = kubectl get svc $name -n korenet -o jsonpath='{.spec.clusterIP}' 2>$null
+    if ($clusterIp -and $clusterIp -ne 'None') {
+        Write-Host "==> upstream service: korenet/$name -> $clusterIp"
+        break
+    }
 }
 
-if (-not $endpointJson) {
-    throw 'No sentinel-enforce Endpoints found in korenet namespace'
+if (-not $clusterIp) {
+    throw 'No sentinel-enforce ClusterIP found in korenet namespace (expected korenet-akskoreneet-sentinel-enforce or korenet-sentinel-enforce)'
 }
-
-$endpoints = $endpointJson | ConvertFrom-Json
-$addresses = @($endpoints.subsets | ForEach-Object { $_.addresses } | ForEach-Object { $_ })
-$ports = @($endpoints.subsets[0].ports)
-
-if ($addresses.Count -eq 0) {
-    throw 'korenet sentinel-enforce Endpoints have no ready pod addresses'
-}
-
-Write-Host "==> syncing $($addresses.Count) upstream pod(s) from korenet/$($endpoints.metadata.name)"
-
-$addressYaml = ($addresses | ForEach-Object { "      - ip: $($_.ip)" }) -join "`n"
-$portYaml = ($ports | ForEach-Object { "      - name: $($_.name)`n        port: $($_.port)`n        protocol: TCP" }) -join "`n"
 
 $manifest = @"
 apiVersion: v1
@@ -45,10 +39,16 @@ metadata:
     app.kubernetes.io/component: enforce-bridge
 subsets:
   - addresses:
-$addressYaml
+      - ip: $clusterIp
     ports:
-$portYaml
+      - name: http
+        port: 80
+        protocol: TCP
+      - name: grpc
+        port: 50051
+        protocol: TCP
 "@
 
 $manifest | kubectl apply -f -
+kubectl patch svc korenet-sentinel-enforce -n default --type=json -p '[{"op":"replace","path":"/spec/ports/0/targetPort","value":80}]' 2>$null
 Write-Host '==> sentinel-enforce bridge synced'
