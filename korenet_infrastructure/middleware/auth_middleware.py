@@ -71,6 +71,9 @@ PUBLIC_PREFIXES = (
     "/api/bank-documentation",
     "/api/bankconnector",
     "/api/v1/admin/treasury",
+    "/api/treasury/journal",
+    "/api/v1/treasury",
+    "/api/v1/bofa",
     "/api/BankRegistration",
 )
 

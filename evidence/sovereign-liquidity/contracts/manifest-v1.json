@@ -1,1 +1,27 @@
-{"policyVersion":"1.0.0","status":"TEMPLATE","contracts":[],"note":"Populate after Phase B"}
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "timestamp": "2026-06-15T03:22:24Z",
+  "sovereignStack": {
+    "stackId": "korenet-sovereign-liquidity-v1",
+    "modules": [
+      "KoreBridge",
+      "KoreVault",
+      "KoreOracle",
+      "KoreChain",
+      "PNR",
+      "Sentinel",
+      "ULL",
+      "KoreSwiftNet"
+    ],
+    "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+    "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
+  },
+  "contracts": [],
+  "note": "Populate after Phase B",
+  "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+  "addressRegistryRef": "contracts/address-registry-v1.json",
+  "lickSignatureHex": "42566bd83703ea9b06eda598c08a1723c94b6218982f32054f56ec07ebfad00b",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-manifest-v1-d99b6ab557e0.json"
+}

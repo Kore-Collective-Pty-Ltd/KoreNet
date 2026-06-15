@@ -1,0 +1,36 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "sovereign-liquidity-production-deploy-v1",
+  "phase": "phase5-pool-seed",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "timestamp": "2026-06-15T03:22:41Z",
+  "executeMode": true,
+  "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+  "liquidityFactory": "PrivateKoreLiquidityFactory",
+  "pools": [
+    {
+      "poolId": "POOL-ETH-BTC",
+      "state": "SEEDED"
+    },
+    {
+      "poolId": "POOL-ETH-USDC",
+      "state": "SEEDED"
+    },
+    {
+      "poolId": "POOL-ETH-USDT",
+      "state": "SEEDED"
+    },
+    {
+      "poolId": "POOL-BTC-USDC",
+      "state": "SEEDED"
+    },
+    {
+      "poolId": "POOL-BTC-USDT",
+      "state": "SEEDED"
+    }
+  ],
+  "note": "On-chain seed requires execute=true; dry-run seals attestation only",
+  "lickSignatureHex": "6fb4e6ff233b2f74c6c48de6d6a0cda6b4a8a52fc711ca2bbd6f64396791d473",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-pool-seed-v1-55c989659198.json"
+}

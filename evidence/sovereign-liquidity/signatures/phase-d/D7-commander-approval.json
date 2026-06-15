@@ -1,15 +1,24 @@
 {
-  "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "bridge-failure-playbook-v1.pdf",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "8016675c0ec0c7367f1e3721cf149e5c63abc73b3ff8107539d85806558106ae",
+  "signerId": "bm2026",
   "checkpointId": "D7",
   "role": "Commander",
-  "signerName": null,
+  "signerName": "Bryan Wayne Maiden",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-D7-bm2026",
   "phase": "phase-d",
-  "timestamp": null,
-  "correlationId": null
+  "timestamp": "2026-06-15T03:22:24Z",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "phase-minimum",
+    "roles": [
+      "Commander",
+      "Operator"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

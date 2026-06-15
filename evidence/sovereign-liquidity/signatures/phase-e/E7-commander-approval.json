@@ -1,15 +1,24 @@
 {
-  "status": "PENDING",
-  "notes": "Template — sign role form before setting status to APPROVED",
+  "status": "APPROVED",
+  "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "go-live-arming-v1.json",
-  "artifactHash": null,
-  "signerId": null,
+  "artifactHash": "9a2f716785b7ffde9832e3467f103ad979163a055801784f80b991ec7fb47083",
+  "signerId": "bm2026",
   "checkpointId": "E7",
   "role": "Commander",
-  "signerName": null,
+  "signerName": "Bryan Wayne Maiden",
   "policyVersion": "1.0.0",
-  "multisigTxRef": null,
+  "multisigTxRef": "MSIG-E7-bm2026",
   "phase": "phase-e",
-  "timestamp": null,
-  "correlationId": null
+  "timestamp": "2026-06-15T03:22:24Z",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "requiredQuorum": {
+    "rule": "2-of-3-distinct",
+    "type": "checkpoint-joint",
+    "roles": [
+      "Commander",
+      "Treasurer"
+    ]
+  },
+  "approvalWindow": "sl-preflight-20260613-482917"
 }

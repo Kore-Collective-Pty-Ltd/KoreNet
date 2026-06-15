@@ -1,0 +1,75 @@
+{
+  "status": "SEALED",
+  "policyVersion": "1.0.0",
+  "source": "docs/treasury/sovereign-liquidity/APPROVAL_PLAYBOOK.md section 3",
+  "globalQuorum": "2-of-3",
+  "sameRoleDoubleSignProhibited": true,
+  "phases": {
+    "A": {
+      "minimumQuorum": [
+        "Commander",
+        "Operator"
+      ],
+      "jointCheckpoints": [
+        "A8"
+      ]
+    },
+    "B": {
+      "minimumQuorum": [
+        "Operator",
+        "Treasurer"
+      ],
+      "jointCheckpoints": []
+    },
+    "C": {
+      "minimumQuorum": [
+        "Treasurer",
+        "Commander"
+      ],
+      "jointCheckpoints": []
+    },
+    "D": {
+      "minimumQuorum": [
+        "Commander",
+        "Operator"
+      ],
+      "jointCheckpoints": []
+    },
+    "E": {
+      "minimumQuorum": [
+        "Commander",
+        "Treasurer"
+      ],
+      "jointCheckpoints": [
+        "E7"
+      ]
+    }
+  },
+  "jointCheckpoints": {
+    "A8": {
+      "roles": [
+        "Commander",
+        "Operator"
+      ],
+      "artifacts": [
+        "multisig-roster-v1.json",
+        "key-ceremony-log-v1.json"
+      ]
+    },
+    "E7": {
+      "roles": [
+        "Commander",
+        "Treasurer"
+      ],
+      "artifacts": [
+        "go-live-arming-v1.json"
+      ]
+    }
+  },
+  "quorumState": "SEALED",
+  "finalizedAt": "2026-06-15T01:15:10Z",
+  "correlationId": "sl-quorum-finalize-20260615",
+  "approvalCount": 39,
+  "sealedAt": "2026-06-15T03:23:52Z",
+  "lickSignatureHex": "7bc4e4430e82ad7de80cef8c0b82f1c3d26def36eeec216e703bf22b1a28656b"
+}
