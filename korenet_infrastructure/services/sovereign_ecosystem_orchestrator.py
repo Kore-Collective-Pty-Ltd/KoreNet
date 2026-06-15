@@ -16,7 +16,10 @@ from korenet_infrastructure.services.fleet_health_probe import (
     probe_services,
     probe_summary,
 )
-from korenet_infrastructure.services.korechain_anchor_client import anchor_payload, bridge_contracts
+from korenet_infrastructure.services.korechain_anchor_client import (
+    anchor_payload,
+    bridge_contracts,
+)
 from korenet_infrastructure.services.omega777_sovereign_seal import (
     GFO_CODE,
     GFO_OPERATIONS,
@@ -39,6 +42,11 @@ from korenet_infrastructure.services.life_ecosystem_service import (
     validate_life_ladder,
 )
 from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
+from korenet_infrastructure.services.ecosystem_bpm_bridge import (
+    attach_monitoring,
+    start_cross_integration_workflow,
+    start_orchestration_workflow,
+)
 from korenet_infrastructure.services.vault_ecosystem_orchestrator import (
     cross_integrate as vault_cross_integrate,
     deploy_manifest as vault_deploy_manifest,
@@ -83,10 +91,14 @@ def _api_base() -> str:
     return os.environ.get("KORENET_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
-def apply_omega777_envelope(payload: Dict[str, Any], *, operation: str = "ECOSYSTEM") -> Dict[str, Any]:
+def apply_omega777_envelope(
+    payload: Dict[str, Any], *, operation: str = "ECOSYSTEM"
+) -> Dict[str, Any]:
     """Apply Omega777 eternal godmode sovereign modifiers to any orchestration payload."""
     cid = str(payload.get("correlationId") or uuid.uuid4())
-    payment_id = str(payload.get("orchestrationId") or payload.get("operation") or operation)
+    payment_id = str(
+        payload.get("orchestrationId") or payload.get("operation") or operation
+    )
     uetr = str(uuid.uuid4())
     seals = triple_omega_seal(payment_id, uetr, operation)
     reg = _load_registry()
@@ -100,7 +112,9 @@ def apply_omega777_envelope(payload: Dict[str, Any], *, operation: str = "ECOSYS
         "gfoOperations": GFO_OPERATIONS[:8],
         **modifiers.get("omega777", {}),
     }
-    payload["omegaUltra"] = modifiers.get("omegaUltra", {"mode": "PNR_ARMED_MAD_FILTERED"})
+    payload["omegaUltra"] = modifiers.get(
+        "omegaUltra", {"mode": "PNR_ARMED_MAD_FILTERED"}
+    )
     payload["supremeSatoshi"] = {
         **modifiers.get("supremeSatoshi", {}),
         "btcTreasuryAnchor": lick_hash(f"{payment_id}|{uetr}|BTC")[:40],
@@ -135,7 +149,11 @@ def _pmo_stats() -> Dict[str, Any]:
 
         db = get_database(module="fabric")
         if not getattr(db, "_pg_available", False):
-            return {"source": "PostgreSQL", "available": False, "reason": "pg_unavailable"}
+            return {
+                "source": "PostgreSQL",
+                "available": False,
+                "reason": "pg_unavailable",
+            }
         projects = db.get_audit_trail(module="projects", limit=5000)
         pmo = db.get_audit_trail(module="pmo", limit=5000)
         return {
@@ -189,7 +207,9 @@ def enhance(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     return apply_omega777_envelope(result, operation="ENHANCE")
 
 
-def validate(*, correlation_id: Optional[str] = None, fail_closed: bool = True) -> Dict[str, Any]:
+def validate(
+    *, correlation_id: Optional[str] = None, fail_closed: bool = True
+) -> Dict[str, Any]:
     """Validate vault registry, KoreChain wiring, and critical domain probes."""
     cid = correlation_id or str(uuid.uuid4())
     vault_val = vault_validate(correlation_id=cid, fail_closed=fail_closed)
@@ -209,7 +229,8 @@ def validate(*, correlation_id: Optional[str] = None, fail_closed: bool = True) 
     }
 
     critical_live = all(
-        r.get("summary", {}).get("live", 0) > 0 or r.get("summary", {}).get("total", 0) == 0
+        r.get("summary", {}).get("live", 0) > 0
+        or r.get("summary", {}).get("total", 0) == 0
         for domain, r in domain_results.items()
         if domain != "life"
     )
@@ -242,10 +263,24 @@ def cross_integrate(
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
     declared = targets or reg.get("crossIntegrationTargets") or []
+    bpm = start_cross_integration_workflow(
+        ecosystem_id="sovereign-ecosystem",
+        correlation_id=cid,
+        targets=declared,
+    )
 
     fleet_keys = [
-        "vaults", "payments", "korechain", "korebridge", "omega777",
-        "koreoracle", "banking", "escrow", "atomic-settlement", "one", "admin",
+        "vaults",
+        "payments",
+        "korechain",
+        "korebridge",
+        "omega777",
+        "koreoracle",
+        "banking",
+        "escrow",
+        "atomic-settlement",
+        "one",
+        "admin",
     ]
     probes = probe_services(keys=fleet_keys)
     probe_map = {p.get("service"): p for p in probes}
@@ -273,13 +308,27 @@ def cross_integrate(
             entry.update(
                 {
                     "synced": bool(probe.get("healthy")),
-                    "healthStatus": "OPERATIONAL" if probe.get("healthy") else "DEGRADED",
+                    "healthStatus": (
+                        "OPERATIONAL" if probe.get("healthy") else "DEGRADED"
+                    ),
                     "latencyMs": probe.get("latencyMs", 0),
                     "dataSource": "live_http_probe",
                     "probe": probe,
                 }
             )
-        elif target in {"OmegaUltra", "ULL", "QUEST", "InfinitePrime", "OneKore", "KESF", "ESC", "KoreMesh", "KoreHQ", "Sentinel", "KoreGuard"}:
+        elif target in {
+            "OmegaUltra",
+            "ULL",
+            "QUEST",
+            "InfinitePrime",
+            "OneKore",
+            "KESF",
+            "ESC",
+            "KoreMesh",
+            "KoreHQ",
+            "Sentinel",
+            "KoreGuard",
+        }:
             entry.update(
                 {
                     "synced": stack_health().get("status") == "OPERATIONAL",
@@ -294,7 +343,11 @@ def cross_integrate(
         kore_id=f"ECO-{uuid.uuid4().hex[:12].upper()}",
         uetr=str(uuid.uuid4()),
         operation="CROSS_INTEGRATE",
-        artifacts={"targets": declared, "liveProbes": len(probes), "correlationId": cid},
+        artifacts={
+            "targets": declared,
+            "liveProbes": len(probes),
+            "correlationId": cid,
+        },
     )
 
     result = {
@@ -306,6 +359,7 @@ def cross_integrate(
         "results": sync_results,
         "vaultCrossIntegration": vault_sync,
         "korechainAnchor": anchor,
+        "bpm": bpm,
         "integratedAt": _utc_now(),
     }
     return apply_omega777_envelope(result, operation="CROSS_INTEGRATE")
@@ -319,9 +373,23 @@ def orchestrate(
     """Run full sovereign ecosystem orchestration cycle."""
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
-    phase_list = phases or reg.get("orchestrationPhases") or [
-        "ENHANCE", "VALIDATE", "CROSS_INTEGRATE", "ORCHESTRATE", "MONITOR", "DEPLOY",
-    ]
+    phase_list = (
+        phases
+        or reg.get("orchestrationPhases")
+        or [
+            "ENHANCE",
+            "VALIDATE",
+            "CROSS_INTEGRATE",
+            "ORCHESTRATE",
+            "MONITOR",
+            "DEPLOY",
+        ]
+    )
+    bpm = start_orchestration_workflow(
+        ecosystem_id="sovereign-ecosystem",
+        correlation_id=cid,
+        phases=phase_list,
+    )
 
     results: Dict[str, Any] = {}
     if "ENHANCE" in phase_list:
@@ -329,11 +397,15 @@ def orchestrate(
     if "VALIDATE" in phase_list:
         results["validate"] = validate(correlation_id=cid, fail_closed=True)
     if "REGULATORY_VALIDATE" in phase_list:
-        results["regulatoryValidate"] = validate_regulatory(correlation_id=cid, fail_closed=True)
+        results["regulatoryValidate"] = validate_regulatory(
+            correlation_id=cid, fail_closed=True
+        )
     if "LIFE_GATE" in phase_list:
         results["lifeGate"] = validate_life_ladder(correlation_id=cid, fail_closed=True)
     if "LIFE_LADDER" in phase_list:
-        results["lifeLadder"] = life_ladder_snapshot(correlation_id=cid, seal_evidence=False)
+        results["lifeLadder"] = life_ladder_snapshot(
+            correlation_id=cid, seal_evidence=False
+        )
     if "TOPOLOGY_HYDRATION_STATUS" in phase_list:
         results["topologyHydration"] = topology_hydration_snapshot()
         results["controlPlanes"] = probe_control_planes()
@@ -370,6 +442,7 @@ def orchestrate(
         "correlationId": cid,
         "phasesExecuted": phase_list,
         "results": results,
+        "bpm": bpm,
         "orchestratedAt": _utc_now(),
     }
     return apply_omega777_envelope(result, operation="ORCHESTRATE")
@@ -379,6 +452,7 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     """Live monitoring across vault, payments, sovereign, portals, CRM, PMO."""
     cid = correlation_id or str(uuid.uuid4())
     alerts: List[str] = []
+    bpm = attach_monitoring(correlation_id=cid)
 
     vault_mon = vault_monitor(correlation_id=cid)
     alerts.extend(vault_mon.get("alerts") or [])
@@ -397,7 +471,10 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     topology = topology_hydration_snapshot()
     control_planes = probe_control_planes()
     cp_summary = probe_summary(
-        [{"healthy": p.get("healthy", False), "service": p.get("id")} for p in control_planes]
+        [
+            {"healthy": p.get("healthy", False), "service": p.get("id")}
+            for p in control_planes
+        ]
     )
 
     if not regulatory.get("validations", {}).get("valid"):
@@ -406,7 +483,9 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         alerts.append("LIFE_LADDER_GATE_CLOSED")
         for finding in life.get("blockingFindings") or []:
             alerts.append(f"LIFE_BLOCKING:{finding[:120]}")
-    if topology.get("available") and not topology.get("dashboard", {}).get("all_hydrated"):
+    if topology.get("available") and not topology.get("dashboard", {}).get(
+        "all_hydrated"
+    ):
         alerts.append("TOPOLOGY_HYDRATION_INCOMPLETE")
 
     result = {
@@ -423,6 +502,7 @@ def monitor(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
         "controlPlaneSummary": cp_summary,
         "sovereignStack": stack_health(),
         "alerts": alerts,
+        "bpm": bpm,
         "monitoredAt": _utc_now(),
     }
     return apply_omega777_envelope(result, operation="MONITOR")
@@ -451,7 +531,9 @@ def ecosystem_health(*, correlation_id: Optional[str] = None) -> Dict[str, Any]:
     """Aggregate health for the full sovereign ecosystem."""
     cid = correlation_id or str(uuid.uuid4())
     vault_h = vault_ecosystem_health(correlation_id=cid)
-    summary_probes = probe_summary(probe_services(keys=["vaults", "payments", "korechain", "omega777", "banking"]))
+    summary_probes = probe_summary(
+        probe_services(keys=["vaults", "payments", "korechain", "omega777", "banking"])
+    )
 
     result = {
         "success": True,
