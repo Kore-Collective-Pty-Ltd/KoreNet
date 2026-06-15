@@ -1,17 +1,14 @@
-name: KoreNet API — Build & Deploy
+name: KoreNet API — Build & Deploy (deploy disabled)
+
+# Deploy via GitHub Actions is disabled. Tests may run on dispatch; use
+# Scripts/manual-rollout-korenet-api.sh for production AKS rollout.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'korenet_infrastructure/**'
-      - 'deploy/korenet-api/**'
-      - '.github/workflows/korenet-api-deploy.yml'
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Target environment'
-        required: true
+        description: Unused — deploy disabled
+        required: false
         default: 'staging'
         type: choice
         options: [staging, production]
@@ -22,10 +19,20 @@ env:
   RESOURCE_GROUP: korenet-rg
 
 jobs:
+  deploy-disabled:
+    name: Deploy disabled — manual only
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::KoreNet API deploy via GitHub Actions is disabled."
+          echo "Use Scripts/manual-rollout-korenet-api.sh from az login."
+          exit 1
+
   # ── Tests ───────────────────────────────────────────────────────
   test:
     name: Test Suite
-    runs-on: ubuntu-latest
+    needs: deploy-disabled
+    if: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,9 +55,8 @@ jobs:
   # ── Build & Push Container ──────────────────────────────────────
   build:
     name: Build Container Image
-    needs: test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    needs: deploy-disabled
+    if: false
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
 
@@ -84,9 +90,8 @@ jobs:
   # ── Deploy to Azure Container Apps ──────────────────────────────
   deploy:
     name: Deploy (${{ github.event.inputs.environment || 'staging' }})
-    needs: build
-    runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment || 'staging' }}
+    needs: deploy-disabled
+    if: false
 
     steps:
       - uses: actions/checkout@v4
