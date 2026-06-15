@@ -228,7 +228,22 @@
       <div class="sub">korenet.cloud · Rev 7.7.7</div>
     </div>
     <nav>
+      {% if is_operator_view %}
+        <a href="/deals" class="{% if request.url.path.startswith('/deals') %}active{% endif %}">Deals</a>
+        <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
+        <a href="/payments" class="{% if request.url.path.startswith('/payments') %}active{% endif %}">Payments</a>
+        <span style="color:var(--gold-2);font-size:11px;letter-spacing:1px;padding:6px 10px;">
+          {{ portal_operator_display or portal_operator_email }}{% if deals_scope %} · {{ deals_scope|upper }}{% endif %}
+        </span>
+        <form action="/signout" method="post" style="display:inline">
+          <button type="submit" style="padding:6px 10px; font-size:11px;">Sign Out</button>
+        </form>
+      {% else %}
       <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Home</a>
+      <a href="/deals" class="{% if request.url.path.startswith('/deals') %}active{% endif %}">Deals</a>
+      <a href="/settlements" class="{% if request.url.path.startswith('/settlements') %}active{% endif %}">Settlements</a>
+      <a href="/payments" class="{% if request.url.path.startswith('/payments') %}active{% endif %}">Payments</a>
+      <a href="/proof-of-reserves" class="{% if request.url.path.startswith('/proof-of-reserves') %}active{% endif %}">Reserves</a>
       <a href="/packs" class="{% if request.url.path.startswith('/packs') %}active{% endif %}">Welcome Packs</a>
       <a href="/vector-zulu" class="{% if request.url.path.startswith('/vector-zulu') %}active{% endif %}">Vector Zulu</a>
       {% if tenant %}
@@ -245,6 +260,7 @@
         </form>
       {% else %}
         <a href="/signin" class="{% if request.url.path == '/signin' %}active{% endif %}">Sign In</a>
+      {% endif %}
       {% endif %}
     </nav>
   </header>
