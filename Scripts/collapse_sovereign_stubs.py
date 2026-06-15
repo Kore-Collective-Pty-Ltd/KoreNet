@@ -20,6 +20,20 @@ STUB_MARKERS = (
     "crossIntegration = new",
     "lick = new { connected = true",
     'synced = true, targets = new[]',
+    "authenticated = true, variants",
+    "visible = true, modes",
+    "=> Ok(new { synced = true, service",
+    "=> Ok(new { synced = true, targets",
+    'omniversalBinding  = "OMEGA-777"',
+    "executed           = true",
+)
+
+METHOD_OPS: dict[str, tuple[str, bool]] = {
+    "GfoExecute": ("gfo/execute", True),
+    "CrossIntegrationSync": ("cross-integration/sync", True),
+    "OrchestratorExecute": ("orchestrator/execute", True),
+    "GetCrossIntegrationStatus": ("payment/cross-integration/status", False),
+    "CrossIntegrationStatus": ("payment/cross-integration/status", False),
     "LickAuthenticate": ("lick/authenticate", True),
     "UvVisibility": ("uv/visibility", True),
 }
@@ -69,7 +83,6 @@ def build_replacement(method_name: str, operation: str, has_body: bool) -> str:
         f"{signature})\n"
         f'            => await ProductionEndpointHelper.ResolveAsync(this, "{operation}", '
         f'{"request" if has_body else "null"}, ct);'
-
     )
 
 
@@ -82,6 +95,54 @@ def read_controller_text(path: Path) -> str:
             continue
     return raw.decode("latin-1")
 
+
+def replace_oneliner_stubs(text: str) -> tuple[str, bool]:
+    changed = False
+    for method_name, (operation, has_body) in METHOD_OPS.items():
+        pattern = re.compile(
+            rf"(\[HttpPost[^\]]+\]\s*)?"
+            rf"public\s+(?:async\s+)?(?:Task<IActionResult>|IActionResult)\s+{method_name}\s*\([^)]*\)\s*=>"
+            rf"\s*Ok\([^;]+\);",
+            re.MULTILINE,
+        )
+        replacement = build_replacement(method_name, operation, has_body)
+        new_text, count = pattern.subn(replacement, text)
+        if count:
+            text = new_text
+            changed = True
+    return text, changed
+
+
+def repair_missing_http_post_attributes(text: str) -> tuple[str, bool]:
+    changed_any = False
+    while True:
+        lines = text.splitlines(keepends=True)
+        inserted = False
+        for idx, line in enumerate(lines):
+            for method_name, route in METHOD_ROUTES.items():
+                needle = f"public async Task<IActionResult> {method_name}("
+                if needle not in line:
+                    continue
+                prev = lines[idx - 1] if idx > 0 else ""
+                if f'[HttpPost("{route}")]' in prev:
+                    continue
+                indent = line[: len(line) - len(line.lstrip())]
+                lines.insert(idx, f'{indent}[HttpPost("{route}")]\n')
+                inserted = True
+                changed_any = True
+                break
+            if inserted:
+                break
+        if not inserted:
+            break
+        text = "".join(lines)
+    return text, changed_any
+
+
+def process_file(path: Path) -> bool:
+    original = read_controller_text(path)
+    text = original
+    changed = False
 
     text, oneliner_changed = replace_oneliner_stubs(text)
     changed = changed or oneliner_changed
@@ -105,7 +166,6 @@ def read_controller_text(path: Path) -> str:
                     continue
                 replacement = build_replacement(method_name, operation, has_body)
                 text = text[:start] + replacement + text[body_start + 1 :]
-
                 changed = True
                 continue
 
