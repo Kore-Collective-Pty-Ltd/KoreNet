@@ -26,11 +26,17 @@ if ! az extension show --name azure-devops >/dev/null 2>&1; then
 fi
 
 if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
-  echo "ERROR: AZURE_DEVOPS_EXT_PAT not set."
-  echo "  Capture locally:  ./Scripts/capture-ado-pat.sh"
-  echo "  Or export:        export AZURE_DEVOPS_EXT_PAT='...'"
-  echo "  Or Key Vault:     koreconfigsa / AZURE-DEVOPS-EXT-PAT (with az login)"
-  echo "  Or portal:        Pipelines ? Go-Live KoreNet API ? Run pipeline"
+  echo "ERROR: AZURE_DEVOPS_EXT_PAT not available in this agent VM."
+  if [[ -n "${CLOUD_AGENT_INJECTED_SECRET_NAMES:-}" ]]; then
+    echo "  Cursor injected secret names: ${CLOUD_AGENT_INJECTED_SECRET_NAMES}"
+    echo "  Ensure one is AZURE_DEVOPS_EXT_PAT (Runtime Secret, not Build Secret)."
+  else
+    echo "  No Cursor runtime secrets detected in this session."
+    echo "  Add Runtime Secret AZURE_DEVOPS_EXT_PAT to the Cloud Agent environment,"
+    echo "  confirm the environment is bound to KoreNet repo, then start a NEW agent run."
+  fi
+  echo "  Local fallback: ./Scripts/capture-ado-pat.sh"
+  echo "  Portal fallback: Pipelines -> Go-Live KoreNet API -> Run pipeline"
   exit 3
 fi
 

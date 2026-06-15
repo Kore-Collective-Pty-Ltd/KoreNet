@@ -490,9 +490,9 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 
 **Azure DevOps:** use **Pipelines only** — connect to GitHub repo `Kore-Collective-Pty-Ltd/KoreNet`, YAML at `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
 
+**Cursor Cloud Agent:** add **Runtime Secret** `AZURE_DEVOPS_EXT_PAT` on the Cloud Agents environment that includes this repo (not Build Secret). Start a **new** agent run after saving — existing sessions do not reload secrets. On boot, `.cursor/environment.json` install step logs whether the PAT was injected.
+
 ```bash
-# First time: capture PAT (gitignored .env.local) or set Cursor env secret AZURE_DEVOPS_EXT_PAT
-./Scripts/capture-ado-pat.sh
 ./Scripts/trigger-ado-go-live-korenet-api.sh
 SKIP_BUILD=true IMAGE_TAG=<12-char-sha> ./Scripts/trigger-ado-go-live-korenet-api.sh
 ```
