@@ -598,7 +598,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
         /// <summary>
@@ -610,7 +609,6 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("uv/visibility")]
         [HttpPost("uv/visibility")]
     public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "uv/visibility", request, ct);
