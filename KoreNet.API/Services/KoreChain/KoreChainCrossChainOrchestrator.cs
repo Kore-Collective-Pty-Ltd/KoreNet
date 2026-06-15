@@ -435,32 +435,13 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         }
     }
 
-    private bool ShouldBypassOmega777RiskGate(CCTransferRequest request)
-    {
-        var overrideArmed = string.Equals(
-            Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE"),
-            "1",
-            StringComparison.Ordinal)
-            || _configuration.GetValue<bool>("SovereignStackOverride:Enabled");
-
-        if (overrideArmed)
-        {
-            return true;
-        }
-
-        var runbookId = request.Metadata?.GetValueOrDefault("runbookId");
-        return !string.IsNullOrWhiteSpace(runbookId)
-            && runbookId.StartsWith("RB-ETH-PRODUCTION-WITHDRAWAL", StringComparison.OrdinalIgnoreCase);
-    }
-
     private string ResolveDeployerPrivateKey()
     {
         var key = _configuration["KoreChain:DeployerPrivateKey"]
             ?? _configuration["Blockchain:KoreChain:DeployerPrivateKey"]
             ?? _configuration["KoreChain:MonetaryOperatorPrivateKey"]
             ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_KEY")
-            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY")
-            ?? Environment.GetEnvironmentVariable("KORECHAIN_MONETARY_OPERATOR_PRIVATE_KEY");
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY");
         if (string.IsNullOrWhiteSpace(key)
             || key.StartsWith("${", StringComparison.Ordinal)
             || key.StartsWith("#{", StringComparison.Ordinal))
