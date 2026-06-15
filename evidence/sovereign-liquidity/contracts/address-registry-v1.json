@@ -2,8 +2,8 @@
   "registryVersion": "v1",
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-wire-test",
-  "timestamp": "2026-06-15T00:57:26Z",
+  "correlationId": "SL-PROD-DEPLOY-20260615",
+  "timestamp": "2026-06-15T10:16:26Z",
   "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "btcVault": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
   "ethVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
@@ -81,6 +81,6 @@
     "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
   },
   "openItems": [],
-  "lickSignatureHex": "12526fd1472200ff38713982ca39338638b7900feb8dcb730a0f24601417ecc7",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-address-registry-v1-03293dcbcb5d.json"
+  "lickSignatureHex": "b08e4a0e1cc6887312de1e4af80c29813621a06b503d803e11871e46c9db2693",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\contracts-address-registry-v1-dca3e0c3f346.json"
 }
