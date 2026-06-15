@@ -3,6 +3,10 @@
 # Uses GitHub (Kore-Collective-Pty-Ltd/KoreNet) as the pipeline source — NOT Azure Repos.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=load-ado-pat.sh
+source "${SCRIPT_DIR}/load-ado-pat.sh" 2>/dev/null || true
+
 ORG="${ADO_ORG:-https://dev.azure.com/KoreNet}"
 PROJECT="${ADO_PROJECT:-KoreNet}"
 PIPELINE_NAME="${ADO_PIPELINE_NAME:-Go-Live KoreNet API}"
@@ -22,10 +26,11 @@ if ! az extension show --name azure-devops >/dev/null 2>&1; then
 fi
 
 if [[ -z "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
-  echo "ERROR: Set AZURE_DEVOPS_EXT_PAT (DevOps PAT with Build Read & execute scope)."
-  echo "  export AZURE_DEVOPS_EXT_PAT='...'"
-  echo "  Or run from Azure DevOps portal:"
-  echo "    Pipelines ? Go-Live KoreNet API ? Run pipeline (GitHub source)"
+  echo "ERROR: AZURE_DEVOPS_EXT_PAT not set."
+  echo "  Capture locally:  ./Scripts/capture-ado-pat.sh"
+  echo "  Or export:        export AZURE_DEVOPS_EXT_PAT='...'"
+  echo "  Or Key Vault:     koreconfigsa / AZURE-DEVOPS-EXT-PAT (with az login)"
+  echo "  Or portal:        Pipelines ? Go-Live KoreNet API ? Run pipeline"
   exit 3
 fi
 
