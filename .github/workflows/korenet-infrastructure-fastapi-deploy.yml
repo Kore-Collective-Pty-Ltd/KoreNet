@@ -129,7 +129,6 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
-            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
 
       - name: Build and push (cached)
         if: ${{ github.event_name != 'workflow_dispatch' || !github.event.inputs.no_cache }}
@@ -141,7 +140,6 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7
-            ${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:7.7.7-wave1
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
