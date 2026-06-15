@@ -1,22 +1,36 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 
 namespace KoreNet.API.Infrastructure;
 
 /// <summary>
-/// Removes bare GET /health actions from controllers without a route prefix so they do not
-/// collide with app.MapHealthChecks("/health").
+/// Bare <c>[HttpGet("health")]</c> on route-less controllers conflicts with
+/// <c>MapHealthChecks("/health")</c> and throws AmbiguousMatchException.
 /// </summary>
-public sealed class SuppressRootHealthActionConvention : IActionModelConvention
+internal sealed class SuppressRootHealthActionConvention : IApplicationModelConvention
 {
-    public void Apply(ActionModel action)
+    public void Apply(ApplicationModel application)
     {
-        if (action.Controller.Selectors.All(s => s.AttributeRouteModel?.Template is null))
+        foreach (var controller in application.Controllers)
         {
-            var isBareHealthGet = action.Attributes.OfType<Microsoft.AspNetCore.Mvc.HttpGetAttribute>()
-                .Any(a => string.IsNullOrEmpty(a.Template) || a.Template is "health" or "health/live" or "health/ready");
-            if (isBareHealthGet)
+            var controllerRouteTemplate = controller.Selectors
+                .Select(selector => selector.AttributeRouteModel?.Template)
+                .FirstOrDefault(template => !string.IsNullOrWhiteSpace(template));
+
+            if (!string.IsNullOrWhiteSpace(controllerRouteTemplate))
+                continue;
+
+            for (var i = controller.Actions.Count - 1; i >= 0; i--)
             {
-                action.Selectors.Clear();
+                var action = controller.Actions[i];
+                if (!action.Attributes.OfType<HttpGetAttribute>().Any())
+                    continue;
+
+                var isBareHealth = action.Selectors.Any(selector =>
+                    string.Equals(selector.AttributeRouteModel?.Template, "health", StringComparison.OrdinalIgnoreCase));
+
+                if (isBareHealth)
+                    controller.Actions.RemoveAt(i);
             }
         }
     }

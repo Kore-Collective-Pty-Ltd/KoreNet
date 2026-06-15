@@ -248,3 +248,7 @@ _cluster_patches.bak2/
 _publish_msteams_tmp/
 
 bank_docs_output/
+
+# Cursor IDE local port-forward logs (machine-specific)
+.cursor/port-forwards/
+.cursor/port-forwards

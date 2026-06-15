@@ -1260,7 +1260,10 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.IVerifyService, KoreNet.API.Services.VerifyService>();
             builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
 
-builder.Services.AddControllers(options => options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention()))
+builder.Services.AddControllers(options =>
+    {
+        options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
+    })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)

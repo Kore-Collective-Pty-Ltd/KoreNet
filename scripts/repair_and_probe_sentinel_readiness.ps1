@@ -2,7 +2,6 @@
 param(
     [string]$Namespace = 'default',
     [string]$ApiBaseUrl = 'https://api.korenet.cloud',
-    [string]$SentinelApiUrl = 'https://sentinel-api.korenet.cloud',
     [string]$GovernanceProbeKey = 'sovereign-fleet-readiness',
     [switch]$SkipRollout
 )
@@ -14,11 +13,12 @@ Set-Location $Root
 function Invoke-KubectlPatch {
     param([string]$Kind, [string]$Name, [string]$PatchFile, [string]$Ns = $Namespace)
     if (-not (Test-Path $PatchFile)) { return }
+    if (-not (kubectl get $Kind $Name -n $Ns 2>$null)) { return }
     Write-Host "Patching $Kind/$Name..." -ForegroundColor Yellow
     kubectl patch $Kind $Name -n $Ns --type=json --patch-file $PatchFile 2>$null
 }
 
-Write-Host "`n=== Sentinel deploy ===" -ForegroundColor Cyan
+Write-Host "`n=== Sentinel + fleet governance repair ===" -ForegroundColor Cyan
 
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/korenet-sentinel-omniview-live-monitor-services.yaml')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-live-monitor-externalname-bridge.yaml')
@@ -27,36 +27,35 @@ kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-endpoint
 & (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalname-bridge.yaml')
 
-foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
-    $first = kubectl get deployment $deploy -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].name}' 2>$null
-    if ($first -eq 'african-ai-sidecar') {
-        $patch = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-remove-sidecar.json' } else { 'sentinel-omniview-remove-sidecar.json' }
-        Invoke-KubectlPatch deployment $deploy (Join-Path (Join-Path $Root '_cluster_patches') $patch)
-    }
-    $bind = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-bind-http.json' } else { 'sentinel-omniview-bind-http.json' }
-    Invoke-KubectlPatch deployment $deploy (Join-Path (Join-Path $Root '_cluster_patches') $bind)
-}
-
-Invoke-KubectlPatch service sentinelcli (Join-Path (Join-Path $Root '_cluster_patches') 'sentinelcli-service-ports.json')
-Invoke-KubectlPatch ingress sentinelcli (Join-Path (Join-Path $Root '_cluster_patches') 'sentinelcli-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-omniview (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-omniview-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-live-monitor (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-live-monitor-ingress-http.json')
-
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
-kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 2>$null | Out-Null
-foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
+foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor', 'korenet-sentinel-enforce')) {
     if (kubectl get deployment $deploy -n $Namespace 2>$null) {
         kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
     }
 }
 
-Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-enforce-service-http-port.json')
-Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-enforce-service-grpc-port.json')
-Invoke-KubectlPatch ingress korenet-sentinel-enforce (Join-Path (Join-Path $Root '_cluster_patches') 'korenet-sentinel-enforce-ingress-http.json')
-Invoke-KubectlPatch ingress korenet-sentinel (Join-Path (Join-Path $Root '_cluster_patches') 'korenet-sentinel-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-api (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-api-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-dashboard (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-dashboard-ingress-http.json')
-Invoke-KubectlPatch ingress sentinel-web (Join-Path (Join-Path $Root '_cluster_patches') 'sentinel-web-ingress-http.json')
+foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
+    $first = kubectl get deployment $deploy -n $Namespace -o jsonpath='{.spec.template.spec.containers[0].name}' 2>$null
+    if ($first -eq 'african-ai-sidecar') {
+        $patch = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-remove-sidecar.json' } else { 'sentinel-omniview-remove-sidecar.json' }
+        Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$patch")
+    }
+    $bind = if ($deploy -eq 'sentinel-live-monitor') { 'sentinel-live-monitor-bind-http.json' } else { 'sentinel-omniview-bind-http.json' }
+    Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$bind")
+}
+
+Invoke-KubectlPatch service sentinelcli (Join-Path $Root '_cluster_patches/sentinelcli-service-ports.json')
+foreach ($ingressPatch in @(
+    @{ Name = 'sentinelcli'; File = 'sentinelcli-ingress-http.json' },
+    @{ Name = 'sentinel-omniview'; File = 'sentinel-omniview-ingress-http.json' },
+    @{ Name = 'sentinel-live-monitor'; File = 'sentinel-live-monitor-ingress-http.json' },
+    @{ Name = 'korenet-sentinel'; File = 'korenet-sentinel-ingress-http.json' },
+    @{ Name = 'sentinel-api'; File = 'sentinel-api-ingress-http.json' },
+    @{ Name = 'sentinel-dashboard'; File = 'sentinel-dashboard-ingress-http.json' },
+    @{ Name = 'sentinel-web'; File = 'sentinel-web-ingress-http.json' },
+    @{ Name = 'korenet-sentinel-enforce'; File = 'korenet-sentinel-enforce-ingress-http.json' }
+)) {
+    Invoke-KubectlPatch ingress $ingressPatch.Name (Join-Path $Root "_cluster_patches/$($ingressPatch.File)")
+}
 
 $sentinelIngresses = @(
     'korenet-sentinel', 'korenet-sentinel-enforce', 'korenet-sentinel-grpc',
@@ -75,26 +74,14 @@ foreach ($ingressName in $sentinelIngresses) {
         nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
-kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
+kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
+kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 2>$null | Out-Null
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
+Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
-& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
+kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
-Start-Sleep -Seconds 10
-
-$bearer = $null
-if (Get-Command az -ErrorAction SilentlyContinue) {
-    $bearer = az keyvault secret show --vault-name koreconfigsa --name SENTINEL-BEARER --query value -o tsv 2>$null
-}
-$modeBody = @{ mode = 'Autonomous'; requestedBy = 'sentinel-deploy'; reason = 'Fleet readiness arm' } | ConvertTo-Json
-$headers = @{ 'Content-Type' = 'application/json'; 'X-Correlation-Id' = "SENTINEL-ARM-$(Get-Date -Format 'yyyyMMddHHmmss')" }
-if ($bearer) { $headers['Authorization'] = "Bearer $bearer" }
-foreach ($base in @('http://sentinel-api.default.svc.cluster.local', 'http://korenet-sentinel.default.svc.cluster.local')) {
-    try {
-        $r = Invoke-RestMethod -Method Post -Uri "$base/api/v1/sentinel/mode" -Headers $headers -Body $modeBody -TimeoutSec 20
-        Write-Host "Armed Autonomous via $base -> $($r.newMode)" -ForegroundColor Green
-        break
-    } catch { Write-Host "Mode set via $base skipped" -ForegroundColor DarkGray }
-}
+Start-Sleep -Seconds 15
 
 if (-not $SkipRollout) {
     foreach ($d in @('sentinelcli', 'korenet-sentinel')) {
@@ -106,8 +93,8 @@ if (-not $SkipRollout) {
 }
 
 Write-Host "`nIn-cluster probes:" -ForegroundColor Cyan
-$probe = 'for u in "http://sentinel-live-monitor.default.svc.cluster.local/health/live" "http://sentinel-omniview.default.svc.cluster.local/health/live" "http://korenet-sentinel.default.svc.cluster.local/health" "http://sentinelcli.default.svc.cluster.local/health/live" "http://korenet-sentinel-enforce.default.svc.cluster.local/health"; do code=$(curl -sS -m 8 -o /tmp/b -w "%{http_code}" "$u" || echo 000); echo "$u -> $code"; done'
-kubectl run sentinel-probe --rm -i --restart=Never --image=curlimages/curl:latest -n default -- sh -c $probe 2>$null
+$clusterProbe = 'for u in http://sentinel-live-monitor.default.svc.cluster.local/health/live http://sentinel-omniview.default.svc.cluster.local/health/live http://korenet-sentinel.default.svc.cluster.local/health http://sentinelcli.default.svc.cluster.local/health/live http://korenet-sentinel-enforce.default.svc.cluster.local/health http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/governance/agents; do code=$(curl -sS -m 8 -o /tmp/b -w "%{http_code}" -H "X-Governance-Probe: sovereign-fleet-readiness" "$u" || echo 000); echo "$u -> $code"; done'
+kubectl run sentinel-probe --rm -i --restart=Never --image=curlimages/curl:latest -n default -- sh -c $clusterProbe 2>$null
 
 Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
 $publicUrls = @(
