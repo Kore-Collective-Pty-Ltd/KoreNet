@@ -35,13 +35,13 @@ def require_live_oauth_or_raise(connector_name: str, exc: Exception) -> None:
     """Raise ConnectionError unless sovereign override is explicitly allowed."""
     if allow_sovereign_override():
         logger.warning(
-            "%s OAuth failed (%s) — sovereign override enabled",
+            "%s OAuth failed (%s) - sovereign override enabled",
             connector_name,
             exc,
         )
         return
     logger.error(
-        "%s OAuth failed (%s) — sovereign override disabled",
+        "%s OAuth failed (%s) - sovereign override disabled",
         connector_name,
         exc,
     )
