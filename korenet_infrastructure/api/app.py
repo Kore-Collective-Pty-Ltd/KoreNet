@@ -2470,9 +2470,9 @@ def create_app(
         router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
         bank_connector_router,
         swift_compat_router,
-        accounts_compat_router,
     )
 
     app.include_router(

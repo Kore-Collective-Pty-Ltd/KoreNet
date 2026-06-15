@@ -3,11 +3,6 @@
 using global::Common.Fabric.Services;
 
 using Microsoft.AspNetCore.Mvc;
-
-using KoreNet.API.Helpers;
-
-using Microsoft.Extensions.DependencyInjection;
-
 using Microsoft.AspNetCore.Authorization;
 
 using System;
@@ -886,44 +881,39 @@ namespace KoreNet.API.Controllers
 
         /// <response code="500">Internal Server Error</response>
 
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
-
         [AllowAnonymous]
-
-        public IActionResult Health()
-
+        public async Task<IActionResult> Health(CancellationToken ct = default)
         {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Healthy)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
 
-            return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
-
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
-
         /// <summary>
-
         /// Readiness.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
+        [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
-
         [AllowAnonymous]
-
-        public IActionResult Readiness()
-
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
         {
+            var result = await _readinessService.CheckAsync(ct);
+            if (!result.Ready)
+            {
+                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
+            }
 
-            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-
+            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
