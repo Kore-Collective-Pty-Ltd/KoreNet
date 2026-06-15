@@ -284,6 +284,60 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
     await responseStream.CopyToAsync(context.Response.Body, context.RequestAborted);
 }
 
+static async Task<bool> TryForwardUnifiedApiWaveAsync(
+    HttpContext context,
+    KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy rollout,
+    string fastApiUpstream)
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    var method = context.Request.Method;
+
+    if (rollout.ShouldForwardToFastApi(path, method))
+    {
+        await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return true;
+    }
+
+    if (!rollout.MayNeedBodyMatch(path))
+    {
+        return false;
+    }
+
+    if (context.Request.ContentLength is 0)
+    {
+        return false;
+    }
+
+    context.Request.EnableBuffering();
+    string bodyText;
+    using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true))
+    {
+        bodyText = await reader.ReadToEndAsync(context.RequestAborted);
+    }
+    context.Request.Body.Position = 0;
+
+    if (string.IsNullOrWhiteSpace(bodyText))
+    {
+        return false;
+    }
+
+    try
+    {
+        using var document = JsonDocument.Parse(bodyText);
+        if (rollout.ShouldForwardToFastApi(path, method, document.RootElement))
+        {
+            await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+            return true;
+        }
+    }
+    catch (JsonException)
+    {
+        return false;
+    }
+
+    return false;
+}
+
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
 if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
 {
@@ -500,6 +554,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IVisibilityMetricsData
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
 builder.Services.AddScoped<KoreNet.API.Services.ILiveDependencyHealthService, KoreNet.API.Services.LiveDependencyHealthService>();
+builder.Services.AddScoped<KoreNet.API.Services.TransferRailRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionEndpointResolver, KoreNet.API.Services.ProductionEndpointResolver>();
 builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
@@ -890,6 +945,7 @@ builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
 // IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
 // GoLiveControlValidator FAILS CLOSED if this is not registered
 builder.Services.AddSingleton<KoreNet.PreGenesisReadiness.Core.Interfaces.IGovernanceStatusProvider, KoreNet.API.Services.GovernanceStatusProvider>();
+builder.Services.AddScoped<KoreNet.API.Services.IGovernanceDaoQueryService, KoreNet.API.Services.GovernanceDaoQueryService>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 8 GOVERNANCE DATA PROVIDERS — PostgreSQL-backed, querying real ledger,
@@ -1169,6 +1225,7 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.IBlockchainService, KoreNet.API.Services.BlockchainService>();
             builder.Services.AddScoped<KoreNet.API.Services.IBondsExtendedService, KoreNet.API.Services.BondsExtendedService>();
             builder.Services.AddScoped<KoreNet.API.Services.IBunkerVaultService, KoreNet.API.Services.BunkerVaultService>();
+            builder.Services.AddHttpClient(nameof(KoreNet.API.Services.CardsService));
             builder.Services.AddScoped<KoreNet.API.Services.ICardsService, KoreNet.API.Services.CardsService>();
             builder.Services.AddScoped<KoreNet.API.Services.IComplianceService, KoreNet.API.Services.ComplianceService>();
             builder.Services.AddScoped<KoreNet.API.Services.ICreditService, KoreNet.API.Services.CreditService>();
@@ -1817,15 +1874,6 @@ builder.Services.AddHttpClient<KoreNet.API.Services.PaystackService>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// PayShap - South Africa instant payment rail (PASA/SARB): credit push, RTP, proxy, QR
-builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
-{
-    var baseUrl = builder.Configuration["PayShap:ApiBaseUrl"] ?? "https://api.korenet.cloud/payshap";
-    client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(20);
-});
-
 // PayShap API Connector - direct BankservAfrica/PASA switch (bypasses internal proxy)
 builder.Services.AddScoped<KoreNet.API.Services.IPayShapApiConnector, KoreNet.API.Services.BankservAfricaPayShapConnector>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnector>(client =>
@@ -1836,6 +1884,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnect
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(15);
 });
+
+// PayShap facade — delegates to BankservAfrica connector (no self-proxy loop)
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
 
 // ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
 builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
@@ -2615,6 +2666,8 @@ builder.Services
     .LoadFromMemory(yarpRoutes, yarpClusters)
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddSingleton<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+
 // Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
 // or IKoreEventHubPublisher registrations have been shadowed by a later
 // AddSingleton/AddScoped, or if a pre-AddCommonFabric IMessageBus
@@ -2708,12 +2761,18 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Bank documentation + connector routes are fully implemented in FastAPI upstream.
+// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream.
 app.Use(async (context, next) =>
 {
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
         await ForwardHttpToFastApiAsync(context, fastApiUpstream);
+        return;
+    }
+
+    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    {
         return;
     }
 

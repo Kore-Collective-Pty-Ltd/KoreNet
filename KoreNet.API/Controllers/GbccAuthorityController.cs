@@ -3,6 +3,8 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
+using GBCC.TransactionFlow.Services;
+using GBCC.TransactionFlow.Enums;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,6 +19,8 @@ public class GbccAuthorityController : ControllerBase
     private readonly IUniversalVisibilityService _visibilityService;
     private readonly ILogger<GbccAuthorityController> _logger;
     private readonly ISentinelSovereignOrchestrator _orchestrator;
+    private readonly IGbccAuthorityService _gbccAuthority;
+    private readonly ILiveDependencyHealthService? _liveHealth;
 
     private static readonly string[] CrossSyncTargets = new[]
     {
@@ -29,12 +33,16 @@ public class GbccAuthorityController : ControllerBase
         IUniversalLickService lickService,
         IUniversalVisibilityService visibilityService,
         ILogger<GbccAuthorityController> logger,
-        ISentinelSovereignOrchestrator orchestrator)
+        ISentinelSovereignOrchestrator orchestrator,
+        IGbccAuthorityService gbccAuthority,
+        ILiveDependencyHealthService? liveHealth = null)
     {
         _lickService       = lickService       ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _logger            = logger            ?? throw new ArgumentNullException(nameof(logger));
         _orchestrator      = orchestrator      ?? throw new ArgumentNullException(nameof(orchestrator));
+        _gbccAuthority     = gbccAuthority     ?? throw new ArgumentNullException(nameof(gbccAuthority));
+        _liveHealth        = liveHealth;
     }
     /// <summary>
     /// Health.
@@ -65,28 +73,35 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { controller = "GbccAuthorityController", uptime_seconds = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds });
-    /// <summary>
-    /// Get Bank Sla.
-    /// </summary>
-    /// <param name="bankCode">The bankCode parameter.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    public async Task<IActionResult> Metrics(CancellationToken ct = default) =>
+        await LiveHealthResponses.ResolveMetricsAsync(_liveHealth, "GbccAuthority", ct);
+
     [HttpGet("bank-sla/{bankCode}")]
-    public IActionResult GetBankSla(string bankCode) => Ok(bankCode.ToUpper() switch
+    public async Task<IActionResult> GetBankSla(string bankCode, CancellationToken ct = default)
     {
-        "FNB" => new { bank = "FNB", risk_class = "HIGH", sla_posting_max = "6h", early_escalation = "ENABLED" },
-        "ABSA" => new { bank = "ABSA", risk_class = "MEDIUM", sla_posting_max = "24h", early_escalation = "STANDARD" },
-        "CAPITEC" => new { bank = "CAPITEC", risk_class = "VERY_HIGH", sla_posting_max = "2h", early_escalation = "IMMEDIATE" },
-        "DEUTSCHE" => new { bank = "DEUTSCHE", risk_class = "MEDIUM_LOW", sla_posting_max = "24h", early_escalation = "STANDARD" },
-        "ABN_AMRO" => new { bank = "ABN_AMRO", risk_class = "LOW", sla_posting_max = "36h", early_escalation = "NONE" },
-        "JPM" => new { bank = "JPMORGAN", risk_class = "MEDIUM", sla_posting_max = "6h", early_escalation = "ENABLED" },
-        "CITI" => new { bank = "CITIBANK", risk_class = "HIGH", sla_posting_max = "24h", early_escalation = "LEGAL_PREP" },
-        _ => new { bank = bankCode, risk_class = "STANDARD", sla_posting_max = "24h", early_escalation = "STANDARD" }
-    });
+        var normalized = bankCode.Trim().ToUpperInvariant().Replace("ABN_AMRO", "ABNAMRO");
+        var profile = await _gbccAuthority.GetBankProfileAsync(normalized, ct);
+        if (profile == null)
+            return NotFound(new { success = false, bank = bankCode, error = "BANK_PROFILE_NOT_FOUND" });
+
+        var breaches = await _gbccAuthority.GetSlaBreachesAsync(ct);
+        var bankBreaches = breaches.Count(b =>
+            string.Equals(b.ReceiverBankCode, profile.BankCode, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(b.SenderBankCode, profile.BankCode, StringComparison.OrdinalIgnoreCase));
+
+        return Ok(new
+        {
+            bank = profile.BankCode,
+            bankName = profile.BankName,
+            risk_class = profile.RiskClass.ToString(),
+            sla_posting_max_hours = profile.SlaPostingMaxHours,
+            early_escalation = profile.EarlyEscalationEnabled ? "ENABLED" : "DISABLED",
+            regulator = profile.RegulatorCode,
+            active_sla_breaches = bankBreaches,
+            escalation_steps = profile.EscalationSteps.Count,
+            timestamp = DateTime.UtcNow
+        });
+    }
     /// <summary>
     /// Enforce Spendability.
     /// </summary>

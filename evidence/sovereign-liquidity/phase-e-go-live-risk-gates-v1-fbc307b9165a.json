@@ -1,0 +1,47 @@
+{
+  "canonical_sha256": "fbc307b9165af2140ec59dbebc987f0f32eef43fc14ea52d087751ac519a8e4b",
+  "evidence": {
+    "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
+    "gates": {
+      "RG-E1": {
+        "label": "Risk gate E1",
+        "status": "GREEN"
+      },
+      "RG-E2": {
+        "label": "Risk gate E2",
+        "status": "GREEN"
+      },
+      "RG-E3": {
+        "label": "Risk gate E3",
+        "status": "GREEN"
+      },
+      "RG-E4": {
+        "label": "Risk gate E4",
+        "status": "GREEN"
+      },
+      "RG-E5": {
+        "label": "Risk gate E5",
+        "status": "GREEN"
+      }
+    },
+    "policyVersion": "1.0.0",
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T03:07:43Z"
+  },
+  "lick_signature_hex": "eb409fbc87a6909cdf6ad0d08293453003b5890994c36b31706053db7ed066ec"
+}
