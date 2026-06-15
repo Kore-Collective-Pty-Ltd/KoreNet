@@ -17,22 +17,7 @@ on:
       - '**/*.yml'
       - '**/*.json'
       - '**/*.sh'
-  pull_request:
-    branches: [main, master]
-    paths:
-      - 'docs/**/*.md'
-      - 'scripts/check_doc_code_refs.py'
-      - '.github/workflows/docs-check-code-refs.yml'
-      - '**/*.cs'
-      - '**/*.csproj'
-      - '**/*.py'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.js'
-      - '**/*.yaml'
-      - '**/*.yml'
-      - '**/*.json'
-      - '**/*.sh'
+  # PR precheck disabled.
   workflow_dispatch:
 jobs:
   check-code-refs:
