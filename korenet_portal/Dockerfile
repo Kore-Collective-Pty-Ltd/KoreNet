@@ -19,16 +19,17 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# IMPORTANT: this Dockerfile expects ``docker build`` to be invoked with the
-# REPO ROOT as the build context, not ``korenet_portal/`` itself:
+# Build context for this Dockerfile is ``korenet_portal/`` (its own
+# .dockerignore is permissive; the repo-root .dockerignore is locked
+# down for the KoreNet API build and would exclude the FastAPI app).
 #
-#   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.12 .
-#
-# We need access to ``welcome-packs/`` and ``scripts/build_welcome_packs.py``
-# at build time so the per-tenant welcome-pack ZIPs can be assembled INSIDE
-# the container (rather than relying on a pre-build step that may not have
-# been run).
-COPY korenet_portal/pyproject.toml /app/pyproject.toml
+# Per-tenant welcome-pack ZIPs are generated INTO ``korenet_portal/packs/``
+# by ``scripts/build_welcome_packs.py`` before ``docker build`` is run,
+# then ``COPY packs /app/packs`` bakes them into the image so
+# ``/packs/<tid>/download`` serves a real file instead of redirecting
+# to an expired CDN URL.
+
+COPY pyproject.toml /app/pyproject.toml
 RUN pip install \
       "fastapi[standard]==0.115.2" \
       "uvicorn[standard]==0.32.0" \
@@ -41,30 +42,12 @@ RUN pip install \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1"
 
-COPY korenet_portal/app /app/app
-COPY korenet_portal/packs_meta /app/packs_meta
-COPY welcome-packs /app/welcome-packs
-COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
+COPY app /app/app
+COPY packs_meta /app/packs_meta
 
-# Bake per-tenant welcome-pack ZIPs into the image. The build script reads
-# from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.
-# Each tenant's pack is named <slug>-welcome-pack-v7.7.12.zip and contains
-# CREDENTIALS.txt, client_config.yaml, README.md, WELCOME_LETTER.txt, the
-# reference welcome-pack tree (if any), and a MANIFEST.json with SHA-256
-# hashes. The script reads PACKS_META_DIR / WELCOME_PACKS_DIR / OUTPUT_DIR
-# from compiled-in absolute paths relative to the repo root, so we
-# temporarily relocate the build script's view of the layout so it
-# resolves to /app instead of /app/korenet_portal.
-RUN cd / && mkdir -p /app/packs && \
-    PACKS_META_DIR=/app/packs_meta \
-    WELCOME_PACKS_DIR=/app/welcome-packs \
-    OUTPUT_DIR=/app/packs \
-    python3 -c "import sys, os, pathlib; sys.path.insert(0, '/app/scripts'); \
-import build_welcome_packs as b; \
-b.PACKS_META_DIR = pathlib.Path('/app/packs_meta'); \
-b.WELCOME_PACKS_DIR = pathlib.Path('/app/welcome-packs'); \
-b.OUTPUT_DIR = pathlib.Path('/app/packs'); \
-sys.exit(b.main())"
+# Pre-built per-tenant welcome-pack ZIPs (see scripts/build_welcome_packs.py
+# at the repo root — that script writes here before docker build runs).
+COPY packs /app/packs
 
 # Pre-create data dirs for every tenant the portal knows about. In production
 # the PVC mounts at /var/lib/korenet-portal and overlays these; the dirs
