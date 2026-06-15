@@ -81,6 +81,8 @@ Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_
 if (kubectl get deployment korenet-sentinel-enforce -n $Namespace 2>$null) {
     kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 | Out-Null
 }
+Start-Sleep -Seconds 5
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
 kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
