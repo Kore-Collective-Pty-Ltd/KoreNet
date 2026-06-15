@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net.Http;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Nethereum.Web3;
@@ -12,6 +14,8 @@ namespace KoreNet.API.Services;
 
 public interface ICryptoWithdrawalReadinessService
 {
+    Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default);
+
     Task<CryptoWithdrawalReadinessResult> AssessAsync(
         double requiredKusdv2Whole,
         CancellationToken ct = default);
@@ -20,27 +24,100 @@ public interface ICryptoWithdrawalReadinessService
 public sealed class CryptoWithdrawalReadinessResult
 {
     public bool Ready { get; set; }
+    public bool Healthy { get; set; }
     public IReadOnlyDictionary<string, string> Checks { get; set; } = new Dictionary<string, string>();
     public string? Blocker { get; set; }
 }
 
 /// <summary>
-/// Pre-flight checks for KoreChain KUSDv2 ? Ethereum USDC/ETH withdrawal corridor.
+/// Health/readiness probes for crypto withdrawal surfaces and KoreChain corridor pre-flight checks.
 /// </summary>
 public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadinessService
 {
     private const string Erc20BalanceAbi =
         "[{\"constant\":true,\"inputs\":[{\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"name\":\"balance\",\"type\":\"uint256\"}],\"type\":\"function\"}]";
 
+    private readonly IProductionOperationalGuard _guard;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CryptoWithdrawalReadinessService> _logger;
 
     public CryptoWithdrawalReadinessService(
+        IProductionOperationalGuard guard,
+        IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         ILogger<CryptoWithdrawalReadinessService> logger)
     {
+        _guard = guard;
+        _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _logger = logger;
+    }
+
+    public async Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default)
+    {
+        var result = await _guard.ReadinessAsync("CryptoWithdrawal", cancellationToken);
+        var checks = new Dictionary<string, string>();
+        var ready = false;
+        var healthy = false;
+
+        if (result is ObjectResult objectResult && objectResult.Value != null)
+        {
+            var payload = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>(
+                System.Text.Json.JsonSerializer.Serialize(objectResult.Value));
+            if (payload != null)
+            {
+                ready = payload.TryGetValue("ready", out var readyEl) && readyEl.GetBoolean();
+                healthy = payload.TryGetValue("healthy", out var healthyEl) && healthyEl.GetBoolean();
+                if (payload.TryGetValue("checks", out var checksEl) && checksEl.ValueKind == System.Text.Json.JsonValueKind.Object)
+                {
+                    foreach (var prop in checksEl.EnumerateObject())
+                    {
+                        checks[prop.Name] = prop.Value.ToString();
+                    }
+                }
+            }
+        }
+        else
+        {
+            checks["guard"] = "unexpected_response";
+            return new CryptoWithdrawalReadinessResult { Ready = false, Healthy = false, Checks = checks };
+        }
+
+        var fabricBase = ResolveEnv("FABRIC_GRPC_URL", "Fabric:GrpcUrl")
+            ?? "http://fabric-data.default.svc.cluster.local:8080";
+        await ProbeHttpAsync(checks, "fabricCryptoRelay", fabricBase, "/api/blockchain/readiness", cancellationToken);
+
+        var bitcoinService = ResolveEnv("BITCOIN_SERVICE_URL") ?? "http://bitcoin-service.korenet.svc:80";
+        await ProbeHttpAsync(checks, "bitcoinService", bitcoinService, "/health", cancellationToken, optional: true);
+
+        var ethereumNode = ResolveEnv("ETHEREUM_NODE_URL") ?? "http://ethereum-node.korenet.svc:80";
+        await ProbeHttpAsync(checks, "ethereumNode", ethereumNode, "/health", cancellationToken);
+
+        var koreChain = ResolveEnv("KORECHAIN_ENDPOINT", "KoreChain:Endpoint", "KoreChain__Endpoint");
+        if (!string.IsNullOrWhiteSpace(koreChain))
+        {
+            await ProbeHttpAsync(checks, "koreChainApi", koreChain, "/health", cancellationToken, optional: true);
+        }
+
+        foreach (var key in new[] { "fabricCryptoRelay", "ethereumNode" })
+        {
+            if (checks.TryGetValue(key, out var value)
+                && (value.StartsWith("http_", StringComparison.Ordinal)
+                    || value.StartsWith("unreachable:", StringComparison.Ordinal)
+                    || value == "missing"))
+            {
+                ready = false;
+                healthy = false;
+            }
+        }
+
+        return new CryptoWithdrawalReadinessResult
+        {
+            Ready = ready,
+            Healthy = healthy,
+            Checks = checks
+        };
     }
 
     public async Task<CryptoWithdrawalReadinessResult> AssessAsync(
@@ -140,6 +217,7 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         return new CryptoWithdrawalReadinessResult
         {
             Ready = true,
+            Healthy = true,
             Checks = checks
         };
     }
@@ -150,9 +228,57 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         new()
         {
             Ready = false,
+            Healthy = false,
             Checks = checks,
             Blocker = blocker
         };
+
+    private string? ResolveEnv(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var fromEnv = Environment.GetEnvironmentVariable(key);
+            if (!string.IsNullOrWhiteSpace(fromEnv))
+            {
+                return fromEnv;
+            }
+
+            var fromConfig = _configuration[key.Replace("__", ":")];
+            if (!string.IsNullOrWhiteSpace(fromConfig))
+            {
+                return fromConfig;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task ProbeHttpAsync(
+        Dictionary<string, string> checks,
+        string name,
+        string baseUrl,
+        string path,
+        CancellationToken cancellationToken,
+        bool optional = false)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl))
+        {
+            checks[name] = optional ? "not_configured" : "missing";
+            return;
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(10);
+            using var response = await client.GetAsync($"{baseUrl.TrimEnd('/')}{path}", cancellationToken);
+            checks[name] = response.IsSuccessStatusCode ? "reachable" : $"http_{(int)response.StatusCode}";
+        }
+        catch (Exception ex)
+        {
+            checks[name] = optional ? $"optional_unavailable:{ex.Message}" : $"unreachable:{ex.Message}";
+        }
+    }
 
     private string ResolveSignerPrivateKey()
     {

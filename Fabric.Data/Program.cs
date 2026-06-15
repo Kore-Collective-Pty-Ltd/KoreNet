@@ -1,6 +1,6 @@
 using Fabric.Data;
 using Fabric.Data.Data;
-using Fabric.Data.Services;
+using Fabric.Data.Endpoints;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +38,7 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
+builder.Services.AddFabricCryptoRelay();
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {
@@ -128,21 +129,75 @@ app.MapGet("/health", () => Results.Ok(new {
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
-app.MapGet("/health/ready", async (IServiceProvider services) =>
+app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory httpClientFactory) =>
 {
     try
     {
         using var scope = services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
         var canConnect = await dbContext.Database.CanConnectAsync();
+        var cryptoChecks = new Dictionary<string, string>();
+        var cryptoReady = true;
 
-        if (canConnect)
+        var ethNode = Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+            ?? "http://ethereum-node.korenet.svc:80";
+        var bitcoinServiceUrl = Environment.GetEnvironmentVariable("BITCOIN_SERVICE_URL")
+            ?? "http://bitcoin-service.korenet.svc:80";
+        var bitcoinRpc = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL")
+            ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_ENDPOINT");
+
+        var client = httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(10);
+
+        if (string.IsNullOrWhiteSpace(bitcoinRpc))
+        {
+            try
+            {
+                var bitcoinHealth = await client.GetAsync($"{bitcoinServiceUrl.TrimEnd('/')}/health");
+                cryptoChecks["bitcoinService"] = bitcoinHealth.IsSuccessStatusCode
+                    ? "reachable"
+                    : $"http_{(int)bitcoinHealth.StatusCode}";
+                if (!bitcoinHealth.IsSuccessStatusCode)
+                {
+                    cryptoReady = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                cryptoChecks["bitcoinService"] = $"unreachable:{ex.Message}";
+                cryptoReady = false;
+            }
+        }
+        else
+        {
+            cryptoChecks["bitcoinRpc"] = "configured";
+        }
+
+        try
+        {
+            var ethHealth = await client.GetAsync($"{ethNode.TrimEnd('/')}/health");
+            cryptoChecks["ethereumNode"] = ethHealth.IsSuccessStatusCode
+                ? "reachable"
+                : $"http_{(int)ethHealth.StatusCode}";
+            if (!ethHealth.IsSuccessStatusCode)
+            {
+                cryptoReady = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            cryptoChecks["ethereumNode"] = $"unreachable:{ex.Message}";
+            cryptoReady = false;
+        }
+
+        if (canConnect && cryptoReady)
         {
             return Results.Ok(new {
                 status = "ready",
                 service = "Fabric.Data",
                 version = "7.7.7",
                 database = "connected",
+                cryptoRelay = cryptoChecks,
                 grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
                 timestamp = DateTime.UtcNow.ToString("o")
             });
@@ -151,7 +206,8 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
         return Results.Json(new {
             status = "not_ready",
             service = "Fabric.Data",
-            database = "disconnected",
+            database = canConnect ? "connected" : "disconnected",
+            cryptoRelay = cryptoChecks,
             timestamp = DateTime.UtcNow.ToString("o")
         }, statusCode: 503);
     }
@@ -201,5 +257,7 @@ app.MapGet("/api/fabric/status", () => Results.Ok(new {
     },
     timestamp = DateTime.UtcNow.ToString("o")
 }));
+
+app.MapFabricCryptoRelayEndpoints();
 
 app.Run();
