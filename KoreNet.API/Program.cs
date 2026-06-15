@@ -2945,7 +2945,8 @@ app.Use(async (context, next) =>
     // Welcome-pack core onboarding (institutionalSubmit + intakeApply): sovereign override probes
     // send override headers + JWT without LICK — grant internal principal before LICK gate.
     if ((context.Request.Path.StartsWithSegments("/api/onboard")
-         || context.Request.Path.StartsWithSegments("/api/intake"))
+         || context.Request.Path.StartsWithSegments("/api/intake")
+         || context.Request.Path.StartsWithSegments("/api/open-banking"))
         && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
             || SovereignStackOverridePolicy.HasOverrideEnvironment()))
     {
