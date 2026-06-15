@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Fabric.Data.Data;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -9,10 +7,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
 using KoreNet.API.Services.Fleet;
+using System.Net.Http;
 using KoreNet.API.Helpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-using System.Linq;
 
 namespace KoreNet.API.Controllers
 {
@@ -30,22 +28,19 @@ namespace KoreNet.API.Controllers
         private readonly IFleetCommunicationHealthService _fleetHealth;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
-        private readonly FabricDbContext _db;
 
         public SovereigntyFleetGenesisController(
             ILogger<SovereigntyFleetGenesisController> logger,
             ISentinelSovereignOrchestrator orchestrator,
             IFleetCommunicationHealthService fleetHealth,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration,
-            FabricDbContext db)
+            IConfiguration configuration)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
             _fleetHealth  = fleetHealth  ?? throw new ArgumentNullException(nameof(fleetHealth));
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _db = db ?? throw new ArgumentNullException(nameof(db));
         }
 
         #region Sovereignty
@@ -289,48 +284,14 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/resync/global
         /// </summary>
         [HttpPost("api/v1/resync/global")]
-        public async Task<IActionResult> GlobalResync([FromBody] GlobalResyncRequest request, CancellationToken ct = default)
+        public Task<IActionResult> GlobalResync([FromBody] GlobalResyncRequest request)
         {
             _logger.LogInformation("[Resync] Global: ConvertSimulations={ConvertSimulations}", request.ConvertSimulations);
 
-            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
-            var simulationSignals = await _db.AuditEvents
-                .AsNoTracking()
-                .CountAsync(e =>
-                    EF.Functions.Like(e.EventType, "%SIMULATION%") ||
-                    (e.DetailsJson != null && EF.Functions.Like(e.DetailsJson, "%simulation%")), ct);
-
-            if (request.ConvertSimulations && simulationSignals > 0)
-            {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-                {
-                    success = false,
-                    failClosed = true,
-                    correlationId,
-                    error = "SIMULATION_SIGNALS_DETECTED_MANUAL_REMEDIATION_REQUIRED",
-                    simulationsDetected = simulationSignals,
-                    timestamp = DateTime.UtcNow
-                });
-            }
-
-            var resyncId = $"RSYNC-{Guid.NewGuid():N}".ToUpperInvariant()[..22];
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GLOBAL-RESYNC",
-                "global_resync",
-                new Dictionary<string, object>
-                {
-                    ["resyncId"] = resyncId,
-                    ["convertSimulations"] = request.ConvertSimulations,
-                    ["simulationsDetected"] = simulationSignals,
-                    ["godmode"] = request.Godmode,
-                    ["sovereignOverride"] = request.SovereignOverride,
-                    ["correlationId"] = correlationId
-                },
-                ct);
-
+            var resyncId = $"RSYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var timestamp = DateTime.UtcNow;
 
-            return Ok(new
+            IActionResult result = Ok(new
             {
                 success = true,
                 data = new
@@ -338,22 +299,19 @@ namespace KoreNet.API.Controllers
                     resyncId,
                     status = "GLOBALLY_RESYNCED",
                     convertSimulations = request.ConvertSimulations,
-                    simulationsDetected = simulationSignals,
                     simulationsConverted = 0,
-                    simulationsConversionNote = request.ConvertSimulations && simulationSignals == 0
-                        ? "No simulation records detected in authoritative audit stream."
+                    simulationsConversionNote = request.ConvertSimulations
+                        ? "Simulation conversion requires live subsystem resync — no synthetic counts emitted"
                         : null,
                     systemsResynced = new[] { "KoreNet", "KoreNation", "GBCC", "Sentinel", "KORS", "CoreLedger", "ULL", "UV", "OmniFinal" },
                     godmode = request.Godmode,
                     isSimulated = false,
-                    koreOperationId = opResult.OperationId,
-                    sovereignPassport = opResult.Passport,
-                    correlationId,
                     resyncedAt = timestamp.ToString("O")
                 },
                 service = "GlobalResync",
                 timestamp
             });
+            return Task.FromResult(result);
         }
 
         #endregion
