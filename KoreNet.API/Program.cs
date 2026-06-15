@@ -2610,64 +2610,72 @@ else
 //
 // Config-based routes (if present in appsettings / env overrides) take
 // precedence over the in-code defaults via AddReverseProxy().LoadFrom… order.
+var unifiedApiRollout = new KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy(
+    builder.Configuration,
+    builder.Environment);
+var fastApiUpstreamEnabled = unifiedApiRollout.FastApiUpstreamEnabled;
+
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
     ?? "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000";
 
-var yarpRoutes = new[]
+if (fastApiUpstreamEnabled)
 {
-    new Yarp.ReverseProxy.Configuration.RouteConfig
+    var yarpRoutes = new[]
     {
-        RouteId = "fastapi-api-catchall",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-dashboard",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-dashboard-root",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
-    },
-    // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
-    // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
-    // are already reachable via the /api/{**catch-all} route above, so no
-    // dedicated /docs or /redoc YARP routes are needed.
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-openapi-schema",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
-    }
-};
-
-var yarpClusters = new[]
-{
-    new Yarp.ReverseProxy.Configuration.ClusterConfig
-    {
-        ClusterId = "fastapi",
-        Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
+        new Yarp.ReverseProxy.Configuration.RouteConfig
         {
-            ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
+            RouteId = "fastapi-api-catchall",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+        },
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-dashboard",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
+        },
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-dashboard-root",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
+        },
+        // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
+        // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
+        // are already reachable via the /api/{**catch-all} route above, so no
+        // dedicated /docs or /redoc YARP routes are needed.
+        new Yarp.ReverseProxy.Configuration.RouteConfig
+        {
+            RouteId = "fastapi-openapi-schema",
+            ClusterId = "fastapi",
+            Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
+        }
+    };
+
+    var yarpClusters = new[]
+    {
+        new Yarp.ReverseProxy.Configuration.ClusterConfig
+        {
+            ClusterId = "fastapi",
+            Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
             {
-                Address = fastApiUpstream
+                ["fastapi/destination1"] = new Yarp.ReverseProxy.Configuration.DestinationConfig
+                {
+                    Address = fastApiUpstream
+                }
             }
         }
-    }
-};
+    };
 
-builder.Services
-    .AddReverseProxy()
-    .LoadFromMemory(yarpRoutes, yarpClusters)
-    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+    builder.Services
+        .AddReverseProxy()
+        .LoadFromMemory(yarpRoutes, yarpClusters)
+        .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+}
 
-builder.Services.AddSingleton<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+builder.Services.AddSingleton(unifiedApiRollout);
 
 // Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
 // or IKoreEventHubPublisher registrations have been shadowed by a later
@@ -2762,16 +2770,23 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream.
+// Bank documentation + armed unified-api rollout waves forward to FastAPI upstream
+// when fastapi_upstream_enabled is true in unified-api-rollout.yaml.
 app.Use(async (context, next) =>
 {
+    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
+    if (!rollout.FastApiUpstreamEnabled)
+    {
+        await next();
+        return;
+    }
+
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
         await ForwardHttpToFastApiAsync(context, fastApiUpstream);
         return;
     }
 
-    var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
     if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
@@ -3346,20 +3361,11 @@ app.MapMetrics("/metrics");
 // Banking BFF health is served only by CoreLedgerAccountsController.BankingBff (no duplicate MapGet —
 // duplicate registration caused AmbiguousMatchException → empty HTTP 500 on /api/banking/health).
 
-// Mount FastAPI upstream via YARP. Registered AFTER MapControllers so that
-// every existing .NET controller keeps its path: ASP.NET endpoint routing
-// prefers the most-specific literal match, so a controller action like
-// `api/sentinel/event` or `api/v1/swift/internal/mt199` still wins over the
-// YARP catch-all at `/api/{**catch-all}`. Any /api/*, /dashboard*, /docs*,
-// /redoc* or /openapi.json path with no .NET controller match falls through
-// to the FastAPI service in korenet_infrastructure/api/app.py.
-//
-// .RequireRateLimiting("ApiPolicy") matches the policy already applied to
-// MapControllers above — without this, all YARP-proxied paths would bypass
-// the gateway's rate-limiter (100 req/min fixed window, queue 10) that
-// protects every other /api/* endpoint, allowing an attacker to flood the
-// FastAPI upstream directly.
-app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
+// Mount FastAPI upstream via YARP when unified-api rollout keeps fastapi_upstream_enabled.
+if (fastApiUpstreamEnabled)
+{
+    app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
+}
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
