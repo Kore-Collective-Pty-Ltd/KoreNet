@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// FNB rails portal at https://fnb.korenet.cloud ù integration metadata and Omega Ultra orchestration.
+/// FNB rails portal at https://fnb.korenet.cloud ÔøΩ integration metadata and Omega Ultra orchestration.
 /// </summary>
 [ApiController]
 [Route("api/v1/fnb/portal")]
@@ -100,8 +100,7 @@ public class FnbRailsPortalController : ControllerBase
     /// FNB portal ? Omega Ultra: ENHANCE, INTEGRATE, CROSS_INTEGRATE, ORCHESTRATE (+ optional bank rail).
     /// </summary>
     [HttpPost("omega-ultra/ecosystem")]
-    [HttpPost("omega-ultra/orchestrate")]
-    [Authorize]
+        [Authorize]
     public async Task<IActionResult> OrchestratePortalOmegaUltra(
         [FromBody] FnbPortalOmegaUltraRequest? request,
         CancellationToken ct = default)
@@ -176,7 +175,7 @@ public class FnbRailsPortalController : ControllerBase
         return new
         {
             portal = portalBase,
-            purpose = "FNB sovereign payment rails ù operator portal, Omega Ultra orchestration, and bank integration reference",
+            purpose = "FNB sovereign payment rails ÔøΩ operator portal, Omega Ultra orchestration, and bank integration reference",
             bank = new
             {
                 bic = "FIRNZAJJ",
