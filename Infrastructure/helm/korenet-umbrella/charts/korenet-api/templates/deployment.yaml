@@ -9,8 +9,17 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  # The zero-trust validate endpoint served here is the external-auth backend for
+  # every gated fleet ingress. All pod volumes are emptyDir/configMap/secret/CSI
+  # (no ReadWriteOnce PVC is mounted), so Recreate is unnecessary and was the sole
+  # cause of fleet-wide 500s during image rollouts (single pod torn down with zero
+  # overlap). RollingUpdate with maxUnavailable=0 keeps the auth endpoint serving
+  # across deploys.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels: {{ include "korenet-api.selectorLabels" . | nindent 6 }}
   template:
@@ -409,6 +418,14 @@ spec:
                 name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

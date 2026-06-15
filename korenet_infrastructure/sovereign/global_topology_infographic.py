@@ -35,7 +35,7 @@ HUB_CORE = (255, 248, 220)
 ARTISTIC_HEADER_H = 132
 ARTISTIC_FOOTER_H = 42
 DIAGRAM_PAD = 14
-# Landscape A4 aspect (points) ù keeps PDF mesh pages edge-to-edge without letterboxing.
+# Landscape A4 aspect (points) ‚Äî keeps PDF mesh pages edge-to-edge without letterboxing.
 A4_LANDSCAPE_ASPECT = 842.0 / 595.0
 
 
