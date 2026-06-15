@@ -1,0 +1,52 @@
+# Mint KUSD on KoreChain to deployer wallet for bridge leg.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mint-kusd-deployer-20260612
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korenet-runbooks
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mint
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 >/dev/null
+              mkdir -p /work/runbooks /work/docs/reports
+              cp /scripts/RB-TOKEN-MINT-SUPPLY-UPLIFT-001.py /work/runbooks/
+              cd /work
+              exec python runbooks/RB-TOKEN-MINT-SUPPLY-UPLIFT-001.py \
+                "CONFIRM RUNBOOK EXECUTION: RB-TOKEN-MINT-SUPPLY-UPLIFT-001"
+          env:
+            - name: KORECHAIN_RPC_URL
+              value: "http://korechain-besu.korenet.svc.cluster.local:8545"
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-besu-keys
+                  key: deployer.key
+            - name: MINT_RECIPIENT
+              value: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"
+            - name: MINT_TOKEN_FILTER
+              value: "KUSDV2"
+            - name: MINT_TARGET
+              value: "2000000"
+            - name: MINT_MIN_TARGET
+              value: "2000000"
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: token-mint-runbook-script
+            optional: true

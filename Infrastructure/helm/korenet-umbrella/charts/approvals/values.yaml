@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  tag: deploy-20260613-prime-infinity
   pullPolicy: Always
 serviceAccount:
   create: false
@@ -302,8 +302,8 @@ uvAuth:
   - world
 omegaUltraSovereign:
   enabled: true
-  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit
-  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign Quantum Global Audit M365 Certified
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Prime Infinity+++ Apex Sovereign Quantum Global Audit M365 Certified
   features:
     militaryAudit: true
     globalPassport: true

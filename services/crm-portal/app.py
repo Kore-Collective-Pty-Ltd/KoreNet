@@ -1,6 +1,6 @@
 ﻿"""
 KoreNet CRM Portal
-==================
+------------------
 Full CRM module at crm.korenet.cloud with:
  - Microsoft 365 integration (Teams, Outlook, Calendar, SharePoint, AAD Users)
  - Bank entities and institutions cross-linked as entities
@@ -253,10 +253,9 @@ M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", 
 # Payroll pagination defaults / limits (kept strict to protect API latency).
 PAYROLL_DEFAULT_PAGE_SIZE = 100
 PAYROLL_MAX_PAGE_SIZE = 500
-PAYROLL_MAX_EMPLOYEES = max(
-    1,
-    int(os.environ.get("PAYROLL_MAX_EMPLOYEES", str(PAYROLL_MAX_PAGE_SIZE))),
-)
+from payroll_sovereign_policy import CRM_PAYROLL_EMPLOYEE_HARD_CAP, payroll_employee_cap
+
+PAYROLL_MAX_EMPLOYEES = payroll_employee_cap()
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
@@ -10489,7 +10488,7 @@ def list_crm_users():
 @app.route("/api/users/sync-m365", methods=["POST"])
 def sync_m365_users():
     """Sync users from Microsoft 365 AAD into the CRM."""
-    started_at = _now_iso()
+    started_at = datetime.now(timezone.utc)
 
     async def _q(m365_users_list):
         synced = 0
@@ -10566,7 +10565,11 @@ def sync_m365_users():
             502,
         )
     users = graph_result.get("value", [])
-    synced_count = run_async(_q(users))
+    try:
+        synced_count = run_async(_q(users), timeout=120.0)
+    except Exception as exc:
+        log.exception("M365 user sync failed")
+        return jsonify({"status": "error", "message": str(exc)}), 500
     return jsonify({"status": "ok", "synced": synced_count, "as_at": _now_iso()})
 
 
