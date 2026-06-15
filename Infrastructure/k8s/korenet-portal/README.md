@@ -4,9 +4,12 @@ Sovereign KoreNet Tenant Portal served at:
 
 - `https://korenet.cloud` (apex)
 - `https://www.korenet.cloud`
-- `https://tenant.korenet.cloud`
+- `https://tenant.korenet.cloud` (legacy aggregator alias)
+- `https://tenants.korenet.cloud` (canonical multi-tenant hub)
+- `https://vector.korenet.cloud` (Vector Zulu tenant rails)
+- `https://fnb.korenet.cloud` (FNB-branded portal + API; elite stays on `elite.korenet.cloud`)
 
-All three hostnames route to the same FastAPI portal running in the `korenet` namespace on the `akskoreneet` cluster (eastus), fronted by the shared `ingress-nginx-controller` LoadBalancer and the GoDaddy `*.korenet.cloud` wildcard TLS secret.
+All hostnames route to the same FastAPI portal running in the `korenet` namespace on the `akskoreneet` cluster (eastus), fronted by the shared `ingress-nginx-controller` LoadBalancer and the GoDaddy `*.korenet.cloud` wildcard TLS secret. Tenant portal ingresses are **zero-trust exempt** (`korenet.cloud/zero-trust: exempt`); JSON API paths on `/api` are wired via `Infrastructure/k8s/ingress/tenants-portal-api-routes.yaml`.
 
 The portal surfaces:
 
@@ -69,6 +72,9 @@ kubectl -n korenet rollout status deployment/korenet-portal
 | `@` | A | `172.191.98.135` (ingress-nginx LB) |
 | `www` | A | `172.191.98.135` |
 | `tenant` | A | `172.191.98.135` |
+| `tenants` | A | `172.191.98.135` |
+| `vector` | A | `172.191.98.135` |
+| `fnb` | A | `172.191.98.135` |
 
 Apex and `www` previously pointed at `4.157.37.241` (dormant Azure Container App). Re-pointed in this PR's cutover.
 
