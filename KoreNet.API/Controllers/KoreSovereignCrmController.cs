@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
@@ -1028,6 +1029,382 @@ namespace KoreNet.API.Controllers
         }
 
         // ════════════════════════════════════════════════════════════════════════
+        // PIPELINE + ESSL (CRM ↔ NCD sovereign settlement lifecycle)
+        // ════════════════════════════════════════════════════════════════════════
+
+        [HttpGet("pipelines/stages")]
+        public async Task<IActionResult> ListPipelineStages([FromQuery] string? pipeline, CancellationToken ct)
+        {
+            var stored = await SovereignPersistenceHelper.GetModuleConfigurationAsync(_db, "CRM_PIPELINE_STAGES_DEFAULT", ct);
+            if (stored == null)
+            {
+                var defaults = SovereignPersistenceHelper.DefaultPipelineStages();
+                await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                    _db, "CRM_PIPELINE_STAGES_DEFAULT", "CRM_PIPELINE_STAGES", "Default Pipeline Stages",
+                    new { stages = defaults }, "korenet", "crm-sovereign", ct);
+                return Ok(new { stages = defaults, data = defaults, source = "fabric-default" });
+            }
+
+            if (stored.Value.TryGetProperty("stages", out var stagesEl))
+            {
+                var stages = JsonSerializer.Deserialize<List<object>>(stagesEl.GetRawText()) ?? new List<object>();
+                if (!string.IsNullOrWhiteSpace(pipeline))
+                    stages = stages.Where(s => JsonSerializer.Serialize(s).Contains($"\"pipeline_name\":\"{pipeline}\"")).ToList();
+                return Ok(new { stages, data = stages, source = "fabric" });
+            }
+
+            var fallback = SovereignPersistenceHelper.DefaultPipelineStages();
+            return Ok(new { stages = fallback, data = fallback, source = "fabric-fallback" });
+        }
+
+        [HttpGet("pipelines/deals")]
+        public async Task<IActionResult> ListPipelineDeals(
+            [FromQuery] string? stage_id,
+            [FromQuery] string? status,
+            [FromQuery] string? owner,
+            [FromQuery] string? instrument_id,
+            [FromQuery] int page = 1,
+            [FromQuery] int page_size = 50,
+            CancellationToken ct = default)
+        {
+            page = Math.Max(1, page);
+            page_size = Math.Clamp(page_size, 1, 500);
+            var offset = (page - 1) * page_size;
+
+            var configs = await SovereignPersistenceHelper.ListModuleConfigurationsAsync(
+                _db, "CRM_PIPELINE_DEAL", page_size, offset, ct);
+            var total = await SovereignPersistenceHelper.CountModuleRecordsAsync(_db, "CRM_PIPELINE_DEAL", ct);
+
+            var deals = configs
+                .Select(c => JsonSerializer.Deserialize<Dictionary<string, object?>>(c.GetRawText()))
+                .Where(d => d != null)
+                .Cast<Dictionary<string, object?>>()
+                .Where(d => MatchesDealFilter(d, stage_id, status, owner, instrument_id))
+                .ToList();
+
+            return Ok(new { total, page, page_size, data = deals, deals, source = "fabric", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("pipelines/deals")]
+        public async Task<IActionResult> CreatePipelineDeal([FromBody] CrmPipelineDealRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.Title))
+                return BadRequest(new { error = "title is required" });
+            if (string.IsNullOrWhiteSpace(request.StageId))
+                return BadRequest(new { error = "stage_id is required" });
+
+            var dealRef = string.IsNullOrWhiteSpace(request.DealRef)
+                ? $"DEAL-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+                : request.DealRef;
+            var recordId = string.IsNullOrWhiteSpace(request.Id) ? Guid.NewGuid().ToString() : request.Id;
+
+            var pipelineResult = await _orchestrator.RunCrossModulePipelineAsync(
+                dealRef, dealRef,
+                new Dictionary<string, object>
+                {
+                    ["dealRef"] = dealRef,
+                    ["title"] = request.Title,
+                    ["value"] = request.Value ?? 0,
+                    ["currency"] = request.Currency ?? "ZAR",
+                    ["stageId"] = request.StageId,
+                },
+                ct);
+
+            var now = DateTime.UtcNow;
+            var record = new Dictionary<string, object?>
+            {
+                ["id"] = recordId,
+                ["deal_ref"] = dealRef,
+                ["title"] = request.Title,
+                ["contact_id"] = request.ContactId,
+                ["beneficiary_id"] = request.BeneficiaryId,
+                ["stage_id"] = request.StageId,
+                ["value"] = request.Value ?? 0,
+                ["currency"] = request.Currency ?? "ZAR",
+                ["probability"] = request.Probability ?? 0,
+                ["expected_close"] = request.ExpectedClose,
+                ["owner_m365_id"] = request.OwnerM365Id,
+                ["status"] = request.Status ?? "OPEN",
+                ["notes"] = request.Notes,
+                ["instrument_id"] = request.InstrumentId,
+                ["ncd_id"] = request.NcdId ?? request.InstrumentId,
+                ["created_at"] = now,
+                ["updated_at"] = now,
+                ["crossModulePipeline"] = pipelineResult,
+            };
+
+            await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                _db, dealRef, "CRM_PIPELINE_DEAL", request.Title, record, "korenet", request.OwnerM365Id, ct);
+
+            return Ok(new { success = true, deal = record, data = record, source = "fabric" });
+        }
+
+        [HttpPatch("pipelines/deals/{dealId}")]
+        public async Task<IActionResult> UpdatePipelineDeal(string dealId, [FromBody] CrmPipelineDealPatchRequest request, CancellationToken ct)
+        {
+            var existing = await SovereignPersistenceHelper.FindModuleByRecordIdAsync(_db, "CRM_PIPELINE_DEAL", dealId, ct);
+            if (existing == null)
+                return NotFound(new { error = "Deal not found", dealId });
+
+            var record = JsonSerializer.Deserialize<Dictionary<string, object?>>(existing.Value.GetRawText())
+                ?? new Dictionary<string, object?>();
+            var moduleId = record.TryGetValue("deal_ref", out var dr) && dr != null ? dr.ToString()! : dealId;
+
+            if (request.Title != null) record["title"] = request.Title;
+            if (request.StageId != null) record["stage_id"] = request.StageId;
+            if (request.Value.HasValue) record["value"] = request.Value.Value;
+            if (request.Probability.HasValue) record["probability"] = request.Probability.Value;
+            if (request.ExpectedClose != null) record["expected_close"] = request.ExpectedClose;
+            if (request.Status != null) record["status"] = request.Status;
+            if (request.Notes != null) record["notes"] = request.Notes;
+            if (request.OwnerM365Id != null) record["owner_m365_id"] = request.OwnerM365Id;
+            record["updated_at"] = DateTime.UtcNow;
+
+            await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                _db, moduleId, "CRM_PIPELINE_DEAL", record.GetValueOrDefault("title")?.ToString() ?? moduleId,
+                record, "korenet", request.OwnerM365Id, ct);
+
+            return Ok(record);
+        }
+
+        [HttpGet("essl")]
+        public async Task<IActionResult> ListEsslRecords(
+            [FromQuery] string? lifecycle_stage,
+            [FromQuery] string? status,
+            [FromQuery] string? beneficiary_id,
+            [FromQuery] string? instrument_id,
+            [FromQuery] string? ncd_id,
+            [FromQuery] int page = 1,
+            [FromQuery] int page_size = 50,
+            CancellationToken ct = default)
+        {
+            page = Math.Max(1, page);
+            page_size = Math.Clamp(page_size, 1, 200);
+            var offset = (page - 1) * page_size;
+            var instrumentFilter = ncd_id ?? instrument_id;
+
+            var configs = await SovereignPersistenceHelper.ListModuleConfigurationsAsync(
+                _db, "CRM_ESSL_RECORD", page_size, offset, ct);
+            var total = await SovereignPersistenceHelper.CountModuleRecordsAsync(_db, "CRM_ESSL_RECORD", ct);
+
+            var records = configs
+                .Select(c => JsonSerializer.Deserialize<Dictionary<string, object?>>(c.GetRawText()))
+                .Where(r => r != null)
+                .Cast<Dictionary<string, object?>>()
+                .Where(r => MatchesEsslFilter(r, lifecycle_stage, status, beneficiary_id, instrumentFilter))
+                .ToList();
+
+            return Ok(new { total, page, page_size, data = records, records, source = "fabric", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("essl")]
+        public async Task<IActionResult> CreateEsslRecord([FromBody] CrmEsslRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryId))
+                return BadRequest(new { error = "beneficiary_id is required" });
+
+            var esslRef = string.IsNullOrWhiteSpace(request.EsslRef)
+                ? $"ESSL-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+                : request.EsslRef;
+            var recordId = string.IsNullOrWhiteSpace(request.Id) ? Guid.NewGuid().ToString() : request.Id;
+
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "CRM-ESSL", "create_essl",
+                new Dictionary<string, object>
+                {
+                    ["esslRef"] = esslRef,
+                    ["beneficiaryId"] = request.BeneficiaryId,
+                    ["instrumentId"] = request.InstrumentId ?? request.NcdId ?? "",
+                    ["settlementType"] = request.SettlementType ?? "DVP",
+                    ["amount"] = request.Amount ?? 0,
+                },
+                ct);
+
+            var now = DateTime.UtcNow;
+            var record = new Dictionary<string, object?>
+            {
+                ["id"] = recordId,
+                ["essl_ref"] = esslRef,
+                ["instrument_id"] = request.InstrumentId,
+                ["ncd_id"] = request.NcdId ?? request.InstrumentId,
+                ["beneficiary_id"] = request.BeneficiaryId,
+                ["corridor_id"] = request.CorridorId,
+                ["lifecycle_stage"] = request.LifecycleStage ?? "INITIATED",
+                ["settlement_type"] = request.SettlementType ?? "DVP",
+                ["trade_date"] = request.TradeDate,
+                ["settlement_date"] = request.SettlementDate,
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency ?? "ZAR",
+                ["counterparty_bic"] = request.CounterpartyBic,
+                ["csd_reference"] = request.CsdReference,
+                ["status"] = request.Status ?? "PENDING",
+                ["created_at"] = now,
+                ["updated_at"] = now,
+                ["sovereignPassport"] = opResult.Passport,
+            };
+
+            await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                _db, esslRef, "CRM_ESSL_RECORD", esslRef, record, "korenet", "crm-sovereign", ct);
+
+            return Ok(new { success = true, record, data = record, source = "fabric" });
+        }
+
+        [HttpPatch("essl/{esslId}")]
+        public async Task<IActionResult> UpdateEsslRecord(string esslId, [FromBody] CrmEsslPatchRequest request, CancellationToken ct)
+        {
+            var existing = await SovereignPersistenceHelper.FindModuleByRecordIdAsync(_db, "CRM_ESSL_RECORD", esslId, ct);
+            if (existing == null)
+                return NotFound(new { error = "ESSL record not found", esslId });
+
+            var record = JsonSerializer.Deserialize<Dictionary<string, object?>>(existing.Value.GetRawText())
+                ?? new Dictionary<string, object?>();
+            var moduleId = record.TryGetValue("essl_ref", out var er) && er != null ? er.ToString()! : esslId;
+
+            if (request.LifecycleStage != null) record["lifecycle_stage"] = request.LifecycleStage;
+            if (request.Status != null) record["status"] = request.Status;
+            if (request.SettlementDate != null) record["settlement_date"] = request.SettlementDate;
+            if (request.CsdReference != null) record["csd_reference"] = request.CsdReference;
+            record["updated_at"] = DateTime.UtcNow;
+
+            await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                _db, moduleId, "CRM_ESSL_RECORD", moduleId, record, "korenet", "crm-sovereign", ct);
+
+            return Ok(record);
+        }
+
+        [HttpPost("sync/ncd-instruments")]
+        public async Task<IActionResult> SyncNcdInstruments([FromBody] CrmNcdSyncRequest? request, CancellationToken ct)
+        {
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "CRM-NCD-SYNC", "sync_ncd_instruments",
+                new Dictionary<string, object>
+                {
+                    ["source"] = request?.Source ?? "ncd-portal",
+                    ["instrumentCount"] = request?.InstrumentIds?.Count ?? 0,
+                },
+                ct);
+
+            SovereignPersistenceHelper.AddAuditEvent(
+                _db, "CRM_NCD_INSTRUMENTS_SYNC", "ncd-instruments", "CRM_SYNC", "SYNC",
+                new { source = request?.Source ?? "ncd-portal", at = DateTime.UtcNow });
+            await _db.SaveChangesAsync(ct);
+
+            return Ok(new
+            {
+                success = true,
+                synced = true,
+                source = request?.Source ?? "ncd-portal",
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow,
+            });
+        }
+
+        [HttpPost("sync/essl-from-ncd-instruments")]
+        public async Task<IActionResult> SyncEsslFromNcdInstruments([FromBody] CrmEsslNcdSyncRequest request, CancellationToken ct)
+        {
+            var created = new List<object>();
+            foreach (var item in request.Instruments ?? new List<CrmNcdInstrumentSyncItem>())
+            {
+                if (string.IsNullOrWhiteSpace(item.BeneficiaryId))
+                    continue;
+
+                var ncdId = item.NcdId ?? item.InstrumentId;
+                if (string.IsNullOrWhiteSpace(ncdId))
+                    continue;
+
+                var existing = await SovereignPersistenceHelper.ListModuleConfigurationsAsync(
+                    _db, "CRM_ESSL_RECORD", 200, 0, ct);
+                var already = existing.Any(c =>
+                {
+                    if (c.TryGetProperty("ncd_id", out var nid) && nid.GetString() == ncdId) return true;
+                    if (c.TryGetProperty("instrument_id", out var iid) && iid.GetString() == ncdId) return true;
+                    return false;
+                });
+                if (already)
+                    continue;
+
+                var esslRef = $"ESSL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var now = DateTime.UtcNow;
+                var record = new Dictionary<string, object?>
+                {
+                    ["id"] = Guid.NewGuid().ToString(),
+                    ["essl_ref"] = esslRef,
+                    ["instrument_id"] = item.InstrumentId ?? ncdId,
+                    ["ncd_id"] = ncdId,
+                    ["beneficiary_id"] = item.BeneficiaryId,
+                    ["lifecycle_stage"] = "INITIATED",
+                    ["settlement_type"] = "DVP",
+                    ["amount"] = item.Amount,
+                    ["currency"] = item.Currency ?? "ZAR",
+                    ["status"] = "PENDING",
+                    ["created_at"] = now,
+                    ["updated_at"] = now,
+                };
+
+                await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                    _db, esslRef, "CRM_ESSL_RECORD", esslRef, record, "korenet", "ncd-sync", ct);
+                created.Add(record);
+            }
+
+            return Ok(new { success = true, created = created.Count, records = created, timestamp = DateTime.UtcNow });
+        }
+
+        private static bool MatchesDealFilter(
+            Dictionary<string, object?> deal,
+            string? stageId,
+            string? status,
+            string? owner,
+            string? instrumentId)
+        {
+            if (!string.IsNullOrWhiteSpace(stageId) &&
+                !string.Equals(deal.GetValueOrDefault("stage_id")?.ToString(), stageId, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(status) &&
+                !string.Equals(deal.GetValueOrDefault("status")?.ToString(), status, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(owner) &&
+                !string.Equals(deal.GetValueOrDefault("owner_m365_id")?.ToString(), owner, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(instrumentId))
+            {
+                var inst = deal.GetValueOrDefault("instrument_id")?.ToString();
+                var ncd = deal.GetValueOrDefault("ncd_id")?.ToString();
+                if (!string.Equals(inst, instrumentId, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(ncd, instrumentId, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool MatchesEsslFilter(
+            Dictionary<string, object?> record,
+            string? lifecycleStage,
+            string? status,
+            string? beneficiaryId,
+            string? instrumentId)
+        {
+            if (!string.IsNullOrWhiteSpace(lifecycleStage) &&
+                !string.Equals(record.GetValueOrDefault("lifecycle_stage")?.ToString(), lifecycleStage, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(status) &&
+                !string.Equals(record.GetValueOrDefault("status")?.ToString(), status, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(beneficiaryId) &&
+                !string.Equals(record.GetValueOrDefault("beneficiary_id")?.ToString(), beneficiaryId, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!string.IsNullOrWhiteSpace(instrumentId))
+            {
+                var inst = record.GetValueOrDefault("instrument_id")?.ToString();
+                var ncd = record.GetValueOrDefault("ncd_id")?.ToString();
+                if (!string.Equals(inst, instrumentId, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(ncd, instrumentId, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+            return true;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════
         // HEALTH + METRICS
         // ════════════════════════════════════════════════════════════════════════
         [HttpGet("health")]
@@ -1159,5 +1536,83 @@ namespace KoreNet.API.Controllers
         public string EntityId   { get; set; } = string.Empty;
         public string EntityType { get; set; } = string.Empty;
         public string? Notes     { get; set; }
+    }
+
+    public class CrmPipelineDealRequest
+    {
+        public string? Id { get; set; }
+        public string? DealRef { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string StageId { get; set; } = string.Empty;
+        public string? ContactId { get; set; }
+        public string? BeneficiaryId { get; set; }
+        public string? InstrumentId { get; set; }
+        public string? NcdId { get; set; }
+        public decimal? Value { get; set; }
+        public string? Currency { get; set; }
+        public int? Probability { get; set; }
+        public string? ExpectedClose { get; set; }
+        public string? OwnerM365Id { get; set; }
+        public string? Status { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    public class CrmPipelineDealPatchRequest
+    {
+        public string? Title { get; set; }
+        public string? StageId { get; set; }
+        public decimal? Value { get; set; }
+        public int? Probability { get; set; }
+        public string? ExpectedClose { get; set; }
+        public string? Status { get; set; }
+        public string? Notes { get; set; }
+        public string? OwnerM365Id { get; set; }
+    }
+
+    public class CrmEsslRequest
+    {
+        public string? Id { get; set; }
+        public string? EsslRef { get; set; }
+        public string BeneficiaryId { get; set; } = string.Empty;
+        public string? InstrumentId { get; set; }
+        public string? NcdId { get; set; }
+        public string? CorridorId { get; set; }
+        public string? LifecycleStage { get; set; }
+        public string? SettlementType { get; set; }
+        public string? TradeDate { get; set; }
+        public string? SettlementDate { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? CounterpartyBic { get; set; }
+        public string? CsdReference { get; set; }
+        public string? Status { get; set; }
+    }
+
+    public class CrmEsslPatchRequest
+    {
+        public string? LifecycleStage { get; set; }
+        public string? Status { get; set; }
+        public string? SettlementDate { get; set; }
+        public string? CsdReference { get; set; }
+    }
+
+    public class CrmNcdSyncRequest
+    {
+        public string? Source { get; set; }
+        public List<string>? InstrumentIds { get; set; }
+    }
+
+    public class CrmEsslNcdSyncRequest
+    {
+        public List<CrmNcdInstrumentSyncItem>? Instruments { get; set; }
+    }
+
+    public class CrmNcdInstrumentSyncItem
+    {
+        public string? NcdId { get; set; }
+        public string? InstrumentId { get; set; }
+        public string? BeneficiaryId { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
     }
 }

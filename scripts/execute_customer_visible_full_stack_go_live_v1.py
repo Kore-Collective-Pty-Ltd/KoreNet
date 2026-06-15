@@ -102,6 +102,16 @@ def _auth_headers() -> dict[str, str]:
     return auth_headers()
 
 
+def _crm_auth_headers() -> dict[str, str]:
+    headers = _auth_headers()
+    for env_name in ("CRM_API_KEY", "KORENET_SERVICE_SECRET", "KORENET_SERVICE_KEY"):
+        key = os.environ.get(env_name, "").strip()
+        if key:
+            headers.setdefault("X-API-Key", key)
+            break
+    return headers
+
+
 def _resolve_lick_key() -> bytes:
     for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
         raw = os.environ.get(env_name, "").strip()
@@ -187,7 +197,8 @@ def _check_pnr(pnr_base: str) -> dict[str, Any]:
         }
     state = body.get("state")
     kill = body.get("killSwitchArmed")
-    allowed = state == "Armed" and kill is False
+    armed_states = {1, "Armed", "ARMED", "armed"}
+    allowed = state in armed_states and kill is False
     return {
         "allowed": allowed,
         "reachable": True,
@@ -684,7 +695,7 @@ def _sync_ecosystem(
 
     if sync_ncd:
         url = f"{crm_base}/api/sync/ncd-instruments"
-        status, body, detail = _http_json("POST", url, body={})
+        status, body, detail = _http_json("POST", url, body={}, headers=_crm_auth_headers())
         calls.append(
             {
                 "endpoint": "/api/sync/ncd-instruments",

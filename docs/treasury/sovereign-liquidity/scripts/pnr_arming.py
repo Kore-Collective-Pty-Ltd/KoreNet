@@ -100,6 +100,15 @@ def _verify_quorum_sealed() -> tuple[bool, str, dict[str, str]]:
     return roster_ok and quorum_ok, note, refs
 
 
+def _pnr_auth_headers(token: str | None = None) -> dict[str, str]:
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from korenet_infrastructure.runbook.http_auth import auth_headers
+
+    headers = auth_headers(token)
+    return headers
+
+
 def _http_json(
     method: str,
     url: str,
@@ -107,11 +116,13 @@ def _http_json(
     token: str | None = None,
     body: dict[str, Any] | None = None,
     timeout: int = 45,
+    require_auth: bool = False,
 ) -> tuple[int, dict[str, Any] | None, str]:
     data = None
     headers = {"Accept": "application/json", "Content-Type": "application/json"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
+    headers.update(_pnr_auth_headers(token))
+    if require_auth and "Authorization" not in headers and "X-API-Key" not in headers:
+        return 401, {"error": "PNR ops authentication required (SENTINEL_BEARER or sentinel.admin JWT)"}, ""
     if body is not None:
         data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
@@ -132,9 +143,22 @@ def _http_json(
         return 0, None, str(exc)
 
 
-def _check_pnr_status(pnr_base: str, token: str | None = None) -> dict[str, Any]:
+def _resolve_pnr_token() -> str | None:
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from korenet_infrastructure.runbook.http_auth import resolve_bearer_token
+
+    return resolve_bearer_token()
+
+
+def _check_pnr_status(
+    pnr_base: str,
+    token: str | None = None,
+    *,
+    require_auth: bool = False,
+) -> dict[str, Any]:
     url = f"{pnr_base.rstrip('/')}/api/v1/pnr/go-live/status"
-    status, body, detail = _http_json("GET", url, token=token)
+    status, body, detail = _http_json("GET", url, token=token, require_auth=require_auth)
     if status < 200 or status >= 300 or body is None:
         return {
             "allowed": False,
@@ -186,12 +210,16 @@ def arm_pnr_for_sovereign_liquidity(
         raise RuntimeError(f"PNR arming blocked: quorum not SEALED ({quorum_note})")
 
     pnr_base = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud").strip()
-    token = (os.environ.get("PNR_BEARER_TOKEN") or os.environ.get("SENTINEL_BEARER") or "").strip() or None
+    token = _resolve_pnr_token()
     ts = _utcnow()
     arming_id = f"PNR-GOLIVE-SL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
     live_arm_result: dict[str, Any] | None = None
-    pre_status = _check_pnr_status(pnr_base, token=token if execute_live else None)
+    pre_status = _check_pnr_status(
+        pnr_base,
+        token=token,
+        require_auth=execute_live and not dry_run,
+    )
     pnr_state = pre_status.get("state") or ("Armed" if pre_status.get("allowed") else "NotArmed")
     kill_switch = pre_status.get("killSwitchArmed", False)
 
@@ -199,7 +227,10 @@ def arm_pnr_for_sovereign_liquidity(
         if not token:
             live_arm_result = {
                 "mode": "live_skipped",
-                "reason": "PNR_BEARER_TOKEN / SENTINEL_BEARER not set",
+                "reason": (
+                    "PNR_BEARER_TOKEN / SENTINEL_BEARER / PNR_PREFLIGHT_TOKEN not set "
+                    "(run load_pnr_env.ps1 or load_phase9_env.ps1)"
+                ),
             }
         elif pre_status.get("allowed"):
             live_arm_result = {"mode": "already_armed", "preStatus": pre_status}
