@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-commit-prep-20260615",
-  "timestamp": "2026-06-15T00:57:56Z",
+  "correlationId": "SL-PROD-DEPLOY-20260615",
+  "timestamp": "2026-06-15T10:16:30Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -40,6 +40,6 @@
       "label": "Risk gate E5"
     }
   },
-  "lickSignatureHex": "5dfb88a164488dfa243ddae8870b02add42541f14a0c10555479e3602b30b463",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-go-live-risk-gates-v1-9290ead8fa98.json"
+  "lickSignatureHex": "d51d756ad868ed227d5692a511d9f898dc7d17c8dcfecdf3dfc3f772b550733e",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-go-live-risk-gates-v1-8c8b2d84e668.json"
 }
