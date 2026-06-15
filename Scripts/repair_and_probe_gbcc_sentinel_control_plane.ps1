@@ -111,20 +111,7 @@ if (kubectl get deploy teams-integration -n $DefaultNamespace 2>$null) {
     }
 }
 
-$probeScript = @'
-echo "=== GBCC/Sentinel/KORS control-plane probes ==="
-for u in \
-  http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/health \
-  http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/gbcc/authority/status \
-  http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/fleet/governance/agents \
-  http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/kors/health \
-  http://sentinel-live-monitor.default.svc.cluster.local/health/live \
-  http://korenet-sentinel.default.svc.cluster.local/health \
-  http://korenet-api-dotnet-bridge.default.svc.cluster.local:8080/health; do
-  code=$(curl -sS -m 10 -o /tmp/cpprobe -w "%{http_code}" "$u" || echo 000)
-  echo "$u -> $code"
-done
-'@
+$probeScript = 'echo "=== GBCC/Sentinel/KORS control-plane probes ==="; for u in "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/health" "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/gbcc/authority/status" "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/fleet/governance/agents" "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080/api/v1/kors/health" "http://sentinel-live-monitor.default.svc.cluster.local/health/live" "http://korenet-sentinel.default.svc.cluster.local/health" "http://korenet-api-dotnet-bridge.default.svc.cluster.local:8080/health"; do code=$(curl -sS -m 10 -o /tmp/cpprobe -w "%{http_code}" "$u" || echo 000); echo "$u -> $code"; done'
 
 $probePod = kubectl get pods -n $DefaultNamespace -l app=korenet-api -o jsonpath='{.items[0].metadata.name}' 2>$null
 if ($probePod) {
