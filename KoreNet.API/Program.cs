@@ -2930,6 +2930,19 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
+// Unified-gateway compat health probes must return HTTP 200 before ProductionOperationalGuard
+// or FastAPI upstream forwarding can intercept deploy/ingress verification routes.
+app.Use(async (context, next) =>
+{
+    if (KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context))
+    {
+        await KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.WriteHealthyStubAsync(context);
+        return;
+    }
+
+    await next();
+});
+
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
 // in [AllowAnonymous] controllers like GodmodeOrchestratorController).
@@ -3411,6 +3424,14 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
                !context.Request.Path.StartsWithSegments("/api/v1/open-banking") &&
+               !context.Request.Path.StartsWithSegments("/api/onboard") &&
+               !context.Request.Path.StartsWithSegments("/api/intake") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-documentation") &&
+               !context.Request.Path.StartsWithSegments("/api/bankconnector") &&
+               !context.Request.Path.StartsWithSegments("/api/bank-docs") &&
+               !context.Request.Path.StartsWithSegments("/api/payments/v1") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/sovereign") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/vault-ecosystem") &&
                !context.Request.Path.StartsWithSegments("/api/banking") &&
                !context.Request.Path.StartsWithSegments("/banking") &&
                !context.Request.Path.StartsWithSegments("/api/korepayx") &&
