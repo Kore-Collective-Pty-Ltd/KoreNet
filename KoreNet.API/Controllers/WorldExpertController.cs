@@ -128,8 +128,12 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
+<<<<<<< HEAD
+        public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
+=======
         [HttpPost("payment/cross-integration/status")]
     public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
+>>>>>>> origin/main
             => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);
     /// <summary>
     /// Lick Authenticate.

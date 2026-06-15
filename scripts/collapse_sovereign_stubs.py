@@ -20,12 +20,15 @@ STUB_MARKERS = (
     "crossIntegration = new",
     "lick = new { connected = true",
     'synced = true, targets = new[]',
+<<<<<<< HEAD
+=======
     "authenticated = true, variants",
     "visible = true, modes",
     "=> Ok(new { synced = true, service",
     "=> Ok(new { synced = true, targets",
     'omniversalBinding  = "OMEGA-777"',
     "executed           = true",
+>>>>>>> origin/main
 )
 
 METHOD_OPS: dict[str, tuple[str, bool]] = {
@@ -34,12 +37,17 @@ METHOD_OPS: dict[str, tuple[str, bool]] = {
     "OrchestratorExecute": ("orchestrator/execute", True),
     "GetCrossIntegrationStatus": ("payment/cross-integration/status", False),
     "CrossIntegrationStatus": ("payment/cross-integration/status", False),
+<<<<<<< HEAD
+}
+
+=======
     "LickAuthenticate": ("lick/authenticate", True),
     "UvVisibility": ("uv/visibility", True),
 }
 
 METHOD_ROUTES = {name: op for name, (op, _) in METHOD_OPS.items()}
 
+>>>>>>> origin/main
 HELPER_USING = "using KoreNet.API.Helpers;"
 
 
@@ -71,6 +79,17 @@ def ensure_helper_using(text: str) -> str:
 
 
 def build_replacement(method_name: str, operation: str, has_body: bool) -> str:
+<<<<<<< HEAD
+    if has_body:
+        return (
+            f"public async Task<IActionResult> {method_name}("
+            f"[FromBody] object request, CancellationToken ct = default)\n"
+            f"            => await ProductionEndpointHelper.ResolveAsync(this, \"{operation}\", request, ct);"
+        )
+    return (
+        f"public async Task<IActionResult> {method_name}(CancellationToken ct = default)\n"
+        f"            => await ProductionEndpointHelper.ResolveAsync(this, \"{operation}\", null, ct);"
+=======
     route = METHOD_ROUTES.get(method_name, operation)
     signature = (
         "[FromBody] object request, CancellationToken ct = default"
@@ -83,6 +102,7 @@ def build_replacement(method_name: str, operation: str, has_body: bool) -> str:
         f"{signature})\n"
         f'            => await ProductionEndpointHelper.ResolveAsync(this, "{operation}", '
         f'{"request" if has_body else "null"}, ct);'
+>>>>>>> origin/main
     )
 
 
@@ -96,6 +116,8 @@ def read_controller_text(path: Path) -> str:
     return raw.decode("latin-1")
 
 
+<<<<<<< HEAD
+=======
 def replace_oneliner_stubs(text: str) -> tuple[str, bool]:
     changed = False
     for method_name, (operation, has_body) in METHOD_OPS.items():
@@ -139,14 +161,18 @@ def repair_missing_http_post_attributes(text: str) -> tuple[str, bool]:
     return text, changed_any
 
 
+>>>>>>> origin/main
 def process_file(path: Path) -> bool:
     original = read_controller_text(path)
     text = original
     changed = False
 
+<<<<<<< HEAD
+=======
     text, oneliner_changed = replace_oneliner_stubs(text)
     changed = changed or oneliner_changed
 
+>>>>>>> origin/main
     for method_name, (operation, has_body) in METHOD_OPS.items():
         pattern = re.compile(
             rf"((?:public\s+)?(?:async\s+)?Task<IActionResult>\s+{method_name}\s*"
@@ -161,11 +187,19 @@ def process_file(path: Path) -> bool:
                 body_start = text.find(";", match.end() - 1)
                 if body_start < 0:
                     continue
+<<<<<<< HEAD
+                body = text[match.start(): body_start + 1]
+                if not any(marker in body for marker in STUB_MARKERS):
+                    continue
+                replacement = build_replacement(method_name, operation, has_body)
+                text = text[:start] + replacement + text[body_start + 1:]
+=======
                 body = text[match.start() : body_start + 1]
                 if not any(marker in body for marker in STUB_MARKERS):
                     continue
                 replacement = build_replacement(method_name, operation, has_body)
                 text = text[:start] + replacement + text[body_start + 1 :]
+>>>>>>> origin/main
                 changed = True
                 continue
 
@@ -191,11 +225,14 @@ def process_file(path: Path) -> bool:
 def main() -> None:
     updated = 0
     for path in sorted(CONTROLLERS.glob("*.cs")):
+<<<<<<< HEAD
+=======
         original = read_controller_text(path)
         text, repaired = repair_missing_http_post_attributes(original)
         if repaired:
             path.write_text(text, encoding="utf-8", newline="\r\n" if "\r\n" in original else "\n")
             print(f"repaired attrs: {path.name}")
+>>>>>>> origin/main
         if process_file(path):
             updated += 1
             print(f"updated: {path.name}")
