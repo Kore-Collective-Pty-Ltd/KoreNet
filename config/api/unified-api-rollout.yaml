@@ -1,12 +1,18 @@
 # Unified API — KoreNet.API (.NET) is the sole public gateway.
-# FastAPI upstream is disabled; armed waves route to .NET controllers only.
+# Ingress on api.korenet.cloud routes to korenet-korenet-api (.NET gateway).
+# fastapi_upstream_enabled: false — all armed waves are dotnet-primary; YARP catch-all disabled.
+#
+# Re-enable FastAPI upstream by setting fastapi_upstream_enabled: true and arming waves.
 
 version: 1
 gateway:
   dotnet_host: KoreNet.API
   fastapi_upstream_enabled: false
   fastapi_upstream_env: KORENET_FASTAPI_UPSTREAM
+  fastapi_upstream_default: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   yarp_catchall: /api/{**catch-all}
+  ingress_service: korenet-korenet-api
+  ingress_port: 8080
 
 waves:
   - id: wave-0-bank-docs-connector
@@ -50,3 +56,23 @@ waves:
         route: /api/v1/transfers/execute
         risk: high
         action: dotnet_primary
+
+  - id: wave-2-onboarding-ecosystem
+    status: dotnet-primary
+    armed: false
+    notes: Onboarding, sovereign stack/ecosystem, vault ecosystem served by KoreNet.API controllers
+    dotnet_primary:
+      - prefix: /api/onboard
+      - prefix: /api/intake
+      - prefix: /api/open-banking
+      - prefix: /api/v1/open-banking
+      - prefix: /api/v1/sovereign/stack
+      - prefix: /api/v1/sovereign/ecosystem
+      - prefix: /api/v1/vault-ecosystem
+      - prefix: /api/v1/sa-topology
+      - prefix: /api/v1/certification
+      - prefix: /api/VaultPairing
+      - prefix: /api/BankRegistration
+      - prefix: /api/v1/admin/treasury
+      - prefix: /api/v1/BankBridge
+      - prefix: /api/v1/settlements
