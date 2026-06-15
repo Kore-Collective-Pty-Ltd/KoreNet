@@ -1,0 +1,67 @@
+{
+  "canonical_sha256": "f5e27c4993ef0ebea3025bc666af3deb395a7a37553027b5ff52a046db02f2e1",
+  "evidence": {
+    "correlationId": "sl-prod-deploy-20260615-eb411153",
+    "policyVersion": "1.0.0",
+    "pools": [
+      {
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/BTC",
+        "pair": "ETH/BTC",
+        "poolId": "POOL-ETH-BTC",
+        "status": "CATALOGUED",
+        "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/USDC",
+        "pair": "ETH/USDC",
+        "poolId": "POOL-ETH-USDC",
+        "status": "CATALOGUED",
+        "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "chain": "ethereum",
+        "oracleFeed": "koreoracle:ETH/USDT",
+        "pair": "ETH/USDT",
+        "poolId": "POOL-ETH-USDT",
+        "status": "CATALOGUED",
+        "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "chain": "bitcoin",
+        "oracleFeed": "koreoracle:BTC/USDC",
+        "pair": "BTC/USDC",
+        "poolId": "POOL-BTC-USDC",
+        "status": "CATALOGUED",
+        "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      },
+      {
+        "chain": "bitcoin",
+        "oracleFeed": "koreoracle:BTC/USDT",
+        "pair": "BTC/USDT",
+        "poolId": "POOL-BTC-USDT",
+        "status": "CATALOGUED",
+        "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+      }
+    ],
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T00:55:03Z"
+  },
+  "lick_signature_hex": "fd8a14ed30462d97ded42d84e1213e307a38e78c15cf36a58426b035aeec68a7"
+}

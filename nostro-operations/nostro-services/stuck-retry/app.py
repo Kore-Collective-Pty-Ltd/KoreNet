@@ -196,7 +196,7 @@ class StuckRetryService:
                     self.retry_stats["failed"] += 1
                     logger.exception(f"Exception processing {txn.get('txn_id')}: {e}")
 
-    def run(self):
+    def run(self) -> bool:
         """Main execution"""
         logger.info("Starting stuck transaction retry service")
 
@@ -205,7 +205,7 @@ class StuckRetryService:
 
             if not transactions:
                 logger.info("No stuck transactions to process")
-                return
+                return True
 
             self.process_stuck_transactions(transactions)
 
@@ -215,11 +215,22 @@ class StuckRetryService:
                 f"{self.retry_stats['failed']} failed"
             )
 
+            return self.retry_stats["failed"] == 0
+
         except Exception as e:
             logger.exception(f"Stuck retry service failed: {e}")
-            sys.exit(1)
+            return False
 
 
 if __name__ == "__main__":
-    service = StuckRetryService()
-    service.run()
+    run_once = os.getenv("RUN_ONCE", "").strip().lower() in ("1", "true", "yes")
+    interval_seconds = int(os.getenv("RETRY_INTERVAL_SECONDS", "300"))
+
+    while True:
+        service = StuckRetryService()
+        ok = service.run()
+        if run_once:
+            sys.exit(0 if ok else 1)
+
+        logger.info("Sleeping %s seconds before next retry cycle", interval_seconds)
+        time.sleep(interval_seconds)

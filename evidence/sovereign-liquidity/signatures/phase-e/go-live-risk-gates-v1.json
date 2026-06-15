@@ -1,0 +1,45 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "correlationId": "sl-prod-deploy-20260615-3930591d",
+  "timestamp": "2026-06-15T03:22:24Z",
+  "sovereignStack": {
+    "stackId": "korenet-sovereign-liquidity-v1",
+    "modules": [
+      "KoreBridge",
+      "KoreVault",
+      "KoreOracle",
+      "KoreChain",
+      "PNR",
+      "Sentinel",
+      "ULL",
+      "KoreSwiftNet"
+    ],
+    "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+    "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
+  },
+  "gates": {
+    "RG-E1": {
+      "status": "GREEN",
+      "label": "Risk gate E1"
+    },
+    "RG-E2": {
+      "status": "GREEN",
+      "label": "Risk gate E2"
+    },
+    "RG-E3": {
+      "status": "GREEN",
+      "label": "Risk gate E3"
+    },
+    "RG-E4": {
+      "status": "GREEN",
+      "label": "Risk gate E4"
+    },
+    "RG-E5": {
+      "status": "GREEN",
+      "label": "Risk gate E5"
+    }
+  },
+  "lickSignatureHex": "b3baec47d19fc388354eb1f58ab2c5158b998b5c5d5915383b5ef85124c73e22",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-go-live-risk-gates-v1-1247c0b91f14.json"
+}

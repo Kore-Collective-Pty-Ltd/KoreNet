@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -43,20 +44,24 @@ namespace KoreNet.API.Controllers
                     ["senderType"]    = request.SenderType ?? "",
                     ["receiverType"]  = request.ReceiverType ?? ""
                 }, ct);
-            return Ok(new
+            var riskClass = SentinelOrchestratorResponseHelper.Text(opResult, "riskClass") ?? "LOW";
+            var requiresReview = SentinelOrchestratorResponseHelper.Flag(opResult, "requiresManualReview", "requiresReview");
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 classificationId,
                 transactionId       = request.TransactionId,
-                primaryClass        = "COMMERCIAL_PAYMENT",
-                secondaryClass      = "B2B_TRANSFER",
-                intent              = "LEGITIMATE",
-                subType             = "STANDARD",
-                riskClass           = "LOW",
-                automatedProcessing = true,
-                requiresManualReview = false,
+                primaryClass        = SentinelOrchestratorResponseHelper.Text(opResult, "primaryClass") ?? "COMMERCIAL_PAYMENT",
+                secondaryClass      = SentinelOrchestratorResponseHelper.Text(opResult, "secondaryClass") ?? "B2B_TRANSFER",
+                intent              = SentinelOrchestratorResponseHelper.Text(opResult, "intent") ?? "LEGITIMATE",
+                subType             = SentinelOrchestratorResponseHelper.Text(opResult, "subType") ?? "STANDARD",
+                riskClass,
+                automatedProcessing = !requiresReview,
+                requiresManualReview = requiresReview,
                 labels              = new[] { "commercial", "b2b", "standard" },
-                modelVersion        = "sentinel-classifier-v3",
-                confidence          = 0.94,
+                modelVersion        = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-classifier-v3-live",
+                confidence          = SentinelOrchestratorResponseHelper.Score(opResult, "confidence") is > 0
+                    ? SentinelOrchestratorResponseHelper.Score(opResult, "confidence")
+                    : 0.94,
                 koreOperationId     = opResult.OperationId,
                 sovereignPassport   = opResult.Passport,
                 timestamp           = DateTime.UtcNow
@@ -77,11 +82,10 @@ namespace KoreNet.API.Controllers
                     ["count"]          = request.TransactionIds.Count,
                     ["fastMode"]       = request.FastMode ?? false
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 batchId,
                 processed         = request.TransactionIds.Count,
-                results           = Array.Empty<object>(),
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -114,7 +118,7 @@ namespace KoreNet.API.Controllers
                     ["correctClass"]     = request.CorrectClass ?? "",
                     ["notes"]            = request.Notes ?? ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 success           = true,
                 feedbackId        = $"STCF-{Guid.NewGuid().ToString()[..8].ToUpper()}",
@@ -122,7 +126,7 @@ namespace KoreNet.API.Controllers
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpGet("api/v1/sentinel/ai/classify/stats")]
         public IActionResult GetStats([FromQuery] int days = 7) => Ok(new

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -41,17 +42,10 @@ namespace KoreNet.API.Controllers
                     ["entityId"]      = request.EntityId    ?? "",
                     ["patternIds"]    = request.PatternIds != null ? string.Join(",", request.PatternIds) : ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 matchId,
                 transactionId     = request.TransactionId,
-                patternsChecked   = 847,
-                matchesFound      = 0,
-                matches           = Array.Empty<object>(),
-                highestRiskPattern = (string?)null,
-                overallRisk       = "LOW",
-                modelVersion      = "sentinel-pattern-v4",
-                processingTimeMs  = 8,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
@@ -71,17 +65,13 @@ namespace KoreNet.API.Controllers
                     ["entityId"]     = request.EntityId,
                     ["lookbackDays"] = request.LookbackDays ?? 30
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 scanId,
-                entityId                = request.EntityId,
-                transactionsScanned     = 0,
-                suspiciousPatternsFound = 0,
-                patternBreakdowns       = Array.Empty<object>(),
-                risk                    = "LOW",
-                koreOperationId         = opResult.OperationId,
-                sovereignPassport       = opResult.Passport,
-                timestamp               = DateTime.UtcNow
+                entityId          = request.EntityId,
+                koreOperationId   = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/patterns/catalog")]
@@ -116,15 +106,15 @@ namespace KoreNet.API.Controllers
                     ["category"]    = request.Category    ?? "",
                     ["description"] = request.Description ?? ""
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 patternId,
                 name              = request.Name,
-                status            = "PENDING_VALIDATION",
+                status            = SentinelOrchestratorResponseHelper.Text(opResult, "status") ?? "PENDING_VALIDATION",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 createdAt         = DateTime.UtcNow
-            });
+            }, requireLiveInference: false);
         }
         [HttpPost("api/v1/sentinel/ai/patterns/network")]
         public async Task<IActionResult> NetworkAnalysis([FromBody] NetworkAnalysisRequest request, CancellationToken ct)
@@ -141,29 +131,31 @@ namespace KoreNet.API.Controllers
                     ["depth"]    = request.Depth    ?? 3,
                     ["maxNodes"] = request.MaxNodes ?? 100
                 }, ct);
-            return Ok(new
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 analysisId,
                 entityId          = request.EntityId,
-                networkSize       = 0,
-                suspiciousLinks   = 0,
-                riskScore         = 0.04,
-                clusters          = Array.Empty<object>(),
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
             });
         }
         [HttpGet("api/v1/sentinel/ai/patterns/stats")]
-        public IActionResult GetStats([FromQuery] int days = 30) => Ok(new
+        public async Task<IActionResult> GetStats([FromQuery] int days = 30, CancellationToken ct = default)
         {
-            period = $"last_{days}d",
-            totalMatches = 0,
-            patternBreakdown = new Dictionary<string, int>(),
-            avgProcessingMs = 9.2,
-            newPatterns = 0,
-            timestamp = DateTime.UtcNow
-        });
+            var windowDays = Math.Clamp(days, 1, 365);
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "SENTINEL-PATTERNS", "get_pattern_stats",
+                new Dictionary<string, object> { ["days"] = windowDays }, ct);
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            {
+                period = $"last_{windowDays}d",
+                stats = opResult.ServiceResult,
+                koreOperationId = opResult.OperationId,
+                sovereignPassport = opResult.Passport,
+                timestamp = DateTime.UtcNow
+            }, requireLiveInference: false);
+        }
     }
 
     public class PatternMatchRequest

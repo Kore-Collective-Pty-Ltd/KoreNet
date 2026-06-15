@@ -284,9 +284,9 @@ class FNBConnector(BankingRailConnector):
                 self._connected = False
                 self._connectivity_status = "AUTH_FAILED"
                 return False
-            logger.warning(
-                "FNB external auth unavailable (%s) — activating sovereign override", exc
-            )
+            from .sovereign_override_gate import require_live_oauth_or_raise
+
+            require_live_oauth_or_raise("FNB", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
             self._connectivity_status = "SOVEREIGN_CONNECTED"

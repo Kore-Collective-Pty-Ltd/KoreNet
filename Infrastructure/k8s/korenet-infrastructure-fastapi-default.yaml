@@ -1,0 +1,183 @@
+# korenet-infrastructure-fastapi
+#
+# Deploys the FastAPI service that backs every route in
+# korenet_infrastructure/api/app.py (9,029 routes across ~521 top-level
+# prefixes). Served on cluster-internal port 8000.
+#
+# Traffic flow:
+#   Internet
+#     -> nginx ingress (api-korenet-cloud-ingress.yaml, host api.korenet.cloud)
+#     -> Service korenet-api:8080 (.NET gateway)
+#     -> KoreNet.API Program.cs YARP fall-through (fastapi-catchall route)
+#     -> Service korenet-infrastructure-fastapi:8000 (this manifest)
+#     -> FastAPI app (uvicorn, 2 workers, /api/v1/health probe)
+#
+# The YARP cluster destination in KoreNet.API/Program.cs resolves the
+# upstream address in this order:
+#   1. appsettings:ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address
+#   2. env KORENET_FASTAPI_UPSTREAM
+#   3. http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
+# so this Service lives in the `korenet` namespace matching the hardcoded
+# default in Program.cs. Override via (1) or (2) if needed.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: korenet-infrastructure-fastapi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi
+  template:
+    metadata:
+      labels:
+        app: korenet-infrastructure-fastapi
+        app.kubernetes.io/component: fastapi-gateway
+        app.kubernetes.io/part-of: korenet-api
+    spec:
+      containers:
+      - name: korenet-infrastructure-fastapi
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: UVICORN_WORKERS
+          value: "2"
+        - name: KORE_ENVIRONMENT
+          value: "production"
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: superadmin-credentials
+              key: SUPERADMIN_PASSWORD
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kore-security-secrets
+              key: ENCRYPTION_KEY
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: JWT__Issuer
+          value: "korenet.cloud"
+        - name: JWT__Audience
+          value: "api.korenet.cloud"
+        - name: KORENET_PG_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
+          value: "true"
+        - name: LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: UNIVERSAL_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+          value: /tmp/sovereign-evidence
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 36
+          timeoutSeconds: 10
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+---
+# PodDisruptionBudget — failgate: at least 1 replica must remain available
+# during voluntary disruptions (node drains, rolling updates, etc.) so the
+# YARP upstream is never fully down.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi
