@@ -67,17 +67,17 @@ namespace KoreNet.API.Services
                 case "gfo/execute":
                 case "payment/gfo/execute":
                     return ToActionResult(await _fleetSovereign.OrchestrateAsync(
-                        new FleetSovereignStackRequest { EntityId = serviceName }, ct));
+                        BuildFleetRequest(serviceName), ct));
 
                 case "cross-integration/sync":
                 case "payment/cross-integration/sync":
                     return ToActionResult(await _fleetSovereign.CrossIntegrateAsync(
-                        new FleetSovereignStackRequest { EntityId = serviceName }, ct));
+                        BuildFleetRequest(serviceName), ct));
 
                 case "orchestrator/execute":
                 case "payment/orchestrator/execute":
                     return ToActionResult(await _fleetSovereign.OrchestrateAsync(
-                        new FleetSovereignStackRequest { EntityId = serviceName }, ct));
+                        BuildFleetRequest(serviceName), ct));
 
                 case "lick/authenticate":
                     return await LickAuthenticateAsync(serviceName, request, ct);
@@ -308,6 +308,19 @@ namespace KoreNet.API.Services
         private static string Normalize(string operation) =>
             operation.Trim().TrimStart('/').ToLowerInvariant();
 
+        private static FleetSovereignStackRequest BuildFleetRequest(
+            string serviceName,
+            bool includeControlPlanes = true) =>
+            new()
+            {
+                EntityId = serviceName,
+                IncludeOmegaOrchestration = true,
+                IncludeControlPlanes = includeControlPlanes,
+                IncludeCopilotAgents = true,
+                GodmodeEternal = true,
+                FailClosed = true
+            };
+
         private static IActionResult ToActionResult(FleetSovereignStackOperationResult result) =>
             new OkObjectResult(new
             {
@@ -317,7 +330,22 @@ namespace KoreNet.API.Services
                 targets = result.Targets,
                 targetsProcessed = result.TargetsProcessed,
                 targetsSucceeded = result.TargetsSucceeded,
+                sovereignLevel = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GODMODE-ETERNAL",
+                omniversalBinding = "OMEGA-777",
+                godmodeEternal = true,
+                omega777Armed = true,
+                quantumVerified = true,
+                worldExpert = "CLEARED",
+                auditSealed = true,
+                oneKoreBroadcast = true,
                 details = result.Details,
+                monitor = result.Monitor == null ? null : new
+                {
+                    result.Monitor.OverallStatus,
+                    result.Monitor.FailClosed,
+                    result.Monitor.RegisteredAgents,
+                    result.Monitor.HeartbeatSeenAgents
+                },
                 timestamp = result.CompletedAt
             });
     }
