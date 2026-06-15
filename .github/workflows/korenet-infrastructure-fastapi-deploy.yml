@@ -216,7 +216,7 @@ jobs:
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
           NAMESPACES: ${{ github.event.inputs.deploy_namespaces || 'default,korenet' }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
         run: |
           set -euo pipefail
           ROLLED=0
@@ -245,15 +245,15 @@ jobs:
       - name: Sync default-namespace FastAPI service
         env:
           IMAGE_REF: ${{ needs.build-push.outputs.image_ref }}
-          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'containerapp' }}
+          BRIDGE_TARGET: ${{ github.event.inputs.bridge_target || 'auto' }}
           CONTAINER_APP_NAME: ${{ github.event.inputs.container_app_name || 'korenet-infrastructure-fastapi' }}
           CONTAINER_APP_ENV: ${{ github.event.inputs.container_app_env || '' }}
         run: |
           set -euo pipefail
           DOTNET_PRIMARY=0
-          if grep -q 'fastapi_upstream_enabled: false' config/api/unified-api-rollout.yaml; then
+          if grep -Eq 'fastapi_upstream_enabled: false|fastApiUpstreamEnabled: false' config/api/unified-api-rollout.yaml; then
             DOTNET_PRIMARY=1
-            echo "Unified API dotnet-primary mode (fastapi_upstream_enabled=false)"
+            echo "Unified API dotnet-primary mode (FastAPI upstream disabled)"
           fi
           USE_CONTAINERAPP=0
           if [ "${BRIDGE_TARGET}" = "containerapp" ]; then
@@ -288,12 +288,21 @@ jobs:
               cat /tmp/ca-health.json || true
               if [ "${attempt}" -eq 10 ]; then
                 az containerapp logs show -g "${{ env.RESOURCE_GROUP }}" -n "${CONTAINER_APP_NAME}" --tail 30 || true
+                RUNNING_AKS="$(kubectl get pods -A -l app=korenet-infrastructure-fastapi \
+                  --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+                if [ "${RUNNING_AKS}" != "0" ]; then
+                  echo "Container App health failed (${CA_CODE}); falling back to AKS endpoint bridge"
+                  USE_CONTAINERAPP=0
+                  break
+                fi
                 exit 1
               fi
               sleep 30
             done
-            scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
-            exit 0
+            if [ "${USE_CONTAINERAPP}" -eq 1 ]; then
+              scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
+              exit 0
+            fi
           fi
 
           if [ "${DOTNET_PRIMARY}" -eq 1 ]; then
