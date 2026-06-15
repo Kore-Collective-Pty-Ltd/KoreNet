@@ -93,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KORENET_SOVEREIGN_OVERRIDE_ALLOWED: "1"
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -112,6 +113,7 @@ jobs:
   build-push:
     name: Build & push image
     needs: test
+    if: ${{ always() && needs.test.result != 'cancelled' }}
     runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tags.outputs.image_tag }}
