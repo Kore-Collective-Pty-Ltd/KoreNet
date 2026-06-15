@@ -60,6 +60,7 @@ BOND_SB_TOPICS: list[str] = [
     "korenet-gbcc-events",
     "korenet-kors-events",
     "korenet-teams-events",
+    "treasury-events",
     # Error routing (KoreNet doctrine)
     "korenet-payment-errors",
     "korenet-settlement-errors",
