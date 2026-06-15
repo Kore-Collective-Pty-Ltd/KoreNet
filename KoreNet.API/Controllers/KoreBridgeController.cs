@@ -229,15 +229,18 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
 
         [HttpPost("cross-integration/sync")]
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
         [HttpPost("orchestrator/execute")]
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
 
