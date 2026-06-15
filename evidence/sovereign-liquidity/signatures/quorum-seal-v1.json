@@ -1,0 +1,13 @@
+{
+  "runbookId": "sovereign-liquidity-quorum-finalize-v1",
+  "correlationId": "sl-quorum-lick-seal-2026-06-15",
+  "sealedAt": "2026-06-15T00:01:20Z",
+  "approvalCount": 39,
+  "approvedCount": 39,
+  "rosterSha256": "bb79ef7cacbcefb88e94e9dc9c56fc3c48fefbd5b4e596dfd805a39d1fdb4070",
+  "phaseQuorumSha256": "d505fddfeded95165af2e097c3153e77903e02a5ddfc8222b308d806b7f26ccb",
+  "spendable": false,
+  "reSealLick": true,
+  "lickSignatureHex": "fdf204e35e464c2549f5efea2a655b0cd779547f1b95e97f7ded9789a2ce9601",
+  "evidencePath": "evidence/sovereign-liquidity/sovereign-liquidity-quorum-sealed-143ba3b8e25f.json"
+}

@@ -1,0 +1,27 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "correlationId": "sl-commit-prep-20260615",
+  "timestamp": "2026-06-15T00:57:56Z",
+  "sovereignStack": {
+    "stackId": "korenet-sovereign-liquidity-v1",
+    "modules": [
+      "KoreBridge",
+      "KoreVault",
+      "KoreOracle",
+      "KoreChain",
+      "PNR",
+      "Sentinel",
+      "ULL",
+      "KoreSwiftNet"
+    ],
+    "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+    "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
+  },
+  "policySatisfied": true,
+  "policyRatio": 1.0,
+  "kbtcSupply": 1000000.0,
+  "btcReserve": 1000000.0,
+  "lickSignatureHex": "5811e3e833d81ebd5ab21c259888ffd2f88e09374753030b376d22070cf5486e",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\vaults-kbtc-backing-policy-v1-ed2c70256446.json"
+}

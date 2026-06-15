@@ -58,6 +58,8 @@ const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
+const SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID =
+  'sovereign-liquidity-production-deploy-v1';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
@@ -330,6 +332,65 @@ function dispatchKorenetGoLiveProdRunbook(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchSovereignLiquidityProductionDeployRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_sovereign_liquidity_production_deploy_v1.py'
+  );
+  const dryRun =
+    parameters['dryRun'] !== false &&
+    parameters['dry_run'] !== false &&
+    parameters['execute'] !== true;
+  const args = [
+    scriptPath,
+    '--correlation-id',
+    correlationId,
+    '--confirmation-phrase',
+    confirmationPhrase,
+  ];
+  if (dryRun) {
+    args.push('--dry-run');
+  } else {
+    args.push('--execute');
+  }
+  if (parameters['skipAlieLive'] === true || parameters['skip_alie_live'] === true) {
+    args.push('--skip-alie-live');
+  }
+  if (parameters['publishManifest'] === false || parameters['publish_manifest'] === false) {
+    args.push('--no-publish-manifest');
+  }
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'evidence', 'sovereign-liquidity'),
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      PNR_PREFLIGHT_URL: process.env['PNR_PREFLIGHT_URL'] ?? 'https://pnr.korenet.cloud',
+      ALIE_API_URL: process.env['ALIE_API_URL'] ?? 'https://alie.korenet.cloud/api/v1',
     },
   });
 
@@ -1601,6 +1662,13 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             },
             {
+              runbookId: SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID,
+              title: 'Sovereign Liquidity Production Deploy and Phase Closure',
+              executable: true,
+              executionPath: 'python-script',
+              defaultDryRun: true,
+            },
+            {
               runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
               title: 'Stripe Card Issuing — KoreOne Production Activation',
               executable: true,
@@ -2316,6 +2384,38 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify PNR Armed, KoreBridge/Omega777 reachability, and swap_target (ETH|WBTC). ` +
             `Review script stderr for details.`
+        );
+      }
+    } else if (runbookId === SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSovereignLiquidityProductionDeployRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review evidence under evidence/sovereign-liquidity and script stderr.`
         );
       }
     } else {
