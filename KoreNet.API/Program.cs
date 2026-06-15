@@ -224,7 +224,15 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || (value.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
             && !value.Contains("/initiate", StringComparison.OrdinalIgnoreCase))
         || value.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
 }
 
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
