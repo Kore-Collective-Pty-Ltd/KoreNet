@@ -2,10 +2,10 @@
 
 **Document:** `APPROVAL_PLAYBOOK.md`
 **Execution class:** Production deploy runbook refresh (`sovereign-liquidity-production-deploy-v1`)
-**Correlation ID:** `sl-prod-deploy-20260615-d9af5c4c`
-**Refreshed at:** 2026-06-15T03:08:25Z (UTC)
-**Overall scaffold result:** **OPEN**
-**SPENDABLE state:** **false**
+**Correlation ID:** `sl-prod-deploy-20260615-3930591d`
+**Refreshed at:** 2026-06-15T03:23:56Z (UTC)
+**Overall scaffold result:** **PASS**
+**SPENDABLE state:** **true**
 
 ---
 
@@ -27,7 +27,7 @@
 | # | Condition | Status |
 | --- | --- | --- |
 | 1 | Phases A-E signed | **PASS** |
-| 2 | E7 Commander + Treasurer multisig + quorum LICK | **OPEN** |
+| 2 | E7 Commander + Treasurer multisig + quorum LICK | **PASS** |
 | 3 | Operator dashboard / exchange attestation (E2, E3) | **PASS** |
 | 4 | Reconciliation (E6) | **PASS** |
 | 5 | KBTC backing policy | **PASS** |
