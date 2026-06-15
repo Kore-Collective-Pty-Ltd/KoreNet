@@ -1,0 +1,102 @@
+# Sovereign multi-chain liquidity production deploy - sovereign-liquidity-production-deploy-v1
+# Fail-closed. No on-chain funds movement without --execute + exact confirmation phrase.
+# Wires Omega777, Godmode, LIFE, Eternal, Genesis, SupremeLife/Satoshi, ALIE, PNR, platform bus.
+
+runbookId: sovereign-liquidity-production-deploy-v1
+title: Sovereign Liquidity Production Deploy and Phase Closure
+version: "1.1.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: sovereign-liquidity-production-deploy-v1"
+
+phases:
+  phase0:
+    name: Preflight and deployment address load
+  phase1:
+    name: Wire address registry from KoreChain deployments
+    script: docs/treasury/sovereign-liquidity/scripts/wire_address_registry.py
+  phase2:
+    name: Full evidence implement (LICK-sealed)
+    script: docs/treasury/sovereign-liquidity/scripts/implement_evidence_stubs.py
+  phase3:
+    name: Sovereign stack protocol attestation
+    protocols: [Omega777, Godmode, Life, Eternal, Genesis, SupremeLife, Satoshi]
+  phase4:
+    name: ALIE liquidity objective registration
+    module: Common.Fabric.ALIE
+  phase5:
+    name: PNR GO-LIVE arming (before spendable liquidity ops)
+    script: docs/treasury/sovereign-liquidity/scripts/pnr_arming.py
+    crossRefRunbook: RB-PNR-GOLIVE-ARM-20260612
+    requires:
+      - quorum_sealed
+      - multisig_roster_sealed
+    evidence:
+      - signatures/go-live-arming-v1.json
+      - signatures/pnr-preflight-v1.json
+    note: pnrArmed=true; spendableArmed=false until gate 9.2 complete
+  phase6:
+    name: Pool seed attestation
+  phase7:
+    name: Bridge arm and corridor budget attestation
+  phase8:
+    name: PNR post-arm verification
+    endpoint: /api/v1/pnr/go-live/status
+  phase9:
+    name: Platform wiring (Service Bus, Event Hub, Fleet, Graph, Fabric)
+    script: docs/treasury/sovereign-liquidity/scripts/platform_wiring.py
+    topics:
+      - korenet-infrastructure-errors
+      - treasury-events
+      - sentinel-events
+      - korenet-ops-events
+    eventHub: korenet-infrastructure-errors
+    fleet:
+      agentId: sovereign-liquidity-production-deploy
+      heartbeatSubject: agent.heartbeat
+    graph: msgraph.postTeamsMessage via TEAMS_WEBHOOK_URL
+    fabric: Common.Fabric UniversalLickService variants
+  phase10:
+    name: SPENDABLE gates + approval playbook report refresh
+    script: docs/treasury/sovereign-liquidity/scripts/spendable_gates.py
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/sovereign-liquidity
+  KORENET_API_BASE: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  ALIE_API_URL: https://alie.korenet.cloud/api/v1
+  SERVICE_BUS_CONNECTION_STRING: required-for-live-bus
+  KORENET_EVENTHUB_CONNECTION_STRING: optional-telemetry
+  TEAMS_WEBHOOK_URL: optional-ops-alert
+  KORECHAIN_DEPLOYMENT: KoreNet.Blockchain/deployments/korechain-production-20260611.json
+  LOCKMINT_BRIDGE_DEPLOYMENT: KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
+  KOREBTC_BRIDGE_DEPLOYMENT: KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
+  auditTopic: korenet-infrastructure-errors
+
+relatedRunbooks:
+  - id: RB-PNR-GOLIVE-ARM-20260612
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612"
+    purpose: Live cluster PNR arming via POST /api/v1/pnr/go-live/arm
+  - id: RB-KORENET-GO-LIVE-PROD-001
+    purpose: KORS 16-section production go-live pipeline (orthogonal)
+
+signatories:
+  - Commander
+  - Treasurer
+  - Operator
+
+scriptPath: Scripts/execute_sovereign_liquidity_production_deploy_v1.py
+
+parameters:
+  dryRun:
+    type: boolean
+    default: true
+  armPnrLive:
+    type: boolean
+    default: false
+    description: When true with execute, POST /api/v1/pnr/go-live/arm (requires PNR_BEARER_TOKEN)
+  publishManifest:
+    type: boolean
+    default: true
+  skipAlieLive:
+    type: boolean
+    default: false
