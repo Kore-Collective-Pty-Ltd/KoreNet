@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
-# Manual KoreNet.API rollout — mirrors .github/workflows/go-live-korenet-api-deploy.yml
+# Canonical manual KoreNet.API production rollout (ACR build + AKS image update).
+# Do NOT use GitHub Actions or Azure DevOps for this deploy path.
+#
+# Prerequisites: az CLI, kubectl, optional kubelogin; az login or service principal.
+#
+# Examples:
+#   ./Scripts/manual-rollout-korenet-api.sh
+#   SKIP_BUILD=true TAG=1d6ce39ae7 ./Scripts/manual-rollout-korenet-api.sh
+#   CLUSTER=akskoreneet-australiaeast ./Scripts/manual-rollout-korenet-api.sh
 set -euo pipefail
 
 REGISTRY="${REGISTRY:-korenetsacr}"
