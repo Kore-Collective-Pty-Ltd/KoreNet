@@ -203,7 +203,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
-    value: http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
+    value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
