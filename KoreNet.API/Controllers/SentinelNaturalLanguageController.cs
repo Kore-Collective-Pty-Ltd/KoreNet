@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
-using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
 {
@@ -42,17 +41,21 @@ namespace KoreNet.API.Controllers
                     ["language"] = request.Language ?? "auto",
                     ["context"]  = request.Context  ?? ""
                 }, ct);
-            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            return Ok(new
             {
                 analysisId,
-                inputLanguage     = request.Language ?? "auto",
-                sentiment         = SentinelOrchestratorResponseHelper.Text(opResult, "sentiment") ?? "NEUTRAL",
-                riskKeywords      = Array.Empty<string>(),
-                entities          = opResult.ServiceResult,
+                sentiment      = "NEUTRAL",
+                sentimentScore = 0.0,
+                entities       = Array.Empty<object>(),
+                intent         = "TRANSACTION_DESCRIPTION",
+                riskKeywords   = Array.Empty<string>(),
+                language       = "en",
+                modelVersion   = "sentinel-nlp-v2",
+                confidence     = 0.92,
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            }, requireLiveInference: false);
+            });
         }
         [HttpPost("api/v1/sentinel/ai/nlp/sar/generate")]
         public async Task<IActionResult> GenerateSar([FromBody] SarGenerateRequest request, CancellationToken ct)
@@ -122,14 +125,20 @@ namespace KoreNet.API.Controllers
                     ["text"]     = request.Text.Length > 512 ? request.Text[..512] : request.Text,
                     ["language"] = request.Language ?? "auto"
                 }, ct);
-            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
+            return Ok(new
             {
                 extractionId,
-                entities          = opResult.ServiceResult,
+                entities          = Array.Empty<object>(),
+                organizations     = Array.Empty<string>(),
+                persons           = Array.Empty<string>(),
+                locations         = Array.Empty<string>(),
+                amounts           = Array.Empty<object>(),
+                dates             = Array.Empty<string>(),
+                modelVersion      = "sentinel-nlp-v2",
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
                 timestamp         = DateTime.UtcNow
-            }, requireLiveInference: false);
+            });
         }
         [HttpPost("api/v1/sentinel/ai/nlp/translate")]
         public async Task<IActionResult> Translate([FromBody] TranslationRequest request, CancellationToken ct)

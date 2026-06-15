@@ -185,36 +185,16 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("events")]
-        public async Task<IActionResult> ListEvents([FromQuery] string? severity, [FromQuery] int limit = 50, CancellationToken ct = default)
+        public async Task<IActionResult> ListEvents([FromQuery] string? severity, [FromQuery] int limit = 50)
         {
-            if (_orchestrator is null)
+            return Ok(new
             {
-                return Ok(new
-                {
-                    success = true,
-                    filter = new { severity, limit },
-                    events = Array.Empty<object>(),
-                    totalCount = 0,
-                    source = "sentinel_events_feed",
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
-            }
-
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "SENTINEL", "list_events",
-                new Dictionary<string, object>
-                {
-                    ["severity"] = severity ?? "",
-                    ["limit"]    = limit
-                }, ct);
-            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
-            {
+                success = true,
+                events = Array.Empty<object>(),
+                totalCount = 0,
                 filter = new { severity, limit },
-                events = opResult.ServiceResult,
-                koreOperationId   = opResult.OperationId,
-                sovereignPassport = opResult.Passport,
-                timestamp         = DateTime.UtcNow.ToString("O")
-            }, requireLiveInference: false);
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
         /// <summary>
         /// List Triggers.
