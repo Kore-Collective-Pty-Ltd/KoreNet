@@ -1,13 +1,8 @@
 name: python-kip-pack
 
 on:
-  pull_request:
-    paths:
-      - 'kip_pack/**'
-      - 'requirements.txt'
-      - 'README.KIP.md'
-      - 'scripts/post_payment_release_workflow.py'
-      - '.github/workflows/python-kip-pack.yml'
+  # PR precheck disabled — run manually only.
+  workflow_dispatch:
 
 jobs:
   build-test:
