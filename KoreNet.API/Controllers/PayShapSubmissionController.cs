@@ -1,6 +1,8 @@
 ﻿using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -317,7 +319,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/health")]
         [AllowAnonymous]
-        public IActionResult PayShapHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Rtc Health.
         /// </summary>
@@ -328,7 +330,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/health")]
         [AllowAnonymous]
-        public IActionResult RtcHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult RtcHealth() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         /// <summary>
         /// Pay Shap Readiness.
         /// </summary>
@@ -339,7 +341,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/readiness")]
         [AllowAnonymous]
-        public IActionResult PayShapReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapReadiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         /// <summary>
         /// Rtc Readiness.
         /// </summary>
@@ -350,7 +352,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/readiness")]
         [AllowAnonymous]
-        public IActionResult RtcReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+        public IActionResult RtcReadiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     }
 
     /// <summary>

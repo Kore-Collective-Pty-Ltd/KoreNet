@@ -213,6 +213,7 @@ jobs:
     steps:
       - name: Notify Teams (non-blocking)
         if: always()
+        continue-on-error: true
         run: |
           STATUS="${{ needs.deploy-to-aks.result }}"
           if [ "$STATUS" == "success" ]; then

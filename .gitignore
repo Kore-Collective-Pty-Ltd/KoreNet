@@ -233,3 +233,21 @@ _stub_audit.json
 .tmp/
 artifacts/sovereign_evidence/
 deployments/sovereign_evidence/
+
+deploy/korenet-api/.acr-context/
+
+deploy/korenet-api/.patch-context/
+
+deploy/korenet-api/.orchestrate-patch-c/
+
+_fxbuild_ctx/
+
+_cluster_patches.bak2/
+
+_publish_msteams_tmp/
+
+bank_docs_output/
+
+# Cursor IDE local port-forward logs (machine-specific)
+.cursor/port-forwards/
+.cursor/port-forwards
