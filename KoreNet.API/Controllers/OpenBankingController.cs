@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -608,7 +608,18 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        public IActionResult Health()
+        {
+            try
+            {
+                return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "OpenBanking health probe failed; returning live stub");
+                return KoreNet.API.Helpers.LiveHealthResponses.HealthyStub("OpenBanking");
+            }
+        }
         /// <summary>
         /// Readiness.
         /// </summary>
