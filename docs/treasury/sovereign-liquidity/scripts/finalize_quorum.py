@@ -13,6 +13,10 @@ EVIDENCE = ROOT / "evidence/sovereign-liquidity"
 SIGNATURES = EVIDENCE / "signatures"
 RUNBOOK_ID = "sovereign-liquidity-quorum-finalize-v1"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+PRODUCTION_DEPLOY_RUNBOOK_ID = "sovereign-liquidity-production-deploy-v1"
+PRODUCTION_DEPLOY_CONFIRMATION = (
+    f"CONFIRM RUNBOOK EXECUTION: {PRODUCTION_DEPLOY_RUNBOOK_ID}"
+)
 
 JOINT_CHECKPOINTS = {
     "A8": ["A8-commander-approval.json", "A8-operator-approval.json"],
@@ -43,11 +47,12 @@ def _confirmation_ok(phrase: str) -> bool:
     return phrase.strip() == REQUIRED_CONFIRMATION
 
 
+def _seal_confirmation_ok(phrase: str) -> bool:
+    p = phrase.strip()
+    return p == REQUIRED_CONFIRMATION or p == PRODUCTION_DEPLOY_CONFIRMATION
+
+
 def _resolve_lick_key() -> bytes | None:
-    for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            return raw.encode("utf-8")
     try:
         if str(ROOT) not in __import__("sys").path:
             __import__("sys").path.insert(0, str(ROOT))
@@ -140,12 +145,13 @@ def FinalizeApprovalSet(*, correlation_id: str, confirmation_phrase: str) -> dic
 
 
 def SealQuorum(*, correlation_id: str, confirmation_phrase: str) -> dict:
-    if not _confirmation_ok(confirmation_phrase):
+    if not _seal_confirmation_ok(confirmation_phrase):
         return {
             "operation": "SealQuorum",
             "result": "REJECTED",
             "reason": "confirmation_phrase_mismatch",
             "required": REQUIRED_CONFIRMATION,
+            "alsoAccepted": PRODUCTION_DEPLOY_CONFIRMATION,
         }
 
     roster_path = SIGNATURES / "multisig-roster-v1.json"
