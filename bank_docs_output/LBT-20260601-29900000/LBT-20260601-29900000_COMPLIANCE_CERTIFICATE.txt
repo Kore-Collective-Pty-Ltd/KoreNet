@@ -1,0 +1,22 @@
+================================================================================
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - COMPLIANCE CERTIFICATE
+Bank-Issued Official Document
+Omega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777
+================================================================================
+Issuing Bank:         First National Bank
+BIC:                  FIRNZAJJXXX
+Branch Code:          250655
+Reg No:               1929/001225/06
+Date/Time Generated:  2026-06-13 08:47:50 UTC
+================================================================================
+
+Payment ID:           LBT-20260601-29900000
+KoreID:               KORE-TXN-C017DBE2-E64C
+UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
+Amount:               ZAR 29,900,000.00
+AML Screening:        CLEARED
+Sanctions Screening:  CLEARED
+KYC Verification:     VERIFIED
+Certificate Number:   CC-20260613-b240f1c60c62
+LICK Hash:            a56932d55743a83598eb65a14ff8f1cca12af56c6c61d0e12ea51396e6e782a6
+================================================================================

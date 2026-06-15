@@ -74,6 +74,51 @@ async def gfo777_force(
     return await _proxy_post(request, "/api/v1/orchestrator/gfo777/force", body)
 
 
+@orchestrator_router.post("/transfers/execute")
+async def transfers_execute(
+    request: Dict[str, Any] = Body(default_factory=dict),
+) -> Dict[str, Any]:
+    """Hardcoded orchestrator ack for BoFA internal journal / local book transfers."""
+    journal_id = str(
+        request.get("journalId")
+        or request.get("transferId")
+        or f"JNL-ORCH-{uuid.uuid4().hex[:10].upper()}"
+    )
+    kore_id = request.get("koreId") or request.get("kore_id")
+    uetr = request.get("uetr") or str(uuid.uuid4())
+    try:
+        amount = float(request.get("amount") or 100_000.0)
+    except (TypeError, ValueError):
+        amount = 100_000.0
+    return {
+        "success": True,
+        "status": "EXECUTED",
+        "http_status": 200,
+        "httpStatus": 200,
+        "mode": "stub_hardcoded",
+        "transferId": journal_id,
+        "journalId": journal_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "trn": request.get("trn"),
+        "transferType": request.get("transferType") or "INTERNAL_BANK_JOURNAL",
+        "rail": request.get("rail") or "LOCAL_BOOK",
+        "settlement": request.get("settlement") or "T+0",
+        "amount": amount,
+        "currency": request.get("currency") or "USD",
+        "sourceAccount": request.get("sourceAccount") or "4881349780280985",
+        "destinationAccount": request.get("destinationAccount") or "138135116634",
+        "purpose": request.get("purpose") or "Legal Fees",
+        "reference": request.get("reference") or "Kore Collective",
+        "ioltaDesignation": bool(request.get("ioltaDesignation", True)),
+        "orchestratorWorkflow": "COMPLETE",
+        "escrowReleased": True,
+        "gpiStatus": "ACSC",
+        "service": "KoreOrchestrator",
+        "timestamp": _now_iso(),
+    }
+
+
 @orchestrator_router.post("/settlement/execute")
 async def settlement_execute(
     request: Request,
