@@ -130,8 +130,21 @@ class Vault:
 
 
 def _blockchain_anchor(data: str) -> str:
-    """Generate a blockchain anchor hash for an operation."""
-    return hashlib.sha256(data.encode()).hexdigest()[:16]
+    """Generate a blockchain anchor for an operation (KoreChain HTTP with local fallback)."""
+    from korenet_infrastructure.services.korechain_anchor_client import anchor_operation
+
+    parts = data.split(":", 4)
+    operation = parts[0] if parts else "VAULT_OP"
+    vault_id = parts[1] if len(parts) > 1 else ""
+    kore_id = parts[2] if len(parts) > 2 else ""
+    uetr = parts[3] if len(parts) > 3 else ""
+    return anchor_operation(
+        vault_id=vault_id,
+        kore_id=kore_id or f"KORE-{uuid.uuid4().hex[:12].upper()}",
+        uetr=uetr,
+        operation=operation,
+        extra={"payload": data},
+    )
 
 
 class VaultManager:
