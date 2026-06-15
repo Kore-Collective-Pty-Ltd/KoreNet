@@ -1,11 +1,13 @@
 # Azure DevOps Pipeline — Go-Live KoreNet.API (GitHub source, NOT Azure Repos)
 #
+# ADO pipeline name: korenet-api-go-live-deploy
 # Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
 # Do NOT import or mirror the repo into Azure DevOps Repos.
 #
 # One-time setup (Azure DevOps portal):
 #   Pipelines ? New pipeline ? GitHub ? Kore-Collective-Pty-Ltd/KoreNet
 #   ? Existing Azure Pipelines YAML ? pipelines/go-live-korenet-api.yml
+#   Name: korenet-api-go-live-deploy
 #   Service connection: korenet-azure-connection
 #   Environment: korenet-production
 #
