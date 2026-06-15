@@ -34,11 +34,13 @@ public static class UnifiedGatewayHealthProbePolicy
         path.StartsWith("/api/bank-documentation", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/bankconnector", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sovereign/stack", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
@@ -63,6 +65,10 @@ public static class UnifiedGatewayHealthProbePolicy
             return "BankDocumentation";
         if (path.StartsWith("/api/payments/v1", StringComparison.OrdinalIgnoreCase))
             return "PaymentDocumentation";
+        if (path.StartsWith("/api/swift/v1/messages", StringComparison.OrdinalIgnoreCase))
+            return "SwiftMessages";
+        if (path.StartsWith("/api/accounts/v1", StringComparison.OrdinalIgnoreCase))
+            return "Accounts";
         if (path.StartsWith("/api/v1/sovereign/stack", StringComparison.OrdinalIgnoreCase))
             return "SovereignGlobalStack";
         if (path.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase))
