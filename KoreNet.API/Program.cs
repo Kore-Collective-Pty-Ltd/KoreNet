@@ -1,6 +1,7 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
+using System.Text.Json;
 using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
