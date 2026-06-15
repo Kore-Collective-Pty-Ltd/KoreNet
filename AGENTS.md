@@ -488,16 +488,19 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 
 **GitHub Actions:** disabled for deploy (workflows archived). CI (tests/lint) may still use GHA.
 
-**Azure DevOps:** pipeline **`korenet-api-go-live-deploy`** — GitHub source `Kore-Collective-Pty-Ltd/KoreNet`, YAML `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos.
+**Azure DevOps:** pipeline **`korenet-api-go-live-deploy`** — GitHub source `Kore-Collective-Pty-Ltd/KoreNet`, YAML `pipelines/go-live-korenet-api.yml`. Do **not** use Azure DevOps Repos. **No PAT files** — pipeline auth uses service connection `korenet-azure-connection`; queue runs from the ADO portal or `az login`.
 
-**Cursor Cloud Agent:** add **Runtime Secret** `AZURE_DEVOPS_EXT_PAT` on the Cloud Agents environment that includes this repo (not Build Secret). Start a **new** agent run after saving — existing sessions do not reload secrets. On boot, `.cursor/environment.json` install step logs whether the PAT was injected.
+**Portal (recommended):** [dev.azure.com/KoreNet](https://dev.azure.com/KoreNet) → Pipelines → **korenet-api-go-live-deploy** → Run pipeline on `main`.
+
+**CLI (az login or service principal, no PAT file):**
 
 ```bash
+az login   # or Azure_Service_Principal / AZURE_CLIENT_ID+SECRET+TENANT_ID
 ./Scripts/trigger-ado-go-live-korenet-api.sh
 SKIP_BUILD=true IMAGE_TAG=<12-char-sha> ./Scripts/trigger-ado-go-live-korenet-api.sh
 ```
 
-**Fallback (no DevOps):** `Scripts/manual-rollout-korenet-api.sh` from `az login`.
+**Fallback:** `Scripts/manual-rollout-korenet-api.sh` from `az login`.
 
 ### Key caveats
 

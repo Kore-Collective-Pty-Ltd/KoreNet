@@ -11,9 +11,11 @@
 #   Service connection: korenet-azure-connection
 #   Environment: korenet-production
 #
-# Run (CLI):
-#   export AZURE_DEVOPS_EXT_PAT='...'
+# Run (CLI with az login — no PAT file):
+#   az login
 #   ./Scripts/trigger-ado-go-live-korenet-api.sh
+#
+# Or queue from ADO portal: Pipelines -> korenet-api-go-live-deploy -> Run
 #
 # GitHub Actions deploy workflows are archived/disabled — use this pipeline instead.
 
