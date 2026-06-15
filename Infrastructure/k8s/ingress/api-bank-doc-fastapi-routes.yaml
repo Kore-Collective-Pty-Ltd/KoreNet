@@ -28,6 +28,14 @@ spec:
     - host: api.korenet.cloud
       http:
         paths:
+          # CI post-deploy probes: compat health from FastAPI (stable during KoreNet.API rollout).
+          - path: /api/open-banking/health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-infrastructure-fastapi
+                port:
+                  number: 8000
           - path: /api/onboard
             pathType: Prefix
             backend:
