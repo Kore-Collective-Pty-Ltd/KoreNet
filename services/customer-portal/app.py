@@ -199,7 +199,7 @@ PROOF_OF_RESERVES_URL = os.getenv(
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
-FALLBACK_SETTLEMENTS = {"settlements": []}
+from live_settlements import fetch_settlements_payload  # noqa: E402
 
 
 def _load_local_visibility_settlements():
@@ -223,34 +223,22 @@ def _load_local_visibility_settlements():
 
 
 def fetch_live_settlements():
-    """Fetch live settlements from KoreNet API with local registry fallback."""
+    """Fetch live settlements from KoreNet.API with treasury visibility registry fallback."""
     local = _load_local_visibility_settlements()
-    urls = [
-        f"{KORENET_API_INTERNAL.rstrip('/')}/settlements",
-        f"{API_BASE_URL.rstrip('/')}/settlements",
-    ]
-    for url in urls:
-        try:
-            print(f"Fetching settlements from {url}")
-            response = requests.get(url, timeout=8)
-            response.raise_for_status()
-            payload = response.json()
-            remote = payload.get("settlements") or payload.get("Settlements") or []
-            if remote:
-                merged = {
-                    s.get("reference") or s.get("koreId"): s
-                    for s in local.get("settlements", [])
-                }
-                for item in remote:
-                    key = item.get("reference") or item.get("koreId")
-                    if key:
-                        merged[key] = item
-                settlements = [enrich_settlement(item) for item in merged.values()]
-                return {"settlements": settlements}
-        except RequestException as exc:
-            print(f"Failed to fetch settlements from {url}: {exc}")
-    payload = local if local.get("settlements") else FALLBACK_SETTLEMENTS
-    settlements = [enrich_settlement(item) for item in payload.get("settlements", [])]
+    merged = {
+        s.get("reference") or s.get("koreId"): s
+        for s in local.get("settlements", [])
+    }
+    for api_url in (
+        KORENET_API_INTERNAL.rstrip("/"),
+        API_BASE_URL.rstrip("/"),
+    ):
+        payload = fetch_settlements_payload(api_url, timeout=8)
+        for item in payload.get("settlements") or []:
+            key = item.get("reference") or item.get("koreId")
+            if key:
+                merged[key] = item
+    settlements = [enrich_settlement(item) for item in merged.values()]
     return {"settlements": settlements}
 
 
