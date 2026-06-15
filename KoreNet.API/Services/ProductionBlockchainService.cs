@@ -24,6 +24,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateDirectUsdtErc20TransferAsync(double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateDirectUsdcErc20TransferAsync(double amount, string toAddress);
         Task<BlockchainTransactionResult> SwapUsdcToEthAsync(double usdcAmount, string? recipientAddress = null);
+        Task<BlockchainTransactionResult> SwapUsdcToEthFromBesuDeployerAsync(double usdcAmount, string recipientAddress);
         Task<string?> ResolveTreasuryEthereumAddressAsync();
         Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount);
         Task<PairingDissolutionResult> DissolveUSDTPairingAsync(string pairingId, string vaultId, double amount, string[] authorizedSigners);
@@ -93,6 +94,14 @@ namespace KoreNet.API.Services
                     ?? Environment.GetEnvironmentVariable("INFURA-API-KEY"),
                 _ => null
             };
+        }
+
+        private string? ResolveBesuDeployerPrivateKey()
+        {
+            var key = _configuration["KoreChain:BesuDeployerPrivateKey"]
+                ?? Environment.GetEnvironmentVariable("KORECHAIN_BESU_DEPLOYER_PRIVATE_KEY")
+                ?? Environment.GetEnvironmentVariable("BESU_DEPLOYER_PRIVATE_KEY");
+            return ResolveWeb3Credential(key, "BESU_DEPLOYER_PRIVATE_KEY") ?? key;
         }
 
         public async Task<BlockchainTransactionResult> CreateTronUsdtTransactionAsync(string toAddress, double amount, string fromAddress, string privateKey)
@@ -1330,6 +1339,21 @@ namespace KoreNet.API.Services
 
         public async Task<BlockchainTransactionResult> SwapUsdcToEthAsync(double usdcAmount, string? recipientAddress = null)
         {
+            return await SwapUsdcToEthWithKeyAsync(usdcAmount, recipientAddress, null);
+        }
+
+        public async Task<BlockchainTransactionResult> SwapUsdcToEthFromBesuDeployerAsync(double usdcAmount, string recipientAddress)
+        {
+            var besuKey = ResolveBesuDeployerPrivateKey();
+            if (string.IsNullOrEmpty(besuKey))
+            {
+                return new BlockchainTransactionResult { Success = false, Error = "Besu deployer private key not configured", TransactionId = string.Empty };
+            }
+            return await SwapUsdcToEthWithKeyAsync(usdcAmount, recipientAddress, besuKey);
+        }
+
+        private async Task<BlockchainTransactionResult> SwapUsdcToEthWithKeyAsync(double usdcAmount, string? recipientAddress, string? privateKeyOverride)
+        {
             const string usdcContract = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
             const string weth = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
             const string router = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2498D";
@@ -1343,22 +1367,29 @@ namespace KoreNet.API.Services
             {
                 var web3Config = _configuration.GetSection("Web3");
                 var infuraApiKey = ResolveWeb3Credential(web3Config["InfuraApiKey"], "INFURA_API_KEY");
-                var privateKey = ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
+                var privateKey = privateKeyOverride
+                    ?? ResolveWeb3Credential(web3Config["EthereumPrivateKey"], "ETHEREUM_PRIVATE_KEY");
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
                     return new BlockchainTransactionResult { Success = false, Error = "Web3 configuration missing", TransactionId = string.Empty };
                 }
 
                 var infuraUrl = $"https://mainnet.infura.io/v3/{infuraApiKey}";
-                var account = new Nethereum.Web3.Accounts.Account(
-                    privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? privateKey : privateKey);
+                var normalizedKey = privateKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    ? privateKey
+                    : "0x" + privateKey;
+                var account = new Nethereum.Web3.Accounts.Account(normalizedKey);
                 var web3 = new Web3(account, infuraUrl);
                 var to = recipientAddress ?? account.Address;
-                var amountIn = new System.Numerics.BigInteger((long)(usdcAmount * 1_000_000));
+                var amountIn = new System.Numerics.BigInteger((decimal)usdcAmount * 1_000_000m);
 
                 var routerContract = web3.Eth.GetContract(routerAbi, router);
                 var path = new[] { usdcContract, weth };
                 var amountsOut = await routerContract.GetFunction("getAmountsOut").CallAsync<List<System.Numerics.BigInteger>>(amountIn, path);
+                if (amountsOut == null || amountsOut.Count == 0)
+                {
+                    return new BlockchainTransactionResult { Success = false, Error = "Uniswap getAmountsOut returned no quote", TransactionId = string.Empty };
+                }
                 var expectedEth = amountsOut[^1];
                 var slippageBps = _configuration.GetValue("Web3:SwapSlippageBps", 500);
                 var minOut = expectedEth * (10000 - slippageBps) / 10000;

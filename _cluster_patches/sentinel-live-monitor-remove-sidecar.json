@@ -1,11 +1,7 @@
 [
   {
-    "op": "test",
+    "op": "replace",
     "path": "/spec/template/spec/containers/0/name",
-    "value": "african-ai-sidecar"
-  },
-  {
-    "op": "remove",
-    "path": "/spec/template/spec/containers/0"
+    "value": "sentinel-live-monitor"
   }
 ]

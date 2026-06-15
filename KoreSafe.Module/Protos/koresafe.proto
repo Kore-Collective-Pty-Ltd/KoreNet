@@ -33,6 +33,11 @@ service KoreSafeService {
   // Compliance operations
   rpc ValidateCompliance (ValidateComplianceRequest) returns (ValidateComplianceResponse);
   rpc GenerateComplianceReport (GenerateComplianceReportRequest) returns (GenerateComplianceReportResponse);
+
+  // Wallet custody operations
+  rpc CreateWallet (CreateWalletRequest) returns (CreateWalletResponse);
+  rpc GetWallet (GetWalletRequest) returns (GetWalletResponse);
+  rpc ExecuteTransaction (ExecuteTransactionRequest) returns (ExecuteTransactionResponse);
 }
 
 // Common messages
@@ -329,4 +334,59 @@ message GenerateComplianceReportResponse {
   string report_url = 3;
   string generated_at = 4;
   string error_message = 5;
+}
+
+// Wallet custody messages
+message CreateWalletRequest {
+  string name = 1;
+  repeated string supported_chains = 2;
+  string security_level = 3;
+  bool enable_fiat = 4;
+  bool enable_sovereign = 5;
+  bool enable_digital = 6;
+}
+
+message WalletAddressInfo {
+  string chain = 1;
+  string address = 2;
+  string public_key = 3;
+  string created_at = 4;
+}
+
+message CreateWalletResponse {
+  bool success = 1;
+  string wallet_id = 2;
+  string kore_id = 3;
+  string message = 4;
+  map<string, WalletAddressInfo> addresses = 5;
+}
+
+message GetWalletRequest {
+  string wallet_id = 1;
+}
+
+message GetWalletResponse {
+  bool success = 1;
+  string wallet_id = 2;
+  string name = 3;
+  string kore_id = 4;
+  string security_level = 5;
+  bool is_active = 6;
+  string created_at = 7;
+  map<string, WalletAddressInfo> addresses = 8;
+  string error_message = 9;
+}
+
+message ExecuteTransactionRequest {
+  string wallet_id = 1;
+  string chain = 2;
+  string to_address = 3;
+  double amount = 4;
+  string currency = 5;
+}
+
+message ExecuteTransactionResponse {
+  bool success = 1;
+  string transaction_hash = 2;
+  string message = 3;
 }

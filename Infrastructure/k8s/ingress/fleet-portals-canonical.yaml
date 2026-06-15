@@ -1,0 +1,94 @@
+# Canonical fleet portal ingress routes (Option 3).
+# Apply after service Deployments/StatefulSets exist in default namespace.
+# swift.korenet.cloud -> swift-gateway (SwiftGateway.Module), NOT swift-dashboard.
+# swift-dashboard.korenet.cloud -> swift-dashboard (ops UI).
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fleet-portals-canonical
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet-fleet
+    korenet.cloud/rollout: option3
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      add_header X-KoreNet-Sovereign-Stack "primeval-grandmaster-omega-ultra-apex" always;
+      add_header X-KoreNet-Omnivision "enabled" always;
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - portal.korenet.cloud
+        - verify.korenet.cloud
+        - admin.korenet.cloud
+        - superadmin.korenet.cloud
+        - exchange.korenet.cloud
+        - dex.korenet.cloud
+      secretName: wildcardcloudcert
+  rules:
+    - host: portal.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-portal
+                port:
+                  number: 8080
+    - host: verify.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: verification-portal
+                port:
+                  number: 8080
+    - host: admin.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-portal
+                port:
+                  number: 8080
+    - host: superadmin.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: superadmin-dashboard
+                port:
+                  number: 8080
+    - host: exchange.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: exchange-dashboard
+                port:
+                  number: 8080
+    - host: dex.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dex-dashboard
+                port:
+                  number: 8080

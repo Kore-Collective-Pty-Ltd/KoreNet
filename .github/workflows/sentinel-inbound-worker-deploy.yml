@@ -68,7 +68,7 @@ jobs:
         password: ${{ secrets.AZURE_CLIENT_SECRET }}
         
     - name: Build and push Docker image
-      uses: docker/build-push-action@v5
+      uses: docker/build-push-action@v6
       with:
         context: .
         file: ./Sentinel.Inbound.Worker/Dockerfile
@@ -141,6 +141,7 @@ jobs:
         
     - name: Notify Teams - deployment success
       if: success()
+      continue-on-error: true
       run: |
         WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
         if [[ -z "${WEBHOOK}" ]]; then
@@ -159,6 +160,7 @@ jobs:
         
     - name: Notify Teams - deployment failure
       if: failure()
+      continue-on-error: true
       run: |
         WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
         if [[ -z "${WEBHOOK}" ]]; then

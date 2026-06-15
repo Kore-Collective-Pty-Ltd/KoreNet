@@ -1,36 +1,57 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.Http;
+using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Nethereum.Web3;
 
 namespace KoreNet.API.Services;
 
 public interface ICryptoWithdrawalReadinessService
 {
     Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default);
+
+    Task<CryptoWithdrawalReadinessResult> AssessAsync(
+        double requiredKusdv2Whole,
+        CancellationToken ct = default);
 }
 
-public sealed record CryptoWithdrawalReadinessResult(
-    bool Ready,
-    bool Healthy,
-    IReadOnlyDictionary<string, string> Checks);
+public sealed class CryptoWithdrawalReadinessResult
+{
+    public bool Ready { get; set; }
+    public bool Healthy { get; set; }
+    public IReadOnlyDictionary<string, string> Checks { get; set; } = new Dictionary<string, string>();
+    public string? Blocker { get; set; }
+}
 
+/// <summary>
+/// Health probes for crypto withdrawal controllers and corridor preflight for KoreChain KUSDv2.
+/// </summary>
 public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadinessService
 {
+    private const string Erc20BalanceAbi =
+        "[{\"constant\":true,\"inputs\":[{\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"name\":\"balance\",\"type\":\"uint256\"}],\"type\":\"function\"}]";
+
     private readonly IProductionOperationalGuard _guard;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<CryptoWithdrawalReadinessService> _logger;
 
     public CryptoWithdrawalReadinessService(
         IProductionOperationalGuard guard,
         IHttpClientFactory httpClientFactory,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<CryptoWithdrawalReadinessService> logger)
     {
         _guard = guard;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default)
@@ -60,7 +81,7 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         else
         {
             checks["guard"] = "unexpected_response";
-            return new CryptoWithdrawalReadinessResult(false, false, checks);
+            return new CryptoWithdrawalReadinessResult { Ready = false, Healthy = false, Checks = checks };
         }
 
         var fabricBase = ResolveEnv("FABRIC_GRPC_URL", "Fabric:GrpcUrl")
@@ -91,8 +112,126 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
             }
         }
 
-        return new CryptoWithdrawalReadinessResult(ready, healthy, checks);
+        return new CryptoWithdrawalReadinessResult
+        {
+            Ready = ready,
+            Healthy = healthy,
+            Checks = checks,
+        };
     }
+
+    public async Task<CryptoWithdrawalReadinessResult> AssessAsync(
+        double requiredKusdv2Whole,
+        CancellationToken ct = default)
+    {
+        var checks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var requiredRaw = ToTokenUnits(requiredKusdv2Whole, 6);
+
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
+            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+        var deployerKey = ResolveSignerPrivateKey();
+        var kusdv2 = _configuration["KoreChain:Bridge:KusdV2Contract"]
+            ?? "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+        var rpcUrl = _configuration["KoreChain:RpcUrl"] ?? "https://rpc.korenet.cloud";
+        var lockMintBridge = _configuration["KoreChain:Bridge:LockMintBridge"]
+            ?? "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e";
+        var ethTreasury = _configuration["Ethereum:TreasuryAddress"]
+            ?? Environment.GetEnvironmentVariable("ETHEREUM_TREASURY_ADDRESS")
+            ?? "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524";
+
+        if (string.IsNullOrWhiteSpace(deployerKey))
+        {
+            checks["signer_key"] = "MISSING";
+            return Blocked(checks, "KoreChain signer private key not configured");
+        }
+        checks["signer_key"] = "CONFIGURED";
+
+        var koreSafeKey = ResolveKoreSafePrivateKey();
+        checks["koresafe_direct_sign"] = string.IsNullOrWhiteSpace(koreSafeKey) ? "UNAVAILABLE" : "AVAILABLE";
+        checks["controller_relocate_path"] = string.IsNullOrWhiteSpace(koreSafeKey) ? "REQUIRED" : "OPTIONAL";
+
+        try
+        {
+            var web3 = new Web3(rpcUrl);
+            var block = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
+            checks["korechain_rpc"] = $"OK block={block.Value}";
+
+            var token = web3.Eth.GetContract(Erc20BalanceAbi, kusdv2);
+            var balanceFn = token.GetFunction("balanceOf");
+
+            var koreSafeBal = await balanceFn.CallAsync<BigInteger>(koreSafe);
+            var deployerAddr = new Nethereum.Web3.Accounts.Account(
+                deployerKey.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? deployerKey : "0x" + deployerKey).Address;
+            var deployerBal = await balanceFn.CallAsync<BigInteger>(deployerAddr);
+
+            checks["koresafe_kusdv2"] = FormatWhole(koreSafeBal);
+            checks["deployer_kusdv2"] = FormatWhole(deployerBal);
+            checks["required_kusdv2"] = requiredKusdv2Whole.ToString(CultureInfo.InvariantCulture);
+
+            var lockSourceOk = deployerBal >= requiredRaw
+                || (!string.IsNullOrWhiteSpace(koreSafeKey) && koreSafeBal >= requiredRaw)
+                || (string.IsNullOrWhiteSpace(koreSafeKey) && koreSafeBal >= requiredRaw);
+            checks["lock_source_balance"] = lockSourceOk ? "SUFFICIENT" : "INSUFFICIENT";
+
+            if (!lockSourceOk)
+            {
+                return Blocked(checks, "Insufficient KUSDv2 at KoreSafe/deployer for lock amount");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "KoreChain readiness probe failed");
+            checks["korechain_rpc"] = $"ERROR {ex.Message}";
+            return Blocked(checks, "KoreChain RPC or balance probe failed");
+        }
+
+        try
+        {
+            var ethRpc = ResolveEthereumRpcUrl();
+            if (string.IsNullOrWhiteSpace(ethRpc))
+            {
+                checks["ethereum_rpc"] = "MISSING";
+                return Blocked(checks, "Ethereum RPC not configured");
+            }
+
+            var ethWeb3 = new Web3(ethRpc);
+            var ethBal = await ethWeb3.Eth.GetBalance.SendRequestAsync(ethTreasury);
+            checks["ethereum_treasury_eth"] = Web3.Convert.FromWei(ethBal).ToString(CultureInfo.InvariantCulture);
+            checks["ethereum_treasury_gas"] = ethBal >= Web3.Convert.ToWei(0.01m, Nethereum.Util.UnitConversion.EthUnit.Ether)
+                ? "SUFFICIENT"
+                : "LOW";
+
+            var bridgeCode = await ethWeb3.Eth.GetCode.SendRequestAsync(lockMintBridge);
+            checks["ethereum_lockmint_bridge"] = string.IsNullOrWhiteSpace(bridgeCode) || bridgeCode == "0x"
+                ? "NOT_DEPLOYED"
+                : "DEPLOYED";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Ethereum readiness probe failed");
+            checks["ethereum_rpc"] = $"ERROR {ex.Message}";
+            return Blocked(checks, "Ethereum corridor probe failed");
+        }
+
+        checks["corridor"] = "READY";
+        return new CryptoWithdrawalReadinessResult
+        {
+            Ready = true,
+            Healthy = true,
+            Checks = checks,
+        };
+    }
+
+    private static CryptoWithdrawalReadinessResult Blocked(
+        Dictionary<string, string> checks,
+        string blocker) =>
+        new()
+        {
+            Ready = false,
+            Healthy = false,
+            Checks = checks,
+            Blocker = blocker,
+        };
 
     private string? ResolveEnv(params string[] keys)
     {
@@ -140,4 +279,50 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
             checks[name] = optional ? $"optional_unavailable:{ex.Message}" : $"unreachable:{ex.Message}";
         }
     }
+
+    private string ResolveSignerPrivateKey()
+    {
+        var key = _configuration["KoreChain:DeployerPrivateKey"]
+            ?? _configuration["Blockchain:KoreChain:DeployerPrivateKey"]
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY")
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_KEY")
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_MONETARY_OPERATOR_PRIVATE_KEY");
+        return IsResolvableKey(key) ? key!.Trim() : string.Empty;
+    }
+
+    private string ResolveKoreSafePrivateKey()
+    {
+        var key = _configuration["KoreChain:Bridge:KoreSafePrivateKey"]
+            ?? Environment.GetEnvironmentVariable("KORESAFE_PRIVATE_KEY")
+            ?? Environment.GetEnvironmentVariable("KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY");
+        return IsResolvableKey(key) ? key!.Trim() : string.Empty;
+    }
+
+    private static bool IsResolvableKey(string? key) =>
+        !string.IsNullOrWhiteSpace(key)
+        && !key.StartsWith("${", StringComparison.Ordinal)
+        && !key.StartsWith("#{", StringComparison.Ordinal);
+
+    private string ResolveEthereumRpcUrl()
+    {
+        var infuraKey = Environment.GetEnvironmentVariable("INFURA_API_KEY")
+            ?? _configuration["Ethereum:InfuraApiKey"];
+        if (!string.IsNullOrWhiteSpace(infuraKey) && !infuraKey.StartsWith("${", StringComparison.Ordinal))
+        {
+            return $"https://mainnet.infura.io/v3/{infuraKey.Trim()}";
+        }
+        return _configuration["Ethereum:RpcUrl"]
+            ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+            ?? string.Empty;
+    }
+
+    private static BigInteger ToTokenUnits(double amount, int decimals)
+    {
+        var scaled = decimal.Parse(amount.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)
+            * (decimal)Math.Pow(10, decimals);
+        return new BigInteger(scaled);
+    }
+
+    private static string FormatWhole(BigInteger raw) =>
+        ((double)raw / 1_000_000d).ToString(CultureInfo.InvariantCulture);
 }
