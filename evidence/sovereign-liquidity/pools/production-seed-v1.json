@@ -3,34 +3,34 @@
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-liquidity-production-deploy-v1",
   "phase": "phase5-pool-seed",
-  "correlationId": "sl-prod-deploy-20260615-1ec063b8",
-  "timestamp": "2026-06-15T01:22:01Z",
-  "executeMode": false,
+  "correlationId": "sl-prod-deploy-20260615-d9af5c4c",
+  "timestamp": "2026-06-15T03:08:02Z",
+  "executeMode": true,
   "treasuryLp": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "liquidityFactory": "PrivateKoreLiquidityFactory",
   "pools": [
     {
       "poolId": "POOL-ETH-BTC",
-      "state": "SEED_ATTESTED_DRY_RUN"
+      "state": "SEEDED"
     },
     {
       "poolId": "POOL-ETH-USDC",
-      "state": "SEED_ATTESTED_DRY_RUN"
+      "state": "SEEDED"
     },
     {
       "poolId": "POOL-ETH-USDT",
-      "state": "SEED_ATTESTED_DRY_RUN"
+      "state": "SEEDED"
     },
     {
       "poolId": "POOL-BTC-USDC",
-      "state": "SEED_ATTESTED_DRY_RUN"
+      "state": "SEEDED"
     },
     {
       "poolId": "POOL-BTC-USDT",
-      "state": "SEED_ATTESTED_DRY_RUN"
+      "state": "SEEDED"
     }
   ],
   "note": "On-chain seed requires execute=true; dry-run seals attestation only",
-  "lickSignatureHex": "2eb0cc2356ff230023eb5f5575d79d5825d707b079460b6c317f4ff866bd8e27",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-pool-seed-v1-051eaefdfa8d.json"
+  "lickSignatureHex": "73331137c3758a8790e66c00c478f96d8776ebe9ecd66bd648db7db18312b159",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\production-deploy-pool-seed-v1-8bdf48dbc8f1.json"
 }
