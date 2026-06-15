@@ -481,6 +481,19 @@ isort --check-only --profile black <files>
 
 Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-existing isort issues exist in the repo.
 
+### Production deploy (KoreNet.API)
+
+**Do not deploy via GitHub Actions or Azure DevOps.** The go-live workflows are
+intentionally disabled. Use the manual script from a machine with Azure credentials:
+
+```bash
+./Scripts/manual-rollout-korenet-api.sh
+# rollout only (image already in ACR):
+SKIP_BUILD=true TAG=<12-char-sha> ./Scripts/manual-rollout-korenet-api.sh
+```
+
+Requires `az login` or `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET` / `AZURE_TENANT_ID`.
+
 ### Key caveats
 
 - `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
