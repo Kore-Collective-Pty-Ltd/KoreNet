@@ -2,7 +2,18 @@
   "name": "KoreSafe Production Alpha",
   "address": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
   "protocol": "OMEGA-ULTRA-OMEGA777-GODMODE-ETERNAL-SATOSHI",
+  "ethereumTreasuryHotWallet": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
   "tokens": {
+    "KUSDv2": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "decimals": 6,
+      "role": "primary-stable-reserve"
+    },
+    "KUSD": {
+      "address": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+      "decimals": 6,
+      "role": "legacy-stable"
+    },
     "KBOND": {
       "address": "0x809d550fca64d94Bd9F66E60752A544199cfAC3D",
       "minted": 10000,
@@ -59,5 +70,12 @@
       "decimals": 18
     }
   },
-  "updatedAt": "2026-06-11T02:13:21.169730+00:00"
+  "bridgeCorridor": {
+    "korechainEscrowVault": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+    "korechainLockMintBridge": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+    "ethereumUsdc": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "destinationChainId": 1,
+    "sourceChainId": 7777
+  },
+  "updatedAt": "2026-06-12T18:00:00+00:00"
 }
