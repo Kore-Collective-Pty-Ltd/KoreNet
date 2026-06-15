@@ -12,7 +12,8 @@ RUN adduser -S korepay -u 1001
 COPY package*.json ./
 
 # Install production dependencies from the committed lockfile. Lifecycle scripts,
-# audit, and funding checks are disabled so ACR quick builds stay deterministic.
+# audit, and funding checks are disabled so ACR quick builds stay deterministic
+# and do not spend time resolving the dependency graph at image-build time.
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
 # Copy application code
