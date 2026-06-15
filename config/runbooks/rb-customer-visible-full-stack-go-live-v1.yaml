@@ -15,13 +15,18 @@ sovereignProfile: >-
 
 m1TokenPolicy:
   customerVisibleSupply: M1_LEDGER
+  bankCreditSupply: M1_LEDGER
+  forbiddenCustomerSupply:
+    - KMIRROR
+    - KMIRROR_TOKEN
   settlementSource: NOSTRO_GL_TRUTH
   chainAnchor: ULL_COIN_ATTESTATION_ONLY
   rule: >-
-    Settlement posts treasury/GL settled truth. Customer SPENDABLE layer receives
-    M1 credits adjusted by beneficiary bank reconciliation. On-chain coin/token mint
-    does NOT substitute for M1 on fiat payroll corridors; chain anchoring is audit-only
-    unless the corridor explicitly requires bridge settlement tokens.
+    Settlement posts treasury/GL settled truth. Beneficiary bank and customer SPENDABLE
+    layers receive M1 credits adjusted by beneficiary bank reconciliation. KMIRROR is an
+    on-chain ecosystem mirror token only and must NOT be posted to the bank or substituted
+    for M1. On-chain coin/token mint does NOT substitute for M1 on fiat payroll corridors;
+    chain anchoring is audit-only unless the corridor explicitly requires bridge settlement tokens.
 
 phases:
   phase0:

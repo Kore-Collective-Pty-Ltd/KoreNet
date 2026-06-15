@@ -42,15 +42,30 @@ SOVEREIGN_PROTOCOLS = (
 
 M1_TOKEN_POLICY = {
     "customerVisibleSupply": "M1_LEDGER",
+    "bankCreditSupply": "M1_LEDGER",
+    "forbiddenCustomerSupply": ["KMIRROR", "KMIRROR_TOKEN"],
     "settlementSource": "NOSTRO_GL_TRUTH",
     "chainAnchor": "ULL_COIN_ATTESTATION_ONLY",
     "defaultPayrollMode": "M1_LEDGER",
     "rule": (
-        "Settlement posts treasury/GL settled truth. Customer SPENDABLE receives M1 "
-        "credits adjusted by beneficiary bank reconciliation. Coin/token does not replace "
-        "M1 on fiat payroll corridors."
+        "Settlement posts treasury/GL settled truth. Beneficiary bank and customer SPENDABLE "
+        "receive M1 credits adjusted by beneficiary bank reconciliation. KMIRROR is an on-chain "
+        "ecosystem mirror token only and must NOT be posted to the bank or substituted for M1. "
+        "Coin/token does not replace M1 on fiat payroll corridors."
     ),
 }
+
+FORBIDDEN_M1_MODES = frozenset({"KMIRROR", "KMIRROR_TOKEN", "KMIRROR_LEDGER"})
+
+
+def _validate_m1_supply_mode(m1_mode: str) -> str:
+    normalized = (m1_mode or "M1_LEDGER").strip().upper()
+    if normalized in FORBIDDEN_M1_MODES or "KMIRROR" in normalized:
+        raise RuntimeError(
+            f"m1SupplyMode {m1_mode!r} is forbidden: beneficiary bank and customer layer "
+            "must receive M1_LEDGER, not KMIRROR."
+        )
+    return normalized
 
 
 def _utcnow() -> str:
@@ -568,9 +583,10 @@ def _seal_m1_token_policy(*, correlation_id: str, m1_mode: str, hmac_key: bytes)
             "timestamp": _utcnow(),
             "policy": policy,
             "decision": (
-                "M1_LEDGER for fiat payroll customer visibility; coin is ULL audit anchor only"
+                "M1_LEDGER for beneficiary bank and customer visibility; KMIRROR forbidden; "
+                "coin is ULL audit anchor only"
                 if m1_mode == "M1_LEDGER"
-                else f"Operator selected {m1_mode}"
+                else f"Operator selected {m1_mode} (KMIRROR still forbidden)"
             ),
         },
     )
@@ -623,6 +639,7 @@ def execute_runbook(
     if confirmation_phrase != EXPECTED_CONFIRMATION:
         raise RuntimeError("Confirmation phrase mismatch (fail-closed)")
 
+    m1_mode = _validate_m1_supply_mode(m1_mode)
     execute = not dry_run
     api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
     pnr_base = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
