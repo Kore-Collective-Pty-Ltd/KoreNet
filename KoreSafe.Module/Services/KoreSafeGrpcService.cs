@@ -47,8 +47,12 @@ namespace KoreSafe.Module.Services;
         {
 
             var result = await _service.CreateWalletAsync(new WalletCreationRequest(
-                request.Name, request.SupportedChains.ToList(), request.SecurityLevel,
-                request.EnableFiat, request.EnableSovereign, request.EnableDigital));
+                request.Name,
+                request.SecurityLevel,
+                request.SupportedChains.ToList(),
+                request.EnableFiat,
+                request.EnableSovereign,
+                request.EnableDigital));
             var response = new Protos.CreateWalletResponse
             {
                 Success = result.Success,

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -29,7 +30,7 @@ public class BankLetterheadController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     /// <summary>
     /// List Templates.
     /// </summary>
@@ -194,7 +195,7 @@ public class BankLetterheadController : ControllerBase
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
         }
         /// <summary>
         /// Metrics.

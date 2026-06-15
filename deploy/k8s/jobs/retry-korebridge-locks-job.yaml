@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: retry-korebridge-locks-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: bridge
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir requests >/dev/null
+              python - <<'PY'
+              import json, os, requests
+
+              base = os.environ["KOREBRIDGE_INTERNAL_URL"].rstrip("/")
+              treasury = os.environ["ETHEREUM_TREASURY_ADDRESS"]
+              operator = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+
+              legs = [
+                  {
+                      "koreId": "GAS-ETH-AC1E247",
+                      "amount": 0.15,
+                      "currency": "ETH",
+                      "source_tx_hash": "ac1e247d9a2604ab99219acac8f8a1a618f008c74c4c15a5b7e5d65024dac91f",
+                  },
+                  {
+                      "koreId": "KUSDV2-100ETH-D800BF",
+                      "amount": 387600.0,
+                      "currency": "USDC",
+                      "source_tx_hash": "d800bf2873613f8f46eb4520787f62ed424103f83a6bdf7b2b454edb40471012",
+                  },
+              ]
+
+              for leg in legs:
+                  payload = {
+                      "koreId": leg["koreId"],
+                      "sourceChain": "korechain",
+                      "destinationChain": "ethereum",
+                      "fromAddress": operator,
+                      "toAddress": treasury,
+                      "amount": leg["amount"],
+                      "currency": leg["currency"],
+                      "metadata": {"source_tx_hash": leg["source_tx_hash"]},
+                      "enableEscrow": True,
+                      "enableOracle": True,
+                      "enableRouter": True,
+                      "enableKoreNow": True,
+                      "enableUniversalLick": True,
+                      "personaIds": ["korebridge", "koresafe"],
+                  }
+                  print("POST", leg["koreId"])
+                  r = requests.post(f"{base}/api/CrossChain/transfer", json=payload, timeout=180)
+                  print("status", r.status_code)
+                  print(r.text[:2000])
+              PY
+          env:
+            - name: KOREBRIDGE_INTERNAL_URL
+              value: "http://korenet-akskoreneet-korebridge.korenet.svc.cluster.local:8008"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"

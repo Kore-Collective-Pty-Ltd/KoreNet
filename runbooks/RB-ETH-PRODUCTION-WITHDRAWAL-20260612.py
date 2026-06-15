@@ -62,6 +62,12 @@ KUSD_CONTRACT_KORECHAIN = os.environ.get(
     "KUSD_CONTRACT_KORECHAIN",
     "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
 )
+BRIDGE_SOURCE_ASSET = os.environ.get("BRIDGE_SOURCE_ASSET", "KUSDV2")
+BRIDGE_TOKEN_CONTRACT = os.environ.get(
+    "BRIDGE_TOKEN_CONTRACT",
+    "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+)
+BRIDGE_TOKEN_DECIMALS = int(os.environ.get("BRIDGE_TOKEN_DECIMALS", "6"))
 BRIDGE_POLL_SECONDS = int(os.environ.get("BRIDGE_POLL_SECONDS", "120"))
 BRIDGE_POLL_INTERVAL = int(os.environ.get("BRIDGE_POLL_INTERVAL", "10"))
 
@@ -163,14 +169,14 @@ def _bridge_kusd_to_usdc(
         "sourceChain": KORECHAIN_NAME,
         "targetChain": ETHEREUM_CHAIN,
         "amount": kusd_amount,
-        "asset": KUSD_SYMBOL,
+        "asset": BRIDGE_SOURCE_ASSET,
         "currency": USDC_SYMBOL,
         "koreId": kore_id,
         "fromAddress": KORESAFE_WALLET_ADDRESS,
         "toAddress": ETHEREUM_TREASURY_ADDRESS,
         "correlationId": correlation_id,
-        "tokenContract": KUSD_CONTRACT_KORECHAIN,
-        "tokenDecimals": 6,
+        "tokenContract": BRIDGE_TOKEN_CONTRACT,
+        "tokenDecimals": BRIDGE_TOKEN_DECIMALS,
         "enableEscrow": True,
         "enableOracle": True,
         "enableRouter": True,
@@ -180,9 +186,9 @@ def _bridge_kusd_to_usdc(
         "metadata": {
             "runbookId": RUNBOOK_ID,
             "correlationId": correlation_id,
-            "sourceAsset": KUSD_SYMBOL,
+            "sourceAsset": BRIDGE_SOURCE_ASSET,
             "destinationAsset": USDC_SYMBOL,
-            "bridgeLeg": "KUSD-USDC",
+            "bridgeLeg": f"{BRIDGE_SOURCE_ASSET}-USDC",
         },
     }
     result = _http_json("POST", f"{base}/api/CrossChain/transfer", payload, token=token, timeout=180)
@@ -279,7 +285,9 @@ def main() -> int:
                 "amountEth": amount_eth,
                 "kusdBridgeAmount": kusd_amount,
                 "toAddress": to_address,
-                "korechainFrom": KORESAFE_WALLET_ADDRESS,
+                "koresafeWallet": KORESAFE_WALLET_ADDRESS,
+                "bridgeSourceAsset": BRIDGE_SOURCE_ASSET,
+                "bridgeTokenContract": BRIDGE_TOKEN_CONTRACT,
                 "ethereumTreasury": ETHEREUM_TREASURY_ADDRESS,
             },
             indent=2,

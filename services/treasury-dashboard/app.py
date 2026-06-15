@@ -21,6 +21,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from korenet_api_proxy import proxy_json, vault_transfer_payload  # noqa: E402
 
 app = Flask(__name__)
 CORS(app)
@@ -1261,124 +1262,28 @@ def cash_management_page():
 @app.route("/api/v1/treasury/liquidity", methods=["POST"])
 def api_liquidity():
     data = request.get_json() or {}
-    pool = data.get("pool", "USD Pool")
-    amount = data.get("amount", 50000000)
-    return jsonify(
-        {
-            "status": "INJECTED",
-            "pool": pool,
-            "amount": f"${amount:,.2f}",
-            "newBalance": f"${amount + 450000000:,.2f}",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-    )
-
+    return proxy_json("POST", "/api/v1/treasury/reservations", data)
 
 @app.route("/api/v1/treasury/transfer", methods=["POST"])
 def api_transfer():
     data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    tx_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
-    )
-    suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
-            "amount": data.get("amount", 1000000),
-            "currency": data.get("currency", "ZAR"),
-            "from": data.get("from", "KoreVault Primary"),
-            "to": data.get("to", "USD Pool"),
-            "settlement": "T+0",
-            "timestamp": now.isoformat(),
-        }
-    )
-
+    return proxy_json("POST", "/api/treasury/transfer/execute", vault_transfer_payload(data))
 
 @app.route("/api/v1/treasury/fx", methods=["POST"])
 def api_fx():
     data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    trade_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
-    )
-    amount = data.get("amount", 10000000)
-    buy = data.get("buy", "USD")
-    sell = data.get("sell", "ZAR")
-    rates = {
-        "USD/ZAR": 18.42,
-        "EUR/USD": 1.0842,
-        "GBP/USD": 1.2645,
-        "EUR/ZAR": 19.97,
-        "GBP/ZAR": 23.29,
-        "USD/QAR": 3.64,
-    }
-    pair = f"{buy}/{sell}"
-    rate = rates.get(pair, rates.get(f"{sell}/{buy}", 1.0))
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": f"FX-{trade_hash}",
-            "buy": buy,
-            "sell": sell,
-            "buyAmount": (
-                f"{amount / rate:,.2f}" if pair in rates else f"{amount * rate:,.2f}"
-            ),
-            "sellAmount": f"{amount:,.2f}",
-            "rate": str(rate),
-            "type": data.get("type", "Spot"),
-        }
-    )
-
+    return proxy_json("POST", "/api/v1/revolut/fx/exchange", data)
 
 @app.route("/api/v1/treasury/reconcile", methods=["POST"])
 def api_reconcile():
     data = request.get_json() or {}
-    acct = data.get("account", "ABSA - SARB (ZAR)")
-    balances = {
-        "ABSA - SARB (ZAR)": "R1,200,000,000",
-        "FNB - Reserve (ZAR)": "R890,000,000",
-        "Barclays - London (GBP)": "GBP 240,000,000",
-        "Citi - New York (USD)": "$580,000,000",
-        "ABN AMRO - Amsterdam (EUR)": "EUR 310,000,000",
-        "QNB - Doha (QAR)": "QAR 180,000,000",
-    }
-    balance = balances.get(acct, "$0")
-    return jsonify(
-        {
-            "status": "RECONCILED",
-            "account": acct,
-            "bookBalance": balance,
-            "bankBalance": balance,
-            "discrepancies": "0",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-    )
-
+    return proxy_json("POST", "/api/reconcile", data)
 
 @app.route("/api/v1/treasury/bonds", methods=["POST"])
 def api_bonds():
     data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    trade_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
-    )
-    face = data.get("faceValue", 10000000)
-    price = data.get("price", 100)
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": f"BND-{trade_hash}",
-            "action": data.get("action", "BUY"),
-            "isin": data.get("isin", "ZAG000106990"),
-            "faceValue": f"${face:,.2f}",
-            "price": f"{price}%",
-            "settlementValue": f"${face * price / 100:,.2f}",
-            "settlement": "T+2",
-        }
-    )
-
+    bond_id = data.get("isin") or data.get("bondId") or "ZAG000106990"
+    return proxy_json("POST", f"/api/v1/bond-portal/bonds/{bond_id}/trade", data)
 
 @app.route("/health")
 def health():

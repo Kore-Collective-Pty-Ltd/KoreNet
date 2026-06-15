@@ -1,0 +1,131 @@
+# CSRB reserve allocation: mint KUSD + KUSDv2 to KoreChain main treasury (monetary operator).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: csrb-fund-main-treasury-20260613
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korenet-runbooks
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: fund
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 >/dev/null
+              python - <<'PY'
+              import os
+              from web3 import Web3
+              from eth_account import Account
+
+              rpc = os.environ["KORECHAIN_RPC_URL"]
+              pk = os.environ["ETHEREUM_PRIVATE_KEY"].strip()
+              if not pk.startswith("0x"):
+                  pk = "0x" + pk
+              recipient = Web3.to_checksum_address(os.environ["MAIN_TREASURY_ADDRESS"])
+              kusd = Web3.to_checksum_address("0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1")
+              kusdv2 = Web3.to_checksum_address("0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512")
+              kusd_whole = int(os.environ["KUSD_AMOUNT_WHOLE"])
+              kusdv2_whole = int(os.environ["KUSDV2_AMOUNT_WHOLE"])
+              reason = os.environ.get("MINT_REASON", "CSRB-RESERVE-ALLOCATION-MAIN-TREASURY")
+
+              mint_abi = [{
+                  "inputs": [
+                      {"name": "to", "type": "address"},
+                      {"name": "amount", "type": "uint256"},
+                      {"name": "reason", "type": "string"},
+                  ],
+                  "name": "mint",
+                  "outputs": [],
+                  "stateMutability": "nonpayable",
+                  "type": "function",
+              }]
+              bal_abi = [{
+                  "constant": True,
+                  "inputs": [{"name": "account", "type": "address"}],
+                  "name": "balanceOf",
+                  "outputs": [{"name": "", "type": "uint256"}],
+                  "type": "function",
+              }]
+
+              w3 = Web3(Web3.HTTPProvider(rpc))
+              acct = Account.from_key(pk)
+              print("csrb_signer", acct.address)
+              print("main_treasury", recipient)
+
+              mint_simple_abi = [{
+                  "inputs": [
+                      {"name": "to", "type": "address"},
+                      {"name": "amount", "type": "uint256"},
+                  ],
+                  "name": "mint",
+                  "outputs": [],
+                  "stateMutability": "nonpayable",
+                  "type": "function",
+              }]
+
+              def mint_token(token_addr, symbol, amount_whole, *, required=True, use_reason=True):
+                  amount_raw = amount_whole * 1_000_000
+                  ro = w3.eth.contract(address=token_addr, abi=bal_abi)
+                  before = ro.functions.balanceOf(recipient).call() / 1e6
+                  nonce = w3.eth.get_transaction_count(acct.address)
+                  tx = None
+                  if use_reason:
+                      token = w3.eth.contract(address=token_addr, abi=mint_abi)
+                      tx = token.functions.mint(recipient, amount_raw, f"{reason}-{symbol}").build_transaction({
+                          "from": acct.address,
+                          "nonce": nonce,
+                          "chainId": w3.eth.chain_id,
+                          "gas": 800000,
+                          "gasPrice": w3.eth.gas_price,
+                      })
+                  else:
+                      token = w3.eth.contract(address=token_addr, abi=mint_simple_abi)
+                      tx = token.functions.mint(recipient, amount_raw).build_transaction({
+                          "from": acct.address,
+                          "nonce": nonce,
+                          "chainId": w3.eth.chain_id,
+                          "gas": 800000,
+                          "gasPrice": w3.eth.gas_price,
+                      })
+                  signed = acct.sign_transaction(tx)
+                  tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
+                  receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=180)
+                  after = ro.functions.balanceOf(recipient).call() / 1e6
+                  print(symbol, "before", before, "minted", amount_whole, "after", after, "tx", tx_hash.hex(), "status", receipt.status)
+                  if receipt.status != 1:
+                      if required:
+                          raise SystemExit(f"{symbol} mint reverted")
+                      print(symbol, "WARN mint reverted — continuing")
+                      return False
+                  return True
+
+              # KUSDv2 first — required for ETH bridge legs
+              mint_token(kusdv2, "KUSDV2", kusdv2_whole, required=True, use_reason=True)
+              # Legacy KUSD — best-effort (may lack minter on CSRB signer)
+              mint_token(kusd, "KUSD", kusd_whole, required=False, use_reason=False)
+              print("SUCCESS main_treasury_kusdv2_funded")
+              PY
+          env:
+            - name: KORECHAIN_RPC_URL
+              value: "http://korechain-besu.korenet.svc.cluster.local:8545"
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-monetary-operator
+                  key: private-key
+            - name: MAIN_TREASURY_ADDRESS
+              value: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+            - name: KUSD_AMOUNT_WHOLE
+              value: "2000000"
+            - name: KUSDV2_AMOUNT_WHOLE
+              value: "2000000"
+            - name: MINT_REASON
+              value: "CSRB-RESERVE-WITHDRAWAL-MAIN-TREASURY-POST-500T-ACB-AFRA-KORENET-IFICH"
