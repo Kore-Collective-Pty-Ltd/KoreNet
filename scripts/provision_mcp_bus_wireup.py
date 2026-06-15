@@ -60,6 +60,7 @@ BOND_SB_TOPICS: list[str] = [
     "korenet-gbcc-events",
     "korenet-kors-events",
     "korenet-teams-events",
+    "treasury-events",
     # Error routing (KoreNet doctrine)
     "korenet-payment-errors",
     "korenet-settlement-errors",
@@ -458,5 +459,4 @@ def run() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(run())
+if __name__ == "__main__"
