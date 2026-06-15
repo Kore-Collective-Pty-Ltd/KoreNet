@@ -93,10 +93,26 @@ secretSources:
     - env: TEAMS_WEBHOOK_URL
       secret: teams-webhook-url
       required: false
+      keyVaults: [koreconfigsa, korenet-kv]
       k8sAlias: MSTEAMS_OPS_WEBHOOK
     - env: KORENET_API_BASE
       secret: null
       default: https://api.korenet.cloud
+    - env: SENTINEL_BEARER
+      secret: SENTINEL-BEARER
+      required: false
+      keyVault: koreconfigsa
+      k8sAlias: korenet-secrets/SENTINEL-BEARER
+      purpose: PNR live arm + phase 8 verify (PnrSentinelAuthAttribute)
+    - env: PNR_BEARER_TOKEN
+      secret: SENTINEL-BEARER
+      required: false
+      aliasOf: SENTINEL_BEARER
+    - env: PNR_PREFLIGHT_TOKEN
+      secret: SENTINEL-BEARER
+      required: false
+      k8sAlias: korenet-copilot/pnr-ops-auth/JWT_BEARER
+  pnrLoader: docs/treasury/sovereign-liquidity/scripts/load_pnr_env.ps1
 
 relatedRunbooks:
   - id: RB-PNR-GOLIVE-ARM-20260612
