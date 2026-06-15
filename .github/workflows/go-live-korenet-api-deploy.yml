@@ -1,0 +1,112 @@
+name: Go-Live KoreNet API Deploy
+
+on:
+  push:
+    branches:
+      - cursor/go-live-runbook-source-edits-22f2
+    paths:
+      - 'KoreNet.API/**'
+      - 'Common.Fabric/**'
+      - 'KoreNet.Module/**'
+      - 'Scripts/build-and-rollout-korenet-api-sentinel.ps1'
+      - '.github/workflows/go-live-korenet-api-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: ACR image tag (empty = 12-char git SHA)
+        required: false
+        default: ''
+      cluster_target:
+        description: Target AKS cluster
+        required: false
+        default: akskoreneet
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      skip_build:
+        description: Skip ACR build (rollout existing tag only)
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  IMAGE_REPO: korenet-api
+
+jobs:
+  deploy:
+    name: Build & roll out KoreNet.API
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: tags
+        run: |
+          if [ -n "${{ github.event.inputs.image_tag }}" ]; then
+            TAG="${{ github.event.inputs.image_tag }}"
+          else
+            TAG="$(echo "${GITHUB_SHA}" | cut -c1-12)"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "image=${{ env.REGISTRY }}.azurecr.io/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: ACR build KoreNet.API
+        if: ${{ github.event.inputs.skip_build != 'true' }}
+        run: |
+          az acr build \
+            --registry "${{ env.REGISTRY }}" \
+            --image "${{ env.IMAGE_REPO }}:${{ steps.tags.outputs.tag }}" \
+            --file KoreNet.API/Dockerfile \
+            .
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Roll out KoreNet.API deployments
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+        run: |
+          set -euo pipefail
+          ROLLED=0
+          for NS in default korenet; do
+            for DEP in korenet-api korenet-korenet-api korenet-akskoreneet-korenet-api; do
+              if kubectl get deployment "${DEP}" -n "${NS}" >/dev/null 2>&1; then
+                CONTAINER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
+                echo "Updating ${NS}/${DEP} -> ${IMAGE}"
+                kubectl set image "deployment/${DEP}" "${CONTAINER}=${IMAGE}" -n "${NS}"
+                kubectl rollout status "deployment/${DEP}" -n "${NS}" --timeout=600s
+                ROLLED=$((ROLLED + 1))
+              fi
+            done
+          done
+          if [ "${ROLLED}" -eq 0 ]; then
+            echo "No KoreNet.API deployments found to update"
+            exit 1
+          fi
