@@ -16,6 +16,17 @@ from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
     orchestrate,
     validate,
 )
+from korenet_infrastructure.services.regulatory_ecosystem_service import (
+    certifications_snapshot,
+    depository_snapshot,
+    probe_control_planes,
+    regulatory_dashboard,
+    registrations_snapshot,
+    regulatory_reporting_snapshot,
+    topology_hydration_snapshot,
+    validate_regulatory,
+    validations_snapshot,
+)
 
 sovereign_ecosystem_router = APIRouter(
     prefix="/api/v1/sovereign/ecosystem",
@@ -85,3 +96,70 @@ async def sovereign_ecosystem_deploy(
     correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
 ) -> Dict[str, Any]:
     return deploy(correlation_id=correlation_id)
+
+
+@sovereign_ecosystem_router.get("/regulatory/dashboard")
+async def sovereign_regulatory_dashboard(
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        regulatory_dashboard(correlation_id=correlation_id),
+        operation="REGULATORY_DASHBOARD",
+    )
+
+
+@sovereign_ecosystem_router.post("/regulatory/validate")
+async def sovereign_regulatory_validate(
+    body: EcosystemValidateRequest = Body(default_factory=EcosystemValidateRequest),
+) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_ecosystem_orchestrator import (
+        apply_omega777_envelope,
+    )
+
+    return apply_omega777_envelope(
+        validate_regulatory(correlation_id=body.correlationId, fail_closed=body.failClosed),
+        operation="REGULATORY_VALIDATE",
+    )
+
+
+@sovereign_ecosystem_router.get("/registrations")
+async def sovereign_registrations() -> Dict[str, Any]:
+    return registrations_snapshot()
+
+
+@sovereign_ecosystem_router.get("/depository")
+async def sovereign_depository() -> Dict[str, Any]:
+    return depository_snapshot()
+
+
+@sovereign_ecosystem_router.get("/certifications")
+async def sovereign_certifications() -> Dict[str, Any]:
+    return certifications_snapshot()
+
+
+@sovereign_ecosystem_router.get("/regulatory/reporting")
+async def sovereign_regulatory_reporting() -> Dict[str, Any]:
+    return regulatory_reporting_snapshot()
+
+
+@sovereign_ecosystem_router.get("/validations")
+async def sovereign_validations(
+    correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+) -> Dict[str, Any]:
+    return validations_snapshot(correlation_id=correlation_id)
+
+
+@sovereign_ecosystem_router.get("/topology/hydration-status")
+async def sovereign_topology_hydration() -> Dict[str, Any]:
+    return topology_hydration_snapshot()
+
+
+@sovereign_ecosystem_router.get("/control-planes")
+async def sovereign_control_planes() -> Dict[str, Any]:
+    planes = probe_control_planes()
+    live = sum(1 for p in planes if p.get("healthy"))
+    return {"total": len(planes), "live": live, "controlPlanes": planes}
