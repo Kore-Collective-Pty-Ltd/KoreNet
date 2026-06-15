@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Caching.Distributed;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
@@ -29,7 +30,20 @@ namespace KoreNet.API.Controllers
         private readonly ISentinelIntegrationService? _sentinelIntegration;
         private readonly IFleetSovereignStackOrchestrationService? _fleetOrchestrator;
         private readonly ILiveDependencyHealthService? _liveHealth;
+        private static readonly JsonSerializerOptions SentinelJsonOptions = new(JsonSerializerDefaults.Web)
+        {
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+        };
+
         private static readonly DistributedCacheEntryOptions ModeTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
+
+        private static ContentResult SentinelJson(int statusCode, object payload) =>
+            new()
+            {
+                StatusCode = statusCode,
+                ContentType = "application/json",
+                Content = JsonSerializer.Serialize(payload, SentinelJsonOptions)
+            };
 
         public SentinelApiController(
             ILogger<SentinelApiController> logger,
@@ -194,7 +208,7 @@ namespace KoreNet.API.Controllers
         {
             if (_sentinelMode == null)
             {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                return SentinelJson(StatusCodes.Status503ServiceUnavailable, new
                 {
                     success = false,
                     error = "SENTINEL_MODE_SERVICE_NOT_REGISTERED",
@@ -206,7 +220,7 @@ namespace KoreNet.API.Controllers
             {
                 var report = await _sentinelMode.GetStatusReportAsync(ct);
                 var config = await _sentinelMode.GetModeConfigAsync(ct);
-                return Ok(new
+                return SentinelJson(StatusCodes.Status200OK, new
                 {
                     service = "Sentinel",
                     status = report.IsHealthy ? "operational" : "degraded",
@@ -223,7 +237,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Sentinel status probe failed");
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                return SentinelJson(StatusCodes.Status503ServiceUnavailable, new
                 {
                     success = false,
                     service = "Sentinel",
@@ -237,26 +251,24 @@ namespace KoreNet.API.Controllers
         private static object MapSentinelStatusReport(KoreNet.Sentinel.Models.SentinelStatusReport report) =>
             new
             {
-                report.CurrentMode,
-                report.CurrentPolicyBoundary,
+                currentMode = report.CurrentMode.ToString(),
+                currentPolicyBoundary = report.CurrentPolicyBoundary.ToString(),
                 report.ReportGeneratedAtUtc,
                 report.ActiveAnomalies,
                 report.PendingOpsPacks,
                 report.PendingEvidenceBundles,
                 report.EscalatedCases,
                 report.AwaitingHumanAck,
-                anomaliesByType = report.AnomaliesByType.ToDictionary(
-                    static kv => kv.Key.ToString(),
-                    static kv => kv.Value),
-                anomaliesBySeverity = report.AnomaliesBySeverity.ToDictionary(
-                    static kv => kv.Key.ToString(),
-                    static kv => kv.Value),
-                casesByEscalationTier = report.CasesByEscalationTier,
+                anomaliesByType = (report.AnomaliesByType ?? new Dictionary<KoreNet.Sentinel.Enums.AnomalyType, int>())
+                    .ToDictionary(static kv => kv.Key.ToString(), static kv => kv.Value),
+                anomaliesBySeverity = (report.AnomaliesBySeverity ?? new Dictionary<KoreNet.Sentinel.Enums.AnomalySeverity, int>())
+                    .ToDictionary(static kv => kv.Key.ToString(), static kv => kv.Value),
+                casesByEscalationTier = report.CasesByEscalationTier ?? new Dictionary<int, int>(),
                 report.LastAnomalyDetectedAtUtc,
                 report.LastOpsPackGeneratedAtUtc,
                 report.LastEscalationAtUtc,
                 report.IsHealthy,
-                report.HealthIssues
+                healthIssues = report.HealthIssues ?? new List<string>()
             };
         /// <summary>
         /// Get current Sentinel operational mode.
@@ -266,38 +278,51 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/sentinel/mode")]
         public async Task<IActionResult> GetMode(CancellationToken ct = default)
         {
-            if (_sentinelMode != null)
+            try
             {
-                var config = await _sentinelMode.GetModeConfigAsync(ct);
-                return Ok(new
+                if (_sentinelMode != null)
+                {
+                    var config = await _sentinelMode.GetModeConfigAsync(ct);
+                    return SentinelJson(StatusCodes.Status200OK, new
+                    {
+                        success = true,
+                        mode = config.Mode.ToString(),
+                        policyBoundary = config.PolicyBoundary.ToString(),
+                        autoGenerateOpsPacks = config.AutoGenerateOpsPacks,
+                        autoCaptureEvidence = config.AutoCaptureEvidence,
+                        autoEscalate = config.AutoEscalate,
+                        maxAutoEscalationTier = config.MaxAutoEscalationTier,
+                        humanGateActor = config.HumanGateActor,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                var currentMode = await _cache.GetStringAsync("sentinel:mode", ct)
+                    ?? Environment.GetEnvironmentVariable("SENTINEL_MODE")
+                    ?? "Active";
+                var policyBoundary = await _cache.GetStringAsync("sentinel:policy_boundary", ct)
+                    ?? Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY")
+                    ?? "GeneratePacksOnly";
+
+                return SentinelJson(StatusCodes.Status200OK, new
                 {
                     success = true,
-                    mode = config.Mode.ToString(),
-                    policyBoundary = config.PolicyBoundary.ToString(),
-                    autoGenerateOpsPacks = config.AutoGenerateOpsPacks,
-                    autoCaptureEvidence = config.AutoCaptureEvidence,
-                    autoEscalate = config.AutoEscalate,
-                    maxAutoEscalationTier = config.MaxAutoEscalationTier,
-                    humanGateActor = config.HumanGateActor,
+                    mode = currentMode,
+                    policyBoundary,
+                    source = "cache_or_env_fallback",
                     timestamp = DateTime.UtcNow
                 });
             }
-
-            var currentMode = await _cache.GetStringAsync("sentinel:mode", ct)
-                ?? Environment.GetEnvironmentVariable("SENTINEL_MODE")
-                ?? "Active";
-            var policyBoundary = await _cache.GetStringAsync("sentinel:policy_boundary", ct)
-                ?? Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY")
-                ?? "GeneratePacksOnly";
-
-            return Ok(new
+            catch (Exception ex)
             {
-                success = true,
-                mode = currentMode,
-                policyBoundary,
-                source = "cache_or_env_fallback",
-                timestamp = DateTime.UtcNow
-            });
+                _logger.LogError(ex, "Sentinel mode probe failed");
+                return SentinelJson(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Set Sentinel operational mode.
