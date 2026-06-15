@@ -292,8 +292,14 @@ namespace KoreNet.API.Controllers
             });
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
+<<<<<<< HEAD
         public IActionResult GetCrossIntegrationStatus()
             => Ok(new { service = "TreasuryReservations", sentinel = true, lick = true, uv = true, timestamp = DateTime.UtcNow });
+=======
+        [HttpPost("payment/cross-integration/status")]
+    public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);
+>>>>>>> origin/main
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -330,6 +336,7 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("gfo/execute")]
+<<<<<<< HEAD
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         [HttpPost("cross-integration/sync")]
@@ -338,6 +345,17 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
             => Ok(new { executed = true, workflow = "complete", service = "TreasuryReservations", timestamp = DateTime.UtcNow });
+=======
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+>>>>>>> origin/main
 
         // â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
