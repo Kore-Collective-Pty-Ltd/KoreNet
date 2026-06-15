@@ -1,5 +1,7 @@
 name: Sentinel Fleet Readiness Deploy
 
+# Manual deploy only — no push trigger until go-live stabilizes.
+
 on:
   push:
     branches:
