@@ -14,6 +14,7 @@ using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 
 using KoreNet.API.Filters;
+using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
 
@@ -518,16 +519,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/health")]
         [AllowAnonymous]
-        public async Task<IActionResult> Health(CancellationToken ct = default)
-        {
-            var result = await _readinessService.CheckAsync(ct);
-            if (!result.Healthy)
-            {
-                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
-            }
-
-            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult Health() => LiveHealthResponses.Health(this, "CryptoWithdrawal");
 
         /// <summary>
 
@@ -543,16 +535,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("crypto-withdrawal/readiness")]
         [AllowAnonymous]
-        public async Task<IActionResult> Readiness(CancellationToken ct = default)
-        {
-            var result = await _readinessService.CheckAsync(ct);
-            if (!result.Ready)
-            {
-                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
-            }
-
-            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult Readiness() => LiveHealthResponses.Readiness(this, "CryptoWithdrawal");
 
         /// <summary>
 

@@ -18,6 +18,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Services.KoreChain;
 
 using KoreNet.API.Filters;
+using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
 
@@ -886,16 +887,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public async Task<IActionResult> Health(CancellationToken ct = default)
-        {
-            var result = await _readinessService.CheckAsync(ct);
-            if (!result.Healthy)
-            {
-                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
-            }
-
-            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult Health() => LiveHealthResponses.Health(this, "Blockchain");
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -907,16 +899,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public async Task<IActionResult> Readiness(CancellationToken ct = default)
-        {
-            var result = await _readinessService.CheckAsync(ct);
-            if (!result.Ready)
-            {
-                return StatusCode(503, new { success = false, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, timestamp = DateTime.UtcNow });
-            }
-
-            return Ok(new { success = true, ready = result.Ready, healthy = result.Healthy, checks = result.Checks, service = "Blockchain", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult Readiness() => LiveHealthResponses.Readiness(this, "Blockchain");
 
         /// <summary>
 
