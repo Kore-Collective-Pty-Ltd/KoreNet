@@ -80,12 +80,21 @@ def _emit_fleet_heartbeat(
     api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
     url = f"{api_base}/api/v1/fleet/agents/{AGENT_ID}/heartbeat"
     http_result: dict[str, Any]
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    try:
+        from korenet_infrastructure.runbook.http_auth import auth_headers
+
+        headers.update(auth_headers())
+    except Exception:
+        pass
     try:
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
             method="POST",
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            headers=headers,
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
             http_result = {"status": "OK", "httpStatus": resp.status}
