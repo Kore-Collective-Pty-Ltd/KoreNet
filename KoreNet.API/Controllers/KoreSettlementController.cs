@@ -238,7 +238,46 @@ namespace KoreNet.API.Controllers
         [HttpPost("multi-party")]
         public async Task<IActionResult> MultiPartySettle([FromBody] KSMultiPartyRequest request)
         {
-            return Ok(new { success = true, settlementId = $"KSET-MP-{Guid.NewGuid().ToString()[..8].ToUpper()}", parties = request.PartyCount, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
+            if (request.PartyCount <= 0 && (request.PartyIds == null || request.PartyIds.Length == 0))
+            {
+                return BadRequest(new { success = false, error = "party_count_or_ids_required" });
+            }
+
+            try
+            {
+                var partyIds = request.PartyIds?.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()).ToList()
+                    ?? Enumerable.Range(1, Math.Max(1, request.PartyCount)).Select(i => $"PARTY-{i}").ToList();
+                var now = DateTime.UtcNow;
+                var batchId = $"KSET-MP-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+                var settlements = new List<object>();
+                foreach (var partyId in partyIds)
+                {
+                    var id = Guid.NewGuid();
+                    var settlementRef = $"{batchId}-{partyId}";
+                    var entity = new Fabric.Data.Entities.SettlementTransactionEntity
+                    {
+                        Id = id,
+                        PaymentId = partyId,
+                        Status = "INITIATED",
+                        GlPosted = false,
+                        Amount = 0m,
+                        Currency = "ZAR",
+                        SettlementReference = settlementRef,
+                        CustomerId = partyId,
+                        CreatedAt = now,
+                        Description = "MULTI_PARTY_SETTLEMENT",
+                    };
+                    _dbContext.SettlementTransactions.Add(entity);
+                    settlements.Add(new { settlementId = settlementRef, partyId, status = entity.Status });
+                }
+                await _dbContext.SaveChangesAsync();
+                return Ok(new { success = true, batchId, parties = partyIds.Count, settlements, status = "INITIATED", timestamp = now.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed multi-party settlement");
+                return StatusCode(503, new { success = false, error = "settlement_store_unavailable" });
+            }
         }
         /// <summary>
         /// List Pending.

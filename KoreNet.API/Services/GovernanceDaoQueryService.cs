@@ -1,6 +1,9 @@
 using KoreNet.Governance.Contracts;
 using KoreNet.Governance.Models;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
+using GovernanceSystemState = KoreNet.PreGenesisReadiness.Core.Interfaces.GovernanceSystemState;
+using GlobalAutonomyState = KoreNet.PreGenesisReadiness.Core.Interfaces.GlobalAutonomyState;
+using GenesisSealedState = KoreNet.PreGenesisReadiness.Core.Interfaces.GenesisSealedState;
 
 namespace KoreNet.API.Services;
 
@@ -32,20 +35,39 @@ public sealed class GovernanceDaoQueryService : IGovernanceDaoQueryService
 
     public async Task<object> GetDaoStatusAsync(CancellationToken ct = default)
     {
-        var global = await _governanceStatus.GetGlobalAutonomyStateAsync(ct);
-        var genesis = await _governanceStatus.GetGenesisSealedStateAsync(ct);
-        var sentinel = await _governanceStatus.GetSentinelStateAsync(ct);
-        var gbcc = await _governanceStatus.GetGbccStateAsync(ct);
-        var kors = await _governanceStatus.GetKorsStateAsync(ct);
+        var errors = new List<string>();
+        GlobalAutonomyState? global = null;
+        GenesisSealedState? genesis = null;
+        GovernanceSystemState? sentinel = null;
+        GovernanceSystemState? gbcc = null;
+        GovernanceSystemState? kors = null;
+
+        try { global = await _governanceStatus.GetGlobalAutonomyStateAsync(ct); }
+        catch (Exception ex) { errors.Add($"global:{ex.Message}"); }
+
+        try { genesis = await _governanceStatus.GetGenesisSealedStateAsync(ct); }
+        catch (Exception ex) { errors.Add($"genesis:{ex.Message}"); }
+
+        try { sentinel = await _governanceStatus.GetSentinelStateAsync(ct); }
+        catch (Exception ex) { errors.Add($"sentinel:{ex.Message}"); }
+
+        try { gbcc = await _governanceStatus.GetGbccStateAsync(ct); }
+        catch (Exception ex) { errors.Add($"gbcc:{ex.Message}"); }
+
+        try { kors = await _governanceStatus.GetKorsStateAsync(ct); }
+        catch (Exception ex) { errors.Add($"kors:{ex.Message}"); }
+
+        var active = global?.IsActive == true && errors.Count == 0;
 
         return new
         {
-            success = true,
+            success = errors.Count == 0,
             daoName = "Kore Society Sovereign DAO Cooperative",
-            status = global.IsActive ? "ACTIVE" : "ARMING",
+            status = active ? "ACTIVE" : "ARMING",
+            errors = errors.Count > 0 ? errors : null,
             globalAutonomy = global,
             genesis,
-            controlPlanes = new[] { sentinel, gbcc, kors },
+            controlPlanes = new object?[] { sentinel, gbcc, kors },
             timestamp = DateTime.UtcNow.ToString("O")
         };
     }

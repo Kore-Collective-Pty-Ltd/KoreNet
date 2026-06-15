@@ -84,6 +84,19 @@ namespace KoreNet.API.Controllers
                     ["capabilities"] = string.Join(",", request.Capabilities ?? AgentCapabilities)
                 }, ct);
 
+            try
+            {
+                await SovereignPersistenceHelper.PersistModuleRecordAsync(
+                    _db, agentId, "SOVEREIGN_AGENT", request.AgentName,
+                    new { agentId, agentName = request.AgentName, agentType = request.AgentType, ownerId = request.OwnerId, capabilities = request.Capabilities ?? AgentCapabilities },
+                    "korenet", User.Identity?.Name, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Agent persistence failed for {AgentId}", agentId);
+                return StatusCode(503, new { success = false, error = "agent_store_unavailable", agentId });
+            }
+
             return Ok(new
             {
                 success                = true,

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Helpers;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
@@ -40,25 +41,27 @@ namespace KoreNet.API.Controllers
                     ["entityId"]   = request.EntityId,
                     ["entityType"] = request.EntityType ?? ""
                 }, ct);
-            return Ok(new
+            var overallScore = SentinelOrchestratorResponseHelper.Score(opResult, "overallScore", "riskScore", "score");
+            var riskLevel = SentinelOrchestratorResponseHelper.Text(opResult, "riskLevel", "level") ?? (overallScore >= 0.7 ? "HIGH" : overallScore >= 0.4 ? "MEDIUM" : "LOW");
+            return SentinelOrchestratorResponseHelper.OkFromOperation(opResult, new
             {
                 scoreId,
                 entityId     = request.EntityId,
-                overallScore = 0.08,
-                riskLevel    = "LOW",
+                overallScore,
+                riskLevel,
                 dimensions   = new
                 {
-                    creditRisk        = 0.05,
-                    operationalRisk   = 0.07,
-                    marketRisk        = 0.10,
-                    complianceRisk    = 0.06,
-                    reputationalRisk  = 0.08,
-                    liquidityRisk     = 0.09,
-                    counterpartyRisk  = 0.04
+                    creditRisk        = SentinelOrchestratorResponseHelper.Score(opResult, "creditRisk"),
+                    operationalRisk   = SentinelOrchestratorResponseHelper.Score(opResult, "operationalRisk"),
+                    marketRisk        = SentinelOrchestratorResponseHelper.Score(opResult, "marketRisk"),
+                    complianceRisk    = SentinelOrchestratorResponseHelper.Score(opResult, "complianceRisk"),
+                    reputationalRisk  = SentinelOrchestratorResponseHelper.Score(opResult, "reputationalRisk"),
+                    liquidityRisk     = SentinelOrchestratorResponseHelper.Score(opResult, "liquidityRisk"),
+                    counterpartyRisk  = SentinelOrchestratorResponseHelper.Score(opResult, "counterpartyRisk")
                 },
-                recommendation    = "PROCEED",
+                recommendation    = SentinelOrchestratorResponseHelper.Text(opResult, "recommendation") ?? "PROCEED",
                 requiredActions   = Array.Empty<string>(),
-                modelVersion      = "sentinel-risk-v5",
+                modelVersion      = SentinelOrchestratorResponseHelper.Text(opResult, "modelVersion") ?? "sentinel-risk-v5-live",
                 validUntil        = DateTime.UtcNow.AddMinutes(15),
                 koreOperationId   = opResult.OperationId,
                 sovereignPassport = opResult.Passport,
