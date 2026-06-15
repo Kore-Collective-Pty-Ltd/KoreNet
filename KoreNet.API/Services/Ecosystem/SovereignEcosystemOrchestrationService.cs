@@ -11,6 +11,8 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
     private readonly IEcosystemApexOrchestrationService _ecosystem;
     private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
     private readonly IVaultEcosystemOrchestrationService _vaultEcosystem;
+    private readonly IEcosystemBpmWorkflowAdapter _bpm;
+    private readonly IEcosystemWorkflowPhaseHandler _phaseHandler;
     private readonly LifeLadderProbeService _lifeLadder;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
@@ -23,6 +25,8 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         IEcosystemApexOrchestrationService ecosystem,
         IFleetSovereignStackOrchestrationService fleetSovereign,
         IVaultEcosystemOrchestrationService vaultEcosystem,
+        IEcosystemBpmWorkflowAdapter bpm,
+        IEcosystemWorkflowPhaseHandler phaseHandler,
         LifeLadderProbeService lifeLadder,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
@@ -32,6 +36,8 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         _ecosystem = ecosystem;
         _fleetSovereign = fleetSovereign;
         _vaultEcosystem = vaultEcosystem;
+        _bpm = bpm;
+        _phaseHandler = phaseHandler;
         _lifeLadder = lifeLadder;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
@@ -122,6 +128,9 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         CancellationToken ct = default)
     {
         var cid = ResolveCorrelationId(correlationId);
+        var resolvedTargets = targets ?? LoadRegistry().CrossIntegrationTargets;
+        var bpm = await _bpm.StartCrossIntegrationWorkflowAsync("sovereign-ecosystem", cid, resolvedTargets, ct);
+
         var ecosystemResult = await _ecosystem.ExecuteCrossIntegrationAsync(new EcosystemCrossIntegrateRequest
         {
             CorrelationId = cid,
@@ -139,9 +148,18 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         {
             success = ecosystemResult.Success && fleetResult.Success,
             correlationId = cid,
-            targets = targets ?? LoadRegistry().CrossIntegrationTargets,
+            targets = resolvedTargets,
             ecosystem = ecosystemResult,
             fleet = fleetResult,
+            bpm = new
+            {
+                bpm.Started,
+                bpm.WorkflowId,
+                bpm.WorkflowType,
+                bpm.Phases,
+                bpm.GodModeScan,
+                bpm.Error,
+            },
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "CROSS_INTEGRATE");
     }
@@ -152,7 +170,32 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         CancellationToken ct = default)
     {
         var cid = ResolveCorrelationId(correlationId);
-        var result = await _fleetSovereign.OrchestrateAsync(new FleetSovereignStackRequest
+        var reg = LoadRegistry();
+        var phaseList = (phases ?? reg.OrchestrationPhases).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+        if (phaseList.Count == 0)
+            phaseList = EcosystemBpmWorkflowAdapter.NormalizePhases(Array.Empty<string>()).ToList();
+
+        var bpm = await _bpm.StartOrchestrationWorkflowAsync("sovereign-ecosystem", cid, phaseList, ct);
+        var phaseResults = new Dictionary<string, object>();
+
+        foreach (var phase in phaseList)
+        {
+            var normalized = phase.Trim().ToUpperInvariant();
+            object stepResult = normalized switch
+            {
+                "ENHANCE" => await EnhanceAsync(cid, ct),
+                "VALIDATE" => await ValidateAsync(cid, failClosed: true, ct),
+                "REGULATORY_VALIDATE" => await ValidateRegulatoryAsync(cid, failClosed: true, ct),
+                "LIFE_GATE" => await ValidateLifeLadderAsync(cid, failClosed: true, allowAmber: false, ct),
+                "LIFE_LADDER" => await GetLifeLadderAsync(cid, sealEvidence: false, ct),
+                "APPLY_PARALLEL" => await ApplyParallelAsync(cid, parallel: 40, repeat: 5, ct),
+                _ => await _phaseHandler.ExecutePhaseAsync(normalized, "sovereign-ecosystem", cid, ct),
+            };
+            phaseResults[normalized] = stepResult;
+        }
+
+        var allOk = phaseResults.Values.All(v => ExtractStepSuccess(v));
+        var fleetResult = await _fleetSovereign.OrchestrateAsync(new FleetSovereignStackRequest
         {
             CorrelationId = cid,
             EntityId = "sovereign-ecosystem",
@@ -161,23 +204,36 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
 
         return OmegaEnvelope(new
         {
-            success = result.Success,
+            success = allOk && fleetResult.Success,
             correlationId = cid,
-            phases = phases ?? LoadRegistry().OrchestrationPhases,
-            monitor = result.Monitor,
-            details = result.Details,
+            phases = phaseList,
+            phasesExecuted = phaseResults,
+            fleet = fleetResult,
+            bpm = new
+            {
+                bpm.Started,
+                bpm.WorkflowId,
+                bpm.WorkflowType,
+                bpm.Phases,
+                bpm.GodModeScan,
+                bpm.Error,
+            },
+            orchestrationId = $"SEO-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "ORCHESTRATE");
     }
 
     public async Task<object> MonitorAsync(string? correlationId, CancellationToken ct = default)
     {
+        var cid = ResolveCorrelationId(correlationId);
         var monitor = await _fleetSovereign.MonitorAsync(new FleetSovereignStackRequest
         {
-            CorrelationId = correlationId,
+            CorrelationId = cid,
             IncludeControlPlanes = true,
             FailClosed = true,
         }, ct);
+
+        var bpm = await _bpm.AttachMonitoringAsync(cid, workflowId: null, ct);
 
         return OmegaEnvelope(new
         {
@@ -186,6 +242,7 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
             overallStatus = monitor.OverallStatus,
             failClosed = monitor.FailClosed,
             monitor,
+            bpm,
             timestamp = DateTime.UtcNow.ToString("O"),
         }, "MONITOR");
     }
@@ -487,6 +544,30 @@ public sealed class SovereignEcosystemOrchestrationService : ISovereignEcosystem
         string.IsNullOrWhiteSpace(correlationId)
             ? $"SOV-ECO-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
             : correlationId;
+
+    private static bool ExtractStepSuccess(object value)
+    {
+        if (value is EcosystemPhaseResult phase)
+            return phase.Success;
+        if (value is System.Collections.IDictionary dict)
+        {
+            if (dict.Contains("success"))
+                return Convert.ToBoolean(dict["success"]);
+            if (dict.Contains("valid"))
+                return Convert.ToBoolean(dict["valid"]);
+        }
+
+        var payloadProp = value.GetType().GetProperty("payload");
+        if (payloadProp?.GetValue(value) is System.Collections.IDictionary nested)
+        {
+            if (nested.Contains("success"))
+                return Convert.ToBoolean(nested["success"]);
+            if (nested.Contains("valid"))
+                return Convert.ToBoolean(nested["valid"]);
+        }
+
+        return true;
+    }
 
     private static object OmegaEnvelope(object payload, string operation) => new
     {

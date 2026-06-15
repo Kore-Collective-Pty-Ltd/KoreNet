@@ -1,5 +1,6 @@
 using System.Text.Json;
 using global::Common.Fabric.Services;
+using KoreNet.API.Services.Ecosystem;
 using KoreNet.API.Services.Fleet;
 using Microsoft.AspNetCore.Hosting;
 using YamlDotNet.Serialization;
@@ -13,6 +14,8 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
     private static readonly string[] CryptoVaultIds = BuildCryptoVaultIds();
 
     private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
+    private readonly IEcosystemBpmWorkflowAdapter _bpm;
+    private readonly IEcosystemWorkflowPhaseHandler _phaseHandler;
     private readonly IUniversalLickService _lickService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
@@ -23,6 +26,8 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
 
     public VaultEcosystemOrchestrationService(
         IFleetSovereignStackOrchestrationService fleetSovereign,
+        IEcosystemBpmWorkflowAdapter bpm,
+        IEcosystemWorkflowPhaseHandler phaseHandler,
         IUniversalLickService lickService,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
@@ -30,6 +35,8 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         ILogger<VaultEcosystemOrchestrationService> logger)
     {
         _fleetSovereign = fleetSovereign;
+        _bpm = bpm;
+        _phaseHandler = phaseHandler;
         _lickService = lickService;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
@@ -131,9 +138,13 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         IReadOnlyList<string>? targets,
         CancellationToken ct = default)
     {
+        var cid = ResolveCorrelationId(correlationId);
+        var resolvedTargets = targets ?? LoadRegistry().CrossIntegrationTargets;
+        var bpm = await _bpm.StartCrossIntegrationWorkflowAsync("vault-ecosystem", cid, resolvedTargets, ct);
+
         var result = await _fleetSovereign.CrossIntegrateAsync(new FleetSovereignStackRequest
         {
-            CorrelationId = correlationId,
+            CorrelationId = cid,
             EntityId = "vault-ecosystem",
             IncludeOmegaOrchestration = true,
         }, ct);
@@ -142,12 +153,21 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         {
             success = result.Success,
             correlationId = result.CorrelationId,
-            targets = targets ?? LoadRegistry().CrossIntegrationTargets,
+            targets = resolvedTargets,
             operation = "vault-ecosystem-cross-integrate",
             targetsProcessed = result.TargetsProcessed,
             targetsSucceeded = result.TargetsSucceeded,
             monitor = result.Monitor,
             details = result.Details,
+            bpm = new
+            {
+                bpm.Started,
+                bpm.WorkflowId,
+                bpm.WorkflowType,
+                bpm.Phases,
+                bpm.Error,
+            },
+            sovereignModifiers = SovereignModifierEnvelope(),
             timestamp = DateTime.UtcNow.ToString("O"),
         };
     }
@@ -158,34 +178,58 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         IReadOnlyList<string>? vaultIds,
         CancellationToken ct = default)
     {
+        var cid = ResolveCorrelationId(correlationId);
+        var phaseList = (phases ?? new[] { "VALIDATE", "CROSS_INTEGRATE", "ORCHESTRATE", "MONITOR" }).ToList();
+        var bpm = await _bpm.StartOrchestrationWorkflowAsync("vault-ecosystem", cid, phaseList, ct);
+
+        var phaseResults = new Dictionary<string, object>();
+        foreach (var phase in phaseList)
+        {
+            phaseResults[phase] = await _phaseHandler.ExecutePhaseAsync(
+                phase, "vault-ecosystem", cid, ct);
+        }
+
         var result = await _fleetSovereign.OrchestrateAsync(new FleetSovereignStackRequest
         {
-            CorrelationId = correlationId,
+            CorrelationId = cid,
             EntityId = "vault-ecosystem",
             IncludeOmegaOrchestration = true,
         }, ct);
 
         return new
         {
-            success = result.Success,
+            success = result.Success && phaseResults.Values.OfType<EcosystemPhaseResult>().All(p => p.Success),
             correlationId = result.CorrelationId,
-            phases = phases ?? new[] { "VALIDATE", "CROSS_INTEGRATE", "ORCHESTRATE", "MONITOR" },
+            phases = phaseList,
+            phasesExecuted = phaseResults,
             vaultIds = vaultIds ?? FlattenVaultIds(await GetInventoryAsync(ct)),
             operation = "vault-ecosystem-orchestrate",
             monitor = result.Monitor,
             details = result.Details,
+            bpm = new
+            {
+                bpm.Started,
+                bpm.WorkflowId,
+                bpm.WorkflowType,
+                bpm.Phases,
+                bpm.Error,
+            },
+            sovereignModifiers = SovereignModifierEnvelope(),
             timestamp = DateTime.UtcNow.ToString("O"),
         };
     }
 
     public async Task<object> MonitorAsync(string? correlationId, CancellationToken ct = default)
     {
+        var cid = ResolveCorrelationId(correlationId);
         var monitor = await _fleetSovereign.MonitorAsync(new FleetSovereignStackRequest
         {
-            CorrelationId = correlationId,
+            CorrelationId = cid,
             IncludeControlPlanes = true,
             FailClosed = true,
         }, ct);
+
+        var bpm = await _bpm.AttachMonitoringAsync(cid, workflowId: null, ct);
 
         return new
         {
@@ -197,6 +241,8 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
             heartbeatSeenAgents = monitor.HeartbeatSeenAgents,
             controlPlanes = monitor.ControlPlanes,
             ecosystem = monitor.Ecosystem,
+            bpm,
+            sovereignModifiers = SovereignModifierEnvelope(),
             timestamp = monitor.Timestamp,
         };
     }
@@ -236,8 +282,11 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
         string documentType,
         CancellationToken ct = default)
     {
+        var cid = ResolveCorrelationId(null);
         var payload = $"{vaultId}|{paymentId}|{uetr}|{documentType}|777";
         var lick = await _lickService.GenerateLickSignatureAsync(payload, "vault-ecosystem-seal", ct);
+        var treasuryBpm = await _bpm.StartTreasuryReleaseWorkflowAsync(vaultId, paymentId, uetr, cid, ct);
+
         return new
         {
             success = true,
@@ -247,9 +296,27 @@ public sealed class VaultEcosystemOrchestrationService : IVaultEcosystemOrchestr
             documentType,
             lickSeal = lick.Signature,
             lickTimestamp = lick.Timestamp,
+            treasuryWorkflow = new
+            {
+                treasuryBpm.Started,
+                treasuryBpm.WorkflowId,
+                treasuryBpm.WorkflowType,
+                treasuryBpm.Phases,
+                treasuryBpm.Error,
+            },
+            sovereignModifiers = SovereignModifierEnvelope(),
             anchoredAt = DateTime.UtcNow.ToString("O"),
         };
     }
+
+    private static object SovereignModifierEnvelope() => new
+    {
+        omega777 = new { version = "7.7.7", gfoCode = "777", sovereignMode = "ETERNAL_GODMODE" },
+        omegaUltra = "PNR_ARMED_MAD_FILTERED",
+        supremeSatoshi = "BTC_TREASURY_ANCHORED",
+        eternalLife = "IMMUTABLE_LIFE_CHAIN",
+        eternalGenesis = "GENESIS_ORCHESTRATION",
+    };
 
     private async Task<List<HealthProbeResult>> ProbeConfiguredHealthAsync(CancellationToken ct)
     {

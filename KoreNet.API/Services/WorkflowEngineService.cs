@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
+using KoreNet.API.Services.Ecosystem;
 using Prometheus;
 using System;
 using System.Collections.Generic;
@@ -42,6 +43,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IDistributedCache _cache;
+        private readonly IEcosystemWorkflowPhaseHandler? _ecosystemPhaseHandler;
 
         private static readonly DistributedCacheEntryOptions WorkflowTtl =
             new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
@@ -72,13 +74,15 @@ namespace KoreNet.API.Services
             IMessageBus messageBus,
             IAuditTrail auditTrail,
             INotificationOrchestrationService notificationService,
-            IDistributedCache cache)
+            IDistributedCache cache,
+            IEcosystemWorkflowPhaseHandler? ecosystemPhaseHandler = null)
         {
             _logger = logger;
             _messageBus = messageBus;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
             _cache = cache;
+            _ecosystemPhaseHandler = ecosystemPhaseHandler;
         }
 
         private async Task<WorkflowEngineExecution?> GetExecutionAsync(string workflowId)
@@ -334,6 +338,45 @@ namespace KoreNet.API.Services
                 case "AUDIT":
                 {
                     await _auditTrail.LogAsync($"Workflow:Step:{step.StepName}", stepContext);
+                    break;
+                }
+
+                case "ECOSYSTEM_PHASE":
+                {
+                    if (_ecosystemPhaseHandler == null)
+                    {
+                        await _auditTrail.LogAsync("Workflow:Step:EcosystemPhaseSkipped", stepContext);
+                        break;
+                    }
+
+                    var phase = step.Parameters?.TryGetValue("phase", out var ph) == true
+                        ? ph?.ToString() ?? step.StepName
+                        : step.StepName;
+                    var ecosystemId = step.Parameters?.TryGetValue("ecosystemId", out var eid) == true
+                        ? eid?.ToString() ?? "sovereign-ecosystem"
+                        : "sovereign-ecosystem";
+                    var correlationId = step.Parameters?.TryGetValue("correlationId", out var cid) == true
+                        ? cid?.ToString() ?? workflowId
+                        : workflowId;
+
+                    var phaseResult = await _ecosystemPhaseHandler.ExecutePhaseAsync(
+                        phase ?? step.StepName,
+                        ecosystemId,
+                        correlationId);
+
+                    execution.Context ??= new Dictionary<string, object>();
+                    execution.Context[$"phase:{phase}"] = phaseResult;
+
+                    if (!phaseResult.Success && step.ContinueOnError != true)
+                        throw new InvalidOperationException(
+                            $"Ecosystem phase {phase} failed: {phaseResult.Error ?? "unknown"}");
+
+                    await _auditTrail.LogAsync($"Workflow:Step:EcosystemPhase:{phase}", new
+                    {
+                        stepContext,
+                        phaseResult.Success,
+                        phaseResult.Error,
+                    });
                     break;
                 }
 
