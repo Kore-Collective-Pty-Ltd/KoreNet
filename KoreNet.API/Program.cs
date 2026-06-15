@@ -217,6 +217,33 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
     return false;
 }
 
+static bool IsUnifiedGatewayHealthProbe(HttpContext context)
+{
+    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+    {
+        return false;
+    }
+
+    var path = context.Request.Path.Value ?? string.Empty;
+    if (!path.EndsWith("/health", StringComparison.OrdinalIgnoreCase)
+        && !path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase))
+    {
+        return false;
+    }
+
+    return path.StartsWith("/api/bank-documentation", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/bankconnector", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/bank-docs", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/open-banking", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
+}
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -2840,6 +2867,14 @@ app.Use(async (context, next) =>
 
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
+        // Deploy/ingress health gates must be served by dotnet-primary stubs — never forwarded
+        // to FastAPI (upstream 5xx produced empty HTTP 500 on api.korenet.cloud probes).
+        if (IsUnifiedGatewayHealthProbe(context))
+        {
+            await next();
+            return;
+        }
+
         if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
         {
             return;
@@ -2849,7 +2884,8 @@ app.Use(async (context, next) =>
         return;
     }
 
-    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    if (!IsUnifiedGatewayHealthProbe(context)
+        && await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
     }
@@ -3372,6 +3408,7 @@ app.UseWhen(
                !IsPublicAuthPath(context) &&
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
+               !IsUnifiedGatewayHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
