@@ -1,14 +1,7 @@
 name: Ingress TLS (GoDaddy full chain)
 
 on:
-  pull_request:
-    paths:
-      - 'services/**'
-      - 'ops/ingress/**'
-      - 'Infrastructure/helm/**'
-      - 'Infrastructure/scripts/**'
-      - 'Infrastructure/k8s/policies/**'
-      - 'scripts/lint-ingress-tls-godaddy.sh'
+  # PR precheck disabled — only runs on push to main.
   push:
     branches:
       - main

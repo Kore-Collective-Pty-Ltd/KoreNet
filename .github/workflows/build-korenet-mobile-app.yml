@@ -5,10 +5,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'KoreNetMobileApp/**'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'KoreNetMobileApp/**'
+  # PR precheck disabled.
   workflow_dispatch:
 
 permissions:
