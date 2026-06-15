@@ -63,7 +63,6 @@ using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -1136,6 +1135,8 @@ builder.Services.AddScoped<KoreNet.API.Services.Vault.IVaultEcosystemOrchestrati
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.LifeLadderProbeService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrchestrationService,
     KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemBpmWorkflowAdapter,
+    KoreNet.API.Services.Ecosystem.EcosystemBpmWorkflowAdapter>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PAYMENT FINALITY — Nostro reconciliation, GL balance, subledger balance,
