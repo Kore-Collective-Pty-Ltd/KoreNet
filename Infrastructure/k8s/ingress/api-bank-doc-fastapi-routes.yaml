@@ -30,6 +30,13 @@ spec:
     - host: api.korenet.cloud
       http:
         paths:
+          - path: /api/open-banking/health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
           - path: /api/onboard
             pathType: Prefix
             backend:
