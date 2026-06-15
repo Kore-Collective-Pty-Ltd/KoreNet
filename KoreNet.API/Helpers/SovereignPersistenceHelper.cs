@@ -143,6 +143,120 @@ namespace KoreNet.API.Helpers
             AddAuditEvent(db, "CRM_CONTACT_UPSERT", contactId, "CRM_CONTACT", "UPSERT", fields, actor);
             await db.SaveChangesAsync(ct);
         }
+
+        public static List<object> DefaultPipelineStages() =>
+            new()
+            {
+                new { id = "stage-lead-default", name = "Lead", position = 1, stage_type = "OPEN", pipeline_name = "DEFAULT" },
+                new { id = "stage-qualified-default", name = "Qualified", position = 2, stage_type = "OPEN", pipeline_name = "DEFAULT" },
+                new { id = "stage-proposal-default", name = "Proposal", position = 3, stage_type = "OPEN", pipeline_name = "DEFAULT" },
+                new { id = "stage-negotiation-default", name = "Negotiation", position = 4, stage_type = "OPEN", pipeline_name = "DEFAULT" },
+                new { id = "stage-won-default", name = "Closed Won", position = 5, stage_type = "WON", pipeline_name = "DEFAULT" },
+                new { id = "stage-lost-default", name = "Closed Lost", position = 6, stage_type = "LOST", pipeline_name = "DEFAULT" },
+                new { id = "stage-onboarding-banking", name = "Onboarding", position = 1, stage_type = "OPEN", pipeline_name = "BANKING" },
+                new { id = "stage-kyc-banking", name = "KYC Review", position = 2, stage_type = "OPEN", pipeline_name = "BANKING" },
+                new { id = "stage-credit-banking", name = "Credit Assessment", position = 3, stage_type = "OPEN", pipeline_name = "BANKING" },
+                new { id = "stage-approved-banking", name = "Approved", position = 4, stage_type = "WON", pipeline_name = "BANKING" },
+                new { id = "stage-declined-banking", name = "Declined", position = 5, stage_type = "LOST", pipeline_name = "BANKING" },
+            };
+
+        public static async Task<JsonElement?> GetModuleConfigurationAsync(
+            FabricDbContext db,
+            string moduleId,
+            CancellationToken ct = default)
+        {
+            var row = await db.ModuleRegistrations.AsNoTracking()
+                .FirstOrDefaultAsync(m => m.ModuleId == moduleId, ct);
+            if (row == null || string.IsNullOrWhiteSpace(row.Configuration))
+                return null;
+
+            using var doc = JsonDocument.Parse(row.Configuration);
+            return doc.RootElement.Clone();
+        }
+
+        public static async Task<List<JsonElement>> ListModuleConfigurationsAsync(
+            FabricDbContext db,
+            string moduleType,
+            int limit,
+            int offset,
+            CancellationToken ct = default)
+        {
+            var take = Math.Clamp(limit, 1, 500);
+            var skip = Math.Max(0, offset);
+            var rows = await db.ModuleRegistrations.AsNoTracking()
+                .Where(m => m.ModuleType == moduleType)
+                .OrderByDescending(m => m.UpdatedAt)
+                .Skip(skip)
+                .Take(take)
+                .Select(m => m.Configuration)
+                .ToListAsync(ct);
+
+            var configs = new List<JsonElement>(rows.Count);
+            foreach (var json in rows)
+            {
+                if (string.IsNullOrWhiteSpace(json))
+                    continue;
+                using var doc = JsonDocument.Parse(json);
+                configs.Add(doc.RootElement.Clone());
+            }
+
+            return configs;
+        }
+
+        public static Task<int> CountModuleRecordsAsync(
+            FabricDbContext db,
+            string moduleType,
+            CancellationToken ct = default) =>
+            db.ModuleRegistrations.AsNoTracking()
+                .CountAsync(m => m.ModuleType == moduleType, ct);
+
+        public static async Task<JsonElement?> FindModuleByRecordIdAsync(
+            FabricDbContext db,
+            string moduleType,
+            string recordId,
+            CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(recordId))
+                return null;
+
+            var direct = await db.ModuleRegistrations.AsNoTracking()
+                .FirstOrDefaultAsync(m => m.ModuleType == moduleType && m.ModuleId == recordId, ct);
+            if (direct != null && !string.IsNullOrWhiteSpace(direct.Configuration))
+            {
+                using var directDoc = JsonDocument.Parse(direct.Configuration);
+                return directDoc.RootElement.Clone();
+            }
+
+            var rows = await db.ModuleRegistrations.AsNoTracking()
+                .Where(m => m.ModuleType == moduleType)
+                .Select(m => m.Configuration)
+                .ToListAsync(ct);
+
+            foreach (var json in rows)
+            {
+                if (string.IsNullOrWhiteSpace(json))
+                    continue;
+
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (MatchesRecordId(root, recordId))
+                    return root.Clone();
+            }
+
+            return null;
+        }
+
+        private static bool MatchesRecordId(JsonElement root, string recordId)
+        {
+            foreach (var key in new[] { "id", "deal_ref", "essl_ref" })
+            {
+                if (root.TryGetProperty(key, out var value) &&
+                    string.Equals(value.GetString(), recordId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
     }
 
     public record CrmContactFields(
