@@ -22,6 +22,13 @@ public interface IEcosystemBpmWorkflowAdapter
         string correlationId,
         string? workflowId,
         CancellationToken ct = default);
+
+    Task<BpmWorkflowStartResult> StartTreasuryReleaseWorkflowAsync(
+        string vaultId,
+        string paymentId,
+        string uetr,
+        string correlationId,
+        CancellationToken ct = default);
 }
 
 public sealed class BpmWorkflowStartResult
