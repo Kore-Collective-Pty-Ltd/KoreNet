@@ -116,6 +116,11 @@ def _http_json(
 ) -> tuple[int, dict[str, Any] | None, str]:
     data = None
     req_headers = {"Accept": "application/json", "Content-Type": "application/json"}
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from korenet_infrastructure.runbook.http_auth import auth_headers
+
+    req_headers.update(auth_headers())
     if headers:
         req_headers.update(headers)
     if body is not None:
@@ -546,6 +551,11 @@ def execute_production_deploy(
         hmac_key=hmac_key,
     )
 
+    # Phase 4.5: reconstruct treasury quorum scaffold before PNR arming
+    quorum_mod = _load_module("reconstruct_quorum", SCRIPTS / "reconstruct_quorum.py")
+    wire_ceremony = _parse_bool(os.environ.get("KORENET_WIRE_QUORUM_CEREMONY"), True)
+    phases["phase4_5"] = quorum_mod.reconstruct_quorum(wire_ceremony=wire_ceremony)
+
     # Phase 5: PNR GO-LIVE arming (before spendable liquidity ops)
     pnr_mod = _load_module("pnr_arming", SCRIPTS / "pnr_arming.py")
     arm_pnr_live = execute and _parse_bool(
@@ -669,6 +679,11 @@ def main() -> int:
     parser.add_argument("--publish-manifest", action="store_true", default=True)
     parser.add_argument("--no-publish-manifest", action="store_true")
     parser.add_argument("--skip-alie-live", action="store_true")
+    parser.add_argument(
+        "--arm-pnr-live",
+        action="store_true",
+        help="Live POST /api/v1/pnr/go-live/arm (requires SENTINEL_BEARER via load_pnr_env.ps1)",
+    )
     parser.add_argument("--korechain", type=Path, default=DEFAULT_KORECHAIN)
     parser.add_argument("--lockmint", type=Path, default=DEFAULT_LOCKMINT)
     parser.add_argument("--korebtc", type=Path, default=DEFAULT_KOREBTC)
@@ -711,6 +726,9 @@ def main() -> int:
         params.get("skipAlieLive", params.get("skip_alie_live")),
         False,
     )
+
+    if args.arm_pnr_live:
+        os.environ["KORENET_ARM_PNR_LIVE"] = "true"
 
     try:
         result = execute_production_deploy(
