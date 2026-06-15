@@ -79,30 +79,30 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/vault-ecosystem
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/sa-topology
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/certification
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/zero-trust
             pathType: Prefix
             backend:
