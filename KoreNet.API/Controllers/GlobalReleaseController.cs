@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Security.Cryptography;
+using System.Text.Json;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
@@ -360,10 +361,16 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[{Service}] GFO Execute", "GlobalRelease");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "GlobalRelease", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "GlobalRelease", timestamp = DateTime.UtcNow });
+            var payload = ToJsonObject(request);
+            var result = await _orchestrator.ExecuteGlobalForceReleaseAsync(
+                new GlobalForceReleaseRequest
+                {
+                    TargetVaultIds = ReadStringList(payload, "targetVaultIds")
+                        ?? new List<string> { "VAULT-TREASURY-001-KORE" },
+                    RequestedBy = ReadString(payload, "requestedBy") ?? "API_REQUEST"
+                },
+                ct);
+            return Ok(result);
         }
         /// <summary>
         /// Cross Integration Sync.
@@ -375,9 +382,20 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalRelease", timestamp = DateTime.UtcNow });
+            var payload = ToJsonObject(request);
+            var result = await _orchestrator.ExecuteLedgerSyncMergeAsync(
+                new LedgerSyncMergeRequest
+                {
+                    OperationId = ReadString(payload, "operationId") ?? $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    IncludeAllLedgers = ReadBool(payload, "includeAllLedgers") ?? true,
+                    MergeMode = ReadString(payload, "mergeMode") ?? "COMPREHENSIVE",
+                    BroadcastAfterMerge = ReadBool(payload, "broadcastAfterMerge") ?? true,
+                    AnchorToBlockchain = ReadBool(payload, "anchorToBlockchain") ?? true
+                },
+                ct);
+            return Ok(result);
         }
         /// <summary>
         /// Orchestrator Execute.
@@ -389,9 +407,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalRelease", timestamp = DateTime.UtcNow });
+            var payload = ToJsonObject(request);
+            var result = await _orchestrator.ExecuteGlobalForcedReleaseForAllPaymentsAsync(
+                new GlobalForcedReleaseForAllPaymentsRequest
+                {
+                    RequestedBy = ReadString(payload, "requestedBy") ?? "API_REQUEST",
+                    TargetPaymentIds = ReadStringList(payload, "targetPaymentIds"),
+                    TargetVaultIds = ReadStringList(payload, "targetVaultIds"),
+                    EscrowIds = ReadStringList(payload, "escrowIds"),
+                    ForceReleaseAll = ReadBool(payload, "forceReleaseAll") ?? true,
+                    ForceEscrowRelease = ReadBool(payload, "forceEscrowRelease") ?? false,
+                    BypassEscrowConditions = ReadBool(payload, "bypassEscrowConditions") ?? false
+                },
+                ct);
+            return Ok(result);
         }
         /// <summary>
         /// Readiness.
@@ -429,6 +460,88 @@ namespace KoreNet.API.Controllers
                 averageLatencyMs = 0,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
+        }
+
+        private static Dictionary<string, JsonElement> ToJsonObject(object request)
+        {
+            if (request is JsonElement json && json.ValueKind == JsonValueKind.Object)
+            {
+                var existing = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in json.EnumerateObject())
+                {
+                    existing[p.Name] = p.Value;
+                }
+
+                return existing;
+            }
+
+            var serialized = JsonSerializer.Serialize(request ?? new { });
+            using var doc = JsonDocument.Parse(serialized);
+            var dict = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var p in doc.RootElement.EnumerateObject())
+                {
+                    dict[p.Name] = p.Value.Clone();
+                }
+            }
+
+            return dict;
+        }
+
+        private static string? ReadString(Dictionary<string, JsonElement> payload, string key)
+        {
+            if (!payload.TryGetValue(key, out var value))
+            {
+                return null;
+            }
+
+            return value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+        }
+
+        private static bool? ReadBool(Dictionary<string, JsonElement> payload, string key)
+        {
+            if (!payload.TryGetValue(key, out var value))
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.True)
+            {
+                return true;
+            }
+
+            if (value.ValueKind == JsonValueKind.False)
+            {
+                return false;
+            }
+
+            return bool.TryParse(value.ToString(), out var parsed) ? parsed : null;
+        }
+
+        private static List<string>? ReadStringList(Dictionary<string, JsonElement> payload, string key)
+        {
+            if (!payload.TryGetValue(key, out var value) || value.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            var results = new List<string>();
+            foreach (var item in value.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
+                var parsed = item.GetString();
+                if (!string.IsNullOrWhiteSpace(parsed))
+                {
+                    results.Add(parsed);
+                }
+            }
+
+            return results.Count == 0 ? null : results;
         }
 
 }

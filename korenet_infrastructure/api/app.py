@@ -136,22 +136,54 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
 ]
 
 
+_EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
+# Synthetic parent package for the file-path-loaded external router modules.
+# Without it, intra-package relative imports inside those modules (e.g.
+# transaction_endpoints' ``from .pipeline_endpoints import ...``) raise
+# "attempted relative import with no known parent package" and the whole
+# router silently fails to mount.
+_EXTERNAL_FASTAPI_PACKAGE = "korenet_external_fastapi"
+
+
+def _ensure_external_fastapi_package() -> None:
+    """Register a synthetic package so external modules can use relative imports."""
+    import sys
+    import types
+
+    if sys.modules.get(_EXTERNAL_FASTAPI_PACKAGE) is not None:
+        return
+    package = types.ModuleType(_EXTERNAL_FASTAPI_PACKAGE)
+    package.__path__ = [str(_EXTERNAL_FASTAPI_DIR)]  # type: ignore[attr-defined]
+    package.__package__ = _EXTERNAL_FASTAPI_PACKAGE
+    sys.modules[_EXTERNAL_FASTAPI_PACKAGE] = package
+
+
 def _load_external_fastapi_router(module_name: str):
-    module_path = (
-        Path(__file__).resolve().parents[2] / "api" / "fastapi" / f"{module_name}.py"
-    )
+    import sys
+
+    module_path = _EXTERNAL_FASTAPI_DIR / f"{module_name}.py"
     if not module_path.exists():
         logger.warning("External FastAPI router module missing: %s", module_path)
         return None
 
+    qualified_name = f"{_EXTERNAL_FASTAPI_PACKAGE}.{module_name}"
     try:
+        _ensure_external_fastapi_package()
         spec = importlib.util.spec_from_file_location(
-            f"korenet_external_fastapi_{module_name}", module_path
+            qualified_name,
+            module_path,
+            submodule_search_locations=[str(_EXTERNAL_FASTAPI_DIR)],
         )
         if spec is None or spec.loader is None:
             raise ImportError(f"Unable to load spec for {module_name}")
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Register before executing so intra-package relative imports resolve.
+        sys.modules[qualified_name] = module
+        try:
+            spec.loader.exec_module(module)
+        except Exception:
+            sys.modules.pop(qualified_name, None)
+            raise
         router = getattr(module, "router", None)
         if router is None:
             raise AttributeError(f"{module_name} does not expose 'router'")
@@ -2350,6 +2382,8 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+    app.state.rail_dispatcher = rail_dispatcher
+    app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
     onboarding_mgr = BankOnboardingManager(database=onboarding_db)
@@ -2421,6 +2455,9 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
+    from korenet_infrastructure.api.bofa_treasury_journal_router import (
+        router as bofa_journal_router,
+    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
@@ -2431,6 +2468,10 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.dashboard_upstream_router import (
+        dashboard_upstream_enabled,
+        dashboard_upstream_router,
+    )
     from korenet_infrastructure.api.bank_connector_router import (
         accounts_compat_router,
         bank_connector_router,
@@ -2441,6 +2482,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(bofa_journal_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2452,6 +2494,8 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    if dashboard_upstream_enabled():
+        app.include_router(dashboard_upstream_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
     app.include_router(
@@ -70044,21 +70088,25 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
+    fleet_agent = _get_fleet().get_agent(agent.get("agentId") or agent_id) or {}
+    last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
+    events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {
         "agentId": agent["agentId"],
         "botId": agent["botId"],
         "shortName": agent["name"],
         "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
-        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
-        "eventsProcessed": 0,
+        "lastHeartbeat": last_heartbeat,
+        "eventsProcessed": events_processed,
         "errorCount": (
             0
             if agent["health"]["healthy"]
             else len(agent["health"].get("missingInstructionMarkers", []))
             + len(agent["health"].get("missingFunctions", []))
         ),
-        "currentLoad": 0.0,
+        "currentLoad": float(fleet_agent.get("uptime_pct") or 0.0) / 100.0,
         "manifestHealth": agent["health"],
+        "fleetAgent": fleet_agent,
         "fleetDashboard": fleet_dashboard,
     }
 
