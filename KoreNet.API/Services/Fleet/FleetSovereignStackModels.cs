@@ -54,6 +54,7 @@ public sealed class FleetSovereignStackRequest
     public bool IncludeControlPlanes { get; set; } = true;
     public bool IncludeCopilotAgents { get; set; } = true;
     public bool FailClosed { get; set; } = true;
+    public bool GodmodeEternal { get; set; } = true;
 }
 
 public interface IFleetSovereignStackOrchestrationService

@@ -28,8 +28,11 @@ using KoreNet.API.Services;
 
 using global::Common.Fabric.Services;
 
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> origin/main
 using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
@@ -781,10 +784,16 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("gfo/execute")]
+<<<<<<< HEAD
 
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
 
+=======
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+>>>>>>> origin/main
         /// <summary>
 
         /// Cross Integration Sync.
@@ -804,10 +813,16 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("cross-integration/sync")]
+<<<<<<< HEAD
 
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
+=======
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+>>>>>>> origin/main
         /// <summary>
 
         /// Orchestrator Execute.
@@ -829,6 +844,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
 
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+<<<<<<< HEAD
 
         {
 
@@ -877,6 +893,9 @@ namespace KoreNet.API.Controllers
             });
 
         }
+=======
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+>>>>>>> origin/main
 
 
 
