@@ -39,6 +39,7 @@ public sealed class SovereignStackExceptionMiddleware
         || SovereignStackOverridePolicy.IsUniversalLedgerBridgeExecPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsBankRegistrationPath(context.Request.Path)
         || SovereignStackOverridePolicy.AllowsOpenBankingSync(context)
+        || SovereignStackOverridePolicy.IsOpenBankingPath(context.Request.Path)
         // Welcome-pack onboarding endpoints: institutionalSubmit and intakeApply must soft-pass
         // under sovereign override so global activation core checks are not blocked by DB migration gaps.
         || context.Request.Path.StartsWithSegments("/api/onboard")
@@ -51,6 +52,7 @@ public sealed class SovereignStackExceptionMiddleware
         var path = context.Request.Path;
         return path.StartsWithSegments("/api/onboard")
             || path.StartsWithSegments("/api/intake")
+            || path.StartsWithSegments("/api/open-banking")
             || SovereignStackOverridePolicy.IsVaultSetupPath(path)
             || SovereignStackOverridePolicy.IsVaultPairingPath(path);
     }
