@@ -2493,10 +2493,8 @@ def create_app(
     app.include_router(sovereign_stack_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    # Per-route auth via _auth_deps(); health must stay public for probes/CI.
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)
