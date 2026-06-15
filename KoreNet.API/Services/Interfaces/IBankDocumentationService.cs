@@ -99,7 +99,46 @@ namespace KoreNet.API.Services
 
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
-            return new { service = "BankDocumentation", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow };
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(8);
+                var baseUrl = _configuration["BankDocumentation:ClusterBaseUrl"] ?? ClusterBaseUrl;
+                using var response = await client.GetAsync($"{baseUrl.TrimEnd('/')}/health", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return new
+                    {
+                        success = true,
+                        service = "BankDocumentation",
+                        status = "HEALTHY",
+                        upstream = body,
+                        timestamp = DateTime.UtcNow,
+                    };
+                }
+
+                return new
+                {
+                    success = false,
+                    service = "BankDocumentation",
+                    status = "DEGRADED",
+                    upstreamStatusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow,
+                };
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "BankDocumentation cluster health probe failed");
+                return new
+                {
+                    success = false,
+                    service = "BankDocumentation",
+                    status = "UNREACHABLE",
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow,
+                };
+            }
         }
     }
 }
