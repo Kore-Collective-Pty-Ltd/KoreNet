@@ -57,13 +57,16 @@ class LocalFederationSigner(FederationSigner):
 
 
 class RemoteFederationSigner(FederationSigner):
-    """Delegates to an external quorum service that holds the signer keys.
+    """Delegates to the korebridge-federation-signer quorum service.
 
-    PRODUCTION INTEGRATION POINT. The expected contract:
-      POST {url}/sign  body: {"digest": "0x..."}  (bearer token optional)
+    This is the production path: the relayer never holds the federation keys.
+    The signer service (Tools/korebridge-federation-signer) implements the
+    contract:
+      POST {url}/sign  body: {"digest": "0x..."}  (bearer token when configured)
       200 -> {"signatures": ["0x..", "0x..", ...]}
-    The relayer validates only that >= threshold signatures came back; the
-    service is responsible for using distinct authorized SIGNER_ROLE keys.
+    It signs over toEthSignedMessageHash(digest) with distinct authorized
+    SIGNER_ROLE keys and returns them sorted by signer address ascending. The
+    relayer validates only that >= threshold signatures came back.
     """
 
     def __init__(self, url: str, threshold: int, token: str | None = None, timeout_s: int = 20) -> None:
