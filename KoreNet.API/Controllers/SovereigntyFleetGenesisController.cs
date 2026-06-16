@@ -613,8 +613,8 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("api/v1/fleet/health")]
-        [AllowAnonymous]
+        // Routed via FleetGovernanceController to avoid Sentinel orchestrator DI on anonymous probes.
+        [NonAction]
         public async Task<IActionResult> FleetHealth(CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
