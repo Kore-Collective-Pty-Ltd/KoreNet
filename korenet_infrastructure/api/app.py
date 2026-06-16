@@ -123,17 +123,23 @@ from ..topology import TopologyManager
 
 logger = logging.getLogger("KoreNet.API")
 
-_EXTERNAL_FASTAPI_ROUTER_MODULES = [
-    "escrow_endpoints",
-    "transaction_endpoints",
-    "visibility_endpoints",
-    "orchestration_endpoints",
-    "settlement_endpoints",
-    "kip_endpoints",
-    "pipeline_endpoints",
-    "trade_finance_endpoints",
-    "crm_endpoints",
-]
+_EXTERNAL_FASTAPI_ROUTER_MODULES: Optional[List[str]] = None
+
+
+def _external_fastapi_router_modules() -> List[str]:
+    """Discover every api/fastapi/*_endpoints.py router for the unified upstream."""
+    global _EXTERNAL_FASTAPI_ROUTER_MODULES
+    if _EXTERNAL_FASTAPI_ROUTER_MODULES is None:
+        from korenet_infrastructure.api.unified_api_registry import (
+            discover_external_router_modules,
+        )
+
+        _EXTERNAL_FASTAPI_ROUTER_MODULES = discover_external_router_modules()
+        logger.info(
+            "Discovered %d external FastAPI router modules for unified API",
+            len(_EXTERNAL_FASTAPI_ROUTER_MODULES),
+        )
+    return _EXTERNAL_FASTAPI_ROUTER_MODULES
 
 
 _EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
@@ -210,7 +216,7 @@ def _include_external_fastapi_routers(app: FastAPI) -> None:
         if getattr(route, "path", None) and getattr(route, "methods", None)
     }
 
-    for module_name in _EXTERNAL_FASTAPI_ROUTER_MODULES:
+    for module_name in _external_fastapi_router_modules():
         external_router = _load_external_fastapi_router(module_name)
         if external_router is None:
             continue
