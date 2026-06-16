@@ -583,11 +583,17 @@ namespace KoreNet.API.Controllers
             });
 
         [HttpGet("cross-integration/status")]
-
+        [HttpGet("payment/cross-integration/status")]
         [AllowAnonymous]
-
-[HttpGet("payment/cross-integration/status")]
         public IActionResult GetCrossIntegrationStatus()
+            => Ok(new
+            {
+                service          = "TreasuryReservations",
+                crossIntegration = "ACTIVE",
+                rails            = new[] { "settlement", "lick", "visibility" },
+                timestamp        = DateTime.UtcNow.ToString("O")
+            });
+
         [HttpPost("lick/authenticate")]
 
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
