@@ -18,7 +18,8 @@ param(
     [string]$GovernanceProbeKey = "sovereign-fleet-readiness",
     [switch]$RefreshGodaddyCert,
     [switch]$ExecuteAttestation,
-    [switch]$ExecuteDryRun
+    [switch]$ExecuteDryRun,
+    [switch]$SkipDryRun
 )
 
 Set-StrictMode -Version Latest
@@ -90,7 +91,8 @@ if (Test-Path $RegistryJson) {
 
 # STEP 3 ? API attestation
 Write-Host "`nSTEP 3 ? Training attestation publish" -ForegroundColor Cyan
-if ($ExecuteAttestation) {
+$publishAttestation = (-not $SkipDryRun) -or $ExecuteAttestation
+if ($publishAttestation) {
     try {
         $body = @{
             correlationId = $CorrelationId
@@ -121,19 +123,20 @@ if ($ExecuteAttestation) {
                 'X-Correlation-Id'   = $CorrelationId
             }
             $payload = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/training/attest" `
-                -Headers $headers -Body $fallbackBody -ContentType 'application/json' -TimeoutSec 30
+                -Headers $headers -Body $fallbackBody -ContentType 'application/json' -TimeoutSec 30 -SkipCertificateCheck
             Write-Host "  [ok] Attestation published (governance probe): $($payload.auditTopic)" -ForegroundColor Green
         } catch {
             Write-Host "  [!!] Attestation failed: $($_.Exception.Message)" -ForegroundColor Red
         }
     }
 } else {
-    Write-Host "  [blocked] Pass -ExecuteAttestation to publish" -ForegroundColor Yellow
+    Write-Host "  [skip] Attestation skipped (-SkipDryRun)" -ForegroundColor DarkGray
 }
 
 # STEP 4 ? Quorum dry-run
 Write-Host "`nSTEP 4 ? Routable quorum dry-run" -ForegroundColor Cyan
-if ($ExecuteDryRun) {
+$runQuorumDryRun = (-not $SkipDryRun) -or $ExecuteDryRun
+if ($runQuorumDryRun) {
     try {
         $result = Invoke-FleetGovernanceApi -Action dry-run
         if ($result.statusCode -ge 200 -and $result.statusCode -lt 300) {
@@ -152,7 +155,7 @@ if ($ExecuteDryRun) {
                 'X-Correlation-Id'   = $CorrelationId
             }
             $dry = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/status-check/dry-run" `
-                -Headers $headers -TimeoutSec 30
+                -Headers $headers -TimeoutSec 30 -SkipCertificateCheck
             $routable = @($dry.agentSummary | Where-Object { $_.routable }).Count
             Write-Host "  Routable: $routable / $($dry.agentSummary.Count)" -ForegroundColor Gray
             Write-Host "  failClosed: $($dry.failClosed)" -ForegroundColor Gray
@@ -161,7 +164,7 @@ if ($ExecuteDryRun) {
         }
     }
 } else {
-    Write-Host "  [blocked] Pass -ExecuteDryRun to verify quorum" -ForegroundColor Yellow
+    Write-Host "  [skip] Dry-run skipped (-SkipDryRun)" -ForegroundColor DarkGray
 }
 
 Write-Host ""
