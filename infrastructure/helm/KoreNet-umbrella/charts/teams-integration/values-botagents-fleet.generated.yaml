@@ -46,7 +46,7 @@ botAgents:
     teamsBotSecret: true
   - slug: emperor-satoshi
     name: EmperorSatoshi
-    appId: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2
+    appId: 5b8ec159-1e06-438a-92e2-66209e22f83e
     teamsBotSecret: false
   - slug: eternal-dragon-kingdom
     name: EternalDragonKingdom
