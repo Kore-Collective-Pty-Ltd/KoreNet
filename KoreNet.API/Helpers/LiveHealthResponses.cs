@@ -80,16 +80,10 @@ namespace KoreNet.API.Helpers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
 
-        /// <summary>Liveness fallback when dependency probes throw — returns HTTP 200 for deploy health gates.</summary>
-        public static OkObjectResult HealthyStub(string serviceName) =>
-            new(new
-            {
-                success = true,
-                service = serviceName,
-                status = "healthy",
-                mode = "dotnet-primary",
-                timestamp = DateTime.UtcNow
-            });
+        /// <summary>Deprecated — use <see cref="Health"/> for live dependency probes.</summary>
+        [Obsolete("Use LiveHealthResponses.Health — synthetic stubs are not allowed in production.")]
+        public static ActionResult HealthyStub(string serviceName) =>
+            UnavailablePayload(serviceName, "HEALTHY_STUB_DEPRECATED_USE_LIVE_PROBE");
 
         public static ActionResult FromProbeResult(LiveHealthProbeResult result) =>
             result.Healthy

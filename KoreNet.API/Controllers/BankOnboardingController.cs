@@ -495,7 +495,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => LiveHealthResponses.HealthyStub("BankOnboarding");
+        public IActionResult Health() => LiveHealthResponses.Health(this, "BankOnboarding");
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -507,7 +507,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => LiveHealthResponses.HealthyStub("BankOnboarding");
+        public IActionResult Readiness() => LiveHealthResponses.Readiness(this, "BankOnboarding");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
