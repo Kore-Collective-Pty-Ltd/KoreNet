@@ -1,8 +1,7 @@
 ---
 name: Container Image Scan
 on:
-  push:
-    branches: [ main ]
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
   workflow_dispatch:
 jobs:
   scan:
