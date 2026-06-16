@@ -20,6 +20,16 @@ using KoreNet.API.Services;
 
 using KoreNet.API.Models;
 
+using System.Net.Http;
+
+using System.Text;
+
+using System.Text.Json;
+
+using System.Threading;
+
+using Microsoft.Extensions.Configuration;
+
 namespace KoreNet.API.Controllers
 
 {
@@ -42,13 +52,21 @@ namespace KoreNet.API.Controllers
 
         private readonly IUniversalVisibilityService _visibilityService;
 
+        private readonly IHttpClientFactory _httpClientFactory;
+
+        private readonly IConfiguration _config;
+
 
 
         public StablecoinApiController(IStablecoinService stablecoinService, ILogger<StablecoinApiController> logger,
 
             IUniversalLickService lickService,
 
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+
+            IHttpClientFactory httpClientFactory,
+
+            IConfiguration config)
 
         {
 
@@ -61,6 +79,10 @@ namespace KoreNet.API.Controllers
             _stablecoinService = stablecoinService;
 
             _logger = logger;
+
+            _httpClientFactory = httpClientFactory;
+
+            _config = config;
 
         }
 
@@ -84,33 +106,151 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("mint")]
 
-        public Task<IActionResult> Mint([FromBody] StablecoinMintRequest request)
+        public async Task<IActionResult> Mint([FromBody] StablecoinMintRequest request, CancellationToken ct = default)
 
         {
 
-            // HARDENED (go-live): this endpoint previously returned a fabricated
-            // success (fake mintId + "0x{Guid}" transaction hash) WITHOUT performing
-            // any on-chain mint. Real KUSDv2 / M1 minting is performed only by the
-            // governed monetary-layer job (MonetaryLayerV2.mintM1) under PNR control.
-            // Refuse fail-closed rather than report a mint that never happened.
+            // GOVERNED MINT (go-live): this endpoint previously returned a fabricated
+            // success (fake mintId + "0x{Guid}" transaction hash) WITHOUT performing any
+            // mint. KUSDv2 / M1 minting is sovereign-governed: it is bounded by the
+            // reserve-ratio invariant and REQUIRES an AuthorizationId + LICK signature.
+            // We forward to the real MonetaryPolicyV2 service (MintM1Async) which owns the
+            // authoritative monetary state; we never mint locally and never fabricate a
+            // result. Unsigned/unauthorized requests are rejected; a missing service URL
+            // fails closed.
 
-            _logger.LogWarning(
+            if (request is null)
 
-                "Stablecoin mint endpoint invoked but is not a real on-chain mint path; refusing fail-closed.");
+                return BadRequest(new { success = false, error = "REQUEST_REQUIRED", detail = "Request body is required." });
 
-            return Task.FromResult<IActionResult>(StatusCode(501, new
+            if (request.Amount <= 0)
+
+                return BadRequest(new { success = false, error = "INVALID_AMOUNT", detail = "Amount must be positive." });
+
+            var recipientVault = string.IsNullOrWhiteSpace(request.RecipientVault) ? request.ToAddress : request.RecipientVault;
+
+            if (string.IsNullOrWhiteSpace(recipientVault))
+
+                return BadRequest(new { success = false, error = "RECIPIENT_REQUIRED", detail = "RecipientVault (or ToAddress) is required." });
+
+            if (string.IsNullOrWhiteSpace(request.AuthorizationId) || string.IsNullOrWhiteSpace(request.LickSignature))
+
+                return Unauthorized(new { success = false, error = "GOVERNANCE_SIGNATURE_REQUIRED", detail = "M1 minting requires a sovereign AuthorizationId and LICK signature. Unsigned mint requests are rejected." });
+
+            var baseUrl = _config["MoneySupply:BaseUrl"]
+                ?? Environment.GetEnvironmentVariable("MONEY_SUPPLY_BASE_URL");
+
+            if (string.IsNullOrWhiteSpace(baseUrl))
 
             {
 
-                success = false,
+                _logger.LogError("Stablecoin mint requested but MoneySupply service URL is not configured; failing closed.");
 
-                error = "NOT_IMPLEMENTED",
+                return StatusCode(503, new
 
-                detail = "Direct API minting is disabled. Mint KUSDv2/M1 via the governed MonetaryLayerV2.mintM1 job under PNR control.",
+                {
 
-                requested = new { amount = request?.Amount, currency = request?.StablecoinType, toAddress = request?.ToAddress }
+                    success = false,
 
-            }));
+                    error = "MINT_BACKEND_UNCONFIGURED",
+
+                    detail = "MoneySupply:BaseUrl / MONEY_SUPPLY_BASE_URL is not configured. Governed minting backend is unreachable; refusing fail-closed."
+
+                });
+
+            }
+
+            var lickTimestamp = request.LickTimestamp > 0
+                ? request.LickTimestamp
+                : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            var mintM1Request = new
+
+            {
+
+                amount = request.Amount,
+
+                currency = string.IsNullOrWhiteSpace(request.StablecoinType) ? "KUSD" : request.StablecoinType,
+
+                recipientVault,
+
+                authorizationId = request.AuthorizationId,
+
+                reason = string.IsNullOrWhiteSpace(request.Reason) ? "stablecoin-api-mint" : request.Reason,
+
+                lickSignature = request.LickSignature,
+
+                lickTimestamp
+
+            };
+
+            try
+
+            {
+
+                var client = _httpClientFactory.CreateClient("MoneySupply");
+
+                var url = baseUrl.TrimEnd('/') + "/api/monetary-policy/v2/mint-m1";
+
+                using var content = new StringContent(
+
+                    JsonSerializer.Serialize(mintM1Request), Encoding.UTF8, "application/json");
+
+                using var response = await client.PostAsync(url, content, ct);
+
+                var body = await response.Content.ReadAsStringAsync(ct);
+
+                _logger.LogInformation(
+
+                    "Governed M1 mint proxied to MoneySupply: status={Status} amount={Amount} vault={Vault}",
+
+                    (int)response.StatusCode, request.Amount, recipientVault);
+
+                if (!response.IsSuccessStatusCode)
+
+                {
+
+                    return StatusCode((int)response.StatusCode, new
+
+                    {
+
+                        success = false,
+
+                        error = "GOVERNED_MINT_REJECTED",
+
+                        detail = "MonetaryPolicyV2 rejected the mint.",
+
+                        upstream = body
+
+                    });
+
+                }
+
+                using var doc = JsonDocument.Parse(body);
+
+                return Ok(doc.RootElement.Clone());
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                _logger.LogError(ex, "Governed M1 mint proxy to MoneySupply failed; failing closed.");
+
+                return StatusCode(502, new
+
+                {
+
+                    success = false,
+
+                    error = "MINT_BACKEND_UNREACHABLE",
+
+                    detail = "Failed to reach the governed MonetaryPolicyV2 mint endpoint. No mint was performed."
+
+                });
+
+            }
 
         }
 
@@ -644,6 +784,18 @@ namespace KoreNet.API.Controllers
         public string? StablecoinType { get; set; }
 
         public string ToAddress { get; set; } = string.Empty;
+
+        // Governed-mint fields (forwarded to MonetaryPolicyV2.MintM1Async).
+
+        public string? RecipientVault { get; set; }
+
+        public string? AuthorizationId { get; set; }
+
+        public string? Reason { get; set; }
+
+        public string? LickSignature { get; set; }
+
+        public long LickTimestamp { get; set; }
 
     }
 
