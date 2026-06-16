@@ -76,7 +76,21 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("initiate")]
 
-        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request) => Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", initiator = request.Initiator, counterparty = request.Counterparty, offerAsset = request.OfferAsset, offerAmount = request.OfferAmount, wantAsset = request.WantAsset, wantAmount = request.WantAmount, status = "INITIATED", hashLock = $"0x{Guid.NewGuid():N}", timeLockExpiry = DateTime.UtcNow.AddHours(24).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request)
+        {
+            // HARDENED (go-live): previously returned a fabricated swap (fake swapId +
+            // "0x{Guid}" hashLock) without any on-chain atomic swap. The real swap path
+            // is BlockchainController -> BlockchainAtomicSwapService (Uniswap). Refuse
+            // fail-closed here so callers cannot mistake a fabricated swap for a real one.
+            _logger.LogWarning("AtomicSwap.initiate invoked but is not a real swap path; refusing fail-closed.");
+            return Task.FromResult<IActionResult>(StatusCode(501, new
+            {
+                success = false,
+                error = "NOT_IMPLEMENTED",
+                detail = "Direct atomic-swap initiation is disabled. Execute real swaps via POST /api/blockchain/atomic-swap.",
+                requested = new { offerAsset = request?.OfferAsset, offerAmount = request?.OfferAmount, wantAsset = request?.WantAsset, wantAmount = request?.WantAmount }
+            }));
+        }
 
         /// <summary>
 
