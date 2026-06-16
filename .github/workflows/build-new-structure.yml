@@ -1,7 +1,40 @@
 name: Build New KoreNet Structure
 
 on:
-  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  push:
+    branches: [ main, feature/iso20022-migration ]
+    paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - 'src/**'
+      - 'Common.Fabric/**'
+      - 'SovereignEnvelope/**'
+      - 'ControlPlaneEvents/**'
+      - 'FleetToolsClient/**'
+      - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
+      - 'Fabric.Data/**'
+      - 'KoreChain.Validators/**'
+      - 'Business Modules/**'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - '.github/workflows/build-new-structure.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Fabric.Data/**'
+      - 'KoreChain.Validators/**'
+      - 'Business Modules/**'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - '.github/workflows/build-new-structure.yml'
   workflow_dispatch:
 
 env:
@@ -11,7 +44,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     continue-on-error: true
     steps:
       - name: Checkout

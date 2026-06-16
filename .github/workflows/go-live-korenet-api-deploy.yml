@@ -32,7 +32,7 @@ permissions:
 jobs:
   disabled:
     name: Deploy disabled — use manual rollout script
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Refuse automated deploy
         run: |

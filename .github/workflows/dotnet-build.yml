@@ -1,8 +1,32 @@
 name: dotnet-build
 
 on:
-  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
-  workflow_dispatch:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
+      - '!kip_pack/**'
+      - '!.github/workflows/python-kip-pack.yml'
+  push:
+    branches: [ "main" ]
+    paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
+      - '.github/workflows/dotnet-build.yml'
+      - 'services/crm-portal/**'
+      - '!kip_pack/**'
+      - '!.github/workflows/python-kip-pack.yml'
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -11,7 +35,7 @@ env:
 
 jobs:
   conflict-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +73,7 @@ jobs:
 
   build:
     needs: conflict-check
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -136,7 +160,7 @@ jobs:
             "${WEBHOOK}" || true
 
   fail-gate-enforcement:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
