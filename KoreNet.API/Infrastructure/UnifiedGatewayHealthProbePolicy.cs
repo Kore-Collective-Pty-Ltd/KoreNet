@@ -1,10 +1,11 @@
+using KoreNet.API.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.API.Infrastructure;
 
 /// <summary>
-/// Unified-gateway deploy/ingress health probes that must return HTTP 200 stubs,
-/// not ProductionOperationalGuard dependency checks or FastAPI upstream forwarding.
+/// Unified-gateway compat health/readiness probes — live dependency checks only (no synthetic 200 stubs).
 /// </summary>
 public static class UnifiedGatewayHealthProbePolicy
 {
@@ -86,24 +87,39 @@ public static class UnifiedGatewayHealthProbePolicy
         return "UnifiedGateway";
     }
 
-    public static async Task WriteHealthyStubAsync(HttpContext context)
+    public static async Task WriteLiveProbeAsync(HttpContext context)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var service = ResolveServiceName(path);
         var isReadiness = path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase);
+        var probe = context.RequestServices.GetService<ILiveDependencyHealthService>();
 
-        context.Response.StatusCode = StatusCodes.Status200OK;
-        context.Response.ContentType = "application/json; charset=utf-8";
-        await context.Response.WriteAsJsonAsync(new
+        if (probe == null)
         {
-            success = true,
-            ready = true,
-            healthy = true,
-            service,
-            status = "healthy",
-            mode = "dotnet-primary",
-            probe = isReadiness ? "readiness" : "health",
-            timestamp = DateTime.UtcNow
-        });
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                success = false,
+                ready = false,
+                healthy = false,
+                service,
+                status = "unavailable",
+                error = "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED",
+                probe = isReadiness ? "readiness" : "health",
+                timestamp = DateTime.UtcNow
+            });
+            return;
+        }
+
+        var result = isReadiness
+            ? await probe.ProbeReadinessAsync(service, context.RequestAborted)
+            : await probe.ProbeHealthAsync(service, context.RequestAborted);
+
+        context.Response.StatusCode = result.Healthy
+            ? StatusCodes.Status200OK
+            : StatusCodes.Status503ServiceUnavailable;
+        context.Response.ContentType = "application/json; charset=utf-8";
+        await context.Response.WriteAsJsonAsync(result.Payload);
     }
 }
