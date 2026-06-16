@@ -1,14 +1,16 @@
 name: Production AKS Deployment with Monitoring & Security
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'Infrastructure/helm/**'
-      - 'Infrastructure/k8s/gt-codes-level0.yaml'
-      - '.github/workflows/deploy-aks-production.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'src/**'
+#      - 'Infrastructure/helm/**'
+#      - 'Infrastructure/k8s/gt-codes-level0.yaml'
+#      - '.github/workflows/deploy-aks-production.yml'
   workflow_dispatch:
     inputs:
       image_tag:

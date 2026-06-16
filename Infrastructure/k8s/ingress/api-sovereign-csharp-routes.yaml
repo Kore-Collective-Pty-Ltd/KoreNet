@@ -31,6 +31,34 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          - path: /api/v1/sovereign
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/approvals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/admin
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/posting
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
           - path: /api/v1/visibility
             pathType: Prefix
             backend:
@@ -87,8 +115,16 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
-          - path: /api/v1/vault
+          # Trailing slash avoids stealing /api/v1/vault-ecosystem (Prefix /api/v1/vault matches that path).
+          - path: /api/v1/vault/
             pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/v1/vault
+            pathType: Exact
             backend:
               service:
                 name: korenet-korenet-api
