@@ -26,7 +26,7 @@ env:
 jobs:
   deploy-disabled:
     name: Deploy disabled — manual only
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - run: |
           echo "::error::Concurrent AKS deploy via GitHub Actions is disabled."
@@ -72,7 +72,7 @@ jobs:
 
   deploy-concurrent:
     needs: discover-modules
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       matrix:
         module: ${{ fromJSON(needs.discover-modules.outputs.matrix_json) }}
@@ -244,7 +244,7 @@ jobs:
 
   deployment-summary:
     needs: [discover-modules, deploy-concurrent]
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: always()
     steps:
       - name: Checkout repo

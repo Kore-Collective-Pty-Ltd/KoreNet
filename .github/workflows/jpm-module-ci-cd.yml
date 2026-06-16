@@ -14,7 +14,13 @@ on:
       - 'Infrastructure/helm/korenet-umbrella/charts/jpm/**'
       - 'Infrastructure/bicep/jpm-module.bicep'
       - '.github/workflows/jpm-module-ci-cd.yml'
-  # PR precheck disabled.
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'JPM.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/jpm/**'
+      - 'Infrastructure/bicep/jpm-module.bicep'
   workflow_dispatch:
     inputs:
       deploy_to_aks:
@@ -46,7 +52,7 @@ env:
 jobs:
   build:
     name: Build and Test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
     
@@ -87,7 +93,7 @@ jobs:
 
   docker:
     name: Build and Push Docker Image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     if: github.event_name == 'push' || github.event.inputs.deploy_to_aks == 'true'
     
@@ -154,7 +160,7 @@ jobs:
 
   deploy-infrastructure:
     name: Deploy Azure Infrastructure
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: docker
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     environment: ${{ github.event.inputs.environment || 'prod' }}
@@ -183,7 +189,7 @@ jobs:
 
   deploy-helm:
     name: Deploy to AKS
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [docker, deploy-infrastructure]
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     environment: ${{ github.event.inputs.environment || 'prod' }}
@@ -253,7 +259,7 @@ jobs:
 
   notify:
     name: Send Notifications
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build, docker, deploy-helm]
     if: always()
     

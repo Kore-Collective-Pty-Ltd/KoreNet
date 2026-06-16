@@ -7,7 +7,12 @@ on:
       - 'SentinelMobileApp/**'
       - 'Shared/**'
       - '.github/workflows/sentinel-mobile-build.yml'
-  # PR precheck disabled.
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'SentinelMobileApp/**'
+      - 'Shared/**'
+      - '.github/workflows/sentinel-mobile-build.yml'
   workflow_dispatch:
 
 env:
@@ -18,7 +23,7 @@ env:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       fail-fast: false
       matrix:

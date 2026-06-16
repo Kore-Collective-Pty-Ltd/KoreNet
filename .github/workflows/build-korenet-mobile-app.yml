@@ -5,7 +5,10 @@ on:
     branches: [ main, develop ]
     paths:
       - 'KoreNetMobileApp/**'
-  # PR precheck disabled.
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'KoreNetMobileApp/**'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +16,7 @@ permissions:
 
 jobs:
   build-apk:
-    runs-on: windows-latest
+    runs-on: self-hosted
     
     steps:
     - uses: actions/checkout@v4
