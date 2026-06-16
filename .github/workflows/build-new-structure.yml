@@ -1,26 +1,7 @@
 name: Build New KoreNet Structure
 
 on:
-  push:
-    branches: [ main, feature/iso20022-migration ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'src/**'
-      - 'Common.Fabric/**'
-      - 'SovereignEnvelope/**'
-      - 'ControlPlaneEvents/**'
-      - 'FleetToolsClient/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - 'Fabric.Data/**'
-      - 'KoreChain.Validators/**'
-      - 'Business Modules/**'
-      - 'global.json'
-      - 'Directory.Build.props'
-      - '.github/workflows/build-new-structure.yml'
-  # PR precheck disabled.
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
   workflow_dispatch:
 
 env:
