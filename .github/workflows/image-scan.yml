@@ -1,11 +1,12 @@
 ---
 name: Container Image Scan
 on:
-  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  push:
+    branches: [ main ]
   workflow_dispatch:
 jobs:
   scan:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       contents: read
       security-events: write

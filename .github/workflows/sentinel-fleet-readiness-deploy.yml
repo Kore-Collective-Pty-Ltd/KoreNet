@@ -31,7 +31,7 @@ env:
 jobs:
   deploy-disabled:
     name: Deploy disabled — manual only
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - run: |
           echo "::error::Sentinel fleet deploy via GitHub Actions is disabled."
