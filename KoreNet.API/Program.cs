@@ -843,6 +843,8 @@ if (string.IsNullOrWhiteSpace(redisCs))
 }
 
 hc.AddRedis(redisCs, name: "redis");
+builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
+    _ => StackExchange.Redis.ConnectionMultiplexer.Connect(redisCs));
 builder.Services.AddStackExchangeRedisCache(opts =>
 {
     opts.Configuration = redisCs;
@@ -1352,7 +1354,7 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
