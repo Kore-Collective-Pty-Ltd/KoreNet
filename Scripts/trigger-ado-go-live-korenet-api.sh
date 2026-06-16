@@ -1,134 +1,96 @@
 #!/usr/bin/env bash
-# Queue Azure DevOps pipeline korenet-api-go-live-deploy (GitHub source, not Azure Repos).
-# Auth: az login / service principal only — no PAT files, no .env.local.
+# Trigger the Azure DevOps "KoreNet.API Go-Live" pipeline.
+#
+# Source of truth is GitHub (Kore-Collective-Pty-Ltd/KoreNet); ADO Pipelines read
+# .azure/pipelines/korenet-api-go-live-deploy.yml directly from GitHub (no Azure Repos).
+# This script just kicks that pipeline off via `az pipelines run`.
+#
+# Prerequisites: az CLI + azure-devops extension; `az login` (or AZURE_DEVOPS_EXT_PAT) done.
+#
+# Usage:
+#   ./Scripts/trigger-ado-go-live-korenet-api.sh
+#   ./Scripts/trigger-ado-go-live-korenet-api.sh --tag abc123def456 --cluster akskoreneet
+#   ./Scripts/trigger-ado-go-live-korenet-api.sh --skip-build --tag abc123def456
+#   ./Scripts/trigger-ado-go-live-korenet-api.sh --no-verify
+#
+# Env overrides:
+#   ADO_ORG        (default https://dev.azure.com/KoreNet)
+#   ADO_PROJECT    (default KoreNet)
+#   ADO_PIPELINE   (default korenet-api-go-live-deploy)
+#   REF_BRANCH     (default main)
 set -euo pipefail
+IFS=$'\n\t'
 
-ORG="${ADO_ORG:-https://dev.azure.com/KoreNet}"
-ORG_HOST="${ORG#https://}"
-PROJECT="${ADO_PROJECT:-KoreNet}"
-PIPELINE_NAME="${ADO_PIPELINE_NAME:-korenet-api-go-live-deploy}"
-GITHUB_REPO="${ADO_GITHUB_REPO:-https://github.com/Kore-Collective-Pty-Ltd/KoreNet}"
-BRANCH="${ADO_BRANCH:-main}"
-SKIP_BUILD="${SKIP_BUILD:-false}"
-IMAGE_TAG="${IMAGE_TAG:-$(git rev-parse --short=12 HEAD 2>/dev/null || echo '')}"
-ADO_AAD_RESOURCE="${ADO_AAD_RESOURCE:-499b84ac-1321-427f-aa17-267ca6975798}"
+ADO_ORG="${ADO_ORG:-https://dev.azure.com/KoreNet}"
+ADO_PROJECT="${ADO_PROJECT:-KoreNet}"
+ADO_PIPELINE="${ADO_PIPELINE:-korenet-api-go-live-deploy}"
+REF_BRANCH="${REF_BRANCH:-main}"
 
-log() { echo "[ado-go-live] $*"; }
+TAG=""
+CLUSTER="akskoreneet"
+SKIP_BUILD="false"
+VERIFY_COMPAT="true"
 
-print_portal_run_instructions() {
-  log "Run in Azure DevOps portal (no PAT required):"
-  log "  ${ORG}/${PROJECT}/_build?definitionScope=${PROJECT}"
-  log "  Pipeline: ${PIPELINE_NAME}"
-  log "  Branch: ${BRANCH}"
-  log "  Parameters: skipBuild=${SKIP_BUILD} clusterTarget=akskoreneet imageTag=${IMAGE_TAG:-<empty=commit-sha>}"
+usage() {
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-0}"
 }
 
-azure_login_if_needed() {
-  if az account show >/dev/null 2>&1; then
-    return 0
-  fi
-  if [[ -n "${Azure_Service_Principal:-}" ]]; then
-    log "Logging in with Azure_Service_Principal..."
-    python3 - "$Azure_Service_Principal" <<'PY'
-import json, subprocess, sys
-cfg = json.loads(sys.argv[1])
-subprocess.run(
-    ["az", "login", "--service-principal", "-u", cfg["clientId"], "-p", cfg["clientSecret"], "--tenant", cfg["tenantId"]],
-    check=True,
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tag) TAG="${2:-}"; shift 2 ;;
+    --cluster) CLUSTER="${2:-}"; shift 2 ;;
+    --skip-build) SKIP_BUILD="true"; shift ;;
+    --no-verify) VERIFY_COMPAT="false"; shift ;;
+    -h|--help) usage 0 ;;
+    *) echo "Unknown option: $1" >&2; usage 1 ;;
+  esac
+done
+
+# Build the parameter list mirroring .azure/pipelines/korenet-api-go-live-deploy.yml
+PARAMS=(
+  "clusterTarget=${CLUSTER}"
+  "skipBuild=${SKIP_BUILD}"
+  "verifyCompatRoutes=${VERIFY_COMPAT}"
 )
-PY
-  elif [[ -n "${AZURE_CLIENT_ID:-}" && -n "${AZURE_CLIENT_SECRET:-}" && -n "${AZURE_TENANT_ID:-}" ]]; then
-    log "Logging in with AZURE_* service principal..."
-    az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" --output none
-  else
-    return 1
-  fi
-}
+if [ -n "${TAG}" ]; then
+  PARAMS+=("imageTag=${TAG}")
+fi
 
-ado_auth_from_az_login() {
-  if [[ -n "${AZURE_DEVOPS_EXT_PAT:-}" ]]; then
-    return 0
-  fi
-  local token
-  token="$(az account get-access-token --resource "${ADO_AAD_RESOURCE}" --query accessToken -o tsv 2>/dev/null || true)"
-  if [[ -n "${token}" ]]; then
-    export AZURE_DEVOPS_EXT_PAT="${token}"
-    return 0
-  fi
-  return 1
-}
-
-resolve_pipeline_id() {
-  az pipelines list --name "$1" --query '[0].id' -o tsv 2>/dev/null || true
-}
-
-create_pipeline() {
-  local name="$1"
-  log "Creating pipeline '${name}' from GitHub ${GITHUB_REPO} ..."
-  az pipelines create \
-    --name "${name}" \
-    --description "Go-Live KoreNet.API — GitHub source, not Azure Repos" \
-    --repository "${GITHUB_REPO}" \
-    --repository-type github \
-    --yaml-path pipelines/go-live-korenet-api.yml \
-    --branch "${BRANCH}" \
-    --skip-first-run true
-}
+echo "Azure DevOps go-live trigger"
+echo "  org      : ${ADO_ORG}"
+echo "  project  : ${ADO_PROJECT}"
+echo "  pipeline : ${ADO_PIPELINE}"
+echo "  branch   : ${REF_BRANCH}"
+echo "  params   : $(IFS=' '; echo "${PARAMS[*]}")"
 
 if ! command -v az >/dev/null 2>&1; then
-  log "Azure CLI not found."
-  print_portal_run_instructions
-  exit 1
+  echo
+  echo "az CLI not installed or not on PATH. Trigger the pipeline manually:"
+  echo "  ${ADO_ORG}/${ADO_PROJECT}/_build?definitionName=${ADO_PIPELINE}"
+  echo "Or install az + the devops extension and re-run this script."
+  exit 0
 fi
 
 if ! az extension show --name azure-devops >/dev/null 2>&1; then
-  az extension add --name azure-devops --yes
+  echo "Installing azure-devops extension..."
+  az extension add --name azure-devops >/dev/null 2>&1 || {
+    echo "Could not install azure-devops extension. Trigger manually:"
+    echo "  ${ADO_ORG}/${ADO_PROJECT}/_build?definitionName=${ADO_PIPELINE}"
+    exit 0
+  }
 fi
 
-if ! azure_login_if_needed; then
-  log "No az login / service principal. Use ADO portal instead:"
-  print_portal_run_instructions
-  exit 3
-fi
+# Render --parameters as space-separated key=value pairs for `az pipelines run`.
+echo
+echo "Queuing pipeline run..."
+az pipelines run \
+  --org "${ADO_ORG}" \
+  --project "${ADO_PROJECT}" \
+  --name "${ADO_PIPELINE}" \
+  --branch "${REF_BRANCH}" \
+  --parameters "${PARAMS[@]}"
 
-if ! ado_auth_from_az_login; then
-  log "Could not obtain Azure DevOps token from az login."
-  print_portal_run_instructions
-  exit 3
-fi
-
-az devops configure --defaults organization="${ORG}" project="${PROJECT}"
-
-PIPELINE_ID="$(resolve_pipeline_id "${PIPELINE_NAME}")"
-if [[ -z "${PIPELINE_ID}" && "${PIPELINE_NAME}" != "Go-Live KoreNet API" ]]; then
-  PIPELINE_ID="$(resolve_pipeline_id "Go-Live KoreNet API")"
-  [[ -n "${PIPELINE_ID}" ]] && PIPELINE_NAME="Go-Live KoreNet API"
-fi
-
-if [[ -z "${PIPELINE_ID}" ]]; then
-  create_pipeline "${PIPELINE_NAME}"
-  PIPELINE_ID="$(resolve_pipeline_id "${PIPELINE_NAME}")"
-fi
-
-if [[ -z "${PIPELINE_ID}" ]]; then
-  log "ERROR: Could not find or create pipeline '${PIPELINE_NAME}'."
-  az pipelines list --query '[].{name:name,id:id}' -o table 2>/dev/null || true
-  print_portal_run_instructions
-  exit 4
-fi
-
-PARAMS=("skipBuild=${SKIP_BUILD}" "clusterTarget=akskoreneet")
-if [[ -n "${IMAGE_TAG}" ]]; then
-  PARAMS+=("imageTag=${IMAGE_TAG}")
-fi
-
-log "Running ${PIPELINE_NAME} (id=${PIPELINE_ID}) on ${BRANCH} ..."
-RUN_ID="$(az pipelines run \
-  --id "${PIPELINE_ID}" \
-  --branch "${BRANCH}" \
-  --parameters "${PARAMS[@]}" \
-  --query id -o tsv)"
-
-log "Run id: ${RUN_ID}"
-log "Open: ${ORG}/${PROJECT}/_build/results?buildId=${RUN_ID}"
-az pipelines runs show --id "${RUN_ID}" --query '{status:status,result:result,url:url}' -o json
+echo
+echo "Pipeline run queued. Watch it at:"
+echo "  ${ADO_ORG}/${ADO_PROJECT}/_build?definitionName=${ADO_PIPELINE}"
