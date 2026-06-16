@@ -2,11 +2,12 @@ name: Docs — check code refs
 
 on:
   # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
 jobs:
   check-code-refs:
     name: Verify filename.cs:N-M references in docs/
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - name: Checkout repository
         # Default shallow clone (fetch-depth: 1) is sufficient — the script
