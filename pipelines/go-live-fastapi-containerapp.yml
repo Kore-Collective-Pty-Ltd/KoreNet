@@ -1,0 +1,187 @@
+# Azure DevOps Pipeline — Go-Live FastAPI Container App (GitHub source)
+#
+# ADO pipeline name: korenet-fastapi-containerapp-go-live
+# Replaces archived .github/workflows/korenet-infrastructure-fastapi-deploy.yml
+# for Container App bridge mode (504 repair: sovereign override + boot secrets).
+#
+# One-time setup (Azure DevOps portal):
+#   Pipelines -> New pipeline -> GitHub -> Kore-Collective-Pty-Ltd/KoreNet
+#   -> Existing Azure Pipelines YAML -> pipelines/go-live-fastapi-containerapp.yml
+#   Name: korenet-fastapi-containerapp-go-live
+#   Service connection: korenet-azure-connection
+#   Environment: korenet-production
+#
+# Run (CLI with az login):
+#   ./Scripts/trigger-ado-go-live-fastapi-containerapp.sh
+#
+# Manual repair (MFA / local az login):
+#   ./Scripts/manual-repair-fastapi-containerapp.sh
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: clusterTarget
+    displayName: AKS cluster (kubectl secret sync for Container App boot secrets)
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+  - name: containerAppName
+    displayName: Azure Container App name
+    type: string
+    default: korenet-infrastructure-fastapi
+  - name: syncBridge
+    displayName: Sync AKS ExternalName bridge after Container App deploy
+    type: boolean
+    default: true
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  imageRepo: korenet/korenet-infrastructure-fastapi
+  azureServiceConnection: korenet-azure-connection
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Deploy
+    displayName: Build and roll out FastAPI Container App
+    jobs:
+      - deployment: RolloutFastApiContainerApp
+        displayName: FastAPI Container App go-live
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - task: AzureCLI@2
+                  displayName: ACR build FastAPI image
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      echo "##vso[task.setvariable variable=resolvedTag]${TAG}"
+                      echo "##vso[task.setvariable variable=imageFull]${IMAGE}"
+                      echo "Building ${IMAGE}"
+                      az acr build \
+                        --registry "$(registryName)" \
+                        --image "$(imageRepo):${TAG}" \
+                        --image "$(imageRepo):7.7.7" \
+                        --image "$(imageRepo):7.7.7-wave1" \
+                        --file korenet_infrastructure/api/Dockerfile \
+                        .
+
+                - task: AzureCLI@2
+                  displayName: Deploy Container App and sync bridge
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      CONTAINER_APP_NAME="${{ parameters.containerAppName }}"
+                      TAG="${{ parameters.imageTag }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      echo "Deploying ${IMAGE} to Container App ${CONTAINER_APP_NAME}"
+
+                      az aks get-credentials -g "$(resourceGroup)" -n "${CLUSTER}" --overwrite-existing
+                      if command -v kubelogin >/dev/null 2>&1; then
+                        kubelogin convert-kubeconfig -l azurecli
+                      fi
+
+                      chmod +x deploy/korenet-infrastructure-fastapi/containerapp-deploy.sh
+                      chmod +x scripts/sync-fastapi-containerapp-bridge.sh
+
+                      FQDN="$(IMAGE_REF="${IMAGE}" \
+                        RESOURCE_GROUP="$(resourceGroup)" \
+                        CONTAINER_APP_NAME="${CONTAINER_APP_NAME}" \
+                        deploy/korenet-infrastructure-fastapi/containerapp-deploy.sh | tail -1)"
+                      echo "Container App ingress FQDN: https://${FQDN}"
+
+                      CA_CODE=""
+                      for attempt in 1 2 3 4 5 6 7 8 9 10; do
+                        CA_CODE="$(curl -s -o /tmp/ca-health.json -w '%{http_code}' --max-time 30 \
+                          "https://${FQDN}/api/v1/health" || true)"
+                        echo "Container App /api/v1/health attempt ${attempt}/10 -> ${CA_CODE}"
+                        if [ "${CA_CODE}" = "200" ]; then
+                          break
+                        fi
+                        sleep 20
+                      done
+                      if [ "${CA_CODE}" != "200" ]; then
+                        cat /tmp/ca-health.json || true
+                        az containerapp logs show -g "$(resourceGroup)" -n "${CONTAINER_APP_NAME}" --tail 30 || true
+                        exit 1
+                      fi
+
+                      if [ "${{ parameters.syncBridge }}" = "True" ] || [ "${{ parameters.syncBridge }}" = "true" ]; then
+                        scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
+                        echo "AKS ExternalName bridge synced"
+                      fi
+
+                - task: AzureCLI@2
+                  displayName: Probe unified gateway compat routes
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      HDR=(-H "X-KoreNet-Sovereign-Override: 1")
+                      PROBE_PATHS=(
+                        /api/onboard/health
+                        /api/open-banking/health
+                        /api/bankconnector/health
+                        /api/payments/v1/health
+                        /api/v1/sovereign/ecosystem/health
+                        /api/v1/vault-ecosystem/health
+                      )
+                      for attempt in 1 2 3 4 5; do
+                        echo "Gateway probe attempt ${attempt}/5"
+                        FAILED=0
+                        for ROUTE_PATH in "${PROBE_PATHS[@]}"; do
+                          CODE="$(curl -s -o /tmp/gw-body.json -w '%{http_code}' \
+                            "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+                          echo "${ROUTE_PATH} -> HTTP ${CODE}"
+                          if [ "${CODE}" != "200" ]; then
+                            cat /tmp/gw-body.json || true
+                            FAILED=1
+                          fi
+                        done
+                        if [ "${FAILED}" -eq 0 ]; then
+                          echo "Gateway compat routes healthy"
+                          exit 0
+                        fi
+                        if [ "${attempt}" -eq 5 ]; then
+                          exit 1
+                        fi
+                        sleep 15
+                      done
