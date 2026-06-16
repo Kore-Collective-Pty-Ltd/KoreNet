@@ -45,7 +45,10 @@ public static class UnifiedGatewayHealthProbePolicy
         || path.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
+        || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
+        || path.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
+        || path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
+        || path.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
 
     public static string ResolveServiceName(string path)
     {
