@@ -15,11 +15,11 @@ botAgents:
   - slug: anna
     name: Anna
     appId: 5b263293-e22b-42ae-8fa0-64e29c765b1c
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: benjii
     name: Benjii
     appId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: bob-the-builder
     name: BobTheBuilder
     appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
@@ -31,7 +31,7 @@ botAgents:
   - slug: bunny
     name: Bunny
     appId: 7432b262-e0b0-4e5e-9116-f932e20dbb62
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: captain-balto
     name: CaptainBalto
     appId: 03901b0d-dd4e-46d5-bacd-8d825323f448
@@ -47,7 +47,7 @@ botAgents:
   - slug: emperor-satoshi
     name: EmperorSatoshi
     appId: 5b8ec159-1e06-438a-92e2-66209e22f83e
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: eternal-dragon-kingdom
     name: EternalDragonKingdom
     appId: 15d501a1-c147-40b5-b071-a9b8fb22d198
@@ -71,31 +71,31 @@ botAgents:
   - slug: hummingbird
     name: Hummingbird
     appId: 4f057869-1c5c-4186-b116-658c6576bf17
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: inspector-gadget
     name: InspectorGadget
     appId: cef5ab42-f3da-429e-b6d4-593c69a9946b
     teamsBotSecret: true
   - slug: invisible-force
     name: InvisibleForce
-    appId: a28298cd-d4b9-49c9-bd09-e59e71a875db
-    teamsBotSecret: true
+    appId: c3d4e5f6-a7b8-4901-c234-56789abcde02
+    teamsBotSecret: false
   - slug: invisible-hand
     name: InvisibleHand
-    appId: e411b173-d423-4f55-a4b4-84e46c5bd18f
-    teamsBotSecret: true
+    appId: b2c3d4e5-f6a7-4890-b123-456789abcd01
+    teamsBotSecret: false
   - slug: king-kong
     name: KingKong
     appId: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
     teamsBotSecret: true
   - slug: koredoctor
     name: Koredoctor
-    appId: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
-    teamsBotSecret: true
+    appId: e5f6a7b8-c9d0-4123-e456-789abcdef104
+    teamsBotSecret: false
   - slug: korehq
     name: Korehq
     appId: 2a711324-b907-4c32-a794-05716a312528
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: koremesh
     name: Koremesh
     appId: bc9df930-089b-42ac-8eff-587c4005fcc9
@@ -103,11 +103,11 @@ botAgents:
   - slug: korenet-fleet
     name: KorenetFleet
     appId: 22db0c7d-6204-4c83-b06f-c972cc12dbf2
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: krypto
     name: Krypto
     appId: dc26128c-8652-449b-8ae0-c8a96da59f10
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: lex
     name: Lex
     appId: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
@@ -115,7 +115,7 @@ botAgents:
   - slug: livinci
     name: Livinci
     appId: fde76c51-a003-4ab3-8396-f5b6f2a78c68
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: livinci-codex
     name: LivinciCodex
     appId: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
@@ -123,15 +123,15 @@ botAgents:
   - slug: lord-vader
     name: LordVader
     appId: 2873d0d6-d8d5-4ef6-8ed7-5fadf627659d
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: mass
     name: Mass
     appId: 90719879-0221-4dfa-a94e-77c815b60b17
     teamsBotSecret: true
   - slug: morrison
     name: Morrison
-    appId: 00946523-fd8d-4c29-a05c-1159fdc57b9c
-    teamsBotSecret: true
+    appId: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+    teamsBotSecret: false
   - slug: quantum-satellite-mesh
     name: QuantumSatelliteMesh
     appId: ed9e6eda-e675-4a43-aedb-88c094d2c25b
@@ -143,11 +143,11 @@ botAgents:
   - slug: sniff-sniff
     name: SniffSniff
     appId: f974d3d5-87d9-451f-aba8-a8f32d641619
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: sovereign-cloud
     name: SovereignCloud
     appId: f57bb68d-3c80-47d4-8bf8-67f41acdb7fa
-    teamsBotSecret: true
+    teamsBotSecret: false
   - slug: the-commander
     name: TheCommander
     appId: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07
