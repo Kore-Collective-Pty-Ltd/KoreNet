@@ -107,7 +107,25 @@ if ($ExecuteAttestation) {
             Write-Host "  [!!] Attestation failed ($($result.statusCode)): $($result.body.Substring(0, [Math]::Min(200, $result.body.Length)))" -ForegroundColor Red
         }
     } catch {
-        Write-Host "  [!!] Attestation failed: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "  [warn] mTLS attestation unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+        try {
+            $fallbackBody = @{
+                correlationId  = $CorrelationId
+                trainedCount   = $trained
+                totalAgents    = $productionSlugs.Count
+                trainingState  = if ($trained -eq $productionSlugs.Count) { 'manifest-complete' } else { 'partial' }
+                gtCodesPresent = $withGt
+            } | ConvertTo-Json -Compress
+            $headers = @{
+                'X-Governance-Probe' = $GovernanceProbeKey
+                'X-Correlation-Id'   = $CorrelationId
+            }
+            $payload = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/training/attest" `
+                -Headers $headers -Body $fallbackBody -ContentType 'application/json' -TimeoutSec 30
+            Write-Host "  [ok] Attestation published (governance probe): $($payload.auditTopic)" -ForegroundColor Green
+        } catch {
+            Write-Host "  [!!] Attestation failed: $($_.Exception.Message)" -ForegroundColor Red
+        }
     }
 } else {
     Write-Host "  [blocked] Pass -ExecuteAttestation to publish" -ForegroundColor Yellow
@@ -127,7 +145,20 @@ if ($ExecuteDryRun) {
             Write-Host "  [!!] Dry-run failed ($($result.statusCode)): $($result.body.Substring(0, [Math]::Min(200, $result.body.Length)))" -ForegroundColor Red
         }
     } catch {
-        Write-Host "  [!!] Dry-run failed: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "  [warn] mTLS dry-run unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
+        try {
+            $headers = @{
+                'X-Governance-Probe' = $GovernanceProbeKey
+                'X-Correlation-Id'   = $CorrelationId
+            }
+            $dry = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/status-check/dry-run" `
+                -Headers $headers -TimeoutSec 30
+            $routable = @($dry.agentSummary | Where-Object { $_.routable }).Count
+            Write-Host "  Routable: $routable / $($dry.agentSummary.Count)" -ForegroundColor Gray
+            Write-Host "  failClosed: $($dry.failClosed)" -ForegroundColor Gray
+        } catch {
+            Write-Host "  [!!] Dry-run failed: $($_.Exception.Message)" -ForegroundColor Red
+        }
     }
 } else {
     Write-Host "  [blocked] Pass -ExecuteDryRun to verify quorum" -ForegroundColor Yellow
