@@ -1,5 +1,6 @@
 """TenantContinuousComplianceMonitor - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantContinuousComplianceMonitorItem:
 class TenantContinuousComplianceMonitor:
     """Continuous compliance monitoring with real-time alerting"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantContinuousComplianceMonitorItem] = {}
+        self._items = ScaffoldPersistedDict('tenant_continuous_compliance_monitor_r206', TenantContinuousComplianceMonitorItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantContinuousComplianceMonitorItem:

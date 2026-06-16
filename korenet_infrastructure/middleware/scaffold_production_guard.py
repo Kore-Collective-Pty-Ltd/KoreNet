@@ -1,4 +1,4 @@
-"""Block in-memory tenant scaffold API routes in production unless explicitly allowed."""
+"""Block tenant scaffold routes only when persistence is unavailable in production."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-# Tenant scaffold dashboards registered from generated *_rNNN.py services
 _SCAFFOLD_PATH = re.compile(
     r"^/api/v1/tenant-[a-z0-9-]+-(?:dashboard|list|create|get)(?:/|$)",
     re.IGNORECASE,
@@ -24,25 +23,26 @@ def _production() -> bool:
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
 
 
-def _scaffold_allowed() -> bool:
-    return os.environ.get("KORENET_ALLOW_SCAFFOLD", "").lower() in ("1", "true", "yes")
+def _persistence_ready() -> bool:
+    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return True
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
+    return False
 
 
 class ScaffoldProductionGuardMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        if _production() and not _scaffold_allowed():
-            path = request.url.path
-            if _SCAFFOLD_PATH.match(path):
-                return JSONResponse(
-                    status_code=503,
-                    content={
-                        "success": False,
-                        "error": "SCAFFOLD_SERVICE_NOT_DEPLOYED",
-                        "detail": (
-                            "In-memory tenant scaffold endpoints are disabled in production. "
-                            "Implement the domain service or set KORENET_ALLOW_SCAFFOLD=1 for dev parity."
-                        ),
-                        "path": path,
-                    },
-                )
+        if _production() and not _persistence_ready() and _SCAFFOLD_PATH.match(request.url.path):
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "success": False,
+                    "error": "SCAFFOLD_PERSISTENCE_REQUIRED",
+                    "detail": (
+                        "Tenant scaffold services require KORENET_PG_CONNECTION_STRING in production."
+                    ),
+                    "path": request.url.path,
+                },
+            )
         return await call_next(request)

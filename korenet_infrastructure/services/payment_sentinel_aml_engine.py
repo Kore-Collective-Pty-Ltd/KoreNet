@@ -1,5 +1,6 @@
 """PaymentSentinelAMLEngine - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentSentinelAMLEngineItem:
 class PaymentSentinelAMLEngine:
     """Anti-money laundering engine with behavioral analytics"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSentinelAMLEngineItem] = {}
+        self._items = ScaffoldPersistedDict('payment_sentinel_aml_engine', PaymentSentinelAMLEngineItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentSentinelAMLEngineItem:
