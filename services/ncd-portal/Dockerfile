@@ -25,6 +25,18 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY services/ncd-portal/ .
 COPY services/shared/ /shared/
+# Minimal korenet_infrastructure package required at runtime. Without this the
+# portal raises ModuleNotFoundError when issuing an NCD:
+#   - uetr.py: from korenet_infrastructure.uetr import new_uetr / canonical_uetr
+#   - persistence leaf modules: from korenet_infrastructure.persistence.identifier_schema
+#     import upsert_instrument_identifiers (searchable UETR/ISIN/CUSIP/CINS sync).
+# The persistence/ dir is shipped WITHOUT its __init__.py on purpose so it loads
+# as a PEP 420 namespace package — that avoids executing the heavy real
+# persistence/__init__.py (which pulls in the full pg_database subsystem).
+COPY korenet_infrastructure/__init__.py korenet_infrastructure/uetr.py /app/korenet_infrastructure/
+COPY korenet_infrastructure/persistence/identifier_schema.py \
+     korenet_infrastructure/persistence/sync_ledger_schema.py \
+     /app/korenet_infrastructure/persistence/
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
 COPY config/banks/ /app/repo/config/banks/
