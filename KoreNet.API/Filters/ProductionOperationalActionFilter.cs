@@ -1,4 +1,5 @@
 using System.Reflection;
+using KoreNet.API.Infrastructure;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -11,6 +12,12 @@ public sealed class ProductionOperationalActionFilter : IAsyncActionFilter
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         if (context.ActionDescriptor is not ControllerActionDescriptor descriptor)
+        {
+            await next();
+            return;
+        }
+
+        if (UnifiedGatewayHealthProbePolicy.IsProbe(context.HttpContext))
         {
             await next();
             return;

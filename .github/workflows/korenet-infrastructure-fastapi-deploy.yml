@@ -1,21 +1,31 @@
-name: KoreNet Infrastructure FastAPI Deploy (disabled)
+name: KoreNet Infrastructure FastAPI - Build and Deploy (disabled)
 
-# Deployment is NOT run via GitHub Actions.
-# Use ADO: .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
-# Local: ./Scripts/deploy/deploy-go-live-full-stack.sh --ingress-only
+# FastAPI production deploy via GitHub Actions is disabled. Use manual az/kubectl
+# rollout from deploy/korenet-infrastructure-fastapi/ or local runbooks.
 
 on:
   workflow_dispatch:
+    inputs:
+      cluster_target:
+        description: Unused — workflow disabled
+        required: false
+        default: akskoreneet
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+
+permissions:
+  contents: read
 
 jobs:
   disabled:
-    name: Use local deploy script
+    name: Deploy disabled — manual only
     runs-on: self-hosted
     steps:
-      - name: Deployment disabled
+      - name: Refuse automated deploy
         run: |
-          echo "::error::GitHub Actions deployment is disabled for FastAPI/ingress."
-          echo "Run from repo root:"
-          echo "  ./Scripts/deploy/deploy-go-live-full-stack.sh"
-          echo "  ./Scripts/deploy/deploy-go-live-full-stack.sh --ingress-only"
+          echo "::error::FastAPI deploy via GitHub Actions is disabled."
+          echo "Use manual rollout from deploy/korenet-infrastructure-fastapi/ with az login."
           exit 1
