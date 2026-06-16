@@ -1,5 +1,6 @@
 """RegulatoryChangeR324 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class RegulatoryChangeR324:
     """Regulatory change tracking and impact analysis"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, RegulatoryChangeR324Item] = {}
+        self._items = ScaffoldPersistedDict('system_regulatory_change_r324', RegulatoryChangeR324Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

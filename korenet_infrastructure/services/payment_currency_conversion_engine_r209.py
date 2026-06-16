@@ -1,5 +1,6 @@
 """PaymentCurrencyConversionEngine - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentCurrencyConversionEngineItem:
 class PaymentCurrencyConversionEngine:
     """Real-time currency conversion with competitive rate sourcing"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentCurrencyConversionEngineItem] = {}
+        self._items = ScaffoldPersistedDict('payment_currency_conversion_engine_r209', PaymentCurrencyConversionEngineItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentCurrencyConversionEngineItem:
