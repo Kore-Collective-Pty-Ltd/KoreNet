@@ -2518,6 +2518,22 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
 
+    # -- Sovereign Business Suite ---------------------------------
+    # BPM, Workspace, Intranet, Neobank, Ticketing, HR, Accounting,
+    # Finance, Fleet, Driver + unified /api/v1/suite aggregator
+    # (KoreNet = LIFE invariant + sovereign integration mesh). Mounted
+    # on the unified app so all routes appear in the single Swagger UI
+    # at /api/docs. Health routes stay public for probes.
+    try:
+        from korenet_infrastructure.api.business_suite.register import (
+            register_business_suite,
+        )
+
+        _suite_count = register_business_suite(app, auth_dependency=None)
+        logger.info("Sovereign Business Suite mounted: %d routers", _suite_count)
+    except Exception as _suite_exc:  # noqa: BLE001
+        logger.warning("Business Suite mount skipped: %s", _suite_exc)
+
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
 
