@@ -110,6 +110,33 @@ try:
 except Exception:
     pass
 
+
+@app.errorhandler(Exception)
+def _handle_uncaught_error(exc):
+    """Surface uncaught errors as structured JSON — never a silent/opaque 500.
+
+    HTTP errors (404/400/etc.) keep their own status; everything else is logged
+    at error level and returned to the caller as {success: false, error: ...}
+    so failures (e.g. identifier persistence) are visible, not swallowed.
+    """
+    from werkzeug.exceptions import HTTPException
+
+    if isinstance(exc, HTTPException):
+        return exc
+    logging.error(
+        json.dumps(
+            {
+                "event": "unhandled_request_error",
+                "severity": "HIGH",
+                "path": getattr(request, "path", ""),
+                "method": getattr(request, "method", ""),
+                "error": str(exc),
+                "type": type(exc).__name__,
+            }
+        )
+    )
+    return jsonify({"success": False, "error": str(exc)}), 500
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -2225,25 +2252,56 @@ def _load_registry() -> list:
 
 
 def _persist_instrument_identifiers(instrument: dict) -> None:
-    """Best-effort sync of UETR/ISIN/CUSIP/CINS into korenet_persistence."""
+    """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
+
+    Fail-closed: when the PG connection string is configured, any failure to
+    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
+    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
+    so this surfaces quickly instead of hanging the save.
+    """
     if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        # Identifier sync is a deliberately-gated feature; no connection string
+        # means it is not wired in this environment. This is config, not error.
         return
     try:
         from korenet_infrastructure.persistence.identifier_schema import (
             upsert_instrument_identifiers,
         )
 
-        upsert_instrument_identifiers(instrument)
+        result = upsert_instrument_identifiers(instrument)
     except Exception as _ex:
-        logging.warning(
+        logging.error(
             json.dumps(
                 {
-                    "event": "identifier_persist_skipped",
+                    "event": "identifier_persist_failed",
+                    "severity": "HIGH",
                     "ncd_id": instrument.get("ncd_id"),
                     "error": str(_ex),
                 }
             )
         )
+        raise RuntimeError(
+            f"Identifier persistence failed for {instrument.get('ncd_id')}: {_ex}"
+        ) from _ex
+    if isinstance(result, dict) and not result.get("persisted", True):
+        # The only non-error "not persisted" reason is an instrument with no
+        # identifiers to sync; anything else is surfaced.
+        reason = str(result.get("reason", ""))
+        if "no identifiers" not in reason.lower():
+            logging.error(
+                json.dumps(
+                    {
+                        "event": "identifier_persist_failed",
+                        "severity": "HIGH",
+                        "ncd_id": instrument.get("ncd_id"),
+                        "reason": reason,
+                    }
+                )
+            )
+            raise RuntimeError(
+                f"Identifier persistence not completed for "
+                f"{instrument.get('ncd_id')}: {reason}"
+            )
 
 
 def _save_registry(instruments: list) -> None:
