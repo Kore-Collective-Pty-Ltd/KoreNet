@@ -30,6 +30,7 @@ jobs:
 
   # ── Tests ───────────────────────────────────────────────────────
   test:
+    runs-on: self-hosted
     name: Test Suite
     needs: deploy-disabled
     if: false
@@ -54,6 +55,7 @@ jobs:
 
   # ── Build & Push Container ──────────────────────────────────────
   build:
+    runs-on: self-hosted
     name: Build Container Image
     needs: deploy-disabled
     if: false
@@ -89,6 +91,7 @@ jobs:
 
   # ── Deploy to Azure Container Apps ──────────────────────────────
   deploy:
+    runs-on: self-hosted
     name: Deploy (${{ github.event.inputs.environment || 'staging' }})
     needs: deploy-disabled
     if: false
