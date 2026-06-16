@@ -23,13 +23,13 @@ When registering pipelines, choose **GitHub** as the repository type - not **Azu
 | [go-live-full-stack-deploy.yml](./go-live-full-stack-deploy.yml) | **Primary** - API build/rollout + ingress + probes |
 | [korenet-api-go-live-deploy.yml](./korenet-api-go-live-deploy.yml) | KoreNet.API only |
 | [korenet-infrastructure-fastapi-deploy.yml](./korenet-infrastructure-fastapi-deploy.yml) | FastAPI build/deploy + ingress |
-| [dotnet-ci.yml](./dotnet-ci.yml) | Optional .NET CI from GitHub (alternative to GHA) |
+| [dotnet-ci.yml](./dotnet-ci.yml) | Optional .NET CI from GitHub (self-hosted `KoreNet-Private` pool) |
 | [deploy-integration-config.yml](./deploy-integration-config.yml) | Fleet integration-config sync |
 
 ## One-time ADO setup
 
 1. **Project settings -> Service connections** - confirm `AzureServiceConnection` (Contributor on `korenetprod` + ACR push).
-2. **Agent pools** - confirm self-hosted `KoreNet-Private` (private AKS API access).
+2. **Agent pools** - confirm self-hosted `KoreNet-Private` (private AKS API access). All ADO stages—including debug CI (`dotnet-ci.yml`) and ACR build—run on this pool instead of Microsoft-hosted agents.
 3. **Pipelines -> New pipeline -> GitHub** - authorize - select `Kore-Collective-Pty-Ltd/KoreNet`.
 4. **Existing Azure Pipelines YAML file** - pick `.azure/pipelines/go-live-full-stack-deploy.yml`.
 5. Optional: environment `production` with approval gate.
