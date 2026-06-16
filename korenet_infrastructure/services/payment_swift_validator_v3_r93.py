@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class PaymentSwiftResultV3R93:
@@ -19,7 +21,7 @@ class PaymentSwiftResultV3R93:
 
 class PaymentSwiftValidatorV3R93:
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSwiftResultV3R93] = {}
+        self._items = ScaffoldPersistedDict('payment_swift_validator_v3_r93', PaymentSwiftResultV3R93, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> PaymentSwiftResultV3R93:
         item = PaymentSwiftResultV3R93(**{k: v for k, v in kwargs.items() if hasattr(PaymentSwiftResultV3R93, k)})

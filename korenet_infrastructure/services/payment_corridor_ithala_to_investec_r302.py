@@ -1,5 +1,6 @@
 """Payment corridor: Ithala Development Finance Corporation -> Investec Bank Limited (R302 full mesh)."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import uuid

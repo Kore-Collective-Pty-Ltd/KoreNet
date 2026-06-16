@@ -1,5 +1,6 @@
 """PaymentEFTComplianceValidatorR234 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentEFTComplianceValidatorR234Item:
 class PaymentEFTComplianceValidatorR234:
     """Validates EFT operations against PASA standards"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentEFTComplianceValidatorR234Item] = {}
+        self._items = ScaffoldPersistedDict('payment_eft_compliance_validator_r234', PaymentEFTComplianceValidatorR234Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentEFTComplianceValidatorR234Item:

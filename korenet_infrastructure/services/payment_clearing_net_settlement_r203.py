@@ -1,5 +1,6 @@
 """PaymentClearingNetSettlement - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentClearingNetSettlementItem:
 class PaymentClearingNetSettlement:
     """Calculates and executes multilateral net settlement across clearing participants"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentClearingNetSettlementItem] = {}
+        self._items = ScaffoldPersistedDict('payment_clearing_net_settlement_r203', PaymentClearingNetSettlementItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentClearingNetSettlementItem:

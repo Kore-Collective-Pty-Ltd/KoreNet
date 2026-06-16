@@ -1,5 +1,6 @@
 """Payment Corridor Optimizer - Round 24 Feature 5"""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
