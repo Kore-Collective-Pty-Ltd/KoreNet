@@ -1,19 +1,42 @@
 name: Go-Live Workflow Dispatch Relay (disabled)
 
-# Deployment is NOT run via GitHub Actions.
-# Use ADO: .azure/pipelines/go-live-full-stack-deploy.yml (GitHub source, not Azure Repos)
+# Production deploy relays are disabled. Do not dispatch downstream deploy
+# workflows from GitHub Actions. Use Scripts/manual-rollout-korenet-api.sh or
+# service-specific manual runbooks instead.
 
 on:
   workflow_dispatch:
+    inputs:
+      dispatch_fastapi:
+        description: Unused — workflow disabled
+        required: false
+        default: false
+        type: boolean
+      dispatch_production_aks:
+        description: Unused — workflow disabled
+        required: false
+        default: false
+        type: boolean
+      cluster_target:
+        description: Unused — workflow disabled
+        required: false
+        default: akskoreneet
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+
+permissions:
+  contents: read
 
 jobs:
   disabled:
-    name: Use local deploy script
+    name: Relay disabled — manual deploy only
     runs-on: self-hosted
     steps:
-      - name: Relay disabled
+      - name: Refuse automated deploy relay
         run: |
-          echo "::error::GitHub Actions deploy relay is disabled."
-          echo "Run from repo root:"
-          echo "  ./Scripts/deploy/deploy-go-live-full-stack.sh"
+          echo "::error::Go-Live workflow dispatch relay is disabled."
+          echo "Do not deploy via GitHub Actions. Use Scripts/manual-rollout-korenet-api.sh."
           exit 1

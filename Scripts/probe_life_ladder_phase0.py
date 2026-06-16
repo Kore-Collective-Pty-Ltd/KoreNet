@@ -13,7 +13,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from korenet_infrastructure.sovereign.life_ladder_probe import run_life_ladder_probe  # noqa: E402
+from korenet_infrastructure.sovereign.life_ladder_probe import (  # noqa: E402
+    bootstrap_life_ladder_env,
+    run_life_ladder_probe,
+)
 
 
 def main() -> int:
@@ -35,6 +38,7 @@ def main() -> int:
         str(REPO / "deployments" / "sovereign_evidence"),
     )
     os.environ.setdefault("REPO_ROOT", str(REPO))
+    bootstrap_life_ladder_env(os.environ)
 
     result = run_life_ladder_probe(
         correlation_id=args.correlation_id or None,

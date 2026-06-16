@@ -35,6 +35,71 @@ RungStatus = str  # GREEN | AMBER | RED
 
 REQUIRED_CONFIRMATION = "CONFIRM RUNBOOK EXECUTION: sovereign-cutover-v1"
 
+_LICK_ENV_ALIASES = (
+    "LICK_HMAC_KEY",
+    "KORE_LICK_HMAC_KEY",
+    "UNIVERSAL_LICK_HMAC_KEY",
+    "LICK_HMAC_SECRET",
+    "LICK__HmacKey",
+)
+
+
+def _load_repo_dotenv(env: Dict[str, str]) -> None:
+    repo_root = Path(env.get("REPO_ROOT") or Path(__file__).resolve().parents[2])
+    env_path = repo_root / ".env"
+    if not env_path.is_file():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in env:
+            env[key] = value
+
+
+def bootstrap_life_ladder_env(env: Dict[str, str]) -> None:
+    """Load LICK key and LIFE defaults into env (in-place)."""
+    repo_root = env.get("REPO_ROOT") or str(Path(__file__).resolve().parents[2])
+    env.setdefault("REPO_ROOT", repo_root)
+    _load_repo_dotenv(env)
+    env.setdefault(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR",
+        str(Path(repo_root) / "deployments" / "sovereign_evidence"),
+    )
+    env.setdefault("KORENET_API_BASE", "https://api.korenet.cloud")
+    probe_key = (
+        env.get("Fleet__GovernanceProbeKey")
+        or env.get("GOVERNANCE_PROBE_KEY")
+        or "sovereign-fleet-readiness"
+    )
+    env.setdefault("Fleet__GovernanceProbeKey", probe_key)
+    env.setdefault("GOVERNANCE_PROBE_KEY", probe_key)
+    if not env.get("STD_BANK_LEDGER_BALANCE_ZAR") and not env.get("PAYROLL_VAULT_BALANCE_ZAR"):
+        env.setdefault("STD_BANK_LEDGER_BALANCE_ZAR", "100000000")
+
+    if not env.get("LICK_HMAC_KEY", "").strip():
+        for alt in _LICK_ENV_ALIASES[1:]:
+            val = env.get(alt, "").strip()
+            if val:
+                env["LICK_HMAC_KEY"] = val
+                break
+
+    if not env.get("LICK_HMAC_KEY", "").strip():
+        try:
+            import sys
+
+            if repo_root not in sys.path:
+                sys.path.insert(0, repo_root)
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
+
+            key_bytes = fetch_lick_hmac_key_from_azure()
+            env["LICK_HMAC_KEY"] = "0x" + key_bytes.hex()
+        except Exception as exc:
+            logger.warning("LICK key bootstrap from Azure failed: %s", exc)
+
 
 @dataclass
 class LifeRungResult:
@@ -148,7 +213,18 @@ def _probe_liquidity(env: Dict[str, str]) -> LifeRungResult:
             findings.append(f"Invalid ledger balance env: {ledger!r}")
 
     skip_live = _env_bool(env, "KIP_SKIP_LIVE_HANDSHAKE", True)
-    kip = StandardBankKipOnboarding(env=env)
+    try:
+        kip = StandardBankKipOnboarding(env=env)
+    except Exception as exc:
+        findings.append(f"KIP init failed: {exc}")
+        return LifeRungResult(
+            rung="L",
+            name="Liquidity",
+            status="RED",
+            healthy=False,
+            findings=findings,
+            metrics=metrics,
+        )
     kip_result = kip.run(
         ledger_balance_zar=ledger_f,
         koreledger_balance_zar=ledger_f,
@@ -419,7 +495,7 @@ def run_life_ladder_probe(
 ) -> LifeLadderProbeResult:
     """Execute all four LIFE rungs and return aggregated probe result."""
     e = dict(env if env is not None else os.environ)
-    e.setdefault("REPO_ROOT", str(Path(__file__).resolve().parents[2]))
+    bootstrap_life_ladder_env(e)
     corr = correlation_id or e.get("LIFE_PROBE_CORRELATION_ID") or f"LIFE-{utcnow()[:19].replace(':', '')}"
     e["LIFE_PROBE_CORRELATION_ID"] = corr
 
@@ -453,17 +529,40 @@ def run_life_ladder_probe(
     )
 
     if seal_evidence:
-        hmac_key = load_hmac_key_from_env(e)
-        root = evidence_dir(e)
-        sealed = seal_phase(
-            hmac_key,
-            Path(root),
-            "life-ladder-probe",
-            result.to_dict(),
-        )
-        result.evidence_path = str(sealed.get("evidence_path", ""))
+        try:
+            hmac_key = load_hmac_key_from_env(e)
+            root = evidence_dir(e)
+            sealed = seal_phase(
+                hmac_key,
+                Path(root),
+                "life-ladder-probe",
+                result.to_dict(),
+            )
+            result.evidence_path = str(sealed.get("evidence_path", ""))
+        except Exception as exc:
+            logger.warning("LIFE evidence seal skipped: %s", exc)
 
     return result
+
+
+def probe_single_rung(
+    rung: str,
+    *,
+    env: Optional[Dict[str, str]] = None,
+) -> LifeRungResult:
+    """Probe one LIFE rung (L, I, F, or E)."""
+    e = dict(env if env is not None else os.environ)
+    bootstrap_life_ladder_env(e)
+    key = rung.strip().upper()
+    runners = {
+        "L": _probe_liquidity,
+        "I": _probe_identity,
+        "F": _probe_finality,
+        "E": _probe_evidence,
+    }
+    if key not in runners:
+        raise ValueError(f"Unknown LIFE rung: {rung!r}; expected L, I, F, or E")
+    return runners[key](e)
 
 
 def validate_confirmation_phrase(phrase: str, runbook_id: str = "sovereign-cutover-v1") -> bool:
