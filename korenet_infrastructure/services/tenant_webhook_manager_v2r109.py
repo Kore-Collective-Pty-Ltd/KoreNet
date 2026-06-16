@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class TenantWebhookManagerV2R109Item:
@@ -19,7 +21,7 @@ class TenantWebhookManagerV2R109Item:
 
 class TenantWebhookManagerV2R109:
     def __init__(self) -> None:
-        self._items: Dict[str, TenantWebhookManagerV2R109Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_webhook_manager_v2r109', TenantWebhookManagerV2R109Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> TenantWebhookManagerV2R109Item:
         item = TenantWebhookManagerV2R109Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(TenantWebhookManagerV2R109Item)}})

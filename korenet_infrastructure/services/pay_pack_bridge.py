@@ -1,6 +1,7 @@
 """Bridge BankDocumentContext to locked Pay Pack v7.7.7 PDF generation."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import base64
 import hashlib

@@ -1,6 +1,7 @@
 """Bank issuer branding profiles for bank-issued documentation."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 from dataclasses import dataclass
 from typing import Dict, Optional

@@ -3,6 +3,7 @@ Dynamic Pricing Engine - Round 13 Feature 2.
 Real-time fee adjustment based on volume, time, demand.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
