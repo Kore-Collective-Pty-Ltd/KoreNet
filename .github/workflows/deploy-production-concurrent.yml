@@ -34,6 +34,7 @@ jobs:
           exit 1
 
   discover-modules:
+    runs-on: self-hosted
     needs: deploy-disabled
     if: false
     outputs:
