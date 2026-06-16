@@ -1,5 +1,6 @@
 """PaymentPayShapFraudDetectorR233 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentPayShapFraudDetectorR233Item:
 class PaymentPayShapFraudDetectorR233:
     """PayShap-specific fraud detection with real-time scoring"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentPayShapFraudDetectorR233Item] = {}
+        self._items = ScaffoldPersistedDict('payment_payshap_fraud_detector_r233', PaymentPayShapFraudDetectorR233Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentPayShapFraudDetectorR233Item:

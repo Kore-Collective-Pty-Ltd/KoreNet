@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIDeprecationEntryV2:
@@ -19,7 +21,7 @@ class APIDeprecationEntryV2:
 
 class APIDeprecationTrackerV2:
     def __init__(self) -> None:
-        self._items: Dict[str, APIDeprecationEntryV2] = {}
+        self._items = ScaffoldPersistedDict('api_deprecation_tracker_v2', APIDeprecationEntryV2, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIDeprecationEntryV2:
         item = APIDeprecationEntryV2(**{k: v for k, v in kwargs.items() if hasattr(APIDeprecationEntryV2, k)})

@@ -1,5 +1,6 @@
 """OpenBankingDashboardR335 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class OpenBankingDashboardR335:
     """Open banking analytics dashboard"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, OpenBankingDashboardR335Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_open_banking_dash_r335', OpenBankingDashboardR335Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

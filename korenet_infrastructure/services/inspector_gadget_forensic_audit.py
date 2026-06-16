@@ -1,6 +1,7 @@
 """Inspector Gadget court-submittable forensic audit — KoreNation branded."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import io
