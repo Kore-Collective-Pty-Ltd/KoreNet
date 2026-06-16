@@ -35,6 +35,7 @@ jobs:
           exit 1
 
   deploy-kubernetes:
+    runs-on: self-hosted
     needs: deploy-disabled
     if: false
     strategy:

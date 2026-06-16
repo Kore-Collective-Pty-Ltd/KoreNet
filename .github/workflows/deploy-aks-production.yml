@@ -58,6 +58,7 @@ jobs:
           exit 1
 
   pre-deployment-security:
+    runs-on: self-hosted
     name: Security & Compliance Checks
     needs: deploy-disabled
     if: false

@@ -27,6 +27,7 @@ on:
       - 'services/crm-portal/**'
       - '!kip_pack/**'
       - '!.github/workflows/python-kip-pack.yml'
+  workflow_dispatch:
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true

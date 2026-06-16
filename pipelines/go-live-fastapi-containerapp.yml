@@ -54,7 +54,7 @@ variables:
   azureServiceConnection: korenet-azure-connection
 
 pool:
-  vmImage: ubuntu-latest
+  name: KoreNet-Private
 
 stages:
   - stage: Deploy

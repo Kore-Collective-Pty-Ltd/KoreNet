@@ -39,6 +39,7 @@ jobs:
           exit 1
 
   deploy:
+    runs-on: self-hosted
     name: Apply sentinel bridges and probe health
     needs: deploy-disabled
     if: false
