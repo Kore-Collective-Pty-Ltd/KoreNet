@@ -5,13 +5,14 @@ on:
   # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
   # Re-enable by restoring the original triggers once the spending limit
   # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  # Actions tab while disabled. Jobs use self-hosted Linux runners to
+  # avoid GitHub-hosted billing limits.
   workflow_dispatch:
 
 jobs:
   register-audit:
     name: Register Audit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
 
     steps:
       - name: Checkout repository
@@ -33,7 +34,7 @@ jobs:
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
 
     steps:
       - name: Checkout repository
@@ -67,7 +68,7 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     continue-on-error: true
     strategy:
       matrix:
@@ -140,7 +141,7 @@ jobs:
   # â”€â”€â”€ Security scan (Trivy) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   security-scan:
     name: Security Scan (Trivy)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       security-events: write
@@ -170,7 +171,7 @@ jobs:
   # â”€â”€â”€ Build & push Docker images to ACR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: [register-audit, test]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
@@ -1260,7 +1261,7 @@ jobs:
   # â”€â”€â”€ Deploy to AKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   deploy:
     name: Deploy to AKS
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     needs: [build-push-images]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
