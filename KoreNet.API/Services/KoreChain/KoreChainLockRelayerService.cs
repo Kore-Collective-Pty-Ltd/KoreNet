@@ -67,8 +67,19 @@ public sealed class KoreChainLockRelayerService : IKoreChainLockRelayerService
         CancellationToken ct = default)
     {
         var rpcUrl = _configuration["KoreChain:RpcUrl"] ?? "https://rpc.korenet.cloud";
-        var escrowVault = _configuration["KoreChain:Bridge:EscrowVault"]
-            ?? "0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8";
+
+        // Fail closed: never fall back to a hard-coded (dev/Hardhat) escrow address.
+        // An incorrect escrow vault on a live chain would lock funds into the wrong
+        // contract, so the escrow vault MUST be explicitly configured.
+        var escrowVault = _configuration["KoreChain:Bridge:EscrowVault"];
+        if (string.IsNullOrWhiteSpace(escrowVault))
+        {
+            return new KoreChainLockResult
+            {
+                Success = false,
+                Error = "KoreChain:Bridge:EscrowVault is not configured. Refusing to lock against a default/dev escrow address."
+            };
+        }
 
         if (string.IsNullOrWhiteSpace(fromPrivateKey))
         {
