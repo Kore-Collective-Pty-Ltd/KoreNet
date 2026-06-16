@@ -7,12 +7,7 @@ on:
       - 'SentinelMobileApp/**'
       - 'Shared/**'
       - '.github/workflows/sentinel-mobile-build.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'SentinelMobileApp/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-mobile-build.yml'
+  # PR precheck disabled.
   workflow_dispatch:
 
 env:

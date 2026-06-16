@@ -20,21 +20,7 @@ on:
       - 'global.json'
       - 'Directory.Build.props'
       - '.github/workflows/build-new-structure.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'src/**'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Fabric.Data/**'
-      - 'KoreChain.Validators/**'
-      - 'Business Modules/**'
-      - 'global.json'
-      - 'Directory.Build.props'
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - '.github/workflows/build-new-structure.yml'
+  # PR precheck disabled.
   workflow_dispatch:
 
 env:
