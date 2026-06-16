@@ -7,12 +7,17 @@ on:
       - 'OmegaOmega.KoreNet.PortalModule/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
-  # PR precheck disabled.
+  pull_request:
+    branches: [ "main", "develop" ]
+    paths:
+      - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
+      - '.github/workflows/omegaomega-korenet-portal.yml'
   workflow_dispatch:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -33,7 +38,7 @@ jobs:
   docker-build-and-push:
     needs: build-and-test
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Login to ACR
@@ -54,7 +59,7 @@ jobs:
   deploy-to-aks:
     needs: docker-build-and-push
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Azure Login
