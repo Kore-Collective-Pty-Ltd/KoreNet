@@ -1,0 +1,20 @@
+name: Go-Live KoreNet API Deploy (disabled)
+
+# Deployment is NOT run via GitHub Actions.
+# Use Azure DevOps Pipelines (GitHub source): .azure/pipelines/go-live-full-stack-deploy.yml
+# Local fallback: Scripts/deploy/deploy-go-live-korenet-api.sh
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    name: Use local deploy script
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deployment disabled
+        run: |
+          echo "::error::GitHub Actions deployment is disabled for go-live."
+          echo "Use Azure DevOps: .azure/pipelines/go-live-full-stack-deploy.yml (GitHub source)"
+          echo "Local fallback: ./Scripts/deploy/deploy-go-live-full-stack.sh"
+          exit 1
