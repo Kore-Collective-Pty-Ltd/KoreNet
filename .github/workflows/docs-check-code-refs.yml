@@ -37,7 +37,7 @@ on:
 jobs:
   check-code-refs:
     name: Verify filename.cs:N-M references in docs/
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         # Default shallow clone (fetch-depth: 1) is sufficient — the script

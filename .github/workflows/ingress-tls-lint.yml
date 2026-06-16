@@ -15,7 +15,7 @@ on:
 
 jobs:
   lint-ingress-tls:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Forbid private-CA / legacy TLS secret names in ingress manifests
