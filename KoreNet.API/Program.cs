@@ -219,6 +219,8 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
 static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
     KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
 
+// Unified-gateway health probes are exempt from ZeroTrust edge checks (see #5078).
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
