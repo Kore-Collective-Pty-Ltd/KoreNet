@@ -174,6 +174,7 @@ def test_enhanced_orchestration_subroutes() -> None:
 
 
 def test_sovereign_standard_health_routes() -> None:
+    """Mirrors post-deploy probes on api.korenet.cloud (FastAPI deploy workflow)."""
     client = _client()
     for path in (
         "/api/onboard/health",
