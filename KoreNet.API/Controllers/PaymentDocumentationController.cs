@@ -288,6 +288,6 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => LiveHealthResponses.HealthyStub("PaymentDocumentation");
+        public IActionResult Health() => LiveHealthResponses.Health(this, "PaymentDocumentation");
     }
 }
