@@ -6,12 +6,18 @@ amount range filtering, pagination, and saved search templates.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 class SortField(Enum):
@@ -144,13 +150,33 @@ class SavedSearch:
             "created_at": self.created_at,
         }
 
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "SavedSearch":
+        raw_filters = payload.get("filters") or {}
+        filters = SearchFilter(**raw_filters) if isinstance(raw_filters, dict) else SearchFilter()
+        return cls(
+            saved_id=str(payload.get("saved_id", "")),
+            name=str(payload.get("name", "")),
+            filters=filters,
+            created_by=str(payload.get("created_by", "")),
+            created_at=str(payload.get("created_at", "")),
+        )
+
 
 class TransactionSearchEngine:
     """Full-text transaction search with multi-field filtering and pagination."""
 
     def __init__(self) -> None:
-        self._records: List[TransactionRecord] = []
-        self._saved_searches: Dict[str, SavedSearch] = {}
+        self._records = ScaffoldPersistedRecords(
+            "transaction_search",
+            TransactionRecord,
+            id_field="record_id",
+        )
+        self._saved_searches = ScaffoldPersistedDict(
+            "transaction_search_saved",
+            SavedSearch,
+            id_field="saved_id",
+        )
         self._search_count: int = 0
         self._initialized_at = datetime.now(timezone.utc).isoformat()
 
@@ -206,7 +232,7 @@ class TransactionSearchEngine:
         sort_order: str = "DESC",
     ) -> SearchResult:
         self._search_count += 1
-        results = list(self._records)
+        results = self._records.list_all()
 
         if query:
             q = query.lower()
@@ -306,10 +332,10 @@ class TransactionSearchEngine:
         return list(self._saved_searches.values())
 
     def get_record(self, record_id: str) -> TransactionRecord:
-        for r in self._records:
-            if r.record_id == record_id:
-                return r
-        raise ValueError(f"Record {record_id} not found")
+        record = self._records.get_by_id(record_id)
+        if record is None:
+            raise ValueError(f"Record {record_id} not found")
+        return record
 
     def generate_seed_data(self, count: int = 50) -> int:
         bics = ["SBZAZAJJ", "FIRNZAJJ", "NEDSZAJJ", "ABSAZAJJ", "CABORABJJ", "IVESZAJJ"]
@@ -335,12 +361,12 @@ class TransactionSearchEngine:
 
     def get_dashboard(self) -> Dict[str, Any]:
         return {
-            "total_records": len(self._records),
+            "total_records": len(self._records.list_all()),
             "total_searches": self._search_count,
             "saved_searches": len(self._saved_searches),
-            "total_amount": sum(r.amount for r in self._records),
-            "currencies": list(set(r.currency for r in self._records)),
-            "rail_types": list(set(r.rail_type for r in self._records)),
-            "statuses": list(set(r.status for r in self._records)),
+            "total_amount": sum(r.amount for r in self._records.list_all()),
+            "currencies": list({r.currency for r in self._records.list_all()}),
+            "rail_types": list({r.rail_type for r in self._records.list_all()}),
+            "statuses": list({r.status for r in self._records.list_all()}),
             "initialized_at": self._initialized_at,
         }

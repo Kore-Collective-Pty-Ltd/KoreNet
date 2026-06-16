@@ -1,5 +1,6 @@
 """NetworkDashboardR341 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class NetworkDashboardR341:
     """Payment network topology dashboard"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, NetworkDashboardR341Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_network_dashboard_r341', NetworkDashboardR341Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

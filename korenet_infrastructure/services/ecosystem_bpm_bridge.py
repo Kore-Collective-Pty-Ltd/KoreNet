@@ -1,6 +1,7 @@
 """BPM workflow bridge for sovereign/vault ecosystem orchestration (FastAPI parity with .NET WorkflowEngine)."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import uuid
