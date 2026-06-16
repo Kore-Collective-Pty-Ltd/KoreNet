@@ -2,13 +2,19 @@ require('dotenv').config();
 const axios = require('axios');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+const isProduction = process.env.NODE_ENV === 'production' || process.env.KORENET_PRODUCTION === '1';
+
 async function postCustomerHard({ pid, uetr, dda, amount, currency }) {
   const idem = `${pid}:${uetr}:hardpost`;
   const skipHttp = process.env.SKIP_HTTP === '1';
   const skipDb = process.env.NO_DB === '1';
 
+  if (isProduction && (skipDb || skipHttp)) {
+    throw new Error('post_customer_hard: NO_DB/SKIP_HTTP simulation is forbidden in production');
+  }
+
   if (skipDb) {
-    console.log('post_customer_hard: NO_DB=1, simulating success');
+    console.log('post_customer_hard: NO_DB=1, simulating success (dev only)');
     return { already: false, success: true, resp: { simulated: true, skipDb: true } };
   }
 
@@ -27,8 +33,13 @@ async function postCustomerHard({ pid, uetr, dda, amount, currency }) {
 
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      let respData = { simulated: true };
-      if (!skipHttp) {
+      let respData;
+      if (skipHttp) {
+        respData = { simulated: true, skipHttp: true };
+      } else {
+        if (!url.includes('/v1/hard-post') || !process.env.CBS_HARD_POST_URL) {
+          throw new Error('CBS_HARD_POST_URL is required for live hard-post');
+        }
         const resp = await axios.post(url, payload, {
           headers: {
             'Idempotency-Key': idem,

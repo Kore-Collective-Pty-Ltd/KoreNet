@@ -38,6 +38,16 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.sovereign.session_orchestrator_probes import (
+    default_session_mode,
+    probe_gbcc,
+    probe_kors,
+    probe_life_go_live,
+    probe_license_registration,
+    probe_production_activation,
+    probe_sentinel,
+)
+
 logger = logging.getLogger("KoreNet.SessionOrchestrators")
 
 # ---------------------------------------------------------------------------
@@ -155,23 +165,26 @@ class GbccSessionOrchestrator:
 
     NAME = "gbcc_session"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
         started_at = datetime.now(timezone.utc).isoformat()
         logger.info("GbccSessionOrchestrator.execute() run_id=%s mode=%s", self._run_id, self.mode)
+        probe = probe_gbcc()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
-            "gbcc_arming_complete": True,
-            "gbcc_authority_registered": True,
-            "gbcc_ops_enabled": True,
+            "probe": probe,
+            "gbcc_arming_complete": probe.get("gbcc_arming_complete", False),
+            "gbcc_authority_registered": probe.get("reachable", False),
+            "gbcc_ops_enabled": probe.get("http_status") == 200,
             "compliance_framework": ["FATF", "BASEL_III", "BCBS_239"],
             "sovereign_api": SOVEREIGN_API,
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -188,21 +201,24 @@ class KorsSessionOrchestrator:
 
     NAME = "kors_session"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
         started_at = datetime.now(timezone.utc).isoformat()
         logger.info("KorsSessionOrchestrator.execute() run_id=%s mode=%s", self._run_id, self.mode)
+        probe = probe_kors()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
+            "probe": probe,
             "rails_registered": ["SAMOS_RTGS", "SWIFT_GPI", "SEPA_INSTANT", "KOREPAY", "BLOCKCHAIN"],
-            "routing_tables_valid": True,
-            "kors_state": "ARMED" if self.mode != "RECONCILE" else "SIMULATED",
+            "routing_tables_valid": probe.get("routing_tables_valid", False),
+            "kors_state": probe.get("kors_state", "UNKNOWN"),
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -219,8 +235,8 @@ class SentinelSessionOrchestrator:
 
     NAME = "sentinel_session"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
@@ -228,15 +244,18 @@ class SentinelSessionOrchestrator:
         logger.info(
             "SentinelSessionOrchestrator.execute() run_id=%s mode=%s", self._run_id, self.mode
         )
+        probe = probe_sentinel()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
-            "sentinel_nodes_armed": True,
-            "threat_detection": "ACTIVE" if self.mode != "RECONCILE" else "SIMULATED",
-            "anomaly_detection": "ACTIVE" if self.mode != "RECONCILE" else "SIMULATED",
+            "probe": probe,
+            "sentinel_nodes_armed": probe.get("sentinel_nodes_armed", False),
+            "threat_detection": probe.get("threat_detection", "DEGRADED"),
+            "anomaly_detection": probe.get("anomaly_detection", "DEGRADED"),
             "sentinel_version": "7.7.7",
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -252,8 +271,8 @@ class LifeGoLiveOrchestrator:
 
     NAME = "life_go_live"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
@@ -261,19 +280,22 @@ class LifeGoLiveOrchestrator:
         logger.info(
             "LifeGoLiveOrchestrator.execute() run_id=%s mode=%s", self._run_id, self.mode
         )
+        probe = probe_life_go_live()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
+            "probe": probe,
             "life_products_activated": [
                 "SOVEREIGN_INSURANCE",
                 "KORE_INVEST",
                 "KORE_LEND",
                 "KORE_PROTECT",
             ],
-            "go_live_state": "LIVE" if self.mode != "RECONCILE" else "SIMULATED",
+            "go_live_state": probe.get("go_live_state", "NOT_READY"),
             "regulatory_approval": "FSCA_SA",
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -290,8 +312,8 @@ class LicenseRegistrationOrchestrator:
 
     NAME = "license_registration"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
@@ -299,17 +321,20 @@ class LicenseRegistrationOrchestrator:
         logger.info(
             "LicenseRegistrationOrchestrator.execute() run_id=%s mode=%s", self._run_id, self.mode
         )
+        probe = probe_license_registration()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
+            "probe": probe,
             "licenses_registered": [
                 {"body": "SARB", "license_type": "PAYMENT_SYSTEM_OPERATOR"},
                 {"body": "FSCA", "license_type": "FINANCIAL_SERVICES_PROVIDER"},
                 {"body": "FCA_UK", "license_type": "AUTHORIZED_PAYMENT_INSTITUTION"},
             ],
-            "registration_state": "LIVE" if self.mode != "RECONCILE" else "SIMULATED",
+            "registration_state": probe.get("registration_state", "NOT_READY"),
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -326,8 +351,8 @@ class ProductionActivationOrchestrator:
 
     NAME = "production_activation"
 
-    def __init__(self, mode: str = "RECONCILE") -> None:
-        self.mode = mode
+    def __init__(self, mode: Optional[str] = None) -> None:
+        self.mode = default_session_mode(mode)
         self._run_id = str(uuid.uuid4())
 
     def execute(self) -> SessionOrchResult:
@@ -337,15 +362,18 @@ class ProductionActivationOrchestrator:
             self._run_id,
             self.mode,
         )
+        probe = probe_production_activation()
         evidence = {
             "mode": self.mode,
             "run_id": self._run_id,
-            "production_flag": "ACTIVE" if self.mode != "RECONCILE" else "SIMULATED",
+            "probe": probe,
+            "production_flag": probe.get("production_flag", "NOT_READY"),
             "sovereign_version": "7.7.7",
-            "mesh_broadcast": "LIVE" if self.mode != "RECONCILE" else "DRY_RUN",
+            "mesh_broadcast": probe.get("mesh_broadcast", "PENDING"),
             "sovereign_api": SOVEREIGN_API,
         }
-        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence)
+        status = PhaseStatus.COMPLETED if probe.get("reachable") else PhaseStatus.FAILED
+        return _build_result(self.NAME, self._run_id, self.mode, started_at, evidence, status)
 
 
 # ---------------------------------------------------------------------------
@@ -389,10 +417,10 @@ class SessionOrchestratorHub:
 
     def __init__(
         self,
-        mode: str = "RECONCILE",
+        mode: Optional[str] = None,
         output_dir: Optional[str] = None,
     ) -> None:
-        self.mode = mode
+        self.mode = default_session_mode(mode)
         self._hub_run_id = str(uuid.uuid4())
         self._output_dir = output_dir or os.environ.get(
             "SESSION_ORCH_OUTPUT_DIR", "session_orch_output"
