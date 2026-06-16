@@ -1,8 +1,11 @@
 name: Compliance Audit
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  pull_request:
+#    types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 jobs:
   run-audit:

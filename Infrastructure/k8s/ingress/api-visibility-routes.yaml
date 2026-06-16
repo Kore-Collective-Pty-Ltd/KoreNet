@@ -30,9 +30,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /api/v1/visibility
             pathType: Prefix
             backend:
@@ -51,9 +51,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-korenet-api
                 port:
-                  number: 8000
+                  number: 8080
           - path: /health
             pathType: Prefix
             backend:
