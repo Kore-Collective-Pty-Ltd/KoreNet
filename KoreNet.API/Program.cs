@@ -236,7 +236,10 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
 }
 
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
