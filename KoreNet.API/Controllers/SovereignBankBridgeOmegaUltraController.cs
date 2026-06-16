@@ -26,8 +26,7 @@ public class SovereignBankBridgeOmegaUltraController : ControllerBase
     }
 
     [HttpPost("ecosystem")]
-    [HttpPost("orchestrate-ecosystem")]
-    public async Task<IActionResult> OrchestrateEcosystem(
+        public async Task<IActionResult> OrchestrateEcosystem(
         [FromBody] SovereignBankBridgeEcosystemRequest? request,
         CancellationToken ct = default)
     {

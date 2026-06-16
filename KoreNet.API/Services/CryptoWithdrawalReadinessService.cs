@@ -30,7 +30,7 @@ public sealed class CryptoWithdrawalReadinessResult
 }
 
 /// <summary>
-/// Health/readiness probes for crypto withdrawal surfaces and KoreChain corridor pre-flight checks.
+/// Health probes for crypto withdrawal controllers and corridor preflight for KoreChain KUSDv2.
 /// </summary>
 public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadinessService
 {
@@ -116,7 +116,7 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         {
             Ready = ready,
             Healthy = healthy,
-            Checks = checks
+            Checks = checks,
         };
     }
 
@@ -218,7 +218,7 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         {
             Ready = true,
             Healthy = true,
-            Checks = checks
+            Checks = checks,
         };
     }
 
@@ -230,7 +230,7 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
             Ready = false,
             Healthy = false,
             Checks = checks,
-            Blocker = blocker
+            Blocker = blocker,
         };
 
     private string? ResolveEnv(params string[] keys)

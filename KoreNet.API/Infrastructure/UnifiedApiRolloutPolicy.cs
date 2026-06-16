@@ -23,14 +23,28 @@ public sealed class UnifiedApiRolloutPolicy
         };
 
         var path = candidates.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p));
-        _waves = path is null ? Array.Empty<UnifiedApiWave>() : Load(path);
+        if (path is null)
+        {
+            _waves = Array.Empty<UnifiedApiWave>();
+            FastApiUpstreamEnabled = ResolveFastApiUpstreamEnabled(configuration, null);
+            return;
+        }
+
+        var document = LoadDocument(path);
+        _waves = document?.Waves ?? new List<UnifiedApiWave>();
+        FastApiUpstreamEnabled = ResolveFastApiUpstreamEnabled(configuration, document);
     }
+
+    /// <summary>
+    /// When false, KoreNet.API serves all traffic natively; YARP FastAPI catch-all is disabled.
+    /// </summary>
+    public bool FastApiUpstreamEnabled { get; }
 
     public IReadOnlyList<UnifiedApiWave> Waves => _waves;
 
     public bool ShouldForwardToFastApi(string path, string method, JsonElement? body = null)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        if (!FastApiUpstreamEnabled || string.IsNullOrWhiteSpace(path))
         {
             return false;
         }
@@ -112,7 +126,24 @@ public sealed class UnifiedApiRolloutPolicy
         return false;
     }
 
-    private static IReadOnlyList<UnifiedApiWave> Load(string path)
+    /// <summary>
+    /// Helm/appsettings <c>UnifiedApi:FastApiUpstreamEnabled</c> wins over rollout YAML so deploy
+    /// can arm or disable FastAPI upstream without editing the checked-in wave manifest.
+    /// </summary>
+    private static bool ResolveFastApiUpstreamEnabled(
+        IConfiguration configuration,
+        UnifiedApiRolloutDocument? document)
+    {
+        var configured = configuration["UnifiedApi:FastApiUpstreamEnabled"];
+        if (!string.IsNullOrWhiteSpace(configured) && bool.TryParse(configured, out var explicitFlag))
+        {
+            return explicitFlag;
+        }
+
+        return document?.Gateway?.FastApiUpstreamEnabled ?? false;
+    }
+
+    private static UnifiedApiRolloutDocument? LoadDocument(string path)
     {
         var yaml = File.ReadAllText(path);
         var deserializer = new DeserializerBuilder()
@@ -120,14 +151,22 @@ public sealed class UnifiedApiRolloutPolicy
             .IgnoreUnmatchedProperties()
             .Build();
 
-        var document = deserializer.Deserialize<UnifiedApiRolloutDocument>(yaml);
-        return document?.Waves ?? new List<UnifiedApiWave>();
+        return deserializer.Deserialize<UnifiedApiRolloutDocument>(yaml);
     }
 }
 
 public sealed class UnifiedApiRolloutDocument
 {
+    public UnifiedApiRolloutGateway Gateway { get; set; } = new();
     public List<UnifiedApiWave> Waves { get; set; } = new();
+}
+
+public sealed class UnifiedApiRolloutGateway
+{
+    public string DotnetHost { get; set; } = "KoreNet.API";
+    public bool FastApiUpstreamEnabled { get; set; } = false;
+    public string FastApiUpstreamEnv { get; set; } = "KORENET_FASTAPI_UPSTREAM";
+    public string YarpCatchall { get; set; } = "/api/{**catch-all}";
 }
 
 public sealed class UnifiedApiWave
@@ -137,6 +176,7 @@ public sealed class UnifiedApiWave
     public bool Armed { get; set; }
     public string Notes { get; set; } = string.Empty;
     public List<UnifiedApiRouteRule> FastapiPrimary { get; set; } = new();
+    public List<UnifiedApiRouteRule> DotnetPrimary { get; set; } = new();
     public List<UnifiedApiDotnetShadow> DotnetShadows { get; set; } = new();
 }
 

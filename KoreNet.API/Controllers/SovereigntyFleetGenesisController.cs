@@ -222,8 +222,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/node/authority  or  POST api/v1/node/authority/enforce
         /// </summary>
         [HttpPost("api/v1/node/authority")]
-        [HttpPost("api/v1/node/authority/enforce")]
-        public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
+                public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
         {
             _logger.LogInformation("[NodeAuthority] Enforce: NodeType={NodeType}", request.NodeType);
 

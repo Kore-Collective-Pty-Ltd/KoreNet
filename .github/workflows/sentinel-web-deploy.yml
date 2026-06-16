@@ -1,18 +1,20 @@
 name: Sentinel Web Deploy
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'SentinelWebApp/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-web-deploy.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'SentinelWebApp/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-web-deploy.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'SentinelWebApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-web-deploy.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'SentinelWebApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-web-deploy.yml'
   workflow_dispatch:
 
 env:

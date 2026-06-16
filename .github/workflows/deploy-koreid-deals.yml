@@ -1,13 +1,15 @@
 name: Deploy KoreID Deals Portal — deals.korenet.cloud
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'koreid-portal/**'
-      - 'k8s/manifests/koreid-deals/**'
-      - '.github/workflows/deploy-koreid-deals.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'koreid-portal/**'
+#      - 'k8s/manifests/koreid-deals/**'
+#      - '.github/workflows/deploy-koreid-deals.yml'
   workflow_dispatch:
     inputs:
       image_tag:

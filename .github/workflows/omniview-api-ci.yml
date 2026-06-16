@@ -1,13 +1,15 @@
 name: OmniView API Build & Deploy
 
 on:
-  push:
-    branches:
-      - main
-      - 'devin/**'
-    paths:
-      - 'services/omniview/**'
-      - '.github/workflows/omniview-api-ci.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#      - 'devin/**'
+#    paths:
+#      - 'services/omniview/**'
+#      - '.github/workflows/omniview-api-ci.yml'
   workflow_dispatch:
 
 permissions:

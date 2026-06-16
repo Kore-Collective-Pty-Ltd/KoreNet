@@ -1,16 +1,18 @@
 name: Apply GoDaddy TLS cluster-wide
 
 on:
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/apply-godaddy-tls-cluster.yml'
-      - 'Infrastructure/scripts/apply-godaddy-tls-aks.sh'
-      - 'Infrastructure/scripts/fetch-godaddy-tls-from-keyvault.sh'
-      - 'Infrastructure/scripts/patch-all-ingresses-tls.sh'
-
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - '.github/workflows/apply-godaddy-tls-cluster.yml'
+#      - 'Infrastructure/scripts/apply-godaddy-tls-aks.sh'
+#      - 'Infrastructure/scripts/fetch-godaddy-tls-from-keyvault.sh'
+#      - 'Infrastructure/scripts/patch-all-ingresses-tls.sh'
+#
 permissions:
   id-token: write
   contents: read
