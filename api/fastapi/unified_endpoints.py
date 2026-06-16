@@ -12,6 +12,15 @@ from typing import Any, Dict
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from korenet_infrastructure.api.unified_live import (
+    _service_health_matrix,
+    build_fleet_summary,
+    build_unified_dashboard,
+    build_unified_metrics,
+    build_unified_overview,
+    build_unified_status,
+)
+
 VERSION = "7.7.7"
 
 
@@ -35,6 +44,19 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 unified_router = APIRouter(prefix="/api/unified", tags=["Unified"])
 
 
+@unified_router.get("/registry")
+async def unified_registry():
+    from korenet_infrastructure.api.unified_api_registry import discover_external_router_modules
+
+    modules = discover_external_router_modules()
+    return _ok(
+        service="Unified",
+        routerModules=modules,
+        moduleCount=len(modules),
+        gateway="KoreNet.API->FastAPI",
+    )
+
+
 @unified_router.get("/health")
 async def unified_health():
     return _ok(service="Unified", state="LIVE")
@@ -47,52 +69,22 @@ async def unified_readiness():
 
 @unified_router.get("/status")
 async def unified_status():
-    return _ok(
-        service="Unified",
-        platformState="LIVE",
-        modulesOnline=0,
-        aggregationState="ACTIVE",
-    )
+    return _ok(service="Unified", **build_unified_status())
 
 
 @unified_router.get("/dashboard")
 async def unified_dashboard():
-    return _ok(
-        service="Unified",
-        settlement={"state": "LIVE", "pendingCount": 0},
-        treasury={"state": "LIVE", "liquidityState": "ADEQUATE"},
-        sentinel={"state": "ARMED", "alertsActive": 0},
-        gbcc={"state": "ARMED", "demandsActive": 0},
-        quest={"state": "ACTIVE"},
-        controlPlane={"state": "LIVE", "servicesHealthy": 0},
-    )
+    return _ok(service="Unified", **build_unified_dashboard())
 
 
 @unified_router.get("/overview")
 async def unified_overview():
-    return _ok(
-        service="Unified",
-        corridorsActive=0,
-        banksConnected=0,
-        transactionsToday=0,
-        settlementsToday=0,
-        exceptionsOpen=0,
-        slaBreachesActive=0,
-        sovereignEnforcement="ACTIVE",
-    )
+    return _ok(service="Unified", **build_unified_overview())
 
 
 @unified_router.get("/metrics")
 async def unified_metrics():
-    return _ok(
-        service="Unified",
-        transactionThroughput=0,
-        settlementLatencyMs=0,
-        errorRate=0.0,
-        uptimePercent=100.0,
-        corridorUtilization=0.0,
-        liquidityRatio=1.0,
-    )
+    return _ok(service="Unified", **build_unified_metrics())
 
 
 @unified_router.get("/settlement/summary")
@@ -126,7 +118,7 @@ async def unified_corridors_summary():
 
 @unified_router.get("/fleet/summary")
 async def unified_fleet_summary():
-    return _ok(service="Unified", services=[], totalHealthy=0, totalDegraded=0, totalOffline=0)
+    return _ok(service="Unified", **build_fleet_summary())
 
 
 @unified_router.post("/cross-module/sync")
@@ -166,14 +158,11 @@ async def unified_search(body: SovereignPayload):
 
 @unified_router.get("/health/all-services")
 async def unified_health_all_services():
-    services = [
-        "Settlement", "Treasury", "Sentinel", "GBCC", "QUEST",
-        "ControlPlane", "OpsDashboard", "Admin", "LedgerCore", "KoreOrchestrator",
-    ]
+    services = _service_health_matrix()
     return _ok(
         service="Unified",
-        services={svc: "OK" for svc in services},
-        allHealthy=True,
+        services=services,
+        allHealthy=all(status == "OK" for status in services.values()),
     )
 
 
