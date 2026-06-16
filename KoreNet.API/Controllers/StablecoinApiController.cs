@@ -84,33 +84,33 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("mint")]
 
-        public async Task<IActionResult> Mint([FromBody] StablecoinMintRequest request)
+        public Task<IActionResult> Mint([FromBody] StablecoinMintRequest request)
 
         {
 
-            return Ok(new
+            // HARDENED (go-live): this endpoint previously returned a fabricated
+            // success (fake mintId + "0x{Guid}" transaction hash) WITHOUT performing
+            // any on-chain mint. Real KUSDv2 / M1 minting is performed only by the
+            // governed monetary-layer job (MonetaryLayerV2.mintM1) under PNR control.
+            // Refuse fail-closed rather than report a mint that never happened.
+
+            _logger.LogWarning(
+
+                "Stablecoin mint endpoint invoked but is not a real on-chain mint path; refusing fail-closed.");
+
+            return Task.FromResult<IActionResult>(StatusCode(501, new
 
             {
 
-                success = true,
+                success = false,
 
-                mintId = $"MINT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                error = "NOT_IMPLEMENTED",
 
-                amount = request.Amount,
+                detail = "Direct API minting is disabled. Mint KUSDv2/M1 via the governed MonetaryLayerV2.mintM1 job under PNR control.",
 
-                currency = request.StablecoinType ?? "KUSD",
+                requested = new { amount = request?.Amount, currency = request?.StablecoinType, toAddress = request?.ToAddress }
 
-                toAddress = request.ToAddress,
-
-                transactionHash = $"0x{Guid.NewGuid():N}",
-
-                collateralLocked = request.Amount,
-
-                status = "MINTED",
-
-                mintedAt = DateTime.UtcNow.ToString("O")
-
-            });
+            }));
 
         }
 
