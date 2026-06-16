@@ -31,7 +31,7 @@ env:
 jobs:
   build-and-push:
     name: Build and Push Container Image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
     
@@ -78,7 +78,7 @@ jobs:
 
   deploy-to-aks:
     name: Deploy to AKS
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-and-push
     
     steps:
@@ -142,7 +142,7 @@ jobs:
 
   execute-injection:
     name: Execute Webhook Injection
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: deploy-to-aks
     if: github.event_name == 'workflow_dispatch'
     
@@ -206,7 +206,7 @@ jobs:
 
   notify:
     name: Notify Deployment Status
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build-and-push, deploy-to-aks]
     if: always()
     

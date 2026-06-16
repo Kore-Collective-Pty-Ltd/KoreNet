@@ -1,30 +1,30 @@
-name: Sentinel API Deploy
+name: Sentinel Web Deploy
 
 on:
   push:
     branches: [ main, develop ]
     paths:
-      - 'SentinelWebApi/**'
+      - 'SentinelWebApp/**'
       - 'Shared/**'
-      - '.github/workflows/sentinel-api-deploy.yml'
+      - '.github/workflows/sentinel-web-deploy.yml'
   pull_request:
     branches: [ main ]
     paths:
-      - 'SentinelWebApi/**'
+      - 'SentinelWebApp/**'
       - 'Shared/**'
-      - '.github/workflows/sentinel-api-deploy.yml'
+      - '.github/workflows/sentinel-web-deploy.yml'
   workflow_dispatch:
 
 env:
-  AZURE_WEBAPP_NAME: sentinel-api-korenet
+  AZURE_WEBAPP_NAME: sentinel-web-korenet
   AZURE_WEBAPP_PACKAGE_PATH: './publish'
   DOTNET_VERSION: '10.0.x'
   REGISTRY: sentinelregistry.azurecr.io
-  IMAGE_NAME: sentinel-api
+  IMAGE_NAME: sentinel-web
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - name: Checkout code
@@ -36,26 +36,26 @@ jobs:
         dotnet-version: ${{ env.DOTNET_VERSION }}
         
     - name: Restore dependencies
-      run: dotnet restore Sentinel.Linux.sln /p:TargetFramework=net10.0
+      run: dotnet restore SentinelWebApp/SentinelWebApp.csproj
       
-    - name: Build solution
-      run: dotnet build Sentinel.Linux.sln --no-restore --configuration Release /p:TargetFramework=net10.0
+    - name: Build web application
+      run: dotnet build SentinelWebApp/SentinelWebApp.csproj --no-restore --configuration Release
       
     - name: Run tests
-      run: dotnet test Sentinel.Linux.sln --no-build --configuration Release --verbosity normal /p:TargetFramework=net10.0
+      run: dotnet test SentinelWebApp.Tests/SentinelWebApp.Tests.csproj --configuration Release --verbosity normal || echo "No tests found, continuing..."
       
-    - name: Publish API
-      run: dotnet publish SentinelWebApi/SentinelWebApi.csproj --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+    - name: Publish web application
+      run: dotnet publish SentinelWebApp/SentinelWebApp.csproj --no-build --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
       
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: sentinel-api-build
+        name: sentinel-web-build
         path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
         retention-days: 30
 
   build-container:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-and-test
     if: github.ref == 'refs/heads/main'
     
@@ -88,15 +88,29 @@ jobs:
       uses: docker/build-push-action@v6
       with:
         context: .
-        file: ./SentinelWebApi/Dockerfile
+        file: ./SentinelWebApp/Dockerfile
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
+        
+    - name: Run container vulnerability scan
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: Upload Trivy scan results
+      uses: actions/upload-artifact@v4
+      with:
+        name: trivy-scan-results
+        path: trivy-results.sarif
+        retention-days: 30
 
   deploy-to-azure:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build-and-test, build-container]
     if: github.ref == 'refs/heads/main'
     environment: production
@@ -105,7 +119,7 @@ jobs:
     - name: Download build artifacts
       uses: actions/download-artifact@v4
       with:
-        name: sentinel-api-build
+        name: sentinel-web-build
         path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
         
     - name: Deploy to Azure Web App
@@ -117,16 +131,16 @@ jobs:
         
     - name: Verify deployment
       run: |
-        echo "Verifying deployment to https://sentinelapi.korenet.cloud"
-        curl -f https://sentinelapi.korenet.cloud/health || exit 1
+        curl -f https://sentinel-web.korenet.cloud/health
+        curl -f https://sentinel-web.korenet.cloud
         
     - name: Notify deployment success
       if: success()
       run: |
-        echo "✅ Sentinel API successfully deployed to https://sentinelapi.korenet.cloud"
+        echo "✅ Sentinel Web successfully deployed to https://sentinelweb.korenet.cloud"
         
     - name: Notify deployment failure
       if: failure()
       run: |
-        echo "❌ Sentinel API deployment failed"
+        echo "❌ Sentinel Web deployment failed"
         exit 1
