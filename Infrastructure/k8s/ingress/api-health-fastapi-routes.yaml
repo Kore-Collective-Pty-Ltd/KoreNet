@@ -29,9 +29,9 @@ spec:
             pathType: Exact
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-fastapi
                 port:
-                  number: 8000
+                  number: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -63,6 +63,6 @@ spec:
             pathType: Exact
             backend:
               service:
-                name: korenet-infrastructure-fastapi
+                name: korenet-fastapi
                 port:
-                  number: 8000
+                  number: 8080

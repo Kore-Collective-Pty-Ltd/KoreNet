@@ -7,6 +7,9 @@ RETRY_SLEEP="${3:-15}"
 
 HDR=(-H "X-KoreNet-Sovereign-Override: 1" -H "Content-Type: application/json")
 PROBE_PATHS=(
+  /health
+  /api/v1/health
+  /api/health
   /api/onboard/health
   /api/onboard/enhanced/health
   /api/open-banking/health
