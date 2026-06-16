@@ -1,7 +1,7 @@
 name: python-kip-pack
 
 on:
-  # PR precheck disabled — run manually only.
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
   workflow_dispatch:
 
 jobs:
