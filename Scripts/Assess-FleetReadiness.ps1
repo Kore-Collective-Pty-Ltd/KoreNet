@@ -93,15 +93,21 @@ try {
 
 try {
     $fleetHealth = Invoke-WebRequest -Uri "$ApiBaseUrl/api/v1/fleet/health" -Headers $headers -TimeoutSec 15 -UseBasicParsing -SkipCertificateCheck
-    if ($fleetHealth.StatusCode -eq 200) {
-        Write-Pass 'Fleet health endpoint reachable'
-    } elseif ($fleetHealth.StatusCode -eq 503) {
-        Write-Pass 'Fleet health endpoint reachable (503 fail-closed — probes reported)'
+    if ($fleetHealth.StatusCode -in 200, 503) {
+        Write-Pass "Fleet health endpoint reachable (HTTP $($fleetHealth.StatusCode))"
     } else {
         Write-Fail "Fleet health returned $($fleetHealth.StatusCode)"
     }
 } catch {
-    Write-Fail "Fleet health: $($_.Exception.Message)"
+    $statusCode = $null
+    if ($_.Exception -is [Microsoft.PowerShell.Commands.HttpResponseException]) {
+        $statusCode = [int]$_.Exception.Response.StatusCode
+    }
+    if ($statusCode -in 200, 503) {
+        Write-Pass "Fleet health endpoint reachable (HTTP $statusCode)"
+    } else {
+        Write-Fail "Fleet health: $($_.Exception.Message)"
+    }
 }
 
 try {
@@ -136,10 +142,10 @@ try {
     Write-Pass "Teams messaging endpoint reachable (HTTP $($msg.StatusCode))"
 } catch {
     $statusCode = $null
-    if ($_.Exception -is [System.Net.Http.HttpRequestException] -and $_.Exception.StatusCode) {
+    if ($_.Exception -is [Microsoft.PowerShell.Commands.HttpResponseException]) {
+        $statusCode = [int]$_.Exception.Response.StatusCode
+    } elseif ($_.Exception -is [System.Net.Http.HttpRequestException] -and $_.Exception.StatusCode) {
         $statusCode = [int]$_.Exception.StatusCode
-    } elseif ($_.Exception.Response) {
-        $statusCode = $_.Exception.Response.StatusCode.value__
     }
     if ($statusCode -in 400, 401, 405) {
         Write-Pass 'Teams messaging endpoint reachable (expected auth/validation rejection)'
