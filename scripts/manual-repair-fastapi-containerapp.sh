@@ -45,8 +45,17 @@ PY
         AZURE_CLIENT_ID="$(az keyvault secret show --vault-name korenet-kv -n AZURE-CLIENT-ID --query value -o tsv 2>/dev/null || true)"
         AZURE_CLIENT_SECRET="$(az keyvault secret show --vault-name korenet-kv -n AZURE-CLIENT-SECRET --query value -o tsv 2>/dev/null || true)"
         AZURE_TENANT_ID="$(az keyvault secret show --vault-name korenet-kv -n AZURE-TENANT-ID --query value -o tsv 2>/dev/null || true)"
-        az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" --output none
+        if ! az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" --output none 2>/dev/null; then
+          if az account show >/dev/null 2>&1; then
+            log "WARN: SP login failed; using existing az account (MFA required for Container App updates)"
+          else
+            log "ERROR: SP login failed and no existing az account"
+            exit 3
+          fi
+        fi
       fi
+    elif az account show >/dev/null 2>&1; then
+      log "WARN: Could not load SP from kubectl; using existing az account"
     else
       log "ERROR: Could not load Azure SP from kubectl"
       exit 3
