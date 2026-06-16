@@ -83,7 +83,7 @@ jobs:
     # the PR/push matrix above. Only runs on the cron schedule.
     if: github.event_name == 'schedule'
     name: Analyze (${{ matrix.language }}, weekly)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       security-events: write
       packages: read
