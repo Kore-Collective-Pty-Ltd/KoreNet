@@ -71,6 +71,8 @@ waves:
       - prefix: /api/v1/vault-ecosystem
       - prefix: /api/v1/sa-topology
       - prefix: /api/v1/certification
+      - prefix: /api/v1/health
+      - prefix: /api/health
       - prefix: /api/VaultPairing
       - prefix: /api/BankRegistration
       - prefix: /api/v1/admin/treasury
