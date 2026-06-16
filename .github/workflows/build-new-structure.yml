@@ -1,40 +1,42 @@
 name: Build New KoreNet Structure
 
 on:
-  push:
-    branches: [ main, feature/iso20022-migration ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'src/**'
-      - 'Common.Fabric/**'
-      - 'SovereignEnvelope/**'
-      - 'ControlPlaneEvents/**'
-      - 'FleetToolsClient/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - 'Fabric.Data/**'
-      - 'KoreChain.Validators/**'
-      - 'Business Modules/**'
-      - 'global.json'
-      - 'Directory.Build.props'
-      - '.github/workflows/build-new-structure.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'src/**'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Fabric.Data/**'
-      - 'KoreChain.Validators/**'
-      - 'Business Modules/**'
-      - 'global.json'
-      - 'Directory.Build.props'
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - '.github/workflows/build-new-structure.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, feature/iso20022-migration ]
+#    paths:
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - 'src/**'
+#      - 'Common.Fabric/**'
+#      - 'SovereignEnvelope/**'
+#      - 'ControlPlaneEvents/**'
+#      - 'FleetToolsClient/**'
+#      - 'KoreNet.API/**'
+#      - 'Kore*.Module/**'
+#      - 'Fabric.Data/**'
+#      - 'KoreChain.Validators/**'
+#      - 'Business Modules/**'
+#      - 'global.json'
+#      - 'Directory.Build.props'
+#      - '.github/workflows/build-new-structure.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'src/**'
+#      - 'Common.Fabric/**'
+#      - 'KoreNet.API/**'
+#      - 'Fabric.Data/**'
+#      - 'KoreChain.Validators/**'
+#      - 'Business Modules/**'
+#      - 'global.json'
+#      - 'Directory.Build.props'
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - '.github/workflows/build-new-structure.yml'
   workflow_dispatch:
 
 env:
