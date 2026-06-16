@@ -222,8 +222,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/node/authority  or  POST api/v1/node/authority/enforce
         /// </summary>
         [HttpPost("api/v1/node/authority")]
-        [HttpPost("api/v1/node/authority/enforce")]
-        public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
+                public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
         {
             _logger.LogInformation("[NodeAuthority] Enforce: NodeType={NodeType}", request.NodeType);
 
@@ -613,8 +612,8 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        // Routed via FleetGovernanceController to avoid Sentinel orchestrator DI on anonymous probes.
-        [NonAction]
+        [HttpGet("api/v1/fleet/health")]
+        [AllowAnonymous]
         public async Task<IActionResult> FleetHealth(CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();

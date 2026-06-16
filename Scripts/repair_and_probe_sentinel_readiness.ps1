@@ -74,11 +74,17 @@ foreach ($ingressName in $sentinelIngresses) {
         nginx.ingress.kubernetes.io/auth-response-headers- 2>$null | Out-Null
 }
 
-kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-enforce-default-deployment.yaml')
-kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 2>$null | Out-Null
+# Bridge mode: manual Endpoints to korenet release (no local enforce pod).
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-http-port.json')
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
+if (kubectl get deployment korenet-sentinel-enforce -n $Namespace 2>$null) {
+    kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 | Out-Null
+}
+Start-Sleep -Seconds 5
+& (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 kubectl apply -f (Join-Path $Root 'deploy/k8s/sentinel/sentinel-web-host-alias-ingress.yaml')
+kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-sovereign-csharp-routes.yaml')
 kubectl apply -f (Join-Path $Root 'Infrastructure/k8s/ingress/api-fleet-governance-routes.yaml')
 
 Start-Sleep -Seconds 15
@@ -120,5 +126,20 @@ foreach ($url in $publicUrls) {
     }
 }
 Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
+
+Write-Host "`nLIFE ladder probe (L/I/F/E):" -ForegroundColor Cyan
+$lifeCorr = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+try {
+    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') -CorrelationId $lifeCorr -ApiBaseUrl $ApiBaseUrl -GovernanceProbeKey $GovernanceProbeKey
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  [PASS] LIFE ladder armed for cutover" -ForegroundColor Green
+    } elseif ($LASTEXITCODE -eq 2) {
+        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2)" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [FAIL] LIFE ladder probe failed (exit $LASTEXITCODE)" -ForegroundColor Red
+    }
+} catch {
+    Write-Host "  [FAIL] LIFE ladder probe: $($_.Exception.Message)" -ForegroundColor Red
+}
 
 Write-Host "`nDone." -ForegroundColor Green
