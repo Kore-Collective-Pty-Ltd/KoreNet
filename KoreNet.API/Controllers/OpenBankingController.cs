@@ -610,7 +610,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => LiveHealthResponses.HealthyStub("OpenBanking");
+        public IActionResult Health() => LiveHealthResponses.Health(this, "OpenBanking");
         /// <summary>
         /// Readiness.
         /// </summary>

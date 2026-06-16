@@ -2360,6 +2360,12 @@ def create_app(
         allow_headers=["*"],
     )
 
+    from korenet_infrastructure.middleware.scaffold_production_guard import (
+        ScaffoldProductionGuardMiddleware,
+    )
+
+    app.add_middleware(ScaffoldProductionGuardMiddleware)
+
     # ── Shared services ──────────────────────────────────────────
     bic_validator = BICValidator()
     rail_dispatcher: Optional[RailDispatcher] = None
