@@ -1,9 +1,14 @@
-name: Production AKS Deployment with Monitoring & Security (deploy disabled)
-
-# Production deploy via GitHub Actions is disabled. Use Scripts/manual-rollout-korenet-api.sh
-# or deploy/korenet-prod/scripts/deploy-prod.sh from an az login session.
+name: Production AKS Deployment with Monitoring & Security
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'Infrastructure/helm/**'
+      - 'Infrastructure/k8s/gt-codes-level0.yaml'
+      - '.github/workflows/deploy-aks-production.yml'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -48,20 +53,9 @@ env:
   MONITORING_NAMESPACE: monitoring
 
 jobs:
-  deploy-disabled:
-    name: Deploy disabled — manual only
-    runs-on: self-hosted
-    steps:
-      - run: |
-          echo "::error::Production AKS deploy via GitHub Actions is disabled."
-          echo "Use Scripts/manual-rollout-korenet-api.sh or deploy/korenet-prod/scripts/deploy-prod.sh"
-          exit 1
-
   pre-deployment-security:
-    runs-on: self-hosted
     name: Security & Compliance Checks
-    needs: deploy-disabled
-    if: false
+    runs-on: self-hosted
     outputs:
       security-passed: ${{ steps.security-check.outputs.passed }}
       compliance-score: ${{ steps.compliance-check.outputs.score }}
