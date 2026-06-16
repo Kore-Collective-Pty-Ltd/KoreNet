@@ -78,3 +78,24 @@ waves:
       - prefix: /api/v1/admin/treasury
       - prefix: /api/v1/BankBridge
       - prefix: /api/v1/settlements
+
+  - id: wave-3-full-unification
+    status: deployed
+    armed: true
+    notes: >
+      FastAPI-primary for all /api/* except dotnet-sovereign control-plane paths.
+      KoreNet.API forwards via rollout middleware; YARP catch-all handles unmatched routes.
+    fastapiPrimary:
+      - prefix: /api
+    dotnetPrimary:
+      - prefix: /api/v1/pnr
+      - prefix: /api/v1/golive
+      - prefix: /api/v1/campaigns
+      - prefix: /api/banking
+      - prefix: /api/korepayx
+      - prefix: /api/v1/fx
+      - prefix: /api/v1/payments/forumpay
+      - prefix: /api/wells-fargo-ach
+      - prefix: /api/v1/fnb
+      - prefix: /api/v1/godmode
+      - prefix: /api/v1/webhooks/stripe-payment-webhook

@@ -51,6 +51,11 @@ public sealed class UnifiedApiRolloutPolicy
 
         foreach (var wave in _waves.Where(w => w.Armed))
         {
+            if (IsDotnetPrimary(wave, path))
+            {
+                continue;
+            }
+
             foreach (var route in wave.FastapiPrimary)
             {
                 if (!PathMatches(route.Prefix, path))
@@ -76,6 +81,19 @@ public sealed class UnifiedApiRolloutPolicy
                     continue;
                 }
 
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsDotnetPrimary(UnifiedApiWave wave, string path)
+    {
+        foreach (var route in wave.DotnetPrimary)
+        {
+            if (PathMatches(route.Prefix, path))
+            {
                 return true;
             }
         }
