@@ -1,16 +1,8 @@
 name: KoreNet Infrastructure Health Check
 
 on:
-  schedule:
-    # Run every 6 hours
-    - cron: '0 */6 * * *'
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'Infrastructure/helm/fullfix.sh'
-      - '.github/workflows/infrastructure-health-check.yml'
 
 jobs:
   health-check:
