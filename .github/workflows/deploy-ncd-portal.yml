@@ -1,12 +1,14 @@
-name: Deploy CRM Portal
+name: Deploy NCD Portal
 
 on:
   push:
     branches: [main]
     paths:
-      - "services/crm-portal/**"
+      - "services/ncd-portal/**"
       - "services/shared/**"
-      - ".github/workflows/deploy-crm-portal.yml"
+      - "korenet_infrastructure/uetr.py"
+      - "korenet_infrastructure/__init__.py"
+      - ".github/workflows/deploy-ncd-portal.yml"
   workflow_dispatch:
 
 permissions:
@@ -14,16 +16,16 @@ permissions:
   id-token: write
 
 concurrency:
-  group: deploy-crm-portal
+  group: deploy-ncd-portal
   cancel-in-progress: false
 
 env:
-  IMAGE: crm-portal
+  IMAGE: korenet/ncd-portal
 
 jobs:
   build-push-deploy:
-    name: Build, push, and deploy CRM Portal
-    runs-on: ubuntu-latest
+    name: Build, push, and deploy NCD Portal
+    runs-on: self-hosted
     environment: production
     steps:
       - name: Checkout repository
@@ -36,13 +38,13 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push crm-portal to ACR
+      - name: Build and push ncd-portal to ACR
         run: |
           az acr build \
             --registry "${{ vars.ACR_NAME }}" \
             --image "${{ env.IMAGE }}:${{ github.sha }}" \
             --image "${{ env.IMAGE }}:latest" \
-            --file services/crm-portal/Dockerfile \
+            --file services/ncd-portal/Dockerfile \
             .
 
       - name: Deploy to AKS
@@ -51,23 +53,16 @@ jobs:
             --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
             --name "${{ vars.AKS_CLUSTER_NAME }}" \
             --overwrite-existing
-          kubectl set image deployment/crm-portal \
-            crm-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
+          kubectl set image statefulset/ncd-portal \
+            ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
             -n default
-          kubectl rollout status deployment/crm-portal -n default --timeout=180s
+          kubectl rollout status statefulset/ncd-portal -n default --timeout=300s
 
-      - name: Verify M365 auth endpoint
+      - name: Verify UETR module import
         run: |
-          set -euo pipefail
-          code="$(curl -sS -o /tmp/crm-m365-login.json -w "%{http_code}" \
-            "https://crm.korenet.cloud/auth/login/m365" || true)"
-          echo "HTTP $code"
-          cat /tmp/crm-m365-login.json | head -c 400 || true
-          echo
-          if [[ "$code" == "500" ]]; then
-            echo "CRM M365 login still returning 500 after deploy"
-            exit 1
-          fi
+          POD="$(kubectl get pods -n default -l app=ncd-portal -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n default "$POD" -c ncd-portal -- python3 -c \
+            "from korenet_infrastructure.uetr import new_uetr; print('UETR_OK', new_uetr())"
 
       - name: Logout
         if: always()

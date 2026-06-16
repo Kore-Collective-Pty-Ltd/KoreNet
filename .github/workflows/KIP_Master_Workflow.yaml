@@ -4,6 +4,6 @@ on:
 
 jobs:
   noop:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - run: echo "This file serves as documentation and is intentionally a no-op workflow."
