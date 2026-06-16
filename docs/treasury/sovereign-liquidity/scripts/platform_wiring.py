@@ -41,6 +41,23 @@ def _publish_service_bus(topic: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"topic": topic, "status": "ERROR", "reason": str(exc)[:300]}
 
 
+def _treasury_topic_available() -> bool:
+    """Return True when treasury-events exists in the configured Service Bus namespace."""
+    conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING", "").strip()
+    if not conn:
+        return False
+    try:
+        from azure.servicebus.management import ServiceBusAdministrationClient  # type: ignore
+
+        with ServiceBusAdministrationClient.from_connection_string(conn) as admin:
+            admin.get_topic(TREASURY_TOPIC)
+        return True
+    except ImportError:
+        return False
+    except Exception:
+        return False
+
+
 def _publish_service_bus_resilient(
     topic: str,
     payload: dict[str, Any],
@@ -55,6 +72,34 @@ def _publish_service_bus_resilient(
         if alt.get("status") == "OK":
             return {**alt, "fallbackFrom": topic, "requestedTopic": topic}
     return {**result, "requestedTopic": topic, "fallbacksAttempted": list(fallbacks)}
+
+
+def _publish_treasury_event(payload: dict[str, Any]) -> dict[str, Any]:
+    """Publish to treasury-events; skip fallbacks when the topic is provisioned."""
+    treasury_provisioned = _treasury_topic_available()
+    if treasury_provisioned:
+        result = _publish_service_bus(TREASURY_TOPIC, payload)
+        if result.get("status") == "OK":
+            return {
+                **result,
+                "requestedTopic": TREASURY_TOPIC,
+                "treasuryTopicProvisioned": True,
+                "note": "treasury-events topic provisioned; direct publish (no fallback)",
+            }
+        return {
+            **_publish_service_bus_resilient(
+                TREASURY_TOPIC,
+                payload,
+                fallbacks=TREASURY_TOPIC_FALLBACKS,
+            ),
+            "treasuryTopicProvisioned": True,
+            "note": "treasury-events topic exists but direct publish failed; fallbacks attempted",
+        }
+    return _publish_service_bus_resilient(
+        TREASURY_TOPIC,
+        payload,
+        fallbacks=TREASURY_TOPIC_FALLBACKS,
+    )
 
 
 def _publish_event_hub(hub: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -238,10 +283,8 @@ def wire_platform_integrations(
         INFRA_ERRORS_TOPIC if severity == "CRITICAL" else "korenet-ops-events",
         audit_payload,
     )
-    sb_treasury = _publish_service_bus_resilient(
-        TREASURY_TOPIC,
+    sb_treasury = _publish_treasury_event(
         {**audit_payload, "event_type": "TREASURY_LIQUIDITY_DEPLOY"},
-        fallbacks=TREASURY_TOPIC_FALLBACKS,
     )
 
     eh_hub = os.environ.get("KORENET_EVENTHUB_NAME", EH_HUB_DEFAULT)

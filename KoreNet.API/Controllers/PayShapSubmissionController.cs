@@ -105,8 +105,7 @@ namespace KoreNet.API.Controllers
         /// Routes to the correct rail based on the request payload.
         /// </summary>
         [HttpPost("api/v1/payments/initiate")]
-        [HttpPost("v1/payments/initiate")]
-        public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request, CancellationToken ct = default)
+                public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request, CancellationToken ct = default)
         {
             var gate = ProductionFailGate("api/v1/payments/initiate");
             if (gate is not null)
