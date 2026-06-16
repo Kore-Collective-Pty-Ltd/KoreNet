@@ -1,0 +1,151 @@
+# Azure DevOps Pipeline — Go-Live KoreNet.API (GitHub source, NOT Azure Repos)
+#
+# ADO pipeline name: korenet-api-go-live-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Do NOT import or mirror the repo into Azure DevOps Repos.
+#
+# One-time setup (Azure DevOps portal):
+#   Pipelines ? New pipeline ? GitHub ? Kore-Collective-Pty-Ltd/KoreNet
+#   ? Existing Azure Pipelines YAML ? pipelines/go-live-korenet-api.yml
+#   Name: korenet-api-go-live-deploy
+#   Service connection: korenet-azure-connection
+#   Environment: korenet-production
+#
+# Run (CLI with az login — no PAT file):
+#   az login
+#   ./Scripts/trigger-ado-go-live-korenet-api.sh
+#
+# Or queue from ADO portal: Pipelines -> korenet-api-go-live-deploy -> Run
+#
+# GitHub Actions deploy workflows are archived/disabled — use this pipeline instead.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  imageRepo: korenet-api
+  azureServiceConnection: korenet-azure-connection
+
+pool:
+  name: KoreNet-Private
+
+stages:
+  - stage: Deploy
+    displayName: Build and roll out KoreNet.API
+    jobs:
+      - deployment: RolloutKoreNetApi
+        displayName: Build and roll out KoreNet.API
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+
+                - task: AzureCLI@2
+                  displayName: ACR build KoreNet.API
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      echo "##vso[task.setvariable variable=resolvedTag]${TAG}"
+                      echo "##vso[task.setvariable variable=imageFull]${IMAGE}"
+                      echo "Building ${IMAGE}"
+                      az acr build \
+                        --registry "$(registryName)" \
+                        --image "$(imageRepo):${TAG}" \
+                        --file KoreNet.API/Dockerfile \
+                        .
+
+                - task: AzureCLI@2
+                  displayName: Roll out KoreNet.API deployments
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      CLUSTER="${{ parameters.clusterTarget }}"
+                      TAG="${{ parameters.imageTag }}"
+                      if [ -z "${TAG}" ]; then
+                        TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      fi
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "${CLUSTER}" --overwrite-existing
+                      if command -v kubelogin >/dev/null 2>&1; then
+                        kubelogin convert-kubeconfig -l azurecli
+                      fi
+                      ROLLED=0
+                      for NS in default korenet; do
+                        for DEP in korenet-api korenet-korenet-api korenet-akskoreneet-korenet-api; do
+                          if kubectl get deployment "${DEP}" -n "${NS}" >/dev/null 2>&1; then
+                            CONTAINER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
+                            echo "Updating ${NS}/${DEP} -> ${IMAGE}"
+                            kubectl set image "deployment/${DEP}" "${CONTAINER}=${IMAGE}" -n "${NS}"
+                            if [[ "${NS}" == "default" && "${DEP}" == "korenet-korenet-api" ]]; then
+                              kubectl rollout status "deployment/${DEP}" -n "${NS}" --timeout=600s
+                            else
+                              kubectl rollout status "deployment/${DEP}" -n "${NS}" --timeout=600s \
+                                || echo "WARN: rollout ${NS}/${DEP} did not complete within 600s"
+                            fi
+                            ROLLED=$((ROLLED + 1))
+                          fi
+                        done
+                      done
+                      if [[ "${ROLLED}" -eq 0 ]]; then
+                        echo "No KoreNet.API deployments found to update"
+                        exit 1
+                      fi
+                      echo "Rolled ${ROLLED} deployment(s)"
+
+                - task: AzureCLI@2
+                  displayName: Probe unified gateway health endpoints
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      for path in \
+                        /api/bankconnector/health \
+                        /api/onboard/health \
+                        /api/v1/sovereign/ecosystem/health \
+                        /api/v1/vault-ecosystem/health; do
+                        code="$(curl -s -o /dev/null -w '%{http_code}' \
+                          -H "X-KoreNet-Sovereign-Override: 1" \
+                          "https://api.korenet.cloud${path}" || true)"
+                        echo "${path} -> HTTP ${code}"
+                        if [[ "${path}" == "/api/bankconnector/health" && "${code}" != "200" ]]; then
+                          echo "##vso[task.logissue type=warning]Gateway health probe ${path} returned ${code}"
+                        fi
+                      done

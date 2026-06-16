@@ -1,11 +1,13 @@
 name: Deploy Full Blockchain Production
 
 on:
-  workflow_run:
-    workflows: ["KoreNet Build, Push & Deploy"]
-    types:
-      - completed
-    branches: [ main ]
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  workflow_run:
+#    workflows: ["KoreNet Build, Push & Deploy"]
+#    types:
+#      - completed
+#    branches: [ main ]
   workflow_dispatch:
     inputs:
       image_tag:
@@ -58,11 +60,18 @@ jobs:
           echo "Verifying Azure authentication..."
           az account show
 
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
       - name: Set AKS context
         uses: azure/aks-set-context@v4
         with:
           resource-group: ${{ env.RESOURCE_GROUP }}
           cluster-name: ${{ env.CLUSTER_NAME }}
+
+      - name: Convert kubeconfig to azurecli auth
+        run: kubelogin convert-kubeconfig -l azurecli
 
       - name: Install Helm
         uses: azure/setup-helm@v4

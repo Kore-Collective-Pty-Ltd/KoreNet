@@ -1,20 +1,22 @@
 name: JPM Primeval Source - Build and Deploy
 
 on:
-  push:
-    branches:
-      - main
-      - 'devin/**'
-    paths:
-      - 'JPMPrimevalSource.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/**'
-      - 'Infrastructure/bicep/jpm-primeval-source/**'
-      - '.github/workflows/jpm-primeval-source-deploy.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'JPMPrimevalSource.Module/**'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#      - 'devin/**'
+#    paths:
+#      - 'JPMPrimevalSource.Module/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source/**'
+#      - 'Infrastructure/bicep/jpm-primeval-source/**'
+#      - '.github/workflows/jpm-primeval-source-deploy.yml'
+#  pull_request:
+#    branches:
+#      - main
+#    paths:
+#      - 'JPMPrimevalSource.Module/**'
   workflow_dispatch:
     inputs:
       deploy_to_aks:

@@ -2384,10 +2384,6 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
-<<<<<<< HEAD
-    app.state.rail_dispatcher = rail_dispatcher
-=======
->>>>>>> origin/main
     app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
@@ -2414,17 +2410,29 @@ def create_app(
     if not auth_engine.list_users():
         _admin_password = os.environ.get("KORENET_ADMIN_PASSWORD")
         if not _admin_password:
-            raise RuntimeError(
-                "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
-                "Cannot create initial admin user with an insecure default password. "
-                "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
+            if os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").strip().lower() in {
+                "1",
+                "true",
+                "yes",
+                "on",
+            }:
+                logger.warning(
+                    "KORENET_ADMIN_PASSWORD unset; skipping initial admin bootstrap "
+                    "(KORENET_SKIP_PG_SCHEMA_ON_BOOT lightweight mode)"
+                )
+            else:
+                raise RuntimeError(
+                    "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
+                    "Cannot create initial admin user with an insecure default password. "
+                    "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
+                )
+        else:
+            auth_engine.create_user(
+                username="admin",
+                password=_admin_password,
+                email="admin@korenet.cloud",
+                role=Role.ADMIN,
             )
-        auth_engine.create_user(
-            username="admin",
-            password=_admin_password,
-            email="admin@korenet.cloud",
-            role=Role.ADMIN,
-        )
 
     try:
         os.makedirs(paypack_output_dir, exist_ok=True)
@@ -2461,7 +2469,7 @@ def create_app(
 
     bind_bank_documentation_auth(auth_mw.require_auth)
     from korenet_infrastructure.api.bofa_treasury_journal_router import (
-        router as bofa_journal_router,
+        router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
@@ -2473,15 +2481,12 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
-<<<<<<< HEAD
     from korenet_infrastructure.api.dashboard_upstream_router import (
         dashboard_upstream_enabled,
         dashboard_upstream_router,
-=======
-    from korenet_infrastructure.api.bofa_treasury_journal_router import (
-        router as bofa_treasury_journal_router,
->>>>>>> origin/main
     )
+    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         bank_connector_router,
         swift_compat_router,
@@ -2492,11 +2497,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-<<<<<<< HEAD
-    app.include_router(bofa_journal_router)
-=======
     app.include_router(bofa_treasury_journal_router)
->>>>>>> origin/main
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2510,12 +2511,12 @@ def create_app(
     app.include_router(sovereign_stack_router)
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
+    app.include_router(sovereign_ecosystem_router)
+    app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
-    app.include_router(
-        payment_documentation_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    # Per-route auth via _auth_deps(); health must stay public for probes/CI.
+    app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
     # Read-only virtual card readiness & compliance verification (licensed issuers)

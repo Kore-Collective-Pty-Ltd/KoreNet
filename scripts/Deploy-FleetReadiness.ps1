@@ -56,7 +56,9 @@ foreach ($deployName in @('korenet-korenet-api', $ApiDeployment)) {
     kubectl set env "deployment/$deployName" -n $Namespace `
         "Fleet__GovernanceProbeKey=sovereign-fleet-readiness" `
         "Fleet__ExpectedAgentCount=43" `
-        "Fleet__HeartbeatStaleSeconds=300"
+        "Fleet__HeartbeatStaleSeconds=300" `
+        "Fleet__TeamsBotHealthUrl=http://msteams-notification.default.svc.cluster.local:8080/health" `
+        "Fleet__ApiHealthUrl=http://127.0.0.1:8080/health"
     if ($deployName -eq $ApiDeployment) {
         kubectl scale "deployment/$deployName" -n $Namespace --replicas=1 2>$null
     }
@@ -70,7 +72,7 @@ kubectl set env "deployment/$TeamsDeployment" -n $Namespace `
     REDIS_CONNECTION_STRING=REDIS_CONNECTION_STRING `
     ConnectionStrings__Redis=ConnectionStrings__Redis
 kubectl set env "deployment/$TeamsDeployment" -n $Namespace `
-    "Fleet__ApiBaseUrl=http://korenet-api" `
+    "Fleet__ApiBaseUrl=http://korenet-api:8080" `
     "Fleet__HeartbeatReporterEnabled=true" `
     "Fleet__HeartbeatIntervalSeconds=120"
 kubectl rollout status "deployment/$TeamsDeployment" -n $Namespace --timeout=600s
