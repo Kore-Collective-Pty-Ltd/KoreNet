@@ -45,7 +45,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -73,7 +73,7 @@ jobs:
         continue-on-error: true
 
   build-images:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     steps:
       - name: Checkout code
@@ -107,7 +107,7 @@ jobs:
           docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-engine:${{ env.IMAGE_TAG }}
 
   deploy-infra:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-images
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_infra == 'true'
     steps:
@@ -133,7 +133,7 @@ jobs:
             --parameters environment=prod
 
   deploy-aks:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-images
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_aks == 'true')
     steps:
