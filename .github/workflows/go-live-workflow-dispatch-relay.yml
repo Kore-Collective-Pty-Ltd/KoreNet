@@ -9,7 +9,7 @@ on:
 jobs:
   disabled:
     name: Use local deploy script
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Relay disabled
         run: |
