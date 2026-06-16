@@ -40,31 +40,44 @@ echo "ExternalName bridge applied: ${SERVICE_NAME}.${NAMESPACE} -> ${FQDN}:443"
 
 patch_ingress() {
   local ing="$1"
-  kubectl get ingress "${ing}" -n "${NAMESPACE}" -o json | python3 -c "
-import json, sys
+  kubectl get ingress "${ing}" -n "${NAMESPACE}" -o json | FQDN="${FQDN}" python3 -c "
+import json, os, sys
 doc = json.load(sys.stdin)
+fqdn = os.environ['FQDN']
 changed = False
+ann = doc.setdefault('metadata', {}).setdefault('annotations', {})
+has_fastapi_backend = False
 for rule in doc.get('spec', {}).get('rules', []):
     for path in rule.get('http', {}).get('paths', []):
         backend = path.get('backend', {}).get('service', {})
         if backend.get('name') != 'korenet-infrastructure-fastapi':
             continue
+        has_fastapi_backend = True
         port = backend.setdefault('port', {})
-        if port.get('number') == 8000:
+        if port.get('number') != 443:
             port['number'] = 443
-            port['name'] = 'https'
+            port.pop('name', None)
             changed = True
+if has_fastapi_backend:
+    if ann.get('nginx.ingress.kubernetes.io/backend-protocol') != 'HTTPS':
+        ann['nginx.ingress.kubernetes.io/backend-protocol'] = 'HTTPS'
+        changed = True
+    if ann.get('nginx.ingress.kubernetes.io/upstream-vhost') != fqdn:
+        ann['nginx.ingress.kubernetes.io/upstream-vhost'] = fqdn
+        changed = True
 if changed:
     json.dump(doc, sys.stdout)
 else:
     sys.exit(2)
-" | kubectl apply -f - && echo "Patched ingress ${ing} FastAPI backend to port 443" || true
+" | kubectl apply -f - && echo "Patched ingress ${ing} FastAPI backend to HTTPS :443" || true
 }
 
 for ing in \
   korenet-api-bank-doc-fastapi \
   korenet-api-operator-onboarding \
   korenet-api-visibility-routes \
+  korenet-api-health-fastapi \
+  korenet-api-health-alias \
   bankconnector-fastapi \
   orchestrator-wave1-fastapi; do
   if kubectl get ingress "${ing}" -n "${NAMESPACE}" >/dev/null 2>&1; then
