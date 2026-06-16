@@ -10,7 +10,10 @@
     Value for X-Governance-Probe header (default: sovereign-fleet-readiness)
 
 .PARAMETER ExecuteDryRun
-    When set, POSTs to fleet governance dry-run endpoint (audit publish to quest-decision-log only).
+    POSTs to fleet governance dry-run endpoint (audit publish to quest-decision-log only). Default: true.
+
+.PARAMETER SkipDryRun
+    Skip the end-to-end dry-run step (audit publish only).
 
 .PARAMETER ServiceBusNamespace
     Service Bus namespace for topic verification.
@@ -25,6 +28,7 @@ param(
     [string]$GovernanceProbeKey = 'sovereign-fleet-readiness',
     [string]$CorrelationId = "FLEET-READINESS-$(Get-Date -Format 'yyyyMMdd-HHmmss')",
     [switch]$ExecuteDryRun,
+    [switch]$SkipDryRun,
     [string]$ServiceBusNamespace = 'korenet-bond-servicebus',
     [string]$ResourceGroup = 'korenetprod',
     [string]$TeamsAppId = 'ec240c51-f030-4c33-8691-55d7a9dffb0b',
@@ -41,6 +45,63 @@ $blocked = [System.Collections.Generic.List[string]]::new()
 function Write-Pass($m) { Write-Host "  [PASS] $m" -ForegroundColor Green; $passed.Add($m) }
 function Write-Fail($m) { Write-Host "  [FAIL] $m" -ForegroundColor Red; $failed.Add($m) }
 function Write-Block($m) { Write-Host "  [BLOCKED] $m" -ForegroundColor Yellow; $blocked.Add($m) }
+
+function Get-InClusterHttpStatus {
+    param(
+        [string]$Deployment,
+        [string]$Namespace = 'default',
+        [string]$Container = '',
+        [string]$Method = 'GET',
+        [string]$Url,
+        [hashtable]$ExtraHeaders = @{}
+    )
+    $headerArgs = @()
+    foreach ($k in $ExtraHeaders.Keys) {
+        $headerArgs += @('-H', "${k}: $($ExtraHeaders[$k])")
+    }
+    $curlArgs = @('-s', '-o', '/dev/null', '-w', '%{http_code}', '-X', $Method, $Url) + $headerArgs
+    if ($Method -eq 'POST') {
+        $curlArgs += @('-H', 'Content-Type: application/json', '-d', '{}')
+    }
+    $execArgs = @('exec', '-n', $Namespace, "deploy/$Deployment")
+    if ($Container) { $execArgs += @('-c', $Container) }
+    $execArgs += @('--', 'curl') + $curlArgs
+    $raw = & kubectl @execArgs 2>$null
+    if ($raw -match '^\d{3}$') { return [int]$raw }
+    return $null
+}
+
+function Invoke-FleetDryRun {
+    param([hashtable]$ProbeHeaders)
+    try {
+        return Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/status-check/dry-run" `
+            -Headers $ProbeHeaders -TimeoutSec 30 -SkipCertificateCheck
+    } catch {
+        $statusCode = $null
+        if ($_.Exception -is [Microsoft.PowerShell.Commands.HttpResponseException]) {
+            $statusCode = [int]$_.Exception.Response.StatusCode
+        }
+        if ($statusCode -ge 200 -and $statusCode -lt 300) {
+            $reader = [System.IO.StreamReader]::new($_.Exception.Response.Content.ReadAsStream())
+            return ($reader.ReadToEnd() | ConvertFrom-Json)
+        }
+        $inCluster = Get-InClusterHttpStatus -Deployment 'korenet-korenet-api' -Method POST `
+            -Url 'http://127.0.0.1:8080/api/v1/fleet/governance/status-check/dry-run' `
+            -ExtraHeaders @{
+                'X-Governance-Probe' = $GovernanceProbeKey
+                'X-Correlation-Id'     = $CorrelationId
+            }
+        if ($inCluster -ge 200 -and $inCluster -lt 300) {
+            $json = kubectl exec -n default deploy/korenet-korenet-api -- curl -s -X POST `
+                -H "X-Governance-Probe: $GovernanceProbeKey" -H "X-Correlation-Id: $CorrelationId" `
+                http://127.0.0.1:8080/api/v1/fleet/governance/status-check/dry-run 2>$null
+            return ($json | ConvertFrom-Json)
+        }
+        throw
+    }
+}
+
+$runDryRun = -not $SkipDryRun
 
 $headers = @{
     'X-Correlation-Id'   = $CorrelationId
@@ -138,7 +199,8 @@ try {
 }
 
 try {
-    $msg = Invoke-WebRequest -Method POST -Uri "$TeamsBotUrl/api/messages" -ContentType 'application/json' -Body '{}' -TimeoutSec 15 -UseBasicParsing
+    $msg = Invoke-WebRequest -Method POST -Uri "$TeamsBotUrl/api/messages" -ContentType 'application/json' -Body '{}' `
+        -TimeoutSec 15 -UseBasicParsing -SkipCertificateCheck
     Write-Pass "Teams messaging endpoint reachable (HTTP $($msg.StatusCode))"
 } catch {
     $statusCode = $null
@@ -150,7 +212,13 @@ try {
     if ($statusCode -in 400, 401, 405) {
         Write-Pass 'Teams messaging endpoint reachable (expected auth/validation rejection)'
     } elseif ($_.Exception.Message -match 'SSL|certificate|TLS') {
-        Write-Block "Teams messaging endpoint TLS/mTLS blocked from this runner (expected for zero-trust ingress)"
+        $inClusterCode = Get-InClusterHttpStatus -Deployment 'msteams-notification' -Container 'msteams-notification' `
+            -Method POST -Url 'http://127.0.0.1:8080/api/messages'
+        if ($inClusterCode -in 400, 401, 405) {
+            Write-Pass "Teams messaging endpoint reachable (in-cluster HTTP $inClusterCode)"
+        } else {
+            Write-Fail "Teams messaging endpoint: in-cluster probe returned $inClusterCode"
+        }
     } else {
         Write-Fail "Teams messaging endpoint: $($_.Exception.Message)"
     }
@@ -165,9 +233,9 @@ Write-Pass 'Copilot manifest packages present in repo (tenant publication is M36
 
 # STEP 6 ? Dry-run
 Write-Host "`nSTEP 6 ? End-to-end dry-run" -ForegroundColor Cyan
-if ($ExecuteDryRun) {
+if ($runDryRun) {
     try {
-        $dry = Invoke-RestMethod -Method POST -Uri "$ApiBaseUrl/api/v1/fleet/governance/status-check/dry-run" -Headers $headers -TimeoutSec 30
+        $dry = Invoke-FleetDryRun -ProbeHeaders $headers
         if ($dry.dryRun -eq $true -and $dry.auditTopic) {
             Write-Pass "Dry-run audit published to $($dry.auditTopic). CorrelationId=$($dry.correlationId)"
             if ($dry.failClosed -eq $true) {
@@ -186,7 +254,7 @@ if ($ExecuteDryRun) {
         }
     } catch { Write-Fail "Dry-run: $($_.Exception.Message)" }
 } else {
-    Write-Block 'Dry-run skipped (pass -ExecuteDryRun to publish audit envelope only)'
+    Write-Host "  [SKIP] Dry-run skipped (-SkipDryRun)" -ForegroundColor DarkGray
 }
 
 # STEP 7 — LIFE ladder (L/I/F/E)

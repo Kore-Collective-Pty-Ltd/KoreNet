@@ -77,6 +77,9 @@ kubectl set env "deployment/$TeamsDeployment" -n $Namespace `
     "Fleet__HeartbeatIntervalSeconds=120"
 kubectl rollout status "deployment/$TeamsDeployment" -n $Namespace --timeout=600s
 
+Write-Host "`n=== Sync teams.korenet.cloud bridge endpoints ===" -ForegroundColor Cyan
+& (Join-Path $root 'k8s/Sync-TeamsIntegrationBridge.ps1')
+
 Write-Host "`n=== Post-deploy assessment ===" -ForegroundColor Cyan
 Start-Sleep -Seconds 15
 Invoke-Assess
