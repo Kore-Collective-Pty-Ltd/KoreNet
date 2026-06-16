@@ -213,6 +213,8 @@ class KoreBridgeRelayer:
                 "[DRY_RUN] would releaseFromBurn destChain=%s burnId=%s asset=%s recipient=%s amount=%s sigs=%s",
                 self.cfg.dest_chain_id, burn_id, asset, recipient, amount, len(signatures),
             )
+            self.orchestrator.report_bridge_event(self._burn_event_payload(
+                burn_id, asset, recipient, amount, burn_tx, release_tx=None, dry_run=True))
             return
 
         fn = self.vault.functions.releaseFromBurn(
@@ -220,6 +222,8 @@ class KoreBridgeRelayer:
         )
         source_tx = self._send_tx(self.w3_source, fn, self.cfg.source_chain_id)
         logger.info("released burn %s on source tx=%s (burnTx=%s)", burn_id, source_tx, burn_tx)
+        self.orchestrator.report_bridge_event(self._burn_event_payload(
+            burn_id, asset, recipient, amount, burn_tx, release_tx=source_tx, dry_run=False))
 
     # ?? tx submission ????????????????????????????????????????????????
     def _send_tx(self, w3: Web3, fn: Any, chain_id: int) -> str:
@@ -250,6 +254,23 @@ class KoreBridgeRelayer:
             "amount": str(amount),
             "source_tx_hash": lock_tx if lock_tx.startswith("0x") else "0x" + lock_tx,
             "dest_tx_hash": dest_tx,
+            "dryRun": dry_run,
+        }
+
+    def _burn_event_payload(
+        self, burn_id: int, asset: str, recipient: str, amount: int,
+        burn_tx: str, release_tx: str | None, dry_run: bool,
+    ) -> dict[str, Any]:
+        return {
+            "type": "burn_to_release",
+            "originChainId": self.cfg.source_chain_id,
+            "destChainId": self.cfg.dest_chain_id,
+            "burnId": burn_id,
+            "asset": asset,
+            "recipient": recipient,
+            "amount": str(amount),
+            "burn_tx_hash": burn_tx if burn_tx.startswith("0x") else "0x" + burn_tx,
+            "source_tx_hash": release_tx,
             "dryRun": dry_run,
         }
 
