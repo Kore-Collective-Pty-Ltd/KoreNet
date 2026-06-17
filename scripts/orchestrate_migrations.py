@@ -387,6 +387,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         metavar="PATH",
         help="Write the JSON run summary to this path in addition to stdout.",
     )
+    parser.add_argument(
+        "--backfill-gfo36",
+        action="store_true",
+        help="After persistence migrations, backfill GFO-36 party/reference rows.",
+    )
     args = parser.parse_args(argv)
     orchestrator = MigrationOrchestrator(
         dry_run=args.dry_run,
@@ -395,6 +400,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         max_parallel_targets=args.max_parallel_targets,
     )
     summary = orchestrator.run()
+    if args.backfill_gfo36 and summary.get("status") == "COMPLETE":
+        try:
+            scripts_dir = REPO_ROOT / "Scripts"
+            if str(scripts_dir) not in sys.path:
+                sys.path.insert(0, str(scripts_dir))
+            from apply_transactions_party_migration import apply as apply_party_migration
+
+            summary["backfill_gfo36"] = apply_party_migration(
+                use_file=True, backfill=True
+            )
+        except Exception as exc:  # noqa: BLE001
+            summary["backfill_gfo36"] = {"error": str(exc)}
+            summary["status"] = "FAILED"
     text = json.dumps(summary, indent=2)
     print(text)
     if args.summary_out:
