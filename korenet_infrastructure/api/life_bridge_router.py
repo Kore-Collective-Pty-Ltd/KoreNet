@@ -145,6 +145,7 @@ def health() -> JSONResponse:
         "corridors": sorted(cfg.corridors.keys()),
         "burnAndMintEnabled": cfg.allow_burn_mint,
         "oracleQuorumConfigured": len(cfg.oracle_signer_keys),
+        "ethereumRpcConfigured": bool(cfg.ethereum_rpc),
         "escrowVault": cfg.escrow_vault,
         "lockMintBridge": cfg.lock_mint_bridge,
         "timestamp": utc_now(),
