@@ -1200,11 +1200,25 @@ def validate_executor_context() -> str:
 def main():
     """Main entry point"""
     correlation_id = validate_executor_context()
+    params_raw = os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}")
+    try:
+        runbook_params = json.loads(params_raw) if params_raw else {}
+    except json.JSONDecodeError:
+        runbook_params = {}
+
     force_lift = ForceLiftLiquidityBlanket()
     force_lift.session_id = f"SESSION-{correlation_id[:16].upper()}"
     report = force_lift.execute()
     report["correlationId"] = correlation_id
     report["runbookId"] = RUNBOOK_ID
+    report["sovereignStack"] = runbook_params.get(
+        "sovereignStack", ["Omega777", "Godmode", "Eternal"]
+    )
+    report["sovereignStackMode"] = runbook_params.get("sovereignStackMode", True)
+    report["protocols"] = runbook_params.get(
+        "protocols",
+        {"Omega777": True, "Godmode": True, "Eternal": True},
+    )
     return report
 
 
