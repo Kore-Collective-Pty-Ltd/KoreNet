@@ -410,6 +410,13 @@ def psycopg2_connect(raw: str, *, database: str | None = None):
     db = database or sync_ledger_database_name()
     raw = normalize_pg_connection_string(raw, database=db)
     kwargs = parse_pg_connect_kwargs(raw, database=db)
+    # Bound the TCP/handshake wait so an unreachable or slow Postgres cannot
+    # block the calling request (e.g. portal saves) indefinitely. Overridable
+    # via KORENET_PG_CONNECT_TIMEOUT (seconds); defaults to 10s.
+    try:
+        connect_timeout = max(1, int(os.environ.get("KORENET_PG_CONNECT_TIMEOUT", "10")))
+    except (TypeError, ValueError):
+        connect_timeout = 10
     connect_kwargs = {
         "host": kwargs["host"],
         "port": int(kwargs.get("port", "5432")),
@@ -417,6 +424,7 @@ def psycopg2_connect(raw: str, *, database: str | None = None):
         "password": kwargs.get("password") or None,
         "dbname": kwargs["dbname"],
         "sslmode": kwargs.get("sslmode", "require"),
+        "connect_timeout": connect_timeout,
     }
     return psycopg2.connect(**connect_kwargs)
 

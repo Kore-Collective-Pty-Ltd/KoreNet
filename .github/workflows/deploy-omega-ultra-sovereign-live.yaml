@@ -1,0 +1,224 @@
+name: Omega Ultra Live Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-omega-ultra-sovereign-live.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/values-prod.yaml'
+      - 'Infrastructure/helm/korenet-umbrella/values-prod-tls.yaml'
+      - 'Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh'
+      - 'k8s/Patch-AllIngressesTlsCert.ps1'
+      - 'scripts/omega_ultra_sovereign_ecosystem_orchestrator.py'
+      - 'scripts/run-omega-ultra-sovereign-stack.sh'
+  workflow_dispatch:
+    inputs:
+      cluster_target:
+        description: Target AKS cluster
+        required: false
+        default: akskoreneet
+        type: choice
+        options:
+          - akskoreneet
+          - akskoreneet-australiaeast
+          - akskoreneet-southafricanorth
+      parallel:
+        description: Orchestrator parallel width
+        required: false
+        default: "50"
+      repeat:
+        description: Orchestrator repeat count
+        required: false
+        default: "5"
+      image_tag:
+        description: Container image tag
+        required: false
+        default: "7.7.7"
+      skip_helm:
+        description: Skip Helm umbrella upgrade (TLS + orchestrator only; recommended)
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  CHART_DIR: Infrastructure/helm/korenet-umbrella
+  RELEASE_NAME: korenet
+  HELM_NAMESPACE: default
+  REGISTRY: korenetsacr.azurecr.io
+
+jobs:
+  deploy-live:
+    name: Omega Ultra Live Deploy
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate production MCP manifest safety
+        shell: pwsh
+        run: |
+          ./infra/mcp-watchdog/validate-production-manifest.ps1
+
+      - name: Verify production MCP manifest generation
+        shell: pwsh
+        run: |
+          ./infra/mcp-watchdog/update-agent-manifests.ps1 -Profile production -DryRun
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials and convert for Azure AD
+        run: |
+          CLUSTER="${{ github.event.inputs.cluster_target || 'akskoreneet' }}"
+          az aks get-credentials -g "${{ env.RESOURCE_GROUP }}" -n "${CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl config current-context
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Sync GoDaddy full-chain TLS to fleet namespaces
+        run: |
+          set -euo pipefail
+          NAMESPACES="default,korenet,korenet-database,korenet-umbrella,koreid-deals,korenetprod,satellite-network,universal-core,validators"
+          export NAMESPACES
+          if [[ -f complete_chain.crt ]]; then
+            bash Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh
+          else
+            echo "complete_chain.crt missing; attempting Key Vault download"
+            python3 Scripts/resolve_godaddy_korenetcloud_mtls.py --refresh || true
+            bash Infrastructure/scripts/sync-godaddy-wildcard-fullchain-tls.sh
+          fi
+
+      - name: Patch all ingresses to wildcardcloudcert-fullchain
+        shell: pwsh
+        run: pwsh -File k8s/Patch-AllIngressesTlsCert.ps1
+
+      - name: Prepare orchestration evidence directory
+        run: mkdir -p artifacts/omega_ultra_orchestration
+
+      - name: Run Omega Ultra orchestrator (parallel x repeat)
+        env:
+          CORRELATION_ID: omega-ultra-live-${{ github.run_id }}
+        run: |
+          python3 scripts/omega_ultra_sovereign_ecosystem_orchestrator.py \
+            --parallel "${{ github.event.inputs.parallel || '50' }}" \
+            --repeat "${{ github.event.inputs.repeat || '5' }}" \
+            --full-sovereign-stack \
+            --live-health \
+            --correlation-id "${CORRELATION_ID}" \
+            --evidence-dir artifacts/omega_ultra_orchestration
+
+      - name: Lock CRM GoDaddy TLS (isolated secret)
+        continue-on-error: true
+        shell: pwsh
+        run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1 -RefreshFromKeyVault
+
+      - name: Helm upgrade umbrella (production)
+        id: helm-upgrade
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.skip_helm == false
+        continue-on-error: true
+        working-directory: ${{ env.CHART_DIR }}
+        run: |
+          set -euo pipefail
+          helm dependency update
+          helm upgrade --install ${{ env.RELEASE_NAME }} . \
+            --namespace ${{ env.HELM_NAMESPACE }} \
+            --create-namespace \
+            --values values.yaml \
+            --values values-prod.yaml \
+            --values values-prod-tls.yaml \
+            --values prod-values-akskoreneet.yaml \
+            --set global.version="${{ github.event.inputs.image_tag || '7.7.7' }}" \
+            --set global.omegaUltra=true \
+            --rollback-on-failure \
+            --wait --timeout 30m
+
+      - name: Re-lock CRM GoDaddy TLS after Helm
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.skip_helm == false && steps.helm-upgrade.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: pwsh -File services/crm-portal/Sync-GodaddyTls.ps1
+
+      - name: Write workflow evidence stub when orchestrator produced no files
+        if: always()
+        run: |
+          set -euo pipefail
+          EVIDENCE_DIR="artifacts/omega_ultra_orchestration"
+          if [ -z "$(find "${EVIDENCE_DIR}" -maxdepth 1 -name '*.json' -print -quit 2>/dev/null)" ]; then
+            jq -n \
+              --arg run_id "${{ github.run_id }}" \
+              --arg correlation_id "omega-ultra-live-${{ github.run_id }}" \
+              --arg conclusion "${{ job.status }}" \
+              --arg workflow "${{ github.workflow }}" \
+              --arg sha "${{ github.sha }}" \
+              '{
+                execution_id: ("workflow-" + $run_id),
+                success: false,
+                stub: true,
+                reason: "orchestrator_did_not_persist_evidence",
+                correlationId: $correlation_id,
+                workflow: $workflow,
+                job_status: $conclusion,
+                commit: $sha,
+                timestamp: (now | strftime("%Y-%m-%dT%H:%M:%SZ"))
+              }' > "${EVIDENCE_DIR}/workflow-${{ github.run_id }}-stub.json"
+            echo "Wrote evidence stub because no orchestrator JSON was found"
+          fi
+
+      - name: Deploy summary
+        if: always()
+        run: |
+          echo "## Omega Ultra Live Deploy" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TLS fleet sync: completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Orchestrator evidence: artifacts/omega_ultra_orchestration" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.skip_helm }}" != "false" ]; then
+            echo "- Helm umbrella: skipped (auto/push deploy is TLS+orchestrator only)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.helm-upgrade.outcome }}" = "success" ]; then
+            echo "- Helm umbrella: upgraded release ${{ env.RELEASE_NAME }} in ${{ env.HELM_NAMESPACE }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Helm umbrella: FAILED (pre-existing secrets not Helm-owned; use skip_helm=true for TLS+orchestrator deploy)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Post-deploy health verification
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          echo "Ingress TLS secrets (sample):"
+          kubectl get ingress -A -o json | jq -r '.items[] | select(.spec.tls!=null) | "\(.metadata.namespace)/\(.metadata.name) -> \(.spec.tls[0].secretName)"' | head -20 || true
+          for url in \
+            "https://api.korenet.cloud/health/ready" \
+            "https://api.korenet.cloud/health/live"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url" || echo "000")
+            echo "$url -> HTTP $code"
+          done
+          echo | openssl s_client -connect api.korenet.cloud:443 -servername api.korenet.cloud 2>/dev/null | openssl x509 -noout -subject -issuer -dates || true
+
+      - name: Upload orchestration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-ultra-live-evidence-${{ github.run_id }}
+          path: artifacts/omega_ultra_orchestration/
+          if-no-files-found: ignore

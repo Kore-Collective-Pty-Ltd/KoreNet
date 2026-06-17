@@ -1,13 +1,15 @@
 name: Sentinel KRPT API Build & Deploy
 
 on:
-  push:
-    branches:
-      - main
-      - 'devin/**'
-    paths:
-      - 'services/sentinel-krpt-api/**'
-      - '.github/workflows/sentinel-krpt-api-ci.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#      - 'devin/**'
+#    paths:
+#      - 'services/sentinel-krpt-api/**'
+#      - '.github/workflows/sentinel-krpt-api-ci.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +24,7 @@ env:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     env:
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     steps:

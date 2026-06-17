@@ -292,168 +292,98 @@ public class GbccAuthorityController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GBCC-AUTHORITY", "lick_authenticate_all_variants",
-                new Dictionary<string, object> { ["service"] = "GbccAuthority" }, ct);
-            return Ok(new
-            {
-                authenticated      = true,
-                variants           = opResult.Passport?.LickVariantSignatures?.Count ?? 18,
-                lickSignatures     = opResult.Passport?.LickVariantSignatures,
-                uvBroadcasts       = opResult.Passport?.UvVariantBroadcasts?.Length ?? 15,
-                grandmasterModifiers = opResult.Passport?.GrandmasterModifiers,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert        = "CLEARED",
-                omniversalBinding  = "OMEGA-777",
-                service            = "GbccAuthority",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+    public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
+
         /// <summary>
+
         /// Uv Visibility.
+
         /// </summary>
+
         /// <param name="request">The request payload.</param>
+
         /// <returns>An IActionResult with the operation result.</returns>
+
         /// <response code="200">Success</response>
+
         /// <response code="400">Bad Request</response>
+
         /// <response code="401">Unauthorized</response>
+
         /// <response code="500">Internal Server Error</response>
+
         [HttpPost("uv/visibility")]
-        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GBCC-AUTHORITY", "uv_visibility_all_modes",
-                new Dictionary<string, object> { ["service"] = "GbccAuthority" }, ct);
-            return Ok(new
-            {
-                visible            = true,
-                modes              = opResult.Passport?.UvVariantBroadcasts?.Length ?? 15,
-                uvBroadcasts       = opResult.Passport?.UvVariantBroadcasts,
-                apoState           = "SPENDABLE",
-                pipeline           = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                omniversalBinding  = "OMEGA-777",
-                quantumVerified    = true,
-                service            = "GbccAuthority",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+    public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "uv/visibility", request, ct);
+
         /// <summary>
+
         /// Gfo Execute.
+
         /// </summary>
+
         /// <param name="request">The request payload.</param>
+
         /// <returns>An IActionResult with the operation result.</returns>
+
         /// <response code="200">Success</response>
+
         /// <response code="400">Bad Request</response>
+
         /// <response code="401">Unauthorized</response>
+
         /// <response code="500">Internal Server Error</response>
+
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var ops = new[]
-            {
-                "FORCED_VISIBILITY_OVERRIDE", "FORCED_SETTLEMENT_PUSH", "FORCED_LEDGER_COMMIT",
-                "FORCED_BALANCE_RECALC", "FORCED_FX_RATE_LOCK", "FORCED_COMPLIANCE_OVERRIDE",
-                "FORCED_ROUTING_OVERRIDE", "FORCED_QUEUE_FLUSH", "FORCED_CACHE_INVALIDATION",
-                "FORCED_WEBHOOK_REPLAY", "FORCED_NOTIFICATION_PUSH", "FORCED_AUDIT_SEAL",
-                "FORCED_RECONCILIATION", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"
-            };
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GBCC-AUTHORITY", "gfo_execute_all_ops",
-                new Dictionary<string, object> { ["operationCount"] = ops.Length, ["service"] = "GbccAuthority" }, ct);
-            return Ok(new
-            {
-                executed           = true,
-                operations         = ops.Length,
-                operationList      = ops,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert        = "CLEARED",
-                omniversalBinding  = "OMEGA-777",
-                auditSealed        = true,
-                service            = "GbccAuthority",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+
         /// <summary>
+
         /// Cross Integration Sync.
+
         /// </summary>
+
         /// <param name="request">The request payload.</param>
+
         /// <returns>An IActionResult with the operation result.</returns>
+
         /// <response code="200">Success</response>
+
         /// <response code="400">Bad Request</response>
+
         /// <response code="401">Unauthorized</response>
+
         /// <response code="500">Internal Server Error</response>
+
         [HttpPost("cross-integration/sync")]
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GBCC-AUTHORITY", "cross_integration_sync",
-                new Dictionary<string, object> { ["targets"] = CrossSyncTargets.Length }, ct);
-            return Ok(new
-            {
-                synced             = true,
-                targets            = CrossSyncTargets,
-                targetCount        = CrossSyncTargets.Length,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                omniversalBinding  = "OMEGA-777",
-                quantumVerified    = true,
-                oneKoreBroadcast   = true,
-                service            = "GbccAuthority",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+
         /// <summary>
+
         /// Orchestrator Execute.
+
         /// </summary>
+
         /// <param name="request">The request payload.</param>
+
         /// <returns>An IActionResult with the operation result.</returns>
+
         /// <response code="200">Success</response>
+
         /// <response code="400">Bad Request</response>
+
         /// <response code="401">Unauthorized</response>
+
         /// <response code="500">Internal Server Error</response>
+
         [HttpPost("orchestrator/execute")]
-        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            var opResult = await _orchestrator.ExecuteWithPassportAsync(
-                "GBCC-AUTHORITY", "orchestrator_execute_workflow",
-                new Dictionary<string, object>
-                {
-                    ["workflow"]      = "complete",
-                    ["escrowContract"] = true,
-                    ["koreRouter"]    = true
-                }, ct);
-            return Ok(new
-            {
-                executed           = true,
-                workflow           = "complete",
-                escrowContract     = true,
-                koreRouter         = true,
-                sovereignLevel     = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-                worldExpert        = "CLEARED",
-                enterprisePassport = "ACTIVE",
-                omniversalBinding  = "OMEGA-777",
-                quantumVerified    = true,
-                globalApexCompliant = true,
-                auditSealed        = true,
-                oneKoreBroadcast   = true,
-                sentinelActive     = true,
-                korsArmed          = true,
-                crossSyncTargets   = CrossSyncTargets,
-                service            = "GbccAuthority",
-                koreOperationId    = opResult.OperationId,
-                sovereignPassport  = opResult.Passport,
-                timestamp          = DateTime.UtcNow
-            });
-        }
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+
 
 }
+

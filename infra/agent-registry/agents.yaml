@@ -35,7 +35,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-ANANZI-20260616-10009ADA
   foundryUrl: https://build.nvidia.com/korenet/ananzi
   credentials:
     lickHmacKeyRef: agents/ananzi/lick-hmac-key
@@ -54,7 +54,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-ANNA-20260616-55579B55
   foundryUrl: https://build.nvidia.com/korenet/anna
   credentials:
     lickHmacKeyRef: agents/anna/lick-hmac-key
@@ -95,7 +95,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-BOB-THE-BUILDER-20260616-A996D61F
   foundryUrl: https://build.nvidia.com/korenet/bob-the-builder
   credentials:
     lickHmacKeyRef: agents/bob-the-builder/lick-hmac-key
@@ -115,7 +115,7 @@ agents:
   - korenet-settlement-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-BRYAN-FURY-20260616-0F369BFF
   foundryUrl: https://build.nvidia.com/korenet/bryan-fury
   credentials:
     lickHmacKeyRef: agents/bryan-fury/lick-hmac-key
@@ -134,7 +134,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-BUNNY-20260616-E9C43C5D
   foundryUrl: https://build.nvidia.com/korenet/bunny
   credentials:
     lickHmacKeyRef: agents/bunny/lick-hmac-key
@@ -176,7 +176,7 @@ agents:
   - korenet-settlement-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-CAPTAIN-BENTON-20260616-413FB06B
   foundryUrl: https://build.nvidia.com/korenet/captain-benton
   credentials:
     lickHmacKeyRef: agents/captain-benton/lick-hmac-key
@@ -262,7 +262,7 @@ agents:
   - korenet-settlement-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-FRONTLINERS-20260616-A78278A1
   foundryUrl: https://build.nvidia.com/korenet/frontliners
   credentials:
     lickHmacKeyRef: agents/frontliners/lick-hmac-key
@@ -301,7 +301,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-HACHIKO-20260616-E3B9786A
   foundryUrl: https://build.nvidia.com/korenet/hachiko
   credentials:
     lickHmacKeyRef: agents/hachiko/lick-hmac-key
@@ -321,7 +321,7 @@ agents:
   - korenet-settlement-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-HARDKORE-TEAM-20260616-6137A067
   foundryUrl: https://build.nvidia.com/korenet/hardkore-team
   credentials:
     lickHmacKeyRef: agents/hardkore-team/lick-hmac-key
@@ -340,7 +340,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-HUMMINGBIRD-20260616-3790D613
   foundryUrl: https://build.nvidia.com/korenet/hummingbird
   credentials:
     lickHmacKeyRef: agents/hummingbird/lick-hmac-key
@@ -402,7 +402,7 @@ agents:
   - korenet-compliance-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-INSPECTOR-GADGET-20260616-750B7EF6
   foundryUrl: https://build.nvidia.com/korenet/inspector-gadget
   credentials:
     lickHmacKeyRef: agents/inspector-gadget/lick-hmac-key
@@ -442,7 +442,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-KOREHQ-20260616-EB02F6E9
   foundryUrl: https://build.nvidia.com/korenet/korehq
   credentials:
     lickHmacKeyRef: agents/korehq/lick-hmac-key
@@ -522,7 +522,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-KRYPTO-20260616-45BDBAF0
   foundryUrl: https://build.nvidia.com/korenet/krypto
   credentials:
     lickHmacKeyRef: agents/krypto/lick-hmac-key
@@ -542,7 +542,7 @@ agents:
   - korenet-compliance-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-LEX-20260616-15E38A21
   foundryUrl: https://build.nvidia.com/korenet/lex
   credentials:
     lickHmacKeyRef: agents/lex/lick-hmac-key
@@ -561,7 +561,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-LIVINCI-20260616-253D9580
   foundryUrl: https://build.nvidia.com/korenet/livinci
   credentials:
     lickHmacKeyRef: agents/livinci/lick-hmac-key
@@ -623,7 +623,7 @@ agents:
   - korenet-payment-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-MASS-20260616-4084A32B
   foundryUrl: https://build.nvidia.com/korenet/mass
   credentials:
     lickHmacKeyRef: agents/mass/lick-hmac-key
@@ -661,7 +661,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-QUANTUM-SATELLITE-MESH-20260616-DEF697C2
   foundryUrl: https://build.nvidia.com/korenet/quantum-satellite-mesh
   credentials:
     lickHmacKeyRef: agents/quantum-satellite-mesh/lick-hmac-key
@@ -681,7 +681,7 @@ agents:
   - korenet-vault-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-SENTINEL-20260616-2B7847B7
   foundryUrl: https://build.nvidia.com/korenet/sentinel
   credentials:
     lickHmacKeyRef: agents/sentinel/lick-hmac-key
@@ -700,7 +700,7 @@ agents:
   - korenet-infrastructure-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-SNIFF-SNIFF-20260616-BF593336
   foundryUrl: https://build.nvidia.com/korenet/sniff-sniff
   credentials:
     lickHmacKeyRef: agents/sniff-sniff/lick-hmac-key
@@ -765,7 +765,7 @@ agents:
   - korenet-compliance-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-THE-DOMINATRIX-20260616-44958725
   foundryUrl: https://build.nvidia.com/korenet/the-dominatrix
   credentials:
     lickHmacKeyRef: agents/the-dominatrix/lick-hmac-key
@@ -784,7 +784,7 @@ agents:
   - korenet-compliance-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-THE-JURIST-20260616-E4D92B2B
   foundryUrl: https://build.nvidia.com/korenet/the-jurist
   credentials:
     lickHmacKeyRef: agents/the-jurist/lick-hmac-key
@@ -824,7 +824,7 @@ agents:
   - korenet-settlement-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-THE-SCRIBE-20260616-0293841E
   foundryUrl: https://build.nvidia.com/korenet/the-scribe
   credentials:
     lickHmacKeyRef: agents/the-scribe/lick-hmac-key
@@ -844,7 +844,7 @@ agents:
   - korenet-payment-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-THE-TART-20260616-7A4E3DBC
   foundryUrl: https://build.nvidia.com/korenet/the-tart
   credentials:
     lickHmacKeyRef: agents/the-tart/lick-hmac-key
@@ -865,7 +865,7 @@ agents:
   - korenet-compliance-errors
   domainTopics:
   - korenet-infrastructure-events
-  gtCode: null
+  gtCode: GT-L0-TOKOLOSHE-20260616-FED3356B
   foundryUrl: https://build.nvidia.com/korenet/tokoloshe
   credentials:
     lickHmacKeyRef: agents/tokoloshe/lick-hmac-key

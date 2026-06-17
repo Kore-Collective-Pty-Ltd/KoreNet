@@ -1,6 +1,7 @@
 """KoreChain anchoring client - HTTP anchor with deterministic local fallback."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import json

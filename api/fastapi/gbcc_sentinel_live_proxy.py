@@ -1,4 +1,4 @@
-"""Live GBCC/Sentinel/KORS proxy ù forwards to KoreNet.API (no in-memory stubs)."""
+"""Live GBCC/Sentinel/KORS proxy - forwards to KoreNet.API (no in-memory stubs)."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
@@ -48,4 +48,17 @@ router.include_router(_proxy_router("/api/v1/kors"), prefix="/api/v1/kors")
 router.include_router(_proxy_router("/api/kors"), prefix="/api/kors")
 router.include_router(_proxy_router("/kors"), prefix="/kors")
 router.include_router(_proxy_router("/api/v1/fleet"), prefix="/api/v1/fleet")
+router.include_router(_proxy_router("/api/v1/institution-mesh"), prefix="/api/v1/institution-mesh")
+router.include_router(_proxy_router("/api/v1/infinity-mesh"), prefix="/api/v1/infinity-mesh")
+router.include_router(_proxy_router("/api/v1/infinity-vortex"), prefix="/api/v1/infinity-vortex")
+router.include_router(_proxy_router("/api/v1/quantum-satellite-mesh"), prefix="/api/v1/quantum-satellite-mesh")
+router.include_router(_proxy_router("/api/v1/sovereign-mesh"), prefix="/api/v1/sovereign-mesh")
+router.include_router(_proxy_router("/api/GlobalMesh"), prefix="/api/GlobalMesh")
+router.include_router(_proxy_router("/api/v1/signalr"), prefix="/api/v1/signalr")
+router.include_router(_proxy_router("/api/v1/sovereign-wiring"), prefix="/api/v1/sovereign-wiring")
+router.include_router(_proxy_router("/api/v1/sovereign-vaults"), prefix="/api/v1/sovereign-vaults")
+router.include_router(_proxy_router("/api/v1/sovereign-topology"), prefix="/api/v1/sovereign-topology")
+router.include_router(_proxy_router("/api/v1/sovereign-treasury-rails"), prefix="/api/v1/sovereign-treasury-rails")
+router.include_router(_proxy_router("/api/v1/sovereign-ledger"), prefix="/api/v1/sovereign-ledger")
+router.include_router(_proxy_router("/grpc"), prefix="/grpc")
 router.include_router(_proxy_router("/governance"), prefix="/governance")
