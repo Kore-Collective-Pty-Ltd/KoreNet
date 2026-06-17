@@ -439,7 +439,11 @@ def _reconcile_beneficiary_bank(*, correlation_id: str, hmac_key: bytes) -> dict
     runbook_dir = REPO / "artifacts" / "emergency_payroll" / "EPR-RB-20260607211128-BCB3D24B"
     last_run_path = REPO / "artifacts" / "emergency_payroll" / "last-run.json"
     summary: dict[str, Any] = {"skipped": True, "reason": "payroll runbook dir not found"}
-    if runbook_dir.is_dir():
+    has_runbook_payments = (
+        runbook_dir.is_dir()
+        and any(runbook_dir.rglob("payment_record.json"))
+    )
+    if has_runbook_payments:
         if str(REPO) not in sys.path:
             sys.path.insert(0, str(REPO))
         from korenet_infrastructure.sovereign.beneficiary_bank_reconciliation import (
@@ -680,9 +684,39 @@ def _customer_layer_promotion(
 
     client_app_posts = 0
     if post_client_apps and promote_payroll:
-        for row in recon_summary.get("rows") or []:
-            emp = str(row.get("employeeId") or "")
-            acct = str(row.get("beneficiaryAccount") or "").strip() or emp
+        post_rows: list[dict[str, Any]] = list(recon_summary.get("rows") or [])
+        if not post_rows:
+            vis_path = Path(
+                os.environ.get(
+                    "VISIBILITY_SETTLEMENTS_PATH",
+                    str(REPO / "korenet_portal" / "visibility_settlements.json"),
+                )
+            )
+            if vis_path.is_file():
+                vis_data = json.loads(vis_path.read_text(encoding="utf-8"))
+                for settlement in vis_data.get("settlements") or []:
+                    emp = str(
+                        settlement.get("employeeId")
+                        or settlement.get("beneficiaryId")
+                        or ""
+                    ).strip()
+                    if not emp:
+                        continue
+                    post_rows.append(
+                        {
+                            "employeeId": emp,
+                            "beneficiaryAccount": settlement.get("beneficiaryAccount")
+                            or settlement.get("account")
+                            or emp,
+                            "availableM1": settlement.get("spendableAmount")
+                            or settlement.get("amount"),
+                            "currency": settlement.get("currency") or "USD",
+                            "koreId": settlement.get("koreId"),
+                        }
+                    )
+        for row in post_rows:
+            emp = str(row.get("employeeId") or row.get("beneficiaryId") or "").strip()
+            acct = str(row.get("beneficiaryAccount") or row.get("account") or "").strip() or emp
             if not emp:
                 continue
             body = {
@@ -1041,7 +1075,12 @@ def main() -> int:
     parser.add_argument("--execute", action="store_true", help="Live mode (disables dry-run)")
     parser.add_argument("--skip-pnr-check", action="store_true", default=_parse_bool(params.get("skipPnrCheck"), False))
     parser.add_argument("--refresh-portal-configmap", action="store_true", default=_parse_bool(params.get("refreshPortalConfigMap"), False))
-    parser.add_argument("--post-client-apps", action="store_true", default=_parse_bool(params.get("postClientApps"), False))
+    parser.add_argument(
+        "--post-client-apps",
+        action="store_true",
+        default=_parse_bool(params.get("postClientApps"), False),
+        help="POST /api/v1/client-apps/update for payroll rows (auto-enabled with --execute)",
+    )
     parser.add_argument("--m1-supply-mode", default=str(params.get("m1SupplyMode") or "M1_LEDGER"))
     parser.add_argument("--skip-ecosystem-sync", action="store_true", default=_parse_bool(params.get("skipEcosystemSync"), False))
     parser.add_argument("--skip-ncd-sync", action="store_true", default=_parse_bool(params.get("skipNcdSync"), False))
@@ -1057,6 +1096,8 @@ def main() -> int:
     dry_run = args.dry_run and not args.execute
     if _parse_bool(params.get("dryRun"), True) is False and not args.dry_run:
         dry_run = False
+    if args.execute and not args.post_client_apps:
+        args.post_client_apps = True
 
     os.environ.setdefault("KORENET_SOVEREIGN_EVIDENCE_DIR", str(EVIDENCE))
     os.environ.setdefault("REPO_ROOT", str(REPO))

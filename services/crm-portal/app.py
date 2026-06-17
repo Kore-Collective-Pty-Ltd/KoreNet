@@ -17176,6 +17176,8 @@ def _parse_numeric_field(value: Any, *, default: float = 0.0) -> float:
         return default
     if text.endswith("%"):
         text = text[:-1].strip()
+    elif "%" in text:
+        text = text.replace("%", "").strip()
     try:
         return float(text)
     except ValueError:
