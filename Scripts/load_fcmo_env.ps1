@@ -4,6 +4,7 @@
 
 .DESCRIPTION
     PowerShell equivalent of scripts/fcmo_env.sh.
+    Python equivalent: Scripts/load_fcmo_env.py
     Dot-source this script to load env vars into the current shell:
 
         . .\scripts\load_fcmo_env.ps1

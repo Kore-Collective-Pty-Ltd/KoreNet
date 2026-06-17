@@ -8,6 +8,10 @@ customer visible layer, portal registry refresh, and M1 vs coin policy sealing.
 Default mode is dry-run (evidence sealing only). Live operations require:
   --execute
   --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
+
+Optional FCMO (Full-Chain Master Orchestrator) integration:
+  --load-fcmo-env     Load arming/KoreBTC/KoreChain secrets from Key Vault koreconfigsa
+  --run-fcmo          Run FCMO after phase0 (live only; dry-run attests env readiness)
 """
 from __future__ import annotations
 
@@ -274,6 +278,67 @@ def _run_life_probe(correlation_id: str) -> dict[str, Any]:
         "armedForCutover": (parsed or {}).get("armedForCutover"),
         "parsed": parsed,
         "stderr": (proc.stderr or "")[-1500:],
+    }
+
+
+def _run_fcmo_phase(
+    *,
+    correlation_id: str,
+    execute: bool,
+    hmac_key: bytes,
+    load_env: bool,
+) -> dict[str, Any]:
+    """Optional FCMO phase: load Key Vault env and optionally run full-chain orchestrator."""
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from load_fcmo_env import fcmo_env_status, load_fcmo_env as _load_fcmo_env
+
+    load_error: str | None = None
+    loaded_count = 0
+    if load_env:
+        try:
+            loaded = _load_fcmo_env()
+            loaded_count = len(loaded)
+        except RuntimeError as exc:
+            load_error = str(exc)[:500]
+
+    status = fcmo_env_status()
+    body: dict[str, Any] = {
+        "phase": "phase0-fcmo",
+        "correlationId": correlation_id,
+        "timestamp": _utcnow(),
+        "executeMode": execute,
+        "loadedFromKeyVault": load_env,
+        "loadedVarCount": loaded_count,
+        "envStatus": status,
+        "loadError": load_error,
+    }
+
+    if load_error and execute:
+        raise RuntimeError(f"FCMO env load failed: {load_error}")
+
+    fcmo_payload: dict[str, Any] | None = None
+    if execute:
+        if not status.get("ready"):
+            missing = status.get("missing") or []
+            raise RuntimeError(f"FCMO env not ready; missing: {missing}")
+        from run_fcmo_full import run_fcmo_orchestrator
+
+        fcmo_payload = run_fcmo_orchestrator()
+        body["fcmo"] = fcmo_payload
+    else:
+        body["mode"] = "dry_run_attestation"
+
+    sealed = _seal_step(hmac_key, "fcmo-orchestration-v1", body)
+    out = EVIDENCE / "fcmo-orchestration-v1.json"
+    out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
+    return {
+        "sealedPath": str(out),
+        "envReady": bool(status.get("ready")),
+        "loadedVarCount": loaded_count,
+        "mode": body.get("mode", "live"),
+        "overallStatus": (fcmo_payload or {}).get("summary", {}).get("overall_status"),
     }
 
 
@@ -852,6 +917,8 @@ def execute_runbook(
     sync_ecosystem: bool = True,
     sync_ncd: bool = True,
     sync_m365: bool = True,
+    load_fcmo_env: bool = False,
+    run_fcmo: bool = False,
 ) -> dict[str, Any]:
     if confirmation_phrase != EXPECTED_CONFIRMATION:
         raise RuntimeError("Confirmation phrase mismatch (fail-closed)")
@@ -896,6 +963,15 @@ def execute_runbook(
         (EVIDENCE / "run-summary-v1.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         return summary
 
+    fcmo = None
+    if run_fcmo or load_fcmo_env:
+        fcmo = _run_fcmo_phase(
+            correlation_id=correlation_id,
+            execute=execute and run_fcmo,
+            hmac_key=hmac_key,
+            load_env=load_fcmo_env or run_fcmo,
+        )
+
     sovereign = _attest_sovereign_stack(correlation_id=correlation_id, execute=execute, hmac_key=hmac_key)
     settlements = _verify_settlements(correlation_id=correlation_id, hmac_key=hmac_key)
     recon = _reconcile_beneficiary_bank(correlation_id=correlation_id, hmac_key=hmac_key) if promote_payroll else {"skipped": True}
@@ -938,6 +1014,7 @@ def execute_runbook(
         "m1SupplyMode": m1_mode,
         "pnr": pnr,
         "life": {"ok": life.get("ok"), "armedForCutover": life.get("armedForCutover")},
+        "fcmo": fcmo,
         "sovereign": sovereign,
         "settlements": settlements,
         "beneficiaryBankRecon": {k: recon.get(k) for k in ("employeeCount", "partialBankCreditCount", "totalAvailableM1", "skipped")},
@@ -969,8 +1046,13 @@ def main() -> int:
     parser.add_argument("--skip-ecosystem-sync", action="store_true", default=_parse_bool(params.get("skipEcosystemSync"), False))
     parser.add_argument("--skip-ncd-sync", action="store_true", default=_parse_bool(params.get("skipNcdSync"), False))
     parser.add_argument("--skip-m365-sync", action="store_true", default=_parse_bool(params.get("skipM365Sync"), False))
+    parser.add_argument("--load-fcmo-env", action="store_true", default=_parse_bool(params.get("loadFcmoEnv"), False))
+    parser.add_argument("--run-fcmo", action="store_true", default=_parse_bool(params.get("runFcmo"), False))
     parser.add_argument("--output-json", default="")
     args = parser.parse_args()
+
+    if args.run_fcmo:
+        args.load_fcmo_env = True
 
     dry_run = args.dry_run and not args.execute
     if _parse_bool(params.get("dryRun"), True) is False and not args.dry_run:
@@ -1002,6 +1084,8 @@ def main() -> int:
             sync_ecosystem=not args.skip_ecosystem_sync,
             sync_ncd=not args.skip_ncd_sync,
             sync_m365=not args.skip_m365_sync,
+            load_fcmo_env=args.load_fcmo_env,
+            run_fcmo=args.run_fcmo,
         )
     except Exception as exc:
         print(json.dumps({"runbookId": RUNBOOK_ID, "status": "FAILED", "error": str(exc)}), file=sys.stderr)
