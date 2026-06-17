@@ -5,7 +5,7 @@
 // Each MI gets:
 //   - User-assigned managed identity
 //   - Federated credential for AKS OIDC (korenet namespace)
-//   - Role assignment on korenet-bond-servicebus (SB Data Owner)
+//   - Role assignment on korenet-servicebus (SB Data Owner)
 //   - Role assignment on koreconfigsa Key Vault (Secrets User)
 // Deploy: az deployment group create -g korenetprod -f control-plane-identities.bicep -p control-plane-identities.parameters.json
 // ============================================================
@@ -63,7 +63,7 @@ resource sbRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-04-01' 
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbDataOwnerRoleId)
     principalId:      managedIdentities[i].properties.principalId
     principalType:    'ServicePrincipal'
-    description:      'KoreNet ${c.name} MI — Service Bus Data Owner for korenet-bond-servicebus'
+    description:      'KoreNet ${c.name} MI — Service Bus Data Owner for korenet-servicebus'
   }
 }]
 
