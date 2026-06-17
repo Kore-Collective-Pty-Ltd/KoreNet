@@ -1,11 +1,19 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-  Add all production fleet agents to the Global Teams app permission policy using catalog teamsAppIds.
+  Set ACM availability to Everyone for all production fleet agents in the tenant catalog.
+
+.PARAMETER TeamsAppIds
+  Resume: only process these catalog teamsAppIds (e.g. after AAD throttling).
+
+.PARAMETER DelayMs
+  Pause between per-app ACM updates (default 2000ms).
 #>
 [CmdletBinding()]
 param(
-    [switch]$DryRun
+    [switch]$DryRun,
+    [string[]]$TeamsAppIds = @(),
+    [int]$DelayMs = 2000
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,17 +47,24 @@ function Get-CatalogTeamsAppId {
 $catalogIds = [System.Collections.Generic.List[string]]::new()
 $missing = [System.Collections.Generic.List[string]]::new()
 
-Get-ChildItem $manifestRoot -Directory |
-    Where-Object { $_.Name -ne 'production_zips' -and (Test-Path (Join-Path $_.FullName 'declarative-agent-manifest.json')) } |
-    ForEach-Object {
-        $manifest = Get-Content (Join-Path $_.FullName 'manifest.json') -Raw -Encoding utf8 | ConvertFrom-Json
-        $teamsAppId = Get-CatalogTeamsAppId -ExternalId ([string]$manifest.id) -ShortName ([string]$manifest.name.short)
-        if ($teamsAppId) {
-            $catalogIds.Add($teamsAppId)
-        } else {
-            $missing.Add($_.Name)
-        }
+if ($TeamsAppIds.Count -gt 0) {
+    foreach ($id in $TeamsAppIds) {
+        if ($id) { $catalogIds.Add([string]$id) }
     }
+    Write-Host "Resume mode: $($catalogIds.Count) catalog id(s) supplied." -ForegroundColor Cyan
+} else {
+    Get-ChildItem $manifestRoot -Directory |
+        Where-Object { $_.Name -ne 'production_zips' -and (Test-Path (Join-Path $_.FullName 'declarative-agent-manifest.json')) } |
+        ForEach-Object {
+            $manifest = Get-Content (Join-Path $_.FullName 'manifest.json') -Raw -Encoding utf8 | ConvertFrom-Json
+            $teamsAppId = Get-CatalogTeamsAppId -ExternalId ([string]$manifest.id) -ShortName ([string]$manifest.name.short)
+            if ($teamsAppId) {
+                $catalogIds.Add($teamsAppId)
+            } else {
+                $missing.Add($_.Name)
+            }
+        }
+}
 
 Write-Host "Resolved $($catalogIds.Count) catalog teamsAppIds; $($missing.Count) not in catalog yet." -ForegroundColor Cyan
 if ($missing.Count -gt 0) {
@@ -57,23 +72,38 @@ if ($missing.Count -gt 0) {
 }
 
 if ($DryRun) {
-    Write-Host "[DryRun] Would allow $($catalogIds.Count) fleet catalog app(s) tenant-wide (ACM Everyone or legacy policy add)" -ForegroundColor DarkGray
+    Write-Host "[DryRun] Would set Everyone (ACM) on $($catalogIds.Count) catalog app(s)" -ForegroundColor DarkGray
     exit 0
 }
 
 Connect-FleetTeamsAdmin
 
 $updated = 0
+$failed = [System.Collections.Generic.List[string]]::new()
+$index = 0
 foreach ($teamsAppId in $catalogIds) {
+    $index++
     try {
-        $result = Add-FleetAppTenantAvailability -TeamsAppId $teamsAppId -AllowEveryone
+        $result = Add-FleetAppTenantAvailability -TeamsAppId $teamsAppId -AllowEveryone -SkipConnect
         if ($result.Success) {
             $updated++
+        } else {
+            $failed.Add($teamsAppId)
         }
     } catch {
         Write-Host "  [FAIL] $teamsAppId : $($_.Exception.Message)" -ForegroundColor Red
+        $failed.Add($teamsAppId)
     }
-    Start-Sleep -Milliseconds 300
+    if ($index -lt $catalogIds.Count -and $DelayMs -gt 0) {
+        Start-Sleep -Milliseconds $DelayMs
+    }
 }
 
 Write-Host "Updated availability for $updated/$($catalogIds.Count) fleet catalog app(s)." -ForegroundColor Green
+if ($failed.Count -gt 0) {
+    Write-Host "Failed ids ($($failed.Count)): $($failed -join ', ')" -ForegroundColor Yellow
+    Write-Host 'Wait 5-10 minutes for AAD throttle to clear, then resume:' -ForegroundColor Gray
+    $resumeIds = ($failed | ForEach-Object { "'$_'" }) -join ','
+    Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1 -TeamsAppIds $resumeIds" -ForegroundColor Gray
+    exit 1
+}
