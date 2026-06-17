@@ -54,6 +54,7 @@ transaction:
   defaultAmount: 100000
   currency: kKUSD
   sourceWallet: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  beneficiaryWallet: "0xbF84A2aD67DEC0FfFb2B9B8a7928a30cf4A49A3d"
   corridor: ETHEREUM-TREASURY-KKUSD
   rail: ERC20-MAINNET
 
