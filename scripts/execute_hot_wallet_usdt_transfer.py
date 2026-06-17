@@ -73,9 +73,30 @@ def resolve_eth_rpc() -> str:
 
 def normalize_private_key(raw: str) -> str | None:
     """Return a 0x-prefixed 32-byte hex private key, or None if invalid."""
-    value = raw.strip()
-    if not value:
+    value = (raw or "").strip()
+    if not value or value.lower() in {"0x0", "0x00", "changeme", "placeholder"}:
         return None
+    if value.startswith("0x") and len(value) == 66:
+        try:
+            bytes.fromhex(value[2:])
+            return value.lower()
+        except ValueError:
+            return None
+    if len(value) == 64 and all(c in "0123456789abcdefABCDEF" for c in value):
+        return "0x" + value.lower()
+    try:
+        import base64
+
+        decoded = base64.b64decode(value, validate=True)
+        if len(decoded) == 32:
+            return "0x" + decoded.hex()
+        if len(decoded) == 64:
+            text = decoded.decode("ascii", errors="ignore").strip()
+            if len(text) == 64 and all(c in "0123456789abcdefABCDEF" for c in text):
+                return "0x" + text.lower()
+            return "0x" + decoded[:32].hex()
+    except Exception:
+        pass
     if value.startswith("0x"):
         value = value[2:]
     if len(value) == 64:
@@ -90,11 +111,11 @@ def normalize_private_key(raw: str) -> str | None:
 
 def resolve_hot_wallet_key() -> str:
     candidates = (
+        "KORENET_HOT_WALLET_KEY",
         "SWAP_PRIVATE_KEY",
         "ETHEREUM_PRIVATE_KEY",
         "DEPLOYER_PRIVATE_KEY",
         "OPERATOR_PRIVATE_KEY",
-        "KORENET_HOT_WALLET_KEY",
     )
     checked: list[str] = []
     for name in candidates:
@@ -120,25 +141,39 @@ def try_api_transfer(api_base: str, token: str, payload: dict) -> requests.Respo
     endpoints = [
         "/api/Transfer/liquidity-bridge-crypto-transfer",
         "/api/Transfer/crypto-transfer-legacy",
+        "/api/transfer/liquidity-bridge-crypto-transfer",
+        "/api/transfer/crypto-transfer-legacy",
     ]
+    api_bases = [api_base.rstrip("/")]
+    extra = os.getenv("KORENET_API_FALLBACK_URLS", "").strip()
+    if extra:
+        api_bases.extend(u.strip().rstrip("/") for u in extra.split(",") if u.strip())
+    for fallback in (
+        "http://korenet-korenet-api.default.svc.cluster.local:8080",
+        "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080",
+    ):
+        if fallback not in api_bases:
+            api_bases.append(fallback)
+
     last_response = None
-    for path in endpoints:
-        print(f"POST {api_base}{path}")
-        print(json.dumps(payload, indent=2))
-        last_response = requests.post(
-            f"{api_base}{path}",
-            json=payload,
-            headers=headers,
-            timeout=300,
-        )
-        print("status", last_response.status_code)
-        print(last_response.text)
-        if last_response.ok:
-            return last_response
-        if last_response.status_code not in (404, 502, 504):
-            return last_response
-        if last_response.status_code in (502, 504) and "FastAPI upstream unavailable" not in last_response.text:
-            return last_response
+    for base in api_bases:
+        for path in endpoints:
+            print(f"POST {base}{path}")
+            print(json.dumps(payload, indent=2))
+            last_response = requests.post(
+                f"{base}{path}",
+                json=payload,
+                headers=headers,
+                timeout=300,
+            )
+            print("status", last_response.status_code)
+            print(last_response.text)
+            if last_response.ok:
+                return last_response
+            if last_response.status_code not in (404, 502, 504):
+                return last_response
+            if last_response.status_code in (502, 504) and "FastAPI upstream unavailable" not in last_response.text:
+                return last_response
     return last_response  # type: ignore[return-value]
 
 
@@ -179,6 +214,13 @@ def try_onchain_fallback(amount: float, to_address: str) -> int:
     print(f"USDT balance: {balance / 10**6:,.2f}")
     if balance < amount_raw:
         print(f"ERROR: insufficient USDT ({balance / 10**6:,.2f} < {amount:,.2f})")
+        print(f"Source wallet {account.address} has no USDT on mainnet.")
+        print("Fund this wallet or deploy KoreNet.API with Transfer routes (ledger bridge payout).")
+        return 1
+
+    eth_balance = w3.eth.get_balance(account.address)
+    if eth_balance == 0:
+        print(f"ERROR: source wallet {account.address} has 0 ETH for gas")
         return 1
 
     nonce = w3.eth.get_transaction_count(account.address)
@@ -224,9 +266,14 @@ def main() -> int:
 
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        jwt_secret = os.environ.get("JWT_SECRET")
+        jwt_secret = (
+            os.environ.get("JWT__SecretKey")
+            or os.environ.get("JWT_SECRET_KEY")
+            or os.environ.get("JWT_SECRET")
+            or os.environ.get("jwt-secret")
+        )
         if not jwt_secret:
-            print("ERROR: set KORENET_PROD_TOKEN or JWT_SECRET", file=sys.stderr)
+            print("ERROR: set KORENET_PROD_TOKEN or JWT__SecretKey", file=sys.stderr)
             return 1
         token = build_jwt(jwt_secret)
 
