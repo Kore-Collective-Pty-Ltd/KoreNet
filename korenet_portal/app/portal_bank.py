@@ -211,6 +211,9 @@ def deal_bundle(host: str, deal_id: str, scope: Optional[str] = None) -> dict[st
     settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
     if not settlement:
         return {"success": False, "error": "deal_not_found", "dealId": deal_id}
+    from app.settlement_reconciliation import enrich_settlement
+
+    enriched = enrich_settlement(settlement)
     base = portal_base(host)
     api = api_base(host)
     docs = deal_detail_feed.fetch_documents(settlement)
@@ -219,12 +222,14 @@ def deal_bundle(host: str, deal_id: str, scope: Optional[str] = None) -> dict[st
         "success": True,
         "host": host,
         "dealId": deal_id,
-        "settlement": settlement,
+        "settlement": enriched,
+        "reconciliation": enriched.get("reconciliation"),
         "portalUrl": f"{base}/deals/{deal_id}",
         "documents": docs,
         "auditTrail": audit,
         "redemption": {
             "methods": REDEMPTION_METHODS,
+            "availableM1": deal_detail_feed.available_m1_amount(settlement),
             "m1Endpoint": f"{api}/tenants/portal/redeem/m1",
             "stablecoinEndpoint": f"{api}/tenants/portal/redeem/stablecoin",
         },
