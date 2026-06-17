@@ -143,6 +143,76 @@ def party_fields(payment_key: str) -> Dict[str, Any]:
     return dict(PARTY_BY_KEY[payment_key])
 
 
+def transaction_column_values(payment_key: str, payment: Dict[str, str]) -> Dict[str, Any]:
+    """Map canonical party metadata to transactions table columns."""
+    party = party_fields(payment_key)
+    return {
+        "sender_bic": party["sender_bic"],
+        "sender_bank": party["sender_bank"],
+        "sender_account": party["sender_account"],
+        "receiver_bic": party["receiver_bic"],
+        "receiver_bank": party["receiver_bank"],
+        "beneficiary_name": party["beneficiary_name"],
+        "beneficiary_account": party["beneficiary_account"],
+        "beneficiary_bic": party["beneficiary_bic"],
+        "beneficiary_bank": party["beneficiary_bank"],
+        "amount": float(payment["amount"]),
+        "currency": payment["currency"],
+        "transaction_reference": party["transaction_id"],
+        "end_to_end_id": party["transaction_id"],
+        "payment_reference": party["payment_reference"],
+        "reference_line": party["reference_line"],
+        "remittance_info": party["remittance_info"],
+        "runbook_id": party["runbook_id"],
+        "purpose_code": party["purpose_code"],
+        "gfo_protocol": party["gfo_protocol"],
+        "settlement": party["settlement"],
+        "correlation_id": CORRELATION_ID,
+        "payment_key": payment_key,
+        "rail": party["rail"],
+        "label": party["label"],
+    }
+
+
+def settlement_party_row(payment_key: str, payment: Dict[str, str]) -> Dict[str, Any]:
+    cols = transaction_column_values(payment_key, payment)
+    return {
+        "kore_id": payment["koreId"],
+        "uetr": payment["uetr"],
+        "sender_bic": cols["sender_bic"],
+        "sender_bank": cols["sender_bank"],
+        "sender_account": cols["sender_account"],
+        "receiver_bic": cols["receiver_bic"],
+        "receiver_bank": cols["receiver_bank"],
+        "beneficiary_name": cols["beneficiary_name"],
+        "beneficiary_account": cols["beneficiary_account"],
+        "beneficiary_bic": cols["beneficiary_bic"],
+        "beneficiary_bank": cols["beneficiary_bank"],
+        "rail": cols["rail"],
+        "amount": cols["amount"],
+        "currency": cols["currency"],
+    }
+
+
+def payment_reference_row(payment_key: str, payment: Dict[str, str]) -> Dict[str, Any]:
+    cols = transaction_column_values(payment_key, payment)
+    return {
+        "kore_id": payment["koreId"],
+        "transaction_reference": cols["transaction_reference"],
+        "end_to_end_id": cols["end_to_end_id"],
+        "payment_reference": cols["payment_reference"],
+        "reference_line": cols["reference_line"],
+        "remittance_info": cols["remittance_info"],
+        "runbook_id": cols["runbook_id"],
+        "purpose_code": cols["purpose_code"],
+        "gfo_protocol": cols["gfo_protocol"],
+        "settlement": cols["settlement"],
+        "correlation_id": cols["correlation_id"],
+        "payment_key": cols["payment_key"],
+        "label": cols["label"],
+    }
+
+
 def transaction_data_payload(
     payment_key: str,
     *,

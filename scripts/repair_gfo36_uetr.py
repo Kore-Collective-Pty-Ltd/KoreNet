@@ -25,7 +25,13 @@ sys.path.insert(0, str(REPO / "Scripts"))
 
 from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import API_V1, KoreNetClient  # noqa: E402
 from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
-from gfo36_transaction_parties import party_fields, transaction_data_payload  # noqa: E402
+from gfo36_transaction_parties import (  # noqa: E402
+    party_fields,
+    payment_reference_row,
+    settlement_party_row,
+    transaction_column_values,
+    transaction_data_payload,
+)
 from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
@@ -85,6 +91,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: WPS433
         SYNC_LEDGER_FULL_DDL,
         SYNC_LEDGER_UPGRADE,
+        TRANSACTIONS_PARTY_REFERENCE_ALTER,
         TRANSACTIONS_UETR_SEARCH_ALTER,
         psycopg2_connect,
         seed_service_uetr_sql,
@@ -92,7 +99,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     )
 
     key = payment["key"]
-    party = party_fields(key)
+    cols = transaction_column_values(key, payment)
     service = SERVICE_BY_KEY.get(key, "gfo36-sovereign-stack")
     db = sync_ledger_database_name()
     conn = psycopg2_connect(conn_str, database=db)
@@ -101,28 +108,61 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     cur.execute(SYNC_LEDGER_FULL_DDL)
     cur.execute(SYNC_LEDGER_UPGRADE)
     cur.execute(TRANSACTIONS_UETR_SEARCH_ALTER)
+    cur.execute(TRANSACTIONS_PARTY_REFERENCE_ALTER)
 
     ts = datetime.now(timezone.utc).isoformat()
     cur.execute(
         """
         INSERT INTO transactions (
             kore_id, uetr, status, core_status, kore_status,
-            sender_bic, receiver_bic, amount, currency, payment_type,
-            beneficiary_name, beneficiary_account, beneficiary_bic,
+            sender_bic, sender_bank, sender_account,
+            receiver_bic, receiver_bank,
+            amount, currency, payment_type,
+            beneficiary_name, beneficiary_account, beneficiary_bic, beneficiary_bank,
+            transaction_reference, end_to_end_id, payment_reference, reference_line,
+            remittance_info, runbook_id, purpose_code, gfo_protocol, settlement,
+            correlation_id, payment_key, rail, label,
             sync_status, created_at, updated_at, data
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ) VALUES (
+            %s, %s, %s, %s, %s,
+            %s, %s, %s,
+            %s, %s,
+            %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s
+        )
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
             status = EXCLUDED.status,
             core_status = EXCLUDED.core_status,
             kore_status = EXCLUDED.kore_status,
             sender_bic = EXCLUDED.sender_bic,
+            sender_bank = EXCLUDED.sender_bank,
+            sender_account = EXCLUDED.sender_account,
             receiver_bic = EXCLUDED.receiver_bic,
+            receiver_bank = EXCLUDED.receiver_bank,
             amount = EXCLUDED.amount,
             currency = EXCLUDED.currency,
             beneficiary_name = EXCLUDED.beneficiary_name,
             beneficiary_account = EXCLUDED.beneficiary_account,
             beneficiary_bic = EXCLUDED.beneficiary_bic,
+            beneficiary_bank = EXCLUDED.beneficiary_bank,
+            transaction_reference = EXCLUDED.transaction_reference,
+            end_to_end_id = EXCLUDED.end_to_end_id,
+            payment_reference = EXCLUDED.payment_reference,
+            reference_line = EXCLUDED.reference_line,
+            remittance_info = EXCLUDED.remittance_info,
+            runbook_id = EXCLUDED.runbook_id,
+            purpose_code = EXCLUDED.purpose_code,
+            gfo_protocol = EXCLUDED.gfo_protocol,
+            settlement = EXCLUDED.settlement,
+            correlation_id = EXCLUDED.correlation_id,
+            payment_key = EXCLUDED.payment_key,
+            rail = EXCLUDED.rail,
+            label = EXCLUDED.label,
             sync_status = EXCLUDED.sync_status,
             updated_at = EXCLUDED.updated_at,
             data = EXCLUDED.data
@@ -133,18 +173,116 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             "SETTLED",
             "POSTED",
             "SYNCED",
-            party["sender_bic"],
-            party["receiver_bic"],
-            float(payment["amount"]),
-            payment["currency"],
+            cols["sender_bic"],
+            cols["sender_bank"],
+            cols["sender_account"],
+            cols["receiver_bic"],
+            cols["receiver_bank"],
+            cols["amount"],
+            cols["currency"],
             "GFO36",
-            party["beneficiary_name"],
-            party["beneficiary_account"],
-            party["beneficiary_bic"],
+            cols["beneficiary_name"],
+            cols["beneficiary_account"],
+            cols["beneficiary_bic"],
+            cols["beneficiary_bank"],
+            cols["transaction_reference"],
+            cols["end_to_end_id"],
+            cols["payment_reference"],
+            cols["reference_line"],
+            cols["remittance_info"],
+            cols["runbook_id"],
+            cols["purpose_code"],
+            cols["gfo_protocol"],
+            cols["settlement"],
+            cols["correlation_id"],
+            cols["payment_key"],
+            cols["rail"],
+            cols["label"],
             "SYNCED",
             ts,
             ts,
             json.dumps(transaction_data_payload(key, repair_tag="gfo36_uetr_backfill")),
+        ),
+    )
+
+    party_row = settlement_party_row(key, payment)
+    ref_row = payment_reference_row(key, payment)
+    cur.execute(
+        """
+        INSERT INTO transaction_settlement_parties (
+            kore_id, uetr, sender_bic, sender_bank, sender_account,
+            receiver_bic, receiver_bank, beneficiary_name, beneficiary_account,
+            beneficiary_bic, beneficiary_bank, rail, amount, currency, updated_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+        ON CONFLICT (kore_id) DO UPDATE SET
+            uetr = EXCLUDED.uetr,
+            sender_bic = EXCLUDED.sender_bic,
+            sender_bank = EXCLUDED.sender_bank,
+            sender_account = EXCLUDED.sender_account,
+            receiver_bic = EXCLUDED.receiver_bic,
+            receiver_bank = EXCLUDED.receiver_bank,
+            beneficiary_name = EXCLUDED.beneficiary_name,
+            beneficiary_account = EXCLUDED.beneficiary_account,
+            beneficiary_bic = EXCLUDED.beneficiary_bic,
+            beneficiary_bank = EXCLUDED.beneficiary_bank,
+            rail = EXCLUDED.rail,
+            amount = EXCLUDED.amount,
+            currency = EXCLUDED.currency,
+            updated_at = NOW()
+        """,
+        (
+            party_row["kore_id"],
+            party_row["uetr"],
+            party_row["sender_bic"],
+            party_row["sender_bank"],
+            party_row["sender_account"],
+            party_row["receiver_bic"],
+            party_row["receiver_bank"],
+            party_row["beneficiary_name"],
+            party_row["beneficiary_account"],
+            party_row["beneficiary_bic"],
+            party_row["beneficiary_bank"],
+            party_row["rail"],
+            party_row["amount"],
+            party_row["currency"],
+        ),
+    )
+    cur.execute(
+        """
+        INSERT INTO transaction_payment_references (
+            kore_id, transaction_reference, end_to_end_id, payment_reference,
+            reference_line, remittance_info, runbook_id, purpose_code,
+            gfo_protocol, settlement, correlation_id, payment_key, label, updated_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+        ON CONFLICT (kore_id) DO UPDATE SET
+            transaction_reference = EXCLUDED.transaction_reference,
+            end_to_end_id = EXCLUDED.end_to_end_id,
+            payment_reference = EXCLUDED.payment_reference,
+            reference_line = EXCLUDED.reference_line,
+            remittance_info = EXCLUDED.remittance_info,
+            runbook_id = EXCLUDED.runbook_id,
+            purpose_code = EXCLUDED.purpose_code,
+            gfo_protocol = EXCLUDED.gfo_protocol,
+            settlement = EXCLUDED.settlement,
+            correlation_id = EXCLUDED.correlation_id,
+            payment_key = EXCLUDED.payment_key,
+            label = EXCLUDED.label,
+            updated_at = NOW()
+        """,
+        (
+            ref_row["kore_id"],
+            ref_row["transaction_reference"],
+            ref_row["end_to_end_id"],
+            ref_row["payment_reference"],
+            ref_row["reference_line"],
+            ref_row["remittance_info"],
+            ref_row["runbook_id"],
+            ref_row["purpose_code"],
+            ref_row["gfo_protocol"],
+            ref_row["settlement"],
+            ref_row["correlation_id"],
+            ref_row["payment_key"],
+            ref_row["label"],
         ),
     )
 
