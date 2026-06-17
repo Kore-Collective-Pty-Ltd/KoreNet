@@ -47,12 +47,25 @@ public static class UnifiedGatewayHealthProbePolicy
         || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Health/readiness probes served by FastAPI upstream (not dotnet LiveDependencyHealthService).
+    /// These paths bypass ZeroTrust but are excluded from <see cref="IsCompatPath"/> so the gateway
+    /// forwards to FastAPI instead of returning dotnet-primary probe payloads.
+    /// </summary>
+    public static bool IsFastApiForwardedHealthPath(string path) =>
+        (path.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
+         || path.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
+         || path.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase))
+        && (path.EndsWith("/health", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase));
+
+    public static bool IsFastApiForwardedHealthProbe(HttpContext context) =>
+        (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+        && IsFastApiForwardedHealthPath(context.Request.Path.Value ?? string.Empty);
 
     public static string ResolveServiceName(string path)
     {
@@ -86,11 +99,6 @@ public static class UnifiedGatewayHealthProbePolicy
             return "SaTopology";
         if (path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase))
             return "Certification";
-        if (path.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase))
-            return "Unified";
-        if (path.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase))
-            return "BPM";
 
         return "UnifiedGateway";
     }
