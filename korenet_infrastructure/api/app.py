@@ -3700,6 +3700,20 @@ def create_app(
         return swift_connector.health_check()
 
     # ── SWIFT RMA (Relationship Management Application) endpoints ──────────
+    #
+    # Fail-closed by design: these endpoints transmit real RMA traffic through a
+    # configured SWIFT gateway (SWIFT_RMA_GATEWAY_URL + SWIFT_RMA_GATEWAY_TOKEN —
+    # e.g. a bank-provided SWIFT service-bureau endpoint). With no gateway
+    # configured they REFUSE the request instead of fabricating a "SUBMITTED"
+    # receipt, and status is served from really-recorded submissions / the live
+    # gateway — never a hardcoded placeholder.
+    _swift_rma_records: Dict[str, Any] = {}
+
+    def _swift_rma_gateway() -> tuple[str, str]:
+        return (
+            os.environ.get("SWIFT_RMA_GATEWAY_URL", "").strip(),
+            os.environ.get("SWIFT_RMA_GATEWAY_TOKEN", "").strip(),
+        )
 
     @app.post(
         "/api/v1/swift/rma/submit",
@@ -3710,26 +3724,21 @@ def create_app(
         """
         Submit a SWIFT RMA (Relationship Management Application) grant request.
 
-        Establishes bilateral messaging permissions between the KoreNet/FNB
-        corridor BIC (FIRNZAJJ) and a counterparty BIC.  The payload must
-        include a valid LICK-HMAC-SHA256 ``lickSeal`` field.
-
-        Required body fields:
-          - runbookId       : str
-          - correlationId   : str
-          - uetr            : str (UUID4)
-          - initiator.bic   : str
-          - counterparty.bicFull : str
-          - messageClasses  : list[str]
-          - lickSeal        : str  (HMAC-SHA256 hex, keyed with KORE-LICK-HMAC-KEY)
+        Transmits the RMA to the counterparty BIC via the configured SWIFT
+        gateway. The payload must include a valid LICK-HMAC-SHA256 ``lickSeal``.
+        If no gateway is configured the request is refused (503) — the system
+        will not record a submission that was never sent.
         """
+        import json as _json
+        import urllib.error as _urlerr
+        import urllib.request as _urlreq
         import uuid as _uuid
         from datetime import datetime, timezone
 
-        corr_id     = body.get("correlationId", str(_uuid.uuid4()))
-        initiator   = body.get("initiator", {})
+        corr_id      = body.get("correlationId", str(_uuid.uuid4()))
+        initiator    = body.get("initiator", {})
         counterparty = body.get("counterparty", {})
-        lick_seal   = body.get("lickSeal", "")
+        lick_seal    = body.get("lickSeal", "")
 
         if not lick_seal or lick_seal == "LICK_KEY_NOT_SET":
             raise HTTPException(
@@ -3737,24 +3746,59 @@ def create_app(
                 detail="lickSeal is required and must be a valid HMAC-SHA256 hex digest",
             )
 
-        cp_bic = counterparty.get("bicFull") or counterparty.get("bic", "UNKNOWN")
-        kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
+        gateway_url, gateway_token = _swift_rma_gateway()
+        if not gateway_url:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "SWIFT RMA gateway is not configured (set SWIFT_RMA_GATEWAY_URL / "
+                    "SWIFT_RMA_GATEWAY_TOKEN to the bank-provided SWIFT service-bureau "
+                    "endpoint). Refusing to record an RMA that was not transmitted — "
+                    "no message was sent to the counterparty."
+                ),
+            )
 
-        return {
-            "koreId":          kore_id,
+        cp_bic = counterparty.get("bicFull") or counterparty.get("bic", "UNKNOWN")
+        fallback_kore_id = f"RMA-{cp_bic[:8]}-{corr_id[:8]}".upper()
+
+        headers = {"Content-Type": "application/json", "X-Correlation-ID": corr_id}
+        if gateway_token:
+            headers["Authorization"] = f"Bearer {gateway_token}"
+        try:
+            req = _urlreq.Request(
+                gateway_url.rstrip("/") + "/rma/submit",
+                data=_json.dumps(body).encode(),
+                headers=headers,
+                method="POST",
+            )
+            with _urlreq.urlopen(req, timeout=30) as resp:
+                gw = _json.loads(resp.read() or b"{}")
+        except _urlerr.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")[:500] if hasattr(exc, "read") else str(exc)
+            raise HTTPException(
+                status_code=502,
+                detail=f"SWIFT RMA gateway rejected submission (HTTP {exc.code}): {detail}",
+            )
+        except Exception as exc:  # noqa: BLE001 - surface, never swallow
+            raise HTTPException(
+                status_code=502,
+                detail=f"SWIFT RMA gateway transmission failed: {exc}",
+            )
+
+        record = {
+            "koreId":          gw.get("koreId") or fallback_kore_id,
             "correlationId":   corr_id,
-            "status":          "SUBMITTED",
+            "status":          gw.get("status", "SUBMITTED_TO_GATEWAY"),
             "rmaType":         body.get("rmaType", "GRANT"),
             "initiatorBic":    initiator.get("bic", "FIRNZAJJ"),
             "counterpartyBic": cp_bic,
             "messageClasses":  body.get("messageClasses", []),
             "lickSeal":        lick_seal,
             "submittedAt":     datetime.now(timezone.utc).isoformat(),
-            "note": (
-                "RMA submission accepted by KoreNet SWIFT gateway. "
-                "Counterparty must accept before live SWIFT traffic can flow."
-            ),
+            "gatewayResponse": gw,
         }
+        _swift_rma_records[record["koreId"]] = record
+        return record
 
     @app.get(
         "/api/v1/swift/rma/status/{kore_id}",
@@ -3762,13 +3806,67 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     def swift_rma_status(kore_id: str) -> Dict[str, Any]:
-        """Get the status of a previously submitted SWIFT RMA request."""
+        """Real RMA status from the live gateway / recorded submission (never a stub)."""
+        import json as _json
+        import urllib.error as _urlerr
+        import urllib.request as _urlreq
+        from datetime import datetime, timezone
+
+        record = _swift_rma_records.get(kore_id)
+        gateway_url, gateway_token = _swift_rma_gateway()
+
+        if gateway_url:
+            headers: Dict[str, str] = {}
+            if record and record.get("correlationId"):
+                headers["X-Correlation-ID"] = record["correlationId"]
+            if gateway_token:
+                headers["Authorization"] = f"Bearer {gateway_token}"
+            try:
+                req = _urlreq.Request(
+                    gateway_url.rstrip("/") + f"/rma/status/{kore_id}",
+                    headers=headers,
+                    method="GET",
+                )
+                with _urlreq.urlopen(req, timeout=20) as resp:
+                    gw = _json.loads(resp.read() or b"{}")
+                return {
+                    "koreId":          kore_id,
+                    "status":          gw.get("status", (record or {}).get("status", "UNKNOWN")),
+                    "counterpartyBic": (record or {}).get("counterpartyBic"),
+                    "updatedAt":       datetime.now(timezone.utc).isoformat(),
+                    "gatewayResponse": gw,
+                }
+            except _urlerr.HTTPError as exc:
+                if exc.code == 404 and not record:
+                    raise HTTPException(status_code=404, detail=f"No RMA record for {kore_id}")
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"SWIFT RMA gateway status query failed (HTTP {exc.code})",
+                )
+            except HTTPException:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                if not record:
+                    raise HTTPException(
+                        status_code=502,
+                        detail=f"SWIFT RMA gateway unreachable and no local record for {kore_id}: {exc}",
+                    )
+                # else fall through to the locally-recorded submission
+
+        if not record:
+            raise HTTPException(
+                status_code=404,
+                detail=(
+                    f"No RMA record for {kore_id}. It was never submitted through "
+                    "this gateway, or the SWIFT gateway is not configured."
+                ),
+            )
         return {
-            "koreId":    kore_id,
-            "status":    "PENDING_COUNTERPARTY_ACCEPTANCE",
-            "updatedAt": __import__("datetime").datetime.now(
-                __import__("datetime").timezone.utc
-            ).isoformat(),
+            "koreId":          record["koreId"],
+            "status":          record["status"],
+            "counterpartyBic": record.get("counterpartyBic"),
+            "submittedAt":     record.get("submittedAt"),
+            "updatedAt":       datetime.now(timezone.utc).isoformat(),
         }
 
     # ── Monitoring & Alerting endpoints ────────────────────────
