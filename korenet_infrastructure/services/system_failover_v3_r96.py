@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemFailoverV3R96Item:
@@ -19,7 +21,7 @@ class SystemFailoverV3R96Item:
 
 class SystemFailoverV3R96:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemFailoverV3R96Item] = {}
+        self._items = ScaffoldPersistedDict('system_failover_v3_r96', SystemFailoverV3R96Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemFailoverV3R96Item:
         item = SystemFailoverV3R96Item(**{k: v for k, v in kwargs.items() if hasattr(SystemFailoverV3R96Item, k)})

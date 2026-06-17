@@ -1,5 +1,6 @@
 """EdgeComputeR340 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class EdgeComputeR340:
     """Edge computing for low-latency payment processing"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, EdgeComputeR340Item] = {}
+        self._items = ScaffoldPersistedDict('system_edge_compute_r340', EdgeComputeR340Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

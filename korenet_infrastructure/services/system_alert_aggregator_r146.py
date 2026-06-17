@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemAlertAggregatorR146Item:
@@ -19,7 +21,7 @@ class SystemAlertAggregatorR146Item:
 
 class SystemAlertAggregatorR146:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemAlertAggregatorR146Item] = {}
+        self._items = ScaffoldPersistedDict('system_alert_aggregator_r146', SystemAlertAggregatorR146Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemAlertAggregatorR146Item:
         item = SystemAlertAggregatorR146Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemAlertAggregatorR146Item)}})
