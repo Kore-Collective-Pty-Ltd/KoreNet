@@ -24,4 +24,14 @@ run_sync "${REPO_ROOT}/scripts/sync_korenet_managed_service_secrets.sh"
 run_sync "${REPO_ROOT}/Scripts/deploy/sync-redis-secrets-from-kv.sh"
 run_sync "${REPO_ROOT}/Scripts/deploy/sync-citibank-secrets-from-kv.sh"
 
+if [ -x "${REPO_ROOT}/Scripts/deploy/run-persistence-migration-orchestration.sh" ]; then
+  if [ "${KORENET_SKIP_MIGRATION_ORCHESTRATION:-0}" != "1" ]; then
+    log "Running persistence migration orchestration (set KORENET_SKIP_MIGRATION_ORCHESTRATION=1 to skip)"
+    "${REPO_ROOT}/Scripts/deploy/run-persistence-migration-orchestration.sh" \
+      --target persistence \
+      --backfill-gfo36 \
+      || log "WARN: migration orchestration skipped/failed (non-fatal during secret sync)"
+  fi
+fi
+
 log "All KoreNet secret sync scripts completed"
