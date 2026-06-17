@@ -1,5 +1,10 @@
 """KoreNation Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -9,6 +14,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("korenation_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -24,71 +43,64 @@ async def readiness(): return {"ready": True, "service": "KoreNation"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="KoreNation", nationState="SOVEREIGN_LIVE",
-               citizensRegistered=0, servicesActive=0, gdpProxy=0)
+    return _live("KoreNation", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="KoreNation", jurisdictions=0, citizens=0,
-               sovereignEntities=0, corridorsActive=0, globalReach=0)
+    return _live("KoreNation", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="KoreNation", transactionsToday=0, valueUSD=0,
-               onboardingRate=0, retentionRate=100.0)
+    return _live("KoreNation", "metrics")
 
 @router.get("/jurisdictions")
 async def jurisdictions():
-    return _ok(service="KoreNation", jurisdictions=[], total=0, active=0)
+    return _live("KoreNation", "jurisdictions")
 
 @router.get("/jurisdictions/{code}")
 async def jurisdiction_detail(code: str):
-    return _ok(service="KoreNation", code=code, state="ACTIVE",
-               citizens=0, regulatoryFramework=None)
+    return _live("KoreNation", "jurisdictions/{code}", code=code)
 
 @router.get("/citizens")
 async def citizens():
-    return _ok(service="KoreNation", citizens=[], total=0, active=0, verified=0)
+    return _live("KoreNation", "citizens")
 
 @router.get("/citizens/{citizen_id}")
 async def citizen_detail(citizen_id: str):
-    return _ok(service="KoreNation", citizenId=citizen_id, status="ACTIVE",
-               verificationLevel="L3", jurisdiction=None)
+    return _live("KoreNation", "citizens/{citizen_id}", citizen_id=citizen_id)
 
 @router.get("/services")
 async def services():
-    return _ok(service="KoreNation", services=[], total=0, live=0)
+    return _live("KoreNation", "services")
 
 @router.get("/services/{service_id}/status")
 async def service_status(service_id: str):
-    return _ok(service="KoreNation", serviceId=service_id, state="LIVE", uptime=100.0)
+    return _live("KoreNation", "services/{service_id}/status", service_id=service_id)
 
 @router.get("/global-passport/status")
 async def global_passport_status():
-    return _ok(service="KoreNation", passportState="LIVE", passportsIssued=0,
-               jurisdictionsRecognised=0, omegaCompliant=True)
+    return _live("KoreNation", "global-passport/status")
 
 @router.get("/sovereignty/score")
 async def sovereignty_score():
-    return _ok(service="KoreNation", sovereigntyScore=100.0, militaryGrade=True,
-               quantumReady=True, auditCompliant=True)
+    return _live("KoreNation", "sovereignty/score")
 
 @router.post("/citizen/register")
 async def citizen_register(body: SovereignPayload):
-    return _ok(registered=True, citizenId="CIT-001", service="KoreNation")
+    return _live_post("KoreNation", "citizen/register", body=body)
 
 @router.post("/jurisdiction/activate")
 async def jurisdiction_activate(body: SovereignPayload):
-    return _ok(activated=True, jurisdictionCode="ZA", service="KoreNation")
+    return _live_post("KoreNation", "jurisdiction/activate", body=body)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="KoreNation")
+    return _live_post("KoreNation", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="KoreNation")
+    return _live_post("KoreNation", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreHQ", "OneKore", "GlobalPassport", "AfricaDashboard", "LICK"], service="KoreNation")
+    return _live_post("KoreNation", "cross-integration/sync", body=body)
