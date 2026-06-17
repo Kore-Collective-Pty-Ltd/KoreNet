@@ -1,0 +1,25 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+  "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+  "phase": "phase7-m1-token-policy",
+  "correlationId": "SOV-CUTOVER-401-FIX",
+  "timestamp": "2026-06-17T17:55:13Z",
+  "policy": {
+    "customerVisibleSupply": "M1_LEDGER",
+    "bankCreditSupply": "M1_LEDGER",
+    "forbiddenCustomerSupply": [
+      "KMIRROR",
+      "KMIRROR_TOKEN"
+    ],
+    "settlementSource": "NOSTRO_GL_TRUTH",
+    "chainAnchor": "ULL_COIN_ATTESTATION_ONLY",
+    "defaultPayrollMode": "M1_LEDGER",
+    "rule": "Settlement posts treasury/GL settled truth. Beneficiary bank and customer SPENDABLE receive M1 credits adjusted by beneficiary bank reconciliation. KMIRROR is an on-chain ecosystem mirror token only and must NOT be posted to the bank or substituted for M1. Coin/token does not replace M1 on fiat payroll corridors.",
+    "selectedMode": "M1_LEDGER"
+  },
+  "decision": "M1_LEDGER for beneficiary bank and customer visibility; KMIRROR forbidden; coin is ULL audit anchor only",
+  "lickSignatureHex": "92ef03853c3ace6b11899264279f52ed04ae4751aff9992a21b7641372d6e9e3",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\m1-token-policy-v1-593b2afdb008.json"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+  "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+  "phase": "phase3-beneficiary-bank-recon",
+  "correlationId": "SOV-CUTOVER-401-FIX",
+  "timestamp": "2026-06-17T17:55:00Z",
+  "creditsRegistryPath": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\beneficiary_bank_credits.json",
+  "summary": {
+    "runbookId": "EPR-LAST-RUN",
+    "employeeCount": 232,
+    "partialBankCreditCount": 1,
+    "fullBankCreditCount": 231,
+    "totalSettled": 145956515.42,
+    "totalAvailableM1": 145956308.65
+  },
+  "lickSignatureHex": "93e2b9f66f6cc19566f6a23b1a6824329bd04dfdd5a5100460e4fed851e3906a",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\beneficiary-bank-recon-v1-eb4d46c9728e.json"
+}
