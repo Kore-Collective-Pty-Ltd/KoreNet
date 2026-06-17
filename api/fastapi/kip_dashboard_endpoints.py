@@ -3,7 +3,9 @@ from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -36,10 +38,10 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/kip-dashboard", tags=["KIP Dashboard"])
 
 @router.get("/health")
-async def health(): return _ok(service="KIPDashboard", state="LIVE")
+async def health(): return live_health("KIPDashboard", "kip-dashboard")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "KIPDashboard"}
+async def readiness(): return live_readiness("KIPDashboard", "kip-dashboard")
 
 @router.get("/status")
 async def status():
