@@ -240,6 +240,8 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
