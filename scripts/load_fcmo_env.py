@@ -61,25 +61,31 @@ PORT_FORWARD_HINTS = (
 
 
 def _kv_get(secret_name: str, *, vault_name: str = VAULT_NAME) -> str:
-    proc = subprocess.run(
-        [
-            "az",
-            "keyvault",
-            "secret",
-            "show",
-            "--vault-name",
-            vault_name,
-            "--name",
-            secret_name,
-            "--query",
-            "value",
-            "-o",
-            "tsv",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        proc = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            "az CLI not found. Install Azure CLI, run 'az login', "
+            "or dot-source Scripts/load_fcmo_env.ps1"
+        ) from exc
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()
         raise RuntimeError(f"Could not resolve Key Vault secret {secret_name!r}: {detail}")
