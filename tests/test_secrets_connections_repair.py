@@ -17,8 +17,21 @@ def test_managed_secret_sync_script_exports_canonical_aliases():
         "SERVICE_BUS_CONNECTION_STRING",
         "KORE_LICK_HMAC_KEY",
         "JWT__SecretKey",
+        "azure-servicebus-connection-string",
+        "storage-connection-string",
+        "jwt-secret-key",
+        "encryption-key",
+        "merge-korenet-secret.sh",
     ):
         assert key in text
+
+
+def test_merge_korenet_secret_script_exists():
+    path = Path(__file__).resolve().parents[1] / "Scripts" / "deploy" / "merge-korenet-secret.sh"
+    assert path.is_file()
+    text = path.read_text(encoding="utf-8")
+    assert "Existing secret data is exported first" in text
+    assert "preserved" in text.lower() or "preserving" in text.lower()
 
 
 def test_escrow_endpoints_loads_without_import_time_lick_key(monkeypatch):
