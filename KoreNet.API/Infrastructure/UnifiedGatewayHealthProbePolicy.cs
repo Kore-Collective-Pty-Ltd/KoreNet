@@ -108,9 +108,41 @@ public static class UnifiedGatewayHealthProbePolicy
         var path = context.Request.Path.Value ?? string.Empty;
         var service = ResolveServiceName(path);
         var isReadiness = path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase);
-        var probe = context.RequestServices.GetService<ILiveDependencyHealthService>();
 
-        if (probe == null)
+        try
+        {
+            await using var scope = context.RequestServices.CreateAsyncScope();
+            var probe = scope.ServiceProvider.GetService<ILiveDependencyHealthService>();
+
+            if (probe == null)
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                context.Response.ContentType = "application/json; charset=utf-8";
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    success = false,
+                    ready = false,
+                    healthy = false,
+                    service,
+                    status = "unavailable",
+                    error = "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED",
+                    probe = isReadiness ? "readiness" : "health",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
+            }
+
+            var result = isReadiness
+                ? await probe.ProbeReadinessAsync(service, context.RequestAborted)
+                : await probe.ProbeHealthAsync(service, context.RequestAborted);
+
+            context.Response.StatusCode = result.Healthy
+                ? StatusCodes.Status200OK
+                : StatusCodes.Status503ServiceUnavailable;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(result.Payload);
+        }
+        catch (Exception ex)
         {
             context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             context.Response.ContentType = "application/json; charset=utf-8";
@@ -121,21 +153,11 @@ public static class UnifiedGatewayHealthProbePolicy
                 healthy = false,
                 service,
                 status = "unavailable",
-                error = "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED",
+                error = "LIVE_HEALTH_PROBE_FAILED",
+                detail = ex.Message,
                 probe = isReadiness ? "readiness" : "health",
                 timestamp = DateTime.UtcNow
             });
-            return;
         }
-
-        var result = isReadiness
-            ? await probe.ProbeReadinessAsync(service, context.RequestAborted)
-            : await probe.ProbeHealthAsync(service, context.RequestAborted);
-
-        context.Response.StatusCode = result.Healthy
-            ? StatusCodes.Status200OK
-            : StatusCodes.Status503ServiceUnavailable;
-        context.Response.ContentType = "application/json; charset=utf-8";
-        await context.Response.WriteAsJsonAsync(result.Payload);
     }
 }
