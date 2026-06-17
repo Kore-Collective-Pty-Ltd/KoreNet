@@ -11,8 +11,12 @@ import json
 import os
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sovereign_stack_protocols import sovereign_stack_parameters  # noqa: E402
@@ -24,6 +28,64 @@ PRIMARY = [
 ]
 
 CIRCUIT_BREAKER = "RB-ULL-CIRCUIT-BREAKER-001"
+ULL_PORT_FORWARD_LOCAL = int(os.getenv("KORENET_ULL_PORT_FORWARD_LOCAL", "18088"))
+
+
+def _http_status(url: str, timeout: int = 8) -> int | None:
+    try:
+        with urlopen(url, timeout=timeout) as resp:
+            return resp.status
+    except HTTPError as exc:
+        return exc.code
+    except (URLError, TimeoutError, OSError):
+        return None
+
+
+def _ensure_ull_api_base() -> dict[str, Any]:
+    """Prefer public ULL host; fall back to kubectl port-forward when ingress is unhealthy."""
+    configured = os.getenv("KORENET_ULL_API_BASE", "").strip().rstrip("/")
+    if configured:
+        return {"mode": "configured", "base": configured}
+
+    public_base = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud").strip().rstrip("/")
+    if public_base.endswith("/api/v1"):
+        public_base = public_base[: -len("/api/v1")]
+
+    public_status = _http_status(f"{public_base}/health")
+    if public_status == 200:
+        os.environ["KORENET_ULL_API_BASE"] = public_base
+        return {"mode": "public", "base": public_base, "healthStatus": public_status}
+
+    pf = subprocess.Popen(
+        [
+            "kubectl",
+            "-n",
+            "default",
+            "port-forward",
+            "svc/korenet-ull",
+            f"{ULL_PORT_FORWARD_LOCAL}:80",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    time.sleep(2)
+    local_base = f"http://127.0.0.1:{ULL_PORT_FORWARD_LOCAL}"
+    local_status = _http_status(f"{local_base}/health")
+    if local_status == 200:
+        os.environ["KORENET_ULL_API_BASE"] = local_base
+        os.environ["KORENET_ULL_PORT_FORWARD_PID"] = str(pf.pid)
+        return {
+            "mode": "port-forward",
+            "base": local_base,
+            "healthStatus": local_status,
+            "portForwardPid": pf.pid,
+            "publicHealthStatus": public_status,
+        }
+
+    pf.terminate()
+    raise RuntimeError(
+        f"ULL API unavailable (public /health={public_status}, port-forward /health={local_status})"
+    )
 
 
 def parse_args() -> argparse.Namespace:
@@ -55,10 +117,18 @@ def main() -> int:
 
     env_dry = os.getenv("ULL_BATCH_DRY_RUN", "true").lower()
     dry_run = not args.execute and env_dry not in {"0", "false", "no"}
+    ull_target: dict[str, Any] | None = None
 
     if args.execute and not dry_run:
         sys.path.insert(0, str(repo / "Scripts"))
+        from load_pnr_env_from_koreconfigsa import load_pnr_env_from_koreconfigsa  # noqa: WPS433
         from pnr_preflight_check import check_pnr_preflight  # noqa: WPS433
+
+        load_pnr_env_from_koreconfigsa()
+        if os.getenv("KORE_LICK_HMAC_KEY") and not os.getenv("LICK_HMAC_KEY"):
+            os.environ["LICK_HMAC_KEY"] = os.environ["KORE_LICK_HMAC_KEY"]
+
+        ull_target = _ensure_ull_api_base()
 
         preflight = check_pnr_preflight()
         if not preflight.get("allowed"):
@@ -133,6 +203,7 @@ def main() -> int:
                 "batch": "completed",
                 "dryRun": dry_run,
                 "includeCircuitBreaker": args.include_circuit_breaker,
+                "ullTarget": ull_target,
                 "runbooksExecuted": runbooks,
                 "results": results,
             },
