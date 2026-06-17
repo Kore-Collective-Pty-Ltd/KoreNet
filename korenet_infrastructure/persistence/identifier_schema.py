@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 import re
+import threading
+import time
 from typing import Any, Callable
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
@@ -57,6 +59,35 @@ ALTER TABLE IF EXISTS identifier_sync_ledger ADD COLUMN IF NOT EXISTS correlatio
 """
 
 IDENTIFIER_SYNC_FULL_DDL = IDENTIFIER_SYNC_DDL + IDENTIFIER_SYNC_UPGRADE
+
+# Running the schema DDL above on every upsert is what caused the production
+# deadlock (40P01): the batch grabs AccessExclusiveLock on `transactions`
+# (ALTER TABLE ADD COLUMN / CREATE INDEX) and locks on `identifier_sync_ledger`
+# inside a single implicit transaction, so two concurrent NCD saves acquire the
+# two relations in opposite order and deadlock. The DDL is idempotent and only
+# needs to run once per process, not on the hot save path.
+_SCHEMA_LOCK = threading.Lock()
+_SCHEMA_READY = False
+
+# SQLSTATEs worth retrying: deadlock_detected / serialization_failure.
+_RETRYABLE_SQLSTATES = frozenset({"40P01", "40001"})
+_MAX_DEADLOCK_RETRIES = 4
+
+
+def _ensure_identifier_schema(cur) -> None:
+    """Run the sync-ledger DDL at most once per process (idempotent, off the hot path)."""
+    global _SCHEMA_READY
+    if _SCHEMA_READY:
+        return
+    with _SCHEMA_LOCK:
+        if _SCHEMA_READY:
+            return
+        cur.execute(IDENTIFIER_SYNC_FULL_DDL)
+        _SCHEMA_READY = True
+
+
+def _is_retryable_db_error(exc: Exception) -> bool:
+    return getattr(exc, "pgcode", None) in _RETRYABLE_SQLSTATES
 
 
 def _clean(value: Any) -> str:
@@ -186,16 +217,34 @@ def upsert_identifier_sql(
     )
 
 
+class IdentifierSearchabilityError(RuntimeError):
+    """Raised in strict mode when an identifier cannot be made valid + searchable."""
+
+
 def upsert_instrument_identifiers(
     instrument: dict,
     *,
     service_name: str = NCD_PORTAL_SERVICE,
     correlation_id: str = "",
     conn_str: str | None = None,
+    strict: bool = False,
 ) -> dict[str, Any]:
-    """Persist UETR/ISIN/CUSIP/CINS for one NCD instrument row (best-effort sync ledger)."""
+    """Persist UETR/ISIN/CUSIP/CINS for one NCD instrument row into the searchable ledger.
+
+    ``strict=True`` is the fail-gated mode used at the single-instrument write
+    boundary (issue / update / reissue): it refuses to write a stub row for a
+    malformed identifier, requires a database connection, and verifies the rows
+    actually landed as searchable. Any gap raises ``IdentifierSearchabilityError``
+    / ``ValueError`` instead of silently returning. Non-strict mode stays
+    best-effort for the bulk registry fan-out.
+    """
     conn_str = (conn_str or os.environ.get("KORENET_PG_CONNECTION_STRING", "")).strip()
     if not conn_str:
+        if strict:
+            raise IdentifierSearchabilityError(
+                "Searchable-identifier persistence unavailable: "
+                "KORENET_PG_CONNECTION_STRING is not configured"
+            )
         return {"persisted": False, "reason": "KORENET_PG_CONNECTION_STRING missing"}
 
     ncd_id = (instrument.get("ncd_id") or "").strip()
@@ -208,6 +257,8 @@ def upsert_instrument_identifiers(
         try:
             pairs.append(("UETR", normalize_uetr(uetr)))
         except ValueError:
+            if strict:
+                raise ValueError(f"Invalid UETR (UUIDv4 required): {uetr!r}")
             pairs.append(("UETR", uetr.lower()))
     for field, id_type in (("isin", "ISIN"), ("cusip", "CUSIP"), ("cins", "CINS")):
         val = _clean(instrument.get(field))
@@ -215,28 +266,88 @@ def upsert_instrument_identifiers(
             pairs.append((id_type, val))
 
     if not pairs:
+        if strict:
+            raise ValueError(
+                f"No searchable identifiers (UETR/ISIN/CUSIP/CINS) present on "
+                f"instrument {ncd_id or kore_id or '?'}"
+            )
         return {"persisted": False, "reason": "no identifiers on instrument"}
 
-    conn = psycopg2_connect(conn_str, database=sync_ledger_database_name())
-    conn.autocommit = True
-    cur = conn.cursor()
-    cur.execute(IDENTIFIER_SYNC_FULL_DDL)
-    written: list[dict[str, Any]] = []
-    for id_type, value in pairs:
-        valid = format_validator(id_type)(value)
-        sql, args = upsert_identifier_sql(
-            service_name=service_name,
-            id_type=id_type,
-            identifier_value=value,
-            format_valid=valid,
-            ncd_id=ncd_id,
-            instrument_kore_id=kore_id,
-            correlation_id=cid,
-            searchable=valid,
-            sync_status="SYNCED" if valid else "FAILED",
-        )
-        cur.execute(sql, args)
-        written.append({"idType": id_type, "value": value, "formatValid": valid})
-    cur.close()
-    conn.close()
-    return {"persisted": True, "ncdId": ncd_id, "identifiers": written}
+    # Fail-gate: in strict mode, never persist a malformed identifier as an
+    # unsearchable FAILED stub — reject the whole write with a precise reason.
+    if strict:
+        invalid = [
+            f"{id_type} {value!r}"
+            for id_type, value in pairs
+            if not format_validator(id_type)(value)
+        ]
+        if invalid:
+            raise ValueError(
+                "Invalid identifier format(s) blocking searchability: "
+                + ", ".join(invalid)
+            )
+
+    last_exc: Exception | None = None
+    for attempt in range(_MAX_DEADLOCK_RETRIES):
+        conn = psycopg2_connect(conn_str, database=sync_ledger_database_name())
+        try:
+            conn.autocommit = True
+            cur = conn.cursor()
+            # Ensure schema once per process — NOT on every save (deadlock source).
+            _ensure_identifier_schema(cur)
+            written: list[dict[str, Any]] = []
+            for id_type, value in pairs:
+                valid = format_validator(id_type)(value)
+                sql, args = upsert_identifier_sql(
+                    service_name=service_name,
+                    id_type=id_type,
+                    identifier_value=value,
+                    format_valid=valid,
+                    ncd_id=ncd_id,
+                    instrument_kore_id=kore_id,
+                    correlation_id=cid,
+                    searchable=valid,
+                    sync_status="SYNCED" if valid else "FAILED",
+                )
+                cur.execute(sql, args)
+                written.append({"idType": id_type, "value": value, "formatValid": valid})
+
+            if strict:
+                # Verify every identifier actually landed as searchable — no stubs.
+                for id_type, value in pairs:
+                    norm = value.lower() if id_type == "UETR" else value.upper()
+                    cur.execute(
+                        "SELECT searchable FROM identifier_sync_ledger "
+                        "WHERE service_name = %s AND id_type = %s "
+                        "AND identifier_value = %s",
+                        (service_name, id_type, norm),
+                    )
+                    row = cur.fetchone()
+                    if not row or not row[0]:
+                        raise IdentifierSearchabilityError(
+                            f"{id_type} {value!r} did not persist as searchable in "
+                            f"identifier_sync_ledger for {ncd_id or kore_id or '?'}"
+                        )
+
+            cur.close()
+            return {
+                "persisted": True,
+                "ncdId": ncd_id,
+                "identifiers": written,
+                "attempts": attempt + 1,
+            }
+        except Exception as exc:  # noqa: BLE001 - classify then re-raise
+            last_exc = exc
+            if _is_retryable_db_error(exc) and attempt < _MAX_DEADLOCK_RETRIES - 1:
+                # Exponential backoff with jitter so contending savers desync.
+                time.sleep(0.05 * (2 ** attempt) + (os.getpid() % 13) / 1000.0)
+                continue
+            raise
+        finally:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001 - best-effort close
+                pass
+    if last_exc is not None:
+        raise last_exc
+    return {"persisted": False, "reason": "unknown"}
