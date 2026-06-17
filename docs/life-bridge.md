@@ -3,7 +3,7 @@
 The **L.I.F.E. Bridge** is the sovereign KoreChain<->Ethereum value corridor. It
 is implemented in the Python canon at `korenet_infrastructure/bridges/life_bridge/`
 and exposed at ingress via `korenet_infrastructure/api/life_bridge_router.py`
-(`/api/v1/LifeBridge/*`). It wires to the existing KoreNet bridge canon — it
+(`/api/v1/LifeBridge/*`). It wires to the existing KoreNet bridge canon - it
 does not introduce a parallel trust root.
 
 ## Design invariants
@@ -30,9 +30,9 @@ does not introduce a parallel trust root.
 - **No external trust lift.** External Ethereum interaction is an execution
   surface (via the real `LockMintRelayer` over `EscrowVault`/`LockMintBridge`),
   not the root of trust.
-- **Fail-closed.** Any uncertainty — unprovisioned chain, missing finality,
+- **Fail-closed.** Any uncertainty - unprovisioned chain, missing finality,
   invalid proof, drift, oracle disagreement, quorum shortfall, governance/PNR
-  refusal, reorg, ledger/event commit failure — halts and rejects. The bridge
+  refusal, reorg, ledger/event commit failure - halts and rejects. The bridge
   never simulates success.
 
 ## Execution lanes (policy- and asset-driven)
@@ -41,9 +41,41 @@ does not introduce a parallel trust root.
 |---|---|---|
 | `LOCK_AND_MINT` | Vault-backed / wrapped assets (lock source, mint wrapped on dest; burn-and-release on return) | Yes (canonical default) |
 | `HTLC_ATOMIC_SWAP` | Corridors/assets that support atomic swap (`Quote -> Lock -> Swap -> Settle -> Release`) | Only when corridor enables atomic swap |
-| `BURN_AND_MINT` | Sovereign supply-controlled assets with issuer mint/burn authority | **Never automatic** — must be explicitly requested AND `LIFE_BRIDGE_ALLOW_BURN_MINT=true` AND `asset.burn_mint_authority` |
+| `BURN_AND_MINT` | Sovereign supply-controlled assets with issuer mint/burn authority | **Never automatic** - must be explicitly requested AND `LIFE_BRIDGE_ALLOW_BURN_MINT=true` AND `asset.burn_mint_authority` |
 
 Lane selection lives in `lanes.py` and is never a brittle switch on chain names.
+`LOCK_AND_MINT` stays the canonical auto-default even with atomic swap enabled;
+`HTLC_ATOMIC_SWAP` is selected only on explicit request. Feature flags
+(`LIFE_BRIDGE_ATOMIC_SWAP`, `LIFE_BRIDGE_ALLOW_BURN_MINT`) default on; per-asset
+`burn_mint_authority` still gates which assets may burn-and-mint.
+
+### HTLC atomic swap (real, `htlc.py`)
+
+`HtlcAtomicSwapExecutor` drives the KoreChain atomic-swap contract over HTTP
+(`/atomicswap/initiate|complete|refund` - the same surface the .NET
+`AtomicSettlement.Module` uses) with a locally generated secret + SHA-256
+hashlock + timelock. Fail-closed: requires `metadata.participantAddress` +
+`metadata.destinationAmount` (a real counterparty + dest amount; the bridge will
+not invent a counterparty) and an endpoint (`KORECHAIN_ATOMICSWAP_URL` /
+`KORECHAIN_ENDPOINT`). HTLC atomicity is structural (hashlock), so the 1:1 drift
+check is skipped; finality + oracle quorum still gate. Without the endpoint the
+lane fails closed (`503 CHAIN_UNCONFIGURED`) - never a silent lock-and-mint.
+
+### Federation signers (reuse the KoreBTC set)
+
+The federation signing `mintDigest`/`releaseDigest` is the same secp256k1 set as
+the KoreBTC federation. Threshold defaults to `KOREBTC_FEDERATION_THRESHOLD`;
+the EVM signer addresses to `addSigner` are derived from
+`KOREBTC_FEDERATION_PUBKEYS` (`config.kbtc_federation_addresses()`). Relayer keys
+come from `KORE_RELAYER_FEDERATION_KEYS` / `KBTC_FEDERATION_KEYS` (held in the
+operators' KoreSafe keystores).
+
+### Submitter / deployer
+
+The relayer submitter (needs `RELAYER_ROLE`) is sourced from the current deployer
+key (`KORECHAIN_DEPLOYER_KEY` / `DEPLOYER_PRIVATE_KEY` / `KORESAFE_PRIVATE_KEY`)
+when `KORE_RELAYER_SUBMITTER_KEY` is unset - the deploy script already grants
+`RELAYER_ROLE` to the deployer.
 
 ## Both directions
 

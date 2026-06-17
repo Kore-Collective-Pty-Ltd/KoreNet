@@ -48,6 +48,7 @@ class LifeBridgeOrchestrator:
         publisher: Optional[BridgeEventPublisher] = None,
         ledger: Optional[LifeLedger] = None,
         chain_executor: Optional[ChainExecutor] = None,
+        htlc_executor: object = None,
     ) -> None:
         self._config = config or load_config()
         self._publisher = publisher or BridgeEventPublisher()
@@ -56,6 +57,7 @@ class LifeBridgeOrchestrator:
         # env-backed executor is constructed lazily at execute() time so the
         # orchestrator can be created without chain credentials.
         self._injected_executor = chain_executor
+        self._injected_htlc = htlc_executor
 
     @property
     def config(self) -> LifeBridgeConfig:
@@ -128,12 +130,14 @@ class LifeBridgeOrchestrator:
             asset, corridor = self._resolve(request)
             lane = select_lane(request, asset, corridor, self._config)
             executor = build_chain_executor(self._config, self._injected_executor)
+            htlc_executor = self._build_htlc_executor()
             pipeline = SixLayerSettlement(
                 config=self._config,
                 ledger=self._ledger,
                 oracle=self._oracle(corridor),
                 publisher=self._publisher,
                 executor=executor,
+                htlc_executor=htlc_executor,
             )
             receipt = pipeline.execute(
                 request, asset=asset, corridor=corridor, lane=lane
@@ -159,6 +163,13 @@ class LifeBridgeOrchestrator:
                 context={"transferId": request.transfer_id, **exc.context},
             )
             raise
+
+    def _build_htlc_executor(self):
+        if self._injected_htlc is not None:
+            return self._injected_htlc
+        from .htlc import HtlcAtomicSwapExecutor
+
+        return HtlcAtomicSwapExecutor.from_environment(self._config)
 
     def _failgate(self, request: BridgeRequest) -> None:
         try:

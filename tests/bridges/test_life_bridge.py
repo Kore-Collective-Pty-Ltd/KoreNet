@@ -151,14 +151,29 @@ def test_default_lane_is_lock_and_mint():
     assert select_lane(req, asset, corridor, cfg) == BridgeLane.LOCK_AND_MINT
 
 
-def test_burn_and_mint_forbidden_by_default():
-    cfg = load_config()  # allow_burn_mint False by default
+def test_burn_and_mint_forbidden_when_governance_off(monkeypatch):
+    monkeypatch.setenv("LIFE_BRIDGE_ALLOW_BURN_MINT", "false")
+    cfg = load_config()
     req = _req(asset_symbol="KUSD", requested_lane=BridgeLane.BURN_AND_MINT)
     asset = cfg.asset("KUSD")
     corridor = cfg.corridor_policy("KORECHAIN-ETHEREUM")
     with pytest.raises(BridgeError) as ei:
         select_lane(req, asset, corridor, cfg)
     assert ei.value.code == BridgeErrorCode.BURN_MINT_FORBIDDEN
+
+
+def test_feature_flags_on_by_default():
+    cfg = load_config()
+    assert cfg.allow_burn_mint is True
+    assert cfg.corridor_policy("KORECHAIN-ETHEREUM").atomic_swap_supported is True
+
+
+def test_htlc_lane_selectable_when_requested():
+    cfg = load_config()  # atomic swap enabled by default now
+    req = _req(asset_symbol="KUSDV2", requested_lane=BridgeLane.HTLC_ATOMIC_SWAP)
+    asset = cfg.asset("KUSDV2")
+    corridor = cfg.corridor_policy("KORECHAIN-ETHEREUM")
+    assert select_lane(req, asset, corridor, cfg) == BridgeLane.HTLC_ATOMIC_SWAP
 
 
 def test_burn_and_mint_allowed_with_authority_and_governance(monkeypatch):
@@ -434,6 +449,112 @@ def test_execute_failgate_rejects_mock_content(monkeypatch):
     assert ei.value.code == BridgeErrorCode.FAILGATED_PAYLOAD
 
 
+def test_htlc_execution_fails_closed_no_silent_lock_mint(monkeypatch):
+    # HTLC lane is selectable (flag on) but the lock/mint executor cannot fulfil
+    # it; it must fail closed rather than silently lock-and-mint.
+    orch = _orch(monkeypatch)
+    req = _req(
+        requested_lane=BridgeLane.HTLC_ATOMIC_SWAP,
+        metadata={"source_tx_hash": "0x" + "a" * 64, "lockId": 1},
+    )
+    with pytest.raises(BridgeError) as ei:
+        orch.execute(req)
+    assert ei.value.code == BridgeErrorCode.CHAIN_UNCONFIGURED
+    assert "HTLC" in ei.value.message
+
+
+class _InProcessHtlc:
+    """Test-only HTLC executor: real state transitions, requires a counterparty."""
+
+    def __init__(self, confirmations: int = 20):
+        self._c = confirmations
+
+    def htlc_swap(self, request, *, amount_wei, asset_symbol):
+        meta = request.metadata or {}
+        if not meta.get("participantAddress") or not meta.get("destinationAmount"):
+            raise BridgeError(
+                BridgeErrorCode.INVALID_REQUEST,
+                "HTLC requires participantAddress + destinationAmount",
+            )
+        return ChainTx(
+            action="htlc_swap",
+            chain_id=1,
+            tx_hash="0x" + "e" * 64,
+            block_number=10,
+            confirmations=self._c,
+            evidence={
+                "swapId": "S1",
+                "amountWei": amount_wei,
+                "participant": meta["participantAddress"],
+            },
+        )
+
+    def confirmations(self, tx):
+        return self._c
+
+
+def _htlc_orch(monkeypatch, htlc=None):
+    monkeypatch.setenv("LIFE_BRIDGE_ORACLE_SIGNERS", ORACLE_SIGNERS_JSON)
+    monkeypatch.setenv("PNR_PREFLIGHT_DISABLED", "true")
+    monkeypatch.setenv("LIFE_BRIDGE_MIN_CONFIRMATIONS", "12")
+    cfg = load_config()
+    return LifeBridgeOrchestrator(
+        cfg,
+        chain_executor=_InProcessChainExecutor(),
+        htlc_executor=htlc if htlc is not None else _InProcessHtlc(),
+    )
+
+
+def test_htlc_swap_settles_with_counterparty(monkeypatch):
+    orch = _htlc_orch(monkeypatch)
+    req = _req(
+        requested_lane=BridgeLane.HTLC_ATOMIC_SWAP,
+        metadata={"participantAddress": ETH_ADDR_B, "destinationAmount": "1.5"},
+    )
+    receipt = orch.execute(req)
+    assert receipt.status == "SETTLED"
+    assert receipt.lane == BridgeLane.HTLC_ATOMIC_SWAP
+    assert receipt.chain_txs[0].action == "htlc_swap"
+    assert len(receipt.layer_results) == 6
+
+
+def test_htlc_requires_counterparty(monkeypatch):
+    orch = _htlc_orch(monkeypatch)
+    req = _req(requested_lane=BridgeLane.HTLC_ATOMIC_SWAP, metadata={})
+    with pytest.raises(BridgeError) as ei:
+        orch.execute(req)
+    assert ei.value.code == BridgeErrorCode.INVALID_REQUEST
+
+
+def test_federation_reuses_kbtc_threshold_and_addresses(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.config import (
+        kbtc_federation_addresses,
+        resolve_federation_threshold,
+        using_kbtc_federation,
+    )
+
+    for var in ("LIFE_BRIDGE_SIGNER_QUORUM", "KORE_RELAYER_FEDERATION_KEYS"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("KOREBTC_FEDERATION_THRESHOLD", "2")
+    assert resolve_federation_threshold() == 2
+    # Derive EVM signer addresses from real compressed secp256k1 pubkeys.
+    from eth_account import Account
+    from eth_keys import keys as ethkeys
+
+    accts = [Account.create() for _ in range(3)]
+    pubs = [
+        ethkeys.PrivateKey(bytes(a.key)).public_key.to_compressed_bytes().hex()
+        for a in accts
+    ]
+    monkeypatch.setenv("KOREBTC_FEDERATION_PUBKEYS", ",".join(pubs))
+    addrs = kbtc_federation_addresses()
+    assert sorted(a.lower() for a in addrs) == sorted(a.address.lower() for a in accts)
+    assert using_kbtc_federation() is True
+    # An explicit relayer federation key set disables KBTC reuse.
+    monkeypatch.setenv("KORE_RELAYER_FEDERATION_KEYS", "0x" + "33" * 32)
+    assert using_kbtc_federation() is False
+
+
 def test_execute_unknown_asset(monkeypatch):
     orch = _orch(monkeypatch)
     req = _req(
@@ -489,6 +610,29 @@ def test_ethereum_rpc_resolves_from_alchemy_key(monkeypatch):
     # explicit override wins
     monkeypatch.setenv("ETHEREUM_NODE_URL", "https://node.example/rpc")
     assert resolve_ethereum_rpc() == "https://node.example/rpc"
+
+
+def test_submitter_key_resolves_from_current_deployer(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.config import (
+        resolve_submitter_key,
+        submitter_key_present,
+    )
+
+    for var in (
+        "KORE_RELAYER_SUBMITTER_KEY",
+        "KORECHAIN_DEPLOYER_KEY",
+        "DEPLOYER_PRIVATE_KEY",
+        "KORESAFE_PRIVATE_KEY",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    assert resolve_submitter_key() == "" and submitter_key_present() is False
+    # The current deployer key (granted RELAYER_ROLE by the deploy script) is used.
+    monkeypatch.setenv("KORECHAIN_DEPLOYER_KEY", "0x" + "11" * 32)
+    assert resolve_submitter_key() == "0x" + "11" * 32
+    assert load_config().submitter_key_present is True
+    # Explicit relayer submitter key overrides the deployer.
+    monkeypatch.setenv("KORE_RELAYER_SUBMITTER_KEY", "0x" + "22" * 32)
+    assert resolve_submitter_key() == "0x" + "22" * 32
 
 
 def test_quote_returns_lane_and_finality(monkeypatch):
