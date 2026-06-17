@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Load PNR ops auth env vars from koreconfigsa (Python port of load_pnr_env.ps1).
 
-Never prints secret values. Sets process env for downstream runbook scripts.
+Prefers `az keyvault secret show` when `az login` session is active (matches
+load_pnr_env.ps1). Falls back to DefaultAzureCredential when Azure SDK markers
+are present. Never prints secret values.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from pathlib import Path
 from typing import Iterable
@@ -22,22 +26,52 @@ PNR_TOKEN_NAMES = ("PNR-BEARER-TOKEN", "PNR_BEARER_TOKEN", "pnr-bearer-token")
 PREFLIGHT_TOKEN_NAMES = ("PNR-PREFLIGHT-TOKEN", "JWT-BEARER", "CRM-API-KEY")
 CRM_API_KEY_NAMES = ("CRM-API-KEY", "CRM_API_KEY")
 JWT_SECRET_NAMES = ("jwt-secret", "JWT-API-KEY", "JWT__SecretKey")
+LICK_KEY_NAMES = ("KORE-LICK-HMAC-KEY", "KORE_LICK_HMAC_KEY", "LICK-HMAC-KEY")
 
 
-def _azure_credential_available() -> bool:
-    if os.getenv("KORENET_KV_SKIP", "").lower() in {"1", "true", "yes"}:
+def _kv_skip() -> bool:
+    return os.getenv("KORENET_KV_SKIP", "").lower() in {"1", "true", "yes"}
+
+
+def _az_cli_available() -> bool:
+    return shutil.which("az") is not None
+
+
+def _az_cli_logged_in() -> bool:
+    if not _az_cli_available():
+        return False
+    try:
+        proc = subprocess.run(
+            ["az", "account", "show", "--query", "id", "-o", "tsv"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        return proc.returncode == 0 and bool(proc.stdout.strip())
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _sdk_credential_available() -> bool:
+    if _kv_skip():
         return False
     return any(
         os.getenv(name)
         for name in (
-            "AZURE_CLIENT_ID",
-            "AZURE_TENANT_ID",
             "AZURE_FEDERATED_TOKEN_FILE",
             "MSI_ENDPOINT",
             "IDENTITY_ENDPOINT",
-            "AZURE_AUTHORITY_HOST",
         )
     )
+
+
+def _azure_credential_available() -> bool:
+    if _kv_skip():
+        return False
+    if _az_cli_logged_in():
+        return True
+    return _sdk_credential_available()
 
 
 def _import_dotenv(path: Path) -> None:
@@ -54,8 +88,40 @@ def _import_dotenv(path: Path) -> None:
             os.environ[name] = value
 
 
-def _fetch_kv_secret(secret_name: str) -> str | None:
-    if not _azure_credential_available():
+def _fetch_kv_secret_az(vault_name: str, secret_name: str) -> str | None:
+    if not _az_cli_logged_in():
+        return None
+    try:
+        proc = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=KV_FETCH_TIMEOUT_S,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return None
+        value = proc.stdout.strip()
+        return value or None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def _fetch_kv_secret_sdk(secret_name: str) -> str | None:
+    if not _sdk_credential_available():
         return None
 
     def _inner() -> str | None:
@@ -88,6 +154,16 @@ def _fetch_kv_secret(secret_name: str) -> str | None:
             return future.result(timeout=KV_FETCH_TIMEOUT_S)
         except FuturesTimeoutError:
             return None
+
+
+def _fetch_kv_secret(secret_name: str) -> str | None:
+    if _kv_skip():
+        return None
+    for vault_name in VAULT_NAMES:
+        value = _fetch_kv_secret_az(vault_name, secret_name)
+        if value:
+            return value
+    return _fetch_kv_secret_sdk(secret_name)
 
 
 def _first_secret(names: Iterable[str]) -> str | None:
@@ -136,17 +212,22 @@ def load_pnr_env_from_koreconfigsa() -> dict[str, bool | str]:
         jwt_secret = _first_secret(JWT_SECRET_NAMES)
         _set_if_missing("KORENET_JWT_SECRET", jwt_secret)
 
+    if not os.getenv("KORE_LICK_HMAC_KEY"):
+        _set_if_missing("KORE_LICK_HMAC_KEY", _first_secret(LICK_KEY_NAMES))
+
     if not os.getenv("PNR_PREFLIGHT_URL"):
         os.environ["PNR_PREFLIGHT_URL"] = "https://pnr.korenet.cloud"
 
     loaded.update(
         {
             "azureCredentialDetected": _azure_credential_available(),
+            "azCliLoggedIn": _az_cli_logged_in(),
             "SENTINEL_BEARER": bool(os.getenv("SENTINEL_BEARER")),
             "PNR_BEARER_TOKEN": bool(os.getenv("PNR_BEARER_TOKEN")),
             "PNR_PREFLIGHT_TOKEN": bool(os.getenv("PNR_PREFLIGHT_TOKEN")),
             "CRM_API_KEY": bool(os.getenv("CRM_API_KEY")),
             "KORENET_JWT_SECRET": bool(os.getenv("KORENET_JWT_SECRET")),
+            "KORE_LICK_HMAC_KEY": bool(os.getenv("KORE_LICK_HMAC_KEY")),
             "PNR_PREFLIGHT_URL": os.getenv("PNR_PREFLIGHT_URL", ""),
         }
     )
