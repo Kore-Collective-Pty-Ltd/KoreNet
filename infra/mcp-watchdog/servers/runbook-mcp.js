@@ -293,6 +293,55 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001',
+    name:'Force Liquidity Lift — Quantum Sovereign',
+    description:'Force-lift visibility/liquidity blankets on Kore Collective ABSA/FNB accounts; seal evidence and transition APO state to SPENDABLE (evidence generator — no live bank API calls).',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FORCE-LIQUIDITY-LIFT-QUANTUM',
+    scriptPath:'Scripts/force_lift_liquidity_blanket_quantum_sovereign.py',
+  },
+  {
+    id:'RB-ULL-DEPLOY-001',
+    name:'ULL Deploy',
+    description:'Deploy and orchestrate Universal Liquidity Ledger nodes; initialize perpetual sync/merge/integrate/unify pipeline.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-DEPLOY-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-BANKING-INTEGRATE-001',
+    name:'ULL Banking Integration',
+    description:'Integrate ULL with banking rails (PASA/SAMOS/SWIFT/Fedwire) and synchronize ledger tiers.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-BANKING-INTEGRATE-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-VALIDATOR-DEPLOY-001',
+    name:'ULL Validator Network Deploy',
+    description:'Deploy ULL validator network across regional hubs and broadcast validator quorum state.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-VALIDATOR-DEPLOY-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-CIRCUIT-BREAKER-001',
+    name:'ULL Circuit Breaker',
+    description:'Arm ULL circuit breaker (fail-closed) and broadcast OPEN state to all ULL hubs.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-CIRCUIT-BREAKER-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
 
 ];
 
@@ -315,6 +364,11 @@ const CONFIRMATION_ALIASES = {
   'RB-PAYROLL-VAULT-PREFUND-MULTI-001': ['SOV-PAYROLL-VAULT-PREFUND-MULTI-001'],
   'sovereign-liquidity-production-deploy-v1': ['SOV-LIQUIDITY-PROD-DEPLOY-v1'],
   'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': ['SOV-CUSTOMER-VISIBLE-GO-LIVE-V1'],
+  'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001': ['SOV-FORCE-LIQUIDITY-LIFT-QUANTUM'],
+  'RB-ULL-DEPLOY-001': ['SOV-ULL-DEPLOY-001'],
+  'RB-ULL-BANKING-INTEGRATE-001': ['SOV-ULL-BANKING-INTEGRATE-001'],
+  'RB-ULL-VALIDATOR-DEPLOY-001': ['SOV-ULL-VALIDATOR-DEPLOY-001'],
+  'RB-ULL-CIRCUIT-BREAKER-001': ['SOV-ULL-CIRCUIT-BREAKER-001'],
 };
 
 const TOOLS = [

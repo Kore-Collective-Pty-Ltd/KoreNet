@@ -1177,10 +1177,48 @@ class ForceLiftLiquidityBlanket:
         return report
 
 
+RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
+
+
+def validate_executor_context() -> str:
+    """Require gated executor env when invoked from runbook-mcp / runbook-executor."""
+    runbook_id = os.getenv("KORENET_RUNBOOK_ID", RUNBOOK_ID).strip()
+    correlation_id = os.getenv("KORENET_CORRELATION_ID", "").strip()
+    confirmation_phrase = os.getenv("KORENET_CONFIRMATION_PHRASE", "").strip()
+    expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+
+    if runbook_id != RUNBOOK_ID:
+        raise RuntimeError(f"Unexpected runbook id: {runbook_id}")
+    if os.getenv("KORENET_RUNBOOK_ID"):
+        if not correlation_id:
+            raise RuntimeError("KORENET_CORRELATION_ID is required")
+        if confirmation_phrase != expected:
+            raise RuntimeError("Confirmation phrase mismatch in force liquidity lift runbook")
+    return correlation_id or f"local-{uuid.uuid4().hex[:12]}"
+
+
 def main():
     """Main entry point"""
+    correlation_id = validate_executor_context()
+    params_raw = os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}")
+    try:
+        runbook_params = json.loads(params_raw) if params_raw else {}
+    except json.JSONDecodeError:
+        runbook_params = {}
+
     force_lift = ForceLiftLiquidityBlanket()
+    force_lift.session_id = f"SESSION-{correlation_id[:16].upper()}"
     report = force_lift.execute()
+    report["correlationId"] = correlation_id
+    report["runbookId"] = RUNBOOK_ID
+    report["sovereignStack"] = runbook_params.get(
+        "sovereignStack", ["Omega777", "Godmode", "Eternal"]
+    )
+    report["sovereignStackMode"] = runbook_params.get("sovereignStackMode", True)
+    report["protocols"] = runbook_params.get(
+        "protocols",
+        {"Omega777": True, "Godmode": True, "Eternal": True},
+    )
     return report
 
 
