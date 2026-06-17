@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase2-settlement-verification",
-  "correlationId": "SOV-CUTOVER-401-FIX",
-  "timestamp": "2026-06-17T17:55:00Z",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
+  "timestamp": "2026-06-17T19:00:38Z",
   "visibilityRegistryPath": "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
   "registryCount": 251,
   "spendableCount": 251,
@@ -16,6 +16,6 @@
     "settledCount": 232,
     "runbookId": "EPR-RB-20260607211128-BCB3D24B"
   },
-  "lickSignatureHex": "051338793fdee913094af762ca81db8d1ba093e8650173e297705e3acad33a95",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\settlement-verification-v1-f465e420945a.json"
+  "lickSignatureHex": "d0725b2700c3a82429d6956687e6002052f5c79b80ff90b47e8468ddaa299d79",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\settlement-verification-v1-99a651ea3569.json"
 }

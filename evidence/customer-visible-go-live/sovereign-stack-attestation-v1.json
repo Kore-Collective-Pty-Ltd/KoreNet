@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase1-sovereign-stack",
-  "correlationId": "SOV-CUTOVER-401-FIX",
-  "timestamp": "2026-06-17T17:55:00Z",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
+  "timestamp": "2026-06-17T19:00:38Z",
   "executeMode": true,
   "requestedProtocols": [
     "Omega777",
@@ -59,11 +59,11 @@
       }
     },
     "crossIntegration": "COMPLETE",
-    "timestamp": "2026-06-17T17:55:00.317994+00:00"
+    "timestamp": "2026-06-17T19:00:38.152813+00:00"
   },
   "stackMonitor": {
     "success": true,
-    "correlationId": "0e77dd27-4835-4715-9347-6c2dafed0b76",
+    "correlationId": "fc772c14-a616-4322-abc9-f0ce6a7ea38e",
     "sovereignMode": "ETERNAL_GODMODE",
     "layers": [
       "OMEGA777",
@@ -80,14 +80,14 @@
       "gfoArmed": true,
       "uvVisibility": "SPENDABLE",
       "kipResync": "MONITORING",
-      "trackedPayment": "CV-GOLIVE-SOV-CUTOVER-",
+      "trackedPayment": "CV-GOLIVE-SOV-CUSTOMER",
       "vaultEcosystem": {
         "status": "UNAVAILABLE"
       }
     },
     "alerts": [],
-    "monitoredAt": "2026-06-17T17:55:00.357995+00:00"
+    "monitoredAt": "2026-06-17T19:00:38.194428+00:00"
   },
-  "lickSignatureHex": "ab921d9d4ea5cabdc92e4a32a47fc5667bfd9e6e5a57d086cd02c96cf9b46c7c",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\sovereign-stack-attestation-v1-2609470292f8.json"
+  "lickSignatureHex": "f836d18aa3a2c4456b850141db79b3f829361dc4c340335a2217e779ae90d66a",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\sovereign-stack-attestation-v1-7481281caff0.json"
 }
