@@ -14,7 +14,9 @@ from pydantic import BaseModel, Field
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 
 VERSION = "7.7.7"
@@ -56,7 +58,7 @@ async def bpm_health():
 
 @router.get("/readiness")
 async def bpm_readiness():
-    return {"ready": True, "service": "BPM", "engine": "event-sourced"}
+    return live_readiness("BPM", _MODULE_DOMAIN)
 
 
 @router.get("/status")

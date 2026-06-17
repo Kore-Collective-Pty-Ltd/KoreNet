@@ -8,7 +8,9 @@ from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 
 from datetime import datetime, timezone
@@ -56,12 +58,12 @@ ops_dashboard_router = APIRouter(prefix="/api/ops-dashboard", tags=["Ops Dashboa
 
 @ops_dashboard_router.get("/health")
 async def ops_dashboard_health():
-    return _ok(service="OpsDashboard", state="LIVE")
+    return live_health("OpsDashboard", "ops-dashboard")
 
 
 @ops_dashboard_router.get("/readiness")
 async def ops_dashboard_readiness():
-    return {"ready": True, "service": "OpsDashboard"}
+    return live_readiness("OpsDashboard", "ops-dashboard")
 
 
 @ops_dashboard_router.get("/status")

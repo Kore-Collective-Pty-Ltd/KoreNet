@@ -51,6 +51,30 @@ def _is_production() -> bool:
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
 
 
+def _volatile_storage_allowed() -> bool:
+    """In-memory scaffold storage is allowed only in explicit dev-volatile mode."""
+    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return False
+    if _is_production():
+        return False
+    return os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes")
+
+
+class ScaffoldPersistenceRequired(RuntimeError):
+    """Raised when scaffold persistence is required but PostgreSQL is unavailable."""
+
+
+def _require_persistent_backend(db) -> None:
+    if db.is_pg:
+        return
+    if _volatile_storage_allowed():
+        return
+    raise ScaffoldPersistenceRequired(
+        "Scaffold persistence requires KORENET_PG_CONNECTION_STRING "
+        "(or KORENET_DEV_VOLATILE=1 in non-production dev only)."
+    )
+
+
 def _record_to_dict(record: Any) -> Dict[str, Any]:
     if hasattr(record, "to_dict") and callable(record.to_dict):
         return record.to_dict()
@@ -112,6 +136,7 @@ class ScaffoldStore:
 
     def upsert(self, item_id: str, payload: Dict[str, Any], tenant_id: str = "") -> None:
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()
@@ -132,6 +157,7 @@ class ScaffoldStore:
 
     def get(self, item_id: str) -> Optional[Dict[str, Any]]:
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()
@@ -151,6 +177,7 @@ class ScaffoldStore:
 
     def list_all(self) -> List[Dict[str, Any]]:
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()
@@ -171,6 +198,7 @@ class ScaffoldStore:
 
     def delete(self, item_id: str) -> bool:
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()
@@ -198,6 +226,7 @@ class ScaffoldStore:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()
@@ -219,6 +248,7 @@ class ScaffoldStore:
 
     def list_audit(self) -> List[Dict[str, Any]]:
         db = self._db()
+        _require_persistent_backend(db)
         if db.is_pg:
             with db._connect() as conn:
                 cur = conn.cursor()

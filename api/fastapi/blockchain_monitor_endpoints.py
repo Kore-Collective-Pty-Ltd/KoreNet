@@ -3,7 +3,9 @@ from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -36,10 +38,10 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/blockchain-monitor", tags=["Blockchain Monitor"])
 
 @router.get("/health")
-async def health(): return _ok(service="BlockchainMonitor", state="LIVE")
+async def health(): return live_health("BlockchainMonitor", "blockchain_monitor_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "BlockchainMonitor"}
+async def readiness(): return live_readiness("BlockchainMonitor", "blockchain_monitor_endpoints")
 
 @router.get("/status")
 async def status():
