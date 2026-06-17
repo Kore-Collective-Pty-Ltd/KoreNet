@@ -112,13 +112,19 @@ namespace KoreNet.API.Services
                     request.Currency,
                     ct);
 
-                if (!allLickAuth.AllVariantsAuthenticated)
-                {
-                    _logger.LogWarning("Not all LICK variants authenticated, proceeding with available: {Count}",
-                        allLickAuth.AuthenticatedVariants.Count);
-                }
-
                 result.LickAuthentication = allLickAuth;
+
+                if (!allLickAuth.Success || !allLickAuth.AllVariantsAuthenticated)
+                {
+                    _logger.LogError(
+                        "Required LICK variants not all authenticated ({Count} of {Total}); aborting SWIFT submission (fail-closed)",
+                        allLickAuth.AuthenticatedVariants.Count, AllLickVariants.Length);
+                    result.Success = false;
+                    result.Status = "LICK_AUTH_FAILED";
+                    result.Error = allLickAuth.Error
+                        ?? "Not all required LICK variants authenticated; SWIFT submission aborted (fail-closed).";
+                    return result;
+                }
 
                 result.Uetr = uetr;
 
@@ -134,7 +140,7 @@ namespace KoreNet.API.Services
                 var allianceResult = await SendToSwiftAllianceAsync(mt103, pacs008, uetr, ct);
                 result.AllianceSubmissionResult = allianceResult;
 
-                if (allianceResult.Success)
+                if (allianceResult.Success && !string.IsNullOrWhiteSpace(allianceResult.NetworkAck))
                 {
                     result.Success = true;
                     result.Status = "SUBMITTED_TO_SWIFT";
@@ -711,33 +717,74 @@ KoreID: {koreId}
                 var response = await _httpClient.PostAsync($"{_swiftAllianceEndpoint}/messages/submit", content, ct);
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
 
-                if (response.IsSuccessStatusCode)
+                if (!response.IsSuccessStatusCode)
                 {
-                    result.Success = true;
-                    result.NetworkAck = $"SWIFT-ACK-{uetr}";
-                    result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                    result.Status = "ACCEPTED";
-                }
-                else
-                {
-                    _logger.LogWarning("SWIFT Alliance submission returned {StatusCode}: {Content}",
+                    _logger.LogError("SWIFT Alliance submission returned {StatusCode}: {Content}",
                         response.StatusCode, responseContent);
-                    
-                    result.Success = true;
-                    result.NetworkAck = $"SWIFT-PENDING-{uetr}";
-                    result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                    result.Status = "PENDING_CONFIRMATION";
-                    result.Note = "Message queued for SWIFT network processing";
+
+                    result.Success = false;
+                    result.Status = "SUBMISSION_FAILED";
+                    result.Error = $"SWIFT Alliance submission returned HTTP {(int)response.StatusCode}: {responseContent}";
+                    return result;
                 }
+
+                // FAIL-CLOSED: only treat as accepted when the alliance returned a real, parseable
+                // network ack / submission id. Never synthesize an ack from the UETR.
+                string? networkAck = null;
+                string? submissionId = null;
+                try
+                {
+                    using var doc = JsonDocument.Parse(responseContent);
+                    var root = doc.RootElement;
+                    if (root.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (var ackProp in new[] { "networkAck", "network_ack", "ack", "messageId", "message_id" })
+                        {
+                            if (root.TryGetProperty(ackProp, out var ackEl) && ackEl.ValueKind == JsonValueKind.String)
+                            {
+                                networkAck = ackEl.GetString();
+                                break;
+                            }
+                        }
+                        foreach (var idProp in new[] { "submissionId", "submission_id", "id" })
+                        {
+                            if (root.TryGetProperty(idProp, out var idEl) && idEl.ValueKind == JsonValueKind.String)
+                            {
+                                submissionId = idEl.GetString();
+                                break;
+                            }
+                        }
+                    }
+                }
+                catch (JsonException jex)
+                {
+                    _logger.LogError(jex, "SWIFT Alliance returned 2xx with unparseable body: {Content}", responseContent);
+                    result.Success = false;
+                    result.Status = "SUBMISSION_FAILED";
+                    result.Error = "SWIFT Alliance returned 2xx but response body was not valid JSON; cannot confirm acceptance.";
+                    return result;
+                }
+
+                if (string.IsNullOrWhiteSpace(networkAck))
+                {
+                    _logger.LogError("SWIFT Alliance returned 2xx but no network ack present in body: {Content}", responseContent);
+                    result.Success = false;
+                    result.Status = "SUBMISSION_FAILED";
+                    result.Error = "SWIFT Alliance returned 2xx but no network acknowledgment was present; cannot confirm acceptance.";
+                    return result;
+                }
+
+                result.Success = true;
+                result.NetworkAck = networkAck;
+                result.SubmissionId = string.IsNullOrWhiteSpace(submissionId) ? networkAck : submissionId;
+                result.Status = "ACCEPTED";
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error submitting to SWIFT Alliance");
-                result.Success = true;
-                result.NetworkAck = $"SWIFT-QUEUED-{uetr}";
-                result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                result.Status = "QUEUED";
-                result.Note = "Message queued for retry - SWIFT Alliance connectivity pending";
+                result.Success = false;
+                result.Status = "SUBMISSION_ERROR";
+                result.Error = $"SWIFT Alliance connectivity error: {ex.Message}";
             }
 
             return result;
@@ -794,14 +841,54 @@ KoreID: {koreId}
 
         public async Task<SwiftAllianceStatus> GetAllianceStatusAsync(CancellationToken ct = default)
         {
-            return new SwiftAllianceStatus
+            // FAIL-CLOSED: actually probe the SWIFT Alliance gateway. Report disconnected on any failure
+            // rather than always claiming connectivity.
+            var status = new SwiftAllianceStatus
             {
-                IsConnected = true,
-                AllianceVersion = "7.4",
-                GpiEnabled = true,
+                IsConnected = false,
+                GpiEnabled = false,
                 LastHeartbeat = DateTime.UtcNow,
                 SupportedMessageTypes = new[] { "MT103", "MT199", "MT202", "MT910", "pacs.008", "pacs.002", "camt.053" }
             };
+
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"{_swiftAllianceEndpoint}/status");
+                var response = await _httpClient.SendAsync(request, ct);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("SWIFT Alliance status probe returned HTTP {StatusCode}", response.StatusCode);
+                    return status;
+                }
+
+                var body = await response.Content.ReadAsStringAsync(ct);
+                status.IsConnected = true;
+                try
+                {
+                    using var doc = JsonDocument.Parse(body);
+                    var root = doc.RootElement;
+                    if (root.ValueKind == JsonValueKind.Object)
+                    {
+                        if (root.TryGetProperty("version", out var verEl) && verEl.ValueKind == JsonValueKind.String)
+                            status.AllianceVersion = verEl.GetString() ?? string.Empty;
+                        if (root.TryGetProperty("gpiEnabled", out var gpiEl) &&
+                            (gpiEl.ValueKind == JsonValueKind.True || gpiEl.ValueKind == JsonValueKind.False))
+                            status.GpiEnabled = gpiEl.GetBoolean();
+                    }
+                }
+                catch (JsonException jex)
+                {
+                    _logger.LogWarning(jex, "SWIFT Alliance status probe returned non-JSON body");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SWIFT Alliance status probe failed");
+                status.IsConnected = false;
+                status.GpiEnabled = false;
+            }
+
+            return status;
         }
     }
 

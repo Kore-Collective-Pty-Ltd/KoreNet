@@ -708,6 +708,27 @@ standardBankCredentials:
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+citibankBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-citibank-credentials
+  optional: true
+  clientIdKey: CITIBANK-CLIENT-ID
+  clientSecretKey: CITIBANK-CLIENT-SECRET
+  apiKeyKey: CITIBANK-API-KEY
+  fallbackApiKeyKey: CITI-FEDWIRE-API-KEY
+  baseUrlKey: CITIBANK-API-BASE-URL
+  authUrlKey: CITIBANK-AUTH-URL
+  operatorApprovalKey: CITIBANK-OPERATOR-APPROVAL-SECRET
+  fallbackSecretName: korenet-secrets
+  fallbackClientIdKey: CITIBANK_CLIENT_ID
+  fallbackClientSecretKey: CITIBANK_CLIENT_SECRET
+  fallbackApiKeyEnvKey: CITIBANK_API_KEY
+  fallbackBaseUrlKey: CITIBANK_API_BASE_URL
+  fallbackAuthUrlKey: CITIBANK_AUTH_URL
+  fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
 regionalEdgeRouting:
   enabled: true
   mountPath: /config/edge-routing

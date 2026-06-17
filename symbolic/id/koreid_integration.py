@@ -86,10 +86,17 @@ class KoreIDIntegration:
         self.ledger = PatentedLedgerSystem()
         self.rollback_system = SymbolicRollbackSystem()
 
-        # Identity storage
-        self.identities = {}
-        self.verification_records = []
-        self.active_sessions = {}
+        # Identity storage (file-backed under data/symbolic/identities/)
+        self.identity_dir = Path(self.config.get("identity_directory", "data/symbolic/identities"))
+        self.identity_dir.mkdir(parents=True, exist_ok=True)
+        self.verifications_file = self.identity_dir / "verifications.jsonl"
+        self.sessions_file = self.identity_dir / "sessions.json"
+        self.identities: Dict[str, Identity] = {}
+        self.verification_records: List[VerificationRecord] = []
+        self.active_sessions: Dict[str, AuthenticationSession] = {}
+        self._load_identities_from_disk()
+        self._load_verifications()
+        self._load_sessions()
 
         # Verification levels
         self.verification_levels = {
@@ -142,6 +149,54 @@ class KoreIDIntegration:
             "auto_renewal_enabled": True,
             "multi_factor_required": True,
         }
+
+    def _identity_file(self, identity_id: str) -> Path:
+        safe_id = identity_id.replace("/", "_")
+        return self.identity_dir / f"{safe_id}.json"
+
+    def _load_identities_from_disk(self) -> None:
+        for path in self.identity_dir.glob("ID_*.json"):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                identity = Identity(**payload)
+                self.identities[identity.identity_id] = identity
+            except Exception as exc:
+                self.logger.warning("Skipping corrupt identity file %s: %s", path, exc)
+
+    def _load_verifications(self) -> None:
+        if not self.verifications_file.exists():
+            return
+        for line in self.verifications_file.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                payload = json.loads(line)
+                self.verification_records.append(VerificationRecord(**payload))
+            except Exception as exc:
+                self.logger.warning("Skipping corrupt verification line: %s", exc)
+
+    def _load_sessions(self) -> None:
+        if not self.sessions_file.exists():
+            return
+        try:
+            payload = json.loads(self.sessions_file.read_text(encoding="utf-8"))
+            for session_id, data in payload.items():
+                self.active_sessions[session_id] = AuthenticationSession(**data)
+        except Exception as exc:
+            self.logger.warning("Skipping corrupt sessions file: %s", exc)
+
+    def _persist_identity(self, identity: Identity) -> None:
+        self._identity_file(identity.identity_id).write_text(
+            json.dumps(identity.__dict__, indent=2), encoding="utf-8"
+        )
+
+    def _append_verification(self, record: VerificationRecord) -> None:
+        with self.verifications_file.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record.__dict__) + "\n")
+
+    def _persist_sessions(self) -> None:
+        payload = {sid: s.__dict__ for sid, s in self.active_sessions.items()}
+        self.sessions_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     async def create_identity(
         self,
@@ -208,6 +263,7 @@ class KoreIDIntegration:
 
             # Store identity
             self.identities[identity_id] = identity
+            self._persist_identity(identity)
 
             # Create rollback point
             if self.config["audit_all_operations"]:
@@ -382,6 +438,8 @@ class KoreIDIntegration:
 
             # Store verification record
             self.verification_records.append(verification_record)
+            self._append_verification(verification_record)
+            self._persist_identity(identity)
 
             # Record in ledger
             await self.ledger.record_operation(
@@ -675,6 +733,7 @@ class KoreIDIntegration:
 
             # Store active session
             self.active_sessions[session_id] = session
+            self._persist_sessions()
 
             # Record in ledger
             await self.ledger.record_operation(
@@ -726,6 +785,40 @@ class KoreIDIntegration:
             )
             return []
 
+    async def revoke_identity(self, identity_id: str, reason: str = "") -> Dict[str, Any]:
+        """Revoke a KoreID identity (passport) with SYMBOLIC audit trail."""
+        try:
+            if identity_id not in self.identities:
+                raise ValueError(f"Identity {identity_id} not found")
+
+            identity = self.identities[identity_id]
+            identity.status = "revoked"
+            self._persist_identity(identity)
+
+            await self.ledger.record_operation(
+                operation_id=f"REVOKE_IDENTITY_{identity_id}",
+                component="KoreID",
+                operation_type="identity_revocation",
+                operation_data={
+                    "identity_id": identity_id,
+                    "owner_id": identity.owner_id,
+                    "reason": reason or "operator_revoke",
+                    "revocation_timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+
+            self.logger.info("Identity revoked: %s (%s)", identity_id, reason or "no reason")
+            return {
+                "identity_id": identity_id,
+                "status": "revoked",
+                "reason": reason or "operator_revoke",
+                "owner_id": identity.owner_id,
+            }
+
+        except Exception as e:
+            self.logger.error("Failed to revoke identity %s: %s", identity_id, str(e))
+            raise
+
     async def revoke_session(self, session_id: str) -> bool:
         """Revoke an active session"""
         try:
@@ -749,6 +842,7 @@ class KoreIDIntegration:
 
             # Remove from active sessions
             del self.active_sessions[session_id]
+            self._persist_sessions()
             self.identity_stats["active_sessions"] -= 1
 
             self.logger.info(f"Session revoked: {session_id}")

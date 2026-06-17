@@ -3,6 +3,7 @@ Payment Compliance Attestation - Round 15 Feature 7.
 Compliance attestation management with evidence and sign-off.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
