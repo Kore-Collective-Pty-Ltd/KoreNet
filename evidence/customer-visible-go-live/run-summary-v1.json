@@ -1,6 +1,6 @@
 {
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
-  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+  "correlationId": "SOV-FULL-317260F04E44",
   "correlationAlias": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
   "apiBase": "https://api.korenet.cloud",
   "sovereignProfile": [
@@ -225,7 +225,7 @@
         "httpStatus": 200,
         "ok": true,
         "body": {
-          "as_at": "2026-06-17T21:05:12.072041+00:00",
+          "as_at": "2026-06-17T21:57:27.169614+00:00",
           "status": "ok",
           "synced": 115
         },
@@ -4051,6 +4051,6 @@
       }
     }
   },
-  "timestamp": "2026-06-17T21:05:12Z",
+  "timestamp": "2026-06-17T21:57:27Z",
   "status": "COMPLETED"
 }
