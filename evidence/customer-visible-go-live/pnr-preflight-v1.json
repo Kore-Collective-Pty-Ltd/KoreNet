@@ -4,12 +4,12 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase0-pnr",
-  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
-  "timestamp": "2026-06-17T21:04:17Z",
+  "correlationId": "SOV-FULL-317260F04E44",
+  "timestamp": "2026-06-17T21:56:31Z",
   "pnr": {
     "skipped": true,
     "allowed": true
   },
-  "lickSignatureHex": "3a7c30de5235cfb1f2e157152b43b88c37007d3ee258a300e2e141cf490558d2",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\pnr-preflight-v1-dc34aeb6950d.json"
+  "lickSignatureHex": "a185dfbe0bed624bfa2a8cfb0956ea4647d1d20f49538e20702da2ef88dfd933",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\pnr-preflight-v1-a376f401e7f4.json"
 }
