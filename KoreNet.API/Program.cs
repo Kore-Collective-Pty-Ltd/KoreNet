@@ -3421,6 +3421,7 @@ app.UseWhen(
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !IsUnifiedGatewayHealthProbe(context) &&
+               !KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsFastApiForwardedHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&
