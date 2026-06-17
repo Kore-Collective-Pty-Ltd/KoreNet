@@ -1,0 +1,56 @@
+# Sovereign integration mesh — enable institution registry, BPM, and two-way comms
+institutionMesh:
+  enabled: true
+  registryPath: /app/infra/institution-registry/institutions.yaml
+
+business-suite-portal:
+  enabled: true
+
+teams-integration:
+  enabled: true
+  ingress:
+    enabled: true
+
+koreops:
+  enabled: true
+
+korenet-msteams:
+  enabled: true
+
+korenation:
+  enabled: true
+
+kors-golive:
+  enabled: true
+
+msteams-notification:
+  enabled: true
+  fleet:
+    heartbeatReporterEnabled: true
+    expectedAgentCount: 43
+
+korenet-api:
+  env:
+    InstitutionMesh__Enabled: "true"
+    InstitutionMesh__RegistryPath: "/app/infra/institution-registry/institutions.yaml"
+    Grpc__TeamsUrl: "https://teams-grpc.korenet.cloud:443"
+    Grpc__FabricDataUrl: "https://fabric.data.korenet.cloud:443"
+    Grpc__SignalRUrl: "https://signalr.korenet.cloud:443"
+    InfinityMesh__ApiUrl: "https://api.korenet.cloud/api/v1/infinity-mesh"
+    InfinityVortex__ApiUrl: "https://api.korenet.cloud/api/v1/infinity-vortex"
+    GlobalMesh__ApiUrl: "https://api.korenet.cloud/api/GlobalMesh"
+    GlobalMesh__DashboardUrl: "https://globalmesh.korenet.cloud"
+    QuantumSatellite__BaseUrl: "https://korequantum.korenet.cloud"
+    QuantumSatellite__GrpcUrl: "https://korequantum-grpc.korenet.cloud:443"
+
+globalmeshDashboard:
+  enabled: true
+
+satellitemesh:
+  enabled: true
+
+fabric-data:
+  enabled: true
+
+signalr-integration:
+  enabled: true

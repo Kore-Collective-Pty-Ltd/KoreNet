@@ -2553,6 +2553,30 @@ def create_app(
     except Exception as _suite_exc:  # noqa: BLE001
         logger.warning("Business Suite mount skipped: %s", _suite_exc)
 
+    try:
+        from korenet_infrastructure.api.institution_mesh_router import router as institution_mesh_router
+
+        app.include_router(institution_mesh_router)
+        logger.info("Institution mesh router mounted at /api/v1/institution-mesh")
+    except Exception as _mesh_exc:  # noqa: BLE001
+        logger.warning("Institution mesh mount skipped: %s", _mesh_exc)
+
+    try:
+        from korenet_infrastructure.api.sovereign_mesh_router import router as sovereign_mesh_router
+
+        app.include_router(sovereign_mesh_router)
+        logger.info("Sovereign mesh router mounted (infinity/vortex/global/quantum-satellite)")
+    except Exception as _sov_mesh_exc:  # noqa: BLE001
+        logger.warning("Sovereign mesh mount skipped: %s", _sov_mesh_exc)
+
+    try:
+        from korenet_infrastructure.api.sovereign_wiring_router import router as sovereign_wiring_router
+
+        app.include_router(sovereign_wiring_router)
+        logger.info("Sovereign wiring router mounted (topology/treasury/ledger/vault-tiers)")
+    except Exception as _sov_wire_exc:  # noqa: BLE001
+        logger.warning("Sovereign wiring mount skipped: %s", _sov_wire_exc)
+
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
 

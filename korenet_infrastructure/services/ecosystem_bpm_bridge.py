@@ -139,3 +139,24 @@ def attach_monitoring(
         "sovereignModifiers": GODMODE_MODIFIERS,
         "monitoredAt": _utc_now(),
     }
+
+
+def start_institution_flow(
+    *,
+    flow_type: str,
+    institution_id: str,
+    correlation_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Parity helper for sovereign institution BPM + two-way comms."""
+    from korenet_infrastructure.sovereign.bpm_sovereign_orchestrator import (
+        get_bpm_sovereign_orchestrator,
+    )
+
+    cid = correlation_id or str(uuid.uuid4())
+    return get_bpm_sovereign_orchestrator().start_flow(
+        flow_type,
+        institution_id=institution_id,
+        correlation_id=cid,
+        context=context or {},
+    )
