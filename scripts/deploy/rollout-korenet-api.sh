@@ -5,7 +5,7 @@ IMAGE="${1:?IMAGE required (registry.azurecr.io/repo:tag)}"
 ROLLED=0
 
 for NS in default korenet; do
-  for DEP in korenet-api korenet-korenet-api korenet-akskoreneet-korenet-api; do
+  for DEP in korenet-korenet-api korenet-akskoreneet-korenet-api korenet-api; do
     if kubectl get deployment "${DEP}" -n "${NS}" >/dev/null 2>&1; then
       CONTAINER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
       echo "Updating ${NS}/${DEP} -> ${IMAGE}"
