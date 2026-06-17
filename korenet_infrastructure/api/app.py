@@ -3307,21 +3307,43 @@ def create_app(
 
     @app.get("/api/v1/health", response_model=HealthResponse, tags=["System"])
     async def system_health() -> HealthResponse:
-        """Get overall system health status."""
+        """Get overall system health status.
+
+        Reports an honest aggregate status derived from the live dependency
+        states rather than a hard-coded ``OPERATIONAL``. When the banking rail
+        dispatcher is disabled or reports unhealthy, the overall status is
+        ``DEGRADED`` so production observability does not show green while the
+        payment rails are not actually serving.
+        """
+        rail_health = (
+            rail_dispatcher.health_check() if rail_dispatcher else {"status": "DISABLED"}
+        )
         components: Dict[str, Any] = {
             "payment_interceptor": {
                 "status": "OPERATIONAL",
                 "total_processed": interceptor.total_processed,
             },
             "bic_validator": bic_validator.to_dict(),
-            "rail_dispatcher": (
-                rail_dispatcher.health_check()
-                if rail_dispatcher
-                else {"status": "DISABLED"}
-            ),
+            "rail_dispatcher": rail_health,
         }
+
+        healthy_states = {"OPERATIONAL", "HEALTHY", "OK", "UP", "READY"}
+        degraded_reasons: list[str] = []
+        if not rail_dispatcher:
+            degraded_reasons.append("rail_dispatcher_disabled")
+        else:
+            rail_status = str(rail_health.get("status", "")).upper()
+            if rail_status not in healthy_states:
+                degraded_reasons.append(
+                    f"rail_dispatcher_{(rail_status or 'unknown').lower()}"
+                )
+
+        overall_status = "DEGRADED" if degraded_reasons else "OPERATIONAL"
+        if degraded_reasons:
+            components["degraded_reasons"] = degraded_reasons
+
         return HealthResponse(
-            status="OPERATIONAL",
+            status=overall_status,
             version="7.7.7",
             timestamp=datetime.now(timezone.utc).isoformat(),
             components=components,
