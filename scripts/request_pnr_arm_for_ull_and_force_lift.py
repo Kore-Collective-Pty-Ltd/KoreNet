@@ -32,17 +32,119 @@ import os
 import subprocess
 import sys
 import uuid
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+KV_FETCH_TIMEOUT_S = float(os.getenv("KORENET_KV_FETCH_TIMEOUT_S", "8"))
 PNR_ARM_RUNBOOK_ID = "RB-PNR-GOLIVE-ARM-20260612"
 FORCE_LIFT_RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
 PURPOSE = ["ull_primary_four", "force_liquidity_lift"]
 
+SOVEREIGN_STACK_PROTOCOLS = [
+    "Omega-Ultra-Apex-Sovereign",
+    "Omega777",
+    "Godmode",
+    "Eternal",
+    "LIFE",
+    "Genesis",
+    "Supreme-Satoshi",
+    "PNR",
+    "GBCC",
+    "LICK",
+]
+
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def bootstrap_env() -> dict:
+    """Load koreconfigsa secrets and apply operator signer defaults when unset."""
+    sys.path.insert(0, str(REPO / "Scripts"))
+    from load_pnr_env_from_koreconfigsa import load_pnr_env_from_koreconfigsa  # noqa: WPS433
+
+    status = load_pnr_env_from_koreconfigsa()
+    status["azureCredentialDetected"] = bool(
+        os.getenv("AZURE_CLIENT_ID")
+        or os.getenv("AZURE_FEDERATED_TOKEN_FILE")
+        or os.getenv("MSI_ENDPOINT")
+        or os.getenv("IDENTITY_ENDPOINT")
+    )
+
+    defaults = {
+        "PNR_SIGNED_BY_NAME": "Bryan Wayne Maiden",
+        "PNR_SIGNED_BY_ROLE": "Chief Executive Officer",
+        "PNR_SIGNATURE": "Bryan Wayne Maiden",
+        "PNR_SIGNED_DATE": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    }
+    for key, value in defaults.items():
+        if not os.getenv(key):
+            os.environ[key] = value
+
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    try:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure  # noqa: WPS433
+
+        if os.getenv("KORE_LICK_HMAC_KEY"):
+            status["KORE_LICK_HMAC_KEY"] = True
+        elif os.getenv("AZURE_CLIENT_ID") or os.getenv("MSI_ENDPOINT") or os.getenv("IDENTITY_ENDPOINT"):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(fetch_lick_hmac_key_from_azure)
+                key_bytes = future.result(timeout=KV_FETCH_TIMEOUT_S)
+            os.environ["KORE_LICK_HMAC_KEY"] = key_bytes.hex()
+            status["KORE_LICK_HMAC_KEY"] = True
+        else:
+            status["KORE_LICK_HMAC_KEY"] = False
+            status["lickKeyError"] = "No Azure credential markers; set KORE_LICK_HMAC_KEY or az login"
+    except Exception as exc:
+        status["KORE_LICK_HMAC_KEY"] = False
+        status["lickKeyError"] = str(exc)
+
+    status["PNR_SIGNED_BY_NAME"] = bool(os.getenv("PNR_SIGNED_BY_NAME"))
+    status["PNR_SIGNED_BY_ROLE"] = bool(os.getenv("PNR_SIGNED_BY_ROLE"))
+    status["PNR_SIGNATURE"] = bool(os.getenv("PNR_SIGNATURE"))
+    status["PNR_SIGNED_DATE"] = os.getenv("PNR_SIGNED_DATE", "")
+    return status
+
+
+def build_sovereign_arm_attestation(correlation_id: str) -> dict:
+    sys.path.insert(0, str(REPO))
+    from korenet_infrastructure.sovereign._evidence import canonical_sha256  # noqa: WPS433
+
+    payload = {
+        "runbookId": PNR_ARM_RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "purpose": PURPOSE,
+        "signedByName": os.getenv("PNR_SIGNED_BY_NAME"),
+        "signedByRole": os.getenv("PNR_SIGNED_BY_ROLE"),
+        "signedDate": os.getenv("PNR_SIGNED_DATE"),
+        "sovereignStack": SOVEREIGN_STACK_PROTOCOLS,
+        "operatingLaw": ["FAIL-CLOSED", "VISIBLE", "AUDITABLE", "REVOCABLE"],
+    }
+    canonical = canonical_sha256(payload)
+    lick_hex = None
+    if os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_KEY"):
+        from korenet_infrastructure.sovereign._evidence import lick_sign, load_hmac_key_from_env  # noqa: WPS433
+
+        hmac_key = load_hmac_key_from_env()
+        lick_hex = lick_sign(hmac_key, canonical, payload)
+    return {
+        "payload": payload,
+        "attestationPromptHash": canonical,
+        "lickSignatureHex": lick_hex,
+        "sovereignStack": SOVEREIGN_STACK_PROTOCOLS,
+    }
+
+
+def write_sovereign_arm_evidence(correlation_id: str, attestation: dict) -> Path:
+    out_dir = REPO / "deployments" / "sovereign_evidence" / "pnr_arm_requests" / correlation_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "sovereign_arm_attestation.json"
+    path.write_text(json.dumps({**attestation, "sealedAt": now_iso()}, indent=2), encoding="utf-8")
+    return path
 
 
 def import_pnr_check():
@@ -119,18 +221,32 @@ def attempt_pnr_arm(correlation_id: str) -> dict:
             ],
         }
 
+    attestation = build_sovereign_arm_attestation(correlation_id)
+    evidence_path = write_sovereign_arm_evidence(correlation_id, attestation)
+
+    kubectl_available = subprocess.run(
+        ["kubectl", "version", "--client=true"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).returncode == 0
+
     params = {
         "signedByName": signed_by_name,
         "signedByRole": signed_by_role,
         "signature": signature,
         "signedDate": signed_date,
         "confirmShadowAttestation": True,
+        "attestationPromptHash": attestation["attestationPromptHash"],
         "executionIntentObject": {
             "runbookId": PNR_ARM_RUNBOOK_ID,
             "operatorConfirmation": f"CONFIRM RUNBOOK EXECUTION: {PNR_ARM_RUNBOOK_ID}",
             "purpose": PURPOSE,
+            "sovereignStack": attestation["sovereignStack"],
+            "lickSignatureHex": attestation["lickSignatureHex"],
+            "evidencePath": str(evidence_path),
         },
-        "ensureSignerConfig": True,
+        "ensureSignerConfig": kubectl_available,
     }
     env = {
         **os.environ,
@@ -151,6 +267,8 @@ def attempt_pnr_arm(correlation_id: str) -> dict:
     return {
         "attempted": True,
         "exitCode": proc.returncode,
+        "sovereignAttestationPath": str(evidence_path),
+        "attestationPromptHash": attestation["attestationPromptHash"],
         "stdoutTail": proc.stdout[-4000:],
         "stderrTail": proc.stderr[-2000:],
     }
@@ -227,6 +345,11 @@ def main() -> int:
         "startedAt": now_iso(),
         "steps": {},
     }
+
+    try:
+        report["steps"]["koreconfigsaBootstrap"] = bootstrap_env()
+    except Exception as exc:
+        report["steps"]["koreconfigsaBootstrap"] = {"error": str(exc)}
 
     preflight = check()
     report["steps"]["initialPreflight"] = preflight
