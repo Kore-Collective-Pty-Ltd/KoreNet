@@ -1,8 +1,8 @@
 {
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
-  "correlationId": "sl-prod-deploy-20260615-3930591d",
-  "timestamp": "2026-06-15T03:22:24Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-17T16:17:02Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -26,6 +26,6 @@
   "inFlight": 125000.0,
   "escrow": 85000.0,
   "attestedTotal": 33905000.0,
-  "lickSignatureHex": "4fda346cacfac3e722b58f1855985ca9eb4c4409065b08b2bc0f45ba3694c7e1",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\phase-e-go-live-reconciliation-v1-fa0f277c1033.json"
+  "lickSignatureHex": "12f7efb71e8fd142a077c8f549a0d61bafcf60ee0a1c1070e60605a8e7f824b3",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/phase-e-go-live-reconciliation-v1-ed42fc506b8d.json"
 }

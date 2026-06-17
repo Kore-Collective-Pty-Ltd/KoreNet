@@ -1,0 +1,59 @@
+{
+  "canonical_sha256": "a73f254a925fae128aba75c04e33efb762f3dc6998e8ceec031ab37c2ea9290e",
+  "evidence": {
+    "armingId": "PNR-GOLIVE-SL-20260617131244",
+    "checkpointId": "E7",
+    "commanderSignerId": "bm2026",
+    "correlationId": "batch-a-4b8d6816-9c8b-4a3d-a4ae-4bca528efb96",
+    "crossRefRunbook": "RB-PNR-GOLIVE-ARM-20260612",
+    "crossRefRunbookNote": "Production cluster arming uses RB-PNR-GOLIVE-ARM-20260612 with executionIntentObject and sovereign signer payload.",
+    "dryRun": false,
+    "fabricLickAttestation": {
+      "canonicalSha256": "056c9a891b54f711afe95f3eee6d9e95a52b676926d5fbe61a9977343799fbf9",
+      "primaryLickHex": "beb101cc888bb004a0142493fff8c61fff917cfb1d102208fa037826eca44b90",
+      "uvMode": "all",
+      "variantCount": "11",
+      "variants": [
+        "world-expert",
+        "primeval",
+        "grandmaster",
+        "military",
+        "celestial",
+        "omega",
+        "sovereign",
+        "quantum",
+        "audit",
+        "universal",
+        "supreme"
+      ]
+    },
+    "killSwitchArmed": false,
+    "liveArmAttempted": false,
+    "liveArmResult": null,
+    "multisigTxRef": "PNR-GOLIVE-SL-20260617131244",
+    "note": "pnrArmed=true attests PNR GO-LIVE Armed for runbook gate 8. spendableArmed=false by design until all SPENDABLE 9.2 gates PASS.",
+    "phase": "phase5-pnr-arming",
+    "pnrAligned": true,
+    "pnrArmed": true,
+    "pnrState": 1,
+    "policyVersion": "1.0.0",
+    "quorumNote": "multisig roster SEALED + quorum LICK present",
+    "quorumSealRef": "signatures/quorum-seal-v1.json",
+    "quorumState": "SEALED",
+    "rosterRef": "signatures/multisig-roster-v1.json",
+    "runbookId": "sovereign-liquidity-production-deploy-v1",
+    "sovereignStack": {
+      "modules": [
+        "PNR",
+        "KoreOps.PNR.Module",
+        "Common.Fabric"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "spendableArmed": false,
+    "status": "ATTESTED",
+    "timestamp": "2026-06-17T13:12:44Z",
+    "treasurerSignerId": "gv2026"
+  },
+  "lick_signature_hex": "40d5f50c257f5314cb4553ff3214cbbb2f85d8d787df1ddaeab81d73c98e5b5f"
+}
