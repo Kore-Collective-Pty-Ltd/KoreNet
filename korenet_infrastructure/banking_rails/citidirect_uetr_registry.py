@@ -30,6 +30,12 @@ _ALIAS_STORE = ScaffoldStore("citidirect_uetr_aliases")
 
 _BLANKET_TYPES = ("CITIDIRECT_MASK", "PORTAL_MASK")
 
+STATE_CREDENTIALS_PENDING = "CREDENTIALS_PENDING"
+STATE_PENDING_DISPATCH = "PENDING_DISPATCH"
+STATE_DISPATCHED = "DISPATCHED"
+REASON_NO_CREDENTIALS = "CITICONNECT_NOT_AUTHENTICATED"
+REASON_PORTAL_STRIPPED = "CITIDIRECT_UETR_STRIPPED_NO_AUTH"
+
 
 def _is_production() -> bool:
     env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
@@ -40,6 +46,31 @@ def _is_production() -> bool:
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def citibank_credentials_configured() -> bool:
+    """Return True when minimum CitiConnect credential env vars are present."""
+    required = (
+        "CITIBANK_CLIENT_ID",
+        "CITIBANK_CLIENT_SECRET",
+        "CITIBANK_API_KEY",
+    )
+    return all(os.environ.get(key, "").strip() for key in required)
+
+
+def _index_transaction(canonical: str, transaction_id: str, kore_id: str) -> None:
+    for key in (f"tx:{transaction_id}", f"kore:{kore_id}"):
+        if key.endswith(":"):
+            continue
+        _ALIAS_STORE.upsert(
+            key,
+            {
+                "canonicalUetr": canonical,
+                "transactionId": transaction_id,
+                "koreId": kore_id,
+                "updatedAt": _now(),
+            },
+        )
 
 
 def _normalize_observed(value: str) -> str:
@@ -64,11 +95,19 @@ def register_dispatch_anchor(
     observed_uetr: str = "",
     channel: str = "CITIDIRECT_BE",
     state: str = "DISPATCHED",
+    credentials_ready: Optional[bool] = None,
+    uetr_stripped_reason: str = "",
 ) -> Dict[str, Any]:
     """Anchor canonical UETR to transaction metadata before/after CitiConnect dispatch."""
     if not transaction_id or not kore_id:
         raise ValueError("transaction_id and kore_id are required")
     canonical_norm = canonical_uetr(canonical)
+    creds_ok = citibank_credentials_configured() if credentials_ready is None else credentials_ready
+    portal_visible = state == STATE_DISPATCHED and bool(observed_uetr)
+    if state == STATE_CREDENTIALS_PENDING or not creds_ok:
+        portal_visible = False
+        if not uetr_stripped_reason:
+            uetr_stripped_reason = REASON_NO_CREDENTIALS
     payload: Dict[str, Any] = {
         "canonicalUetr": canonical_norm,
         "transactionId": transaction_id,
@@ -76,6 +115,9 @@ def register_dispatch_anchor(
         "citiReference": citi_reference,
         "channel": channel,
         "state": state,
+        "credentialsReady": creds_ok,
+        "uetrPortalVisible": portal_visible,
+        "uetrStrippedReason": uetr_stripped_reason or None,
         "blanketTypes": list(_BLANKET_TYPES),
         "maskLifted": False,
         "updatedAt": _now(),
@@ -111,6 +153,7 @@ def register_dispatch_anchor(
             )
 
     _STORE.upsert(_record_id(canonical_norm), payload)
+    _index_transaction(canonical_norm, transaction_id, kore_id)
     _STORE.append_audit("ANCHOR", canonical_norm, payload)
     logger.info(
         "Citidirect UETR anchored canonical=%s transaction=%s channel=%s",
@@ -199,6 +242,76 @@ def resolve_portal_uetr(portal_uetr: str) -> Dict[str, Any]:
     if _is_production():
         raise ValueError(f"UETR not found in Citidirect registry: {query}")
     return {"found": False, "matchType": "NONE", "canonicalUetr": None, "observedUetr": query}
+
+
+def resolve_by_transaction(transaction_id: str) -> Dict[str, Any]:
+    """Resolve canonical UETR by KoreNet transaction/kore id when portal stripped UETR."""
+    query = str(transaction_id or "").strip()
+    if not query:
+        raise ValueError("transaction id is required")
+
+    for alias_key in (f"tx:{query}", f"kore:{query}", query):
+        alias = _ALIAS_STORE.get(alias_key)
+        if alias and alias.get("canonicalUetr"):
+            canonical = alias["canonicalUetr"]
+            record = _STORE.get(_record_id(canonical))
+            return {
+                "found": True,
+                "matchType": "TRANSACTION_INDEX",
+                "canonicalUetr": canonical,
+                "transactionId": query,
+                "record": record,
+                "uetrPortalVisible": (record or {}).get("uetrPortalVisible", False),
+                "uetrStrippedReason": (record or {}).get("uetrStrippedReason"),
+            }
+
+    for item in _STORE.list_all():
+        if item.get("transactionId") == query or item.get("koreId") == query:
+            return {
+                "found": True,
+                "matchType": "REGISTRY_SCAN",
+                "canonicalUetr": item.get("canonicalUetr"),
+                "transactionId": query,
+                "record": item,
+                "uetrPortalVisible": item.get("uetrPortalVisible", False),
+                "uetrStrippedReason": item.get("uetrStrippedReason"),
+            }
+
+    if _is_production():
+        raise ValueError(f"No UETR anchor for transaction: {query}")
+    return {
+        "found": False,
+        "matchType": "NONE",
+        "transactionId": query,
+        "canonicalUetr": None,
+        "uetrStrippedReason": REASON_NO_CREDENTIALS,
+    }
+
+
+def anchor_uetr_for_credentials_gap(
+    *,
+    canonical: str,
+    transaction_id: str,
+    kore_id: str,
+    channel: str = "CITIDIRECT_BE",
+    reason: str = REASON_NO_CREDENTIALS,
+) -> Dict[str, Any]:
+    """
+    Preserve canonical UETR when CitiConnect credentials are absent.
+
+    Citibank/CitiDirect strips or omits UETR on the portal when PACS.008 never
+    reaches an authenticated CitiConnect session. KoreNet still anchors locally
+    so operators can resolve by transaction reference until credentials are live.
+    """
+    return register_dispatch_anchor(
+        canonical=canonical,
+        transaction_id=transaction_id,
+        kore_id=kore_id,
+        channel=channel,
+        state=STATE_CREDENTIALS_PENDING,
+        credentials_ready=False,
+        uetr_stripped_reason=reason or REASON_NO_CREDENTIALS,
+    )
 
 
 def _scan_aliases() -> List[tuple[str, Dict[str, Any]]]:
