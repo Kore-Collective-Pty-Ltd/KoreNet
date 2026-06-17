@@ -178,6 +178,31 @@ async def mesh_wire_vaults() -> Dict[str, Any]:
     }
 
 
+@router.get("/eventbus/hub/status")
+async def mesh_eventbus_hub_status() -> Dict[str, Any]:
+    from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+        get_eventbus_two_way_hub,
+    )
+
+    hub = get_eventbus_two_way_hub()
+    if not hub.initialized:
+        from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+            activate_eventbus_two_way_integration,
+        )
+
+        activate_eventbus_two_way_integration(start_receivers=False)
+    return {"noStubs": True, **hub.get_dashboard()}
+
+
+@router.post("/eventbus/hub/activate")
+async def mesh_eventbus_hub_activate() -> Dict[str, Any]:
+    from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+        activate_eventbus_two_way_integration,
+    )
+
+    return activate_eventbus_two_way_integration(start_receivers=True)
+
+
 @router.get("/registry/by-type/{institution_type}")
 async def mesh_registry_by_type(institution_type: str) -> Dict[str, Any]:
     items = list_by_type(institution_type)

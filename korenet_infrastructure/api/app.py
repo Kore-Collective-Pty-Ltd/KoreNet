@@ -2577,6 +2577,24 @@ def create_app(
     except Exception as _sov_wire_exc:  # noqa: BLE001
         logger.warning("Sovereign wiring mount skipped: %s", _sov_wire_exc)
 
+    try:
+        from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+            activate_eventbus_two_way_integration,
+        )
+
+        _eb_two_way = activate_eventbus_two_way_integration(
+            start_receivers=os.environ.get("KORENET_EB_TWO_WAY_RECEIVERS", "true").lower()
+            not in ("0", "false", "no")
+        )
+        logger.info(
+            "EventBus two-way hub active: bindings=%s receivers=%s",
+            _eb_two_way.get("hub", {}).get("total_bindings")
+            or _eb_two_way.get("hub", {}).get("bindings", {}).get("total"),
+            _eb_two_way.get("receivers"),
+        )
+    except Exception as _eb_hub_exc:  # noqa: BLE001
+        logger.warning("EventBus two-way hub startup skipped: %s", _eb_hub_exc)
+
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
 
