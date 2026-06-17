@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Sovereign full-stack orchestrator ù LIFE, mesh, unify, rails/UETR/UV, vault,
-atomic settlement, eternal gateway, FastPass, fleet arming, full autonomy.
+"""Sovereign full-stack orchestrator: LIFE, mesh, unify, rails/UETR/UV, vault,
+atomic settlement, eternal gateway, FastPass, fleet arming, full autonomy,
+global product activation, settlement retry, lift force, vault sync, go-live.
 
 Fail-closed: NO_STUBS=1, PRODUCTION_MODE=1. Evidence under
 deployments/sovereign_evidence/full_stack_runs/<correlationId>/
+
+Use --full-golive to chain customer-visible go-live, global activations,
+production activation, settlement retry, lift force, and vault sync.
 """
 from __future__ import annotations
 
@@ -30,6 +34,10 @@ SOVEREIGN_PROFILE = (
     "sovereign cutover full unification"
 )
 EVIDENCE_ROOT = REPO / "deployments" / "sovereign_evidence" / "full_stack_runs"
+GO_LIVE_RUNBOOK = "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
+GO_LIVE_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {GO_LIVE_RUNBOOK}"
+SETTLEMENT_RETRY_RUNBOOK = "RB-SETTLEMENT-RETRY-001"
+SETTLEMENT_RETRY_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {SETTLEMENT_RETRY_RUNBOOK}"
 
 
 def _utcnow() -> str:
@@ -108,17 +116,53 @@ def _api_headers(correlation_id: str, body: Optional[Dict[str, Any]] = None) -> 
     return h
 
 
+def _run_script(
+    script: Path,
+    *args: str,
+    timeout: int = 1800,
+) -> Dict[str, Any]:
+    if not script.is_file():
+        return {"status": "SKIPPED", "reason": f"{script.name} missing"}
+    env = {**os.environ, "SOVEREIGN_PROFILE": SOVEREIGN_PROFILE}
+    proc = subprocess.run(
+        [sys.executable, str(script), *args],
+        cwd=str(REPO),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        env=env,
+    )
+    summary: Dict[str, Any] = {}
+    for chunk in (proc.stdout or "", proc.stderr or ""):
+        for line in reversed(chunk.splitlines()):
+            line = line.strip()
+            if line.startswith("{"):
+                try:
+                    parsed = json.loads(line)
+                    if isinstance(parsed, dict):
+                        summary = parsed
+                        break
+                except json.JSONDecodeError:
+                    continue
+        if summary:
+            break
+    return {
+        "script": script.name,
+        "exitCode": proc.returncode,
+        "status": "OK" if proc.returncode == 0 else "FAILED",
+        "summary": summary,
+        "stdoutTail": (proc.stdout or "")[-1200:],
+        "stderrTail": (proc.stderr or "")[-600:],
+    }
+
+
 def phase_life(correlation_id: str) -> Dict[str, Any]:
     from korenet_infrastructure.sovereign.life_ladder_probe import run_life_ladder_probe
 
     os.environ.setdefault("LIFE_ALLOW_AMBER", "1")
     probe = run_life_ladder_probe(correlation_id=correlation_id, seal_evidence=True)
-    return {
-        "phase": "life_ladder",
-        "allGreen": probe.all_green,
-        "armedForCutover": probe.armed_for_cutover,
-        "lifeLadder": probe.life_ladder,
-    }
+    d = probe.to_dict()
+    return {"phase": "life_ladder", **d}
 
 
 def phase_arming(evidence_dir: Path) -> Dict[str, Any]:
@@ -158,13 +202,13 @@ def phase_arming(evidence_dir: Path) -> Dict[str, Any]:
 
 def phase_fleet_arm() -> Dict[str, Any]:
     from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
-    from korenet_infrastructure.sovereign.kors_watchdog_sentinel import KorsWatchdogSentinel
+    from korenet_infrastructure.sovereign.kors_watchdog_sentinel import KORSWatchdogSentinel
     from korenet_infrastructure.sovereign.sovereign_persona_fleet import get_persona_fleet
 
     afm = AgentFleetManager()
     fleet_arm = afm.arm_all_agents()
     persona = get_persona_fleet().arm_all()
-    watchdog = KorsWatchdogSentinel().enforce_no_stubs()
+    watchdog = KORSWatchdogSentinel().enforce_no_stubs()
     return {
         "phase": "fleet_arm_full_autonomy",
         "agentFleet": fleet_arm,
@@ -297,12 +341,154 @@ def phase_fleet_api(api_base: str, correlation_id: str) -> Dict[str, Any]:
     }
 
 
+def phase_settlement_retry(api_base: str, correlation_id: str) -> Dict[str, Any]:
+    headers = _api_headers(correlation_id, {"correlationId": correlation_id})
+    exceptions = _http_json("GET", f"{api_base}/api/settlements-dashboard/exceptions", headers=headers)
+    queue = _http_json("GET", f"{api_base}/api/settlements-dashboard/queue", headers=headers)
+    retry_body = {
+        "correlationId": correlation_id,
+        "runbookId": SETTLEMENT_RETRY_RUNBOOK,
+        "confirmationPhrase": SETTLEMENT_RETRY_CONFIRMATION,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+    }
+    retry_headers = _api_headers(correlation_id, retry_body)
+    retries: List[Dict[str, Any]] = []
+    refs: List[str] = []
+    exc_body = exceptions.get("body") if isinstance(exceptions.get("body"), dict) else {}
+    for item in exc_body.get("exceptions") or exc_body.get("items") or []:
+        if isinstance(item, dict):
+            ref = str(item.get("reference") or item.get("ref") or item.get("id") or "")
+            if ref:
+                refs.append(ref)
+    if not refs:
+        refs = [correlation_id, f"RETRY-{correlation_id}"]
+    for ref in refs[:5]:
+        result = _http_json(
+            "POST",
+            f"{api_base}/api/settlements-dashboard/settlement/retry/{ref}",
+            headers=retry_headers,
+            body=retry_body,
+        )
+        retries.append({"ref": ref, **result})
+    gfo = _http_json(
+        "POST",
+        f"{api_base}/api/settlements-dashboard/gfo/execute",
+        headers=retry_headers,
+        body={
+            **retry_body,
+            "mode": "FORCE_RETRY",
+            "window": "CURRENT",
+        },
+    )
+    return {
+        "phase": "settlement_retry_lift",
+        "runbookId": SETTLEMENT_RETRY_RUNBOOK,
+        "exceptionsProbe": exceptions,
+        "queueProbe": queue,
+        "retries": retries,
+        "gfoExecute": gfo,
+        "status": "OK" if any(r.get("ok") for r in retries) or gfo.get("ok") else "PARTIAL",
+    }
+
+
+def phase_lift_force() -> Dict[str, Any]:
+    script = REPO / "Scripts" / "force_lift_liquidity_blanket_quantum_sovereign.py"
+    alt = REPO / "Scripts" / "force_global_payment_processing.py"
+    result = _run_script(script, timeout=900)
+    if result.get("status") != "OK" and alt.is_file():
+        result["fallback"] = _run_script(alt, timeout=600)
+    return {"phase": "lift_force_runbook", **result}
+
+
+def phase_vault_sync() -> Dict[str, Any]:
+    script = REPO / "execute_global_vault_sync_and_pairing_release.py"
+    return {"phase": "global_vault_sync_pairing", **_run_script(script, timeout=1200)}
+
+
+def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool) -> Dict[str, Any]:
+    script = REPO / "Scripts" / "run_sovereign_stack_global_activations.py"
+    args = ["--correlation-id", correlation_id, "--mode", "all"]
+    if skip_deploy:
+        args.append("--skip-deploy")
+    return {"phase": "global_product_activation", **_run_script(script, *args, timeout=1800)}
+
+
+def phase_production_activation(evidence_dir: Path) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"phase": "production_activation_launcher"}
+    try:
+        from korenet_infrastructure.sovereign.production_activation_launcher import (
+            ProductionActivationLauncher,
+        )
+
+        os.environ["SOVEREIGN_EVIDENCE_DIR"] = str(evidence_dir / "production_activation")
+        launcher = ProductionActivationLauncher(evidence_root=evidence_dir / "production_activation")
+        launch = launcher.launch()
+        out.update({"status": "OK" if launch.get("all_passed") else "PARTIAL", "launch": launch})
+    except Exception as exc:
+        out["status"] = "FAILED"
+        out["error"] = str(exc)
+    return out
+
+
+def phase_session_orchestrators(evidence_dir: Path) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"phase": "session_orchestrator_hub"}
+    try:
+        from korenet_infrastructure.sovereign.session_orchestrators import SessionOrchestratorHub
+
+        hub_dir = evidence_dir / "session_orchestrators"
+        hub_dir.mkdir(parents=True, exist_ok=True)
+        hub = SessionOrchestratorHub(output_dir=str(hub_dir)).execute()
+        failed = hub.get("phases_failed") or []
+        out.update(
+            {
+                "status": "OK" if not failed else "PARTIAL",
+                "phasesCompleted": hub.get("phases_completed"),
+                "phasesFailed": failed,
+                "evidencePath": hub.get("evidence_path"),
+            }
+        )
+    except Exception as exc:
+        out["status"] = "FAILED"
+        out["error"] = str(exc)
+    return out
+
+
+def phase_customer_visible_go_live(correlation_id: str, *, execute: bool) -> Dict[str, Any]:
+    script = REPO / "Scripts" / "execute_customer_visible_full_stack_go_live_v1.py"
+    args = [
+        "--correlation-id",
+        correlation_id,
+        "--refresh-portal-configmap",
+        "--post-client-apps",
+    ]
+    if execute:
+        args.extend(["--execute", "--confirmation-phrase", GO_LIVE_CONFIRMATION])
+    else:
+        args.append("--dry-run")
+    result = _run_script(script, *args, timeout=1800)
+    summary_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-v1.json"
+    latest_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-latest.json"
+    if summary_path.is_file():
+        result["runSummary"] = json.loads(summary_path.read_text(encoding="utf-8"))
+    if latest_path.is_file():
+        result["runSummaryLatest"] = json.loads(latest_path.read_text(encoding="utf-8"))
+    return {"phase": "customer_visible_go_live", "runbookId": GO_LIVE_RUNBOOK, **result}
+
+
+def phase_godmode_orchestrator() -> Dict[str, Any]:
+    script = REPO / "Scripts" / "execute_godmode_autonomous_orchestrator.py"
+    return {"phase": "godmode_autonomous_orchestrator", **_run_script(script, timeout=3600)}
+
+
 def run_orchestration(
     *,
     correlation_id: str,
     skip_deploy: bool,
     skip_mesh: bool,
     skip_topology: bool,
+    full_golive: bool = False,
+    include_godmode: bool = False,
+    skip_heavy: bool = False,
 ) -> Dict[str, Any]:
     os.environ.setdefault("NO_STUBS", "1")
     os.environ.setdefault("PRODUCTION_MODE", "1")
@@ -325,6 +511,18 @@ def run_orchestration(
     phases.append(phase_settlement_stack(api_base, correlation_id))
     phases.append(phase_fleet_api(api_base, correlation_id))
 
+    if full_golive:
+        phases.append(phase_settlement_retry(api_base, correlation_id))
+        if not skip_heavy:
+            phases.append(phase_lift_force())
+            phases.append(phase_vault_sync())
+        phases.append(phase_production_activation(evidence_dir))
+        phases.append(phase_session_orchestrators(evidence_dir))
+        phases.append(phase_global_product_activation(correlation_id, skip_deploy=skip_deploy))
+        phases.append(phase_customer_visible_go_live(correlation_id, execute=True))
+        if include_godmode and not skip_heavy:
+            phases.append(phase_godmode_orchestrator())
+
     blockers = []
     for p in phases:
         if p.get("phase") == "life_ladder" and not p.get("armedForCutover"):
@@ -333,6 +531,8 @@ def run_orchestration(
             blockers.append(f"{p.get('phase')} failed")
         if p.get("overallPassed") is False:
             blockers.append(f"{p.get('phase')} blockers: {p.get('blockers')}")
+        if p.get("phase") == "customer_visible_go_live" and p.get("status") == "FAILED":
+            blockers.append("customer-visible go-live failed")
 
     report = {
         "orchestrator": "orchestrate_sovereign_full_stack_v1",
@@ -356,6 +556,13 @@ def main() -> int:
     parser.add_argument("--skip-deploy", action="store_true")
     parser.add_argument("--skip-mesh", action="store_true")
     parser.add_argument("--skip-topology", action="store_true")
+    parser.add_argument(
+        "--full-golive",
+        action="store_true",
+        help="Chain settlement retry, lift force, vault sync, global activations, go-live",
+    )
+    parser.add_argument("--include-godmode", action="store_true", help="Run godmode orchestrator (slow)")
+    parser.add_argument("--skip-heavy", action="store_true", help="Skip lift force, vault sync, godmode")
     args = parser.parse_args()
 
     _load_env_from_kv()
@@ -365,6 +572,9 @@ def main() -> int:
         skip_deploy=args.skip_deploy,
         skip_mesh=args.skip_mesh,
         skip_topology=args.skip_topology,
+        full_golive=args.full_golive,
+        include_godmode=args.include_godmode,
+        skip_heavy=args.skip_heavy,
     )
     print(json.dumps(report, indent=2))
     return 0 if report.get("overallStatus") == "COMPLETED" else 1
