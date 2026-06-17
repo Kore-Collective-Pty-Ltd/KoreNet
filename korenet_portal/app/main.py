@@ -22,6 +22,7 @@ from typing import Optional
 
 from app import deal_detail as deal_detail_feed
 from app import deals as deals_feed
+from app import bank_ops
 from app import portal_bank
 from app import portal_operators
 from app import sentinel as sentinel_feed
@@ -29,7 +30,7 @@ from app.settlement_reconciliation import enrich_settlement, normalize_reconcili
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -491,6 +492,15 @@ def _portal_scope(request: Request) -> Optional[str]:
     return portal_operators.deals_scope_from_session(request.session)
 
 
+def _run_deal_bank_op(request: Request, deal_id: str, action: str) -> JSONResponse:
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    return JSONResponse(bank_ops.run_action(settlement, action))
+
+
 @app.get("/settlements", response_class=HTMLResponse)
 def settlements_page(request: Request, limit: int = 100):
     host = _portal_host(request)
@@ -575,10 +585,75 @@ def portal_por_json(request: Request):
             "source": portal_bank.POR_URL,
             "proofOfReserves": por,
             "portalPage": f"https://{host}/proof-of-reserves",
+            "pdfUrl": pack["feeds"]["proofOfReservesPdf"],
             "feed": pack["feeds"]["proofOfReserves"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+
+
+@app.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
+def portal_por_pdf(request: Request):
+    por = portal_bank.fetch_proof_of_reserves()
+    pdf = portal_bank.build_por_pdf(por)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'inline; filename="korenet-proof-of-reserves.pdf"'
+        },
+    )
+
+
+@app.get("/api/v1/tenants/portal/settlements/stream")
+def portal_settlements_stream(request: Request, limit: int = 0):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    lines = portal_bank.settlements_stream_lines(
+        host,
+        limit=limit if limit > 0 else None,
+        scope=scope,
+    )
+    return StreamingResponse(lines, media_type="application/x-ndjson")
+
+
+@app.get("/api/v1/bank/settlements/stream")
+def bank_settlements_stream(request: Request, limit: int = 0):
+    return portal_settlements_stream(request, limit=limit)
+
+
+@app.post("/api/v1/tenants/portal/deals/{deal_id:path}/ops/{action}")
+async def portal_deal_bank_op(request: Request, deal_id: str, action: str):
+    return _run_deal_bank_op(request, deal_id, action)
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resend-credit-line")
+async def bank_resend_credit_line(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resend-credit-line")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resend-tokens")
+async def bank_resend_tokens(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resend-tokens")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resync-settle")
+async def bank_resync_settle(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resync-settle")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/recover-uetr")
+async def bank_recover_uetr(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "recover-uetr")
+
+
+@app.post("/api/v1/deals/ops/{action}")
+async def deals_bank_op_by_body(request: Request, action: str):
+    data = await request.json()
+    deal_id = str(data.get("dealId", "")).strip()
+    if not deal_id:
+        return JSONResponse({"success": False, "error": "dealId is required"}, status_code=400)
+    return _run_deal_bank_op(request, deal_id, action)
 
 
 @app.get("/api/v1/tenants/portal/documents/types")
