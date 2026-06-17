@@ -155,7 +155,7 @@ def _local_fleet_reachable() -> Optional[Dict[str, Any]]:
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
 
         arm = AgentFleetManager().arm_all_agents()
-        if arm.get("status") in ("ARMED", "OK", "COMPLETED") or arm.get("armedCount", 0) > 0:
+        if arm.get("status") in ("FLEET_ARMED", "ARMED", "OK", "COMPLETED") or arm.get("agents_armed", 0) > 0:
             return {
                 "http_status": 200,
                 "reachable": True,
