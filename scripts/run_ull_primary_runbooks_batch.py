@@ -14,6 +14,9 @@ import sys
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sovereign_stack_protocols import sovereign_stack_parameters  # noqa: E402
+
 PRIMARY = [
     "RB-ULL-DEPLOY-001",
     "RB-ULL-BANKING-INTEGRATE-001",
@@ -73,7 +76,9 @@ def main() -> int:
             return 2
 
     batch_name = "primary-three-plus-circuit-breaker" if args.include_circuit_breaker else "primary-three"
-    parameters = json.dumps({"dryRun": dry_run, "batch": batch_name})
+    parameters = json.dumps(
+        sovereign_stack_parameters({"dryRun": dry_run, "batch": batch_name})
+    )
     runbooks = runbook_list(args.include_circuit_breaker)
     results = []
 
