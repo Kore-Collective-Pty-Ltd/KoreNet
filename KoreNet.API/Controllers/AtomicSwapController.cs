@@ -36,6 +36,8 @@ namespace KoreNet.API.Controllers
 
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
 
+    private readonly KoreNet.API.Services.IBlockchainAtomicSwapService _atomicSwapService;
+
 
 
         public AtomicSwapController(
@@ -44,7 +46,9 @@ namespace KoreNet.API.Controllers
 
         global::Common.Fabric.Services.IUniversalLickService lickService,
 
-        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+
+        KoreNet.API.Services.IBlockchainAtomicSwapService atomicSwapService)
 
         {
 
@@ -53,6 +57,8 @@ namespace KoreNet.API.Controllers
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
 
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+
+        _atomicSwapService = atomicSwapService ?? throw new ArgumentNullException(nameof(atomicSwapService));
 
         }
 
@@ -76,7 +82,64 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("initiate")]
 
-        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request) => Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", initiator = request.Initiator, counterparty = request.Counterparty, offerAsset = request.OfferAsset, offerAmount = request.OfferAmount, wantAsset = request.WantAsset, wantAmount = request.WantAmount, status = "INITIATED", hashLock = $"0x{Guid.NewGuid():N}", timeLockExpiry = DateTime.UtcNow.AddHours(24).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request, CancellationToken ct = default)
+        {
+            // GOVERNED SWAP (go-live): previously returned a fabricated swap (fake swapId +
+            // "0x{Guid}" hashLock) without any on-chain atomic swap. We now execute the
+            // REAL swap through BlockchainAtomicSwapService (Omega777 risk gate + on-chain
+            // ERC20/ETH execution via IProductionBlockchainService). No synthetic results.
+            if (request is null)
+                return BadRequest(new { success = false, error = "REQUEST_REQUIRED", detail = "Request body is required." });
+
+            if (request.OfferAmount <= 0)
+                return BadRequest(new { success = false, error = "INVALID_AMOUNT", detail = "OfferAmount must be positive." });
+
+            if (string.IsNullOrWhiteSpace(request.OfferAsset) || string.IsNullOrWhiteSpace(request.WantAsset))
+                return BadRequest(new { success = false, error = "ASSET_REQUIRED", detail = "OfferAsset and WantAsset are required." });
+
+            var correlationId = $"ASWP-API-{Guid.NewGuid():N}";
+            _logger.LogInformation(
+                "AtomicSwap.initiate (real): {OfferAmount} {OfferAsset} -> {WantAsset} initiator={Initiator} corr={Corr}",
+                request.OfferAmount, request.OfferAsset, request.WantAsset, request.Initiator, correlationId);
+
+            var swapResult = await _atomicSwapService.ExecuteSwapAsync(new KoreNet.API.Services.AtomicSwapRequest
+            {
+                GiveAsset = request.OfferAsset,
+                GiveAmount = (double)request.OfferAmount,
+                ReceiveAsset = request.WantAsset,
+                FromAddress = string.IsNullOrWhiteSpace(request.Initiator) ? null : request.Initiator,
+                Network = "Ethereum",
+                CorrelationId = correlationId
+            }, ct);
+
+            if (!swapResult.Success)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    swapId = swapResult.SwapId,
+                    error = swapResult.Error,
+                    status = swapResult.Status,
+                    correlationId,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                swapId = swapResult.SwapId,
+                offerAsset = request.OfferAsset,
+                offerAmount = request.OfferAmount,
+                wantAsset = request.WantAsset,
+                wantAmount = request.WantAmount,
+                transactionHash = swapResult.TransactionHash,
+                status = swapResult.Status,
+                details = swapResult.Details,
+                correlationId,
+                initiatedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
 
         /// <summary>
 
