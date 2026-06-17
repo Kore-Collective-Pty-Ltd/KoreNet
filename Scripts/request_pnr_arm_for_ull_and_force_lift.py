@@ -37,6 +37,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "Scripts"))
+from sovereign_stack_protocols import sovereign_stack_parameters  # noqa: E402
+
 KV_FETCH_TIMEOUT_S = float(os.getenv("KORENET_KV_FETCH_TIMEOUT_S", "8"))
 PNR_ARM_RUNBOOK_ID = "RB-PNR-GOLIVE-ARM-20260612"
 FORCE_LIFT_RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
@@ -64,10 +67,12 @@ def bootstrap_env() -> dict:
     """Load koreconfigsa secrets and apply operator signer defaults when unset."""
     sys.path.insert(0, str(REPO / "Scripts"))
     from load_pnr_env_from_koreconfigsa import load_pnr_env_from_koreconfigsa  # noqa: WPS433
+    from sovereign_stack_protocols import sovereign_stack_parameters  # noqa: WPS433
 
     status = load_pnr_env_from_koreconfigsa()
     status["azureCredentialDetected"] = bool(
-        os.getenv("AZURE_CLIENT_ID")
+        status.get("azCliLoggedIn")
+        or os.getenv("AZURE_CLIENT_ID")
         or os.getenv("AZURE_FEDERATED_TOKEN_FILE")
         or os.getenv("MSI_ENDPOINT")
         or os.getenv("IDENTITY_ENDPOINT")
@@ -90,7 +95,7 @@ def bootstrap_env() -> dict:
 
         if os.getenv("KORE_LICK_HMAC_KEY"):
             status["KORE_LICK_HMAC_KEY"] = True
-        elif os.getenv("AZURE_CLIENT_ID") or os.getenv("MSI_ENDPOINT") or os.getenv("IDENTITY_ENDPOINT"):
+        elif status.get("azCliLoggedIn") or os.getenv("AZURE_CLIENT_ID") or os.getenv("MSI_ENDPOINT") or os.getenv("IDENTITY_ENDPOINT"):
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(fetch_lick_hmac_key_from_azure)
                 key_bytes = future.result(timeout=KV_FETCH_TIMEOUT_S)
@@ -302,7 +307,9 @@ def run_force_lift_live(correlation_id: str) -> dict:
         "KORENET_RUNBOOK_ID": FORCE_LIFT_RUNBOOK_ID,
         "KORENET_CORRELATION_ID": correlation_id,
         "KORENET_CONFIRMATION_PHRASE": f"CONFIRM RUNBOOK EXECUTION: {FORCE_LIFT_RUNBOOK_ID}",
-        "KORENET_RUNBOOK_PARAMETERS": json.dumps({"dryRun": False, "execute": True, "purpose": PURPOSE}),
+        "KORENET_RUNBOOK_PARAMETERS": json.dumps(
+            sovereign_stack_parameters({"dryRun": False, "execute": True, "purpose": PURPOSE})
+        ),
     }
     proc = subprocess.run(
         [sys.executable, str(REPO / "Scripts" / "force_lift_liquidity_blanket_quantum_sovereign.py")],
