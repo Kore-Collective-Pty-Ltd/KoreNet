@@ -1,5 +1,6 @@
 """ConsentStoreR335 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class ConsentStoreR335:
     """Consent storage and lifecycle management"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, ConsentStoreR335Item] = {}
+        self._items = ScaffoldPersistedDict('system_consent_store_r335', ConsentStoreR335Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

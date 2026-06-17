@@ -1,5 +1,6 @@
 """Usance LC gateway for trade finance v2."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 from typing import Any, Dict
 

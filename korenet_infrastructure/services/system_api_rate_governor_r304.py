@@ -1,5 +1,6 @@
 """APIRateGovernorR304 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class APIRateGovernorR304:
     """Intelligent API rate governing with per-bank and per-corridor quotas"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, APIRateGovernorR304Item] = {}
+        self._items = ScaffoldPersistedDict('system_api_rate_governor_r304', APIRateGovernorR304Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

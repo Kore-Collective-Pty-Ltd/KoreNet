@@ -408,6 +408,33 @@ class RailDispatcher:
 
         sender_connector = self._connectors[sender_bic]
 
+        if sender_bic.startswith("CITI") and request.uetr and request.kore_id:
+            try:
+                from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+                    anchor_uetr_for_credentials_gap,
+                    citibank_credentials_configured,
+                    register_dispatch_anchor,
+                )
+
+                if sender_connector.connected and citibank_credentials_configured():
+                    register_dispatch_anchor(
+                        canonical=request.uetr,
+                        transaction_id=request.kore_id,
+                        kore_id=request.kore_id,
+                        channel=getattr(sender_connector, "_channel", "CITIDIRECT_BE"),
+                        state="PENDING_DISPATCH",
+                        credentials_ready=True,
+                    )
+                else:
+                    anchor_uetr_for_credentials_gap(
+                        canonical=request.uetr,
+                        transaction_id=request.kore_id,
+                        kore_id=request.kore_id,
+                        channel=getattr(sender_connector, "_channel", "CITIDIRECT_BE"),
+                    )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Citibank UETR pre-anchor in dispatcher failed: %s", exc)
+
         if not sender_connector.connected:
             return PaymentResponse(
                 kore_id=request.kore_id,

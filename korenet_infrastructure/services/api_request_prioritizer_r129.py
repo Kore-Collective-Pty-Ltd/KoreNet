@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIRequestPrioritizerR129Item:
@@ -19,7 +21,7 @@ class APIRequestPrioritizerR129Item:
 
 class APIRequestPrioritizerR129:
     def __init__(self) -> None:
-        self._items: Dict[str, APIRequestPrioritizerR129Item] = {}
+        self._items = ScaffoldPersistedDict('api_request_prioritizer_r129', APIRequestPrioritizerR129Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIRequestPrioritizerR129Item:
         item = APIRequestPrioritizerR129Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIRequestPrioritizerR129Item)}})

@@ -19,6 +19,10 @@ PROBE_PATHS=(
   /api/v1/sovereign/ecosystem/health
   /api/v1/vault-ecosystem/health
   /api/v1/sovereign/stack/health
+  /api/unified/health
+  /api/unified/readiness
+  /api/bpm/health
+  /api/v1/bpm/health
 )
 
 for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do

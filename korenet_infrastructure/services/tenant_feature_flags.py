@@ -3,6 +3,7 @@ Tenant Feature Flags - Round 17 Feature 2.
 Per-tenant feature flag management with gradual rollout.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
