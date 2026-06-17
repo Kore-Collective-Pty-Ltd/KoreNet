@@ -71,11 +71,44 @@ def resolve_eth_rpc() -> str:
     return "https://ethereum-rpc.publicnode.com"
 
 
+def normalize_private_key(raw: str) -> str | None:
+    """Return a 0x-prefixed 32-byte hex private key, or None if invalid."""
+    value = raw.strip()
+    if not value:
+        return None
+    if value.startswith("0x"):
+        value = value[2:]
+    if len(value) == 64:
+        try:
+            key_bytes = bytes.fromhex(value)
+        except ValueError:
+            return None
+        if len(key_bytes) == 32:
+            return "0x" + value.lower()
+    return None
+
+
 def resolve_hot_wallet_key() -> str:
-    for name in ("KORENET_HOT_WALLET_KEY", "ETHEREUM_PRIVATE_KEY", "SWAP_PRIVATE_KEY"):
-        value = os.getenv(name, "").strip()
-        if value:
-            return value
+    candidates = (
+        "SWAP_PRIVATE_KEY",
+        "ETHEREUM_PRIVATE_KEY",
+        "DEPLOYER_PRIVATE_KEY",
+        "OPERATOR_PRIVATE_KEY",
+        "KORENET_HOT_WALLET_KEY",
+    )
+    checked: list[str] = []
+    for name in candidates:
+        raw = os.getenv(name, "")
+        if not raw.strip():
+            checked.append(f"{name}=unset")
+            continue
+        normalized = normalize_private_key(raw)
+        if normalized:
+            print(f"Using signing key from {name} (valid 32-byte hex)")
+            return normalized
+        checked.append(f"{name}=invalid(len={len(raw.strip())})")
+    print("ERROR: no valid Ethereum private key in environment")
+    print("Checked:", ", ".join(checked))
     return ""
 
 
