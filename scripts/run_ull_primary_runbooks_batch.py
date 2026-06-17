@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Execute the three primary ULL runbooks (deploy, banking integrate, validator deploy)."""
+"""Execute primary ULL runbooks (deploy, banking integrate, validator deploy).
+
+Optional --include-circuit-breaker adds RB-ULL-CIRCUIT-BREAKER-001 after the primary three.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -16,15 +20,44 @@ PRIMARY = [
     "RB-ULL-VALIDATOR-DEPLOY-001",
 ]
 
+CIRCUIT_BREAKER = "RB-ULL-CIRCUIT-BREAKER-001"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run ULL runbook batch (dry-run by default)")
+    parser.add_argument(
+        "--include-circuit-breaker",
+        action="store_true",
+        help="Also execute RB-ULL-CIRCUIT-BREAKER-001 after the primary three runbooks",
+    )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Live mode: set dryRun=false and call KoreNet API probes (default is dry-run)",
+    )
+    return parser.parse_args()
+
+
+def runbook_list(include_circuit_breaker: bool) -> list[str]:
+    runbooks = list(PRIMARY)
+    if include_circuit_breaker:
+        runbooks.append(CIRCUIT_BREAKER)
+    return runbooks
+
 
 def main() -> int:
+    args = parse_args()
     repo = Path(__file__).resolve().parents[1]
     script = repo / "Scripts" / "execute_ull_runbook_dispatch.py"
-    dry_run = os.getenv("ULL_BATCH_DRY_RUN", "true").lower() not in {"0", "false", "no"}
-    parameters = json.dumps({"dryRun": dry_run, "batch": "primary-three"})
+
+    env_dry = os.getenv("ULL_BATCH_DRY_RUN", "true").lower()
+    dry_run = not args.execute and env_dry not in {"0", "false", "no"}
+    batch_name = "primary-three-plus-circuit-breaker" if args.include_circuit_breaker else "primary-three"
+    parameters = json.dumps({"dryRun": dry_run, "batch": batch_name})
+    runbooks = runbook_list(args.include_circuit_breaker)
     results = []
 
-    for runbook_id in PRIMARY:
+    for runbook_id in runbooks:
         correlation_id = str(uuid.uuid4())
         confirmation = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
         env = {
@@ -56,10 +89,31 @@ def main() -> int:
             }
         )
         if proc.returncode != 0:
-            print(json.dumps({"batch": "failed", "results": results}, indent=2))
+            print(
+                json.dumps(
+                    {
+                        "batch": "failed",
+                        "dryRun": dry_run,
+                        "includeCircuitBreaker": args.include_circuit_breaker,
+                        "results": results,
+                    },
+                    indent=2,
+                )
+            )
             return proc.returncode
 
-    print(json.dumps({"batch": "completed", "dryRun": dry_run, "results": results}, indent=2))
+    print(
+        json.dumps(
+            {
+                "batch": "completed",
+                "dryRun": dry_run,
+                "includeCircuitBreaker": args.include_circuit_breaker,
+                "runbooksExecuted": runbooks,
+                "results": results,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
