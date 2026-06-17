@@ -210,11 +210,15 @@ namespace KoreNet.API.Services
                     uetr
                 });
 
-                // PendingIntegration: Real liquidity pull requires actual Bank of America API integration
+                // FAIL-CLOSED: no real Bank of America liquidity API is wired, so there is no
+                // confirmed BofA ack. Never report COMPLETED/Success without a real BofA API response.
+                _logger.LogError(
+                    "[BOFA-LIQUIDITY] No Bank of America liquidity API connector configured; cannot confirm pull {TransferId} (fail-closed)",
+                    transferId);
 
-                var result = new BofALiquidityPullResult
+                return new BofALiquidityPullResult
                 {
-                    Success = true,
+                    Success = false,
                     OperationKoreId = operationKoreId,
                     TransferId = transferId,
                     TransferKoreId = transferKoreId,
@@ -224,13 +228,10 @@ namespace KoreNet.API.Services
                     SourceSwiftCode = accountDetails.SwiftCode,
                     TargetVaultId = request.TargetVaultId,
                     Uetr = uetr,
-                    Status = "COMPLETED",
-                    ExecutedAt = DateTime.UtcNow
+                    Status = "FAILED",
+                    ExecutedAt = DateTime.UtcNow,
+                    Error = "Bank of America liquidity API is not configured; no confirmed BofA acknowledgment was received."
                 };
-
-                _logger.LogInformation("[BOFA-LIQUIDITY] Successfully pulled liquidity: {TransferId}", transferId);
-
-                return result;
             }
             catch (Exception ex)
             {
@@ -397,11 +398,15 @@ namespace KoreNet.API.Services
                     pacs008Path = pacs008Result.Pacs008Path
                 });
 
-                _logger.LogInformation("[BOFA-PAYMENT] Successfully submitted payment: {PaymentId}", paymentId);
+                // FAIL-CLOSED: generating the PACS.008 message is not the same as a confirmed BofA
+                // submission. With no real BofA payment API wired, never report SUBMITTED/Success.
+                _logger.LogError(
+                    "[BOFA-PAYMENT] No Bank of America payment API connector configured; PACS.008 generated but payment not submitted {PaymentId} (fail-closed)",
+                    paymentId);
 
                 return new BofAPaymentResult
                 {
-                    Success = true,
+                    Success = false,
                     OperationKoreId = operationKoreId,
                     PaymentId = paymentId,
                     MessageId = messageId,
@@ -412,8 +417,9 @@ namespace KoreNet.API.Services
                     BeneficiarySwift = accountDetails.SwiftCode,
                     BeneficiaryName = accountDetails.AccountName,
                     Pacs008Path = pacs008Result.Pacs008Path,
-                    Status = "SUBMITTED",
-                    SubmittedAt = DateTime.UtcNow
+                    Status = "FAILED",
+                    SubmittedAt = DateTime.UtcNow,
+                    Error = "Bank of America payment API is not configured; PACS.008 was generated but no confirmed BofA submission acknowledgment was received."
                 };
             }
             catch (Exception ex)
