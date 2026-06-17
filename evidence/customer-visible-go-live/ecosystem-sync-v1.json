@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase6-ecosystem-sync",
-  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
-  "timestamp": "2026-06-17T19:00:50Z",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+  "timestamp": "2026-06-17T19:19:58Z",
   "executeMode": true,
   "crmBase": "https://crm.korenet.cloud",
   "calls": [
@@ -24,9 +24,9 @@
           "could not convert string to float: '5%'",
           "could not convert string to float: '5%'"
         ],
-        "fetched": 372,
+        "fetched": 371,
         "ok": true,
-        "upserted": 365
+        "upserted": 364
       },
       "detail": null
     },
@@ -35,13 +35,13 @@
       "httpStatus": 200,
       "ok": true,
       "body": {
-        "as_at": "2026-06-17T19:00:50.228705+00:00",
+        "as_at": "2026-06-17T19:19:58.729311+00:00",
         "status": "ok",
         "synced": 115
       },
       "detail": null
     }
   ],
-  "lickSignatureHex": "306910c5b800b4ce8431a491a164c01b07cafeb9424db94b0eab0c7b11d58986",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-9cffd7440b26.json"
+  "lickSignatureHex": "e990628e71476ce1760b7f8b3c62b50ea980786bd62a231f39817ce26c274fe1",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-8d779408392a.json"
 }
