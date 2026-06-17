@@ -25,6 +25,7 @@ from app import deals as deals_feed
 from app import portal_bank
 from app import portal_operators
 from app import sentinel as sentinel_feed
+from app.settlement_reconciliation import enrich_settlement, normalize_reconciliation
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
@@ -343,17 +344,41 @@ def deal_detail_page(request: Request, deal_id: str):
                         "reference": deal_id,
                     }
                 ],
+                reconciliation={
+                    "available_m1": 0,
+                    "beneficiary_bank_credit": 0,
+                    "outstanding_balance": 0,
+                    "currency": "",
+                    "status": "UNKNOWN",
+                },
             ),
         )
+    enriched = enrich_settlement(settlement)
     return templates.TemplateResponse(
         "deal_detail.html",
         ctx(
             request,
-            settlement=settlement,
+            settlement=enriched,
             documents=deal_detail_feed.fetch_documents(settlement),
-            audit_trail=deal_detail_feed.build_audit_trail(settlement),
+            audit_trail=deal_detail_feed.build_audit_trail(
+                settlement, record_view=True
+            ),
+            reconciliation=enriched.get("reconciliation") or normalize_reconciliation(settlement),
         ),
     )
+
+
+@app.get("/api/v1/tenants/deals/feed")
+def deals_feed_json(request: Request, limit: int = 0):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    payload = deals_feed.deals_feed_payload(
+        host,
+        limit=limit if limit > 0 else None,
+        scope=scope,
+    )
+    payload["timestamp"] = datetime.now(timezone.utc).isoformat()
+    return JSONResponse(payload)
 
 
 @app.get("/api/v1/deals/documents/{doc_type}")
@@ -441,6 +466,16 @@ async def deal_redeem_m1(request: Request):
     if amount_value <= 0:
         return JSONResponse(
             {"success": False, "error": "Amount must be greater than zero"},
+            status_code=400,
+        )
+    available = deal_detail_feed.available_m1_amount(settlement)
+    if amount_value > available:
+        return JSONResponse(
+            {
+                "success": False,
+                "error": f"Amount exceeds available M1 ({available})",
+                "availableM1": available,
+            },
             status_code=400,
         )
     return JSONResponse(
