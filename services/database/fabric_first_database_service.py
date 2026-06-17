@@ -117,6 +117,10 @@ class FabricChannelManager:
                 "chaincode": "korenet-krpt",
                 "description": "KRPT trigger and automation channel",
             },
+            "oracle-channel": {
+                "chaincode": "korenet-oracle",
+                "description": "Bridge oracle attestation and proof events",
+            },
         }
 
         for channel_name, config in channel_configs.items():

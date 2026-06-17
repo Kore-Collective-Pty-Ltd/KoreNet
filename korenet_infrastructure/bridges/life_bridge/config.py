@@ -1,0 +1,235 @@
+"""L.I.F.E. Bridge configuration - asset registry, corridor policy, governance.
+
+Configuration is environment-driven and fail-closed: the sovereign supply
+``BURN_AND_MINT`` lane is OFF unless an asset is explicitly flagged AND the
+governance toggle ``LIFE_BRIDGE_ALLOW_BURN_MINT`` is the literal ``"true"``.
+
+Defaults are sourced from the canonical contract addresses exposed by
+``korenet_infrastructure.services.korechain_anchor_client.bridge_contracts``
+and ``KoreBridge.Module/appsettings.Production.json``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Dict, List, Optional, Set
+
+from .models import BridgeLane
+
+# Canonical chain IDs (KoreChain = 7777 per Scripts/deploy_ethereum_lockmint_bridge.py).
+KORECHAIN_ID = int(os.environ.get("KORECHAIN_CHAIN_ID", "7777"))
+ETHEREUM_ID = int(os.environ.get("LIFE_BRIDGE_ETHEREUM_CHAIN_ID", "1"))
+
+
+@dataclass(frozen=True)
+class AssetDefinition:
+    """A bridgeable asset and the lanes it is permitted to use."""
+
+    symbol: str
+    korechain_token: str
+    ethereum_token: str
+    decimals: int
+    lanes_allowed: Set[BridgeLane]
+    # sovereign supply-controlled assets may use BURN_AND_MINT (still governance gated)
+    burn_mint_authority: bool = False
+    enabled: bool = True
+
+
+@dataclass(frozen=True)
+class CorridorPolicy:
+    """Per-corridor governance + finality + federation policy."""
+
+    corridor: str
+    enabled: bool = True
+    paused: bool = False
+    max_amount: Decimal = Decimal(
+        "0"
+    )  # 0 == unbounded (still governance gated upstream)
+    drift_threshold_bps: int = 0  # 0 == require exact 1:1 (no drift tolerated)
+    min_finality_confirmations: int = 12
+    signer_quorum: int = 2  # M
+    signer_set_size: int = 3  # N
+    atomic_swap_supported: bool = False
+
+
+@dataclass
+class LifeBridgeConfig:
+    assets: Dict[str, AssetDefinition]
+    corridors: Dict[str, CorridorPolicy]
+    allow_burn_mint: bool
+    oracle_signer_keys: Dict[
+        str, str
+    ]  # signer_id -> hmac key (internal sovereign attestors)
+    escrow_vault: str
+    lock_mint_bridge: str
+    korechain_chain_id: int
+    ethereum_chain_id: int
+
+    def asset(self, symbol: str) -> Optional[AssetDefinition]:
+        return self.assets.get(symbol.upper())
+
+    def corridor_policy(self, corridor: str) -> Optional[CorridorPolicy]:
+        return self.corridors.get(corridor)
+
+
+def _default_assets() -> Dict[str, AssetDefinition]:
+    """KUSD/KUSDv2 are the canonical KoreChain?Ethereum corridor assets.
+
+    KUSD is sovereign supply-controlled (issuer mint/burn authority valid) so it
+    *may* use BURN_AND_MINT - but only when governance enables the toggle.
+    KUSDv2 is wrapped/vault-backed (lock-and-mint only).
+    """
+    return {
+        "KUSD": AssetDefinition(
+            symbol="KUSD",
+            korechain_token=os.environ.get(
+                "LIFE_BRIDGE_KUSD_KORECHAIN",
+                "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+            ),
+            ethereum_token=os.environ.get(
+                "LIFE_BRIDGE_KUSD_ETHEREUM",
+                "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+            ),
+            decimals=18,
+            lanes_allowed={
+                BridgeLane.LOCK_AND_MINT,
+                BridgeLane.BURN_AND_MINT,
+                BridgeLane.HTLC_ATOMIC_SWAP,
+            },
+            burn_mint_authority=True,
+            enabled=True,
+        ),
+        "KUSDV2": AssetDefinition(
+            symbol="KUSDV2",
+            korechain_token=os.environ.get(
+                "LIFE_BRIDGE_KUSDV2_KORECHAIN",
+                "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+            ),
+            ethereum_token=os.environ.get(
+                "LIFE_BRIDGE_KUSDV2_ETHEREUM",
+                "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+            ),
+            decimals=18,
+            lanes_allowed={BridgeLane.LOCK_AND_MINT, BridgeLane.HTLC_ATOMIC_SWAP},
+            burn_mint_authority=False,
+            enabled=True,
+        ),
+    }
+
+
+def _default_corridors() -> Dict[str, CorridorPolicy]:
+    return {
+        "KORECHAIN-ETHEREUM": CorridorPolicy(
+            corridor="KORECHAIN-ETHEREUM",
+            enabled=True,
+            paused=False,
+            max_amount=Decimal(os.environ.get("LIFE_BRIDGE_MAX_AMOUNT", "0")),
+            drift_threshold_bps=int(os.environ.get("LIFE_BRIDGE_DRIFT_BPS", "0")),
+            min_finality_confirmations=int(
+                os.environ.get("LIFE_BRIDGE_MIN_CONFIRMATIONS", "12")
+            ),
+            signer_quorum=int(os.environ.get("LIFE_BRIDGE_SIGNER_QUORUM", "2")),
+            signer_set_size=int(os.environ.get("LIFE_BRIDGE_SIGNER_SET_SIZE", "3")),
+            atomic_swap_supported=os.environ.get("LIFE_BRIDGE_ATOMIC_SWAP", "false")
+            .strip()
+            .lower()
+            == "true",
+        )
+    }
+
+
+def _load_oracle_signer_keys() -> Dict[str, str]:
+    """Load internal sovereign oracle attestor HMAC keys.
+
+    Source order:
+      1. ``LIFE_BRIDGE_ORACLE_SIGNERS`` JSON object {signer_id: hmac_key}.
+      2. Otherwise empty - the oracle will fail-closed (quorum can never be met),
+         which is the correct posture for an unconfigured corridor.
+    """
+    raw = os.environ.get("LIFE_BRIDGE_ORACLE_SIGNERS", "").strip()
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict):
+            return {str(k): str(v) for k, v in parsed.items() if v}
+    except (json.JSONDecodeError, TypeError):
+        pass
+    return {}
+
+
+def _maybe_load_json_overrides(cfg: LifeBridgeConfig) -> LifeBridgeConfig:
+    """Allow a JSON file (``LIFE_BRIDGE_CONFIG_FILE``) to extend the registry."""
+    path = os.environ.get("LIFE_BRIDGE_CONFIG_FILE", "").strip()
+    if not path or not os.path.isfile(path):
+        return cfg
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return cfg
+    for entry in data.get("assets", []):
+        try:
+            lanes = {BridgeLane(str(name).upper()) for name in entry.get("lanes", [])}
+        except ValueError:
+            continue
+        sym = str(entry["symbol"]).upper()
+        cfg.assets[sym] = AssetDefinition(
+            symbol=sym,
+            korechain_token=str(entry["korechainToken"]),
+            ethereum_token=str(entry["ethereumToken"]),
+            decimals=int(entry.get("decimals", 18)),
+            lanes_allowed=lanes or {BridgeLane.LOCK_AND_MINT},
+            burn_mint_authority=bool(entry.get("burnMintAuthority", False)),
+            enabled=bool(entry.get("enabled", True)),
+        )
+    for entry in data.get("corridors", []):
+        name = str(entry["corridor"])
+        cfg.corridors[name] = CorridorPolicy(
+            corridor=name,
+            enabled=bool(entry.get("enabled", True)),
+            paused=bool(entry.get("paused", False)),
+            max_amount=Decimal(str(entry.get("maxAmount", "0"))),
+            drift_threshold_bps=int(entry.get("driftThresholdBps", 0)),
+            min_finality_confirmations=int(entry.get("minFinalityConfirmations", 12)),
+            signer_quorum=int(entry.get("signerQuorum", 2)),
+            signer_set_size=int(entry.get("signerSetSize", 3)),
+            atomic_swap_supported=bool(entry.get("atomicSwapSupported", False)),
+        )
+    return cfg
+
+
+def load_config() -> LifeBridgeConfig:
+    """Build the active L.I.F.E. Bridge config from environment (fail-closed)."""
+    # Lazy import to avoid hard dependency at module import time.
+    escrow_vault = os.environ.get("KORECHAIN_ESCROW_VAULT", "")
+    lock_mint = os.environ.get("KORECHAIN_LOCK_MINT_BRIDGE", "")
+    if not escrow_vault or not lock_mint:
+        try:
+            from korenet_infrastructure.services.korechain_anchor_client import (
+                bridge_contracts,
+            )
+
+            contracts = bridge_contracts()
+            escrow_vault = escrow_vault or contracts.get("escrowVault", "")
+            lock_mint = lock_mint or contracts.get("lockMintBridge", "")
+        except Exception:  # noqa: BLE001 - config must still build
+            pass
+
+    cfg = LifeBridgeConfig(
+        assets=_default_assets(),
+        corridors=_default_corridors(),
+        allow_burn_mint=os.environ.get("LIFE_BRIDGE_ALLOW_BURN_MINT", "")
+        .strip()
+        .lower()
+        == "true",
+        oracle_signer_keys=_load_oracle_signer_keys(),
+        escrow_vault=escrow_vault,
+        lock_mint_bridge=lock_mint,
+        korechain_chain_id=KORECHAIN_ID,
+        ethereum_chain_id=ETHEREUM_ID,
+    )
+    return _maybe_load_json_overrides(cfg)
