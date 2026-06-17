@@ -905,6 +905,22 @@ class CitibankConnector(BankingRailConnector):
         """
         # FAIL-GATE: must be connected
         if not self._connected:
+            if request.uetr and request.kore_id:
+                try:
+                    from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+                        anchor_uetr_for_credentials_gap,
+                    )
+
+                    anchor_uetr_for_credentials_gap(
+                        canonical=request.uetr,
+                        transaction_id=request.kore_id,
+                        kore_id=request.kore_id,
+                        channel=self._channel,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning(
+                        "Citidirect UETR pre-anchor on NOT_CONNECTED failed: %s", exc
+                    )
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -912,7 +928,9 @@ class CitibankConnector(BankingRailConnector):
                 rail_status="NOT_CONNECTED",
                 status_message=(
                     "FAIL-GATE: CitibankConnector is not connected. "
-                    "Call connect() with valid CitiConnect credentials."
+                    "Call connect() with valid CitiConnect credentials. "
+                    "UETR preserved in KoreNet Citidirect registry — portal will "
+                    "remain blank until CITIBANK_CLIENT_ID/SECRET/API_KEY are configured."
                 ),
                 error_code="NOT_CONNECTED",
                 error_message="Citibank connector not connected — no fallback",
@@ -980,6 +998,7 @@ class CitibankConnector(BankingRailConnector):
                 observed_uetr="",
                 channel=self._channel,
                 state="PENDING_DISPATCH",
+                credentials_ready=True,
             )
         except Exception as exc:
             logger.error(
@@ -1095,6 +1114,7 @@ class CitibankConnector(BankingRailConnector):
                 observed_uetr=str(api_uetr) if api_uetr else "",
                 channel=self._channel,
                 state="DISPATCHED",
+                credentials_ready=True,
             )
         except Exception as exc:
             logger.critical(

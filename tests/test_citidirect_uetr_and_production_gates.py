@@ -38,6 +38,31 @@ def test_citidirect_uetr_anchor_and_resolve():
     assert result["canonicalUetr"] == canonical
 
 
+def test_uetr_preserved_when_credentials_missing(monkeypatch):
+    monkeypatch.delenv("CITIBANK_CLIENT_ID", raising=False)
+    monkeypatch.delenv("CITIBANK_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("CITIBANK_API_KEY", raising=False)
+    from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+        anchor_uetr_for_credentials_gap,
+        citibank_credentials_configured,
+        resolve_by_transaction,
+    )
+
+    assert citibank_credentials_configured() is False
+    canonical = str(uuid.uuid4())
+    record = anchor_uetr_for_credentials_gap(
+        canonical=canonical,
+        transaction_id="TXN-NO-CREDS",
+        kore_id="KORE-NO-CREDS",
+    )
+    assert record["state"] == "CREDENTIALS_PENDING"
+    assert record["uetrPortalVisible"] is False
+    assert record["uetrStrippedReason"] == "CITICONNECT_NOT_AUTHENTICATED"
+    resolved = resolve_by_transaction("TXN-NO-CREDS")
+    assert resolved["found"] is True
+    assert resolved["canonicalUetr"] == canonical
+
+
 def test_scaffold_persistence_requires_backend_without_dev_volatile(monkeypatch):
     monkeypatch.delenv("KORENET_DEV_VOLATILE", raising=False)
     monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
