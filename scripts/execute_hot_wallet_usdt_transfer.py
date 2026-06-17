@@ -102,9 +102,9 @@ def try_api_transfer(api_base: str, token: str, payload: dict) -> requests.Respo
         print(last_response.text)
         if last_response.ok:
             return last_response
-        if last_response.status_code not in (502, 504):
+        if last_response.status_code not in (404, 502, 504):
             return last_response
-        if "FastAPI upstream unavailable" not in last_response.text:
+        if last_response.status_code in (502, 504) and "FastAPI upstream unavailable" not in last_response.text:
             return last_response
     return last_response  # type: ignore[return-value]
 
@@ -214,10 +214,10 @@ def main() -> int:
     if response.ok:
         return 0
 
-    if response.status_code in (502, 504) or "FastAPI upstream unavailable" in response.text:
+    if response.status_code in (404, 502, 504) or "FastAPI upstream unavailable" in response.text:
         print(
-            "API gateway forwarded /api/Transfer to FastAPI upstream (unavailable). "
-            "Trying direct on-chain ERC-20 fallback..."
+            "Transfer API unavailable via gateway (status "
+            f"{response.status_code}). Trying direct on-chain ERC-20 fallback..."
         )
         return try_onchain_fallback(amount, to_address)
 
