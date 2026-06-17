@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "ff910e439f5a07fc5225f6bad4cfdeff2cd7ab9b25d0488b9a4d02c146a391f0",
+  "evidence": {
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "creditsRegistryPath": "/workspace/config/portal/beneficiary_bank_credits.json",
+    "phase": "phase3-beneficiary-bank-recon",
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "summary": {
+      "employeeCount": 232,
+      "fullBankCreditCount": 231,
+      "partialBankCreditCount": 1,
+      "runbookId": "EPR-LAST-RUN",
+      "totalAvailableM1": 145956308.65,
+      "totalSettled": 145956515.42
+    },
+    "timestamp": "2026-06-17T16:17:12Z"
+  },
+  "lick_signature_hex": "7df7f5f3bca129a5b20196288056a2ee6db75f3952a1fe66949036ed39b45124"
+}
