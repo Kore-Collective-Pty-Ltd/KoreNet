@@ -2559,6 +2559,62 @@ def create_app(
     except Exception as _suite_exc:  # noqa: BLE001
         logger.warning("Business Suite mount skipped: %s", _suite_exc)
 
+    _no_stubs = os.environ.get("NO_STUBS", "").strip().lower() in ("1", "true", "yes")
+
+    try:
+        from korenet_infrastructure.api.institution_mesh_router import router as institution_mesh_router
+
+        app.include_router(institution_mesh_router)
+        logger.info("Institution mesh router mounted at /api/v1/institution-mesh")
+    except Exception as _mesh_exc:  # noqa: BLE001
+        logger.error("Institution mesh mount failed: %s", _mesh_exc)
+        if _no_stubs:
+            raise RuntimeError("FAIL-GATE: institution mesh router required in production") from _mesh_exc
+
+    try:
+        from korenet_infrastructure.api.sovereign_mesh_router import router as sovereign_mesh_router
+
+        app.include_router(sovereign_mesh_router)
+        logger.info("Sovereign mesh router mounted (infinity/vortex/global/quantum-satellite)")
+    except Exception as _sov_mesh_exc:  # noqa: BLE001
+        logger.error("Sovereign mesh mount failed: %s", _sov_mesh_exc)
+        if _no_stubs:
+            raise RuntimeError("FAIL-GATE: sovereign mesh router required in production") from _sov_mesh_exc
+
+    try:
+        from korenet_infrastructure.api.sovereign_wiring_router import router as sovereign_wiring_router
+
+        app.include_router(sovereign_wiring_router)
+        logger.info("Sovereign wiring router mounted (topology/treasury/ledger/vault-tiers)")
+    except Exception as _sov_wire_exc:  # noqa: BLE001
+        logger.error("Sovereign wiring mount failed: %s", _sov_wire_exc)
+        if _no_stubs:
+            raise RuntimeError("FAIL-GATE: sovereign wiring router required in production") from _sov_wire_exc
+
+    try:
+        from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+            activate_eventbus_two_way_integration,
+        )
+
+        _eb_two_way = activate_eventbus_two_way_integration(
+            start_receivers=os.environ.get("KORENET_EB_TWO_WAY_RECEIVERS", "true").lower()
+            not in ("0", "false", "no")
+        )
+        if _no_stubs and not _eb_two_way.get("hub"):
+            raise RuntimeError("FAIL-GATE: EventBus two-way hub failed to initialize")
+        if _no_stubs and os.environ.get("SERVICE_BUS_CONNECTION_STRING") and not _eb_two_way.get("receivers", {}).get("started"):
+            raise RuntimeError("FAIL-GATE: EventBus two-way receivers failed to start")
+        logger.info(
+            "EventBus two-way hub active: bindings=%s receivers=%s",
+            _eb_two_way.get("hub", {}).get("total_bindings")
+            or _eb_two_way.get("hub", {}).get("bindings", {}).get("total"),
+            _eb_two_way.get("receivers"),
+        )
+    except Exception as _eb_hub_exc:  # noqa: BLE001
+        logger.error("EventBus two-way hub startup failed: %s", _eb_hub_exc)
+        if _no_stubs:
+            raise RuntimeError("FAIL-GATE: EventBus two-way hub required in production") from _eb_hub_exc
+
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
 
