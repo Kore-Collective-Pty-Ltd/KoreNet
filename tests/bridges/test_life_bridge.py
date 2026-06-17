@@ -635,6 +635,68 @@ def test_submitter_key_resolves_from_current_deployer(monkeypatch):
     assert resolve_submitter_key() == "0x" + "22" * 32
 
 
+def test_escrow_released_on_settle(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.escrow import BridgeEscrowAdapter
+
+    escrow = BridgeEscrowAdapter()
+    monkeypatch.setenv("LIFE_BRIDGE_ORACLE_SIGNERS", ORACLE_SIGNERS_JSON)
+    monkeypatch.setenv("PNR_PREFLIGHT_DISABLED", "true")
+    orch = LifeBridgeOrchestrator(
+        load_config(), chain_executor=_InProcessChainExecutor(), escrow=escrow
+    )
+    req = _req(metadata={"source_tx_hash": "0x" + "a" * 64, "lockId": 1})
+    receipt = orch.execute(req)
+    assert receipt.status == "SETTLED"
+    snap = escrow.snapshot()
+    assert snap["statuses"].get("RELEASED", 0) == 1
+
+
+def test_escrow_cancelled_on_failure(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.escrow import BridgeEscrowAdapter
+
+    escrow = BridgeEscrowAdapter()
+    monkeypatch.setenv("LIFE_BRIDGE_ORACLE_SIGNERS", ORACLE_SIGNERS_JSON)
+    monkeypatch.setenv("PNR_PREFLIGHT_DISABLED", "true")
+    monkeypatch.setenv("LIFE_BRIDGE_MIN_CONFIRMATIONS", "12")
+    orch = LifeBridgeOrchestrator(
+        load_config(),
+        chain_executor=_InProcessChainExecutor(confirmations=3),  # finality fail
+        escrow=escrow,
+    )
+    req = _req(metadata={"source_tx_hash": "0x" + "a" * 64, "lockId": 1})
+    with pytest.raises(BridgeError):
+        orch.execute(req)
+    snap = escrow.snapshot()
+    assert snap["statuses"].get("CANCELLED", 0) == 1
+    assert snap["statuses"].get("RELEASED", 0) == 0
+
+
+def test_fabric_broadcaster_wires_to_registered_manager(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge import channels
+
+    calls = []
+
+    class _Mgr:
+        def publish_service_event(self, event_type, event_data, channel):
+            calls.append((channel, event_type))
+            return "evt-1"
+
+    channels.set_fabric_channel_manager(_Mgr())
+    try:
+        pub = channels.BridgeEventPublisher(channels.build_fabric_broadcaster())
+        pub.publish(channels.SETTLEMENT_CHANNEL, "bridge.test", {"transferId": "T1"})
+        assert (channels.SETTLEMENT_CHANNEL, "bridge.test") in calls
+    finally:
+        channels.set_fabric_channel_manager(None)
+
+
+def test_vale_pairing_fail_closed_without_creds(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.vale import BridgeValeAdapter
+
+    monkeypatch.delenv("VALE_API_KEY", raising=False)
+    assert BridgeValeAdapter.from_environment() is None
+
+
 def test_quote_returns_lane_and_finality(monkeypatch):
     orch = _orch(monkeypatch)
     q = orch.quote(_req())

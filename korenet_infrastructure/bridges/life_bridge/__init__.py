@@ -21,6 +21,7 @@ endpoints are not configured, the bridge **fails closed** (rejects) - it never
 simulates success.
 """
 
+from .channels import set_fabric_channel_manager
 from .models import (
     BridgeDirection,
     BridgeError,
@@ -52,4 +53,5 @@ __all__ = [
     "ChainTx",
     "LifeBridgeOrchestrator",
     "get_orchestrator",
+    "set_fabric_channel_manager",
 ]
