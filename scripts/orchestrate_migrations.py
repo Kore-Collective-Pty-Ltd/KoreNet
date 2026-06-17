@@ -349,6 +349,10 @@ class MigrationOrchestrator:
         statuses = {r["status"] for r in run_summary["results"]}
         if "FAILED" in statuses:
             run_summary["status"] = "FAILED"
+        elif any(
+            r["status"] in ("ABORTED_NO_CONN_STRING",) for r in run_summary["results"]
+        ) and not self.dry_run:
+            run_summary["status"] = "FAILED"
         elif self.dry_run:
             run_summary["status"] = "DRY_RUN_OK"
         else:
