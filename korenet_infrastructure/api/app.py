@@ -2531,6 +2531,11 @@ def create_app(
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
+    # KoreChain<->Ethereum L.I.F.E. Bridge (JWT/LICK + PNR gated, fail-closed).
+    from korenet_infrastructure.api.life_bridge_router import life_bridge_router
+
+    app.include_router(life_bridge_router)
+
     # Read-only virtual card readiness & compliance verification (licensed issuers)
     app.include_router(
         virtual_card_readiness_router,
