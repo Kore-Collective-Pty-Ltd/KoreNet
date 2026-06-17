@@ -5,6 +5,11 @@ Covers:
   - api/settlements-dashboard   SettlementsDashboardController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -14,6 +19,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("settlements_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -29,69 +48,68 @@ async def readiness(): return {"ready": True, "service": "SettlementsDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="SettlementsDashboard", settlementsToday=0, pendingCount=0, completedCount=0, exceptionCount=0)
+    return _live("SettlementsDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="SettlementsDashboard", totalValueUSD=0, corridorsActive=0, banksSettling=0, slaBreaches=0)
+    return _live("SettlementsDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="SettlementsDashboard", throughput=0, latencyMs=0, successRate=100.0, errorRate=0.0)
+    return _live("SettlementsDashboard", "metrics")
 
 @router.get("/queue")
 async def queue():
-    return _ok(service="SettlementsDashboard", queue=[], depth=0, oldestAgeSeconds=0)
+    return _live("SettlementsDashboard", "queue")
 
 @router.get("/completed")
 async def completed():
-    return _ok(service="SettlementsDashboard", settlements=[], total=0)
+    return _live("SettlementsDashboard", "completed")
 
 @router.get("/exceptions")
 async def exceptions():
-    return _ok(service="SettlementsDashboard", exceptions=[], total=0, criticalCount=0)
+    return _live("SettlementsDashboard", "exceptions")
 
 @router.get("/corridors/summary")
 async def corridors_summary():
-    return _ok(service="SettlementsDashboard", corridors=[], totalActive=0)
+    return _live("SettlementsDashboard", "corridors/summary")
 
 @router.get("/sla/status")
 async def sla_status():
-    return _ok(service="SettlementsDashboard", slaTarget="99.9%", slaActual="100.0%", breachesActive=0)
+    return _live("SettlementsDashboard", "sla/status")
 
 @router.get("/banks/status")
 async def banks_status():
-    return _ok(service="SettlementsDashboard", banks=[], totalSettling=0)
+    return _live("SettlementsDashboard", "banks/status")
 
 @router.get("/nostro/positions")
 async def nostro_positions():
-    return _ok(service="SettlementsDashboard", positions=[], currencyCount=0)
+    return _live("SettlementsDashboard", "nostro/positions")
 
 @router.post("/exception/{ref}/resolve")
 async def exception_resolve(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, resolved=True, service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "exception/{ref}/resolve", body=body, ref=ref)
 
 @router.post("/exception/{ref}/escalate")
 async def exception_escalate(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, escalated=True, service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "exception/{ref}/escalate", body=body, ref=ref)
 
 @router.post("/settlement/retry/{ref}")
 async def settlement_retry(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, retried=True, service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "settlement/retry/{ref}", body=body, ref=ref)
 
 @router.get("/reporting/daily")
 async def reporting_daily():
-    return _ok(service="SettlementsDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               totalSettlements=0, totalValueUSD=0, successRate=100.0)
+    return _live("SettlementsDashboard", "reporting/daily")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreSettlement", "LedgerCore", "MasterVault", "Sentinel"], service="SettlementsDashboard")
+    return _live_post("SettlementsDashboard", "cross-integration/sync", body=body)
