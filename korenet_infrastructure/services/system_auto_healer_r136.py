@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemAutoHealerR136Item:
@@ -19,7 +21,7 @@ class SystemAutoHealerR136Item:
 
 class SystemAutoHealerR136:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemAutoHealerR136Item] = {}
+        self._items = ScaffoldPersistedDict('system_auto_healer_r136', SystemAutoHealerR136Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemAutoHealerR136Item:
         item = SystemAutoHealerR136Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemAutoHealerR136Item)}})
