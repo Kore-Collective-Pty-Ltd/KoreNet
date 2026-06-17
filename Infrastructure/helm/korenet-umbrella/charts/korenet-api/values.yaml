@@ -319,15 +319,15 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: AZURE_SERVICEBUS_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
