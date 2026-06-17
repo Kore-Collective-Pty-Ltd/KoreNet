@@ -107,6 +107,10 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
                 "senderBank": party["sender_bank"],
                 "receiverBank": party["receiver_bank"],
                 "beneficiaryBank": party["beneficiary_bank"],
+                "referenceLine": party["reference_line"],
+                "paymentReference": party["payment_reference"],
+                "runbookId": party["runbook_id"],
+                "transactionReference": party["transaction_id"],
             }
             _log("party_backfill_row", dryRun=dry_run, **row)
             if dry_run:
