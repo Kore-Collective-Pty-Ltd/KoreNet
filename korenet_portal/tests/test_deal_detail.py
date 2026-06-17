@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
+from app import bank_ops
 from app import deal_detail
+from app import portal_bank
 from app.deals import deals_feed_payload, load_deals
 from app.settlement_reconciliation import normalize_reconciliation
 
@@ -104,3 +108,83 @@ def test_redeem_m1_validation(app_client):
         json={"dealId": "missing-deal", "amount": 10, "toAccount": "acct"},
     )
     assert resp.status_code == 404
+
+
+def test_por_pdf_endpoint(app_client):
+    resp = app_client.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/pdf")
+    assert resp.content.startswith(b"%PDF")
+
+
+def test_settlements_stream_ndjson(app_client):
+    resp = app_client.get("/api/v1/tenants/portal/settlements/stream?limit=2")
+    assert resp.status_code == 200
+    assert "application/x-ndjson" in resp.headers.get("content-type", "")
+    lines = [line for line in resp.text.splitlines() if line.strip()]
+    assert lines
+    meta = json.loads(lines[0])
+    assert meta["type"] == "stream-meta"
+
+
+def test_bank_settlements_stream_alias(app_client):
+    resp = app_client.get("/api/v1/bank/settlements/stream?limit=1")
+    assert resp.status_code == 200
+    assert resp.text.strip()
+
+
+def test_build_por_pdf_from_sample():
+    pdf = portal_bank.build_por_pdf({"totalReservesUSD": 1000, "assets": []})
+    assert pdf.startswith(b"%PDF")
+
+
+def test_bank_ops_resend_credit_line_queued(audit_dir, monkeypatch):
+    settlement = _sample_settlement()
+    monkeypatch.setattr(bank_ops.deal_detail, "_api_roots", lambda: [])
+    result = bank_ops.resend_credit_line(settlement)
+    assert result["success"] is True
+    assert result["action"] == "resend-credit-line"
+    assert result["status"] == "QUEUED"
+    trail = deal_detail.build_audit_trail(settlement)
+    assert "CREDIT_LINE_RESEND_QUEUED" in [row["event"] for row in trail]
+
+
+def test_bank_ops_recover_uetr_requires_uetr(monkeypatch):
+    settlement = _sample_settlement()
+    settlement["uetr"] = ""
+    monkeypatch.setattr(bank_ops.deal_detail, "_api_roots", lambda: [])
+    result = bank_ops.recover_uetr(settlement)
+    assert result["success"] is False
+    assert "UETR" in result["error"]
+
+
+def test_bank_ops_recover_uetr_queued(audit_dir, monkeypatch):
+    settlement = _sample_settlement()
+    monkeypatch.setattr(bank_ops.deal_detail, "_api_roots", lambda: [])
+    result = bank_ops.recover_uetr(settlement)
+    assert result["success"] is True
+    assert result["action"] == "recover-uetr"
+    assert result["uetr"] == "UETR-TEST-001"
+
+
+def test_deal_bank_op_route(app_client, monkeypatch):
+    rows = load_deals("tenants.korenet.cloud", limit=1)
+    if not rows:
+        pytest.skip("visibility_settlements registry unavailable in test env")
+    deal_id = rows[0].deal_id
+    monkeypatch.setattr(bank_ops.deal_detail, "_api_roots", lambda: [])
+    resp = app_client.post(
+        f"/api/v1/tenants/portal/deals/{deal_id}/ops/resend-tokens"
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["success"] is True
+    assert body["action"] == "resend-tokens"
+
+
+def test_integration_pack_includes_bank_ops_and_streams():
+    pack = portal_bank.build_integration_pack("tenants.korenet.cloud")
+    assert "settlementsStream" in pack["feeds"]
+    assert "proofOfReservesPdf" in pack["feeds"]
+    assert "bankSettlementsStream" in pack["feeds"]
+    assert pack["bankOps"]["actions"]
