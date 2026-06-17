@@ -69968,6 +69968,17 @@ def _validate_fleet_governance_probe(request: Request) -> None:
         )
 
 
+def _build_fleet_governance_rows(
+    agents: List[Dict[str, Any]],
+    manifest_agents: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    from korenet_infrastructure.sovereign.fleet_governance import (
+        build_fleet_governance_rows,
+    )
+
+    return build_fleet_governance_rows(agents, manifest_agents)
+
+
 @app.get("/api/v1/fleet/health")
 async def fleet_health(request: Request):
     """Read-only fleet health endpoint used by readiness tooling."""
@@ -70000,27 +70011,7 @@ async def fleet_governance_agents(request: Request):
     _validate_fleet_governance_probe(request)
     agents = _get_fleet().list_agents() or []
     manifest = _agent_manifest_registry()
-    manifest_index = {
-        str(a.get("agentId") or ""): a for a in manifest.get("agents", []) if isinstance(a, dict)
-    }
-
-    rows = []
-    for agent in agents:
-        agent_id = str(agent.get("agentId") or agent.get("id") or "")
-        status = str(agent.get("status") or "unknown")
-        manifest_entry = manifest_index.get(agent_id, {})
-        health = manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
-        manifest_healthy = bool(health.get("healthy", False)) if isinstance(health, dict) else False
-        routable = status.lower() in {"active", "healthy", "running", "online"} and manifest_healthy
-        rows.append(
-            {
-                "agentId": agent_id,
-                "name": agent.get("name") or agent.get("agentName") or agent_id,
-                "status": status,
-                "routable": routable,
-                "manifestHealthy": manifest_healthy,
-            }
-        )
+    rows = _build_fleet_governance_rows(agents, manifest.get("agents", []))
 
     return {
         "success": True,
@@ -70104,7 +70095,9 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
-    fleet_agent = _get_fleet().get_agent(agent.get("agentId") or agent_id) or {}
+    fleet_agent = _get_fleet().get_agent(
+        agent.get("agentId") or agent_id
+    ) or _get_fleet().get_agent(agent_id) or {}
     last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
     events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {
