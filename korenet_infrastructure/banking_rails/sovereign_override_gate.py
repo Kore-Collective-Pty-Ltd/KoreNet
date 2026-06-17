@@ -20,7 +20,23 @@ def allow_sovereign_override() -> bool:
 
 
 def is_production() -> bool:
-    return os.environ.get("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+    # Fail-closed-increasing production detection. This is a Python banking-rail
+    # service, so keying solely on the .NET-style ASPNETCORE_ENVIRONMENT var risks
+    # a fail-OPEN: a prod deploy that forgets it would emit synthetic SETTLED bank
+    # journals. We therefore treat ANY recognised production signal as production
+    # (this only ever makes the rail MORE fail-closed; dev sets none of these).
+    _PROD_VALUES = {"production", "prod"}
+    for key in (
+        "ASPNETCORE_ENVIRONMENT",
+        "DOTNET_ENVIRONMENT",
+        "KORENET_ENVIRONMENT",
+        "KORENET_ENV",
+        "ENVIRONMENT",
+        "ENV",
+    ):
+        if os.environ.get(key, "").strip().lower() in _PROD_VALUES:
+            return True
+    return False
 
 
 def sovereign_override_blocked_response() -> dict:

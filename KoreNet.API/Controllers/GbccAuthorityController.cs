@@ -314,8 +314,6 @@ public class GbccAuthorityController : ControllerBase
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("uv/visibility")]
-
-        [HttpPost("uv/visibility")]
     public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "uv/visibility", request, ct);
 
@@ -336,8 +334,6 @@ public class GbccAuthorityController : ControllerBase
         /// <response code="401">Unauthorized</response>
 
         /// <response code="500">Internal Server Error</response>
-
-        [HttpPost("gfo/execute")]
 
         [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
@@ -362,8 +358,6 @@ public class GbccAuthorityController : ControllerBase
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("cross-integration/sync")]
-
-        [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
 
@@ -384,8 +378,6 @@ public class GbccAuthorityController : ControllerBase
         /// <response code="401">Unauthorized</response>
 
         /// <response code="500">Internal Server Error</response>
-
-        [HttpPost("orchestrator/execute")]
 
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
