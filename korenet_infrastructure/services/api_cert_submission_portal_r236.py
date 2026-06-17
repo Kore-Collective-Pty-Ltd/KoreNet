@@ -1,5 +1,6 @@
 """APICertSubmissionPortalR236 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APICertSubmissionPortalR236Item:
 class APICertSubmissionPortalR236:
     """Portal for submitting certification applications"""
     def __init__(self) -> None:
-        self._items: Dict[str, APICertSubmissionPortalR236Item] = {}
+        self._items = ScaffoldPersistedDict('api_cert_submission_portal_r236', APICertSubmissionPortalR236Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APICertSubmissionPortalR236Item:

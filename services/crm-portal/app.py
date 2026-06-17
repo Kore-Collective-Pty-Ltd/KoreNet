@@ -3352,6 +3352,57 @@ def list_instruments():
     return jsonify(run_async(_q()))
 
 
+def _crm_assert_identifiers_searchable(
+    instrument_id: str, isin: str, cusip: str, cins: str
+) -> Optional[str]:
+    """Fail-gate CRM instrument identifiers.
+
+    Validates ISIN/CUSIP/CINS format and — when the cross-service ledger is
+    configured — persists them as searchable. Returns a human-readable error
+    string (the caller turns it into a 400) or ``None`` on success. No silent
+    swallow: a searchability failure is returned as an error, not ignored.
+    """
+    import sys as _s
+    from pathlib import Path as _P
+
+    _repo = _P(__file__).resolve().parents[2]
+    if str(_repo) not in _s.path:
+        _s.path.insert(0, str(_repo))
+    from korenet_infrastructure.persistence.identifier_schema import (
+        isin_validation_error,
+        upsert_instrument_identifiers,
+        validate_cins_format,
+        validate_cusip_format,
+    )
+
+    errors: List[str] = []
+    if isin:
+        err = isin_validation_error(isin)
+        if err:
+            errors.append(f"ISIN: {err}")
+    if cusip and not validate_cusip_format(cusip):
+        errors.append(f"CUSIP '{cusip}' is not a valid 9-character CUSIP")
+    if cins and not validate_cins_format(cins):
+        errors.append(f"CINS '{cins}' is not a valid 9-character CINS")
+    if errors:
+        return "Identifier validation failed — " + "; ".join(errors)
+
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return None
+    if not (isin or cusip or cins):
+        return None
+
+    try:
+        upsert_instrument_identifiers(
+            {"ncd_id": instrument_id, "isin": isin, "cusip": cusip, "cins": cins},
+            service_name="crm-portal",
+            strict=True,
+        )
+    except Exception as exc:  # noqa: BLE001 - surfaced as 400, never swallowed
+        return f"Searchable-identifier persistence failed: {exc}"
+    return None
+
+
 @app.route("/api/instruments", methods=["POST"])
 def create_instrument():
     body = request.get_json(force=True) or {}
@@ -3365,14 +3416,42 @@ def create_instrument():
     except ValueError as exc:
         return _err(str(exc))
 
+    isin = (body.get("isin") or "").strip().upper()
+    cusip = (body.get("cusip") or "").strip().upper()
+    cins = (body.get("cins") or "").strip().upper()
+
+    instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
+
+    # Fail-gate identifier validity + cross-service searchability before insert.
+    id_error = _crm_assert_identifiers_searchable(instrument_id, isin, cusip, cins)
+    if id_error:
+        return _err(id_error)
+
     async def _q():
-        instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
         async with _pool.acquire() as conn:
+            # Uniqueness gate: an ISIN/CUSIP/CINS may not collide with an
+            # existing, non-cancelled instrument.
+            for col, val in (("isin", isin), ("cusip", cusip), ("cins", cins)):
+                if not val:
+                    continue
+                dup = await conn.fetchval(
+                    f"SELECT 1 FROM crm_instruments "
+                    f"WHERE upper({col}) = $1 AND COALESCE(status,'') <> 'CANCELLED' "
+                    f"LIMIT 1",
+                    val,
+                )
+                if dup:
+                    return {
+                        "__id_conflict__": (
+                            f"{col.upper()} {val} is already registered to another "
+                            "instrument and cannot be reused"
+                        )
+                    }
             row = await conn.fetchrow(
                 """INSERT INTO crm_instruments
                    (instrument_id, name, instrument_type, issuer_entity_id, beneficiary_id,
-                    currency, face_value, maturity_date, isin, status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *""",
+                    currency, face_value, maturity_date, isin, cusip, cins, status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *""",
                 instrument_id,
                 name,
                 instrument_type,
@@ -3385,12 +3464,17 @@ def create_instrument():
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
                 maturity_date,
-                body.get("isin"),
+                isin or None,
+                cusip or None,
+                cins or None,
                 body.get("status", "ACTIVE"),
             )
         return _serialize_row(row)
 
-    return jsonify(run_async(_q())), 201
+    result = run_async(_q())
+    if isinstance(result, dict) and result.get("__id_conflict__"):
+        return _err(result["__id_conflict__"])
+    return jsonify(result), 201
 
 
 @app.route("/api/instruments/<instrument_id>/cancel", methods=["POST"])

@@ -3,6 +3,7 @@ United Bank for Africa — Africa Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 import datetime
 from datetime import timezone

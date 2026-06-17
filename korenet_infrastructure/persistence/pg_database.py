@@ -74,6 +74,21 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
     return params
 
 
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+
+
+def _volatile_store_allowed() -> bool:
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
+    if _is_production():
+        return False
+    return not bool(PG_CONNECTION_STRING)
+
+
 def _pg_available() -> bool:
     """Check if psycopg2 is available."""
     try:
@@ -184,6 +199,12 @@ class KoreNetPGDatabase:
                 self._database or "default",
             )
         else:
+            if _is_production() and not _volatile_store_allowed():
+                raise RuntimeError(
+                    "KoreNetPGDatabase: production requires KORENET_PG_CONNECTION_STRING "
+                    "(volatile in-memory store is dev-only). Set KORENET_DEV_VOLATILE=1 "
+                    "only for explicit local development."
+                )
             logger.info(
                 "KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)",
             )

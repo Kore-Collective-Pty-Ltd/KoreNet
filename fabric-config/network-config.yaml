@@ -159,6 +159,24 @@ channels:
         ledgerQuery: true
         eventSource: true
 
+  # Bridge oracle attestation / proof channel
+  oracle-channel:
+    description: "Dedicated channel for bridge oracle attestations and settlement proofs"
+    orderers:
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
+    peers:
+      peer0.korenet.cloud:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer1.korenet.cloud:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+
 # Organization definitions
 organizations:
   KoreNetOrg:

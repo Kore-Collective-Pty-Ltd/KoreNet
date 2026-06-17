@@ -760,6 +760,8 @@ def execute_runbook(
     pnr_base = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 
     EVIDENCE.mkdir(parents=True, exist_ok=True)
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
     hmac_key = _resolve_lick_key()
 
     pnr = {"skipped": skip_pnr, "allowed": True}

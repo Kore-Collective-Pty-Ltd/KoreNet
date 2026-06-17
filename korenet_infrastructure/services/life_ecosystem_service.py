@@ -1,6 +1,7 @@
 """LIFE ladder ecosystem integration - Liquidity, Identity, Finality, Evidence."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import os

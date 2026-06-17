@@ -1,5 +1,6 @@
 """PaymentPrimeClearingChannel - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentPrimeClearingChannelItem:
 class PaymentPrimeClearingChannel:
     """Prime clearing channel with priority processing and SLA"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentPrimeClearingChannelItem] = {}
+        self._items = ScaffoldPersistedDict('payment_prime_clearing_channel', PaymentPrimeClearingChannelItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentPrimeClearingChannelItem:
