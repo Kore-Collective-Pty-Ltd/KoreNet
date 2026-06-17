@@ -53,7 +53,7 @@
         "findings": [],
         "metrics": {
           "governance_http_code": 200,
-          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"causationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.k",
+          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"causationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-d6980708-9cf4-44fd-ba52-d8673b2723ec\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.k",
           "governance_success": true,
           "governance_fail_closed": false,
           "governance_overall_status": "HEALTHY",
