@@ -1144,6 +1144,12 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrc
     KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemBpmWorkflowAdapter,
     KoreNet.API.Services.Ecosystem.EcosystemBpmWorkflowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IInstitutionRegistryService,
+    KoreNet.API.Services.Institution.InstitutionRegistryService>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IInstitutionCommsBridge,
+    KoreNet.API.Services.Institution.InstitutionCommsBridge>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IBpmSovereignOrchestrator,
+    KoreNet.API.Services.Institution.BpmSovereignOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemWorkflowPhaseHandler,
     KoreNet.API.Services.Ecosystem.EcosystemWorkflowPhaseHandler>();
 
