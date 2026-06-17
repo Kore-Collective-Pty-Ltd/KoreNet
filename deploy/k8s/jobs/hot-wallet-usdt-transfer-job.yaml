@@ -48,17 +48,16 @@ spec:
                   name: korenet-secrets
                   key: INFURA_API_KEY
                   optional: true
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
             - name: ETHEREUM_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: ETHEREUM_PRIVATE_KEY
-                  optional: true
-            - name: KORENET_HOT_WALLET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_HOT_WALLET_KEY
                   optional: true
           volumeMounts:
             - name: bundle
