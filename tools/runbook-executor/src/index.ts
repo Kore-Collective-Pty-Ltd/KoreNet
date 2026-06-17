@@ -65,6 +65,16 @@ const CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID =
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
+const ULL_DEPLOY_RUNBOOK_ID = 'RB-ULL-DEPLOY-001';
+const ULL_BANKING_INTEGRATE_RUNBOOK_ID = 'RB-ULL-BANKING-INTEGRATE-001';
+const ULL_VALIDATOR_DEPLOY_RUNBOOK_ID = 'RB-ULL-VALIDATOR-DEPLOY-001';
+const ULL_CIRCUIT_BREAKER_RUNBOOK_ID = 'RB-ULL-CIRCUIT-BREAKER-001';
+const ULL_RUNBOOK_IDS = new Set([
+  ULL_DEPLOY_RUNBOOK_ID,
+  ULL_BANKING_INTEGRATE_RUNBOOK_ID,
+  ULL_VALIDATOR_DEPLOY_RUNBOOK_ID,
+  ULL_CIRCUIT_BREAKER_RUNBOOK_ID,
+]);
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -164,6 +174,37 @@ function dispatchForceLiquidityLiftQuantumSovereign(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
+
+function dispatchUllRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_ull_runbook_dispatch.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
     },
   });
 
@@ -1727,6 +1768,50 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             },
             {
+              runbookId: FORCE_LIQUIDITY_LIFT_RUNBOOK_ID,
+              title: 'Force Liquidity Lift — Quantum Sovereign',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/force_lift_liquidity_blanket_quantum_sovereign.py',
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_DEPLOY_RUNBOOK_ID,
+              title: 'ULL Deploy',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_BANKING_INTEGRATE_RUNBOOK_ID,
+              title: 'ULL Banking Integration',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_VALIDATOR_DEPLOY_RUNBOOK_ID,
+              title: 'ULL Validator Network Deploy',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_CIRCUIT_BREAKER_RUNBOOK_ID,
+              title: 'ULL Circuit Breaker',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
               runbookId: KORENET_GO_LIVE_PROD_RUNBOOK_ID,
               title: 'KoreNet Production Go-Live (KORS 16-Section Pipeline)',
               executable: true,
@@ -1992,6 +2077,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FORCE_LIQUIDITY_LIFT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script output tail in audit event/logs.`
+        );
+      }
+    } else if (ULL_RUNBOOK_IDS.has(runbookId)) {
+      const dispatched = dispatchUllRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review evidence under deployments/sovereign_evidence/ull_runbooks.`
         );
       }
     } else if (runbookId === GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID) {
