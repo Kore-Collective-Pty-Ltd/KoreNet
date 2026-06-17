@@ -67,7 +67,6 @@ def bootstrap_env() -> dict:
     """Load koreconfigsa secrets and apply operator signer defaults when unset."""
     sys.path.insert(0, str(REPO / "Scripts"))
     from load_pnr_env_from_koreconfigsa import load_pnr_env_from_koreconfigsa  # noqa: WPS433
-    from sovereign_stack_protocols import sovereign_stack_parameters  # noqa: WPS433
 
     status = load_pnr_env_from_koreconfigsa()
     status["azureCredentialDetected"] = bool(
