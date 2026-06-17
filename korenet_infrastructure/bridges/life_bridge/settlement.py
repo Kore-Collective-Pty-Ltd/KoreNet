@@ -55,12 +55,14 @@ class SixLayerSettlement:
         oracle: BridgeOracle,
         publisher: BridgeEventPublisher,
         executor: ChainExecutor,
+        htlc_executor: object = None,
     ) -> None:
         self._config = config
         self._ledger = ledger
         self._oracle = oracle
         self._publisher = publisher
         self._executor = executor
+        self._htlc = htlc_executor
 
     @staticmethod
     def _gate(result: SettlementLayerResult) -> None:
@@ -230,26 +232,70 @@ class SixLayerSettlement:
                 )
             )
 
-            # ---- Layer 4: Payment Execution (lock + mint/release + verify) -
+            # ---- Layer 4: Payment Execution (lane-specific, fail-closed) ----
             self._gate(layer_results[-1])
             amount_wei = to_wei(request.amount, asset.decimals)
-            source_token = (
-                asset.korechain_token
-                if request.direction == BridgeDirection.KORECHAIN_TO_ETHEREUM
-                else asset.ethereum_token
-            )
-            source_tx = self._executor.lock_source(
-                request, amount_wei=amount_wei, token=source_token
-            )
-            chain_txs.append(source_tx)
-            dest_tx = self._executor.execute_destination(
-                request, amount_wei=amount_wei, source_tx=source_tx
-            )
-            chain_txs.append(dest_tx)
 
-            confirmations = self._executor.confirmations(dest_tx)
-            dest_amount_wei = int(dest_tx.evidence.get("amountWei", amount_wei))
-            drift_bps = compute_drift_bps(Decimal(amount_wei), Decimal(dest_amount_wei))
+            if lane == BridgeLane.HTLC_ATOMIC_SWAP:
+                # Real HTLC atomic swap via the KoreChain /atomicswap contract.
+                if self._htlc is None:
+                    raise BridgeError(
+                        BridgeErrorCode.CHAIN_UNCONFIGURED,
+                        "HTLC atomic-swap execution path is not provisioned "
+                        "(set KORECHAIN_ATOMICSWAP_URL / KORECHAIN_ENDPOINT); "
+                        "refusing to fall back to lock-and-mint.",
+                        http_status=503,
+                        context={"lane": lane.value, "transferId": request.transfer_id},
+                    )
+                swap_tx = self._htlc.htlc_swap(
+                    request, amount_wei=amount_wei, asset_symbol=asset.symbol
+                )
+                chain_txs.append(swap_tx)
+                confirmations = self._htlc.confirmations(swap_tx)
+                # HTLC atomicity is structural (hashlock all-or-nothing), so the
+                # 1:1 drift check does not apply; finality + oracle quorum gate.
+                drift_bps = 0
+                exec_evidence = {
+                    "swapTx": swap_tx.to_dict(),
+                    "confirmations": confirmations,
+                }
+                anchor_evidence = {
+                    "swapTxHash": swap_tx.tx_hash,
+                    "swapId": swap_tx.evidence.get("swapId"),
+                    "oracleProof": None,
+                }
+                reorg = bool(swap_tx.evidence.get("reorg", False))
+            else:
+                source_token = (
+                    asset.korechain_token
+                    if request.direction == BridgeDirection.KORECHAIN_TO_ETHEREUM
+                    else asset.ethereum_token
+                )
+                source_tx = self._executor.lock_source(
+                    request, amount_wei=amount_wei, token=source_token
+                )
+                chain_txs.append(source_tx)
+                dest_tx = self._executor.execute_destination(
+                    request, amount_wei=amount_wei, source_tx=source_tx
+                )
+                chain_txs.append(dest_tx)
+                confirmations = self._executor.confirmations(dest_tx)
+                dest_amount_wei = int(dest_tx.evidence.get("amountWei", amount_wei))
+                drift_bps = compute_drift_bps(
+                    Decimal(amount_wei), Decimal(dest_amount_wei)
+                )
+                exec_evidence = {
+                    "sourceTx": source_tx.to_dict(),
+                    "destTx": dest_tx.to_dict(),
+                    "driftBps": drift_bps,
+                    "confirmations": confirmations,
+                }
+                anchor_evidence = {
+                    "sourceTxHash": source_tx.tx_hash,
+                    "destTxHash": dest_tx.tx_hash,
+                }
+                reorg = bool(dest_tx.evidence.get("reorg", False))
+
             oracle_proof = self._oracle.verify(
                 expected_value_hash=value_hash,
                 attestations=attestations,
@@ -257,31 +303,21 @@ class SixLayerSettlement:
                 min_finality_confirmations=corridor.min_finality_confirmations,
                 drift_bps=drift_bps,
                 drift_threshold_bps=corridor.drift_threshold_bps,
-                reorg_detected=bool(dest_tx.evidence.get("reorg", False)),
+                reorg_detected=reorg,
             )
             eid = self._publisher.publish(
                 SETTLEMENT_CHANNEL,
                 "bridge.payment.executed",
                 {
                     "transferId": request.transfer_id,
-                    "sourceTx": source_tx.to_dict(),
-                    "destTx": dest_tx.to_dict(),
-                    "driftBps": drift_bps,
-                    "confirmations": confirmations,
+                    "lane": lane.value,
+                    **exec_evidence,
                 },
                 consistency_critical=True,
             )
             event_ids.append(eid)
-            ref = self._anchor(
-                request,
-                4,
-                "Payment Execution",
-                {
-                    "sourceTxHash": source_tx.tx_hash,
-                    "destTxHash": dest_tx.tx_hash,
-                    "oracleProof": oracle_proof.to_dict(),
-                },
-            )
+            anchor_evidence["oracleProof"] = oracle_proof.to_dict()
+            ref = self._anchor(request, 4, "Payment Execution", anchor_evidence)
             anchor_refs.append(ref)
             layer_results.append(
                 self._confirmed(
@@ -289,7 +325,8 @@ class SixLayerSettlement:
                     "Payment Execution",
                     ref,
                     {
-                        "destTxHash": dest_tx.tx_hash,
+                        "destTxHash": chain_txs[-1].tx_hash,
+                        "lane": lane.value,
                         "driftBps": drift_bps,
                     },
                 )

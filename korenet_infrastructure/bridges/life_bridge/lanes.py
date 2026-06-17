@@ -54,13 +54,13 @@ def select_lane(
         return requested
 
     # Automatic selection - safe defaults only.
+    if BridgeLane.LOCK_AND_MINT in asset.lanes_allowed:
+        return BridgeLane.LOCK_AND_MINT
     if (
         corridor.atomic_swap_supported
         and BridgeLane.HTLC_ATOMIC_SWAP in asset.lanes_allowed
     ):
         return BridgeLane.HTLC_ATOMIC_SWAP
-    if BridgeLane.LOCK_AND_MINT in asset.lanes_allowed:
-        return BridgeLane.LOCK_AND_MINT
 
     raise BridgeError(
         BridgeErrorCode.LANE_UNRESOLVABLE,

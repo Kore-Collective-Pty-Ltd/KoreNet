@@ -94,6 +94,25 @@ class LockMintChainExecutor:
             and config.ethereum_rpc
         ):
             os.environ["KORE_RELAYER_DEST_RPC"] = config.ethereum_rpc
+
+        # Source the relayer submitter key from the current deployer (which the
+        # deploy script grants RELAYER_ROLE) when no explicit submitter key is
+        # set. Avoids minting a separate submitter EOA.
+        if not os.environ.get("KORE_RELAYER_SUBMITTER_KEY", "").strip():
+            from .config import resolve_submitter_key
+
+            deployer_key = resolve_submitter_key()
+            if deployer_key:
+                os.environ["KORE_RELAYER_SUBMITTER_KEY"] = deployer_key
+
+        # Reuse the KoreBTC federation signer keys (same secp256k1 set) when no
+        # explicit relayer federation keys are configured.
+        if not os.environ.get("KORE_RELAYER_FEDERATION_KEYS", "").strip():
+            from .config import resolve_federation_keys
+
+            fed_keys = resolve_federation_keys()
+            if fed_keys:
+                os.environ["KORE_RELAYER_FEDERATION_KEYS"] = fed_keys
         try:
             relayer = LockMintRelayer.from_environment()
         except RelayerError as exc:
