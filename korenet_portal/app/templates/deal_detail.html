@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Deal Detail — KoreNet Tenant Portal{% endblock %}
+{% block title %}Deal Detail - KoreNet Tenant Portal{% endblock %}
 {% block content %}
 <style>
   .deal-hero { background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: var(--cream); border: 1px solid var(--gold); border-radius: 8px; padding: 28px; margin-bottom: 22px; }
@@ -14,11 +14,10 @@
   .redeem-msg { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; font-size: 13px; }
   .redeem-msg.ok { display: block; background: rgba(29,106,60,0.12); color: var(--ok); border: 1px solid var(--ok); }
   .redeem-msg.err { display: block; background: rgba(139,26,26,0.10); color: var(--danger); border: 1px solid var(--danger); }
-  .deal-row-link { cursor: pointer; }
-  .deal-row-link:hover { background: rgba(201,162,39,0.08); }
+  .m1-stat { font-size: 22px; font-weight: 700; color: var(--navy); }
 </style>
 
-<p><a href="/deals" class="button alt">? Back to deals</a></p>
+<p><a href="/deals" class="button alt">&larr; Back to deals</a></p>
 
 <div class="deal-hero">
   <span class="pill ok">{{ settlement.status or 'SPENDABLE' }}</span>
@@ -33,27 +32,49 @@
     <h2>Deal Details</h2>
     <dl class="kv">
       <dt>KoreId</dt><dd>{{ settlement.koreId or settlement.reference }}</dd>
-      <dt>UETR</dt><dd>{{ settlement.uetr or '—' }}</dd>
+      <dt>UETR</dt><dd>{{ settlement.uetr or '-' }}</dd>
       <dt>Reference</dt><dd>{{ settlement.reference }}</dd>
-      <dt>Confirmation</dt><dd>{{ settlement.confirmation_code or '—' }}</dd>
-      <dt>Settled</dt><dd>{{ settlement.settlement_time or '—' }}</dd>
+      <dt>Confirmation</dt><dd>{{ settlement.confirmation_code or '-' }}</dd>
+      <dt>Settled</dt><dd>{{ settlement.settlement_time or '-' }}</dd>
       <dt>Visibility</dt><dd>{{ settlement.portalVisibility or 'FULLY_VISIBLE' }}</dd>
     </dl>
   </div>
 
   <div class="card">
+    <h2>M1 Position</h2>
+    <p style="font-size:13px;line-height:1.6;">Treasury reconciliation against beneficiary bank credit.</p>
+    <dl class="kv">
+      <dt>Available M1</dt>
+      <dd class="m1-stat">{{ "{:,.2f}".format(reconciliation.available_m1|float) }} {{ reconciliation.currency }}</dd>
+      <dt>Bank credit posted</dt><dd>{{ "{:,.2f}".format(reconciliation.beneficiary_bank_credit|float) }} {{ reconciliation.currency }}</dd>
+      <dt>Outstanding</dt><dd>{{ "{:,.2f}".format(reconciliation.outstanding_balance|float) }} {{ reconciliation.currency }}</dd>
+      <dt>Recon status</dt><dd>{{ reconciliation.status }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
     <h2>Redeem M1 for Asset</h2>
     <p style="font-size:13px;line-height:1.6;">Redeem M1 tokens against the underlying settled asset from KoreNet treasury.</p>
     <form id="redeemForm" onsubmit="return submitRedeem(event)">
       <label>M1 amount to redeem
-        <input type="number" step="0.01" min="0.01" id="m1Amount" value="{{ settlement.amount }}" required>
+        <input type="number" step="0.01" min="0.01" max="{{ reconciliation.available_m1 }}" id="m1Amount" value="{{ reconciliation.available_m1 }}" required>
       </label>
       <label>Release to account / wallet
-        <input type="text" id="toAccount" placeholder="Account number or on-chain wallet" required>
+        <input type="text" id="toAccount" placeholder="Account number or on-chain wallet" value="{{ reconciliation.beneficiary_account or '' }}" required>
       </label>
-      <button type="submit">Redeem M1 ? Asset</button>
+      <button type="submit">Redeem M1 for Asset</button>
     </form>
     <div class="redeem-msg" id="redeemMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Quick Links</h2>
+    <p style="font-size:13px;line-height:1.6;">
+      <a href="/api/v1/tenants/portal/deals/{{ settlement.koreId or settlement.reference }}/bundle" target="_blank" rel="noopener">Deal bundle JSON</a><br>
+      Documents, audit trail, and redemption endpoints are included in the bundle feed.
+    </p>
   </div>
 </div>
 
@@ -62,7 +83,7 @@
   <p style="font-size:13px;">PDFs render inline. Use JSON for machine-readable payloads.</p>
   {% for doc in documents %}
   <div class="card" style="margin-bottom:16px;padding:16px;">
-    <h3 style="margin-top:0;">{{ doc.label }} {% if doc.available %}?{% else %}(generated on request){% endif %}</h3>
+    <h3 style="margin-top:0;">{{ doc.label }} {% if doc.available %}[available]{% else %}(generated on request){% endif %}</h3>
     <iframe class="doc-pdf" src="{{ doc.pdfUrl }}" title="{{ doc.label }}"></iframe>
     <div class="doc-actions">
       <a href="{{ doc.pdfUrl }}" target="_blank" rel="noopener">Open PDF</a>
@@ -78,7 +99,7 @@
   <div class="audit-item">
     <div class="ev">{{ item.event }}</div>
     <div>{{ item.detail }}</div>
-    <div class="meta">{{ item.timestamp }} · {{ item.actor }} · {{ item.reference }}</div>
+    <div class="meta">{{ item.timestamp }} | {{ item.actor }} | {{ item.reference }}</div>
   </div>
   {% endfor %}
 </div>
@@ -89,7 +110,7 @@ async function submitRedeem(e) {
   e.preventDefault();
   const msg = document.getElementById('redeemMsg');
   msg.className = 'redeem-msg';
-  msg.textContent = 'Submitting M1 redemption…';
+  msg.textContent = 'Submitting M1 redemption...';
   msg.style.display = 'block';
   try {
     const resp = await fetch('/api/v1/deals/redeem-m1', {
@@ -104,6 +125,9 @@ async function submitRedeem(e) {
     const data = await resp.json();
     msg.className = 'redeem-msg ' + (data.success ? 'ok' : 'err');
     msg.textContent = data.message || data.error || ('Redemption ' + (data.redeemId || data.status));
+    if (data.success) {
+      setTimeout(function() { window.location.reload(); }, 1200);
+    }
   } catch (err) {
     msg.className = 'redeem-msg err';
     msg.textContent = 'Redemption request failed: ' + err;
