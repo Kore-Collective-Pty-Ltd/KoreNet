@@ -39,7 +39,7 @@ for kv_name in REDIS_CONNECTION_STRING REDIS-CONNECTION-STRING redis-connection-
 done
 
 if [ -z "${VALUE}" ]; then
-  log "MISSING Redis secret in ${VAULT}"
+  log "MISSING Redis secret in ${VAULT} (tried REDIS_CONNECTION_STRING, redis-url)"
   exit 1
 fi
 

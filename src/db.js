@@ -24,7 +24,12 @@ function buildConnection() {
 }
 
 let db;
+const isProduction = process.env.NODE_ENV === 'production' || process.env.KORENET_PRODUCTION === '1';
+
 if (process.env.NO_DB === '1') {
+	if (isProduction) {
+		throw new Error('NO_DB=1 in-memory DB shim is forbidden in production');
+	}
 	db = {
 		oneOrNone: async () => null,
 		one: async () => ({ ok: 1 }),
@@ -36,7 +41,10 @@ if (process.env.NO_DB === '1') {
 	try {
 		db = pgp(buildConnection());
 	} catch (err) {
-		console.warn('DB connection failed, using no-op fallback:', err.message);
+		if (isProduction) {
+			throw new Error(`DB connection failed in production: ${err.message}`);
+		}
+		console.warn('DB connection failed, using no-op fallback (dev only):', err.message);
 		db = {
 			oneOrNone: async () => null,
 			one: async () => ({ ok: 1 }),

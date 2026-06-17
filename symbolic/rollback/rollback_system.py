@@ -1519,15 +1519,27 @@ class SymbolicRollbackSystem:
             raise
 
     async def _get_current_component_state(self, component: str) -> Dict[str, Any]:
-        """Get current state of a component (placeholder implementation)"""
-        # This would be implemented per component type
-        # For now, return a placeholder state
-        return {
+        """Get current state of a component from registry and latest rollback point."""
+        state: Dict[str, Any] = {
             "component": component,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "state": "current",
+            "state": "captured",
             "production": True,
         }
+        if component in self.component_states:
+            state["registry"] = copy.deepcopy(self.component_states[component])
+
+        component_points = await self.list_rollback_points(component)
+        if component_points:
+            latest = component_points[0]
+            state["last_known_version"] = latest.version
+            state["last_state_hash"] = latest.state_hash
+            state["rollback_points_available"] = len(component_points)
+            state["state_data"] = copy.deepcopy(latest.state_data)
+        else:
+            state["last_known_version"] = "initial"
+            state["rollback_points_available"] = 0
+        return state
 
     async def _execute_soft_rollback(
         self, rollback_point: RollbackPoint, rollback_operation: RollbackOperation

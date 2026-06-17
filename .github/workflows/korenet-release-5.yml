@@ -1,12 +1,14 @@
 name: KoreNet Release Deploy
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'Infrastructure/helm/korenet-umbrella/**'
-      - 'korenet*/**'
-      - 'base_images.json'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main ]
+#    paths:
+#      - 'Infrastructure/helm/korenet-umbrella/**'
+#      - 'korenet*/**'
+#      - 'base_images.json'
   workflow_dispatch:
     inputs:
       tag:
@@ -36,7 +38,7 @@ env:
 
 jobs:
   plan-images:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       images: ${{ steps.collect.outputs.images }}
     steps:
@@ -61,7 +63,7 @@ jobs:
           echo "images=${NAMES_JSON}" >> "$GITHUB_OUTPUT"
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: plan-images
     strategy:
       fail-fast: false
@@ -109,7 +111,7 @@ jobs:
           fi
 
   plan-charts:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     outputs:
       charts: ${{ steps.collect.outputs.charts }}
@@ -139,7 +141,7 @@ jobs:
           cat charts.json
 
   deploy-umbrella:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     steps:
       - uses: actions/checkout@v4
@@ -190,7 +192,7 @@ jobs:
           fi
 
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-umbrella, plan-charts]
     strategy:
       fail-fast: false
@@ -242,7 +244,7 @@ jobs:
             || { echo "::warning::Module deploy failed for ${REL}"; exit 0; }
 
   post-checks:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-umbrella, deploy]
     continue-on-error: true
     steps:

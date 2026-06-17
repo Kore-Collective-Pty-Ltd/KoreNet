@@ -219,6 +219,8 @@ static async Task<bool> TryWriteRawUpstreamOpenApiJsonAsync(HttpContext context,
 static bool IsUnifiedGatewayHealthProbe(HttpContext context) =>
     KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context);
 
+// Unified-gateway health probes are exempt from ZeroTrust edge checks (see #5078).
+
 static bool ShouldProxyBankDocumentationToFastApi(PathString path)
 {
     var value = path.Value ?? string.Empty;
@@ -236,7 +238,13 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase);
+        || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
 }
 
 static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiUpstream)
@@ -901,6 +909,8 @@ if (string.IsNullOrWhiteSpace(redisCs))
 }
 
 hc.AddRedis(redisCs, name: "redis");
+builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
+    _ => StackExchange.Redis.ConnectionMultiplexer.Connect(redisCs));
 builder.Services.AddStackExchangeRedisCache(opts =>
 {
     opts.Configuration = redisCs;
@@ -1137,6 +1147,12 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.ISovereignEcosystemOrc
     KoreNet.API.Services.Ecosystem.SovereignEcosystemOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemBpmWorkflowAdapter,
     KoreNet.API.Services.Ecosystem.EcosystemBpmWorkflowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IInstitutionRegistryService,
+    KoreNet.API.Services.Institution.InstitutionRegistryService>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IInstitutionCommsBridge,
+    KoreNet.API.Services.Institution.InstitutionCommsBridge>();
+builder.Services.AddScoped<KoreNet.API.Services.Institution.IBpmSovereignOrchestrator,
+    KoreNet.API.Services.Institution.BpmSovereignOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemWorkflowPhaseHandler,
     KoreNet.API.Services.Ecosystem.EcosystemWorkflowPhaseHandler>();
 
@@ -1419,7 +1435,7 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
@@ -2938,14 +2954,12 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
-// Unified-gateway compat health probes must return HTTP 200 before ProductionOperationalGuard
-// or FastAPI upstream forwarding can intercept deploy/ingress verification routes.
-// Deploy gate: compat probes on api.korenet.cloud must stay 200 for ingress rollouts.
+// Unified-gateway compat health probes — live dependency checks before ProductionOperationalGuard.
 app.Use(async (context, next) =>
 {
     if (KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsProbe(context))
     {
-        await KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.WriteHealthyStubAsync(context);
+        await KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.WriteLiveProbeAsync(context);
         return;
     }
 
@@ -3407,6 +3421,7 @@ app.UseWhen(
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !IsUnifiedGatewayHealthProbe(context) &&
+               !KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsFastApiForwardedHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&

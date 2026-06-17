@@ -2,7 +2,7 @@
 # Merge keys into korenet-secrets without removing existing keys.
 #
 # Usage:
-#   merge-korenet-secret.sh <namespace> [--from-file KEY=PATH ...] [KEY=VALUE ...]
+#   merge-korenet-secret.sh <namespace> [--replicate-from NS] [--from-file KEY=PATH ...] [KEY=VALUE ...]
 #
 # Existing secret data is exported first; supplied keys overwrite or add entries.
 # Keys not mentioned in this invocation are preserved.
@@ -11,7 +11,7 @@ set -euo pipefail
 SECRET_NAME="${KORENET_SECRET_NAME:-korenet-secrets}"
 
 usage() {
-  echo "Usage: $0 <namespace> [--from-file KEY=PATH ...] [KEY=VALUE ...]" >&2
+  echo "Usage: $0 <namespace> [--replicate-from NS] [--from-file KEY=PATH ...] [KEY=VALUE ...]" >&2
   exit 1
 }
 
@@ -20,12 +20,14 @@ usage() {
 NAMESPACE="$1"
 shift
 
+REPLICATE_FROM=""
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "${TMP_DIR}"; }
 trap cleanup EXIT
 
-if kubectl get secret "${SECRET_NAME}" -n "${NAMESPACE}" >/dev/null 2>&1; then
-  kubectl get secret "${SECRET_NAME}" -n "${NAMESPACE}" -o json | python3 -c "
+export_existing_secret() {
+  local ns="$1"
+  kubectl get secret "${SECRET_NAME}" -n "${ns}" -o json | python3 -c "
 import base64
 import json
 import os
@@ -38,11 +40,15 @@ for key, value in (payload.get('data') or {}).items():
     with open(path, 'wb') as handle:
         handle.write(base64.b64decode(value))
 " "${TMP_DIR}"
-fi
+}
 
 FROM_FILE_MODE=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    --replicate-from)
+      REPLICATE_FROM="${2:-}"
+      shift 2
+      ;;
     --from-file)
       FROM_FILE_MODE=1
       shift
@@ -70,6 +76,12 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
+
+if [ -n "${REPLICATE_FROM}" ] && kubectl get secret "${SECRET_NAME}" -n "${REPLICATE_FROM}" >/dev/null 2>&1; then
+  export_existing_secret "${REPLICATE_FROM}"
+elif kubectl get secret "${SECRET_NAME}" -n "${NAMESPACE}" >/dev/null 2>&1; then
+  export_existing_secret "${NAMESPACE}"
+fi
 
 if [ -z "$(find "${TMP_DIR}" -mindepth 1 -print -quit 2>/dev/null)" ]; then
   echo "No secret keys to merge for ${NAMESPACE}/${SECRET_NAME}" >&2

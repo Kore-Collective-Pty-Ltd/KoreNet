@@ -3,6 +3,7 @@ Webhook Subscription Manager - Round 12 Feature 3.
 Tenant-configurable webhook subscriptions with event filtering.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import json, uuid, hashlib, hmac
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

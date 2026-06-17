@@ -1,10 +1,10 @@
 ﻿{
-    "fabric-proxy-mcp":  39180,
-    "korenet-mcp":  29492,
-    "devin-mcp":  110192,
-    "foundry-mcp":  9616,
-    "eventbus-mcp":  120792,
-    "redis-mcp":  59080,
-    "runbook-mcp":  72148,
-    "graph-mcp":  21812
+    "fabric-proxy-mcp":  91488,
+    "korenet-mcp":  120812,
+    "devin-mcp":  128404,
+    "foundry-mcp":  73056,
+    "eventbus-mcp":  76784,
+    "redis-mcp":  111772,
+    "runbook-mcp":  157588,
+    "graph-mcp":  30452
 }

@@ -1,5 +1,6 @@
 """CanadaCorridorCibcToNationalBankR306 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class CanadaCorridorCibcToNationalBankR306:
     """Payment corridor Canadian Imperial Bank of Commerce -> National Bank of Canada via Lynx RTGS"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, CanadaCorridorCibcToNationalBankR306Item] = {}
+        self._items = ScaffoldPersistedDict('payment_canada_corridor_cibc_to_national_bank_r306', CanadaCorridorCibcToNationalBankR306Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 
