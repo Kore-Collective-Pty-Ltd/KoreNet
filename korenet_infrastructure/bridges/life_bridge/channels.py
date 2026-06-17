@@ -45,6 +45,27 @@ _EVENTS_MODULE = "life-bridge-events"
 #   (event_type: str, event_data: dict, channel: str) -> awaitable[str]
 FabricBroadcaster = Callable[[str, Dict[str, Any], str], Any]
 
+# Process-wide Fabric channel manager, registered by the Fabric DB service on
+# startup. Wiring Fabric to the bridge (and escrow) means setting this so bridge
+# lifecycle + escrow events are broadcast to the canonical channels in addition
+# to the durable append-only commit.
+_FABRIC_MANAGER: Any = None
+
+
+def set_fabric_channel_manager(manager: Any) -> None:
+    """Register the running FabricChannelManager so the bridge broadcasts to it."""
+    global _FABRIC_MANAGER
+    _FABRIC_MANAGER = manager
+
+
+def build_fabric_broadcaster() -> Optional[FabricBroadcaster]:
+    """Return the registered Fabric broadcaster, or None (durable-only)."""
+    mgr = _FABRIC_MANAGER
+    if mgr is None:
+        return None
+    publish = getattr(mgr, "publish_service_event", None)
+    return publish if callable(publish) else None
+
 
 class BridgeEventPublisher:
     """Durable + (optional) Fabric channel publisher, fail-closed-aware."""
