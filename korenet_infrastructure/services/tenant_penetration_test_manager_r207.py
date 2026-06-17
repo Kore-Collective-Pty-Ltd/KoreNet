@@ -1,5 +1,6 @@
 """TenantPenetrationTestManager - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantPenetrationTestManagerItem:
 class TenantPenetrationTestManager:
     """Manages penetration testing schedules, findings, and remediation"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantPenetrationTestManagerItem] = {}
+        self._items = ScaffoldPersistedDict('tenant_penetration_test_manager_r207', TenantPenetrationTestManagerItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantPenetrationTestManagerItem:

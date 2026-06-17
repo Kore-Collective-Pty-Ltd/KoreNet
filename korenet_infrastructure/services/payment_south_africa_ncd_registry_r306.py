@@ -1,5 +1,6 @@
 """SouthAfricaNCDRegistryR306 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class SouthAfricaNCDRegistryR306:
     """NCD registry for South African Reserve Bank — $100M USD equivalent certificates"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, SouthAfricaNCDRegistryR306Item] = {}
+        self._items = ScaffoldPersistedDict('payment_south_africa_ncd_registry_r306', SouthAfricaNCDRegistryR306Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

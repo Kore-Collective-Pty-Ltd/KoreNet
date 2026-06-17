@@ -71,6 +71,8 @@ waves:
       - prefix: /api/v1/vault-ecosystem
       - prefix: /api/v1/sa-topology
       - prefix: /api/v1/certification
+      - prefix: /api/v1/health
+      - prefix: /api/health
       - prefix: /api/VaultPairing
       - prefix: /api/BankRegistration
       - prefix: /api/v1/admin/treasury
@@ -83,3 +85,24 @@ waves:
     notes: Citidirect UETR registry (local FastAPI implementation)
     fastapiPrimary:
       - prefix: /api/v1/citidirect/uetr
+
+  - id: wave-4-full-unification
+    status: deployed
+    armed: true
+    notes: >
+      FastAPI-primary for all /api/* except dotnet-sovereign control-plane paths.
+      KoreNet.API forwards via rollout middleware; YARP catch-all handles unmatched routes.
+    fastapiPrimary:
+      - prefix: /api
+    dotnetPrimary:
+      - prefix: /api/v1/pnr
+      - prefix: /api/v1/golive
+      - prefix: /api/v1/campaigns
+      - prefix: /api/banking
+      - prefix: /api/korepayx
+      - prefix: /api/v1/fx
+      - prefix: /api/v1/payments/forumpay
+      - prefix: /api/wells-fargo-ach
+      - prefix: /api/v1/fnb
+      - prefix: /api/v1/godmode
+      - prefix: /api/v1/webhooks/stripe-payment-webhook

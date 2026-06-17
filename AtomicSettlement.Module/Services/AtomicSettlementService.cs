@@ -40,7 +40,15 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/initiate", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
+        // FAIL-CLOSED: never synthesize a transaction hash. If KoreChain did not return one, the
+        // on-chain initiation cannot be confirmed.
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            _logger.LogError("AtomicSwap.Initiated for {SwapId} returned no transaction_hash from KoreChain; failing closed", swapId);
+            return new SettlementResult(false, swapId, "Failed", secretHash, null, DateTime.UtcNow,
+                "KoreChain response did not include a transaction_hash; cannot confirm on-chain atomic swap initiation.");
+        }
         var persistPayload = new { entity_type = "atomic_swap", entity_id = swapId, data = new { swap_id = swapId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, initiator_address = request.InitiatorAddress, participant_address = request.ParticipantAddress, source_amount = request.SourceAmount, source_currency = request.SourceCurrency, destination_amount = request.DestinationAmount, destination_currency = request.DestinationCurrency, secret_hash = secretHash, status = "Initiated", timelock_hours = request.TimelockHours, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O"), expires_at = DateTime.UtcNow.AddHours(request.TimelockHours).ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
         await _auditTrail.LogAsync("AtomicSwap.Initiated", new { swapId, request.SourceChain, request.DestinationChain, secretHash, txHash });
@@ -79,7 +87,15 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/initiate", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
+        // FAIL-CLOSED: never synthesize a transaction hash. If KoreChain did not return one, the
+        // on-chain settlement initiation cannot be confirmed.
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            _logger.LogError("AtomicSettlement.Initiated for {SettlementId} returned no transaction_hash from KoreChain; failing closed", settlementId);
+            return new SettlementResult(false, settlementId, "Failed", null, null, DateTime.UtcNow,
+                "KoreChain response did not include a transaction_hash; cannot confirm on-chain atomic settlement initiation.");
+        }
         var persistPayload = new
         {
             entity_type = "atomic_settlement",

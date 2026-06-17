@@ -4,6 +4,7 @@ Requires: API Key, Secret Key from Moody's Analytics
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import hmac
