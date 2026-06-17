@@ -6,6 +6,11 @@ Covers:
   (Strategic AI orchestrator — Q.U.E.S.T. + quantum finance)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +20,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("benjii_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -30,70 +49,64 @@ async def readiness(): return {"ready": True, "service": "BenjiiDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="BenjiiDashboard", benjiiState="SOVEREIGN_ACTIVE", questState="ARMED",
-               quantumState="ENTANGLED", commandCenterState="LIVE")
+    return _live("BenjiiDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="BenjiiDashboard", questPhase="ACTIVE", allocationsMade=0,
-               commandCenterOps=0, quantumOperations=0, strategicObjectivesMet=True)
+    return _live("BenjiiDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="BenjiiDashboard", questSuccessRate=100.0, allocationsApproved=0,
-               commandExecutions=0, quantumScore=100.0)
+    return _live("BenjiiDashboard", "metrics")
 
 @router.get("/quest/status")
 async def quest_status():
-    return _ok(service="BenjiiDashboard", questState="ACTIVE", phase="OPERATIONAL",
-               operatorsOnline=0, quorumMet=True, campaignStatus="GREEN")
+    return _live("BenjiiDashboard", "quest/status")
 
 @router.get("/quest/operators")
 async def quest_operators():
-    return _ok(service="BenjiiDashboard", operators=[], total=0, online=0, quorumCount=0)
+    return _live("BenjiiDashboard", "quest/operators")
 
 @router.get("/allocation/positions")
 async def allocation_positions():
-    return _ok(service="BenjiiDashboard", allocations=[], totalValueUSD=0, assets=0)
+    return _live("BenjiiDashboard", "allocation/positions")
 
 @router.get("/command-center/ops")
 async def command_center_ops():
-    return _ok(service="BenjiiDashboard", activeOperations=0, completedToday=0, pendingApproval=0)
+    return _live("BenjiiDashboard", "command-center/ops")
 
 @router.get("/quantum/architecture")
 async def quantum_architecture():
-    return _ok(service="BenjiiDashboard", quantumNodes=0, entanglementActive=True,
-               postQuantumCrypto=True, keyExchangeValid=True)
+    return _live("BenjiiDashboard", "quantum/architecture")
 
 @router.get("/blockchain/integrations")
 async def blockchain_integrations():
-    return _ok(service="BenjiiDashboard", chainsConnected=0, smartContractsActive=0, bridgesActive=0)
+    return _live("BenjiiDashboard", "blockchain/integrations")
 
 @router.get("/frontend/status")
 async def frontend_status():
-    return _ok(service="BenjiiDashboard", frontendState="LIVE", usersActive=0, pagesRendered=0)
+    return _live("BenjiiDashboard", "frontend/status")
 
 @router.post("/quest/operator-command")
 async def quest_operator_command(body: SovereignPayload):
-    return _ok(commandIssued=True, commandId="CMD-001", service="BenjiiDashboard")
+    return _live_post("BenjiiDashboard", "quest/operator-command", body=body)
 
 @router.post("/allocation/approve")
 async def allocation_approve(body: SovereignPayload):
-    return _ok(allocationApproved=True, ref="ALLOC-001", service="BenjiiDashboard")
+    return _live_post("BenjiiDashboard", "allocation/approve", body=body)
 
 @router.get("/reporting/strategic")
 async def reporting_strategic():
-    return _ok(service="BenjiiDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               questObjectivesMet=True, allocationPerformance="OPTIMAL", quantumReadiness="FULL")
+    return _live("BenjiiDashboard", "reporting/strategic")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="BenjiiDashboard")
+    return _live_post("BenjiiDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="BenjiiDashboard")
+    return _live_post("BenjiiDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["GeneralBenjii", "QUEST", "QuantumSatellite", "KoreHQ", "SuperAdmin"], service="BenjiiDashboard")
+    return _live_post("BenjiiDashboard", "cross-integration/sync", body=body)

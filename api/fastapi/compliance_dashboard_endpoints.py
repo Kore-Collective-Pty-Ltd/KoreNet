@@ -5,6 +5,11 @@ Covers:
   - api/compliance-dashboard   ComplianceDashboardController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -14,6 +19,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("compliance_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -29,73 +48,72 @@ async def readiness(): return {"ready": True, "service": "ComplianceDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="ComplianceDashboard", complianceState="COMPLIANT", openCases=0, criticalBreaches=0, amlAlertsActive=0)
+    return _live("ComplianceDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="ComplianceDashboard", transactionsScreened=0, flaggedToday=0, falsePositiveRate=0.0, breachesActive=0)
+    return _live("ComplianceDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="ComplianceDashboard", amlHitRate=0.0, kycPassRate=100.0, sanctionHits=0, policyViolations=0)
+    return _live("ComplianceDashboard", "metrics")
 
 @router.get("/cases")
 async def cases():
-    return _ok(service="ComplianceDashboard", cases=[], open=0, closed=0, escalated=0)
+    return _live("ComplianceDashboard", "cases")
 
 @router.get("/cases/{case_id}")
 async def case_detail(case_id: str):
-    return _ok(service="ComplianceDashboard", caseId=case_id, status="OPEN", priority="MEDIUM", riskScore=0)
+    return _live("ComplianceDashboard", "cases/{case_id}", case_id=case_id)
 
 @router.get("/aml/alerts")
 async def aml_alerts():
-    return _ok(service="ComplianceDashboard", alerts=[], total=0, criticalCount=0, pendingReview=0)
+    return _live("ComplianceDashboard", "aml/alerts")
 
 @router.get("/kyc/status")
 async def kyc_status():
-    return _ok(service="ComplianceDashboard", kycProvider="ACTIVE", pendingVerification=0, approvedToday=0, rejectedToday=0)
+    return _live("ComplianceDashboard", "kyc/status")
 
 @router.get("/sanctions/screening")
 async def sanctions_screening():
-    return _ok(service="ComplianceDashboard", screeningsToday=0, hitsToday=0, listVersions=[], lastUpdated=datetime.now(timezone.utc).isoformat())
+    return _live("ComplianceDashboard", "sanctions/screening")
 
 @router.get("/regulatory/filings")
 async def regulatory_filings():
-    return _ok(service="ComplianceDashboard", filings=[], pendingCount=0, overdueCount=0, submittedToday=0)
+    return _live("ComplianceDashboard", "regulatory/filings")
 
 @router.get("/audit/trail")
 async def audit_trail():
-    return _ok(service="ComplianceDashboard", entries=[], total=0)
+    return _live("ComplianceDashboard", "audit/trail")
 
 @router.get("/risk/overview")
 async def risk_overview():
-    return _ok(service="ComplianceDashboard", overallRisk="LOW", highRiskEntities=0, mediumRiskEntities=0, lowRiskEntities=0)
+    return _live("ComplianceDashboard", "risk/overview")
 
 @router.post("/case/create")
 async def case_create(body: SovereignPayload):
-    return _ok(caseCreated=True, caseId="CASE-001", service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "case/create", body=body)
 
 @router.post("/case/{case_id}/resolve")
 async def case_resolve(case_id: str, body: SovereignPayload):
-    return _ok(caseId=case_id, resolved=True, service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "case/{case_id}/resolve", body=body, case_id=case_id)
 
 @router.post("/alert/{alert_id}/clear")
 async def alert_clear(alert_id: str, body: SovereignPayload):
-    return _ok(alertId=alert_id, cleared=True, service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "alert/{alert_id}/clear", body=body, alert_id=alert_id)
 
 @router.get("/reporting/summary")
 async def reporting_summary():
-    return _ok(service="ComplianceDashboard", period="daily", date=datetime.now(timezone.utc).date().isoformat(),
-               totalScreened=0, flaggedCount=0, resolvedCount=0, openCount=0)
+    return _live("ComplianceDashboard", "reporting/summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["Sentinel", "KoreAudit", "KCSA", "RegulatoryGateway", "GBCC"], service="ComplianceDashboard")
+    return _live_post("ComplianceDashboard", "cross-integration/sync", body=body)
