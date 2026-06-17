@@ -35,9 +35,9 @@ if command -v kubelogin >/dev/null; then
 fi
 
 log "Creating script bundle configmap..."
+kubectl delete configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" --ignore-not-found
 kubectl create configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" \
-  --from-file=execute_hot_wallet_usdt_transfer.py=scripts/execute_hot_wallet_usdt_transfer.py \
-  --dry-run=client -o yaml | kubectl apply -f -
+  --from-file=execute_hot_wallet_usdt_transfer.py=scripts/execute_hot_wallet_usdt_transfer.py
 
 log "Applying job ${JOB} amount=${USDT_AMOUNT} wallet=${HOT_WALLET}..."
 kubectl delete job "${JOB}" -n "${NAMESPACE}" --ignore-not-found
