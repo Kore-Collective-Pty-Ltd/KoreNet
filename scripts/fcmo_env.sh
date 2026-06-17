@@ -6,6 +6,7 @@
 #
 # Usage:
 #   source scripts/fcmo_env.sh
+#   python Scripts/load_fcmo_env.py --load-env   # cross-platform equivalent
 #   python3 -m korenet_infrastructure.sovereign.real_rails_master_runner \
 #       --genesis-mode FULL --print-result
 #
