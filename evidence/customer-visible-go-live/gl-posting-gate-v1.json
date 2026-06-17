@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase4-gl-posting-gate",
-  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
-  "timestamp": "2026-06-17T19:00:38Z",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
+  "timestamp": "2026-06-17T19:19:27Z",
   "executeMode": true,
   "endpointProbes": [
     {
@@ -17,8 +17,8 @@
     {
       "url": "https://api.korenet.cloud/api/bank-documentation/gfo/execute",
       "reachable": true,
-      "httpStatus": 200,
-      "detail": "{\"executed\":true,\"operations\":16,\"operationList\":[\"FORCED_VISIBILITY_OVERRIDE\",\"FORCED_SETTLEMENT_PUSH\",\"FORCED_LEDGER_COMMIT\",\"FORCED_BALANCE_RECALC\",\"FORCED_FX_RATE_LOCK\",\"FORCED_COMPLIANCE_OVERRIDE"
+      "httpStatus": 401,
+      "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
     },
     {
       "url": "https://api.korenet.cloud/api/ledger-dashboard/health",
@@ -27,8 +27,8 @@
       "detail": "{\"detail\":{\"message\":\"\"}}"
     }
   ],
-  "gateOk": true,
-  "criticalGfoExecuteOk": true,
+  "gateOk": false,
+  "criticalGfoExecuteOk": false,
   "livePosts": [
     {
       "note": "GL live posting skipped - requires per-vault mapping and operator-supplied entries",
@@ -36,6 +36,6 @@
     }
   ],
   "policy": "Settlement truth must be posted to GL before customer M1 promotion",
-  "lickSignatureHex": "3b5ecb9a91931233477f23d4bfcc4e3b4599a97b4f854fe114c77b25c813f837",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\gl-posting-gate-v1-f54df5243919.json"
+  "lickSignatureHex": "b3c4a30005d3435c51e95d3a4158c43e80dd2aa75d3e3f98ef244e8ba52e0980",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\gl-posting-gate-v1-f91f706f9755.json"
 }
