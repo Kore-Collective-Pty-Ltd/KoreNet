@@ -13,7 +13,7 @@
     "SupremeSatoshi",
     "ApexSovereignQuantumGlobalAudit"
   ],
-  "executeMode": false,
+  "executeMode": true,
   "m1SupplyMode": "M1_LEDGER",
   "pnr": {
     "skipped": true,
@@ -23,13 +23,7 @@
     "ok": true,
     "armedForCutover": true
   },
-  "fcmo": {
-    "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\fcmo-orchestration-v1.json",
-    "envReady": false,
-    "loadedVarCount": 0,
-    "mode": "dry_run_attestation",
-    "overallStatus": null
-  },
+  "fcmo": null,
   "sovereign": {
     "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\sovereign-stack-attestation-v1.json",
     "protocolMap": {
@@ -73,8 +67,8 @@
       {
         "url": "https://api.korenet.cloud/api/bank-documentation/gfo/execute",
         "reachable": true,
-        "httpStatus": 200,
-        "detail": "{\"executed\":true,\"operations\":16,\"operationList\":[\"FORCED_VISIBILITY_OVERRIDE\",\"FORCED_SETTLEMENT_PUSH\",\"FORCED_LEDGER_COMMIT\",\"FORCED_BALANCE_RECALC\",\"FORCED_FX_RATE_LOCK\",\"FORCED_COMPLIANCE_OVERRIDE"
+        "httpStatus": 401,
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
       },
       {
         "url": "https://api.korenet.cloud/api/ledger-dashboard/health",
@@ -83,11 +77,11 @@
         "detail": "{\"detail\":{\"message\":\"\"}}"
       }
     ],
-    "gateOk": true
+    "gateOk": false
   },
   "customerLayer": {
     "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\customer-layer-promotion-v1.json",
-    "mode": "dry_run_attestation",
+    "mode": "live",
     "registryUpdate": {
       "updated": true,
       "customerIdEnriched": 0,
@@ -95,13 +89,149 @@
         "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
         "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\visibility_settlements.json"
       ]
-    }
+    },
+    "apiCalls": [
+      {
+        "step": "omega777_eternal_package",
+        "endpoint": "/api/bank-documentation/omega777/eternal-package",
+        "url": "https://api.korenet.cloud/api/bank-documentation/omega777/eternal-package",
+        "httpStatus": 401,
+        "ok": false,
+        "legacyOptional": false,
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
+      },
+      {
+        "step": "uv_visibility_lift",
+        "endpoint": "/api/bank-documentation/uv/visibility",
+        "url": "https://api.korenet.cloud/api/bank-documentation/uv/visibility",
+        "httpStatus": 401,
+        "ok": false,
+        "legacyOptional": false,
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
+      },
+      {
+        "step": "omega777_eternal_alias",
+        "endpoint": "/api/bank-documentation/omega777-eternal",
+        "url": "https://api.korenet.cloud/api/bank-documentation/omega777-eternal",
+        "httpStatus": 401,
+        "ok": false,
+        "legacyOptional": false,
+        "body": {
+          "detail": "LICK HMAC signature validation failed"
+        },
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
+      },
+      {
+        "step": "global_lift_blanket_legacy",
+        "endpoint": "/api/v1/visibility/global-lift-blanket",
+        "url": "https://api.korenet.cloud/api/v1/visibility/global-lift-blanket",
+        "httpStatus": 404,
+        "ok": true,
+        "legacyOptional": true,
+        "body": {
+          "detail": "Not Found"
+        },
+        "detail": null
+      },
+      {
+        "step": "promote_portal_legacy",
+        "endpoint": "/api/v1/visibility/promote-portal",
+        "url": "https://api.korenet.cloud/api/v1/visibility/promote-portal",
+        "httpStatus": 404,
+        "ok": true,
+        "legacyOptional": true,
+        "body": {
+          "detail": "Not Found"
+        },
+        "detail": null
+      },
+      {
+        "endpoint": "/api/v1/client-apps/update",
+        "employeeId": "EMP-001",
+        "httpStatus": 404,
+        "ok": false,
+        "detail": "{\"detail\":\"Not Found\"}"
+      },
+      {
+        "endpoint": "/api/v1/client-apps/update",
+        "employeeId": "EMP-002",
+        "httpStatus": 404,
+        "ok": false,
+        "detail": "{\"detail\":\"Not Found\"}"
+      },
+      {
+        "endpoint": "/api/v1/client-apps/update",
+        "employeeId": "EMP-003",
+        "httpStatus": 404,
+        "ok": false,
+        "detail": "{\"detail\":\"Not Found\"}"
+      },
+      {
+        "endpoint": "/api/v1/client-apps/update",
+        "employeeId": "EMP-004",
+        "httpStatus": 404,
+        "ok": false,
+        "detail": "{\"detail\":\"Not Found\"}"
+      },
+      {
+        "endpoint": "/api/v1/client-apps/update",
+        "employeeId": "EMP-005",
+        "httpStatus": 404,
+        "ok": false,
+        "detail": "{\"detail\":\"Not Found\"}"
+      }
+    ],
+    "clientAppPostAttempts": 232
   },
-  "configMapRefresh": null,
+  "configMapRefresh": {
+    "ok": true,
+    "deleteExitCode": 0,
+    "createExitCode": 0,
+    "stderr": ""
+  },
   "ecosystemSync": {
     "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1.json",
-    "mode": "dry_run_attestation",
-    "calls": []
+    "mode": "live",
+    "calls": [
+      {
+        "endpoint": "/api/sync/ncd-instruments",
+        "httpStatus": 200,
+        "ok": true,
+        "body": {
+          "error_count": 7,
+          "errors": [
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'",
+            "could not convert string to float: '5%'"
+          ],
+          "fetched": 371,
+          "ok": true,
+          "upserted": 364
+        },
+        "detail": null
+      },
+      {
+        "endpoint": "/api/users/sync-m365",
+        "httpStatus": 200,
+        "ok": true,
+        "body": {
+          "as_at": "2026-06-17T21:05:12.072041+00:00",
+          "status": "ok",
+          "synced": 115
+        },
+        "detail": null
+      }
+    ]
   },
   "m1TokenPolicy": {
     "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\m1-token-policy-v1.json",
@@ -3921,6 +4051,6 @@
       }
     }
   },
-  "timestamp": "2026-06-17T19:50:25Z",
+  "timestamp": "2026-06-17T21:05:12Z",
   "status": "COMPLETED"
 }
