@@ -617,8 +617,8 @@ def _customer_layer_promotion(
     if post_client_apps and promote_payroll:
         for row in recon_summary.get("rows") or []:
             emp = str(row.get("employeeId") or "")
-            acct = str(row.get("beneficiaryAccount") or "")
-            if not emp or not acct:
+            acct = str(row.get("beneficiaryAccount") or "").strip() or emp
+            if not emp:
                 continue
             body = {
                 "transactionKoreId": row.get("koreId") or f"EPR-{emp}",
