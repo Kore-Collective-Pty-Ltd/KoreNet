@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase4-gl-posting-gate",
-  "correlationId": "SOV-CUTOVER-401-FIX",
-  "timestamp": "2026-06-17T17:55:00Z",
+  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-20260617210009",
+  "timestamp": "2026-06-17T19:00:38Z",
   "executeMode": true,
   "endpointProbes": [
     {
@@ -27,6 +27,8 @@
       "detail": "{\"detail\":{\"message\":\"\"}}"
     }
   ],
+  "gateOk": true,
+  "criticalGfoExecuteOk": true,
   "livePosts": [
     {
       "note": "GL live posting skipped - requires per-vault mapping and operator-supplied entries",
@@ -34,6 +36,6 @@
     }
   ],
   "policy": "Settlement truth must be posted to GL before customer M1 promotion",
-  "lickSignatureHex": "3d52efe2a5dc8c0b89c7f6c8901bed1c7359e8aea252bf299f02c9da7c4b03f8",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\gl-posting-gate-v1-46ce7e9e1244.json"
+  "lickSignatureHex": "3b5ecb9a91931233477f23d4bfcc4e3b4599a97b4f854fe114c77b25c813f837",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\gl-posting-gate-v1-f54df5243919.json"
 }
