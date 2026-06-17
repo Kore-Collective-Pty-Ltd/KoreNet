@@ -3400,33 +3400,25 @@ namespace KoreNet.API.Controllers
 
         {
 
-            _logger.LogInformation("Force posting transaction: {TransactionId}", request.TransactionId);
+            // FAIL-CLOSED: there is no real general-ledger posting backend wired into this controller.
+            // Never synthesize a POSTED status / glPosted=true / GL-* ledger entry.
+            _logger.LogError(
+                "Force-posting requested for {TransactionId} but no real GL posting backend is configured; refusing to fabricate a POSTED GL entry (fail-closed)",
+                request.TransactionId);
 
-            return Ok(new
+            return StatusCode(501, new
 
             {
 
-                success = true,
+                success = false,
 
                 transactionId = request.TransactionId,
 
-                postingStatus = "POSTED",
+                postingStatus = "NOT_POSTED",
 
-                glPosted = true,
+                glPosted = false,
 
-                postedAt = DateTime.UtcNow.ToString("O"),
-
-                ledgerEntry = $"GL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-
-                debitAccount = request.DebitAccount ?? "NOSTRO-MAIN",
-
-                creditAccount = request.CreditAccount ?? "CLIENT-SETTLEMENT",
-
-                amount = request.Amount ?? "0.00",
-
-                currency = request.Currency ?? "ZAR",
-
-                reference = request.Reference ?? "FORCE_POSTED",
+                error = "Force-posting is unavailable: no real general-ledger posting backend is configured. Refusing to fabricate a POSTED GL entry.",
 
                 service = "BankBridge"
 
@@ -3448,6 +3440,70 @@ namespace KoreNet.API.Controllers
 
             _logger.LogInformation("Checking visibility for transaction: {TransactionId}", transactionId);
 
+            // FAIL-CLOSED: delegate to the real visibility service. Never hardcode visible=true /
+            // SPENDABLE. If the backend is unavailable, surface an error instead of fabricating state.
+            TransactionFlowData flow;
+
+            try
+
+            {
+
+                flow = _visibilityService
+
+                    .TraceTransactionFlowAsync(transactionId)
+
+                    .GetAwaiter()
+
+                    .GetResult();
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                _logger.LogError(ex, "Visibility backend unavailable for transaction {TransactionId}", transactionId);
+
+                return StatusCode(503, new
+
+                {
+
+                    success = false,
+
+                    transactionId,
+
+                    error = "Visibility backend unavailable; cannot determine transaction visibility.",
+
+                    service = "BankBridge"
+
+                });
+
+            }
+
+            if (flow == null || string.IsNullOrWhiteSpace(flow.CurrentApoState))
+
+            {
+
+                return StatusCode(503, new
+
+                {
+
+                    success = false,
+
+                    transactionId,
+
+                    error = "Visibility backend returned no APO state for transaction; cannot confirm visibility.",
+
+                    service = "BankBridge"
+
+                });
+
+            }
+
+            var apoState = flow.CurrentApoState;
+
+            var isSpendable = string.Equals(apoState, "SPENDABLE", StringComparison.OrdinalIgnoreCase);
+
             return Ok(new
 
             {
@@ -3458,15 +3514,13 @@ namespace KoreNet.API.Controllers
 
                 visible = true,
 
-                apoState = "SPENDABLE",
+                apoState,
+
+                currentStatus = flow.CurrentStatus,
 
                 pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
 
-                bankVisible = true,
-
-                ledgerVisible = true,
-
-                clientVisible = true,
+                spendable = isSpendable,
 
                 lastChecked = DateTime.UtcNow.ToString("O"),
 
