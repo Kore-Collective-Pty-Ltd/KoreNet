@@ -97,3 +97,52 @@ def test_citidirect_endpoints_module_loads():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.router is not None
+
+
+def test_scaffold_store_mirrors_uetr_to_redis(monkeypatch):
+    from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
+
+    captured: dict[str, dict] = {}
+
+    class _FakeMirror:
+        def set_record(self, service_name: str, item_id: str, payload: dict, **kwargs) -> bool:
+            captured[f"{service_name}:{item_id}"] = payload
+            return True
+
+        def get_record(self, service_name: str, item_id: str):
+            return captured.get(f"{service_name}:{item_id}")
+
+        def delete_record(self, service_name: str, item_id: str) -> bool:
+            captured.pop(f"{service_name}:{item_id}", None)
+            return True
+
+        def list_records(self, service_name: str):
+            prefix = f"{service_name}:"
+            return [v for k, v in captured.items() if k.startswith(prefix)]
+
+    monkeypatch.setattr(
+        "korenet_infrastructure.services.scaffold_persistence.ScaffoldStore._mirror_redis",
+        lambda self: _FakeMirror(),
+    )
+
+    store = ScaffoldStore("citidirect_uetr_registry")
+    canonical = str(uuid.uuid4())
+    payload = {
+        "canonicalUetr": canonical,
+        "transactionId": "TXN-REDIS-1",
+        "state": "CREDENTIALS_PENDING",
+    }
+    store.upsert(canonical, payload)
+    assert captured[f"citidirect_uetr_registry:{canonical}"]["transactionId"] == "TXN-REDIS-1"
+
+    monkeypatch.setattr(
+        store,
+        "_db",
+        lambda: type("DB", (), {"is_pg": False})(),
+    )
+    monkeypatch.setattr(store, "_file_get", lambda item_id: payload if item_id == canonical else None)
+    monkeypatch.setattr(store, "_mirror_redis_get", lambda item_id: captured.get(f"citidirect_uetr_registry:{item_id}"))
+
+    resolved = store.get(canonical)
+    assert resolved is not None
+    assert resolved["canonicalUetr"] == canonical

@@ -111,6 +111,18 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
           value: "true"
         - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
