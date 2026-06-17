@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -195,6 +196,31 @@ ALL_INTEGRATION_TOPICS = [
     "grpc-events",
     "operations-events",
     "korenet-ops-events",
+    "royal-vault-events",
+    "corporate-vault-events",
+    "sovereign-vault-events",
+    "korenet-infrastructure-events",
+    "royal.treasury.settled",
+    "ull-events",
+    "omega777-mesh-events",
+    "quest-decision-log",
+    "ledger-events",
+    "middleware-events",
+    "payshap-events",
+    "pasa-events",
+    "payment-finality",
+    "ncd-events",
+    "uetr-events",
+    "fcmo-events",
+    "gfo-events",
+    "korenet-github-events",
+    "korenet-graph-events",
+    "sentinel-events",
+    "sovereign.block07.complete",
+    "sovereign.genesis.complete",
+    "sovereign.goLive.armed",
+    "sovereign.goLive.sealed",
+    "sovereign.operation.executed",
 ]
 
 
@@ -1686,3 +1712,66 @@ class EventBusTwoWayIntegrationHub:
 
     def get_bindings_by_topic(self, topic: str) -> List[Dict[str, Any]]:
         return [b.to_dict() for b in self.bindings.values() if b.topic == topic]
+
+
+_HUB_SINGLETON: Optional[EventBusTwoWayIntegrationHub] = None
+_HUB_RECEIVERS_STARTED = False
+
+
+def get_eventbus_two_way_hub() -> EventBusTwoWayIntegrationHub:
+    """Return the process-wide two-way EventBus integration hub."""
+    global _HUB_SINGLETON
+    if _HUB_SINGLETON is None:
+        _HUB_SINGLETON = EventBusTwoWayIntegrationHub()
+    return _HUB_SINGLETON
+
+
+def activate_eventbus_two_way_integration(*, start_receivers: bool = True) -> Dict[str, Any]:
+    """Initialize hub bindings and optionally start Service Bus inbound receivers."""
+    global _HUB_RECEIVERS_STARTED
+    hub = get_eventbus_two_way_hub()
+    init_result = hub.initialize() if not hub.initialized else hub.get_dashboard()
+
+    receiver_result: Dict[str, Any] = {"started": False, "topics": 0}
+    disable = os.environ.get("KORENET_DISABLE_EB_TWO_WAY_RECEIVERS", "").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+    if start_receivers and not disable and not _HUB_RECEIVERS_STARTED:
+        try:
+            from korenet_infrastructure.middleware.event_bus_connector import EventBusConnector
+
+            connector = EventBusConnector()
+            subscribed: List[str] = []
+            subscription = os.environ.get(
+                "KORENET_EB_TWO_WAY_SUBSCRIPTION", "two-way-hub"
+            )
+            for topic in sorted(hub._inbound_handlers.keys()):
+                def _make_handler(topic_name: str):
+                    def _handler(payload: Dict[str, Any]) -> None:
+                        body = dict(payload or {})
+                        body.setdefault("_topic", topic_name)
+                        hub.dispatch_inbound(topic_name, body)
+
+                    return _handler
+
+                if connector.subscribe(topic, subscription, _make_handler(topic)):
+                    subscribed.append(topic)
+            _HUB_RECEIVERS_STARTED = True
+            receiver_result = {
+                "started": True,
+                "topics": len(subscribed),
+                "subscription": subscription,
+            }
+        except Exception as exc:
+            logger.error("EventBus two-way receiver startup failed: %s", exc)
+            receiver_result = {"started": False, "error": str(exc)[:200]}
+    elif _HUB_RECEIVERS_STARTED:
+        receiver_result = {"started": True, "topics": len(hub._inbound_handlers), "already_running": True}
+
+    return {
+        "noStubs": True,
+        "hub": init_result,
+        "receivers": receiver_result,
+    }
