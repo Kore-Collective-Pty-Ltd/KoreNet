@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO / "Scripts"))
 
 from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import API_V1, KoreNetClient  # noqa: E402
 from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
+from gfo36_transaction_parties import party_fields, transaction_data_payload  # noqa: E402
 from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
@@ -91,6 +92,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     )
 
     key = payment["key"]
+    party = party_fields(key)
     service = SERVICE_BY_KEY.get(key, "gfo36-sovereign-stack")
     db = sync_ledger_database_name()
     conn = psycopg2_connect(conn_str, database=db)
@@ -106,15 +108,21 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
         INSERT INTO transactions (
             kore_id, uetr, status, core_status, kore_status,
             sender_bic, receiver_bic, amount, currency, payment_type,
+            beneficiary_name, beneficiary_account, beneficiary_bic,
             sync_status, created_at, updated_at, data
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
             status = EXCLUDED.status,
             core_status = EXCLUDED.core_status,
             kore_status = EXCLUDED.kore_status,
+            sender_bic = EXCLUDED.sender_bic,
+            receiver_bic = EXCLUDED.receiver_bic,
             amount = EXCLUDED.amount,
             currency = EXCLUDED.currency,
+            beneficiary_name = EXCLUDED.beneficiary_name,
+            beneficiary_account = EXCLUDED.beneficiary_account,
+            beneficiary_bic = EXCLUDED.beneficiary_bic,
             sync_status = EXCLUDED.sync_status,
             updated_at = EXCLUDED.updated_at,
             data = EXCLUDED.data
@@ -125,21 +133,18 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             "SETTLED",
             "POSTED",
             "SYNCED",
-            "CITIUS33",
-            payment.get("beneficiary_bic", "UNKNOWN"),
+            party["sender_bic"],
+            party["receiver_bic"],
             float(payment["amount"]),
             payment["currency"],
             "GFO36",
+            party["beneficiary_name"],
+            party["beneficiary_account"],
+            party["beneficiary_bic"],
             "SYNCED",
             ts,
             ts,
-            json.dumps(
-                {
-                    "correlationId": CORRELATION_ID,
-                    "paymentKey": key,
-                    "repair": "gfo36_uetr_backfill",
-                }
-            ),
+            json.dumps(transaction_data_payload(key, repair_tag="gfo36_uetr_backfill")),
         ),
     )
 
