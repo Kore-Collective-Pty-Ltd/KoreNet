@@ -1,13 +1,13 @@
 {
   "runbookId": "sovereign-liquidity-quorum-finalize-v1",
-  "correlationId": "sl-prod-deploy-20260615-3930591d",
-  "sealedAt": "2026-06-15T03:23:52Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "sealedAt": "2026-06-17T16:17:05Z",
   "approvalCount": 39,
   "approvedCount": 39,
-  "rosterSha256": "a5295b939b723388cb1c1c57726b05a2b3562faeab285aae008cfabc7124f7fd",
-  "phaseQuorumSha256": "2c51668ef08b473314d6da31ef816e393fd13f3072da8bbe91737a123744f3b9",
+  "rosterSha256": "50b11dbd5b15b2012ffa0d6f4201d384f44a67ebf40d8950534deb4e7768881a",
+  "phaseQuorumSha256": "1edd2006fc39b653fe1780e54157ac1f370068d8d6b588ae6bc6618f2eb7c360",
   "spendable": false,
   "reSealLick": true,
-  "lickSignatureHex": "7bc4e4430e82ad7de80cef8c0b82f1c3d26def36eeec216e703bf22b1a28656b",
-  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\sovereign-liquidity\\sovereign-liquidity-quorum-sealed-507268d5189b.json"
+  "lickSignatureHex": "7349b780f8ac301cbb07b5b03e6120fd7162253b4388ec23fe55d07131441e3e",
+  "evidencePath": "/workspace/evidence/sovereign-liquidity/sovereign-liquidity-quorum-sealed-b1c8ffbc8541.json"
 }
