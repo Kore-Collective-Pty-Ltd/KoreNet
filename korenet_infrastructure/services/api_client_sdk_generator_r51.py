@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIClientSDKGeneratorR51Item:
@@ -19,7 +21,7 @@ class APIClientSDKGeneratorR51Item:
 
 class APIClientSDKGeneratorR51:
     def __init__(self) -> None:
-        self._items: Dict[str, APIClientSDKGeneratorR51Item] = {}
+        self._items = ScaffoldPersistedDict('api_client_sdk_generator_r51', APIClientSDKGeneratorR51Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIClientSDKGeneratorR51Item:
         item = APIClientSDKGeneratorR51Item(**{k: v for k, v in kwargs.items() if hasattr(APIClientSDKGeneratorR51Item, k)})

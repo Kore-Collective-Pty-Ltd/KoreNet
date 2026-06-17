@@ -3,6 +3,7 @@ South African Bank Configurations - Production-grade bank setup for 18 SA banks.
 Each bank has: name, BIC, universal branch code, supported rails, and config.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
