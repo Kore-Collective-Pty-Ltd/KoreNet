@@ -222,6 +222,16 @@ def execute_runbook(
         "executedAt": now_utc_iso(),
         "dryRun": dry_run,
         "operation": operation,
+        "sovereignStack": parameters.get("sovereignStack", []),
+        "sovereignStackMode": parameters.get("sovereignStackMode", False),
+        "protocols": parameters.get(
+            "protocols",
+            {
+                "Omega777": False,
+                "Godmode": False,
+                "Eternal": False,
+            },
+        ),
         "orchestration": orchestration,
         "liveApi": live,
         "parameters": parameters,
