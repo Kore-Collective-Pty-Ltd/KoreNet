@@ -470,6 +470,27 @@ def test_execute_corridor_paused(monkeypatch):
 # Quote
 
 
+def test_ethereum_rpc_resolves_from_alchemy_key(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge.config import resolve_ethereum_rpc
+
+    for var in (
+        "ETHEREUM_NODE_URL",
+        "KORE_RELAYER_DEST_RPC",
+        "ALCHEMY_ETH_URL",
+        "ALCHEMY_API_KEY",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    assert resolve_ethereum_rpc() == ""
+    # koreconfig convention: ALCHEMY_API_KEY -> built Alchemy mainnet URL
+    monkeypatch.setenv("ALCHEMY_API_KEY", "demo-key-1234")
+    url = resolve_ethereum_rpc()
+    assert url.startswith("https://") and url.endswith("/v2/demo-key-1234")
+    assert load_config().ethereum_rpc == url
+    # explicit override wins
+    monkeypatch.setenv("ETHEREUM_NODE_URL", "https://node.example/rpc")
+    assert resolve_ethereum_rpc() == "https://node.example/rpc"
+
+
 def test_quote_returns_lane_and_finality(monkeypatch):
     orch = _orch(monkeypatch)
     q = orch.quote(_req())
