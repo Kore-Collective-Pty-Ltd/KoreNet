@@ -70,6 +70,6 @@
   "finalizedAt": "2026-06-15T01:15:10Z",
   "correlationId": "sl-quorum-finalize-20260615",
   "approvalCount": 39,
-  "sealedAt": "2026-06-15T03:23:52Z",
-  "lickSignatureHex": "7bc4e4430e82ad7de80cef8c0b82f1c3d26def36eeec216e703bf22b1a28656b"
+  "sealedAt": "2026-06-17T16:17:05Z",
+  "lickSignatureHex": "7349b780f8ac301cbb07b5b03e6120fd7162253b4388ec23fe55d07131441e3e"
 }
