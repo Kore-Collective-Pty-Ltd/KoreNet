@@ -8,7 +8,9 @@ from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 
 from datetime import datetime, timezone
@@ -56,12 +58,12 @@ treasury_router = APIRouter(prefix="/api/treasury", tags=["Treasury Hub"])
 
 @treasury_router.get("/health")
 async def treasury_health():
-    return _ok(service="TreasuryHub", state="LIVE")
+    return live_health("TreasuryHub", "treasury-hub")
 
 
 @treasury_router.get("/readiness")
 async def treasury_readiness():
-    return {"ready": True, "service": "TreasuryHub"}
+    return live_readiness("TreasuryHub", "treasury-hub")
 
 
 @treasury_router.get("/status")

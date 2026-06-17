@@ -14,6 +14,25 @@ logger = logging.getLogger("KoreNet.DashboardLive")
 Handler = Callable[..., Dict[str, Any]]
 
 
+class ProductionLiveError(RuntimeError):
+    """Live resolver failure in production - no stub fallback permitted."""
+
+
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+
+
+def _persistence_ready() -> bool:
+    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        return True
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
+    return False
+
+
 @lru_cache(maxsize=1)
 def _payment_monitor():
     from korenet_infrastructure.services.payment_monitor import PaymentMonitor
@@ -363,7 +382,18 @@ def live_ok(
     **params: Any,
 ) -> Dict[str, Any]:
     """Wrap live_payload in standard sovereign OK envelope."""
-    data = live_payload(domain, route, **params)
+    try:
+        data = live_payload(domain, route, **params)
+    except ProductionLiveError as exc:
+        return {
+            "success": False,
+            "status": "FAIL_GATE",
+            "version": version,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "service": service,
+            "error": str(exc),
+            "failClosed": True,
+        }
     return {
         "success": True,
         "status": "OK",
@@ -372,6 +402,34 @@ def live_ok(
         "service": service,
         **data,
     }
+
+
+def live_health(service: str, domain: str, version: str = "7.7.7") -> Dict[str, Any]:
+    """Fail-gated health envelope backed by live resolver."""
+    return live_ok(service, domain, "health", version=version)
+
+
+def live_readiness(service: str, domain: str) -> Dict[str, Any]:
+    """Fail-gated readiness; requires persistence wiring in production."""
+    if _is_production() and not _persistence_ready():
+        return {
+            "ready": False,
+            "service": service,
+            "error": "PERSISTENCE_REQUIRED",
+            "detail": "KORENET_PG_CONNECTION_STRING required in production.",
+        }
+    try:
+        _payment_monitor().get_dashboard()
+        return {"ready": True, "service": service, "domain": domain, "state": "LIVE"}
+    except Exception as exc:
+        if _is_production():
+            return {
+                "ready": False,
+                "service": service,
+                "error": "LIVE_RESOLVER_UNAVAILABLE",
+                "detail": str(exc),
+            }
+        return {"ready": True, "service": service, "domain": domain, "state": "DEGRADED"}
 
 
 def live_action_ok(
@@ -574,6 +632,8 @@ def _bpm_dashboard() -> Dict[str, Any]:
         }
     except Exception as exc:  # noqa: BLE001
         logger.warning("BPM dashboard aggregation failed: %s", exc)
+        if _is_production():
+            raise ProductionLiveError(f"BPM dashboard unavailable: {exc}") from exc
         return {"definitions": 0, "instances_total": 0, "open_tasks": 0, "pending_approvals": 0}
 
 
@@ -667,8 +727,17 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
     if handler is not None:
         try:
             return handler(**params)
+        except ProductionLiveError:
+            raise
         except Exception as exc:  # noqa: BLE001
             logger.warning("Live payload failed domain=%s route=%s: %s", domain, path, exc)
+            if _is_production():
+                raise ProductionLiveError(
+                    f"Live payload failed for {domain}/{path}: {exc}"
+                ) from exc
+
+    if _is_production() and path not in {"", "health"}:
+        raise ProductionLiveError(f"No live handler registered for {domain}/{path}")
 
     if path in {"status"}:
         return _base_status()
