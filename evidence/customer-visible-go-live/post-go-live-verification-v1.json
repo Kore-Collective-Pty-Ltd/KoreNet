@@ -5,7 +5,7 @@
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase8-post-go-live-verification",
   "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
-  "timestamp": "2026-06-17T19:19:58Z",
+  "timestamp": "2026-06-17T19:50:25Z",
   "checks": {
     "settlements": {
       "httpStatus": 200,
@@ -3797,41 +3797,14 @@
       }
     },
     "pnr": {
-      "httpStatus": 200,
-      "ok": true,
-      "detail": null,
+      "httpStatus": 401,
+      "ok": false,
+      "detail": "{\"error\":\"PNR ops authentication required (SENTINEL_BEARER or sentinel.admin JWT)\"}",
       "bodySample": {
-        "state": 1,
-        "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
-        "armedBy": "Bryan Maiden",
-        "killSwitchArmed": false,
-        "killSwitchArmedAtUtc": null,
-        "authoritativeTopics": [
-          "pnr.ingested",
-          "pnr.classified",
-          "pnr.ticket.created",
-          "pnr.acknowledged",
-          "pnr.assigned",
-          "pnr.approval.requested",
-          "pnr.approval.approved",
-          "pnr.approval.rejected",
-          "pnr.executed",
-          "pnr.verified",
-          "pnr.audit.complete",
-          "pnr.sla.warning",
-          "pnr.sla.breached",
-          "pnr.policy.violation",
-          "pnr.go_live.armed",
-          "pnr.go_live.revoked",
-          "pnr.kill.armed",
-          "pnr.kill.revoked",
-          "pnr.day1.attested",
-          "pnr.ready",
-          "pnr.not.ready"
-        ]
+        "error": "PNR ops authentication required (SENTINEL_BEARER or sentinel.admin JWT)"
       }
     }
   },
-  "lickSignatureHex": "5ca959efea63500e75cc683dadbeb041fde1893180823624e16a23d34c6784b5",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\post-go-live-verification-v1-82af74a0e769.json"
+  "lickSignatureHex": "46df2ede7bd126eb146ff659a2ca93747f5c947e907aa57947da171fa2730681",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\post-go-live-verification-v1-c5b5b7aa4499.json"
 }
