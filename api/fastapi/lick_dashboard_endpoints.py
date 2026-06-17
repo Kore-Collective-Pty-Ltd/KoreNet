@@ -1,5 +1,10 @@
 """LICK Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -9,6 +14,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("lick_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -24,71 +43,64 @@ async def readiness(): return {"ready": True, "service": "LICKDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="LICKDashboard", lickState="SOVEREIGN_ACTIVE", signaturesIssuedToday=0,
-               verificationRate=100.0, registriesOnline=0)
+    return _live("LICKDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="LICKDashboard", totalEntities=0, verifiedToday=0,
-               revokedToday=0, pendingVerification=0, sovereignChainHeight=0)
+    return _live("LICKDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="LICKDashboard", signaturesPerHour=0, avgVerificationMs=0,
-               cacheHitRate=100.0, chainSyncLag=0)
+    return _live("LICKDashboard", "metrics")
 
 @router.get("/signatures/recent")
 async def signatures_recent():
-    return _ok(service="LICKDashboard", signatures=[], total=0, latest=None)
+    return _live("LICKDashboard", "signatures/recent")
 
 @router.get("/signatures/{sig_id}")
 async def signature_detail(sig_id: str):
-    return _ok(service="LICKDashboard", signatureId=sig_id, status="VALID", entity=None, issuedAt=None)
+    return _live("LICKDashboard", "signatures/{sig_id}", sig_id=sig_id)
 
 @router.get("/registries")
 async def registries():
-    return _ok(service="LICKDashboard", registries=[], total=0, synced=0)
+    return _live("LICKDashboard", "registries")
 
 @router.get("/registries/{registry_id}")
 async def registry_detail(registry_id: str):
-    return _ok(service="LICKDashboard", registryId=registry_id, state="LIVE", entriesCount=0)
+    return _live("LICKDashboard", "registries/{registry_id}", registry_id=registry_id)
 
 @router.get("/entities")
 async def entities():
-    return _ok(service="LICKDashboard", entities=[], total=0, active=0, revoked=0)
+    return _live("LICKDashboard", "entities")
 
 @router.get("/chain/status")
 async def chain_status():
-    return _ok(service="LICKDashboard", chainHeight=0, lastBlockHash="0x0",
-               validators=0, consensusState="FINALIZED")
+    return _live("LICKDashboard", "chain/status")
 
 @router.get("/cli/status")
 async def cli_status():
-    return _ok(service="LICKDashboard", cliVersion="7.7.7", connectedTo="lick-sovereign",
-               signingKeyLoaded=True, lastCommand=None)
+    return _live("LICKDashboard", "cli/status")
 
 @router.get("/sovereign/manifest")
 async def sovereign_manifest():
-    return _ok(service="LICKDashboard", manifestVersion="7.7.7",
-               sovereignClaims=["IDENTITY", "SIGNATURE", "ATTESTATION", "REVOCATION"],
-               jurisdictions=["ZA", "US", "UK", "EU", "SG", "AE"])
+    return _live("LICKDashboard", "sovereign/manifest")
 
 @router.post("/entity/register")
 async def entity_register(body: SovereignPayload):
-    return _ok(registered=True, entityId="ENT-001", lickId="LICK-001", service="LICKDashboard")
+    return _live_post("LICKDashboard", "entity/register", body=body)
 
 @router.post("/signature/verify")
 async def signature_verify(body: SovereignPayload):
-    return _ok(verified=True, valid=True, sigId="SIG-001", service="LICKDashboard")
+    return _live_post("LICKDashboard", "signature/verify", body=body)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="LICKDashboard")
+    return _live_post("LICKDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="LICKDashboard")
+    return _live_post("LICKDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreID", "KorePassport", "GlobalPassport", "Sentinel", "KoreHQ"], service="LICKDashboard")
+    return _live_post("LICKDashboard", "cross-integration/sync", body=body)

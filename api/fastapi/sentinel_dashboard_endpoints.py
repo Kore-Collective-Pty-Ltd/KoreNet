@@ -5,6 +5,11 @@ Covers:
   - api/sentinel-dashboard   SentinelDashboardController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -14,6 +19,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("sentinel_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -29,73 +48,72 @@ async def readiness(): return {"ready": True, "service": "SentinelDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="SentinelDashboard", sentinelState="ARMED", threatsActive=0, blockchainMonitorActive=True, vaultGuardState="LOCKED")
+    return _live("SentinelDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="SentinelDashboard", threatsDetected24h=0, threatsBlocked24h=0, anomaliesDetected=0, forceClearsPending=0)
+    return _live("SentinelDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="SentinelDashboard", scanRatePerSec=0, detectionLatencyMs=0, falsePositiveRate=0.0, blockSuccessRate=100.0)
+    return _live("SentinelDashboard", "metrics")
 
 @router.get("/threats/active")
 async def threats_active():
-    return _ok(service="SentinelDashboard", threats=[], critical=0, high=0, medium=0, low=0)
+    return _live("SentinelDashboard", "threats/active")
 
 @router.get("/threats/{threat_id}")
 async def threat_detail(threat_id: str):
-    return _ok(service="SentinelDashboard", threatId=threat_id, type=None, severity="LOW", status="INVESTIGATING")
+    return _live("SentinelDashboard", "threats/{threat_id}", threat_id=threat_id)
 
 @router.get("/blockchain/monitor")
 async def blockchain_monitor():
-    return _ok(service="SentinelDashboard", chainsMonitored=0, anomaliesDetected=0, lastBlockScanned=None, alertsActive=0)
+    return _live("SentinelDashboard", "blockchain/monitor")
 
 @router.get("/vault/security")
 async def vault_security():
-    return _ok(service="SentinelDashboard", vaultGuardState="LOCKED", unauthorizedAttempts=0, lastAuditAt=datetime.now(timezone.utc).isoformat())
+    return _live("SentinelDashboard", "vault/security")
 
 @router.get("/force-clear/queue")
 async def force_clear_queue():
-    return _ok(service="SentinelDashboard", pending=[], count=0, criticalCount=0)
+    return _live("SentinelDashboard", "force-clear/queue")
 
 @router.get("/enforce/status")
 async def enforce_status():
-    return _ok(service="SentinelDashboard", policyEnforcementActive=True, rulesActive=0, violationsToday=0)
+    return _live("SentinelDashboard", "enforce/status")
 
 @router.get("/persona/status")
 async def persona_status():
-    return _ok(service="SentinelDashboard", personaValidation="ACTIVE", fraudSignals=0, identityAnomalies=0)
+    return _live("SentinelDashboard", "persona/status")
 
 @router.get("/krpt/events")
 async def krpt_events():
-    return _ok(service="SentinelDashboard", events=[], total=0, unprocessed=0)
+    return _live("SentinelDashboard", "krpt/events")
 
 @router.get("/ledger-finality/status")
 async def ledger_finality_status():
-    return _ok(service="SentinelDashboard", finalityState="CONFIRMED", pendingBlocks=0, lastFinalizedAt=datetime.now(timezone.utc).isoformat())
+    return _live("SentinelDashboard", "ledger-finality/status")
 
 @router.post("/threat/{threat_id}/resolve")
 async def threat_resolve(threat_id: str, body: SovereignPayload):
-    return _ok(threatId=threat_id, resolved=True, service="SentinelDashboard")
+    return _live_post("SentinelDashboard", "threat/{threat_id}/resolve", body=body, threat_id=threat_id)
 
 @router.post("/force-clear/{ref}/execute")
 async def force_clear_execute(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, forceClearExecuted=True, service="SentinelDashboard")
+    return _live_post("SentinelDashboard", "force-clear/{ref}/execute", body=body, ref=ref)
 
 @router.get("/reporting/threat-summary")
 async def reporting_threat_summary():
-    return _ok(service="SentinelDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               threatsDetected=0, threatsBlocked=0, falsePositives=0, mttrMinutes=0)
+    return _live("SentinelDashboard", "reporting/threat-summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="SentinelDashboard")
+    return _live_post("SentinelDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="SentinelDashboard")
+    return _live_post("SentinelDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreSentinel", "BlockchainMonitor", "KoreVault", "LedgerFinality", "ComplianceDashboard"], service="SentinelDashboard")
+    return _live_post("SentinelDashboard", "cross-integration/sync", body=body)
