@@ -14,6 +14,11 @@
   .redeem-msg { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; font-size: 13px; }
   .redeem-msg.ok { display: block; background: rgba(29,106,60,0.12); color: var(--ok); border: 1px solid var(--ok); }
   .redeem-msg.err { display: block; background: rgba(139,26,26,0.10); color: var(--danger); border: 1px solid var(--danger); }
+  .ops-msg { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; font-size: 13px; }
+  .ops-msg.ok { display: block; background: rgba(29,106,60,0.12); color: var(--ok); border: 1px solid var(--ok); }
+  .ops-msg.err { display: block; background: rgba(139,26,26,0.10); color: var(--danger); border: 1px solid var(--danger); }
+  .ops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .ops-grid button { width: 100%; }
   .m1-stat { font-size: 22px; font-weight: 700; color: var(--navy); }
 </style>
 
@@ -73,9 +78,23 @@
     <h2>Quick Links</h2>
     <p style="font-size:13px;line-height:1.6;">
       <a href="/api/v1/tenants/portal/deals/{{ settlement.koreId or settlement.reference }}/bundle" target="_blank" rel="noopener">Deal bundle JSON</a><br>
-      Documents, audit trail, and redemption endpoints are included in the bundle feed.
+      Documents, audit trail, redemption, and bank ops endpoints are included in the bundle feed.
     </p>
   </div>
+</div>
+
+<div class="card">
+  <h2>Bank Operations</h2>
+  <p style="font-size:13px;line-height:1.6;">
+    Resend credit line or tokens, resync/settle the deal, or recover UETR across rails and visibility stores.
+  </p>
+  <div class="ops-grid">
+    <button type="button" onclick="runBankOp('resend-credit-line')">Resend credit line</button>
+    <button type="button" onclick="runBankOp('resend-tokens')">Resend tokens</button>
+    <button type="button" onclick="runBankOp('resync-settle')">Resync / settle deal</button>
+    <button type="button" onclick="runBankOp('recover-uetr')">Recover UETR</button>
+  </div>
+  <div class="ops-msg" id="opsMsg"></div>
 </div>
 
 <div class="card">
@@ -133,6 +152,28 @@ async function submitRedeem(e) {
     msg.textContent = 'Redemption request failed: ' + err;
   }
   return false;
+}
+async function runBankOp(action) {
+  const msg = document.getElementById('opsMsg');
+  msg.className = 'ops-msg';
+  msg.textContent = 'Running ' + action.replace(/-/g, ' ') + '...';
+  msg.style.display = 'block';
+  try {
+    const resp = await fetch('/api/v1/deals/ops/' + action, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ dealId: dealId })
+    });
+    const data = await resp.json();
+    msg.className = 'ops-msg ' + (data.success ? 'ok' : 'err');
+    msg.textContent = data.message || data.error || (data.status + ' ' + (data.operationId || data.uetr || ''));
+    if (data.success) {
+      setTimeout(function() { window.location.reload(); }, 1400);
+    }
+  } catch (err) {
+    msg.className = 'ops-msg err';
+    msg.textContent = 'Bank operation failed: ' + err;
+  }
 }
 </script>
 {% endblock %}
