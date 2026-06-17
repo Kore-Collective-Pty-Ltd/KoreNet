@@ -92,6 +92,8 @@ Request body:
 | `LIFE_BRIDGE_MAX_AMOUNT` | Per-transfer corridor cap (0 = unbounded) |
 | `LIFE_BRIDGE_ATOMIC_SWAP` | `true` to enable the HTLC lane on the corridor |
 | `LIFE_BRIDGE_CONFIG_FILE` | Optional JSON to extend asset/corridor registry |
+| `ALCHEMY_API_KEY` | koreconfig Alchemy secret; the Ethereum RPC is derived as `https://eth-mainnet.g.alchemy.com/v2/<key>` (see `Infrastructure/k8s/settlement-service.yaml`). Only the API key is a secret |
+| `ETHEREUM_NODE_URL` / `ALCHEMY_ETH_URL` | Optional explicit full Ethereum RPC URL (overrides the Alchemy-derived one) |
 | `KORECHAIN_ESCROW_VAULT` / `KORECHAIN_LOCK_MINT_BRIDGE` | Contract addresses (default from `bridge_contracts()`) |
 | `PNR_PREFLIGHT_URL` / `PNR_PREFLIGHT_DISABLED` | PNR GO-LIVE gate |
 | `KORE_LICK_HMAC_KEY` | LICK response signing |
@@ -107,6 +109,10 @@ KORE_RELAYER_SOURCE_RPC, KORE_RELAYER_DEST_RPC,
 KORE_RELAYER_VAULT_ADDRESS, KORE_RELAYER_BRIDGE_ADDRESS,
 KORE_RELAYER_SUBMITTER_KEY, KORE_RELAYER_FEDERATION_KEYS
 ```
+
+The Ethereum RPC (`KORE_RELAYER_DEST_RPC`) is sourced automatically from the
+koreconfig Alchemy provider when not set explicitly: set `ALCHEMY_API_KEY` and
+the bridge derives `https://eth-mainnet.g.alchemy.com/v2/<key>`.
 
 Contracts are deployed via `Scripts/deploy_ethereum_lockmint_bridge.py`
 (`EscrowVault` / `LockMintBridge` / `WrappedAsset`). Until RPC, federation keys
