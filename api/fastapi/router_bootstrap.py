@@ -79,6 +79,14 @@ def register_routers(app) -> None:
     except Exception as exc:
         logger.warning("Could not load Control Plane Orchestrator: %s", exc)
 
+    try:
+        from gbcc_sentinel_live_proxy import router as gbcc_sentinel_live_router
+
+        app.include_router(gbcc_sentinel_live_router)
+        logger.info("GBCC/Sentinel/institution-mesh live proxy loaded")
+    except Exception as exc:
+        logger.warning("Could not load GBCC/Sentinel live proxy: %s", exc)
+
     enable_stubs = os.getenv("KORENET_ENABLE_STUB_ENDPOINTS", "").lower() in (
         "1",
         "true",

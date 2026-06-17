@@ -293,6 +293,54 @@ def _registry_spec() -> List[Dict[str, Any]]:
             "base_url": _env("SOVEREIGN_WIRING_URL", default="https://api.korenet.cloud"),
             "health": "/api/v1/sovereign-wiring/status", "subscribes": ["topology", "treasury", "ledger", "vault"],
         },
+        {
+            "key": "mcp_korenet", "name": "MCP KoreNet Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_KORENET_URL", default="https://mcp-korenet.korenet.cloud"),
+            "health": "/health", "subscribes": ["mcp", "fleet", "topology"],
+        },
+        {
+            "key": "mcp_eventbus", "name": "MCP EventBus Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_EVENTBUS_URL", default="https://mcp-eventbus.korenet.cloud"),
+            "health": "/health", "subscribes": ["eventbus", "mcp", "teams"],
+        },
+        {
+            "key": "mcp_graph", "name": "MCP Microsoft Graph Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_GRAPH_URL", default="https://mcp-graph.korenet.cloud"),
+            "health": "/health", "subscribes": ["graph", "teams", "mcp"],
+        },
+        {
+            "key": "mcp_control_plane", "name": "MCP Control Plane Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_CONTROL_PLANE_URL", default="https://mcp-control-plane.korenet.cloud"),
+            "health": "/health", "subscribes": ["control_plane", "mcp", "fleet"],
+        },
+        {
+            "key": "mcp_settlement", "name": "MCP Settlement Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_SETTLEMENT_URL", default="https://mcp-settlement.korenet.cloud"),
+            "health": "/health", "subscribes": ["settlement", "mcp"],
+        },
+        {
+            "key": "mcp_payments", "name": "MCP Payments Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_PAYMENTS_URL", default="https://mcp-payments.korenet.cloud"),
+            "health": "/health", "subscribes": ["payment", "mcp"],
+        },
+        {
+            "key": "mcp_ull", "name": "MCP ULL Server",
+            "category": "control_plane",
+            "base_url": _env("MCP_ULL_URL", default="https://ull-mcp.korenet.cloud"),
+            "health": "/health", "subscribes": ["ull", "ledger", "mcp"],
+        },
+        {
+            "key": "mcp_runbook", "name": "MCP Runbook Executor",
+            "category": "control_plane",
+            "base_url": _env("MCP_RUNBOOK_URL", default="https://mcp-runbook-executor.korenet.cloud"),
+            "health": "/health", "subscribes": ["runbook", "mcp", "ops"],
+        },
     ]
 
 
