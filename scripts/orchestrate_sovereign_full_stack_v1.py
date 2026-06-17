@@ -67,6 +67,8 @@ def _http_json(
         return {"ok": False, "status": exc.code, "detail": detail}
     except URLError as exc:
         return {"ok": False, "status": 0, "detail": str(exc.reason)}
+    except TimeoutError:
+        return {"ok": False, "status": 0, "detail": "request timed out"}
 
 
 def _load_env_from_kv() -> None:
@@ -343,8 +345,12 @@ def phase_fleet_api(api_base: str, correlation_id: str) -> Dict[str, Any]:
 
 def phase_settlement_retry(api_base: str, correlation_id: str) -> Dict[str, Any]:
     headers = _api_headers(correlation_id, {"correlationId": correlation_id})
-    exceptions = _http_json("GET", f"{api_base}/api/settlements-dashboard/exceptions", headers=headers)
-    queue = _http_json("GET", f"{api_base}/api/settlements-dashboard/queue", headers=headers)
+    exceptions = _http_json(
+        "GET", f"{api_base}/api/settlements-dashboard/exceptions", headers=headers, timeout=30
+    )
+    queue = _http_json(
+        "GET", f"{api_base}/api/settlements-dashboard/queue", headers=headers, timeout=30
+    )
     retry_body = {
         "correlationId": correlation_id,
         "runbookId": SETTLEMENT_RETRY_RUNBOOK,
@@ -500,28 +506,47 @@ def run_orchestration(
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
     phases: List[Dict[str, Any]] = []
-    phases.append(phase_life(correlation_id))
-    phases.append(phase_arming(evidence_dir))
-    phases.append(phase_fleet_arm())
+    phase_fns = [
+        lambda: phase_life(correlation_id),
+        lambda: phase_arming(evidence_dir),
+        lambda: phase_fleet_arm(),
+    ]
     if not skip_mesh:
-        phases.append(phase_mesh())
-    phases.append(phase_rails_uetr_uv(evidence_dir))
+        phase_fns.append(phase_mesh)
+    phase_fns.extend(
+        [
+            lambda: phase_rails_uetr_uv(evidence_dir),
+        ]
+    )
     if not skip_topology:
-        phases.append(phase_topology_unify(correlation_id, skip_deploy=skip_deploy))
-    phases.append(phase_settlement_stack(api_base, correlation_id))
-    phases.append(phase_fleet_api(api_base, correlation_id))
-
+        phase_fns.append(lambda: phase_topology_unify(correlation_id, skip_deploy=skip_deploy))
+    phase_fns.extend(
+        [
+            lambda: phase_settlement_stack(api_base, correlation_id),
+            lambda: phase_fleet_api(api_base, correlation_id),
+        ]
+    )
     if full_golive:
-        phases.append(phase_settlement_retry(api_base, correlation_id))
+        phase_fns.append(lambda: phase_settlement_retry(api_base, correlation_id))
         if not skip_heavy:
-            phases.append(phase_lift_force())
-            phases.append(phase_vault_sync())
-        phases.append(phase_production_activation(evidence_dir))
-        phases.append(phase_session_orchestrators(evidence_dir))
-        phases.append(phase_global_product_activation(correlation_id, skip_deploy=skip_deploy))
-        phases.append(phase_customer_visible_go_live(correlation_id, execute=True))
+            phase_fns.extend([phase_lift_force, phase_vault_sync])
+        phase_fns.extend(
+            [
+                lambda: phase_production_activation(evidence_dir),
+                lambda: phase_session_orchestrators(evidence_dir),
+                lambda: phase_global_product_activation(correlation_id, skip_deploy=skip_deploy),
+                lambda: phase_customer_visible_go_live(correlation_id, execute=True),
+            ]
+        )
         if include_godmode and not skip_heavy:
-            phases.append(phase_godmode_orchestrator())
+            phase_fns.append(phase_godmode_orchestrator)
+
+    for fn in phase_fns:
+        try:
+            phases.append(fn())
+        except Exception as exc:
+            name = getattr(fn, "__name__", "phase")
+            phases.append({"phase": name, "status": "FAILED", "error": str(exc)})
 
     blockers = []
     for p in phases:
