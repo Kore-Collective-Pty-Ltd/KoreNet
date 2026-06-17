@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase6-ecosystem-sync",
-  "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
-  "timestamp": "2026-06-17T21:05:12Z",
+  "correlationId": "SOV-FULL-317260F04E44",
+  "timestamp": "2026-06-17T21:57:27Z",
   "executeMode": true,
   "crmBase": "https://crm.korenet.cloud",
   "calls": [
@@ -35,13 +35,13 @@
       "httpStatus": 200,
       "ok": true,
       "body": {
-        "as_at": "2026-06-17T21:05:12.072041+00:00",
+        "as_at": "2026-06-17T21:57:27.169614+00:00",
         "status": "ok",
         "synced": 115
       },
       "detail": null
     }
   ],
-  "lickSignatureHex": "6dc39c38c88a89a532a5530fba51596a516b1c6601015f9f666054c6299246d0",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-ee743ba349e3.json"
+  "lickSignatureHex": "2bce9edf6184e7a3245410d055c4f8d1f62ff1aaa943ec1d75d9b40208e1468c",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-97e4cba8958d.json"
 }
