@@ -300,7 +300,7 @@ def _run_fcmo_phase(
         try:
             loaded = _load_fcmo_env()
             loaded_count = len(loaded)
-        except RuntimeError as exc:
+        except (RuntimeError, OSError) as exc:
             load_error = str(exc)[:500]
 
     status = fcmo_env_status()

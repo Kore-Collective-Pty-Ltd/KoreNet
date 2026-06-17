@@ -5,43 +5,13 @@
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase6-ecosystem-sync",
   "correlationId": "SOV-CUSTOMER-VISIBLE-GO-LIVE-V1",
-  "timestamp": "2026-06-17T19:19:58Z",
-  "executeMode": true,
+  "timestamp": "2026-06-17T19:50:25Z",
+  "executeMode": false,
   "crmBase": "https://crm.korenet.cloud",
-  "calls": [
-    {
-      "endpoint": "/api/sync/ncd-instruments",
-      "httpStatus": 200,
-      "ok": true,
-      "body": {
-        "error_count": 7,
-        "errors": [
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'",
-          "could not convert string to float: '5%'"
-        ],
-        "fetched": 371,
-        "ok": true,
-        "upserted": 364
-      },
-      "detail": null
-    },
-    {
-      "endpoint": "/api/users/sync-m365",
-      "httpStatus": 200,
-      "ok": true,
-      "body": {
-        "as_at": "2026-06-17T19:19:58.729311+00:00",
-        "status": "ok",
-        "synced": 115
-      },
-      "detail": null
-    }
+  "plannedCalls": [
+    "POST /api/sync/ncd-instruments",
+    "POST /api/users/sync-m365"
   ],
-  "lickSignatureHex": "e990628e71476ce1760b7f8b3c62b50ea980786bd62a231f39817ce26c274fe1",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-8d779408392a.json"
+  "lickSignatureHex": "a8d9313794b65522125cfcfac5469c27f6b7d0334b21b4f2b2664966131e523f",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\ecosystem-sync-v1-4b64f9fdc4ef.json"
 }
