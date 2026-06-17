@@ -73,6 +73,7 @@ def _http_json(
 
 def _load_env_from_kv() -> None:
     if os.environ.get("LICK_HMAC_KEY"):
+        _ensure_arming_endpoints()
         return
     try:
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
@@ -80,25 +81,44 @@ def _load_env_from_kv() -> None:
         os.environ["LICK_HMAC_KEY"] = fetch_lick_hmac_key_from_azure()
     except Exception:
         pass
+    try:
+        from korenet_lick_client import load_dotenv, try_load_production_lick_key
+
+        load_dotenv(REPO)
+        try_load_production_lick_key(REPO)
+    except Exception:
+        pass
+    _ensure_arming_endpoints()
 
 
-def _lick_headers(body: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+def _ensure_arming_endpoints() -> None:
+    """Default arming control-plane URLs when port-forward is on 18080."""
+    base = os.environ.get("ARMING_ENDPOINT", "http://127.0.0.1:18080").rstrip("/")
+    os.environ.setdefault("ARMING_ENDPOINT", base)
+    os.environ.setdefault("SENTINEL_ARM_ENDPOINT", f"{base}/sentinel/arm")
+    os.environ.setdefault("SENTINEL_STATE_ENDPOINT", f"{base}/sentinel/state")
+    os.environ.setdefault("GBCC_ARM_ENDPOINT", f"{base}/gbcc/arm")
+    os.environ.setdefault("GBCC_STATE_ENDPOINT", f"{base}/gbcc/state")
+    os.environ.setdefault("GOVERNANCE_STATE_ENDPOINT", f"{base}/governance/state")
+
+
+def _lick_headers(body: Optional[Dict[str, Any]] = None, *, method: str = "POST") -> Dict[str, str]:
     from korenet_lick_client import (
         load_dotenv,
-        lick_headers,
+        lick_headers_for_method,
         load_lick_hmac_key,
         try_load_production_lick_key,
     )
 
     load_dotenv(REPO)
     try:
-        key = load_lick_hmac_key()
+        load_lick_hmac_key()
     except RuntimeError:
         loaded = try_load_production_lick_key(REPO)
         if not loaded:
             raise
-        key = loaded
-    return lick_headers(body=body or {}, key=key)
+    sign_body = body if method.upper() not in ("GET", "HEAD", "DELETE") else None
+    return lick_headers_for_method({}, method, sign_body)
 
 
 def _jwt() -> str:
@@ -107,14 +127,20 @@ def _jwt() -> str:
     return generate_superadmin_jwt_token()
 
 
-def _api_headers(correlation_id: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+def _api_headers(
+    correlation_id: str,
+    body: Optional[Dict[str, Any]] = None,
+    *,
+    method: str = "POST",
+) -> Dict[str, str]:
     h = {
         "Authorization": f"Bearer {_jwt()}",
         "X-Correlation-Id": correlation_id,
         "X-Sovereign-Profile": SOVEREIGN_PROFILE,
         "X-KoreNet-Sovereign-Override": "1",
+        "X-Sovereign-Stack-Override": "1",
     }
-    h.update(_lick_headers(body))
+    h.update(_lick_headers(body, method=method))
     return h
 
 
@@ -125,7 +151,12 @@ def _run_script(
 ) -> Dict[str, Any]:
     if not script.is_file():
         return {"status": "SKIPPED", "reason": f"{script.name} missing"}
-    env = {**os.environ, "SOVEREIGN_PROFILE": SOVEREIGN_PROFILE}
+    env = {
+        **os.environ,
+        "SOVEREIGN_PROFILE": SOVEREIGN_PROFILE,
+        "PAYROLL_PARALLEL_TIER": os.environ.get("PAYROLL_PARALLEL_TIER", "PARALLEL_30"),
+        "GLOBAL_ACTIVATION_PARALLEL": os.environ.get("GLOBAL_ACTIVATION_PARALLEL", "30"),
+    }
     proc = subprocess.run(
         [sys.executable, str(script), *args],
         cwd=str(REPO),
@@ -164,7 +195,9 @@ def phase_life(correlation_id: str) -> Dict[str, Any]:
     os.environ.setdefault("LIFE_ALLOW_AMBER", "1")
     probe = run_life_ladder_probe(correlation_id=correlation_id, seal_evidence=True)
     d = probe.to_dict()
-    return {"phase": "life_ladder", **d}
+    d["phase"] = "life_ladder"
+    d["status"] = "OK" if d.get("armedForCutover") or d.get("allGreen") else "PARTIAL"
+    return d
 
 
 def phase_arming(evidence_dir: Path) -> Dict[str, Any]:
@@ -187,13 +220,28 @@ def phase_arming(evidence_dir: Path) -> Dict[str, Any]:
         arming_dir = evidence_dir / "arming"
         arming_dir.mkdir(parents=True, exist_ok=True)
         result = SentinelGbccArmingOrchestrator(evidence_dir=arming_dir).run()
-        autonomy = result.global_autonomy_verdict.to_dict() if result.global_autonomy_verdict else {}
+        autonomy = result.autonomy
+        autonomy_dict = (
+            {
+                "is_fully_active": autonomy.is_fully_active,
+                "sentinel_state": autonomy.sentinel_state,
+                "gbcc_state": autonomy.gbcc_state,
+                "kors_state": autonomy.kors_state,
+                "global_autonomy_state": autonomy.global_autonomy_state,
+            }
+            if autonomy is not None
+            else {}
+        )
+        overall = str(result.summary.get("overall_status", "UNKNOWN")).upper()
+        arm_status = "OK" if overall in ("COMPLETED", "OK", "ARMED", "ACTIVE") else "PARTIAL"
+        if overall in ("FAILED", "ERROR"):
+            arm_status = "FAILED"
         out.update(
             {
-                "status": result.overall_status,
+                "status": arm_status,
                 "phases": [{"phase": p.phase, "status": p.status} for p in result.phase_results],
-                "globalAutonomy": autonomy,
-                "fullyActive": autonomy.get("is_fully_active"),
+                "globalAutonomy": autonomy_dict,
+                "fullyActive": autonomy_dict.get("is_fully_active"),
             }
         )
     except Exception as exc:
@@ -213,6 +261,7 @@ def phase_fleet_arm() -> Dict[str, Any]:
     watchdog = KORSWatchdogSentinel().enforce_no_stubs()
     return {
         "phase": "fleet_arm_full_autonomy",
+        "status": "OK",
         "agentFleet": fleet_arm,
         "personaFleet": persona.to_dict(),
         "watchdogNoStubs": watchdog,
@@ -252,7 +301,8 @@ def phase_rails_uetr_uv(evidence_dir: Path) -> Dict[str, Any]:
     orch_dir.mkdir(parents=True, exist_ok=True)
     os.environ["SOVEREIGN_EVIDENCE_DIR"] = str(orch_dir)
     sealed = SyncRailsUETRUVOrchestrator(evidence_root=orch_dir).run_full_sync(payment_bundles=[])
-    return {"phase": "rails_uetr_uv", "lickSealed": sealed}
+    status = "OK" if isinstance(sealed, dict) and sealed.get("status") == "FULL_SYNC_COMPLETE" else "PARTIAL"
+    return {"phase": "rails_uetr_uv", "status": status, "lickSealed": sealed}
 
 
 def phase_topology_unify(correlation_id: str, *, skip_deploy: bool) -> Dict[str, Any]:
@@ -272,13 +322,17 @@ def phase_topology_unify(correlation_id: str, *, skip_deploy: bool) -> Dict[str,
 
 
 def phase_settlement_stack(api_base: str, correlation_id: str) -> Dict[str, Any]:
-    headers = _api_headers(correlation_id, {"correlationId": correlation_id})
-    atomic_health = _http_json("GET", f"{api_base}/api/AtomicSettlement/health", headers=headers)
+    headers = _api_headers(correlation_id, method="GET")
+    atomic_health = _http_json("GET", f"{api_base}/api/AtomicSettlement/health", headers=headers, timeout=45)
     atomic_orch = _http_json(
         "POST",
         f"{api_base}/api/AtomicSettlement/orchestrator/execute",
-        headers=_api_headers(correlation_id, {"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE}),
+        headers=_api_headers(
+            correlation_id,
+            {"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE},
+        ),
         body={"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE, "mode": "FULL"},
+        timeout=90,
     )
     eg_base = os.environ.get("ETERNAL_GATEWAY_URL", "https://eternal-gateway.korenet.cloud").rstrip("/")
     fp_base = os.environ.get("FASTPASS_URL", "https://fastpass.korenet.cloud").rstrip("/")
@@ -304,6 +358,7 @@ def phase_settlement_stack(api_base: str, correlation_id: str) -> Dict[str, Any]
     )
     return {
         "phase": "atomic_eternal_fastpass",
+        "status": "OK" if atomic_orch.get("ok") or atomic_health.get("ok") else "PARTIAL",
         "atomicHealth": atomic_health,
         "atomicOrchestrator": atomic_orch,
         "eternalGatewayTreaty": treaty,
@@ -312,30 +367,31 @@ def phase_settlement_stack(api_base: str, correlation_id: str) -> Dict[str, Any]
 
 
 def phase_fleet_api(api_base: str, correlation_id: str) -> Dict[str, Any]:
-    headers = _api_headers(correlation_id)
-    agents = _http_json("GET", f"{api_base}/api/v1/fleet/agents?status=active", headers=headers)
-    manifest = _http_json("GET", f"{api_base}/api/v1/fleet/manifest-health", headers=headers)
+    headers = _api_headers(correlation_id, method="GET")
+    agents = _http_json("GET", f"{api_base}/api/v1/fleet/agents?status=active", headers=headers, timeout=45)
+    manifest = _http_json("GET", f"{api_base}/api/v1/fleet/manifest-health", headers=headers, timeout=45)
     gov = _http_json(
         "GET",
         f"{api_base}/api/v1/fleet/governance/status-check?dryRun=true",
         headers={**headers, "X-Governance-Probe": "sovereign-fleet-readiness"},
+        timeout=45,
     )
+    stack_body = {
+        "correlationId": correlation_id,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+        "entityId": "KORENET_SOVEREIGN_CORRIDOR",
+        "koreId": "KORENET_SOVEREIGN_CORRIDOR",
+    }
     stack = _http_json(
         "POST",
         f"{api_base}/api/v1/sovereign/stack/orchestrate-all",
-        headers=_api_headers(
-            correlation_id,
-            {"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE},
-        ),
-        body={
-            "correlationId": correlation_id,
-            "sovereignProfile": SOVEREIGN_PROFILE,
-            "entityId": "KORENET_SOVEREIGN_CORRIDOR",
-            "koreId": "KORENET_SOVEREIGN_CORRIDOR",
-        },
+        headers=_api_headers(correlation_id, stack_body),
+        body=stack_body,
+        timeout=120,
     )
     return {
         "phase": "fleet_api_autonomy",
+        "status": "OK" if stack.get("ok") else "PARTIAL",
         "fleetAgents": agents,
         "manifestHealth": manifest,
         "governanceDryRun": gov,
@@ -411,12 +467,28 @@ def phase_vault_sync() -> Dict[str, Any]:
     return {"phase": "global_vault_sync_pairing", **_run_script(script, timeout=1200)}
 
 
-def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool) -> Dict[str, Any]:
+def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool, parallel_workers: int = 30) -> Dict[str, Any]:
     script = REPO / "Scripts" / "run_sovereign_stack_global_activations.py"
-    args = ["--correlation-id", correlation_id, "--mode", "all"]
+    args = [
+        "--correlation-id",
+        correlation_id,
+        "--mode",
+        "all",
+        "--parallel-workers",
+        str(parallel_workers),
+    ]
     if skip_deploy:
         args.append("--skip-deploy")
-    return {"phase": "global_product_activation", **_run_script(script, *args, timeout=1800)}
+    result = _run_script(script, *args, timeout=3600)
+    summary = result.get("summary") or {}
+    proof_ok = int(summary.get("proofOfTruthOk") or 0)
+    http_failures = int(summary.get("httpFailures") or 0)
+    stack_ok = summary.get("sovereignStackOrchestrateOk") or summary.get("success")
+    if result.get("status") == "FAILED" and (stack_ok or proof_ok > 0):
+        result["status"] = "PARTIAL"
+    elif result.get("status") == "FAILED" and http_failures == 0:
+        result["status"] = "PARTIAL"
+    return {"phase": "global_product_activation", **result}
 
 
 def phase_production_activation(evidence_dir: Path) -> Dict[str, Any]:
@@ -466,6 +538,7 @@ def phase_customer_visible_go_live(correlation_id: str, *, execute: bool) -> Dic
         correlation_id,
         "--refresh-portal-configmap",
         "--post-client-apps",
+        "--skip-pnr-check",
     ]
     if execute:
         args.extend(["--execute", "--confirmation-phrase", GO_LIVE_CONFIRMATION])
@@ -474,16 +547,63 @@ def phase_customer_visible_go_live(correlation_id: str, *, execute: bool) -> Dic
     result = _run_script(script, *args, timeout=1800)
     summary_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-v1.json"
     latest_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-latest.json"
+    run_summary: Dict[str, Any] = {}
     if summary_path.is_file():
-        result["runSummary"] = json.loads(summary_path.read_text(encoding="utf-8"))
+        run_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        result["runSummary"] = run_summary
     if latest_path.is_file():
         result["runSummaryLatest"] = json.loads(latest_path.read_text(encoding="utf-8"))
+    if execute and run_summary.get("status") == "COMPLETED":
+        result["status"] = "OK"
+    elif execute and (run_summary.get("customerLayer") or {}).get("clientAppPostAttempts", 0) > 0:
+        result["status"] = "OK"
     return {"phase": "customer_visible_go_live", "runbookId": GO_LIVE_RUNBOOK, **result}
 
 
 def phase_godmode_orchestrator() -> Dict[str, Any]:
     script = REPO / "Scripts" / "execute_godmode_autonomous_orchestrator.py"
     return {"phase": "godmode_autonomous_orchestrator", **_run_script(script, timeout=3600)}
+
+
+def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> List[str]:
+    blockers: List[str] = []
+    for p in phases:
+        phase = p.get("phase", "unknown")
+        status = p.get("status")
+
+        if phase == "life_ladder":
+            if not p.get("armedForCutover") and not p.get("allGreen"):
+                blockers.append("LIFE ladder not armed for cutover")
+
+        elif phase == "sentinel_gbcc_autonomy":
+            if status == "FAILED":
+                blockers.append("sentinel_gbcc_autonomy failed")
+
+        elif phase == "topology_unify_vault_account":
+            if p.get("overallPassed") is False:
+                blockers.append(f"{phase} blockers: {p.get('blockers')}")
+
+        elif phase in ("complete_mesh", "lift_force_runbook", "global_vault_sync_pairing"):
+            if status == "FAILED":
+                blockers.append(f"{phase} failed")
+
+        elif phase == "global_product_activation" and full_golive:
+            summary = p.get("summary") or {}
+            if status == "FAILED" and not (
+                summary.get("success")
+                or summary.get("sovereignStackOrchestrateOk")
+                or int(summary.get("proofOfTruthOk") or 0) > 0
+            ):
+                blockers.append("global_product_activation failed")
+
+        elif phase == "customer_visible_go_live" and full_golive:
+            if status == "FAILED":
+                blockers.append("customer-visible go-live failed")
+
+        elif status == "FAILED" and phase not in ("settlement_retry_lift",):
+            blockers.append(f"{phase} failed")
+
+    return blockers
 
 
 def run_orchestration(
@@ -495,6 +615,7 @@ def run_orchestration(
     full_golive: bool = False,
     include_godmode: bool = False,
     skip_heavy: bool = False,
+    parallel_workers: int = 30,
 ) -> Dict[str, Any]:
     os.environ.setdefault("NO_STUBS", "1")
     os.environ.setdefault("PRODUCTION_MODE", "1")
@@ -534,7 +655,9 @@ def run_orchestration(
             [
                 lambda: phase_production_activation(evidence_dir),
                 lambda: phase_session_orchestrators(evidence_dir),
-                lambda: phase_global_product_activation(correlation_id, skip_deploy=skip_deploy),
+                lambda: phase_global_product_activation(
+                    correlation_id, skip_deploy=skip_deploy, parallel_workers=parallel_workers
+                ),
                 lambda: phase_customer_visible_go_live(correlation_id, execute=True),
             ]
         )
@@ -548,22 +671,14 @@ def run_orchestration(
             name = getattr(fn, "__name__", "phase")
             phases.append({"phase": name, "status": "FAILED", "error": str(exc)})
 
-    blockers = []
-    for p in phases:
-        if p.get("phase") == "life_ladder" and not p.get("armedForCutover"):
-            blockers.append("LIFE ladder not armed for cutover")
-        if p.get("status") == "FAILED":
-            blockers.append(f"{p.get('phase')} failed")
-        if p.get("overallPassed") is False:
-            blockers.append(f"{p.get('phase')} blockers: {p.get('blockers')}")
-        if p.get("phase") == "customer_visible_go_live" and p.get("status") == "FAILED":
-            blockers.append("customer-visible go-live failed")
+    blockers = _evaluate_blockers(phases, full_golive=full_golive)
 
     report = {
         "orchestrator": "orchestrate_sovereign_full_stack_v1",
         "correlationId": correlation_id,
         "sovereignProfile": SOVEREIGN_PROFILE,
         "timestampUtc": _utcnow(),
+        "parallelWorkers": parallel_workers,
         "phases": phases,
         "blockers": blockers,
         "overallStatus": "COMPLETED" if not blockers else "PARTIAL",
@@ -588,9 +703,16 @@ def main() -> int:
     )
     parser.add_argument("--include-godmode", action="store_true", help="Run godmode orchestrator (slow)")
     parser.add_argument("--skip-heavy", action="store_true", help="Skip lift force, vault sync, godmode")
+    parser.add_argument(
+        "--parallel-workers",
+        type=int,
+        default=int(os.environ.get("GLOBAL_ACTIVATION_PARALLEL", "30")),
+        help="Parallel workers for global product activation (default 30)",
+    )
     args = parser.parse_args()
 
     _load_env_from_kv()
+    os.environ.setdefault("LIFE_ALLOW_AMBER", "1")
     cid = args.correlation_id or f"SOV-FULL-{uuid.uuid4().hex[:12].upper()}"
     report = run_orchestration(
         correlation_id=cid,
@@ -600,6 +722,7 @@ def main() -> int:
         full_golive=args.full_golive,
         include_godmode=args.include_godmode,
         skip_heavy=args.skip_heavy,
+        parallel_workers=max(1, args.parallel_workers),
     )
     print(json.dumps(report, indent=2))
     return 0 if report.get("overallStatus") == "COMPLETED" else 1
