@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import uuid
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -146,3 +147,8 @@ def pnr_preflight(correlation_id: str, source: str) -> Dict[str, Any]:
         raise HTTPException(status_code=423, detail=event["error"])
 
     return {"state": "Armed", "killSwitchArmed": False, "skipped": False}
+
+
+def require_pnr_armed(*, source: str, correlation_id: Optional[str] = None) -> Dict[str, Any]:
+    """Run PNR preflight or raise HTTPException (fail-closed)."""
+    return pnr_preflight(correlation_id or str(uuid.uuid4()), source)
