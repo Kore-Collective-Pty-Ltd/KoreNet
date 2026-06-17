@@ -283,7 +283,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe: {}
+# Liveness uses a TCP socket check (process-alive semantics) so a transient
+# upstream/dependency outage that fails readiness does NOT trigger a restart
+# loop, while a wedged process is still detected and restarted.
+livenessProbe:
+  tcpSocket:
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 6
 readinessProbe:
   httpGet:
     path: /ready
