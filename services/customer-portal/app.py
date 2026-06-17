@@ -296,12 +296,20 @@ def fetch_proof_of_reserves():
                 if isinstance(payload, dict):
                     payload.setdefault("success", True)
                     payload["source"] = url
+                    payload["live"] = True
+                    payload.setdefault("authoritative", True)
                     return payload
         except RequestException as exc:
             print(f"Failed to fetch proof of reserves from {url}: {exc}")
 
     local = _load_local_proof_of_reserves()
     if local:
+        # Honesty flags: served from local cache because the live PoR endpoint
+        # was unreachable. Never present this as authoritative live reserves.
+        if isinstance(local, dict):
+            local["live"] = False
+            local["authoritative"] = False
+            local.setdefault("dataSource", "static-file-cache")
         return local
 
     return {
