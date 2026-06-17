@@ -8,9 +8,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+    citibank_credentials_configured,
     get_anchor,
     lift_citidirect_mask,
     register_observed_uetr,
+    resolve_by_transaction,
     resolve_portal_uetr,
 )
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistenceRequired
@@ -32,7 +34,50 @@ class MaskLiftRequest(BaseModel):
 
 @router.get("/health")
 async def health() -> Dict[str, Any]:
-    return {"success": True, "service": "CitidirectUetrRegistry", "state": "LIVE"}
+    creds = citibank_credentials_configured()
+    return {
+        "success": True,
+        "service": "CitidirectUetrRegistry",
+        "state": "LIVE",
+        "citibankCredentialsConfigured": creds,
+        "portalUetrRequiresCredentials": True,
+    }
+
+
+@router.get("/credentials/status")
+async def credentials_status() -> Dict[str, Any]:
+    configured = citibank_credentials_configured()
+    return {
+        "success": True,
+        "citibankCredentialsConfigured": configured,
+        "requiredEnv": [
+            "CITIBANK_CLIENT_ID",
+            "CITIBANK_CLIENT_SECRET",
+            "CITIBANK_API_KEY",
+        ],
+        "optionalEnv": [
+            "CITIBANK_MTLS_CLIENT_CERT_PATH",
+            "CITIBANK_MTLS_CLIENT_KEY_PATH",
+            "CITIBANK_TLS_CA_BUNDLE",
+            "CITIBANK_OPERATOR_APPROVAL_SECRET",
+        ],
+        "portalBehavior": (
+            "Citidirect omits/strips UETR until authenticated PACS.008 reaches CitiConnect."
+            if not configured
+            else "CitiConnect credentials present; UETR should flow on dispatch."
+        ),
+    }
+
+
+@router.get("/resolve/transaction/{transaction_id}")
+async def resolve_transaction(transaction_id: str) -> Dict[str, Any]:
+    try:
+        result = resolve_by_transaction(transaction_id)
+        return {"success": True, **result}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ScaffoldPersistenceRequired as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.get("/resolve/{portal_uetr}")
