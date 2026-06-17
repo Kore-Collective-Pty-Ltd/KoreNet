@@ -18,11 +18,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Escrow Settlement"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-if not LICK_HMAC_KEY:
-    logger.error("KORE_LICK_HMAC_KEY environment variable is required but not set")
-    raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
-
 
 class ComplianceValidationRequest(BaseModel):
     koreId: str
@@ -145,15 +140,21 @@ def verify_lick_signature(
 ) -> bool:
     """Verify LICK HMAC-SHA256 signature"""
     try:
+        try:
+            from .lick_env import require_lick_key_string
+        except ImportError:
+            from lick_env import require_lick_key_string
+
+        lick_key = require_lick_key_string()
         payload_str = json.dumps(payload, separators=(',', ':'), sort_keys=True)
         canonical_string = f"{payload_str}\n{timestamp}"
-        
+
         expected_signature = hmac.new(
-            LICK_HMAC_KEY.encode(),
+            lick_key.encode(),
             canonical_string.encode(),
             hashlib.sha256
         ).hexdigest()
-        
+
         return hmac.compare_digest(expected_signature, signature)
     except Exception as e:
         logger.error(f"LICK signature verification failed: {e}")
