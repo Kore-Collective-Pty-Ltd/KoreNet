@@ -1,4 +1,4 @@
-"""PostgreSQL-backed persistence for tenant scaffold services (replaces in-memory stubs)."""
+"""PostgreSQL-backed persistence for tenant service records (file-backed dev fallback)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import uuid
 from collections.abc import MutableMapping
 from dataclasses import asdict, fields, is_dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from threading import RLock
 from typing import Any, Dict, Generic, Iterable, Iterator, List, Optional, Type, TypeVar
 
@@ -38,8 +39,6 @@ CREATE TABLE IF NOT EXISTS scaffold_service_audit (
 CREATE INDEX IF NOT EXISTS idx_scaffold_audit_service ON scaffold_service_audit(service_name);
 """
 
-_global_mem: Dict[str, Dict[str, Dict[str, Any]]] = {}
-_global_audit: Dict[str, List[Dict[str, Any]]] = {}
 _schema_ready = False
 _schema_lock = RLock()
 
@@ -52,12 +51,33 @@ def _is_production() -> bool:
 
 
 def _volatile_storage_allowed() -> bool:
-    """In-memory scaffold storage is allowed only in explicit dev-volatile mode."""
+    """File-backed dev storage when PG is unset (never in production)."""
     if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
         return False
     if _is_production():
         return False
     return os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes")
+
+
+def _file_root() -> Path:
+    root = Path(os.environ.get("KORENET_SCAFFOLD_DATA_DIR", "data/scaffold"))
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _file_service_dir(service_name: str) -> Path:
+    path = _file_root() / service_name
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _file_record_path(service_name: str, item_id: str) -> Path:
+    safe_id = item_id.replace("/", "_")
+    return _file_service_dir(service_name) / f"{safe_id}.json"
+
+
+def _file_audit_path(service_name: str) -> Path:
+    return _file_service_dir(service_name) / "audit.jsonl"
 
 
 class ScaffoldPersistenceRequired(RuntimeError):
@@ -96,7 +116,53 @@ def _record_from_dict(record_cls: Type[T], payload: Dict[str, Any]) -> T:
 
 
 class ScaffoldStore:
-    """Low-level scaffold entity store (PostgreSQL with dev volatile fallback)."""
+    """Low-level service entity store (PostgreSQL; file-backed in dev-volatile mode)."""
+
+    def _file_upsert(self, item_id: str, payload: Dict[str, Any]) -> None:
+        path = _file_record_path(self.service_name, item_id)
+        path.write_text(json.dumps(payload, default=str), encoding="utf-8")
+
+    def _file_get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        path = _file_record_path(self.service_name, item_id)
+        if not path.is_file():
+            return None
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _file_list_all(self) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for path in sorted(_file_service_dir(self.service_name).glob("*.json")):
+            if path.name == "audit.jsonl":
+                continue
+            try:
+                out.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+        return out
+
+    def _file_delete(self, item_id: str) -> bool:
+        path = _file_record_path(self.service_name, item_id)
+        if path.is_file():
+            path.unlink()
+            return True
+        return False
+
+    def _file_append_audit(self, entry: Dict[str, Any]) -> None:
+        audit_path = _file_audit_path(self.service_name)
+        with audit_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, default=str) + "\n")
+
+    def _file_list_audit(self) -> List[Dict[str, Any]]:
+        audit_path = _file_audit_path(self.service_name)
+        if not audit_path.is_file():
+            return []
+        rows: List[Dict[str, Any]] = []
+        for line in audit_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        return rows
 
     def __init__(self, service_name: str, database: str = "") -> None:
         self.service_name = service_name
@@ -152,8 +218,7 @@ class ScaffoldStore:
                     (self.service_name, item_id, json.dumps(payload), tenant_id),
                 )
             return
-        bucket = _global_mem.setdefault(self.service_name, {})
-        bucket[item_id] = payload
+        self._file_upsert(item_id, payload)
 
     def get(self, item_id: str) -> Optional[Dict[str, Any]]:
         db = self._db()
@@ -173,7 +238,7 @@ class ScaffoldStore:
                     return None
                 payload = row[0]
                 return payload if isinstance(payload, dict) else json.loads(payload)
-        return _global_mem.get(self.service_name, {}).get(item_id)
+        return self._file_get(item_id)
 
     def list_all(self) -> List[Dict[str, Any]]:
         db = self._db()
@@ -194,7 +259,7 @@ class ScaffoldStore:
                     payload = row[0]
                     out.append(payload if isinstance(payload, dict) else json.loads(payload))
                 return out
-        return list(_global_mem.get(self.service_name, {}).values())
+        return self._file_list_all()
 
     def delete(self, item_id: str) -> bool:
         db = self._db()
@@ -210,11 +275,7 @@ class ScaffoldStore:
                     (self.service_name, item_id),
                 )
                 return cur.rowcount > 0
-        bucket = _global_mem.get(self.service_name, {})
-        if item_id in bucket:
-            del bucket[item_id]
-            return True
-        return False
+        return self._file_delete(item_id)
 
     def append_audit(self, action: str, item_id: str, payload: Optional[Dict[str, Any]] = None) -> None:
         entry = {
@@ -244,7 +305,7 @@ class ScaffoldStore:
                     ),
                 )
             return
-        _global_audit.setdefault(self.service_name, []).append(entry)
+        self._file_append_audit(entry)
 
     def list_audit(self) -> List[Dict[str, Any]]:
         db = self._db()
@@ -273,7 +334,7 @@ class ScaffoldStore:
                     for r in rows
                     for action in [r[3]]
                 ]
-        return list(_global_audit.get(self.service_name, []))
+        return self._file_list_audit()
 
 
 class ScaffoldPersistedDict(MutableMapping, Generic[T]):
@@ -353,10 +414,14 @@ class ScaffoldPersistedRecords(Generic[T]):
 
     def append(self, record: T) -> None:
         with self._lock:
-            item_id = getattr(record, self._id_field)
-            self._records.append(record)
-            self._store.upsert(str(item_id), _record_to_dict(record))
-            self._store.append_audit("CREATE", str(item_id))
+            item_id = str(getattr(record, self._id_field))
+            existing = self.get_by_id(item_id)
+            if existing is None:
+                self._records.append(record)
+            else:
+                self._records[self._records.index(existing)] = record
+            self._store.upsert(item_id, _record_to_dict(record))
+            self._store.append_audit("CREATE" if existing is None else "UPDATE", item_id)
 
     def remove(self, record: T) -> None:
         with self._lock:

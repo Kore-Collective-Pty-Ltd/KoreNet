@@ -1,6 +1,7 @@
 """Global Passport & Digital Identity Endpoints — v7.7.7"""
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
@@ -8,6 +9,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from korenet_infrastructure.api._sovereign_gate import lick_sign, require_pnr_armed
 from korenet_infrastructure.api.dashboard_live import live_health, live_ok, live_readiness
 
 VERSION = "7.7.7"
@@ -248,15 +250,68 @@ async def audit_trail(passport_id: str):
 
 @router.post("/passport/issue")
 async def passport_issue(body: SovereignPayload):
-    raise HTTPException(
-        status_code=501,
-        detail="Passport issuance requires KoreID integration — use /api/v1/symbolic/koreid",
+    require_pnr_armed(source="globalpassport.passport.issue")
+    payload = body.model_dump()
+    from symbolic.id.koreid_integration import KoreIDIntegration
+
+    koreid = KoreIDIntegration()
+    try:
+        identity = await koreid.create_identity(
+            owner_id=payload.get("holderRef") or payload.get("owner_id") or "sovereign-holder",
+            identity_type=payload.get("identityType") or payload.get("identity_type") or "individual",
+            verification_level=payload.get("verificationLevel")
+            or payload.get("verification_level")
+            or "quantum_safe",
+            credentials=payload.get("credentials"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    identity_path = koreid._identity_file(identity.identity_id)
+    record = json.loads(identity_path.read_text(encoding="utf-8"))
+    record["jurisdiction"] = payload.get("jurisdiction")
+    record["status"] = "active"
+    identity_path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+
+    result = _ok(
+        service="GlobalPassport",
+        passportId=identity.identity_id,
+        holderRef=identity.owner_id,
+        state="ACTIVE",
+        jurisdiction=payload.get("jurisdiction"),
+        issuedBy="KoreNet",
+        symbolicHash=identity.symbolic_hash,
     )
+    sig = lick_sign(result)
+    if sig:
+        result["lick"] = sig
+    return result
 
 
 @router.post("/passport/{passport_id}/revoke")
 async def passport_revoke(passport_id: str, body: SovereignPayload):
-    raise HTTPException(status_code=501, detail="Use KoreID revoke API with operator LICK gate")
+    require_pnr_armed(source="globalpassport.passport.revoke")
+    payload = body.model_dump()
+    from symbolic.id.koreid_integration import KoreIDIntegration
+
+    koreid = KoreIDIntegration()
+    try:
+        revoked = await koreid.revoke_identity(
+            passport_id, reason=payload.get("reason") or "operator_lick_gate"
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    result = _ok(
+        service="GlobalPassport",
+        passportId=passport_id,
+        state="REVOKED",
+        **revoked,
+    )
+    sig = lick_sign(result)
+    if sig:
+        result["lick"] = sig
+    return result
 
 
 @router.post("/passport/{passport_id}/verify")

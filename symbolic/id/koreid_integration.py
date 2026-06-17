@@ -785,6 +785,40 @@ class KoreIDIntegration:
             )
             return []
 
+    async def revoke_identity(self, identity_id: str, reason: str = "") -> Dict[str, Any]:
+        """Revoke a KoreID identity (passport) with SYMBOLIC audit trail."""
+        try:
+            if identity_id not in self.identities:
+                raise ValueError(f"Identity {identity_id} not found")
+
+            identity = self.identities[identity_id]
+            identity.status = "revoked"
+            self._persist_identity(identity)
+
+            await self.ledger.record_operation(
+                operation_id=f"REVOKE_IDENTITY_{identity_id}",
+                component="KoreID",
+                operation_type="identity_revocation",
+                operation_data={
+                    "identity_id": identity_id,
+                    "owner_id": identity.owner_id,
+                    "reason": reason or "operator_revoke",
+                    "revocation_timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+
+            self.logger.info("Identity revoked: %s (%s)", identity_id, reason or "no reason")
+            return {
+                "identity_id": identity_id,
+                "status": "revoked",
+                "reason": reason or "operator_revoke",
+                "owner_id": identity.owner_id,
+            }
+
+        except Exception as e:
+            self.logger.error("Failed to revoke identity %s: %s", identity_id, str(e))
+            raise
+
     async def revoke_session(self, session_id: str) -> bool:
         """Revoke an active session"""
         try:

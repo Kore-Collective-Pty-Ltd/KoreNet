@@ -1,4 +1,4 @@
-"""Live GBCC/Sentinel/KORS proxy ù forwards to KoreNet.API (no in-memory stubs)."""
+"""Live GBCC/Sentinel/KORS proxy - forwards to KoreNet.API (no in-memory stubs)."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
