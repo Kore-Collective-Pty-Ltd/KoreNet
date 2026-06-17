@@ -15,7 +15,9 @@ from pydantic import BaseModel
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 from korenet_infrastructure.api.unified_live import (
     _service_health_matrix,
@@ -70,12 +72,12 @@ async def unified_registry():
 
 @unified_router.get("/health")
 async def unified_health():
-    return _ok(service="Unified", state="LIVE")
+    return live_health("Unified", "unified")
 
 
 @unified_router.get("/readiness")
 async def unified_readiness():
-    return {"ready": True, "service": "Unified"}
+    return live_readiness("Unified", "unified")
 
 
 @unified_router.get("/status")

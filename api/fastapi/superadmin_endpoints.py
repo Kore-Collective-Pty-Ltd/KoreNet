@@ -8,7 +8,9 @@ from __future__ import annotations
 from korenet_infrastructure.api.dashboard_live import (
     domain_from_module,
     live_action_ok,
+    live_health,
     live_ok,
+    live_readiness,
 )
 
 from datetime import datetime, timezone
@@ -61,7 +63,7 @@ async def superadmin_health():
 
 @superadmin_router.get("/readiness")
 async def superadmin_readiness():
-    return {"ready": True, "service": "SuperAdmin"}
+    return live_readiness("SuperAdmin", "superadmin")
 
 
 @superadmin_router.get("/status")
