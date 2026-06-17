@@ -3350,6 +3350,11 @@ def _load_proof_of_reserves():
         if isinstance(data, dict):
             data.setdefault("success", True)
             data["source"] = str(POR_JSON_PATH)
+            # Honesty flags: this is a static on-disk snapshot, NOT a live vault
+            # attestation. Consumers must not present it as authoritative reserves.
+            data["live"] = False
+            data["authoritative"] = False
+            data["dataSource"] = "static-file-cache"
             return data
     return {
         "success": False,

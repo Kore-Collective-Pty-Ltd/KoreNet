@@ -127,17 +127,36 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         var checks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var requiredRaw = ToTokenUnits(requiredKusdv2Whole, 6);
 
-        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
-            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"];
         var deployerKey = ResolveSignerPrivateKey();
-        var kusdv2 = _configuration["KoreChain:Bridge:KusdV2Contract"]
-            ?? "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+        var kusdv2 = _configuration["KoreChain:Bridge:KusdV2Contract"];
         var rpcUrl = _configuration["KoreChain:RpcUrl"] ?? "https://rpc.korenet.cloud";
-        var lockMintBridge = _configuration["KoreChain:Bridge:LockMintBridge"]
-            ?? "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e";
+        var lockMintBridge = _configuration["KoreChain:Bridge:LockMintBridge"];
         var ethTreasury = _configuration["Ethereum:TreasuryAddress"]
-            ?? Environment.GetEnvironmentVariable("ETHEREUM_TREASURY_ADDRESS")
-            ?? "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524";
+            ?? Environment.GetEnvironmentVariable("ETHEREUM_TREASURY_ADDRESS");
+
+        // Fail closed: required corridor addresses must be explicitly configured. Never
+        // probe against default/dev (Hardhat) addresses, which would falsely report readiness.
+        if (string.IsNullOrWhiteSpace(koreSafe))
+        {
+            checks["koresafe_address"] = "NOT_CONFIGURED";
+            return Blocked(checks, "KoreChain:Bridge:KoreSafeAddress not configured");
+        }
+        if (string.IsNullOrWhiteSpace(kusdv2))
+        {
+            checks["kusdv2_contract"] = "NOT_CONFIGURED";
+            return Blocked(checks, "KoreChain:Bridge:KusdV2Contract not configured");
+        }
+        if (string.IsNullOrWhiteSpace(lockMintBridge))
+        {
+            checks["lockmint_bridge"] = "NOT_CONFIGURED";
+            return Blocked(checks, "KoreChain:Bridge:LockMintBridge not configured");
+        }
+        if (string.IsNullOrWhiteSpace(ethTreasury))
+        {
+            checks["ethereum_treasury_address"] = "NOT_CONFIGURED";
+            return Blocked(checks, "Ethereum:TreasuryAddress not configured");
+        }
 
         if (string.IsNullOrWhiteSpace(deployerKey))
         {
@@ -222,16 +241,19 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         };
     }
 
-    private static CryptoWithdrawalReadinessResult Blocked(
+    private CryptoWithdrawalReadinessResult Blocked(
         Dictionary<string, string> checks,
-        string blocker) =>
-        new()
+        string blocker)
+    {
+        _logger.LogError("Crypto withdrawal readiness blocked: {Blocker}", blocker);
+        return new()
         {
             Ready = false,
             Healthy = false,
             Checks = checks,
             Blocker = blocker,
         };
+    }
 
     private string? ResolveEnv(params string[] keys)
     {

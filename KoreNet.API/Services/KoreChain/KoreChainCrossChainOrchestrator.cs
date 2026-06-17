@@ -101,13 +101,19 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             return Fail(koreId, "fromAddress is required for KoreChain cross-chain transfers");
         }
 
+        var bypassRiskGate = ShouldBypassOmega777RiskGate(request);
         var risk = await _koreBridge.CheckOmega777RiskGateAsync((decimal)request.Amount, 25, ct);
-        if (!ShouldBypassOmega777RiskGate(request)
+        if (!bypassRiskGate && !risk.HasValue)
+        {
+            _logger.LogError("Omega777 risk gate unreachable for {KoreId}; failing closed (blocked)", koreId);
+            return Fail(koreId, "Omega777 risk gate unreachable - transfer blocked (fail-closed)");
+        }
+        if (!bypassRiskGate
             && risk.HasValue && risk.Value.TryGetProperty("permitted", out var permitted) && !permitted.GetBoolean())
         {
             return Fail(koreId, "Omega777 risk gate blocked transfer");
         }
-        if (!ShouldBypassOmega777RiskGate(request)
+        if (!bypassRiskGate
             && risk.HasValue && risk.Value.TryGetProperty("Permitted", out var permitted2) && !permitted2.GetBoolean())
         {
             return Fail(koreId, "Omega777 risk gate blocked transfer");
@@ -201,12 +207,15 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         }
 
         string? settlementTx = null;
+        var settlementAttempted = false;
+        string? settlementError = null;
         if (target == "ethereum" && ShouldSettleUsdcOnChain(request))
         {
+            settlementAttempted = true;
             try
             {
                 var usdcSettlement = await _blockchain.CreateDirectUsdcErc20TransferAsync((double)request.Amount, toAddress);
-                if (usdcSettlement.Success)
+                if (usdcSettlement.Success && !string.IsNullOrWhiteSpace(usdcSettlement.TransactionId))
                 {
                     settlementTx = usdcSettlement.TransactionId;
                     metadata["usdc_settlement_tx"] = settlementTx ?? string.Empty;
@@ -214,15 +223,35 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
                 }
                 else
                 {
-                    _logger.LogWarning("USDC on-chain settlement skipped for {KoreId}: {Error}", koreId, usdcSettlement.Error);
-                    metadata["usdc_settlement_error"] = usdcSettlement.Error ?? "settlement_failed";
+                    settlementError = usdcSettlement.Error ?? "settlement_failed";
+                    _logger.LogError("USDC on-chain settlement failed for {KoreId}: {Error}", koreId, settlementError);
+                    metadata["usdc_settlement_error"] = settlementError;
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "USDC on-chain settlement failed for {KoreId}", koreId);
+                settlementError = ex.Message;
+                _logger.LogError(ex, "USDC on-chain settlement failed for {KoreId}", koreId);
                 metadata["usdc_settlement_error"] = ex.Message;
             }
+        }
+
+        // Fail closed: an attempted USDC on-chain settlement leg that did not produce a
+        // confirmed on-chain tx must NOT report overall money-movement success.
+        if (settlementAttempted && string.IsNullOrWhiteSpace(settlementTx))
+        {
+            await _auditTrail.LogAsync("CrossChain.UsdcSettlementFailed", new { koreId, toAddress, error = settlementError });
+            return new CrossChainExecutionResult
+            {
+                Success = false,
+                TransferId = koreId,
+                TransactionHash = bridgeResult.TransactionHash,
+                SourceChain = source,
+                TargetChain = target,
+                Status = "USDC_SETTLEMENT_FAILED",
+                Error = $"USDC on-chain settlement failed: {settlementError ?? "no on-chain transaction id returned"}",
+                Details = bridgeResult.Raw
+            };
         }
 
         var effectiveTx = !string.IsNullOrWhiteSpace(settlementTx) ? settlementTx : bridgeResult.TransactionHash;
@@ -353,11 +382,21 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     private static ulong ResolveDestinationChainId(string target) =>
         target == "ethereum" ? 1UL : 1UL;
 
-    private string ResolveLockPrivateKey(string fromAddress)
+    private string ResolveKoreSafeAddress()
     {
         var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
-            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
-            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"];
+        if (string.IsNullOrWhiteSpace(koreSafe))
+        {
+            _logger.LogError("KoreChain:Bridge:KoreSafeAddress is not configured");
+            throw new InvalidOperationException("KoreChain:Bridge:KoreSafeAddress is not configured. Refusing to fall back to a default/dev KoreSafe address.");
+        }
+        return koreSafe.Trim();
+    }
+
+    private string ResolveLockPrivateKey(string fromAddress)
+    {
+        var koreSafe = ResolveKoreSafeAddress();
         if (AddressesEqual(fromAddress, koreSafe))
         {
             var koreSafeKey = _configuration["KoreChain:Bridge:KoreSafePrivateKey"]
@@ -384,18 +423,26 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         var normalized = (asset ?? "").Trim().ToUpperInvariant();
         if (normalized is "KUSDV2" or "KUSD_V2")
         {
-            return _configuration["KoreChain:Bridge:KusdV2Contract"]
-                ?? "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+            var kusdV2 = _configuration["KoreChain:Bridge:KusdV2Contract"];
+            if (string.IsNullOrWhiteSpace(kusdV2))
+            {
+                _logger.LogError("KoreChain:Bridge:KusdV2Contract is not configured");
+                throw new InvalidOperationException("KoreChain:Bridge:KusdV2Contract is not configured. Refusing to fall back to a default/dev KUSDv2 contract address.");
+            }
+            return kusdV2;
         }
-        return _configuration["KoreChain:Bridge:KusdContract"]
-            ?? "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1";
+        var kusd = _configuration["KoreChain:Bridge:KusdContract"];
+        if (string.IsNullOrWhiteSpace(kusd))
+        {
+            _logger.LogError("KoreChain:Bridge:KusdContract is not configured");
+            throw new InvalidOperationException("KoreChain:Bridge:KusdContract is not configured. Refusing to fall back to a default/dev KUSD contract address.");
+        }
+        return kusd;
     }
 
     private bool ShouldRelocateViaController(string fromAddress, string signerKey)
     {
-        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
-            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
-            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
+        var koreSafe = ResolveKoreSafeAddress();
         if (!AddressesEqual(fromAddress, koreSafe))
         {
             return false;
