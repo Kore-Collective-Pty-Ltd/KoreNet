@@ -34,7 +34,7 @@
 set -euo pipefail
 
 KEYVAULT="${AZURE_KEYVAULT:-koreconfigsa}"
-NAMESPACES="${NAMESPACES:-korenet}"
+NAMESPACES="${NAMESPACES:-default korenet}"
 DRY_RUN="${DRY_RUN:-0}"
 REDIS_HOST="${REDIS_HOST:-korenet-redis.redis.cache.windows.net}"
 REDIS_PORT="${REDIS_PORT:-6380}"
@@ -118,14 +118,18 @@ for ns in $NAMESPACES; do
 
     manifest="$(kubectl create secret generic korenet-secrets \
         --from-literal=DATABASE_CONNECTION_STRING="${KV_POSTGRES}" \
+        --from-literal=KORENET_PG_CONNECTION_STRING="${KV_POSTGRES}" \
         --from-literal=postgres-connection-string="${KV_POSTGRES}" \
         --from-literal=POSTGRES_PASSWORD="${KV_POSTGRES_PW}" \
         --from-literal=REDIS_PASSWORD="${KV_REDIS_PW}" \
+        --from-literal=REDIS_CONNECTION_STRING="${KV_REDIS_CONN}" \
         --from-literal=redis-connection-string="${KV_REDIS_CONN}" \
+        --from-literal=KORENET_REDIS_URL="${KV_REDIS_CONN}" \
         --from-literal=ConnectionStrings__ServiceBus="${KV_SERVICEBUS}" \
+        --from-literal=SERVICE_BUS_CONNECTION_STRING="${KV_SERVICEBUS}" \
         --from-literal=servicebus-connection-string="${KV_SERVICEBUS}" \
-        ${KV_JWT:+--from-literal=JWT_SECRET_KEY="${KV_JWT}" --from-literal=jwt-secret="${KV_JWT}"} \
-        ${KV_LICK_HMAC:+--from-literal=UNIVERSAL_LICK_HMAC_KEY="${KV_LICK_HMAC}"} \
+        ${KV_JWT:+--from-literal=JWT_SECRET_KEY="${KV_JWT}" --from-literal=jwt-secret="${KV_JWT}" --from-literal=JWT__SecretKey="${KV_JWT}"} \
+        ${KV_LICK_HMAC:+--from-literal=UNIVERSAL_LICK_HMAC_KEY="${KV_LICK_HMAC}" --from-literal=KORE_LICK_HMAC_KEY="${KV_LICK_HMAC}" --from-literal=LICK_HMAC_KEY="${KV_LICK_HMAC}"} \
         -n "${ns}" \
         --dry-run=client -o yaml)"
 
