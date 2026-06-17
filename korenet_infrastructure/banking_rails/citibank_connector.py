@@ -966,6 +966,40 @@ class CitibankConnector(BankingRailConnector):
         # LICK-sign the payload
         lick_sig = self._lick_sign(pacs008_payload)
 
+        # Fail-gated: anchor canonical UETR before CitiConnect dispatch (Citidirect portal protection)
+        try:
+            from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+                register_dispatch_anchor,
+            )
+
+            register_dispatch_anchor(
+                canonical=request.uetr,
+                transaction_id=request.kore_id,
+                kore_id=request.kore_id,
+                citi_reference="",
+                observed_uetr="",
+                channel=self._channel,
+                state="PENDING_DISPATCH",
+            )
+        except Exception as exc:
+            logger.error(
+                "FAIL-GATE [CitibankConnector.initiate_payment]: "
+                "Citidirect UETR pre-anchor failed: %s",
+                exc,
+            )
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="CITIDIRECT_UETR_ANCHOR_FAILED",
+                status_message=(
+                    "FAIL-GATE: Citidirect UETR anchor registration failed before dispatch."
+                ),
+                error_code="CITIDIRECT_UETR_ANCHOR_FAILED",
+                error_message=str(exc),
+                rail_type=selected_rail,
+            )
+
         # Submit to real CitiConnect API
         api_result = self._http_post(
             f"{self._api_base_url}/payments/pacs008/initiate",
@@ -1041,6 +1075,32 @@ class CitibankConnector(BankingRailConnector):
 
         # Determine settlement date (T+0 for Fedwire/CHIPS, T+0 for PACS.008)
         settlement_date = now.strftime("%Y-%m-%d")
+
+        api_uetr = (
+            api_body.get("uetr")
+            or api_body.get("UETR")
+            or api_body.get("endToEndId")
+            or ""
+        )
+        try:
+            from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+                register_dispatch_anchor,
+            )
+
+            register_dispatch_anchor(
+                canonical=request.uetr,
+                transaction_id=request.kore_id,
+                kore_id=request.kore_id,
+                citi_reference=citi_ref,
+                observed_uetr=str(api_uetr) if api_uetr else "",
+                channel=self._channel,
+                state="DISPATCHED",
+            )
+        except Exception as exc:
+            logger.critical(
+                "Citidirect UETR post-dispatch anchor update failed (payment already dispatched): %s",
+                exc,
+            )
 
         response = PaymentResponse(
             kore_id=request.kore_id,

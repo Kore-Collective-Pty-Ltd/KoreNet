@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from dataclasses import dataclass, field
 
 from korenet_infrastructure.services.scaffold_persistence import (
@@ -27,6 +28,12 @@ class SampleRecord:
 
     def to_dict(self):
         return {"record_id": self.record_id, "value": self.value}
+
+
+@pytest.fixture(autouse=True)
+def _dev_volatile(monkeypatch):
+    monkeypatch.setenv("KORENET_DEV_VOLATILE", "1")
+    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
 
 
 def test_scaffold_persisted_dict_roundtrip():

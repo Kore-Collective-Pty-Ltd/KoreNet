@@ -129,7 +129,7 @@ async def gbcc_health():
 
 @gbcc_router.get("/readiness")
 async def gbcc_readiness():
-    return {"ready": True, "service": "GBCC"}
+    return live_readiness("GBCC", "gbcc-sentinel")
 
 
 @gbcc_router.get("/metrics")
@@ -241,7 +241,7 @@ async def gbcc_authority_health():
 
 @gbcc_authority_router.get("/readiness")
 async def gbcc_authority_readiness():
-    return {"ready": True, "service": "GBCCOperationalAuthority"}
+    return live_readiness("GBCCOperationalAuthority", "gbcc-sentinel")
 
 
 # ---------------------------------------------------------------------------
@@ -317,7 +317,7 @@ async def gbcc_ops_health():
 
 @gbcc_ops_router.get("/readiness")
 async def gbcc_ops_readiness():
-    return {"ready": True, "service": "GBCCOpsDashboard"}
+    return live_readiness("GBCCOpsDashboard", "gbcc-sentinel")
 
 
 @gbcc_ops_router.get("/metrics")
@@ -597,7 +597,7 @@ async def sentinel_escalate_tier5(body: SovereignPayload):
 
 @sentinel_router.get("/readiness")
 async def sentinel_readiness():
-    return {"ready": True, "service": "Sentinel"}
+    return live_readiness("Sentinel", "gbcc-sentinel")
 
 
 @sentinel_router.get("/metrics")
