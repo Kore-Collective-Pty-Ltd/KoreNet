@@ -216,7 +216,7 @@ spec:
               memory: "1Gi"
           env:
             - name: SERVICE_BUS_NAMESPACE
-              value: "korenet-bond-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: CORRELATION_ID_HEADER
@@ -330,7 +330,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: SERVICE_BUS_NAMESPACE
-              value: "korenet-bond-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
           livenessProbe:
             httpGet:
               path: /health
