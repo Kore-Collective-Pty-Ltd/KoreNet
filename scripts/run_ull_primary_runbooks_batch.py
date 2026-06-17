@@ -52,6 +52,26 @@ def main() -> int:
 
     env_dry = os.getenv("ULL_BATCH_DRY_RUN", "true").lower()
     dry_run = not args.execute and env_dry not in {"0", "false", "no"}
+
+    if args.execute and not dry_run:
+        sys.path.insert(0, str(repo / "Scripts"))
+        from pnr_preflight_check import check_pnr_preflight  # noqa: WPS433
+
+        preflight = check_pnr_preflight()
+        if not preflight.get("allowed"):
+            print(
+                json.dumps(
+                    {
+                        "batch": "blocked",
+                        "reason": preflight.get("reason"),
+                        "detail": preflight,
+                        "hint": "Arm PNR via Scripts/request_pnr_arm_for_ull_and_force_lift.py or RB-PNR-GOLIVE-ARM-20260612",
+                    },
+                    indent=2,
+                )
+            )
+            return 2
+
     batch_name = "primary-three-plus-circuit-breaker" if args.include_circuit_breaker else "primary-three"
     parameters = json.dumps({"dryRun": dry_run, "batch": batch_name})
     runbooks = runbook_list(args.include_circuit_breaker)
