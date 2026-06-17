@@ -71,6 +71,8 @@ class LockMintChainExecutor:
 
     @classmethod
     def from_environment(cls, config: LifeBridgeConfig) -> "LockMintChainExecutor":
+        import os
+
         try:
             from korenet_infrastructure.bridges.lockmint_relayer import (
                 LockMintRelayer,
@@ -82,6 +84,16 @@ class LockMintChainExecutor:
                 f"Lock/mint relayer unavailable: {exc}",
                 http_status=503,
             ) from exc
+
+        # Source the Ethereum RPC from koreconfig (Alchemy) when the relayer's
+        # own override is not set, so item (1) comes from ALCHEMY_API_KEY rather
+        # than a separate ETHEREUM_NODE_URL. KoreChain<->Ethereum maps the
+        # relayer destination chain to Ethereum.
+        if (
+            not os.environ.get("KORE_RELAYER_DEST_RPC", "").strip()
+            and config.ethereum_rpc
+        ):
+            os.environ["KORE_RELAYER_DEST_RPC"] = config.ethereum_rpc
         try:
             relayer = LockMintRelayer.from_environment()
         except RelayerError as exc:

@@ -23,6 +23,31 @@ from .models import BridgeLane
 KORECHAIN_ID = int(os.environ.get("KORECHAIN_CHAIN_ID", "7777"))
 ETHEREUM_ID = int(os.environ.get("LIFE_BRIDGE_ETHEREUM_CHAIN_ID", "1"))
 
+# Ethereum RPC host for the Alchemy provider defined in koreconfig
+# (Infrastructure/k8s/settlement-service.yaml: type "alchemy",
+#  url "https://eth-mainnet.alchemyapi.io/v2/${ALCHEMY_API_KEY}").
+_ALCHEMY_ETH_HOST = os.environ.get("ALCHEMY_ETH_HOST", "eth-mainnet.g.alchemy.com")
+
+
+def resolve_ethereum_rpc() -> str:
+    """Resolve the Ethereum mainnet RPC URL from koreconfig conventions.
+
+    Resolution order (first non-empty wins):
+      1. ``ETHEREUM_NODE_URL``         (KoreBridge.Module appsettings placeholder)
+      2. ``KORE_RELAYER_DEST_RPC``     (explicit relayer override)
+      3. ``ALCHEMY_ETH_URL``           (full Alchemy URL incl. key)
+      4. ``ALCHEMY_API_KEY``           (koreconfig secret) -> built Alchemy URL
+    Returns "" when none is configured (the corridor then fails closed).
+    """
+    for var in ("ETHEREUM_NODE_URL", "KORE_RELAYER_DEST_RPC", "ALCHEMY_ETH_URL"):
+        val = os.environ.get(var, "").strip()
+        if val:
+            return val
+    api_key = os.environ.get("ALCHEMY_API_KEY", "").strip()
+    if api_key:
+        return f"https://{_ALCHEMY_ETH_HOST}/v2/{api_key}"
+    return ""
+
 
 @dataclass(frozen=True)
 class AssetDefinition:
@@ -67,6 +92,7 @@ class LifeBridgeConfig:
     lock_mint_bridge: str
     korechain_chain_id: int
     ethereum_chain_id: int
+    ethereum_rpc: str = ""
 
     def asset(self, symbol: str) -> Optional[AssetDefinition]:
         return self.assets.get(symbol.upper())
@@ -231,5 +257,6 @@ def load_config() -> LifeBridgeConfig:
         lock_mint_bridge=lock_mint,
         korechain_chain_id=KORECHAIN_ID,
         ethereum_chain_id=ETHEREUM_ID,
+        ethereum_rpc=resolve_ethereum_rpc(),
     )
     return _maybe_load_json_overrides(cfg)
