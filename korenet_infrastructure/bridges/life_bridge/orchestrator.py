@@ -21,8 +21,9 @@ from korenet_infrastructure.api.business_module_base import (
 )
 
 from .chain import ChainExecutor, build_chain_executor
-from .channels import BridgeEventPublisher
+from .channels import BridgeEventPublisher, build_fabric_broadcaster
 from .config import LifeBridgeConfig, load_config
+from .escrow import BridgeEscrowAdapter
 from .lanes import select_lane
 from .ledger import LifeLedger
 from .models import (
@@ -34,6 +35,7 @@ from .models import (
 )
 from .oracle import BridgeOracle
 from .settlement import SixLayerSettlement
+from .vale import BridgeValeAdapter
 
 logger = logging.getLogger("KoreNet.LifeBridge.Orchestrator")
 
@@ -49,19 +51,33 @@ class LifeBridgeOrchestrator:
         ledger: Optional[LifeLedger] = None,
         chain_executor: Optional[ChainExecutor] = None,
         htlc_executor: object = None,
+        escrow: Optional[BridgeEscrowAdapter] = None,
+        vale: Optional[BridgeValeAdapter] = None,
     ) -> None:
         self._config = config or load_config()
-        self._publisher = publisher or BridgeEventPublisher()
+        # Wire Fabric to the bridge (and escrow): events broadcast to the
+        # canonical channels when a FabricChannelManager is registered.
+        self._publisher = publisher or BridgeEventPublisher(build_fabric_broadcaster())
         self._ledger = ledger or LifeLedger()
         # Injected executor is honoured (tests / multi-pair); otherwise the real
         # env-backed executor is constructed lazily at execute() time so the
         # orchestrator can be created without chain credentials.
         self._injected_executor = chain_executor
         self._injected_htlc = htlc_executor
+        # Pair escrow with the bridge (always on) and Vale (optional provider).
+        self._escrow = escrow or BridgeEscrowAdapter()
+        self._vale = vale if vale is not None else BridgeValeAdapter.from_environment()
 
     @property
     def config(self) -> LifeBridgeConfig:
         return self._config
+
+    @property
+    def vale_paired(self) -> bool:
+        return bool(self._vale and self._vale.available)
+
+    def escrow_snapshot(self) -> dict:
+        return self._escrow.snapshot() if self._escrow else {}
 
     def _resolve(self, request: BridgeRequest):
         asset = self._config.asset(request.asset_symbol)
@@ -138,6 +154,7 @@ class LifeBridgeOrchestrator:
                 publisher=self._publisher,
                 executor=executor,
                 htlc_executor=htlc_executor,
+                escrow=self._escrow,
             )
             receipt = pipeline.execute(
                 request, asset=asset, corridor=corridor, lane=lane

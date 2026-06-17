@@ -70,6 +70,21 @@ the EVM signer addresses to `addSigner` are derived from
 come from `KORE_RELAYER_FEDERATION_KEYS` / `KBTC_FEDERATION_KEYS` (held in the
 operators' KoreSafe keystores).
 
+### Escrow, Vale and Fabric pairing
+
+- **Escrow** (`escrow.py`, wraps the canonical `EscrowManager`) is paired with
+  the bridge: every transfer opens+locks an escrow at Settlement Posting
+  (layer 1), releases it at Product Integration (layer 5), and cancels it (with
+  ledger compensation) on any fail-closed condition. Each transition is anchored.
+- **Vale** (`vale.py`, wraps `ValeGenericBridge`) is paired as an optional
+  settlement/off-ramp provider, sharing the Fabric channel manager. Fail-closed:
+  not offered unless `VALE_API_KEY` is configured.
+- **Fabric** is wired to both the bridge and escrow: `set_fabric_channel_manager`
+  registers the running `FabricChannelManager` (the Fabric DB service does this on
+  channel init), and `BridgeEventPublisher` then broadcasts every lifecycle +
+  escrow event to the canonical channels (`settlement` / `oracle` / `notification`
+  / `krpt`) on top of the durable append-only commit.
+
 ### Submitter / deployer
 
 The relayer submitter (needs `RELAYER_ROLE`) is sourced from the current deployer
