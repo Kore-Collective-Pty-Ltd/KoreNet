@@ -57,6 +57,50 @@ M1_TOKEN_POLICY = {
 
 FORBIDDEN_M1_MODES = frozenset({"KMIRROR", "KMIRROR_TOKEN", "KMIRROR_LEDGER"})
 
+SOVEREIGN_PROFILE = (
+    "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi "
+    "apex sovereign quantum global audit"
+)
+
+DEFAULT_PUBLIC_API_BASE = "https://api.korenet.cloud"
+
+
+def _resolve_api_base() -> str:
+    """Public KoreNet.API host for omega777/eternal visibility and settlements."""
+    for env_name in (
+        "KORENET_API_BASE",
+        "KORENET_VISIBILITY_API_BASE",
+        "KORENET_PUBLIC_API_URL",
+    ):
+        raw = (os.environ.get(env_name) or "").strip().rstrip("/")
+        if raw:
+            return raw
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    try:
+        from Scripts.resolve_korenet_sovereign_api_base import resolve_sovereign_api_base
+
+        sovereign = resolve_sovereign_api_base()
+        if sovereign and "bank-api.korenet.cloud" not in sovereign:
+            return sovereign
+    except Exception:
+        pass
+    return DEFAULT_PUBLIC_API_BASE
+
+
+def _sovereign_request_headers(
+    body: dict[str, Any] | None,
+    hmac_key: bytes,
+) -> dict[str, str]:
+    headers = _auth_headers()
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from korenet_lick_client import lick_headers
+
+    headers.update(lick_headers(body=body, key=hmac_key))
+    return headers
+
 
 def _validate_m1_supply_mode(m1_mode: str) -> str:
     normalized = (m1_mode or "M1_LEDGER").strip().upper()
@@ -103,25 +147,23 @@ def _auth_headers() -> dict[str, str]:
 
 
 def _crm_auth_headers() -> dict[str, str]:
-    headers = _auth_headers()
-    for env_name in ("CRM_API_KEY", "KORENET_SERVICE_SECRET", "KORENET_SERVICE_KEY"):
-        key = os.environ.get(env_name, "").strip()
-        if key:
-            headers.setdefault("X-API-Key", key)
-            break
-    return headers
+    from korenet_infrastructure.runbook.http_auth import crm_service_headers
+
+    return crm_service_headers()
 
 
 def _resolve_lick_key() -> bytes:
-    for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            if raw.startswith("0x"):
-                return bytes.fromhex(raw[2:])
-            try:
-                return bytes.fromhex(raw)
-            except ValueError:
-                return raw.encode("utf-8")
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from korenet_lick_client import load_lick_hmac_key, try_load_production_lick_key
+
+    try:
+        return load_lick_hmac_key()
+    except RuntimeError:
+        loaded = try_load_production_lick_key(REPO)
+        if loaded:
+            return loaded
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
@@ -379,6 +421,56 @@ def _reconcile_beneficiary_bank(*, correlation_id: str, hmac_key: bytes) -> dict
     return {"sealedPath": str(out), **summary}
 
 
+def _post_sovereign_visibility(
+    *,
+    api_base: str,
+    correlation_id: str,
+    hmac_key: bytes,
+) -> list[dict[str, Any]]:
+    """Omega777 + Eternal visibility lift using production-routed endpoints."""
+    eternal_body: dict[str, Any] = {
+        "operation": "customer-layer-visibility-lift",
+        "runbookId": RUNBOOK_ID,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+        "correlationId": correlation_id,
+        "scope": "GLOBAL",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "koreId": "",
+        "uetr": "",
+    }
+    portal_body = {
+        "scope": "GLOBAL",
+        "correlationId": correlation_id,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+        "runbookId": RUNBOOK_ID,
+    }
+    steps: tuple[tuple[str, str, dict[str, Any]], ...] = (
+        ("omega777_eternal_package", "/api/bank-documentation/omega777/eternal-package", eternal_body),
+        ("uv_visibility_lift", "/api/bank-documentation/uv/visibility", {}),
+        ("omega777_eternal_alias", "/api/bank-documentation/omega777-eternal", eternal_body),
+        ("global_lift_blanket_legacy", "/api/v1/visibility/global-lift-blanket", portal_body),
+        ("promote_portal_legacy", "/api/v1/visibility/promote-portal", portal_body),
+    )
+    results: list[dict[str, Any]] = []
+    for step, path, body in steps:
+        url = f"{api_base.rstrip('/')}{path}"
+        headers = _sovereign_request_headers(body if body else None, hmac_key)
+        status, parsed, detail = _http_json("POST", url, body=body or None, headers=headers)
+        ok = 200 <= status < 300
+        results.append(
+            {
+                "step": step,
+                "endpoint": path,
+                "url": url,
+                "httpStatus": status,
+                "ok": ok,
+                "body": parsed,
+                "detail": detail[:500] if not ok else None,
+            }
+        )
+    return results
+
+
 def _gl_posting_gate(
     *,
     api_base: str,
@@ -387,15 +479,16 @@ def _gl_posting_gate(
     hmac_key: bytes,
 ) -> dict[str, Any]:
     endpoints = [
-        f"{api_base}/api/ledger/post",
-        f"{api_base}/api/posting/apply",
+        f"{api_base}/api/ledger-dashboard/gfo/execute",
+        f"{api_base}/api/bank-documentation/gfo/execute",
+        f"{api_base}/api/ledger-dashboard/health",
     ]
     probe_results = []
-    auth = _auth_headers()
+    auth = _sovereign_request_headers({}, hmac_key)
     for url in endpoints:
-        status, _, detail = _http_json("OPTIONS", url, headers=auth, timeout=15)
-        if status == 0:
-            status, _, detail = _http_json("GET", url.replace("/post", "/health"), headers=auth, timeout=15)
+        status, _, detail = _http_json("POST", url, body={}, headers=auth, timeout=15)
+        if status in {0, 404, 405}:
+            status, _, detail = _http_json("GET", url, headers=auth, timeout=15)
         probe_results.append({"url": url, "reachable": status > 0, "httpStatus": status, "detail": detail[:200]})
 
     live_posts: list[dict[str, Any]] = []
@@ -504,17 +597,11 @@ def _customer_layer_promotion(
         out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
         return {"sealedPath": str(out), **results}
 
-    api_calls: list[dict[str, Any]] = []
-    auth = _auth_headers()
-    for endpoint, body in (
-        ("/api/v1/visibility/global-lift-blanket", {"scope": "GLOBAL", "correlationId": correlation_id}),
-        ("/api/v1/visibility/promote-portal", {"scope": "GLOBAL", "correlationId": correlation_id}),
-    ):
-        url = f"{api_base.rstrip('/')}{endpoint}"
-        status, parsed, detail = _http_json("POST", url, body=body, headers=auth)
-        api_calls.append(
-            {"endpoint": endpoint, "httpStatus": status, "ok": 200 <= status < 300, "body": parsed, "detail": detail[:500]}
-        )
+    api_calls = _post_sovereign_visibility(
+        api_base=api_base,
+        correlation_id=correlation_id,
+        hmac_key=hmac_key,
+    )
 
     client_app_posts = 0
     if post_client_apps and promote_payroll:
@@ -535,7 +622,12 @@ def _customer_layer_promotion(
                 },
             }
             url = f"{api_base.rstrip('/')}/api/v1/client-apps/update"
-            status, parsed, detail = _http_json("POST", url, body=body, headers=auth)
+            status, parsed, detail = _http_json(
+                "POST",
+                url,
+                body=body,
+                headers=_sovereign_request_headers(body, hmac_key),
+            )
             client_app_posts += 1
             if client_app_posts <= 5:
                 api_calls.append(
@@ -756,7 +848,8 @@ def execute_runbook(
 
     m1_mode = _validate_m1_supply_mode(m1_mode)
     execute = not dry_run
-    api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
+    api_base = _resolve_api_base()
+    os.environ.setdefault("KORENET_API_BASE", api_base)
     pnr_base = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 
     EVIDENCE.mkdir(parents=True, exist_ok=True)
@@ -829,6 +922,7 @@ def execute_runbook(
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "correlationAlias": CORRELATION_ALIAS,
+        "apiBase": api_base,
         "sovereignProfile": list(SOVEREIGN_PROTOCOLS),
         "executeMode": execute,
         "m1SupplyMode": m1_mode,
@@ -874,6 +968,15 @@ def main() -> int:
 
     os.environ.setdefault("KORENET_SOVEREIGN_EVIDENCE_DIR", str(EVIDENCE))
     os.environ.setdefault("REPO_ROOT", str(REPO))
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    if args.execute:
+        from korenet_infrastructure.runbook.http_auth import resolve_crm_service_secret
+
+        crm_secret = resolve_crm_service_secret()
+        if crm_secret:
+            os.environ.setdefault("KORENET_SERVICE_SECRET", crm_secret)
+            os.environ.setdefault("CRM_API_KEY", crm_secret)
 
     try:
         result = execute_runbook(
