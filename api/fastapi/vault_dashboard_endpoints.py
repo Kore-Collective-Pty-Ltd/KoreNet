@@ -5,6 +5,11 @@ Covers:
   - api/vault-dashboard   VaultDashboardController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -14,6 +19,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("vault_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -29,72 +48,72 @@ async def readiness(): return {"ready": True, "service": "VaultDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="VaultDashboard", vaultsOnline=0, vaultsLocked=0, alertsActive=0)
+    return _live("VaultDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="VaultDashboard", totalVaults=0, totalBalanceUSD=0, currenciesHeld=0, lockedVaults=0)
+    return _live("VaultDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="VaultDashboard", readThroughput=0, writeThroughput=0, latencyMs=0, errorRate=0.0)
+    return _live("VaultDashboard", "metrics")
 
 @router.get("/vaults")
 async def vaults():
-    return _ok(service="VaultDashboard", vaults=[], total=0)
+    return _live("VaultDashboard", "vaults")
 
 @router.get("/vaults/{vault_id}")
 async def vault_detail(vault_id: str):
-    return _ok(service="VaultDashboard", vaultId=vault_id, balance=0, currency="USD", locked=False)
+    return _live("VaultDashboard", "vaults/{vault_id}", vault_id=vault_id)
 
 @router.get("/balances")
 async def balances():
-    return _ok(service="VaultDashboard", balances=[], totalCurrencies=0)
+    return _live("VaultDashboard", "balances")
 
 @router.get("/balances/{currency}")
 async def balance_by_currency(currency: str):
-    return _ok(service="VaultDashboard", currency=currency, balance=0, available=0, reserved=0)
+    return _live("VaultDashboard", "balances/{currency}", currency=currency)
 
 @router.get("/nostro/accounts")
 async def nostro_accounts():
-    return _ok(service="VaultDashboard", accounts=[], total=0)
+    return _live("VaultDashboard", "nostro/accounts")
 
 @router.get("/master/balance")
 async def master_balance():
-    return _ok(service="VaultDashboard", masterVaultBalance=0, currency="USD", lastReconciled=datetime.now(timezone.utc).isoformat())
+    return _live("VaultDashboard", "master/balance")
 
 @router.get("/alerts")
 async def alerts():
-    return _ok(service="VaultDashboard", alerts=[], criticalCount=0, warningCount=0)
+    return _live("VaultDashboard", "alerts")
 
 @router.get("/dao/proposals")
 async def dao_proposals():
-    return _ok(service="VaultDashboard", proposals=[], pendingCount=0, approvedCount=0)
+    return _live("VaultDashboard", "dao/proposals")
 
 @router.post("/vault/lock/{vault_id}")
 async def lock_vault(vault_id: str, body: SovereignPayload):
-    return _ok(vaultId=vault_id, locked=True, service="VaultDashboard")
+    return _live_post("VaultDashboard", "vault/lock/{vault_id}", body=body, vault_id=vault_id)
 
 @router.post("/vault/unlock/{vault_id}")
 async def unlock_vault(vault_id: str, body: SovereignPayload):
-    return _ok(vaultId=vault_id, unlocked=True, service="VaultDashboard")
+    return _live_post("VaultDashboard", "vault/unlock/{vault_id}", body=body, vault_id=vault_id)
 
 @router.post("/rebalance")
 async def rebalance(body: SovereignPayload):
-    return _ok(rebalanced=True, service="VaultDashboard")
+    return _live_post("VaultDashboard", "rebalance", body=body)
 
 @router.get("/reporting/snapshot")
 async def reporting_snapshot():
-    return _ok(service="VaultDashboard", snapshotAt=datetime.now(timezone.utc).isoformat(), totalHeld=0, currencyBreakdown=[])
+    return _live("VaultDashboard", "reporting/snapshot")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="VaultDashboard")
+    return _live_post("VaultDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="VaultDashboard")
+    return _live_post("VaultDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreVault", "MasterVault", "VaultDAO", "KoreVaultLedger"], service="VaultDashboard")
+    return _live_post("VaultDashboard", "cross-integration/sync", body=body)

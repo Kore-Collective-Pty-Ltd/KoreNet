@@ -6,6 +6,11 @@ Covers:
   (Sovereign evidence, audit packs, PDF snapshots)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +20,20 @@ VERSION = "7.7.7"
 
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
+
+
+_MODULE_DOMAIN = domain_from_module("umbrella_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
@@ -30,69 +49,68 @@ async def readiness(): return {"ready": True, "service": "UmbrellaDashboard"}
 
 @router.get("/status")
 async def status():
-    return _ok(service="UmbrellaDashboard", umbrellaState="ACTIVE", evidencePacksPending=0, snapshotsQueued=0, pdfsRendered=0)
+    return _live("UmbrellaDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="UmbrellaDashboard", totalEvidencePacks=0, pendingGeneration=0, renderedToday=0, storageUsedMB=0)
+    return _live("UmbrellaDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="UmbrellaDashboard", pdfRenderRatePerHour=0, snapshotLatencyMs=0, evidenceIntegrityScore=100.0)
+    return _live("UmbrellaDashboard", "metrics")
 
 @router.get("/evidence-packs")
 async def evidence_packs():
-    return _ok(service="UmbrellaDashboard", packs=[], total=0, pending=0, completed=0)
+    return _live("UmbrellaDashboard", "evidence-packs")
 
 @router.get("/evidence-packs/{pack_id}")
 async def evidence_pack_detail(pack_id: str):
-    return _ok(service="UmbrellaDashboard", packId=pack_id, status="COMPLETED", createdAt=None, pages=0)
+    return _live("UmbrellaDashboard", "evidence-packs/{pack_id}", pack_id=pack_id)
 
 @router.post("/evidence-pack/generate")
 async def evidence_pack_generate(body: SovereignPayload):
-    return _ok(packGenerated=True, packId="PACK-001", jobId="JOB-001", service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "evidence-pack/generate", body=body)
 
 @router.get("/snapshots")
 async def snapshots():
-    return _ok(service="UmbrellaDashboard", snapshots=[], total=0, latestAt=None)
+    return _live("UmbrellaDashboard", "snapshots")
 
 @router.post("/snapshot/capture")
 async def snapshot_capture(body: SovereignPayload):
-    return _ok(snapshotCaptured=True, snapshotId="SNAP-001", service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "snapshot/capture", body=body)
 
 @router.get("/pdf-renderer/queue")
 async def pdf_renderer_queue():
-    return _ok(service="UmbrellaDashboard", queued=0, rendering=0, completed=0, failed=0)
+    return _live("UmbrellaDashboard", "pdf-renderer/queue")
 
 @router.post("/pdf/render")
 async def pdf_render(body: SovereignPayload):
-    return _ok(renderInitiated=True, jobId="PDF-001", estimatedSeconds=5, service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "pdf/render", body=body)
 
 @router.get("/audit/immutable-trail")
 async def audit_immutable_trail():
-    return _ok(service="UmbrellaDashboard", entries=[], total=0, latestHash="0x0", merkleRoot="0x0")
+    return _live("UmbrellaDashboard", "audit/immutable-trail")
 
 @router.get("/compliance/evidence-state")
 async def compliance_evidence_state():
-    return _ok(service="UmbrellaDashboard", evidenceIntact=True, tamperDetected=False, lastVerifiedAt=datetime.now(timezone.utc).isoformat())
+    return _live("UmbrellaDashboard", "compliance/evidence-state")
 
 @router.get("/workers/status")
 async def workers_status():
-    return _ok(service="UmbrellaDashboard", evidenceWorkers=0, pdfRenderers=0, snapshotters=0, allHealthy=True)
+    return _live("UmbrellaDashboard", "workers/status")
 
 @router.get("/reporting/summary")
 async def reporting_summary():
-    return _ok(service="UmbrellaDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               packsGenerated=0, pdfsRendered=0, snapshotsTaken=0, integrityScore=100.0)
+    return _live("UmbrellaDashboard", "reporting/summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreAudit", "ComplianceDashboard", "TheScribe", "InspectorGadget", "Sentinel"], service="UmbrellaDashboard")
+    return _live_post("UmbrellaDashboard", "cross-integration/sync", body=body)

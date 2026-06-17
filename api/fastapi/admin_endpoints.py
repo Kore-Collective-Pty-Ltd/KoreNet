@@ -5,6 +5,11 @@ Covers:
   - api/admin             AdminController  (platform administration)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_ok,
+)
 
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -18,6 +23,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+
+_MODULE_DOMAIN = domain_from_module("admin_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -47,153 +66,137 @@ async def admin_readiness():
 
 @admin_router.get("/status")
 async def admin_status():
-    return _ok(service="Admin", usersActive=0, banksManaged=0, maintenanceMode=False)
+    return _live("Admin", "status")
 
 
 # Users
 @admin_router.get("/users")
 async def admin_users():
-    return _ok(service="Admin", users=[], total=0)
+    return _live("Admin", "users")
 
 
 @admin_router.post("/users/create")
 async def admin_user_create(body: SovereignPayload):
-    return _ok(
-        userId=f"USR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        created=True,
-        service="Admin",
-    )
+    return _live_post("Admin", "users/create", body=body)
 
 
 @admin_router.get("/users/{user_id}")
 async def admin_user_get(user_id: str):
-    return _ok(userId=user_id, state="ACTIVE", service="Admin")
+    return _live("Admin", "users/{user_id}", user_id=user_id)
 
 
 @admin_router.put("/users/{user_id}")
 async def admin_user_update(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, updated=True, service="Admin")
+    return _live_post("Admin", "users/{user_id}", body=body, user_id=user_id)
 
 
 @admin_router.delete("/users/{user_id}")
 async def admin_user_delete(user_id: str):
-    return _ok(userId=user_id, deleted=True, service="Admin")
+    return _live_post("Admin", "users/{user_id}", user_id=user_id)
 
 
 @admin_router.post("/users/{user_id}/activate")
 async def admin_user_activate(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, activated=True, service="Admin")
+    return _live_post("Admin", "users/{user_id}/activate", body=body, user_id=user_id)
 
 
 @admin_router.post("/users/{user_id}/deactivate")
 async def admin_user_deactivate(user_id: str, body: SovereignPayload):
-    return _ok(userId=user_id, deactivated=True, service="Admin")
+    return _live_post("Admin", "users/{user_id}/deactivate", body=body, user_id=user_id)
 
 
 # Roles
 @admin_router.get("/roles")
 async def admin_roles():
-    return _ok(service="Admin", roles=[], total=0)
+    return _live("Admin", "roles")
 
 
 @admin_router.post("/roles/assign")
 async def admin_role_assign(body: SovereignPayload):
-    return _ok(roleAssigned=True, service="Admin")
+    return _live_post("Admin", "roles/assign", body=body)
 
 
 @admin_router.post("/roles/revoke")
 async def admin_role_revoke(body: SovereignPayload):
-    return _ok(roleRevoked=True, service="Admin")
+    return _live_post("Admin", "roles/revoke", body=body)
 
 
 # Banks
 @admin_router.get("/banks")
 async def admin_banks():
-    return _ok(service="Admin", banks=[], total=0)
+    return _live("Admin", "banks")
 
 
 @admin_router.post("/banks/onboard")
 async def admin_bank_onboard(body: SovereignPayload):
-    return _ok(
-        bankId=f"BNK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        onboarded=True,
-        service="Admin",
-    )
+    return _live_post("Admin", "banks/onboard", body=body)
 
 
 @admin_router.put("/banks/{bank_code}")
 async def admin_bank_update(bank_code: str, body: SovereignPayload):
-    return _ok(bankCode=bank_code.upper(), updated=True, service="Admin")
+    return _live_post("Admin", "banks/{bank_code}", body=body, bank_code=bank_code)
 
 
 # Audit
 @admin_router.get("/audit/logs")
 async def admin_audit_logs():
-    return _ok(service="Admin", logs=[], total=0)
+    return _live("Admin", "audit/logs")
 
 
 @admin_router.get("/audit/logs/{log_id}")
 async def admin_audit_log(log_id: str):
-    return _ok(logId=log_id, service="Admin")
+    return _live("Admin", "audit/logs/{log_id}", log_id=log_id)
 
 
 # System configuration
 @admin_router.get("/system/config")
 async def admin_system_config():
-    return _ok(service="Admin", config={}, version=VERSION)
+    return _live("Admin", "system/config")
 
 
 @admin_router.put("/system/config")
 async def admin_system_config_update(body: SovereignPayload):
-    return _ok(updated=True, service="Admin")
+    return _live_post("Admin", "system/config", body=body)
 
 
 @admin_router.post("/system/maintenance/enable")
 async def admin_maintenance_enable(body: SovereignPayload):
-    return _ok(maintenanceMode=True, service="Admin")
+    return _live_post("Admin", "system/maintenance/enable", body=body)
 
 
 @admin_router.post("/system/maintenance/disable")
 async def admin_maintenance_disable(body: SovereignPayload):
-    return _ok(maintenanceMode=False, service="Admin")
+    return _live_post("Admin", "system/maintenance/disable", body=body)
 
 
 @admin_router.post("/notifications/broadcast")
 async def admin_notifications_broadcast(body: SovereignPayload):
-    return _ok(
-        broadcastId=f"BCT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        sent=True,
-        service="Admin",
-    )
+    return _live_post("Admin", "notifications/broadcast", body=body)
 
 
 @admin_router.post("/lick/authenticate")
 async def admin_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="Admin")
+    return _live_post("Admin", "lick/authenticate", body=body)
 
 
 @admin_router.post("/uv/visibility")
 async def admin_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="Admin")
+    return _live_post("Admin", "uv/visibility", body=body)
 
 
 @admin_router.post("/gfo/execute")
 async def admin_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="Admin")
+    return _live_post("Admin", "gfo/execute", body=body)
 
 
 @admin_router.post("/cross-integration/sync")
 async def admin_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="Admin",
-    )
+    return _live_post("Admin", "cross-integration/sync", body=body)
 
 
 @admin_router.post("/orchestrator/execute")
 async def admin_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="Admin")
+    return _live_post("Admin", "orchestrator/execute", body=body)
 
 
 # ---------------------------------------------------------------------------
