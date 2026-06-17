@@ -1,75 +1,22 @@
 # Shared helpers for making LOB Teams apps available after catalog publish.
 # Supports App Centric Management (Update-M365TeamsApp) and legacy permission policies.
 
-$script:FleetTeamsAdminReady = $false
-
-function Test-FleetTeamsAdminConnected {
-    if (-not $script:FleetTeamsAdminReady) { return $false }
-  try {
-        if (-not (Get-Command Get-CsTenant -ErrorAction SilentlyContinue)) { return $false }
-        $null = Get-CsTenant -ErrorAction Stop
-        return $true
-    } catch {
-        $script:FleetTeamsAdminReady = $false
-        return $false
-    }
-}
-
 function Connect-FleetTeamsAdmin {
-    if (Test-FleetTeamsAdminConnected) { return }
-
     if (-not (Get-Module -ListAvailable MicrosoftTeams)) {
         throw 'Install MicrosoftTeams: Install-Module MicrosoftTeams -Scope CurrentUser'
     }
     Import-Module MicrosoftTeams -ErrorAction Stop
-
-    Write-Host 'Connecting Microsoft Teams admin (once per session)...' -ForegroundColor Gray
-    $attempt = 0
-    $maxAttempts = 4
-    while ($attempt -lt $maxAttempts) {
-        $attempt++
+    $session = Get-PSSession | Where-Object {
+        $_.ConfigurationName -eq 'Microsoft.Exchange' -or $_.Name -match 'Teams'
+    } | Select-Object -First 1
+    if (-not $session) {
+        Write-Host 'Connecting Microsoft Teams admin (same tenant as Graph)...' -ForegroundColor Gray
         try {
             Connect-MicrosoftTeams -ErrorAction Stop | Out-Null
-            $null = Get-CsTenant -ErrorAction Stop
-            $script:FleetTeamsAdminReady = $true
-            return
         } catch {
-            $msg = $_.Exception.Message
-            if ($msg -match 'throttl|429|too many requests') {
-                $waitSec = [Math]::Min(120, 15 * $attempt)
-                Write-Host "  [WARN] AAD throttled Teams admin connect; waiting ${waitSec}s (attempt $attempt/$maxAttempts)..." -ForegroundColor Yellow
-                Start-Sleep -Seconds $waitSec
-                continue
-            }
-            throw "Connect-MicrosoftTeams failed. Run in your own PowerShell window (not Cursor agent terminal): $msg"
+            throw "Connect-MicrosoftTeams failed. Run this script in your own PowerShell window (not the Cursor agent terminal): $($_.Exception.Message)"
         }
     }
-    throw 'Connect-MicrosoftTeams failed after retries (AAD throttling). Wait 5-10 minutes, run Connect-MicrosoftTeams once, then re-run the enable script.'
-}
-
-function Invoke-FleetTeamsCmdlet {
-    param(
-        [Parameter(Mandatory)]
-        [scriptblock]$Command,
-        [int]$MaxAttempts = 5
-    )
-    $attempt = 0
-    while ($attempt -lt $MaxAttempts) {
-        $attempt++
-        try {
-            return & $Command
-        } catch {
-            $msg = $_.Exception.Message
-            if ($msg -match 'throttl|429|too many requests') {
-                $waitSec = [Math]::Min(90, 10 * $attempt)
-                Write-Host "  [WARN] AAD throttled; waiting ${waitSec}s before retry ($attempt/$MaxAttempts)..." -ForegroundColor Yellow
-                Start-Sleep -Seconds $waitSec
-                continue
-            }
-            throw
-        }
-    }
-    throw "Teams admin cmdlet failed after $MaxAttempts attempts (AAD throttling)."
 }
 
 function Get-FleetUserObjectIds {
@@ -101,22 +48,15 @@ function Add-FleetAppTenantAvailability {
         [string]$ManifestAppId = '',
         [string[]]$UserPrincipalName = @(),
         [string]$InstallVersion = '',
-        [switch]$AllowEveryone,
-        [switch]$SkipConnect
+        [switch]$AllowEveryone
     )
 
-    if (-not $SkipConnect) {
-        Connect-FleetTeamsAdmin
-    } elseif (-not (Test-FleetTeamsAdminConnected)) {
-        throw 'Teams admin not connected. Call Connect-FleetTeamsAdmin first or omit -SkipConnect.'
-    }
+    Connect-FleetTeamsAdmin
 
     if (Test-TeamsAppCentricManagement) {
         try {
             if ($AllowEveryone) {
-                Invoke-FleetTeamsCmdlet -Command {
-                    Update-M365TeamsApp -Id $TeamsAppId -IsBlocked $false -AppAssignmentType Everyone -ErrorAction Stop
-                }
+                Update-M365TeamsApp -Id $TeamsAppId -IsBlocked $false -AppAssignmentType Everyone -ErrorAction Stop
                 Write-Host "  [OK] App availability set to Everyone (ACM)" -ForegroundColor Green
                 return [pscustomobject]@{ Success = $true; UsedAcm = $true; AcmInstall = $false }
             }
@@ -126,30 +66,26 @@ function Add-FleetAppTenantAvailability {
             }
 
             $userIds = Get-FleetUserObjectIds -UserPrincipalName $UserPrincipalName
-            Invoke-FleetTeamsCmdlet -Command {
-                Update-M365TeamsApp `
-                    -Id $TeamsAppId `
-                    -IsBlocked $false `
-                    -AppAssignmentType UsersAndGroups `
-                    -OperationType Add `
-                    -Users $userIds `
-                    -ErrorAction Stop
-            }
+            Update-M365TeamsApp `
+                -Id $TeamsAppId `
+                -IsBlocked $false `
+                -AppAssignmentType UsersAndGroups `
+                -OperationType Add `
+                -Users $userIds `
+                -ErrorAction Stop
             Write-Host "  [OK] App availability added for $($UserPrincipalName -join ', ') (ACM)" -ForegroundColor Green
 
             $acmInstall = $false
             if ($InstallVersion) {
                 try {
-                    Invoke-FleetTeamsCmdlet -Command {
-                        Update-M365TeamsApp `
-                            -Id $TeamsAppId `
-                            -IsBlocked $false `
-                            -AppInstallType UsersAndGroups `
-                            -InstallForOperationType Add `
-                            -InstallForUsers $userIds `
-                            -InstallVersion $InstallVersion `
-                            -ErrorAction Stop
-                    }
+                    Update-M365TeamsApp `
+                        -Id $TeamsAppId `
+                        -IsBlocked $false `
+                        -AppInstallType UsersAndGroups `
+                        -InstallForOperationType Add `
+                        -InstallForUsers $userIds `
+                        -InstallVersion $InstallVersion `
+                        -ErrorAction Stop
                     Write-Host "  [OK] App install pinned to version $InstallVersion (ACM)" -ForegroundColor Green
                     $acmInstall = $true
                 } catch {
@@ -188,9 +124,7 @@ function Add-FleetAppTenantAvailability {
     }
 
     foreach ($id in $missing) {
-        Invoke-FleetTeamsCmdlet -Command {
-            Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogApps @{ Add = $id } -ErrorAction Stop
-        }
+        Set-CsTeamsAppPermissionPolicy -Identity Global -PrivateCatalogApps @{ Add = $id } -ErrorAction Stop
     }
     Write-Host "  [OK] Added $($missing -join ', ') to Global PrivateCatalogApps allow-list" -ForegroundColor Green
     return [pscustomobject]@{ Success = $true; UsedAcm = $false; AcmInstall = $false }
