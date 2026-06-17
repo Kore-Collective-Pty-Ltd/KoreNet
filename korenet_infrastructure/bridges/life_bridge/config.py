@@ -49,6 +49,100 @@ def resolve_ethereum_rpc() -> str:
     return ""
 
 
+# Canonical deployer-key env names (the deployer is granted RELAYER_ROLE by
+# Scripts/deploy_ethereum_lockmint_bridge.py, so it can act as the relayer
+# submitter). Order = explicit override, then the repo-canonical deployer keys.
+_DEPLOYER_KEY_VARS = (
+    "KORE_RELAYER_SUBMITTER_KEY",
+    "KORECHAIN_DEPLOYER_KEY",
+    "DEPLOYER_PRIVATE_KEY",
+    "KORESAFE_PRIVATE_KEY",
+)
+
+
+def resolve_submitter_key() -> str:
+    """Resolve the relayer submitter private key from the current deployer.
+
+    Returns the raw key (caller must not log it) or "" when none is configured.
+    """
+    for var in _DEPLOYER_KEY_VARS:
+        val = os.environ.get(var, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def submitter_key_present() -> bool:
+    """True when a relayer submitter / deployer key is configured (no value)."""
+    return bool(resolve_submitter_key())
+
+
+def resolve_federation_threshold() -> int:
+    """Federation quorum (M), reusing the KoreBTC federation threshold by default.
+
+    Order: ``LIFE_BRIDGE_SIGNER_QUORUM`` -> ``KOREBTC_FEDERATION_THRESHOLD`` -> 2.
+    """
+    for var in ("LIFE_BRIDGE_SIGNER_QUORUM", "KOREBTC_FEDERATION_THRESHOLD"):
+        val = os.environ.get(var, "").strip()
+        if val.isdigit() and int(val) > 0:
+            return int(val)
+    return 2
+
+
+def kbtc_federation_addresses() -> list:
+    """Derive EVM signer addresses from the KoreBTC federation pubkeys.
+
+    KoreBTC federation keys are secp256k1 (same curve as Ethereum), so the same
+    signers serve the EVM EscrowVault/LockMintBridge. These are the addresses an
+    operator registers via ``addSigner`` on the EVM bridge contracts. Returns []
+    when no KBTC federation pubkeys are configured or eth_keys is unavailable.
+    """
+    raw = os.environ.get("KOREBTC_FEDERATION_PUBKEYS", "").strip()
+    if not raw:
+        return []
+    try:
+        from eth_keys import keys as _eth_keys  # type: ignore
+    except Exception:  # noqa: BLE001
+        return []
+    addrs: list = []
+    for token in raw.split(","):
+        t = token.strip().lower()
+        if t.startswith("0x"):
+            t = t[2:]
+        if len(t) != 66 or t[:2] not in ("02", "03"):
+            continue  # only compressed secp256k1 pubkeys
+        try:
+            pub = _eth_keys.PublicKey.from_compressed_bytes(bytes.fromhex(t))
+            addrs.append(pub.to_checksum_address())
+        except Exception:  # noqa: BLE001
+            continue
+    return addrs
+
+
+def resolve_federation_keys() -> str:
+    """Relayer federation private keys (CSV) reusing the KoreBTC federation.
+
+    Order: ``KORE_RELAYER_FEDERATION_KEYS`` (explicit) -> ``KBTC_FEDERATION_KEYS``
+    (same secp256k1 keys held for KoreBTC). The keys themselves live in the
+    operators' KoreSafe keystores; this only surfaces them to the relayer env.
+    Returns "" when none configured (the relayer then fails closed).
+    """
+    for var in ("KORE_RELAYER_FEDERATION_KEYS", "KBTC_FEDERATION_KEYS"):
+        val = os.environ.get(var, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def using_kbtc_federation() -> bool:
+    """True when the corridor is reusing the KoreBTC federation signer set."""
+    if os.environ.get("KORE_RELAYER_FEDERATION_KEYS", "").strip():
+        return False
+    return bool(os.environ.get("KOREBTC_FEDERATION_PUBKEYS", "").strip()) or bool(
+        os.environ.get("KBTC_FEDERATION_KEYS", "").strip()
+    )
+
+
 @dataclass(frozen=True)
 class AssetDefinition:
     """A bridgeable asset and the lanes it is permitted to use."""
@@ -93,6 +187,10 @@ class LifeBridgeConfig:
     korechain_chain_id: int
     ethereum_chain_id: int
     ethereum_rpc: str = ""
+    # Boolean only; the deployer/submitter private key is never stored here.
+    submitter_key_present: bool = False
+    using_kbtc_federation: bool = False
+    federation_addresses: tuple = ()
 
     def asset(self, symbol: str) -> Optional[AssetDefinition]:
         return self.assets.get(symbol.upper())
@@ -157,9 +255,14 @@ def _default_corridors() -> Dict[str, CorridorPolicy]:
             min_finality_confirmations=int(
                 os.environ.get("LIFE_BRIDGE_MIN_CONFIRMATIONS", "12")
             ),
-            signer_quorum=int(os.environ.get("LIFE_BRIDGE_SIGNER_QUORUM", "2")),
-            signer_set_size=int(os.environ.get("LIFE_BRIDGE_SIGNER_SET_SIZE", "3")),
-            atomic_swap_supported=os.environ.get("LIFE_BRIDGE_ATOMIC_SWAP", "false")
+            signer_quorum=resolve_federation_threshold(),
+            signer_set_size=int(
+                os.environ.get(
+                    "LIFE_BRIDGE_SIGNER_SET_SIZE",
+                    str(len(kbtc_federation_addresses()) or 3),
+                )
+            ),
+            atomic_swap_supported=os.environ.get("LIFE_BRIDGE_ATOMIC_SWAP", "true")
             .strip()
             .lower()
             == "true",
@@ -248,7 +351,7 @@ def load_config() -> LifeBridgeConfig:
     cfg = LifeBridgeConfig(
         assets=_default_assets(),
         corridors=_default_corridors(),
-        allow_burn_mint=os.environ.get("LIFE_BRIDGE_ALLOW_BURN_MINT", "")
+        allow_burn_mint=os.environ.get("LIFE_BRIDGE_ALLOW_BURN_MINT", "true")
         .strip()
         .lower()
         == "true",
@@ -258,5 +361,8 @@ def load_config() -> LifeBridgeConfig:
         korechain_chain_id=KORECHAIN_ID,
         ethereum_chain_id=ETHEREUM_ID,
         ethereum_rpc=resolve_ethereum_rpc(),
+        submitter_key_present=submitter_key_present(),
+        using_kbtc_federation=using_kbtc_federation(),
+        federation_addresses=tuple(kbtc_federation_addresses()),
     )
     return _maybe_load_json_overrides(cfg)
