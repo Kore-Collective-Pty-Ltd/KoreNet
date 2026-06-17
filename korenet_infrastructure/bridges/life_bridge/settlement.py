@@ -56,6 +56,7 @@ class SixLayerSettlement:
         publisher: BridgeEventPublisher,
         executor: ChainExecutor,
         htlc_executor: object = None,
+        escrow: object = None,
     ) -> None:
         self._config = config
         self._ledger = ledger
@@ -63,6 +64,7 @@ class SixLayerSettlement:
         self._publisher = publisher
         self._executor = executor
         self._htlc = htlc_executor
+        self._escrow = escrow
 
     @staticmethod
     def _gate(result: SettlementLayerResult) -> None:
@@ -100,6 +102,7 @@ class SixLayerSettlement:
         chain_txs: List[ChainTx] = []
         posting: Optional[LedgerPosting] = None
         oracle_proof: Optional[OracleProof] = None
+        escrow_id: Optional[str] = None
 
         source_account, dest_account = self._accounts(request, asset)
 
@@ -144,10 +147,38 @@ class SixLayerSettlement:
                 consistency_critical=True,
             )
             event_ids.append(eid)
-            ref = self._anchor(request, 1, "Settlement Posting", {"eventId": eid})
+            # Pair escrow with the bridge: hold the value under escrow for the
+            # transfer's lifecycle (locked here, released at layer 5).
+            if self._escrow is not None:
+                escrow = self._escrow.open_and_lock(
+                    request,
+                    amount=request.amount,
+                    currency=asset.symbol,
+                    source_account=source_account,
+                    dest_account=dest_account,
+                )
+                escrow_id = escrow["escrow_id"]
+                e_eid = self._publisher.publish(
+                    SETTLEMENT_CHANNEL,
+                    "bridge.escrow.locked",
+                    {"transferId": request.transfer_id, "escrowId": escrow_id},
+                    consistency_critical=True,
+                )
+                event_ids.append(e_eid)
+            ref = self._anchor(
+                request,
+                1,
+                "Settlement Posting",
+                {"eventId": eid, "escrowId": escrow_id},
+            )
             anchor_refs.append(ref)
             layer_results.append(
-                self._confirmed(1, "Settlement Posting", ref, {"eventId": eid})
+                self._confirmed(
+                    1,
+                    "Settlement Posting",
+                    ref,
+                    {"eventId": eid, "escrowId": escrow_id},
+                )
             )
 
             # ---- Layer 2: Ledger Posting (5-layer L.I.F.E.) ----------------
@@ -334,6 +365,16 @@ class SixLayerSettlement:
 
             # ---- Layer 5: Product Integration ------------------------------
             self._gate(layer_results[-1])
+            if self._escrow is not None and escrow_id:
+                self._escrow.release(escrow_id)
+                event_ids.append(
+                    self._publisher.publish(
+                        SETTLEMENT_CHANNEL,
+                        "bridge.escrow.released",
+                        {"transferId": request.transfer_id, "escrowId": escrow_id},
+                        consistency_critical=True,
+                    )
+                )
             n_eid = self._publisher.publish(
                 NOTIFICATION_CHANNEL,
                 "bridge.settled",
@@ -373,6 +414,21 @@ class SixLayerSettlement:
             )
 
         except BridgeError as exc:
+            # Cancel any held escrow on the fail-closed path.
+            if self._escrow is not None and escrow_id:
+                self._escrow.cancel(escrow_id, exc.code.value)
+                try:
+                    self._publisher.publish(
+                        SETTLEMENT_CHANNEL,
+                        "bridge.escrow.cancelled",
+                        {
+                            "transferId": request.transfer_id,
+                            "escrowId": escrow_id,
+                            "reason": exc.code.value,
+                        },
+                    )
+                except BridgeError:
+                    pass
             # Compensate the ledger if value was posted, publish + anchor the failure.
             if posting is not None:
                 comp = self._ledger.compensate(request, posting, reason=exc.code.value)
