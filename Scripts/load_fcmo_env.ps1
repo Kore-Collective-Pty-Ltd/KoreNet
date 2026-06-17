@@ -57,6 +57,45 @@ $env:GBCC_ARM_ENDPOINT          = "http://127.0.0.1:18080/gbcc/arm"
 $env:GBCC_STATE_ENDPOINT        = "http://127.0.0.1:18080/gbcc/state"
 $env:GOVERNANCE_STATE_ENDPOINT  = "http://127.0.0.1:18080/governance/state"
 
+# Service Bus + Event Hub (koreconfigsa)
+function Get-KvSecretOptional {
+    param([string[]]$Names)
+    foreach ($n in $Names) {
+        $val = az keyvault secret show --vault-name $VAULT --name $n --query value -o tsv 2>$null
+        if ($LASTEXITCODE -eq 0 -and $val) { return $val.Trim() }
+    }
+    return $null
+}
+
+$sbConn = Get-KvSecretOptional @(
+    "ServiceBus-ConnectionString",
+    "SERVICEBUS-CONNECTION-STRING",
+    "SERVICE-BUS-CONNECTION-STRING",
+    "sb-connection-string"
+)
+if ($sbConn) {
+    $env:SERVICE_BUS_CONNECTION_STRING      = $sbConn
+    $env:SERVICEBUS_CONNECTION_STRING        = $sbConn
+    $env:AZURE_SERVICEBUS_CONNECTION_STRING  = $sbConn
+    $env:BOND_SERVICEBUS_CONNECTION_STRING   = $sbConn
+    $env:OPS_SERVICEBUS_CONNECTION_STRING    = $sbConn
+}
+$env:SERVICE_BUS_NAMESPACE_FQDN = "korenet-servicebus.servicebus.windows.net"
+$env:SERVICE_BUS_NAMESPACE      = "korenet-servicebus"
+$env:AZURE_SERVICEBUS_NAMESPACE = "korenet-servicebus.servicebus.windows.net"
+
+$ehConn = Get-KvSecretOptional @(
+    "EVENTHUB-CONNECTION-STRING",
+    "KORENET-EVENTHUB-CONNECTION-STRING"
+)
+if ($ehConn) {
+    $env:KORENET_EVENTHUB_CONNECTION_STRING = $ehConn
+    $env:EVENTHUB_CONNECTION_STRING         = $ehConn
+}
+if (-not $env:KORENET_EVENTHUB_NAME) {
+    $env:KORENET_EVENTHUB_NAME = "korenet-infrastructure-errors"
+}
+
 # FCMO execution flags
 $env:GENESIS_MODE            = "FULL"
 $env:SOVEREIGN_DEPLOY_SKIP   = "true"
@@ -70,4 +109,6 @@ Write-Host "FCMO env loaded OK from Key Vault $VAULT"
 Write-Host "  GENESIS_MODE=$($env:GENESIS_MODE)"
 Write-Host "  SOVEREIGN_DEPLOY_SKIP=$($env:SOVEREIGN_DEPLOY_SKIP)"
 Write-Host "  ARMING_ENDPOINT=$($env:ARMING_ENDPOINT)"
+Write-Host "  SERVICE_BUS_CONNECTION_STRING=$(if ($env:SERVICE_BUS_CONNECTION_STRING) { 'set' } else { 'MISSING' })"
+Write-Host "  SERVICE_BUS_NAMESPACE_FQDN=$($env:SERVICE_BUS_NAMESPACE_FQDN)"
 Write-Host "  LICK_HMAC_KEY=<redacted>"
