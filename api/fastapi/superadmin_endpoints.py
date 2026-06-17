@@ -58,7 +58,7 @@ superadmin_router = APIRouter(prefix="/api/superadmin", tags=["Super Admin"])
 
 @superadmin_router.get("/health")
 async def superadmin_health():
-    return _ok(service="SuperAdmin", state="LIVE", authority="SUPREME")
+    return live_health("SuperAdmin", "superadmin", version=VERSION)
 
 
 @superadmin_router.get("/readiness")
