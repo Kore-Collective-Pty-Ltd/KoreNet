@@ -3,6 +3,7 @@ Tenant Credit Manager - Round 17 Feature 7.
 Prepaid credit/balance management with top-up and auto-debit.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

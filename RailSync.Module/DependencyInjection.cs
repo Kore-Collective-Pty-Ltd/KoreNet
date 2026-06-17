@@ -81,9 +81,13 @@ namespace RailSync.Module
             services.TryAddSingleton<IUvPersistentStore>(sp =>
             {
                 var redis = sp.GetService<IConnectionMultiplexer>();
-                if (redis == null) return new NoOpUvPersistentStore();
-                var logger = sp.GetRequiredService<ILogger<RedisUvPersistentStore>>();
-                return new RedisUvPersistentStore(redis, logger);
+                if (redis != null)
+                {
+                    var logger = sp.GetRequiredService<ILogger<RedisUvPersistentStore>>();
+                    return new RedisUvPersistentStore(redis, logger);
+                }
+                var fileLogger = sp.GetRequiredService<ILogger<FileUvPersistentStore>>();
+                return new FileUvPersistentStore(fileLogger);
             });
             services.AddSingleton<IUniversalVisibilityService, UniversalVisibilityService>();
 

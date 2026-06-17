@@ -1,5 +1,6 @@
 """PaymentSymbolicTransactionMapper - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentSymbolicTransactionMapperItem:
 class PaymentSymbolicTransactionMapper:
     """Maps transactions to symbolic representation for pattern analysis"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSymbolicTransactionMapperItem] = {}
+        self._items = ScaffoldPersistedDict('payment_symbolic_transaction_mapper', PaymentSymbolicTransactionMapperItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentSymbolicTransactionMapperItem:

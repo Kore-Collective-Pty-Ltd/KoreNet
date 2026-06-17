@@ -3,6 +3,7 @@ API Key Management - Round 16 Feature 2.
 Tenant API key lifecycle with scope/permission controls.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, secrets, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta

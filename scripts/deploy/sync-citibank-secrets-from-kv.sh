@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Sync Citibank CitiConnect credentials from Azure Key Vault into korenet-secrets.
+# Fail-closed: missing KV secrets are skipped (never fabricated).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

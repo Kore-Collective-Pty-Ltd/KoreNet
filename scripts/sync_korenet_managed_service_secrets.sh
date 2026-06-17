@@ -72,6 +72,19 @@ KV_ENCRYPTION="$(fetch Encryption-Key)"
 [ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch ENCRYPTION-KEY)"
 [ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch encryption-key)"
 
+[ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch encryption-key)"
+
+declare -a OPTIONAL_KV_PAIRS=(
+    "OVEX-JWT-TOKEN:OVEX_JWT_TOKEN"
+    "KRAKEN-API-KEY:KRAKEN_API_KEY"
+    "KRAKEN-API-SECRET:KRAKEN_API_SECRET"
+    "INFURA-API-KEY:INFURA_API_KEY"
+    "ETHEREUM-PRIVATE-KEY:ETHEREUM_PRIVATE_KEY"
+    "azure-tenant-id:azure-tenant-id"
+    "azure-client-id:azure-client-id"
+    "azure-client-secret:azure-client-secret"
+)
+
 # Required: refuse to write placeholders into production.
 for var in KV_REDIS_CONN KV_REDIS_PW KV_SERVICEBUS KV_POSTGRES; do
     if [ -z "${!var}" ]; then
@@ -167,12 +180,24 @@ for ns in $NAMESPACES; do
             "ENCRYPTION_KEY=${KV_ENCRYPTION}"
         )
     fi
+    for pair in "${OPTIONAL_KV_PAIRS[@]}"; do
+        kv_name="${pair%%:*}"
+        k8s_key="${pair#*:}"
+        kv_value="$(fetch "${kv_name}")"
+        if [ -n "${kv_value}" ]; then
+            MERGE_ARGS+=("${k8s_key}=${kv_value}")
+        fi
+    done
 
     if [ "${DRY_RUN}" = "1" ]; then
         log "DRY_RUN=1, would merge ${#MERGE_ARGS[@]} keys into ${ns}/korenet-secrets (preserving existing keys):"
         printf '    %s\n' "${MERGE_ARGS[@]}"
     else
-        "${MERGE_SCRIPT}" "${ns}" "${MERGE_ARGS[@]}"
+        REPLICATE_ARGS=()
+        if [ "${ns}" != "default" ] && kubectl get secret korenet-secrets -n default >/dev/null 2>&1; then
+            REPLICATE_ARGS=(--replicate-from default)
+        fi
+        "${MERGE_SCRIPT}" "${ns}" "${REPLICATE_ARGS[@]}" "${MERGE_ARGS[@]}"
         log "  merged korenet-secrets in namespace ${ns} (${#MERGE_ARGS[@]} keys updated, existing keys preserved)"
     fi
 done

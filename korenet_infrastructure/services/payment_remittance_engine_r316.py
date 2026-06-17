@@ -1,6 +1,7 @@
 """RemittanceEngineR316 - Production-hardened service."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import os
@@ -52,7 +53,7 @@ class RemittanceEngineR316:
     """International remittance processing engine — production-hardened."""
 
     def __init__(self) -> None:
-        self._items: Dict[str, RemittanceEngineR316Item] = {}
+        self._items = ScaffoldPersistedDict('payment_remittance_engine_r316', RemittanceEngineR316Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

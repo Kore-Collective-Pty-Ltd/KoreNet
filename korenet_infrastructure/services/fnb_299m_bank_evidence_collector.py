@@ -1,6 +1,7 @@
 """Collect FNB 29.9M bank evidence from live KoreNet bank-documentation / connector APIs."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 from datetime import datetime, timezone

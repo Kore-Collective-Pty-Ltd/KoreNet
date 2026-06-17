@@ -1,5 +1,6 @@
 """SystemSymbolicConfigVerifier - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class SystemSymbolicConfigVerifierItem:
 class SystemSymbolicConfigVerifier:
     """Verifies system configuration using symbolic model checking"""
     def __init__(self) -> None:
-        self._items: Dict[str, SystemSymbolicConfigVerifierItem] = {}
+        self._items = ScaffoldPersistedDict('system_symbolic_config_verifier', SystemSymbolicConfigVerifierItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> SystemSymbolicConfigVerifierItem:
