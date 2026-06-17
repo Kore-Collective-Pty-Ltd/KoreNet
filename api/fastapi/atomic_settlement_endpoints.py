@@ -1,5 +1,12 @@
 """Atomic Settlement Dashboard Endpoints — v7.7.7"""
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -10,6 +17,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("atomic_settlement_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -17,78 +38,71 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/atomic-settlement", tags=["Atomic Settlement"])
 
 @router.get("/health")
-async def health(): return _ok(service="AtomicSettlement", state="LIVE")
+async def health(): return live_health("AtomicSettlement", "atomic_settlement_endpoints")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "AtomicSettlement"}
+async def readiness(): return live_readiness("AtomicSettlement", "atomic_settlement_endpoints")
 
 @router.get("/status")
 async def status():
-    return _ok(service="AtomicSettlement", atomicState="LIVE",
-               settlementsToday=0, pendingAtomicSwaps=0, successRate=100.0)
+    return _live("AtomicSettlement", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="AtomicSettlement", atomicSwaps=0, dvpSettlements=0,
-               crossChainSettlements=0, totalValueUSD=0)
+    return _live("AtomicSettlement", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="AtomicSettlement", swapsPerHour=0, avgSettlementMs=0,
-               failureRate=0.0, lockedValueUSD=0)
+    return _live("AtomicSettlement", "metrics")
 
 @router.get("/swaps/active")
 async def swaps_active():
-    return _ok(service="AtomicSettlement", swaps=[], total=0, lockedValueUSD=0)
+    return _live("AtomicSettlement", "swaps/active")
 
 @router.get("/swaps/{swap_id}")
 async def swap_detail(swap_id: str):
-    return _ok(service="AtomicSettlement", swapId=swap_id, state=None,
-               fromChain=None, toChain=None, amount=0, expiresAt=None)
+    return _live("AtomicSettlement", "swaps/{swap_id}", swap_id=swap_id)
 
 @router.get("/dvp/queue")
 async def dvp_queue():
-    return _ok(service="AtomicSettlement", dvpItems=[], pending=0,
-               settling=0, settled=0)
+    return _live("AtomicSettlement", "dvp/queue")
 
 @router.get("/dvp/{dvp_id}")
 async def dvp_detail(dvp_id: str):
-    return _ok(service="AtomicSettlement", dvpId=dvp_id, state=None,
-               security=None, cash=None, settlementDate=None)
+    return _live("AtomicSettlement", "dvp/{dvp_id}", dvp_id=dvp_id)
 
 @router.get("/cross-chain/bridges")
 async def cross_chain_bridges():
-    return _ok(service="AtomicSettlement", bridges=[], active=0, tvlUSD=0)
+    return _live("AtomicSettlement", "cross-chain/bridges")
 
 @router.get("/htlc/active")
 async def htlc_active():
-    return _ok(service="AtomicSettlement", htlcs=[], active=0, totalLockedUSD=0)
+    return _live("AtomicSettlement", "htlc/active")
 
 @router.get("/finality/status")
 async def finality_status():
-    return _ok(service="AtomicSettlement", finalityState="DETERMINISTIC",
-               avgFinalityMs=0, chainFinalityMap={})
+    return _live("AtomicSettlement", "finality/status")
 
 @router.get("/corridors/atomic")
 async def corridors_atomic():
-    return _ok(service="AtomicSettlement", corridors=[], atomicEnabled=0, total=0)
+    return _live("AtomicSettlement", "corridors/atomic")
 
 @router.post("/swap/initiate")
 async def swap_initiate(body: SovereignPayload):
-    return _ok(swapInitiated=True, swapId="SWAP-001", service="AtomicSettlement")
+    return _live_post("AtomicSettlement", "swap/initiate", body=body)
 
 @router.post("/swap/{swap_id}/complete")
 async def swap_complete(swap_id: str, body: SovereignPayload):
-    return _ok(completed=True, swapId=swap_id, service="AtomicSettlement")
+    return _live_post("AtomicSettlement", "swap/{swap_id}/complete", body=body, swap_id=swap_id)
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="AtomicSettlement")
+    return _live_post("AtomicSettlement", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="AtomicSettlement")
+    return _live_post("AtomicSettlement", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["SettlementsDashboard", "DEXDashboard", "KoreChain", "KoreBridge", "LedgerDashboard"], service="AtomicSettlement")
+    return _live_post("AtomicSettlement", "cross-integration/sync", body=body)

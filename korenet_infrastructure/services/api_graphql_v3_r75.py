@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class APIGraphqlV3R75Item:
@@ -19,7 +21,7 @@ class APIGraphqlV3R75Item:
 
 class APIGraphqlV3R75:
     def __init__(self) -> None:
-        self._items: Dict[str, APIGraphqlV3R75Item] = {}
+        self._items = ScaffoldPersistedDict('api_graphql_v3_r75', APIGraphqlV3R75Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> APIGraphqlV3R75Item:
         item = APIGraphqlV3R75Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(APIGraphqlV3R75Item)}})

@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemLoadShedderR118Item:
@@ -19,7 +21,7 @@ class SystemLoadShedderR118Item:
 
 class SystemLoadShedderR118:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemLoadShedderR118Item] = {}
+        self._items = ScaffoldPersistedDict('system_load_shedder_r118', SystemLoadShedderR118Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemLoadShedderR118Item:
         item = SystemLoadShedderR118Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemLoadShedderR118Item)}})

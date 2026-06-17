@@ -1,5 +1,6 @@
 """Payment Idempotency Cache - Round 23 Feature 3"""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

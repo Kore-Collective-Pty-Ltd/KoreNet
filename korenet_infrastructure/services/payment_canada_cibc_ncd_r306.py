@@ -1,5 +1,6 @@
 """CanadaCibcNCDR306 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class CanadaCibcNCDR306:
     """NCD issuance for Canadian Imperial Bank of Commerce — $100M USD negotiable certificates"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, CanadaCibcNCDR306Item] = {}
+        self._items = ScaffoldPersistedDict('payment_canada_cibc_ncd_r306', CanadaCibcNCDR306Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 
