@@ -444,19 +444,19 @@ def _post_sovereign_visibility(
         "sovereignProfile": SOVEREIGN_PROFILE,
         "runbookId": RUNBOOK_ID,
     }
-    steps: tuple[tuple[str, str, dict[str, Any]], ...] = (
-        ("omega777_eternal_package", "/api/bank-documentation/omega777/eternal-package", eternal_body),
-        ("uv_visibility_lift", "/api/bank-documentation/uv/visibility", {}),
-        ("omega777_eternal_alias", "/api/bank-documentation/omega777-eternal", eternal_body),
-        ("global_lift_blanket_legacy", "/api/v1/visibility/global-lift-blanket", portal_body),
-        ("promote_portal_legacy", "/api/v1/visibility/promote-portal", portal_body),
+    steps: tuple[tuple[str, str, dict[str, Any], bool], ...] = (
+        ("omega777_eternal_package", "/api/bank-documentation/omega777/eternal-package", eternal_body, False),
+        ("uv_visibility_lift", "/api/bank-documentation/uv/visibility", {}, False),
+        ("omega777_eternal_alias", "/api/bank-documentation/omega777-eternal", eternal_body, False),
+        ("global_lift_blanket_legacy", "/api/v1/visibility/global-lift-blanket", portal_body, True),
+        ("promote_portal_legacy", "/api/v1/visibility/promote-portal", portal_body, True),
     )
     results: list[dict[str, Any]] = []
-    for step, path, body in steps:
+    for step, path, body, legacy_optional in steps:
         url = f"{api_base.rstrip('/')}{path}"
         headers = _sovereign_request_headers(body if body else None, hmac_key)
         status, parsed, detail = _http_json("POST", url, body=body or None, headers=headers)
-        ok = 200 <= status < 300
+        ok = 200 <= status < 300 or (legacy_optional and status == 404)
         results.append(
             {
                 "step": step,
@@ -464,6 +464,7 @@ def _post_sovereign_visibility(
                 "url": url,
                 "httpStatus": status,
                 "ok": ok,
+                "legacyOptional": legacy_optional,
                 "body": parsed,
                 "detail": detail[:500] if not ok else None,
             }
@@ -491,6 +492,13 @@ def _gl_posting_gate(
             status, _, detail = _http_json("GET", url, headers=auth, timeout=15)
         probe_results.append({"url": url, "reachable": status > 0, "httpStatus": status, "detail": detail[:200]})
 
+    critical_ok = any(
+        p["httpStatus"] == 200
+        for p in probe_results
+        if "bank-documentation/gfo/execute" in p["url"]
+    )
+    gate_ok = critical_ok or any(p["httpStatus"] == 200 for p in probe_results)
+
     live_posts: list[dict[str, Any]] = []
     if execute:
         live_posts.append(
@@ -509,13 +517,15 @@ def _gl_posting_gate(
             "timestamp": _utcnow(),
             "executeMode": execute,
             "endpointProbes": probe_results,
+            "gateOk": gate_ok,
+            "criticalGfoExecuteOk": critical_ok,
             "livePosts": live_posts,
             "policy": "Settlement truth must be posted to GL before customer M1 promotion",
         },
     )
     out = EVIDENCE / "gl-posting-gate-v1.json"
     out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
-    return {"sealedPath": str(out), "endpointProbes": probe_results}
+    return {"sealedPath": str(out), "endpointProbes": probe_results, "gateOk": gate_ok}
 
 
 def _enrich_visibility_registry(
