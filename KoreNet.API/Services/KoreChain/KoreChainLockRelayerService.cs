@@ -148,6 +148,13 @@ public sealed class KoreChainLockRelayerService : IKoreChainLockRelayerService
                 return new KoreChainLockResult { Success = false, Error = "Lock transaction not confirmed", TransactionHash = txHash };
             }
 
+            if (receipt.Status?.Value != 1)
+            {
+                _logger.LogError("KoreChain lockERC20 reverted: tx {TxHash} receipt status {Status}", txHash, receipt.Status?.Value);
+                await _auditTrail.LogAsync("KoreChainLock.Reverted", new { txHash, status = receipt.Status?.Value.ToString() });
+                return new KoreChainLockResult { Success = false, Error = "Lock transaction reverted on-chain (receipt status != 1)", TransactionHash = txHash };
+            }
+
             await _auditTrail.LogAsync("KoreChainLock.Completed", new { txHash, from = account.Address });
 
             return new KoreChainLockResult
