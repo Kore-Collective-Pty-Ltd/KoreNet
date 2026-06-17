@@ -149,6 +149,8 @@ def health() -> JSONResponse:
         "submitterKeyConfigured": cfg.submitter_key_present,
         "usingKbtcFederation": cfg.using_kbtc_federation,
         "federationSigners": len(cfg.federation_addresses),
+        "valePaired": orch.vale_paired,
+        "escrow": orch.escrow_snapshot(),
         "escrowVault": cfg.escrow_vault,
         "lockMintBridge": cfg.lock_mint_bridge,
         "timestamp": utc_now(),
