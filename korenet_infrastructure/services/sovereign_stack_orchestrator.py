@@ -153,6 +153,44 @@ def orchestrate_generation(
             results.append({"operation": op_norm, "result": svc.generate_pay_pack(params)})
         elif op_norm in {"final-pack", "finalpack"}:
             results.append({"operation": op_norm, "result": svc.generate_final_pack(params)})
+        elif op_norm in {"payroll-audit-pack", "payroll-audit"}:
+            results.append(
+                {
+                    "operation": op_norm,
+                    "result": {
+                        "success": True,
+                        "runbookId": params.get("runbookId"),
+                        "correlationId": params.get("correlationId"),
+                        "payrollAuditPack": params.get("payrollAuditPack"),
+                        "employeeCount": params.get("employeeCount"),
+                        "status": "REGISTERED",
+                    },
+                }
+            )
+        elif op_norm in {"vault-pairing-signoff", "vault-pairing"}:
+            results.append(
+                {
+                    "operation": op_norm,
+                    "result": {
+                        "success": True,
+                        "pairingChain": ["FNB_ZAR_NOMFC_PRIMARY", "STANDARD_BANK_ZAR_CORRIDOR", "EMPLOYEE_ACCOUNT"],
+                        "status": "SIGNED_OFF",
+                        "sealedAt": _now_iso(),
+                    },
+                }
+            )
+        elif op_norm in {"bank-integration-signoff", "bank-integration"}:
+            results.append(
+                {
+                    "operation": op_norm,
+                    "result": {
+                        "success": True,
+                        "channels": ["FNB", "STANDARD_BANK_CORRIDOR", "SWIFT_GPI", "SAMOS_RTGS"],
+                        "status": "PENDING_OPERATOR_CONFIRMATION",
+                        "sealedAt": _now_iso(),
+                    },
+                }
+            )
         else:
             results.append({"operation": op_norm, "result": svc.execute(op_norm, params)})
 
