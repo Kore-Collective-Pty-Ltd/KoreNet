@@ -51,6 +51,8 @@ spec:
         env:
         - name: KORENET_API_BASE
           value: "http://korenet-api:8000"
+        - name: HOME
+          value: "/home/appuser"
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -93,8 +95,12 @@ spec:
         volumeMounts:
         - name: tmp-volume
           mountPath: /tmp
+        - name: home-volume
+          mountPath: /home/appuser
       volumes:
       - name: tmp-volume
+        emptyDir: {}
+      - name: home-volume
         emptyDir: {}
 ---
 apiVersion: v1
