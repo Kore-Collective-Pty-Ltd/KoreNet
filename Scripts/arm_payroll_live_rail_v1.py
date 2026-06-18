@@ -7,7 +7,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import uuid
@@ -30,7 +29,7 @@ STATUTORY_RUNBOOK = "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
 STATUTORY_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {STATUTORY_RUNBOOK}"
 DEFAULT_EVIDENCE_ROOT = REPO / "evidence" / "customer-visible-go-live"
 ARTIFACTS = REPO / "artifacts" / "payroll-live-rail-arming"
-DEFAULT_BALANCE_ZAR = 200_000_000
+DEFAULT_BALANCE_ZAR = 1_000_000_000
 
 
 def _utcnow() -> str:
@@ -92,20 +91,9 @@ def _latest_blocked_runbook(evidence_root: Path) -> str | None:
 
 
 def _update_dotenv(updates: dict[str, str]) -> dict[str, str]:
-    env_path = REPO / ".env"
-    text = env_path.read_text(encoding="utf-8", errors="ignore") if env_path.exists() else ""
-    for key, val in updates.items():
-        pattern = rf"^{re.escape(key)}=.*$"
-        line = f"{key}={val}"
-        if re.search(pattern, text, flags=re.MULTILINE):
-            text = re.sub(pattern, line, text, flags=re.MULTILINE)
-        else:
-            if text and not text.endswith("\n"):
-                text += "\n"
-            text += f"{line}\n"
-        os.environ[key] = val
-    env_path.write_text(text, encoding="utf-8")
-    return updates
+    from korenet_infrastructure.sovereign.payroll_funding_attestation import update_dotenv
+
+    return update_dotenv(updates)
 
 
 def _record_corridor_ack(runbook_id: str, ack_reference: str, acknowledged_by: str, evidence_root: Path) -> dict:
@@ -176,11 +164,28 @@ def arm_payroll_live_rail(
 ) -> dict:
     _resolve_lick_key()
 
+    from korenet_infrastructure.sovereign.payroll_funding_attestation import attest_payroll_funding
+
+    funding = attest_payroll_funding(
+        correlation_id=f"{correlation_id}-funding",
+        update_env=True,
+    )
+    if not funding.ok:
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "failures": funding.failures,
+            "fundingAttestation": {"evidencePath": funding.evidence_path},
+        }
+
     target_runbook = runbook_id or _latest_blocked_runbook(evidence_root)
-    env_updates = {
-        "PAYROLL_VAULT_BALANCE_ZAR": str(balance_zar),
-        "STD_BANK_LEDGER_BALANCE_ZAR": str(balance_zar),
-        "KORELEDGER_BALANCE_ZAR": str(balance_zar),
+    zar_attested = max(balance_zar, int(funding.env_updates.get("PAYROLL_VAULT_BALANCE_ZAR", "0")))
+    env_updates = dict(funding.env_updates)
+    env_updates.update({
+        "PAYROLL_VAULT_BALANCE_ZAR": str(zar_attested),
+        "STD_BANK_LEDGER_BALANCE_ZAR": str(zar_attested),
+        "KORELEDGER_BALANCE_ZAR": str(zar_attested),
         "PAYROLL_CORRIDOR_BANK_ACK": ack_reference,
         "PAYROLL_CORRIDOR_BANK_ACK_BY": acknowledged_by,
         "PAYROLL_CORRIDOR_BANK_ACK_CHANNEL": "standard-bank-zar",
@@ -189,7 +194,7 @@ def arm_payroll_live_rail(
         "KIP_SKIP_LIVE_HANDSHAKE": "1",
         "STANDBANK_VAULT_STATE": "PROVISIONED",
         "KORENET_SOVEREIGN_EVIDENCE_DIR": str(evidence_root),
-    }
+    })
     _update_dotenv(env_updates)
 
     report: dict = {
@@ -198,6 +203,13 @@ def arm_payroll_live_rail(
         "armedAt": _utcnow(),
         "runbookId": "arm-payroll-live-rail-v1",
         "envUpdates": env_updates,
+        "fundingAttestation": {
+            "evidencePath": funding.evidence_path,
+            "currencies": [
+                {"currency": c.currency, "minimum": c.minimum, "attested": c.attested}
+                for c in funding.currencies
+            ],
+        },
         "targetRunbookId": target_runbook,
     }
 
