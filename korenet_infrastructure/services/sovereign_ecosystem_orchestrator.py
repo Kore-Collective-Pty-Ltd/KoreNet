@@ -259,16 +259,19 @@ def cross_integrate(
     *,
     correlation_id: Optional[str] = None,
     targets: Optional[List[str]] = None,
+    skip_bpm: bool = False,
 ) -> Dict[str, Any]:
     """Cross-integrate with live fleet probes - no simulated sync status."""
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
     declared = targets or reg.get("crossIntegrationTargets") or []
-    bpm = start_cross_integration_workflow(
-        ecosystem_id="sovereign-ecosystem",
-        correlation_id=cid,
-        targets=declared,
-    )
+    bpm: Dict[str, Any] = {"started": False, "skipped": True}
+    if not skip_bpm:
+        bpm = start_cross_integration_workflow(
+            ecosystem_id="sovereign-ecosystem",
+            correlation_id=cid,
+            targets=declared,
+        )
 
     fleet_keys = [
         "vaults",
@@ -371,7 +374,7 @@ def orchestrate(
     correlation_id: Optional[str] = None,
     phases: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Run full sovereign ecosystem orchestration cycle."""
+    """Run full sovereign ecosystem orchestration cycle via live BPM driver."""
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
     phase_list = (
@@ -380,70 +383,35 @@ def orchestrate(
         or [
             "ENHANCE",
             "VALIDATE",
+            "REGULATORY_VALIDATE",
+            "LIFE_GATE",
+            "LIFE_LADDER",
+            "TOPOLOGY_HYDRATION_STATUS",
             "CROSS_INTEGRATE",
             "ORCHESTRATE",
             "MONITOR",
             "DEPLOY",
         ]
     )
-    bpm = start_orchestration_workflow(
+
+    from korenet_infrastructure.services.bpm_orchestration_driver import (
+        start_live_orchestration_workflow,
+    )
+
+    live = start_live_orchestration_workflow(
         ecosystem_id="sovereign-ecosystem",
         correlation_id=cid,
         phases=phase_list,
     )
 
-    results: Dict[str, Any] = {}
-    if "ENHANCE" in phase_list:
-        results["enhance"] = enhance(correlation_id=cid)
-    if "VALIDATE" in phase_list:
-        results["validate"] = validate(correlation_id=cid, fail_closed=True)
-    if "REGULATORY_VALIDATE" in phase_list:
-        results["regulatoryValidate"] = validate_regulatory(
-            correlation_id=cid, fail_closed=True
-        )
-    if "LIFE_GATE" in phase_list:
-        results["lifeGate"] = validate_life_ladder(correlation_id=cid, fail_closed=True)
-    if "LIFE_LADDER" in phase_list:
-        results["lifeLadder"] = life_ladder_snapshot(
-            correlation_id=cid, seal_evidence=False
-        )
-    if "TOPOLOGY_HYDRATION_STATUS" in phase_list:
-        results["topologyHydration"] = topology_hydration_snapshot()
-        results["controlPlanes"] = probe_control_planes()
-    if "CROSS_INTEGRATE" in phase_list:
-        results["crossIntegrate"] = cross_integrate(correlation_id=cid)
-    if "ORCHESTRATE" in phase_list:
-        results["vaultOrchestrate"] = vault_orchestrate(correlation_id=cid)
-    if "MONITOR" in phase_list:
-        results["monitor"] = monitor(correlation_id=cid)
-    if "DEPLOY" in phase_list:
-        results["deploy"] = deploy(correlation_id=cid)
-    if "APPLY_PARALLEL" in phase_list:
-        from korenet_infrastructure.services.ecosystem_parallel_apply import (
-            apply_parallel_ecosystem,
-        )
-
-        reg_parallel = (reg.get("parallelApply") or {}).get("parallel", 40)
-        reg_repeat = (reg.get("parallelApply") or {}).get("repeat", 5)
-        results["applyParallel"] = apply_parallel_ecosystem(
-            correlation_id=cid,
-            parallel=int(reg_parallel),
-            repeat=int(reg_repeat),
-        )
-
-    all_ok = all(
-        r.get("success", r.get("valid", True))
-        for r in results.values()
-        if isinstance(r, dict)
-    )
-
     result = {
-        "success": all_ok,
+        "success": live.get("success", False),
         "orchestrationId": f"SEO-{uuid.uuid4().hex[:12].upper()}",
         "correlationId": cid,
         "phasesExecuted": phase_list,
-        "results": results,
-        "bpm": bpm,
+        "results": live.get("drive", {}).get("phaseResults", {}),
+        "bpm": live,
+        "orchestrationMode": "LIVE",
         "orchestratedAt": _utc_now(),
     }
     return apply_omega777_envelope(result, operation="ORCHESTRATE")
