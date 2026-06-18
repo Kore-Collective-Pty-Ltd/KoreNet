@@ -59,38 +59,128 @@ def lock_letterhead() -> Path:
     return sync_locked_template_to_repo()
 
 
-def load_universe(
-    manifest_path: Path,
-    last_run_path: Path,
-) -> tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], Dict[str, Any]]:
-    manifest = _load_json(manifest_path)
-    last_run = _load_json(last_run_path) if last_run_path.is_file() else {}
-    pay_index = {
+def _pay_index(last_run: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    return {
         str(p.get("beneficiary_id") or ""): p
         for p in (last_run.get("4_employee_payment_summary") or [])
     }
-    roster: List[Dict[str, Any]] = []
-    contract_index: Dict[str, Dict[str, Any]] = {}
+
+
+def _contract_index_from_manifest(manifest: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    index: Dict[str, Dict[str, Any]] = {}
     for row in manifest.get("contracts") or []:
         eid = str(row.get("employeeId") or "")
-        if not eid:
-            continue
-        pay = pay_index.get(eid, {})
-        currency = str(pay.get("currency") or "ZAR").upper()
-        country = "ZA" if currency == "ZAR" else "INTL"
-        emp = {
-            "beneficiaryId": eid,
-            "destinationAccountHolder": str(row.get("fullName") or eid),
-            "amount": float(pay.get("amount") or 0),
-            "currency": currency,
-            "country": country,
-            "bic": "FIRNZAJJ" if currency == "ZAR" else "CHASUS33",
-            "account_number": "",
-            "bank_name": "FNB" if currency == "ZAR" else "Correspondent Bank",
-        }
-        roster.append(emp)
-        contract_index[eid] = row
-    return roster, contract_index, last_run
+        if eid:
+            index[eid] = row
+    return index
+
+
+def _emp_from_manifest_row(row: Dict[str, Any], pay: Dict[str, Any]) -> Dict[str, Any]:
+    eid = str(row.get("employeeId") or "")
+    currency = str(pay.get("currency") or "ZAR").upper()
+    country = "ZA" if currency == "ZAR" else "INTL"
+    return {
+        "beneficiaryId": eid,
+        "destinationAccountHolder": str(row.get("fullName") or eid),
+        "amount": float(pay.get("amount") or 0),
+        "currency": currency,
+        "country": country,
+        "bic": "FIRNZAJJ" if currency == "ZAR" else "CHASUS33",
+        "account_number": "",
+        "bank_name": "FNB" if currency == "ZAR" else "Correspondent Bank",
+    }
+
+
+def _emp_from_crm_row(row: Dict[str, Any], pay: Dict[str, Any]) -> Dict[str, Any]:
+    eid = str(row.get("beneficiaryId") or row.get("employee_id") or "")
+    currency = str(pay.get("currency") or row.get("currency") or "ZAR").upper()
+    country = str(row.get("country") or ("ZA" if currency == "ZAR" else "INTL")).upper()
+    if country in ("ZAF",):
+        country = "ZA"
+    amount = float(pay.get("amount") or row.get("amount") or row.get("salary_usd") or 0)
+    return {
+        "beneficiaryId": eid,
+        "destinationAccountHolder": str(row.get("destinationAccountHolder") or row.get("full_name") or eid),
+        "amount": amount,
+        "currency": currency,
+        "country": country,
+        "bic": row.get("bic") or ("FIRNZAJJ" if currency == "ZAR" else "CHASUS33"),
+        "account_number": str(row.get("destinationAccountNumber") or row.get("account_number") or ""),
+        "bank_name": row.get("destinationBankName") or row.get("bank_name") or ("FNB" if currency == "ZAR" else "Correspondent Bank"),
+    }
+
+
+def _load_crm_roster_rows() -> List[Dict[str, Any]]:
+    from korenet_infrastructure.sovereign.emergency_payroll_crm import (
+        EmergencyPayrollCrmClient,
+        warmup_crm_payroll_auth,
+    )
+
+    warmup_crm_payroll_auth()
+    roster = EmergencyPayrollCrmClient().fetch_payroll_roster_from_crm(status="ACTIVE", payable_only=False)
+    return list(roster.get("all_employees") or roster.get("employees") or [])
+
+
+def load_universe(
+    manifest_path: Path,
+    last_run_path: Path,
+    *,
+    roster_source: str = "merge",
+) -> tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], Dict[str, Any], Dict[str, Any]]:
+    manifest = _load_json(manifest_path) if manifest_path.is_file() else {"contracts": []}
+    last_run = _load_json(last_run_path) if last_run_path.is_file() else {}
+    pay_index = _pay_index(last_run)
+    contract_index = _contract_index_from_manifest(manifest)
+    source = (roster_source or "merge").strip().lower()
+
+    roster: List[Dict[str, Any]] = []
+    preflight: Dict[str, Any] = {
+        "rosterSource": source,
+        "manifestContracts": len(contract_index),
+        "lastRunPayments": len(pay_index),
+    }
+
+    if source in ("crm", "merge"):
+        crm_rows = _load_crm_roster_rows()
+        preflight["crmActiveEmployees"] = len(crm_rows)
+        seen: set[str] = set()
+        for row in crm_rows:
+            eid = str(row.get("beneficiaryId") or row.get("employee_id") or "")
+            if not eid or eid in seen:
+                continue
+            seen.add(eid)
+            pay = pay_index.get(eid, {})
+            roster.append(_emp_from_crm_row(row, pay))
+            if eid not in contract_index:
+                contract_index[eid] = {
+                    "employeeId": eid,
+                    "fullName": row.get("destinationAccountHolder") or row.get("full_name") or eid,
+                    "pdf": "",
+                    "contractId": f"EMP-CONTRACT-{eid}-PENDING",
+                    "contractPending": True,
+                }
+        preflight["missingContracts"] = sorted(
+            eid for eid in (str(r.get("beneficiaryId") or r.get("employee_id") or "") for r in crm_rows)
+            if eid and eid not in _contract_index_from_manifest(manifest)
+        )
+    elif source == "manifest":
+        for row in manifest.get("contracts") or []:
+            eid = str(row.get("employeeId") or "")
+            if not eid:
+                continue
+            roster.append(_emp_from_manifest_row(row, pay_index.get(eid, {})))
+    else:
+        raise ValueError(f"Unsupported roster source: {roster_source}")
+
+    if source == "merge" and not roster:
+        for row in manifest.get("contracts") or []:
+            eid = str(row.get("employeeId") or "")
+            if not eid:
+                continue
+            roster.append(_emp_from_manifest_row(row, pay_index.get(eid, {})))
+
+    preflight["rosterCount"] = len(roster)
+    return roster, contract_index, last_run, preflight
 
 
 def _qr_png_bytes(payload: str) -> Optional[bytes]:
@@ -514,6 +604,12 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--period", default=datetime.now(timezone.utc).strftime("%Y-%m"))
     parser.add_argument("--limit", type=int, default=0, help="Limit employees (0 = all)")
+    parser.add_argument(
+        "--roster-source",
+        choices=("merge", "crm", "manifest"),
+        default=os.environ.get("PAYROLL_AUDIT_ROSTER_SOURCE", "merge"),
+        help="merge=CRM roster + manifest contracts (default), crm=CRM only, manifest=frozen Scribe snapshot",
+    )
     parser.add_argument("--skip-paypack", action="store_true", help="Skip emergency paypack bank doc pass")
     parser.add_argument("--register-orchestrator", action="store_true", default=True)
     args = parser.parse_args()
@@ -528,7 +624,12 @@ def main() -> int:
     from korenet_infrastructure.sovereign.emergency_payroll_paypack import generate_per_payment_paypacks
     from korenet_infrastructure.sovereign.payroll_letterhead_pdf import _load_lick_key
 
-    roster, contract_index, last_run = load_universe(args.manifest, args.last_run)
+    roster, contract_index, last_run, preflight = load_universe(
+        args.manifest,
+        args.last_run,
+        roster_source=args.roster_source,
+    )
+    print(json.dumps({"preflight": preflight}, indent=2))
     if args.limit > 0:
         roster = roster[: args.limit]
 
@@ -623,13 +724,34 @@ def main() -> int:
         folder_map[eid] = folder
 
     per_employee_manifest: List[Dict[str, Any]] = []
-    for emp in roster:
+    progress_every = max(1, int(os.environ.get("PAYROLL_AUDIT_PROGRESS_EVERY", "10")))
+    for idx, emp in enumerate(roster, start=1):
         eid = emp["beneficiaryId"]
         contract = contract_index.get(eid, {})
         files = augment_employee_folder(folder_map[eid], emp, contract, ctx, contracts_dir=args.contracts_dir)
         per_employee_manifest.append(
-            {"employeeId": eid, "fullName": emp.get("destinationAccountHolder"), "folder": folder_map[eid].name, "pdfs": files}
+            {
+                "employeeId": eid,
+                "fullName": emp.get("destinationAccountHolder"),
+                "folder": folder_map[eid].name,
+                "pdfs": files,
+                "contractPending": bool(contract.get("contractPending")),
+            }
         )
+        if idx == 1 or idx % progress_every == 0 or idx == len(roster):
+            print(
+                json.dumps(
+                    {
+                        "progress": {
+                            "completed": idx,
+                            "total": len(roster),
+                            "employeeId": eid,
+                            "contractPending": bool(contract.get("contractPending")),
+                        }
+                    }
+                ),
+                flush=True,
+            )
 
     generate_root_summaries(ctx, roster, list(folder_map.values()))
 
@@ -640,6 +762,7 @@ def main() -> int:
         "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
         "letterheadTemplate": str(template),
         "employeeCount": len(roster),
+        "preflight": preflight,
         "outputDir": str(out_dir),
         "emp201Prn": emp201_prn,
         "submissions": {

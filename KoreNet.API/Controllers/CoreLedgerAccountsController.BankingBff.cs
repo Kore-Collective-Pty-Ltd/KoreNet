@@ -5,8 +5,11 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using KoreNet.API.Security;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Sentinel.LedgerFinality.Enums;
 
@@ -42,6 +45,12 @@ namespace KoreNet.API.Controllers
 
         private static string NormalizeBankingEmail(string? email) =>
             Uri.UnescapeDataString(email ?? string.Empty).Trim().ToLowerInvariant();
+
+        private BankingPortalScope ResolveBankingPortalScope(string normalizedEmail)
+        {
+            var environment = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+            return BankingPortalScope.Resolve(normalizedEmail, _configuration, environment);
+        }
 
         private async Task<IActionResult?> RequireBankingAuthAsync(CancellationToken ct = default)
         {
@@ -133,21 +142,23 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            var (accountsWhere, accountsParams) = BankingPortalScopeSql.LinkedAccountsFilter(scope);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT id, vault_id, kore_id, role, account_name, bank_name,
                            swift_code, account_number, currency, jurisdiction,
                            available_balance AS balance, pending_balance,
                            is_reconciled, linked_at AS last_activity_at, linked_by
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE {accountsWhere}
                     ORDER BY bank_name, currency
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
+                var rows = (await conn.QueryAsync(sql, accountsParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
@@ -155,6 +166,8 @@ namespace KoreNet.API.Controllers
                     source = "FabricDb",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     accounts = rows,
                     items = rows,
                     count = rows.Count,
@@ -199,28 +212,37 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            var (transactionsWhere, transactionsParams) = BankingPortalScopeSql.TransactionsFilter(scope);
             var take = Math.Clamp(limit, 1, 500);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT "Id" AS id, "Corridor" AS corridor,
                            ("AmountMinorUnits"::numeric / 100.0) AS amount,
                            "Currency" AS currency, "Uetr" AS reference,
+                           "SenderBankCode" AS sender_bank_code,
+                           "ReceiverBankCode" AS receiver_bank_code,
                            "CreatedAt" AS created_at, "CurrentState" AS status
                     FROM ledger_finality.transactions
+                    WHERE {transactionsWhere}
                     ORDER BY "CreatedAt" DESC
                     LIMIT @take
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 30)).AsList();
+                var queryParams = new DynamicParameters(transactionsParams);
+                queryParams.Add("take", take);
+                var rows = (await conn.QueryAsync(sql, queryParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     transactions = rows,
                     items = rows,
                     count = rows.Count,
