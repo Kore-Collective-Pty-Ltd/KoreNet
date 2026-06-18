@@ -37,7 +37,13 @@ _*.txt
 _*.json
 Complete_*
 welcome-packs
-services/shared
+# Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
+!services/shared/
+!services/shared/**
+!services/crm-portal/
+!services/crm-portal/**
+!services/ncd-portal/
+!services/ncd-portal/**
 korenet-cli*
 # Large binary/archive files
 *.zip

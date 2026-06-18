@@ -51,6 +51,8 @@ spec:
         env:
         - name: KORENET_API_BASE
           value: "http://korenet-api:8000"
+        - name: HOME
+          value: "/home/appuser"
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -93,8 +95,12 @@ spec:
         volumeMounts:
         - name: tmp-volume
           mountPath: /tmp
+        - name: home-volume
+          mountPath: /home/appuser
       volumes:
       - name: tmp-volume
+        emptyDir: {}
+      - name: home-volume
         emptyDir: {}
 ---
 apiVersion: v1
@@ -123,8 +129,12 @@ metadata:
     app: business-suite-portal
   annotations:
     kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
@@ -132,10 +142,11 @@ metadata:
       add_header X-Content-Type-Options "nosniff" always;
       add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - suite.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: suite.korenet.cloud
     http:
