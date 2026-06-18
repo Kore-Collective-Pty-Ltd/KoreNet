@@ -36,6 +36,40 @@ def load_known_new_employees(config_path: Optional[Path] = None) -> List[Dict[st
     return [r for r in rows if isinstance(r, dict) and r.get("beneficiaryId")]
 
 
+def load_pending_secondary_employees(config_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Employees listed under pendingSecondaryImport.employees (pre-CRM or early arrivals)."""
+    cfg = _load_yaml(config_path or DEFAULT_E2E_CONFIG)
+    block = cfg.get("pendingSecondaryImport") or {}
+    rows = block.get("employees") or []
+    return [r for r in rows if isinstance(r, dict) and r.get("beneficiaryId")]
+
+
+def load_payroll_headcount_expectations(config_path: Optional[Path] = None) -> Dict[str, Any]:
+    cfg = _load_yaml(config_path or DEFAULT_E2E_CONFIG)
+    block = cfg.get("payrollHeadcount") or {}
+    secondary = cfg.get("pendingSecondaryImport") or {}
+    return {
+        "expectedFleetTotal": block.get("expectedFleetTotal"),
+        "expectedNewEmployees": block.get("expectedNewEmployees"),
+        "pendingSecondaryExpectedCount": secondary.get("expectedCount"),
+    }
+
+
+def imported_beneficiary_ids_from_registry(registry: Dict[str, Any]) -> Set[str]:
+    """Collect beneficiary IDs already recorded in imported-salaries-registry imports."""
+    imported: Set[str] = set()
+    for batch in registry.get("imports") or []:
+        if not isinstance(batch, dict):
+            continue
+        for row in batch.get("employees") or []:
+            if not isinstance(row, dict):
+                continue
+            bid = str(row.get("beneficiaryId") or row.get("beneficiary_id") or "")
+            if bid:
+                imported.add(bid)
+    return imported
+
+
 def settled_beneficiary_ids(
     *,
     last_run_path: Optional[Path] = None,
@@ -119,6 +153,8 @@ def detect_new_payroll_employees(
     settled = settled_beneficiary_ids(last_run_path=last_path, prior_runbook=baseline)
     crm_rows = load_crm_roster_beneficiary_ids(env)
     known = load_known_new_employees(config_path)
+    secondary = load_pending_secondary_employees(config_path)
+    expectations = load_payroll_headcount_expectations(config_path)
 
     pending: List[Dict[str, Any]] = []
     seen: Set[str] = set()
@@ -142,12 +178,33 @@ def detect_new_payroll_employees(
         _add(row, "crm")
     for row in known:
         _add(row, "known_config")
+    for row in secondary:
+        _add(row, "pending_secondary_config")
+
+    crm_total = len(crm_rows)
+    expected_fleet = expectations.get("expectedFleetTotal")
+    expected_new = expectations.get("expectedNewEmployees")
+    fleet_gap = None
+    new_gap = None
+    if isinstance(expected_fleet, int):
+        fleet_gap = int(expected_fleet) - (len(settled) + len(pending))
+    if isinstance(expected_new, int):
+        new_gap = int(expected_new) - len(pending)
 
     return {
         "ok": True,
         "priorRunbook": baseline,
         "settledCount": len(settled),
+        "crmTotalCount": crm_total,
         "newEmployeeCount": len(pending),
         "newEmployees": pending,
+        "pendingSecondaryConfigCount": len(secondary),
+        "headcountExpectations": expectations,
+        "headcountGap": {
+            "expectedFleetTotal": expected_fleet,
+            "expectedNewEmployees": expected_new,
+            "fleetTotalShortfall": fleet_gap,
+            "newEmployeeShortfall": new_gap,
+        },
         "lastRunPath": str(last_path),
     }
