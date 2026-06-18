@@ -76,3 +76,13 @@ waves:
       - prefix: /api/v1/admin/treasury
       - prefix: /api/v1/BankBridge
       - prefix: /api/v1/settlements
+
+  - id: wave-3-banking-rails
+    status: deployed
+    armed: true
+    notes: Payroll RTGS/PASA/SWIFT dispatch + swift-pacs generation on FastAPI
+    fastapiPrimary:
+      - prefix: /api/v1/rails
+      - prefix: /api/v1/swift-pacs
+      - prefix: /api/Transfer/iban-transfer
+        methods: [POST]
