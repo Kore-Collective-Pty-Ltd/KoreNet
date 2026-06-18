@@ -2493,6 +2493,7 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
     from korenet_infrastructure.api.dashboard_upstream_router import (
         dashboard_upstream_enabled,
         dashboard_upstream_router,
@@ -2521,6 +2522,7 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(ops_evidence_router)
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)

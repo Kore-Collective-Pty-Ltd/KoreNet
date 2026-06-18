@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-7ABE9619",
+  "bankSide": "sender",
+  "uetr": "cb0a623d-fa5d-4a96-acaa-d263d1788ce2",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-761748",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1461050748",
+  "beneficiaryAccountNumber": "1461050748",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nj Nkosi",
+  "transactionRef": "EFT-EMP-761748-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-7ABE9619",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6ab0d40d537212e5d7dc4e950cfd6bff00a7c0d08ca26c4ab3dceedf1093d75f",
+    "lickVersion": "V6"
+  }
+}
