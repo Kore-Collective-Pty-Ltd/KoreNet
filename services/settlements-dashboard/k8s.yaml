@@ -181,7 +181,7 @@ spec:
   tls:
   - hosts:
     - settlements.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: settlements.korenet.cloud
     http:

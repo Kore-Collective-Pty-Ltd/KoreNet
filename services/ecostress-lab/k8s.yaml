@@ -139,7 +139,6 @@ metadata:
   name: ecostress-lab
   namespace: default
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
@@ -155,7 +154,7 @@ spec:
   tls:
     - hosts:
         - ecostress.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: ecostress.korenet.cloud
       http:

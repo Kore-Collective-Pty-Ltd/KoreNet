@@ -446,6 +446,31 @@ def step_unified_ecosystem_master(
     )
 
 
+def step_ingress_tls_godaddy(
+    correlation_id: str,
+    *,
+    execute: bool,
+    verify_hosts: bool,
+) -> dict[str, Any]:
+    extra = ["--fix-manifests"]
+    if execute:
+        extra.append("--apply-cluster")
+        if verify_hosts:
+            extra.append("--verify-hosts")
+        else:
+            extra.append("--skip-verify")
+    else:
+        extra.append("--skip-verify")
+    return run_python_script(
+        REPO / "Scripts/ensure_godaddy_wildcard_ingress_tls_v1.py",
+        runbook_id="ensure-godaddy-wildcard-ingress-tls-v1",
+        correlation_id=correlation_id,
+        extra_args=extra,
+        env_extra=_apex_env_extra(),
+        timeout_s=3600,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=ORCHESTRATOR_ID)
     parser.add_argument(
@@ -538,6 +563,19 @@ def parse_args() -> argparse.Namespace:
             "Run unified ecosystem master (LIFE gate + General Benjii quorum + "
             "enhance/validate/cross-integrate/monitor/deploy/self-heal)"
         ),
+    )
+    parser.add_argument(
+        "--include-ingress-tls-godaddy",
+        action="store_true",
+        help=(
+            "Ensure GoDaddy wildcard full-chain TLS on all ingress manifests "
+            "(wildcardcloudcert-fullchain; optional cluster apply with --execute)"
+        ),
+    )
+    parser.add_argument(
+        "--include-e2e-production",
+        action="store_true",
+        help="Run full e2e production orchestrator (General Benjii triad + payroll + TLS)",
     )
     parser.add_argument(
         "--output-json",
@@ -667,6 +705,35 @@ def main() -> int:
                 _write_report(report, args.output_json)
                 print(json.dumps(report, indent=2))
                 return 1
+        if args.include_ingress_tls_godaddy:
+            step = step_ingress_tls_godaddy(
+                correlation_id,
+                execute=False,
+                verify_hosts=False,
+            )
+            report["steps"]["ingressTlsGodaddy"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_INGRESS_TLS_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
+        if args.include_e2e_production:
+            step = run_python_script(
+                REPO / "Scripts/execute_e2e_production_orchestrator_v1.py",
+                runbook_id="e2e-production-orchestrator-v1",
+                correlation_id=correlation_id,
+                extra_args=[],
+                env_extra=_apex_env_extra(),
+                timeout_s=14400,
+            )
+            report["steps"]["e2eProductionOrchestrator"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_E2E_PRODUCTION_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
         report["status"] = "PHASE0_READY"
         report["operatorNext"] = [
             "Re-run with --execute to run customer-visible live + Batch B",
@@ -679,6 +746,8 @@ def main() -> int:
             "Optional: --include-bank-integrations (43-agent fleet quorum + outstanding onboarding probe)",
             "Optional: --include-uetr-uv-unification (UETR + UV + KoreID persistence/search/failover probe)",
             "Optional: --include-unified-ecosystem-master (LIFE + General Benjii + full ecosystem probe)",
+            "Optional: --include-ingress-tls-godaddy (GoDaddy wildcard full-chain manifest lint/fix)",
+            "Optional: --include-e2e-production (full E2E orchestrator dry-run probe)",
         ]
         report["finishedAt"] = _utcnow()
         _write_report(report, args.output_json)
@@ -762,6 +831,37 @@ def main() -> int:
         report["steps"]["unifiedEcosystemMaster"] = step
         if _step_failed(step):
             report["status"] = "FAILED_UNIFIED_ECOSYSTEM"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_ingress_tls_godaddy:
+        step = step_ingress_tls_godaddy(
+            correlation_id,
+            execute=True,
+            verify_hosts=True,
+        )
+        report["steps"]["ingressTlsGodaddy"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_INGRESS_TLS"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_e2e_production:
+        step = run_python_script(
+            REPO / "Scripts/execute_e2e_production_orchestrator_v1.py",
+            runbook_id="e2e-production-orchestrator-v1",
+            correlation_id=correlation_id,
+            extra_args=["--execute"],
+            env_extra=_apex_env_extra(),
+            timeout_s=14400,
+        )
+        report["steps"]["e2eProductionOrchestrator"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_E2E_PRODUCTION"
             report["finishedAt"] = _utcnow()
             _write_report(report, args.output_json)
             print(json.dumps(report, indent=2))

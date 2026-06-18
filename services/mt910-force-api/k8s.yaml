@@ -123,7 +123,6 @@ metadata:
     app: mt910-force-api
   annotations:
     kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "5m"
@@ -136,7 +135,7 @@ spec:
   tls:
   - hosts:
     - mt910.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: mt910.korenet.cloud
     http:

@@ -59,7 +59,7 @@ spec:
         - investec.korenet.cloud
         - vector.korenet.cloud
         - fnb.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: korenet.cloud
       http:
