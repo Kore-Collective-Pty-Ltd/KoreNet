@@ -2,7 +2,7 @@
   "status": "APPROVED",
   "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "go-live-arming-v1.json",
-  "artifactHash": "b4f9efeb6a268ae03eeb957213cb00b8536dd53de2e5ed755304d248c955d766",
+  "artifactHash": "7e46091584d18674d471cae7eb4cc743fc85199ef3890ea1102edca26dde270e",
   "signerId": "bm2026",
   "checkpointId": "E7",
   "role": "Commander",
@@ -10,7 +10,7 @@
   "policyVersion": "1.0.0",
   "multisigTxRef": "MSIG-E7-bm2026",
   "phase": "phase-e",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
