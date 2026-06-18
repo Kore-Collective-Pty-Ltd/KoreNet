@@ -154,7 +154,7 @@ spec:
   tls:
     - hosts:
         - aile.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: aile.korenet.cloud
       http:

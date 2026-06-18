@@ -154,7 +154,7 @@ spec:
   tls:
     - hosts:
         - kip.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: kip.korenet.cloud
       http:

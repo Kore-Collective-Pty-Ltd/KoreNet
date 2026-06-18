@@ -175,7 +175,7 @@ spec:
   tls:
     - hosts:
         - treasury.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: treasury.korenet.cloud
       http:
