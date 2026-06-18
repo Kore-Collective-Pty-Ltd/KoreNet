@@ -37,6 +37,7 @@ DEFAULT_OUT = REPO / "artifacts" / "employment-contracts" / "sa-labour-submissio
 UIF_MONTHLY_CAP_ZAR = Decimal("177.12")
 SDL_RATE = Decimal("0.01")
 UIF_RATE = Decimal("0.01")
+TAC_PAYE_RATE = Decimal("0.50")
 
 
 def _utcnow() -> str:
@@ -80,17 +81,27 @@ def _is_za(meta: Mapping[str, Any]) -> bool:
     return country in ("ZA", "ZAF") or str(meta.get("currency") or "").upper() == "ZAR"
 
 
+def _resolve_emp201_prn(period: str, correlation_id: str) -> str:
+    """SARS EMP201 payment reference (PRN) for the payroll tax period."""
+    explicit = (os.environ.get("KORENET_EMP201_PRN") or os.environ.get("EMP201_PRN") or "").strip()
+    if explicit:
+        return explicit
+    period_tag = period.replace("-", "")
+    corr_tail = correlation_id.split("-")[-1].upper()
+    return f"PRN-{period_tag}-{corr_tail}"
+
+
 def _summary_tax_overrides(gross: Decimal, meta: Mapping[str, Any]) -> Dict[str, Decimal]:
-    """Build TAC summary overrides: block registry PAYE default; apply UIF/SDL caps."""
-    overrides: Dict[str, Decimal] = {"PAYE": Decimal("0")}
+    """Build TAC summary overrides: 50% PAYE default; UIF/SDL caps."""
+    overrides: Dict[str, Decimal] = {}
     if gross > 0:
         uif = min(_quantize(gross * UIF_RATE), UIF_MONTHLY_CAP_ZAR)
         overrides["UIF_EE"] = uif
         overrides["UIF_ER"] = uif
         overrides["SDL"] = _quantize(gross * SDL_RATE)
-    paye_rate_raw = (os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE") or "").strip()
-    if paye_rate_raw and gross > 0:
-        overrides["PAYE"] = _quantize(gross * Decimal(paye_rate_raw))
+        paye_rate_raw = (os.environ.get("KORENET_PAYROLL_ZA_PAYE_RATE") or "").strip()
+        paye_rate = Decimal(paye_rate_raw) if paye_rate_raw else TAC_PAYE_RATE
+        overrides["PAYE"] = _quantize(gross * paye_rate)
     for key in ("PAYE", "UIF_EE", "UIF_ER", "SDL"):
         raw = meta.get(key) or meta.get(key.lower())
         if raw is not None and str(raw).strip():
@@ -114,11 +125,7 @@ def _build_tac_statutory_summary(
     )
 
     period = generated_at[:7]
-    emp201_prn = (
-        os.environ.get("KORENET_EMP201_PRN")
-        or os.environ.get("EMP201_PRN")
-        or f"PRN-{period}-{correlation_id.split('-')[-1][:8].upper()}"
-    ).strip()
+    emp201_prn = _resolve_emp201_prn(period, correlation_id)
 
     paying = resolve_paying_account(
         {
@@ -205,7 +212,7 @@ def _build_tac_statutory_summary(
             for e in settlement.employees
         ],
         "notes": [
-            "PAYE totals are zero unless KORENET_PAYROLL_ZA_PAYE_RATE is set or per-employee overrides exist.",
+            f"PAYE computed at {TAC_PAYE_RATE * 100:.0f}% of gross (override via KORENET_PAYROLL_ZA_PAYE_RATE).",
             "UIF capped at ZAR 177.12 per month; SDL at 1% employer levy.",
             "Attach employment contracts in this zip for SARS payroll tax compliance (TAC).",
         ],
