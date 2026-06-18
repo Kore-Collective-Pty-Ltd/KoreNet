@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-B66D3554",
+  "bankSide": "sender",
+  "uetr": "0f18e2cb-6ce4-49cf-825c-c745cfe7af90",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-532273",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63183109925",
+  "beneficiaryAccountNumber": "63183109925",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Tumeka Nangu",
+  "transactionRef": "EFT-EMP-532273-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-B66D3554",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d9803c449ede259475be1ebbf6acd8146a6e52081915f97f6d6068e8785db925",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

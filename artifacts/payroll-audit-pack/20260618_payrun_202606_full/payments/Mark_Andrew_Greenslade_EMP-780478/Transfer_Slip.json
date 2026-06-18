@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-50893B88",
+  "bankSide": "sender",
+  "uetr": "c4ca9cb9-aeb9-466c-ab08-6b292e56dd8f",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-780478",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "0836405581",
+  "beneficiaryAccountNumber": "0836405581",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "765000.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mark Andrew Greenslade",
+  "transactionRef": "EFT-EMP-780478-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-50893B88",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6d1ce42469a04133b14c7cc0e9de1d71eafb5f9e2fad61c53c3b9cb692ea582b",
+    "lickVersion": "V6"
+  }
+}
