@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "runId": "SCC-202606-20260618-3173AE33",
+  "correlationId": "sovereign-credit-line-confirm-d19c",
+  "generatedAt": "2026-06-18T14:49:04.444549+00:00",
+  "paymentCount": 7,
+  "outputRoot": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33",
+  "sealAuthorities": [
+    "OMEGA777",
+    "ETERNAL",
+    "GODMODE",
+    "SUPREME_SATOSHI",
+    "LIFE",
+    "GENESIS",
+    "ETERNAL_DRAGON_KINGDOM",
+    "FASTPASS",
+    "ETERNAL_GATEWAY"
+  ],
+  "packs": [
+    {
+      "paymentId": "FNB-ENLOPROX-29900000-ZAR",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/FNB-ENLOPROX-29900000-ZAR_KORE_COLLECTIVE_PTY_LTD",
+      "bankReference": "BK-REF-A2825A685F71",
+      "tokenIds": [
+        "CLT-DISB-00-ZAR-DF7F8C23",
+        "CLT-STAT-00-ZAR-217004BB"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_KORE_COLLECTIVE_PTY_LTD.pdf",
+        "Credit_Line_Token_Confirmation_KORE_COLLECTIVE_PTY_LTD.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-29900000-ZAR-SCC-202606-20260618-3173AE33-e152238413b9.json"
+    },
+    {
+      "paymentId": "PAPPAS-1B-CITI-PRODUCTION",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-1B-CITI-PRODUCTION_Elaine_D_Papas_Attorney_at_Law_Escrow_Account",
+      "bankReference": "BK-REF-F737F3BE87AA",
+      "tokenIds": [
+        "CLT-DISB-B-PROD-9A20BA66",
+        "CLT-STAT-B-PROD-520B0E09"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf",
+        "Credit_Line_Token_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-PROD-SCC-202606-20260618-3173AE33-d18ddd4e3855.json"
+    },
+    {
+      "paymentId": "PAPPAS-1B-CITI-FINAL-PACK",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-1B-CITI-FINAL-PACK_Elaine_D_Papas_Attorney_at_Law_Escrow_Account",
+      "bankReference": "BK-REF-56BB512EC3CB",
+      "tokenIds": [
+        "CLT-DISB--FINAL-338511A9",
+        "CLT-STAT--FINAL-E1681CC9"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf",
+        "Credit_Line_Token_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-FINAL-SCC-202606-20260618-3173AE33-1318f0709074.json"
+    },
+    {
+      "paymentId": "PAPPAS-1B-CITI-INVESTEC-NOSTRO",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-1B-CITI-INVESTEC-NOSTRO_Elaine_D_Papas_Attorney_at_Law_Escrow_Account",
+      "bankReference": "BK-REF-4EC1BC327893",
+      "tokenIds": [
+        "CLT-DISB-VESTEC-42C1525F",
+        "CLT-STAT-VESTEC-D2F2E9CA"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf",
+        "Credit_Line_Token_Confirmation_Elaine_D_Papas_Attorney_at_Law_Escrow_Account.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-INVESTEC-SCC-202606-20260618-3173AE33-f26d951b7b54.json"
+    },
+    {
+      "paymentId": "PAPPAS-1B-CITI-KIP-WITHDRAWAL",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-1B-CITI-KIP-WITHDRAWAL_E_Pappas_-_Citibank_Treasury_Corridor",
+      "bankReference": "BK-REF-193F6E292D5D",
+      "tokenIds": [
+        "CLT-DISB-1B-KIP-2DA042B7",
+        "CLT-STAT-1B-KIP-53FAD7C9"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_E_Pappas_-_Citibank_Treasury_Corridor.pdf",
+        "Credit_Line_Token_Confirmation_E_Pappas_-_Citibank_Treasury_Corridor.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-KIP-SCC-202606-20260618-3173AE33-d38bec7967c8.json"
+    },
+    {
+      "paymentId": "PAPPAS-1B-CITI-E2E-T0",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-1B-CITI-E2E-T0_E_Pappas",
+      "bankReference": "BK-REF-4EC433F11899",
+      "tokenIds": [
+        "CLT-DISB-1B-E2E-68C17CD9",
+        "CLT-STAT-1B-E2E-EBC44065"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_E_Pappas.pdf",
+        "Credit_Line_Token_Confirmation_E_Pappas.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-1B-E2E-SCC-202606-20260618-3173AE33-437303f4acf7.json"
+    },
+    {
+      "paymentId": "PAPPAS-250M-CITI",
+      "folder": "/workspace/artifacts/sovereign_credit_line_confirmations/SCC-202606-20260618-3173AE33/PAPPAS-250M-CITI_Elaine_Pappas",
+      "bankReference": "BK-REF-31CED9AED5C9",
+      "tokenIds": [
+        "CLT-DISB-S-250M-53652CC7",
+        "CLT-STAT-S-250M-4C77452F"
+      ],
+      "pdfFiles": [
+        "Credit_Line_Bank_Confirmation_Elaine_Pappas.pdf",
+        "Credit_Line_Token_Confirmation_Elaine_Pappas.pdf"
+      ],
+      "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-PAY-PAPPAS-250M-SCC-202606-20260618-3173AE33-196e5ab4a3ee.json"
+    }
+  ]
+}
