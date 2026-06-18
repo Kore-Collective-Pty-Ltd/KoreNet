@@ -45,6 +45,7 @@ def test_ensure_payroll_finality_and_credit_issues_tokens():
     assert result["creditLine"]["tokenIds"]
     assert len(result["creditLine"]["tokenIds"]) >= 2
     assert result["creditLine"]["creditLineId"].startswith("CL-")
+    assert result["bankConfirmation"]["bankReference"].startswith("BK-REF-")
 
 
 def test_ensure_all_payroll_finality_settled_batch():
