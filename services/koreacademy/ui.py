@@ -107,24 +107,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-s
 """
 
 HEAD = (
-    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">"
-    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+    '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'
     "<title>{{ title }} - KoreAcademy</title><style>" + STYLE + "</style></head><body>"
 )
 
 TOPBAR = (
-    "<div class=\"topbar\"><div class=\"logo\"><a href=\"/\"><span class=\"dot\"></span>"
-    "Kore<b>Academy</b></a></div><div class=\"right\">"
-    "<span class=\"tier\">SOVEREIGN CERTIFICATION</span>"
-    "<a href=\"/my/certifications\">My Certifications</a>"
-    "{% if is_admin %}<a href=\"/admin\">Admin</a>{% endif %}"
-    "<span class=\"who\">{{ user_email }}</span>"
-    "<a class=\"btn\" href=\"/auth/logout\">Sign out</a>"
+    '<div class="topbar"><div class="logo"><a href="/"><span class="dot"></span>'
+    'Kore<b>Academy</b></a></div><div class="right">'
+    '<span class="tier">SOVEREIGN CERTIFICATION</span>'
+    '<a href="/catalogue/full">Full Catalogue</a>'
+    '<a href="/tutor">AI Tutor</a>'
+    '<a href="/my/certifications">My Certifications</a>'
+    '{% if is_admin %}<a href="/admin">Admin</a>{% endif %}'
+    '<span class="who">{{ user_email }}</span>'
+    '<a class="btn" href="/auth/logout">Sign out</a>'
     "</div></div>"
 )
 
 FOOT = (
-    "<div class=\"foot\">KoreAcademy - sovereign certification platform - "
+    '<div class="foot">KoreAcademy - sovereign certification platform - '
     "M365 single sign-on - credentials anchored with LICK - catalogue v{{ catalogue_version }}"
     "</div></body></html>"
 )
