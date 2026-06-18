@@ -7,7 +7,8 @@
 version: 1
 gateway:
   dotnetHost: KoreNet.API
-  fastApiUpstreamEnabled: true
+  # dotnet-primary: ecosystem, evidence, BPM, and banking BFF served by KoreNet.API
+  fastApiUpstreamEnabled: false
   fastApiUpstreamEnv: KORENET_FASTAPI_UPSTREAM
   fastApiUpstreamDefault: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   yarpCatchall: /api/{**catch-all}
@@ -67,8 +68,12 @@ waves:
       - prefix: /api/open-banking
       - prefix: /api/v1/open-banking
       - prefix: /api/v1/sovereign/stack
-      - prefix: /api/v1/sovereign/ecosystem
       - prefix: /api/v1/vault-ecosystem
+    dotnetPrimary:
+      - prefix: /api/v1/sovereign/ecosystem
+      - prefix: /api/v1/ops/evidence
+      - prefix: /api/bpm
+      - prefix: /api/v1/bpm
       - prefix: /api/v1/sa-topology
       - prefix: /api/v1/certification
       - prefix: /api/v1/health
