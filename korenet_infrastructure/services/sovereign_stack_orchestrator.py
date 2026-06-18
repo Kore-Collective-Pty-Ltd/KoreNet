@@ -167,6 +167,21 @@ def orchestrate_generation(
                     },
                 }
             )
+        elif op_norm in {"deal-finality-pack", "deal-finality", "deal-evidence-pack"}:
+            results.append(
+                {
+                    "operation": op_norm,
+                    "result": {
+                        "success": True,
+                        "runbookId": params.get("runbookId"),
+                        "correlationId": params.get("correlationId"),
+                        "dealFinalityPack": params.get("dealFinalityPack"),
+                        "dealCount": params.get("dealCount"),
+                        "finalityScope": "SINCE_INCEPTION",
+                        "status": "REGISTERED",
+                    },
+                }
+            )
         elif op_norm in {"vault-pairing-signoff", "vault-pairing"}:
             results.append(
                 {
