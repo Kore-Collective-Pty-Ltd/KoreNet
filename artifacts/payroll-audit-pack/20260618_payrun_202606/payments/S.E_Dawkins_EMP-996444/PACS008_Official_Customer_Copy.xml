@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>EFT-EMP-996444-202606</MsgId>
+
+      <CreDtTm>2026-06-18T16:38:49</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>21200.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>EFT-EMP-996444-202606</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-996444</EndToEndId>
+
+        <UETR>c8e62974-401c-4f6a-94d8-4b62c1d40b48</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="GBP">21200.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>S.E Dawkins</Nm></Cdtr>
+
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>
