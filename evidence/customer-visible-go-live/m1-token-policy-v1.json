@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase7-m1-token-policy",
-  "correlationId": "SOV-FULL-DB52E25A78B3",
-  "timestamp": "2026-06-18T01:01:35Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-17T16:17:13Z",
   "policy": {
     "customerVisibleSupply": "M1_LEDGER",
     "bankCreditSupply": "M1_LEDGER",
@@ -20,6 +20,6 @@
     "selectedMode": "M1_LEDGER"
   },
   "decision": "M1_LEDGER for beneficiary bank and customer visibility; KMIRROR forbidden; coin is ULL audit anchor only",
-  "lickSignatureHex": "f56039069363474734f2e4147a27b339835f14228ad6c672aed7746e9d822a21",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\m1-token-policy-v1-7cd44b2f9681.json"
+  "lickSignatureHex": "7aa67d26b5a213cd376d4d5979d7f2d5ba096bb2e07f4e663cdff3d4685d0e92",
+  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/m1-token-policy-v1-ee3df4a2d473.json"
 }
