@@ -1,6 +1,6 @@
 {
   "runbookId": "sovereign-cutover-v1",
-  "correlationId": "SOV-CUTOVER-20260607222707",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "executionStatus": "CUTOVER_COMPLETE",
   "phaseCompleted": [
     "phase0",
@@ -8,8 +8,8 @@
     "phase2_severance"
   ],
   "lifeLadder": {
-    "correlationId": "SOV-CUTOVER-20260607222707",
-    "timestampUtc": "2026-06-07T20:27:18Z",
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "timestampUtc": "2026-06-18T08:59:25Z",
     "allGreen": true,
     "armedForCutover": true,
     "lifeLadder": {
@@ -26,7 +26,7 @@
         "healthy": true,
         "findings": [],
         "metrics": {
-          "kip_session_id": "KIP-STD-20260607-3D63CA02",
+          "kip_session_id": "KIP-STD-20260618-69429855",
           "kip_success": true,
           "account_attestation_present": true,
           "ledger_drift_detected": false,
@@ -55,14 +55,14 @@
         "findings": [],
         "metrics": {
           "governance_http_code": 200,
-          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-20260607222707\",\"causationId\":\"SOV-CUTOVER-20260607222707\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-20260607222707\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.korenet.cloud/health ? 200\"},{\"name\":\"korenet-api\",\"healthy\":true,\"",
+          "governance_detail": "{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"causationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8",
           "governance_success": true,
           "governance_fail_closed": false,
           "governance_overall_status": "HEALTHY",
           "fleet_agents_total": 43,
           "fleet_agents_active": 43,
-          "last_runbook_id": "EPR-RB-20260602193903-5CFE8B1D",
-          "recent_settled_count": 2,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232,
           "korechain_anchor_present": true
         }
       },
@@ -80,11 +80,23 @@
       }
     ],
     "blockingFindings": [],
-    "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\life-ladder-probe-6964d0b2f63a.json"
+    "evidencePath": "/workspace/evidence/sovereign-cutover-v1/life-ladder-probe-bf20a354280b.json"
   },
   "blockedReason": null,
-  "evidencePackDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\sovereign_cutover\\SOV-CUTOVER-20260607-B3AA830C",
+  "evidencePackDir": "/workspace/evidence/sovereign-cutover-v1/SOV-CUTOVER-20260618-36578AC5",
   "cutoverSealed": true,
   "publicExecutionPathsDisabled": true,
-  "timestampUtc": "2026-06-07T20:27:18Z"
+  "timestampUtc": "2026-06-18T08:59:25Z",
+  "eventType": "SOVEREIGN_CUTOVER_SEALED",
+  "genesisBlock07Hash": "",
+  "quorum": {
+    "ceo": true,
+    "cfo": true
+  },
+  "irreversibleNotice": "Phase 2 severance requires explicit execute_phase2",
+  "publicCloudExecutionRoutes": "MARK_DISABLED",
+  "fleetReAnchored": "PENDING_OPERATOR",
+  "rollbackMechanism": "NONE_BY_DESIGN",
+  "note": "Phase 2 records severance intent. Apply ingress/gateway changes via approved infra runbooks. Set SOVEREIGN_CUTOVER_APPLY_CLUSTER_PATCHES=1 only when operator intends live severance.",
+  "clusterPatchStatus": "SKIPPED_SAFE_MODE"
 }

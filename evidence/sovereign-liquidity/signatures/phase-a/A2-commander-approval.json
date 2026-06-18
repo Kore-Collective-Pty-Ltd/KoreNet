@@ -2,7 +2,7 @@
   "status": "APPROVED",
   "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "corridor-register-v1.json",
-  "artifactHash": "5027f9375944a525f834b29cf1f7b5b30168460dafd65a6f27d4a78247a5a60e",
+  "artifactHash": "c50a76ba7aa00e57ae9a079c6951ff383161d660663bf3603a1c42b241834310",
   "signerId": "bm2026",
   "checkpointId": "A2",
   "role": "Commander",
@@ -10,7 +10,7 @@
   "policyVersion": "1.0.0",
   "multisigTxRef": "MSIG-A2-bm2026",
   "phase": "phase-a",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
