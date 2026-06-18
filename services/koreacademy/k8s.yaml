@@ -31,8 +31,19 @@ spec:
       labels:
         app: koreacademy
         version: "1.0.0"
-        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics/academy"
     spec:
+      # KoreAcademy does not access Azure resources via Workload Identity; it
+      # authenticates to Microsoft 365 with a client secret (MSAL confidential
+      # client) and reaches korenet-api over HTTP. The azure.workload.identity
+      # webhook is intentionally NOT engaged: when the pod carries
+      # azure.workload.identity/use=true the webhook injects AZURE_CLIENT_ID
+      # from the SA annotation (the unsubstituted "${WORKLOAD_IDENTITY_CLIENT_ID}"
+      # placeholder), which would shadow the real AZURE_CLIENT_ID supplied by
+      # korenet-secrets and break M365 sign-in.
       serviceAccountName: koreacademy-sa
       securityContext:
         runAsNonRoot: true
@@ -57,11 +68,24 @@ spec:
         # admin/superadmin/portal_admin by korenet_auth.
         - name: AUTH_ALLOW_ALL_M365_USERS
           value: "true"
+        # Fleet heartbeat / event identity for the academy domain events.
+        - name: KORENET_AGENT_ID
+          value: "mcp-koreacademy"
         # AZURE_* (M365 OAuth), AUTH_SESSION_SECRET / KORENET_SIGNING_KEY
-        # (shared session signing) and LICK key are sourced from korenet-secrets.
+        # (shared session signing), LICK key, KORENET_PG_CONNECTION_STRING
+        # (durable learner/credential store; falls back to in-memory if unset),
+        # AZURE_OPENAI_* / KORE_TUTOR_* (AI tutor), KORE_PASSPORT_URL,
+        # ONEKORE_URL, KOREHQ_URL, QUEST_URL, KORE_SYMBOLIC_URL, AIML_REGISTRY_URL
+        # and SERVICE_BUS_* are all sourced from korenet-secrets when present.
         envFrom:
         - secretRef:
             name: korenet-secrets
+            optional: true
+        # AI tutor Azure OpenAI config, synced from AKV koreconfigsa by the
+        # koreacademy-secret-provider SecretProviderClass (see secret-provider.yaml).
+        # Optional: when absent the tutor degrades to offline-retrieval mode.
+        - secretRef:
+            name: koreacademy-secrets
             optional: true
         securityContext:
           allowPrivilegeEscalation: false
@@ -103,11 +127,22 @@ spec:
           mountPath: /tmp
         - name: home-volume
           mountPath: /home/appuser
+        # Mounting the CSI volume is what triggers the driver to create/refresh
+        # the koreacademy-secrets Secret consumed by envFrom above.
+        - name: koreconfig-openai
+          mountPath: /mnt/secrets-store
+          readOnly: true
       volumes:
       - name: tmp-volume
         emptyDir: {}
       - name: home-volume
         emptyDir: {}
+      - name: koreconfig-openai
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: koreacademy-secret-provider
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
