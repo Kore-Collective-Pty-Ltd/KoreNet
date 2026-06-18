@@ -88,6 +88,7 @@ waves:
     fastapiPrimary:
       - prefix: /api
     dotnetPrimary:
+      - prefix: /api/Transfer
       - prefix: /api/v1/pnr
       - prefix: /api/v1/golive
       - prefix: /api/v1/campaigns
