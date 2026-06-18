@@ -262,7 +262,7 @@ spec:
   tls:
     - hosts:
         - crm.korenet.cloud
-      secretName: wildcardcloudcert
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: crm.korenet.cloud
       http:
