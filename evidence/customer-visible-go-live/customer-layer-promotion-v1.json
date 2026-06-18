@@ -4,115 +4,38 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase5-customer-layer-promotion",
-  "correlationId": "SOV-FULL-DB52E25A78B3",
-  "timestamp": "2026-06-18T01:01:21Z",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-17T16:17:13Z",
   "executeMode": true,
   "m1SupplyMode": "M1_LEDGER",
   "registryUpdate": {
     "updated": true,
     "customerIdEnriched": 0,
     "paths": [
-      "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
-      "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\visibility_settlements.json"
+      "/workspace/korenet_portal/visibility_settlements.json",
+      "/workspace/config/portal/visibility_settlements.json"
     ]
   },
   "apiCalls": [
     {
-      "step": "omega777_eternal_package",
-      "endpoint": "/api/bank-documentation/omega777/eternal-package",
-      "url": "https://api.korenet.cloud/api/bank-documentation/omega777/eternal-package",
-      "httpStatus": 401,
-      "ok": false,
-      "legacyOptional": false,
-      "body": {
-        "detail": "LICK HMAC signature validation failed"
-      },
-      "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
-    },
-    {
-      "step": "uv_visibility_lift",
-      "endpoint": "/api/bank-documentation/uv/visibility",
-      "url": "https://api.korenet.cloud/api/bank-documentation/uv/visibility",
-      "httpStatus": 401,
-      "ok": false,
-      "legacyOptional": false,
-      "body": {
-        "detail": "LICK HMAC signature validation failed"
-      },
-      "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
-    },
-    {
-      "step": "omega777_eternal_alias",
-      "endpoint": "/api/bank-documentation/omega777-eternal",
-      "url": "https://api.korenet.cloud/api/bank-documentation/omega777-eternal",
-      "httpStatus": 401,
-      "ok": false,
-      "legacyOptional": false,
-      "body": {
-        "detail": "LICK HMAC signature validation failed"
-      },
-      "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}"
-    },
-    {
-      "step": "global_lift_blanket_legacy",
       "endpoint": "/api/v1/visibility/global-lift-blanket",
-      "url": "https://api.korenet.cloud/api/v1/visibility/global-lift-blanket",
       "httpStatus": 404,
-      "ok": true,
-      "legacyOptional": true,
+      "ok": false,
       "body": {
         "detail": "Not Found"
       },
-      "detail": null
+      "detail": "{\"detail\":\"Not Found\"}"
     },
     {
-      "step": "promote_portal_legacy",
       "endpoint": "/api/v1/visibility/promote-portal",
-      "url": "https://api.korenet.cloud/api/v1/visibility/promote-portal",
       "httpStatus": 404,
-      "ok": true,
-      "legacyOptional": true,
+      "ok": false,
       "body": {
         "detail": "Not Found"
       },
-      "detail": null
-    },
-    {
-      "endpoint": "/api/v1/client-apps/update",
-      "employeeId": "EMP-001",
-      "httpStatus": 404,
-      "ok": false,
-      "detail": "{\"detail\":\"Not Found\"}"
-    },
-    {
-      "endpoint": "/api/v1/client-apps/update",
-      "employeeId": "EMP-002",
-      "httpStatus": 404,
-      "ok": false,
-      "detail": "{\"detail\":\"Not Found\"}"
-    },
-    {
-      "endpoint": "/api/v1/client-apps/update",
-      "employeeId": "EMP-003",
-      "httpStatus": 404,
-      "ok": false,
-      "detail": "{\"detail\":\"Not Found\"}"
-    },
-    {
-      "endpoint": "/api/v1/client-apps/update",
-      "employeeId": "EMP-004",
-      "httpStatus": 404,
-      "ok": false,
-      "detail": "{\"detail\":\"Not Found\"}"
-    },
-    {
-      "endpoint": "/api/v1/client-apps/update",
-      "employeeId": "EMP-005",
-      "httpStatus": 404,
-      "ok": false,
       "detail": "{\"detail\":\"Not Found\"}"
     }
   ],
-  "lickSignatureHex": "bcc719ef7677df1654c8c8510543c4f2e9cb022cf52b8c5a29ee68455175b040",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\customer-layer-promotion-v1-080e2a489d5f.json"
+  "lickSignatureHex": "9e908820fcee25b24d0f554700f95176de1f0bc157059fe5cf64b848baae160f",
+  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/customer-layer-promotion-v1-1438e1fb7402.json"
 }
