@@ -351,6 +351,7 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.project_office_router import router as project_office_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.uv_search_router import uv_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2458,6 +2459,11 @@ def create_app(
 
     bind_uetr_auth_dependency(auth_mw.require_auth)
     app.include_router(uetr_search_router)
+
+    from korenet_infrastructure.api.uv_search_router import bind_uv_auth_dependency
+
+    bind_uv_auth_dependency(auth_mw.require_auth)
+    app.include_router(uv_search_router)
 
     # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
     from korenet_infrastructure.api.bank_bridge_router import bank_bridge_router
