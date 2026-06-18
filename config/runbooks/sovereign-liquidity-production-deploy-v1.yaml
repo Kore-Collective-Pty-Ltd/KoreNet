@@ -84,7 +84,7 @@ secretSources:
     - env: SERVICE_BUS_CONNECTION_STRING
       secret: ServiceBus-ConnectionString
       required: true
-      azureResource: korenet-bond-servicebus (sentinel-events) or korenet-prod.servicebus.windows.net
+      azureResource: korenet-servicebus (sentinel-events) or korenet-prod.servicebus.windows.net
       k8sAlias: SERVICEBUS_CONNECTION_STRING
     - env: KORENET_EVENTHUB_CONNECTION_STRING
       secret: EVENTHUB-CONNECTION-STRING

@@ -40,9 +40,9 @@ data:
   QUANTUM_MODE: "true"
   WORLD_MODE: "true"
 
-  # ── Primary MCP Service Bus (korenet-bond-servicebus) ─────────────────────
-  SERVICE_BUS_NAMESPACE_FQDN: "korenet-bond-servicebus.servicebus.windows.net"
-  SERVICE_BUS_NAMESPACE: "korenet-bond-servicebus"
+  # ── Primary MCP Service Bus (korenet-servicebus) ─────────────────────
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
 
   # ── MCP SB topics — control plane + sovereign ─────────────────────────────
   SB_TOPIC_SENTINEL_EVENTS: "sentinel-events"
@@ -195,7 +195,7 @@ metadata:
     version: "7.7.7"
 data:
   # ── Inbound: Graph → SB (Teams messages/events delivered to SB) ───────────
-  GRAPH_INBOUND_SB_NAMESPACE: "korenet-bond-servicebus.servicebus.windows.net"
+  GRAPH_INBOUND_SB_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
   GRAPH_INBOUND_SB_TOPIC: "korenet-graph-events"
 
   # ── Outbound: SB → Graph → Teams (SB events bridged to Teams channels) ────

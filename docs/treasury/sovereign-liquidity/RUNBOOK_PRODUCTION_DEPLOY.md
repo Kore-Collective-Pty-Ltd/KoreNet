@@ -94,7 +94,7 @@ Key Vault (`koreconfigsa`) secret names:
 | `SENTINEL_BEARER` | `SENTINEL-BEARER` (`koreconfigsa`) |
 | `PNR_BEARER_TOKEN` | alias of `SENTINEL-BEARER` |
 
-Azure resources (from fleet wiring): Service Bus namespace `korenet-bond-servicebus` (`sentinel-events` topic), Event Hub namespace `korenet-eventhub-ns`, API `https://api.korenet.cloud`.
+Azure resources (from fleet wiring): Service Bus namespace `korenet-servicebus` (`sentinel-events` topic), Event Hub namespace `korenet-eventhub-ns`, API `https://api.korenet.cloud`.
 
 ### Operator setup (Windows PowerShell)
 
