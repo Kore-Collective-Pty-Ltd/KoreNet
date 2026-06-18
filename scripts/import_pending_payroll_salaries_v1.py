@@ -21,7 +21,9 @@ from korenet_infrastructure.sovereign.emergency_payroll_employee_pack import (  
 )
 from korenet_infrastructure.sovereign.emergency_payroll_new_employees import (  # noqa: E402
     detect_new_payroll_employees,
+    imported_beneficiary_ids_from_registry,
     load_known_new_employees,
+    load_pending_secondary_employees,
 )
 
 ARTIFACTS = REPO / "artifacts" / "emergency_payroll"
@@ -53,18 +55,16 @@ def import_pending_salaries(
     """Import salaries not yet present in the imported-salaries registry."""
     probe = detect_new_payroll_employees()
     known = load_known_new_employees()
+    secondary = load_pending_secondary_employees()
     registry = _load_registry()
-    imported_ids = {
-        str(row.get("beneficiaryId") or row.get("beneficiary_id") or "")
-        for row in registry.get("imports") or []
-        if not row.get("secondaryOnly")
-    }
+    imported_ids = imported_beneficiary_ids_from_registry(registry)
 
     pending: list[dict] = []
     seen: set[str] = set()
     for source_rows, source in (
         (probe.get("newEmployees") or [], "probe"),
         (known, "known_config"),
+        (secondary, "pending_secondary_config"),
     ):
         for row in source_rows:
             bid = str(row.get("beneficiaryId") or row.get("beneficiary_id") or "")
@@ -114,7 +114,10 @@ def import_pending_salaries(
         "probe": {
             "newEmployeeCount": probe.get("newEmployeeCount"),
             "priorRunbook": probe.get("priorRunbook"),
+            "headcountGap": probe.get("headcountGap"),
+            "pendingSecondaryConfigCount": probe.get("pendingSecondaryConfigCount"),
         },
+        "headcountGap": probe.get("headcountGap"),
         "roster": roster,
         "registryPath": str(REGISTRY),
         "employees": pending,

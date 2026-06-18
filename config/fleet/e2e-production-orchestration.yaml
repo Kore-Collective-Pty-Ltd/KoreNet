@@ -29,11 +29,18 @@ knownNewEmployees:
     amount: 30000
     currency: USD
 
-# Secondary import pass: 4 additional employees arriving later.
+# Operator headcount targets (232 baseline settled + 11 new = 243 fleet total).
+payrollHeadcount:
+  expectedFleetTotal: 243
+  expectedNewEmployees: 11
+
+# Secondary import pass: 4 additional employees arriving later (2 may arrive early).
+# Populate employees[] with beneficiaryId/name/amount/currency, then re-run import.
 # Run: python3 Scripts/import_pending_payroll_salaries_v1.py --secondary
 pendingSecondaryImport:
   expectedCount: 4
   note: Run import_pending_payroll_salaries_v1.py --secondary when roster is updated
+  employees: []
 
 phases:
   - id: PNR_PREFLIGHT
