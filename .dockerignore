@@ -33,7 +33,7 @@ agent-transcripts
 !korenet_infrastructure/
 !korenet_infrastructure/**
 !korenet_mtls_config.py
-!Scripts/pay_pack_v7_7_7_locked_template.py
+!scripts/pay_pack_v7_7_7_locked_template.py
 !tests/
 !tests/**
 _*.txt
