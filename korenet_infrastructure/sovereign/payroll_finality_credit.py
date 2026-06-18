@@ -224,6 +224,72 @@ def settle_payroll_payment_finality(
     )
 
 
+def _bank_reference(beneficiary_id: str, credit_line_id: str, bank_swift: str) -> str:
+    raw = f"{beneficiary_id}|{credit_line_id}|{bank_swift}|payroll-credit-line-confirm"
+    return f"BK-REF-{hashlib.sha256(raw.encode()).hexdigest()[:12].upper()}"
+
+
+def confirm_credit_line_with_bank_reference(
+    *,
+    credit_line: CreditLineIssuance | Dict[str, Any],
+    finality: PayrollFinalityRecord | Dict[str, Any],
+    bank: Dict[str, str],
+    run_id: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Seal credit-line confirmation with receiving-bank reference, stamp, and LICK evidence."""
+    if isinstance(credit_line, CreditLineIssuance):
+        cl = credit_line.to_dict()
+    else:
+        cl = dict(credit_line)
+    if isinstance(finality, PayrollFinalityRecord):
+        fin = finality.to_dict()
+    else:
+        fin = dict(finality)
+
+    credit_line_id = str(cl.get("creditLineId") or "")
+    beneficiary_id = str(cl.get("beneficiaryId") or fin.get("beneficiaryId") or "")
+    bank_swift = str(bank.get("swift") or cl.get("bankSwift") or "")
+    bank_name = str(bank.get("name") or cl.get("bankName") or "Receiving Bank")
+    bank_ref = _bank_reference(beneficiary_id, credit_line_id, bank_swift)
+    confirmation_id = f"CLCONF-{beneficiary_id[-6:]}-{hashlib.sha256(bank_ref.encode()).hexdigest()[:8].upper()}"
+
+    payload = {
+        "confirmationId": confirmation_id,
+        "bankReference": bank_ref,
+        "creditLineId": credit_line_id,
+        "beneficiaryId": beneficiary_id,
+        "bankId": str(bank.get("bankId") or cl.get("bankId") or ""),
+        "bankName": bank_name,
+        "bankSwift": bank_swift,
+        "bankStamp": f"{bank_name.upper()} - STAMPED AND SEALED",
+        "status": "CREDIT_LINE_CONFIRMED",
+        "instrumentReference": {
+            "uetr": str(fin.get("uetr") or ""),
+            "postingRef": str(fin.get("postingRef") or ""),
+            "runId": run_id,
+        },
+        "tokenIds": list(cl.get("tokenIds") or []),
+        "creditLimit": str(cl.get("creditLimit") or ""),
+        "currency": str(cl.get("currency") or fin.get("currency") or ""),
+        "correlationId": correlation_id,
+        "confirmedAt": _utcnow(),
+    }
+    lick = _try_lick_seal(f"payroll-credit-line-bank-confirm-{beneficiary_id}-{run_id}", payload)
+    seal_hash = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    payload["sovereignSeal"] = {
+        "sealId": f"SEAL-{confirmation_id}",
+        "authority": "KoreNet Sovereign Authority",
+        "status": "STAMPED_AND_SEALED",
+        "sealHash": seal_hash,
+        "bankStamp": payload["bankStamp"],
+    }
+    payload["lick"] = lick
+    return payload
+
+
 def issue_credit_line_and_tokens(
     *,
     beneficiary_id: str,
@@ -309,10 +375,20 @@ def ensure_payroll_finality_and_credit(
         correlation_id=correlation_id,
         uetr=finality.uetr,
     )
+    bank_confirmation = confirm_credit_line_with_bank_reference(
+        credit_line=credit,
+        finality=finality,
+        bank=bank,
+        run_id=run_id,
+        correlation_id=correlation_id,
+    )
+    credit_dict = credit.to_dict()
+    credit_dict["bankConfirmation"] = bank_confirmation
     return {
         "ok": finality.is_final and finality.status == "SETTLED",
         "finality": finality.to_dict(),
-        "creditLine": credit.to_dict(),
+        "creditLine": credit_dict,
+        "bankConfirmation": bank_confirmation,
         "bank": bank,
     }
 

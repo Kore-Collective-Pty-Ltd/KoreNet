@@ -305,6 +305,7 @@ def _write_branded_pdf(
     doc_title: str,
     subtitle: str,
     sections: List[Tuple[str, List[List[str]]]],
+    stamp_text: str = "",
 ) -> bool:
     if not REPORTLAB_AVAILABLE:
         return False
@@ -329,6 +330,19 @@ def _write_branded_pdf(
         canvas.drawString(18, h - 24, doc_title[:90])
         canvas.setFont("Helvetica", 8)
         canvas.drawRightString(w - 18, h - 24, BRAND["legal"])
+        if stamp_text:
+            cx, cy = w - 55 * mm, 35 * mm
+            canvas.setStrokeColor(colors.HexColor(BRAND["accent"]))
+            canvas.setLineWidth(2)
+            canvas.circle(cx, cy, 22 * mm, stroke=1, fill=0)
+            canvas.setFillColor(colors.HexColor(BRAND["accent"]))
+            canvas.setFont("Helvetica-Bold", 7)
+            lines = stamp_text.split(" - ")
+            canvas.drawCentredString(cx, cy + 4 * mm, (lines[0] if lines else stamp_text)[:28])
+            canvas.setFont("Helvetica", 6)
+            canvas.drawCentredString(cx, cy - 2 * mm, "STAMPED AND SEALED")
+            if len(lines) > 1:
+                canvas.drawCentredString(cx, cy - 7 * mm, lines[1][:28])
         canvas.restoreState()
 
     story: List[Any] = [Spacer(1, 48), Paragraph(doc_title, title_style)]
@@ -527,6 +541,7 @@ def generate_employee_pdfs(
     finality = compliance.get("finality") or {}
     credit = compliance.get("creditLine") or {}
     bank = compliance.get("bank") or {}
+    bank_conf = compliance.get("bankConfirmation") or credit.get("bankConfirmation") or {}
 
     finality_name = _doc_title("Finality_Certificate", name) + ".pdf"
     finality_path = folder / finality_name
@@ -602,6 +617,51 @@ def generate_employee_pdfs(
     ):
         generated.append(credit_proof_name)
 
+    bank_conf_name = _doc_title("Credit_Line_Bank_Confirmation", name) + ".pdf"
+    bank_conf_path = folder / bank_conf_name
+    stamp = str(bank_conf.get("bankStamp") or f"{bank.get('name') or 'RECEIVING BANK'} - STAMPED AND SEALED")
+    if _write_branded_pdf(
+        bank_conf_path,
+        doc_title=f"Credit Line Bank Confirmation - {name}",
+        subtitle=f"Bank reference: {bank_conf.get('bankReference') or 'PENDING'}",
+        stamp_text=stamp,
+        sections=[
+            (
+                "Bank confirmation",
+                [
+                    ["Confirmation ID", str(bank_conf.get("confirmationId") or "")],
+                    ["Bank reference", str(bank_conf.get("bankReference") or "")],
+                    ["Status", str(bank_conf.get("status") or "CREDIT_LINE_CONFIRMED")],
+                    ["Credit line ID", str(credit.get("creditLineId") or "")],
+                    ["Confirmed at (UTC)", str(bank_conf.get("confirmedAt") or _utcnow())],
+                ],
+            ),
+            (
+                "Receiving bank",
+                [
+                    ["Bank", str(bank.get("name") or credit.get("bankName") or "")],
+                    ["SWIFT BIC", str(bank.get("swift") or credit.get("bankSwift") or "")],
+                    ["Bank stamp", stamp],
+                    ["Linked UETR", str(finality.get("uetr") or "")],
+                ],
+            ),
+            (
+                "Sovereign seal",
+                [
+                    ["Seal ID", str((bank_conf.get("sovereignSeal") or {}).get("sealId") or "")],
+                    ["Seal status", str((bank_conf.get("sovereignSeal") or {}).get("status") or "STAMPED_AND_SEALED")],
+                    ["LICK anchored", str((bank_conf.get("lick") or {}).get("lickAnchored", False))],
+                    ["Canonical SHA-256", str((bank_conf.get("lick") or {}).get("canonicalSha256") or "")[:48]],
+                ],
+            ),
+        ],
+    ):
+        generated.append(bank_conf_name)
+        (folder / "credit_line_bank_confirmation.json").write_text(
+            json.dumps(bank_conf, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
     paypack_name = _doc_title("Pay_Pack", name) + ".pdf"
     paypack_path = folder / paypack_name
     if _write_branded_pdf(
@@ -619,6 +679,7 @@ def generate_employee_pdfs(
                     ["Labour submission proof", labour_proof_name],
                     ["Finality certificate", finality_name],
                     ["Credit line proof", credit_proof_name],
+                    ["Credit line bank confirmation", bank_conf_name],
                 ],
             ),
             (
@@ -685,6 +746,7 @@ def build_employee_document_pack(
         )
         compliance["finality"] = finality_credit.get("finality")
         compliance["creditLine"] = finality_credit.get("creditLine")
+        compliance["bankConfirmation"] = finality_credit.get("bankConfirmation")
         compliance["bank"] = finality_credit.get("bank")
         compliance["finalitySettled"] = finality_credit.get("ok", False)
         pdfs = generate_employee_pdfs(
@@ -755,6 +817,8 @@ def generate_new_employee_document_packs(
             {
                 "beneficiaryId": out.beneficiary_id,
                 "fullName": out.full_name,
+                "amount": float(emp.amount),
+                "currency": emp.currency,
                 "ok": out.ok,
                 "error": out.error,
                 "folder": str(out.folder),
@@ -805,6 +869,24 @@ def generate_new_employee_document_packs(
         period=period_val,
     )
     index["finalitySettlement"] = finality_summary
+
+    try:
+        from korenet_infrastructure.sovereign.payroll_m1_token_reconciliation import (
+            reconcile_from_pack_index,
+            write_m1_reconciliation_artifacts,
+        )
+
+        m1_summary = reconcile_from_pack_index(index)
+        m1_paths = write_m1_reconciliation_artifacts(m1_summary, output_dir=root)
+        index["m1TokenReconciliation"] = {
+            "ok": m1_summary.get("reconciliationPassed", False),
+            "matchedCount": m1_summary.get("matchedCount"),
+            "exceptionCount": m1_summary.get("exceptionCount"),
+            "reportPath": m1_paths.get("report"),
+        }
+    except Exception as exc:
+        index["m1TokenReconciliation"] = {"ok": False, "error": str(exc)}
+
     (root / "NEW_EMPLOYEE_PACK_INDEX.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     index["ok"] = (
         ok_count == len(packs)

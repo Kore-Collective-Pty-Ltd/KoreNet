@@ -48,6 +48,8 @@ def test_build_employee_document_pack_generates_pdfs_and_zip(tmp_path: Path):
     assert len(out.pdf_files) >= 7
     assert any("Finality_Certificate" in n for n in out.pdf_files)
     assert any("Proof_of_Credit_Line_Issued" in n for n in out.pdf_files)
+    assert any("Credit_Line_Bank_Confirmation" in n for n in out.pdf_files)
+    assert (out.compliance or {}).get("bankConfirmation", {}).get("bankReference", "").startswith("BK-REF-")
     assert (out.compliance or {}).get("finalitySettled") is True
     for name in out.pdf_files:
         assert (out.folder / name).is_file()
