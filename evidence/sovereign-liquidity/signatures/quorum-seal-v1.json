@@ -1,13 +1,13 @@
 {
   "runbookId": "sovereign-liquidity-quorum-finalize-v1",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "sealedAt": "2026-06-17T16:17:05Z",
+  "sealedAt": "2026-06-18T10:34:22Z",
   "approvalCount": 39,
   "approvedCount": 39,
-  "rosterSha256": "50b11dbd5b15b2012ffa0d6f4201d384f44a67ebf40d8950534deb4e7768881a",
-  "phaseQuorumSha256": "1edd2006fc39b653fe1780e54157ac1f370068d8d6b588ae6bc6618f2eb7c360",
+  "rosterSha256": "a30466d7a26274445cea4a8116296753dc4b7546ff69d3768ca7c6ac8e3437b1",
+  "phaseQuorumSha256": "7c0945512ccbf9dc33d212e53655ed1e73929250ff0ab9f75e5e511e6604323d",
   "spendable": false,
   "reSealLick": true,
-  "lickSignatureHex": "7349b780f8ac301cbb07b5b03e6120fd7162253b4388ec23fe55d07131441e3e",
-  "evidencePath": "/workspace/evidence/sovereign-liquidity/sovereign-liquidity-quorum-sealed-b1c8ffbc8541.json"
+  "lickSignatureHex": "24d46291b69fb24671e384ff6d417b1f001b3c75ca7fb9804f2e63e08a14fc7c",
+  "evidencePath": "/workspace/evidence/sovereign-liquidity/sovereign-liquidity-quorum-sealed-5af1cf32ec82.json"
 }
