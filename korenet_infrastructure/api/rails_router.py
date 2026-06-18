@@ -164,6 +164,43 @@ def _dispatch_or_fail(
     return payload
 
 
+@rails_router.get("/health")
+def rails_health(
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Rail dispatcher health (payroll preflight probe)."""
+    if dispatcher is None:
+        return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
+    try:
+        return dispatcher.health_check()
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("rails health_check failed")
+        return {
+            "status": "DEGRADED",
+            "message": str(exc),
+            "dispatcher": "RailDispatcher",
+        }
+
+
+@rails_router.get("/connectors")
+def rails_connectors(
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    if dispatcher is None:
+        return {"connectors": {}}
+    return {"connectors": dispatcher.list_connectors()}
+
+
+@rails_router.get("/history")
+def rails_dispatch_history(
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    if dispatcher is None:
+        return {"history": []}
+    history = dispatcher.get_dispatch_history()
+    return {"total": len(history), "history": history}
+
+
 @rails_router.post("/rtgs")
 def initiate_rtgs_payment(
     body: RtgsPaymentRequest,
