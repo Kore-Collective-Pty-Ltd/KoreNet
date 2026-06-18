@@ -22,6 +22,6 @@
   "bybitMaxPct": 35,
   "cexTotalMaxPct": 60,
   "envelopeVersion": "v1",
-  "lickSignatureHex": "9566c894e6c4c8ebaa623ad1b1a7ee078bb7808f240a333daa948b7bbdbc754f",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/exchanges-envelope-v1-827892fcfc9e.json"
+  "lickSignatureHex": "57733b0c92ed340872d333374a0bea97361885c4703231863bcd15a9cfcbab5c",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/exchanges-envelope-v1-d69f57cb212e.json"
 }
