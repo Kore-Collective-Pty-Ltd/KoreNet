@@ -62,7 +62,30 @@ class BpmSovereignOrchestrator:
             "context": ctx,
             "startedAt": datetime.now(timezone.utc).isoformat(),
             "version": VERSION,
+            "orchestrationMode": "LIVE",
         }
+        phases = [
+            "INSTITUTION_INTAKE",
+            "BPM_TASK",
+            "TWO_WAY_COMMS",
+            "EXECUTE",
+            "AUDIT_PUBLISH",
+        ]
+        try:
+            from korenet_infrastructure.services.ecosystem_bpm_bridge import (
+                start_orchestration_workflow,
+            )
+
+            bpm = start_orchestration_workflow(
+                ecosystem_id=f"institution-{institution_id}",
+                correlation_id=cid,
+                phases=phases,
+                workflow_type="SOVEREIGN_INSTITUTION_FLOW",
+            )
+            instance["bpm"] = bpm
+            instance["bpmInstanceId"] = bpm.get("bpmInstanceId")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Institution BPM bridge unavailable: %s", exc)
         _eb_publish("quest-decision-log", {
             "eventType": "SOVEREIGN_BPM_STARTED",
             **instance,
@@ -111,8 +134,23 @@ class BpmSovereignOrchestrator:
         actor: str,
         note: str = "",
         correlation_id: Optional[str] = None,
+        bpm_instance_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         cid = correlation_id or str(uuid.uuid4())
+        if bpm_instance_id:
+            try:
+                from korenet_infrastructure.services.bpm_orchestration_driver import (
+                    _transition_instance,
+                )
+
+                _transition_instance(
+                    bpm_instance_id,
+                    to_state=to_state,
+                    actor=actor,
+                    note=note or f"sovereign transition workflowId={workflow_id}",
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("BPM instance transition failed: %s", exc)
         event = {
             "eventType": "SOVEREIGN_BPM_TRANSITION",
             "workflowId": workflow_id,
