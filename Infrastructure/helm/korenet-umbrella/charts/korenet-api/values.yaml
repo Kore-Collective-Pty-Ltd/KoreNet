@@ -1,6 +1,6 @@
 replicaCount: 2
 zeroTrust:
-  enabled: false
+  enabled: true
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
