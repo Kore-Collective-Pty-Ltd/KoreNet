@@ -1,14 +1,14 @@
 {
   "runbookId": "sovereign-cutover-v1",
-  "correlationId": "SOV-CUTOVER-20260607230426",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "executionStatus": "CUTOVER_FULLY_COMPLETE",
   "phaseCompleted": [
     "phase0",
     "phase3_fleet_reanchor"
   ],
   "lifeLadder": {
-    "correlationId": "SOV-CUTOVER-20260607230426",
-    "timestampUtc": "2026-06-07T21:04:34Z",
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "timestampUtc": "2026-06-18T09:33:22Z",
     "allGreen": true,
     "armedForCutover": true,
     "lifeLadder": {
@@ -25,7 +25,7 @@
         "healthy": true,
         "findings": [],
         "metrics": {
-          "kip_session_id": "KIP-STD-20260607-70E10927",
+          "kip_session_id": "KIP-STD-20260618-E81068E5",
           "kip_success": true,
           "account_attestation_present": true,
           "ledger_drift_detected": false,
@@ -54,14 +54,14 @@
         "findings": [],
         "metrics": {
           "governance_http_code": 200,
-          "governance_detail": "{\"correlationId\":\"SOV-CUTOVER-20260607230426\",\"causationId\":\"SOV-CUTOVER-20260607230426\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-servicebus\",\"health\":{\"correlationId\":\"SOV-CUTOVER-20260607230426\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET https://teams-bot.korenet.cloud/health ? 200\"},{\"name\":\"korenet-api\",\"healthy\":true,\"",
+          "governance_detail": "{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"causationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"dryRun\":true,\"success\":true,\"failClosed\":false,\"auditTopic\":\"quest-decision-log\",\"auditSubscription\":\"audit-consumer\",\"serviceBusNamespace\":\"korenet-bond-servicebus\",\"health\":{\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"overallStatus\":\"HEALTHY\",\"failClosed\":false,\"probes\":[{\"name\":\"teams-bot\",\"healthy\":true,\"detail\":\"GET http://msteams-notification.default.svc.cluster.local:8",
           "governance_success": true,
           "governance_fail_closed": false,
           "governance_overall_status": "HEALTHY",
           "fleet_agents_total": 43,
           "fleet_agents_active": 43,
-          "last_runbook_id": "EPR-RB-20260602193903-5CFE8B1D",
-          "recent_settled_count": 2,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232,
           "korechain_anchor_present": true
         }
       },
@@ -79,11 +79,11 @@
       }
     ],
     "blockingFindings": [],
-    "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\life-ladder-probe-ab34e4f18ac5.json"
+    "evidencePath": "/workspace/deployments/sovereign_evidence/life-ladder-probe-bd6353928b53.json"
   },
   "blockedReason": null,
-  "evidencePackDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\sovereign_cutover\\SOV-CUTOVER-20260607-2968371E",
+  "evidencePackDir": "/workspace/deployments/sovereign_evidence/sovereign_cutover/SOV-CUTOVER-20260618-C52876F8",
   "cutoverSealed": true,
   "publicExecutionPathsDisabled": true,
-  "timestampUtc": "2026-06-07T21:04:56Z"
+  "timestampUtc": "2026-06-18T09:34:15Z"
 }

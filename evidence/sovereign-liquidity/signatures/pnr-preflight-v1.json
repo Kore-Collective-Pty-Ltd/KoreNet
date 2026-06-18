@@ -8,11 +8,11 @@
   "pnrModule": "KoreOps.PNR.Module",
   "preflightPath": "/api/v1/pnr/go-live/status",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:04Z",
-  "armingId": "PNR-GOLIVE-SL-20260617161704",
+  "timestamp": "2026-06-18T10:34:22Z",
+  "armingId": "PNR-GOLIVE-SL-20260618103422",
   "dryRunAttestation": false,
   "livePreflight": null,
   "quorumAligned": true,
-  "lickSignatureHex": "ed8fe8fe44550b778d860945d11ce5b7118f70b66e5114140cafb6699afbcf3e",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/signatures-pnr-preflight-v1-5f7204d7dd9a.json"
+  "lickSignatureHex": "7b199d186f188b08b63438deac6440aacb52e5fa92313bbf5c0655cef2b98157",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/signatures-pnr-preflight-v1-f231e7b6a847.json"
 }
