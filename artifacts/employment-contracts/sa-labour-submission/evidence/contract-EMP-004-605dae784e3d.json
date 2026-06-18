@@ -1,0 +1,51 @@
+{
+  "canonical_sha256": "605dae784e3d96482b44d11a54e69783ae3ba2fa8304b9521921b4faee50d044",
+  "evidence": {
+    "contractDateUtc": "2026-06-18T17:14:04Z",
+    "contractId": "EMP-CONTRACT-EMP-004-20260618",
+    "correlationId": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
+    "employee": {
+      "employeeId": "EMP-004",
+      "fullName": "Lara Lavi",
+      "position": "Chief Legal Officer",
+      "department": "Legal",
+      "email": "lara.lavi@korenet.cloud",
+      "physicalAddress": "As per employee records",
+      "startDate": "01/01/2024",
+      "status": "ACTIVE"
+    },
+    "employer": {
+      "legalName": "Kore Collective (Pty) Ltd",
+      "registrationNumber": "2020/118214/07",
+      "physicalAddress": "KoreNet Sovereign Operations Centre, Johannesburg, Gauteng, South Africa",
+      "representative": "Bryan Maiden",
+      "representativeTitle": "Chief Executive Officer"
+    },
+    "jurisdiction": "INTL",
+    "runbookId": "RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1",
+    "scribeAgent": "the-scribe",
+    "submissionTarget": "Department of Employment and Labour (South Africa)",
+    "terms": {
+      "employmentType": "Permanent full-time",
+      "workingHours": "45 hours per week per Basic Conditions of Employment Act 75 of 1997",
+      "placeOfWork": "Remote / KoreNet sovereign operations - South Africa primary",
+      "probation": "3 months unless otherwise specified in writing",
+      "noticePeriod": "1 month written notice unless otherwise agreed in writing",
+      "annualLeave": "21 consecutive days per annual leave cycle (BCEA minimum)",
+      "sickLeave": "30 days over 36-month cycle (BCEA minimum for 5-day week)",
+      "remuneration": {
+        "amount": 154400.0,
+        "currency": "USD",
+        "frequency": "Monthly",
+        "note": "Net remuneration per CRM payroll register; benefits per enrolled schemes."
+      }
+    },
+    "signatures": {
+      "canonical_sha256": "605dae784e3d96482b44d11a54e69783ae3ba2fa8304b9521921b4faee50d044",
+      "document_lick_hex": "94a7e1d744634928a838b30ac3d5ece62aa086ede6d8bd230c2b96e60656aaaf",
+      "employer_lick_hex": "679e6b6d43faf5947ff63d94b0bc3ec407da5f4925206e7ac61a48f2bf0d53f3",
+      "employee_lick_hex": "5a3bf1468e1c115c7c1c49ba77d32adf355c781ccf9d38b0a1b94353b9f4b3ac"
+    }
+  },
+  "lick_signature_hex": "94a7e1d744634928a838b30ac3d5ece62aa086ede6d8bd230c2b96e60656aaaf"
+}
