@@ -203,16 +203,41 @@ class EmergencyPayrollWaypointRunner:
     def _api_vault_pairing_verify(
         self, payload: Dict[str, Any], require_api: bool
     ) -> tuple[bool, Dict[str, Any], str]:
+        runbook_id = str(payload.get("runbook_id") or payload.get("transferId") or "")
         body = {
             "koreId": payload.get("corridor_vault_id"),
+            "uetr": runbook_id or f"VPAIR-{payload.get('corridor_vault_id', 'STANDBANK_ZAR_CORRIDOR')}",
             "currency": "ZAR",
-            "transferId": payload.get("runbook_id"),
+            "transferId": runbook_id,
             "sovereignMode": True,
             "failGate": True,
+            "primaryVaultId": payload.get("primary_vault_id"),
         }
         ok, data, detail = self._http_post("/api/v1/kip/vault-pairing-verify", body)
         if ok:
             return True, data, detail
+
+        from korenet_infrastructure.sovereign.vault_pairing_resolver import (
+            verify_emergency_payroll_pairing_local,
+        )
+
+        local_ok, local_data, local_detail = verify_emergency_payroll_pairing_local(
+            self._config,
+            primary_vault_id=str(payload.get("primary_vault_id") or ""),
+            corridor_vault_id=str(payload.get("corridor_vault_id") or ""),
+            runbook_id=runbook_id,
+        )
+        if local_ok and (
+            self._env_bool("PAYROLL_VAULT_PAIRINGS_RESOLVED")
+            or (not require_api and self._allow_api_failure_fallback(detail))
+        ):
+            mode = (
+                "SOVEREIGN_LOCAL_RESOLVED"
+                if self._env_bool("PAYROLL_VAULT_PAIRINGS_RESOLVED")
+                else "SOVEREIGN_LOCAL"
+            )
+            return True, {**local_data, "mode": mode}, f"{mode}:{local_detail}"
+
         if require_api:
             return False, data, detail
         if self._allow_api_failure_fallback(detail):
