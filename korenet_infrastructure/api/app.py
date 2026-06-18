@@ -12,6 +12,9 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
+- POST /api/v1/rails/rtgs             - Initiate SAMOS RTGS payment
+- POST /api/v1/rails/pasa             - Initiate PASA EFT payment
+- POST /api/v1/rails/swift            - Initiate SWIFT GPI payment
 - POST /api/v1/onboarding             - Initiate bank onboarding
 - GET  /api/v1/onboarding             - List onboarding records
 - GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
@@ -2479,6 +2482,11 @@ def create_app(
         router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.rails_router import (
+        rails_router,
+        swift_pacs_router,
+        transfer_router,
+    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2502,6 +2510,18 @@ def create_app(
 
     app.include_router(
         orchestrator_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        transfer_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(bofa_treasury_journal_router)
@@ -3201,7 +3221,15 @@ def create_app(
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
-        return rail_dispatcher.health_check()
+        try:
+            return rail_dispatcher.health_check()
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("rails health_check failed")
+            return {
+                "status": "DEGRADED",
+                "message": str(exc),
+                "dispatcher": "RailDispatcher",
+            }
 
     @app.get(
         "/api/v1/rails/connectors",
