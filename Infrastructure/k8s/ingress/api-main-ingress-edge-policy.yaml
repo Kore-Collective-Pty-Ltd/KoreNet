@@ -8,6 +8,8 @@ metadata:
   name: korenet-api
   namespace: default
   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-modsecurity: "false"
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
     nginx.ingress.kubernetes.io/configuration-snippet: |
