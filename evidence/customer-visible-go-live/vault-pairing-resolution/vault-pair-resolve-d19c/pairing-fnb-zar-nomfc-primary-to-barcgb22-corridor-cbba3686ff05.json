@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "cbba3686ff05b2cfe8902a85da24030964fa5066e3c09a4ce717c9ec162d6a09",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: BARCGB22_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+    "source": "activated.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "BARCGB22_CORRIDOR"
+  },
+  "lick_signature_hex": "891c5006d8c6d501eb144e85f1d3b92ba8d6273d43bcdc9dd4c28d3ae3fb6507"
+}

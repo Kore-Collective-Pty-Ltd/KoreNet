@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "78aaafe1c1691e6b0a9fb2a7b9a27c401fd812a956c7ce1642a7984d4a6f8b51",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: CTBAAU2S_AUD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-CTBAAU2S",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "CTBAAU2S_AUD_CORRIDOR"
+  },
+  "lick_signature_hex": "1684b3fdc401be72f42236f344a45c1c9945a9bdd3e99fd228313b4fba59d7af"
+}

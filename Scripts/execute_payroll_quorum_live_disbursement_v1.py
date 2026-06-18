@@ -41,6 +41,9 @@ from korenet_infrastructure.sovereign.payroll_quorum_approval import (  # noqa: 
     record_payroll_quorum_approvals,
     to_human_approvals,
 )
+from korenet_infrastructure.sovereign.vault_pairing_resolver import (  # noqa: E402
+    resolve_all_vault_pairings,
+)
 
 ARTIFACTS = REPO / "artifacts" / "emergency_payroll"
 DEFAULT_PRIOR = "EPR-RB-20260607211128-BCB3D24B"
@@ -132,6 +135,25 @@ def execute_quorum_live_disbursement(
     os.environ.setdefault("PAYROLL_REQUIRE_LIVE_API", "1")
     os.environ.setdefault("PAYROLL_DRY_RUN", "0")
     os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_30")
+
+    if not os.environ.get("PAYROLL_VAULT_PAIRINGS_RESOLVED", "").strip().lower() in ("1", "true", "yes"):
+        pairing_report = resolve_all_vault_pairings(
+            correlation_id=f"{correlation_id}-vault-pairings",
+            env=dict(os.environ),
+            skip_api=False,
+        )
+        if not pairing_report.ok:
+            return {
+                "ok": False,
+                "correlationId": correlation_id,
+                "runbookId": "execute-payroll-quorum-live-disbursement-v1",
+                "executedAt": _utcnow(),
+                "blockedReason": "Vault pairings not resolved",
+                "vaultPairingFailures": pairing_report.failures,
+                "vaultPairingEvidence": pairing_report.evidence_pack_dir,
+            }
+        os.environ["PAYROLL_VAULT_PAIRINGS_RESOLVED"] = "1"
+        os.environ["PAYROLL_VAULT_PAIRING_RESOLUTION_ID"] = pairing_report.correlation_id
 
     funding_ok, funding_errors = verify_payroll_funding_attestation()
     if not funding_ok:
