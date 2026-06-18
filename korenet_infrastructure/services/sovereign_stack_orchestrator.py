@@ -154,34 +154,60 @@ def orchestrate_generation(
         elif op_norm in {"final-pack", "finalpack"}:
             results.append({"operation": op_norm, "result": svc.generate_final_pack(params)})
         elif op_norm in {"payroll-audit-pack", "payroll-audit"}:
-            results.append(
-                {
-                    "operation": op_norm,
-                    "result": {
-                        "success": True,
-                        "runbookId": params.get("runbookId"),
-                        "correlationId": params.get("correlationId"),
-                        "payrollAuditPack": params.get("payrollAuditPack"),
-                        "employeeCount": params.get("employeeCount"),
-                        "status": "REGISTERED",
-                    },
+            from korenet_infrastructure.services.evidence_pack_service import execute_payroll_audit_pack
+
+            if params.get("payrollAuditPack") and params.get("employeeCount") and not params.get("generate"):
+                result = {
+                    "success": True,
+                    "status": "COMPLETED",
+                    "payrollAuditPack": params.get("payrollAuditPack"),
+                    "employeeCount": params.get("employeeCount"),
+                    "correlationId": params.get("correlationId"),
+                    "runbookId": params.get("runbookId"),
                 }
-            )
+            else:
+                result = execute_payroll_audit_pack(
+                    period=params.get("period"),
+                    roster_source=str(params.get("rosterSource") or "merge"),
+                    limit=int(params.get("limit") or 0),
+                    output_dir=params.get("outputDir") or params.get("payrollAuditPack"),
+                    skip_paypack=bool(params.get("skipPaypack")),
+                    correlation_id=params.get("correlationId"),
+                )
+            results.append({"operation": op_norm, "result": result})
         elif op_norm in {"deal-finality-pack", "deal-finality", "deal-evidence-pack"}:
-            results.append(
-                {
-                    "operation": op_norm,
-                    "result": {
-                        "success": True,
-                        "runbookId": params.get("runbookId"),
-                        "correlationId": params.get("correlationId"),
-                        "dealFinalityPack": params.get("dealFinalityPack"),
-                        "dealCount": params.get("dealCount"),
-                        "finalityScope": "SINCE_INCEPTION",
-                        "status": "REGISTERED",
-                    },
+            from korenet_infrastructure.services.evidence_pack_service import execute_deal_finality_pack
+
+            if params.get("dealFinalityPack") and params.get("dealCount") and not params.get("generate"):
+                result = {
+                    "success": True,
+                    "status": "COMPLETED",
+                    "dealFinalityPack": params.get("dealFinalityPack"),
+                    "dealCount": params.get("dealCount"),
+                    "correlationId": params.get("correlationId"),
+                    "runbookId": params.get("runbookId"),
+                    "finalityScope": "SINCE_INCEPTION",
                 }
+            else:
+                result = execute_deal_finality_pack(
+                    limit=int(params.get("limit") or 0),
+                    output_dir=params.get("outputDir") or params.get("dealFinalityPack"),
+                    since=params.get("since"),
+                    until=params.get("until"),
+                    skip_history=bool(params.get("skipHistory")),
+                    skip_crm=bool(params.get("skipCrm")),
+                    correlation_id=params.get("correlationId"),
+                )
+            results.append({"operation": op_norm, "result": result})
+        elif op_norm in {"employment-contracts", "employment-contract-pack"}:
+            from korenet_infrastructure.services.evidence_pack_service import execute_employment_contracts
+
+            result = execute_employment_contracts(
+                execute=bool(params.get("execute", True)),
+                output_dir=params.get("outputDir"),
+                correlation_id=params.get("correlationId"),
             )
+            results.append({"operation": op_norm, "result": result})
         elif op_norm in {"vault-pairing-signoff", "vault-pairing"}:
             results.append(
                 {
