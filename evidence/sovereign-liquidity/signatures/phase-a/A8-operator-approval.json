@@ -2,7 +2,7 @@
   "status": "APPROVED",
   "notes": "Attested per signed role form in evidence/signatures/ (Operator)",
   "artifactRef": "multisig-roster-v1.json",
-  "artifactHash": "d7fc3afc850b51775cdf384a7c5544bb0bd18612e899180fa0975447204ef154",
+  "artifactHash": "14f4cdd9eb9081849e8624ce78a4e54e61e2956be52c98f67fb271bcc2d3ec80",
   "signerId": "ml2026",
   "checkpointId": "A8",
   "role": "Operator",
@@ -10,7 +10,7 @@
   "policyVersion": "1.0.0",
   "multisigTxRef": "MSIG-A8-ml2026",
   "phase": "phase-a",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
