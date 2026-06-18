@@ -37,6 +37,15 @@ BANK_PROFILES: Dict[str, Dict[str, str]] = {
         "swift": "CHASUS33",
         "regulator": "Federal Reserve / SWIFT",
     },
+    "MORGAN_STANLEY_USD": {
+        "bankId": "MORGAN_STANLEY_USD",
+        "name": "Morgan Stanley Bank, N.A.",
+        "legal": "Morgan Stanley Bank, N.A.",
+        "swift": "MSNYUS33",
+        "regulator": "OCC / Federal Reserve",
+        "branchCode": "021100361",
+        "accountStatus": "FULLY_ACTIVATED",
+    },
 }
 
 FINAL_CORE_STATUSES = frozenset({"POSTED", "SETTLED"})
@@ -52,13 +61,48 @@ def _canonical_uetr(beneficiary_id: str, run_id: str, correlation_id: str) -> st
     return str(uuid.UUID(hashlib.sha256(raw.encode()).hexdigest()[:32]))
 
 
-def resolve_bank_profile(*, currency: str, country: str = "") -> Dict[str, str]:
+def morgan_stanley_accounts_activated(env: Optional[Dict[str, str]] = None) -> bool:
+    """True when Morgan Stanley USD correspondent accounts are fully activated."""
+    e = env if env is not None else os.environ
+    flag = str(e.get("MS_ACCOUNTS_ACTIVATED") or e.get("MORGAN_STANLEY_ACCOUNTS_ACTIVATED") or "").lower()
+    if flag in ("1", "true", "yes", "fully_activated", "activated"):
+        return True
+    if flag in ("0", "false", "no", "disabled"):
+        return False
+    corr = str(e.get("PAYROLL_USD_CORRESPONDENT") or "").lower()
+    if corr in ("morgan-stanley", "morgan_stanley", "msnyus33", "ms"):
+        return True
+    cfg_path = REPO / "config" / "payroll" / "fleet-reconciliation.yaml"
+    if cfg_path.is_file():
+        try:
+            import yaml
+
+            cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            if cfg.get("morganStanleyAccountsActivated") is True:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def resolve_bank_profile(
+    *,
+    currency: str,
+    country: str = "",
+    env: Optional[Dict[str, str]] = None,
+) -> Dict[str, str]:
     ccy = (currency or "").upper()
     ctry = (country or "").upper()
     if ccy == "USD" or ctry in ("US", "USA"):
+        if morgan_stanley_accounts_activated(env):
+            return dict(BANK_PROFILES["MORGAN_STANLEY_USD"])
         return dict(BANK_PROFILES["CORRESPONDENT_USD"])
     if ccy == "ZAR" or ctry in ("ZA", "ZAF"):
         return dict(BANK_PROFILES["FNB_ZA"])
+    if ccy == "GBP" or ctry in ("GB", "GBR", "UK"):
+        return dict(BANK_PROFILES["CORRESPONDENT_USD"])
+    if morgan_stanley_accounts_activated(env) and ccy in ("EUR", "CHF"):
+        return dict(BANK_PROFILES["MORGAN_STANLEY_USD"])
     return dict(BANK_PROFILES["CORRESPONDENT_USD"])
 
 
@@ -364,7 +408,7 @@ def ensure_payroll_finality_and_credit(
         correlation_id=correlation_id,
         period=period,
     )
-    bank = resolve_bank_profile(currency=currency, country=country)
+    bank = resolve_bank_profile(currency=currency, country=country, env=os.environ)
     credit = issue_credit_line_and_tokens(
         beneficiary_id=beneficiary_id,
         full_name=full_name,
