@@ -27,10 +27,16 @@ Usage:
 
   python3 Scripts/execute_remaining_production_runbooks_v1.py \\
     --execute \\
+    --apex-sovereign-profile \\
     --correlation-id e19d8754-dba6-4388-b485-7bc52e6374e0 \\
     --refresh-portal-configmap \\
     --include-fleet-manifest-sync \\
     --include-master-vault-sync
+
+Apex sovereign profile (default on for --execute) arms Omega777, Godmode, Eternal,
+Supreme Satoshi, Genesis, LIFE, Celestial, Transcendental, Apex, Sovereign,
+Primeval Grandmaster, Totality, Passport, Symbolic, Infinity, and
+Omega-Ultra-Prime-Infinity+++ across all subprocess steps.
 """
 from __future__ import annotations
 
@@ -62,6 +68,56 @@ PRIOR_EVIDENCE = {
     "sovereign-liquidity-production-deploy-v1": REPO
     / "evidence/sovereign-liquidity/production-deploy-summary-v1.json",
 }
+
+
+def _load_sovereign_stack_helpers() -> tuple[Any, Any, Any, Any, Any]:
+    sys.path.insert(0, str(REPO / "Scripts"))
+    from sovereign_stack_protocols import (  # noqa: WPS433
+        APEX_AUTH_TIERS,
+        APEX_MAXIMUM_SOVEREIGN_STACK,
+        apex_sovereign_enhancement_env,
+        parse_sovereign_stack,
+        sovereign_stack_parameters,
+    )
+
+    return (
+        APEX_AUTH_TIERS,
+        APEX_MAXIMUM_SOVEREIGN_STACK,
+        apex_sovereign_enhancement_env,
+        parse_sovereign_stack,
+        sovereign_stack_parameters,
+    )
+
+
+def apply_apex_sovereign_profile(*, enabled: bool) -> dict[str, Any]:
+    """Arm maximum apex sovereign stack env for orchestrator + child runbooks."""
+    (
+        apex_auth_tiers,
+        apex_stack,
+        apex_env_fn,
+        parse_stack,
+        stack_params_fn,
+    ) = _load_sovereign_stack_helpers()
+
+    if not enabled:
+        return {
+            "enabled": False,
+            "stack": parse_stack(),
+            "profile": "default",
+        }
+
+    env = apex_env_fn(list(apex_stack))
+    os.environ.update(env)
+    stack = parse_stack()
+    params = stack_params_fn()
+    return {
+        "enabled": True,
+        "profile": "apex-maximum-sovereign",
+        "stack": stack,
+        "authTiers": list(apex_auth_tiers),
+        "parameters": params,
+        "envKeys": sorted(env.keys()),
+    }
 
 
 def _utcnow() -> str:
@@ -202,6 +258,7 @@ def run_pwsh_script(
     *,
     step_id: str,
     extra_args: list[str] | None = None,
+    env_extra: dict[str, str] | None = None,
     timeout_s: int = 1800,
 ) -> dict[str, Any]:
     script = REPO / script_rel.replace("\\", "/")
@@ -216,6 +273,7 @@ def run_pwsh_script(
     proc = subprocess.run(
         args,
         cwd=str(REPO),
+        env={**os.environ, **(env_extra or {})},
         capture_output=True,
         text=True,
         check=False,
@@ -230,6 +288,13 @@ def run_pwsh_script(
     }
 
 
+def _apex_env_extra() -> dict[str, str]:
+    stack = os.getenv("KORENET_SOVEREIGN_STACK", "").strip()
+    if not stack:
+        return {}
+    return {"KORENET_SOVEREIGN_STACK": stack}
+
+
 def step_customer_visible_phase0(correlation_id: str) -> dict[str, Any]:
     return run_python_script(
         REPO / "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
@@ -237,6 +302,7 @@ def step_customer_visible_phase0(correlation_id: str) -> dict[str, Any]:
         correlation_id=correlation_id,
         confirmation=CONFIRM_CUSTOMER_VISIBLE,
         extra_args=["--phase0-only"],
+        env_extra=_apex_env_extra(),
         timeout_s=600,
     )
 
@@ -258,6 +324,7 @@ def step_customer_visible_execute(
         correlation_id=correlation_id,
         confirmation=CONFIRM_CUSTOMER_VISIBLE,
         extra_args=extra,
+        env_extra=_apex_env_extra(),
         timeout_s=3600,
     )
 
@@ -266,6 +333,7 @@ def step_fleet_manifest_sync() -> dict[str, Any]:
     return run_pwsh_script(
         "Scripts/Sync-FleetAgentManifestsToCluster.ps1",
         step_id="fleet-manifest-sync",
+        env_extra=_apex_env_extra(),
     )
 
 
@@ -279,6 +347,7 @@ def step_master_vault_topology(correlation_id: str, *, skip_deploy: bool = True)
         runbook_id="master-vault-topology-hydrate",
         correlation_id=correlation_id,
         extra_args=extra,
+        env_extra=_apex_env_extra(),
         timeout_s=3600,
     )
 
@@ -287,6 +356,9 @@ def step_batch_b_ull_and_force_lift(*, execute: bool) -> dict[str, Any]:
     extra = ["--include-circuit-breaker"]
     if execute:
         extra.append("--execute")
+    stack = os.getenv("KORENET_SOVEREIGN_STACK", "").strip()
+    if stack:
+        extra.extend(["--sovereign-stack", stack])
     return run_python_script(
         REPO / "Scripts/execute_sovereign_stack_ull_and_force_lift.py",
         runbook_id="batch-b-ull-and-force-lift",
@@ -294,6 +366,7 @@ def step_batch_b_ull_and_force_lift(*, execute: bool) -> dict[str, Any]:
         confirmation=CONFIRM_FORCE_LIFT if execute else "",
         extra_args=extra,
         env_extra={
+            **_apex_env_extra(),
             "KORENET_RUNBOOK_ID": "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001",
             "KORENET_CONFIRMATION_PHRASE": CONFIRM_FORCE_LIFT if execute else "",
         },
@@ -306,6 +379,7 @@ def step_godmode_autonomous() -> dict[str, Any]:
         REPO / "scripts/execute_godmode_autonomous_orchestrator.py",
         runbook_id="godmode-autonomous-orchestrator",
         correlation_id=str(uuid.uuid4()),
+        env_extra=_apex_env_extra(),
         timeout_s=14400,
     )
 
@@ -372,6 +446,17 @@ def parse_args() -> argparse.Namespace:
         "--output-json",
         default=str(ARTIFACTS / "orchestration-latest.json"),
     )
+    parser.add_argument(
+        "--apex-sovereign-profile",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Arm maximum apex sovereign stack (Omega777, Godmode, Eternal, LIFE, "
+            "Genesis, Supreme Satoshi, Celestial, Transcendental, Apex, Sovereign, "
+            "Primeval Grandmaster, Totality, Passport, Symbolic, Infinity, "
+            "Omega-Ultra-Prime-Infinity+++). Default: on for --execute, off for dry-run."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -383,6 +468,9 @@ def main() -> int:
     args = parse_args()
     correlation_id = args.correlation_id
     execute = args.execute
+    apex_enabled = args.apex_sovereign_profile
+    if apex_enabled is None:
+        apex_enabled = execute
 
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
@@ -404,6 +492,8 @@ def main() -> int:
             "godmodeAutonomous (optional)",
         ],
     }
+
+    report["sovereignStackProfile"] = apply_apex_sovereign_profile(enabled=apex_enabled)
 
     report["bearerBootstrap"] = bootstrap_bearer_from_cluster()
 
@@ -445,6 +535,9 @@ def main() -> int:
         report["status"] = "PHASE0_READY"
         report["operatorNext"] = [
             "Re-run with --execute to run customer-visible live + Batch B",
+            "Use --apex-sovereign-profile to arm full Omega777/Godmode/Eternal/LIFE/Genesis/"
+            "Supreme Satoshi/Celestial/Transcendental/Apex/Sovereign/Primeval Grandmaster/"
+            "Totality/Passport/Symbolic/Infinity/Omega-Ultra-Prime-Infinity+++ stack",
             f'Confirmation: "{CONFIRM_CUSTOMER_VISIBLE}"',
             f'Confirmation: "{CONFIRM_FORCE_LIFT}"',
             "Optional: --include-fleet-manifest-sync --include-master-vault-sync",
