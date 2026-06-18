@@ -25,6 +25,7 @@ WORKDIR /src
 COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Build.targets", "./"]
 COPY . .
+COPY ["MSTeamsNotification.Module/TeamsAgentManifests/", "MSTeamsNotification.Module/TeamsAgentManifests/"]
 
 # Remove stale packages.lock.json files that block restore with version mismatches
 RUN find . -name "packages.lock.json" -delete
@@ -53,7 +54,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=build /src/config /app/config
-COPY --from=build /src/MSTeamsNotification.Module/TeamsAgentManifests /app/MSTeamsNotification.Module/TeamsAgentManifests
+RUN mkdir -p /app/MSTeamsNotification.Module && rm -rf /app/MSTeamsNotification.Module/TeamsAgentManifests
+COPY --from=build /src/MSTeamsNotification.Module/TeamsAgentManifests/ /app/MSTeamsNotification.Module/TeamsAgentManifests/
 # Drop to non-root user before process starts
 USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
