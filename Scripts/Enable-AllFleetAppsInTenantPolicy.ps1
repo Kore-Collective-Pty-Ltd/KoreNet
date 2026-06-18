@@ -4,7 +4,8 @@
   Set ACM availability to Everyone for all production fleet agents in the tenant catalog.
 
 .PARAMETER TeamsAppIds
-  Resume: only process these catalog teamsAppIds (e.g. after AAD throttling).
+  Resume: catalog teamsAppIds. With pwsh -File use ONE comma-separated string, e.g.
+  -TeamsAppIds 'guid1,guid2,guid3'  (pwsh -File does not pass @() arrays correctly).
 
 .PARAMETER DelayMs
   Pause between per-app ACM updates (default 2000ms).
@@ -12,6 +13,7 @@
 [CmdletBinding()]
 param(
     [switch]$DryRun,
+    [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$TeamsAppIds = @(),
     [int]$DelayMs = 2000
 )
@@ -48,10 +50,23 @@ $catalogIds = [System.Collections.Generic.List[string]]::new()
 $missing = [System.Collections.Generic.List[string]]::new()
 
 if ($TeamsAppIds.Count -gt 0) {
-    foreach ($id in $TeamsAppIds) {
-        if ($id) { $catalogIds.Add([string]$id) }
+  # Fix: backtick-continued comma string becomes one element — split if needed.
+  $normalized = [System.Collections.Generic.List[string]]::new()
+  foreach ($raw in $TeamsAppIds) {
+    if ([string]::IsNullOrWhiteSpace($raw)) { continue }
+    if ($raw -match ',') {
+      foreach ($part in ($raw -split ',')) {
+        $id = $part.Trim().Trim("'").Trim('"')
+        if ($id) { $normalized.Add($id) }
+      }
+    } else {
+      $normalized.Add($raw.Trim().Trim("'").Trim('"'))
     }
-    Write-Host "Resume mode: $($catalogIds.Count) catalog id(s) supplied." -ForegroundColor Cyan
+  }
+  foreach ($id in $normalized) {
+    if ($id) { $catalogIds.Add([string]$id) }
+  }
+  Write-Host "Resume mode: $($catalogIds.Count) catalog id(s) supplied." -ForegroundColor Cyan
 } else {
     Get-ChildItem $manifestRoot -Directory |
         Where-Object { $_.Name -ne 'production_zips' -and (Test-Path (Join-Path $_.FullName 'declarative-agent-manifest.json')) } |
@@ -103,7 +118,6 @@ Write-Host "Updated availability for $updated/$($catalogIds.Count) fleet catalog
 if ($failed.Count -gt 0) {
     Write-Host "Failed ids ($($failed.Count)): $($failed -join ', ')" -ForegroundColor Yellow
     Write-Host 'Wait 5-10 minutes for AAD throttle to clear, then resume:' -ForegroundColor Gray
-    $resumeIds = ($failed | ForEach-Object { "'$_'" }) -join ','
-    Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1 -TeamsAppIds $resumeIds" -ForegroundColor Gray
+    Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1 -TeamsAppIds '$($failed -join ',')'" -ForegroundColor Gray
     exit 1
 }
