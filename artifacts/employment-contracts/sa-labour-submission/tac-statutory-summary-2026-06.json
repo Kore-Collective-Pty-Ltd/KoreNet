@@ -1,15 +1,15 @@
 {
   "packTitle": "SARS TAC statutory summary (EMP201)",
   "submissionTarget": "SARS (South African Revenue Service)",
-  "correlationId": "SCRIBE-EMP-CONTRACTS-f6c1bcdc-9c9b-4773-a2f6-d68a003e3bac",
-  "generatedAtUtc": "2026-06-18T09:57:28Z",
+  "correlationId": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
+  "generatedAtUtc": "2026-06-18T17:15:08Z",
   "period": "2026-06",
   "emp201": {
-    "prn": "PRN-202606-D68A003E3BAC",
+    "prn": "PRN-202606-B7E94B62733D",
     "period": "2026-06"
   },
   "authority": "SARS",
-  "employeeCount": 150,
+  "employeeCount": 161,
   "contractLinks": [
     {
       "employeeId": "EMP-001",
@@ -43,7 +43,7 @@
       "employeeId": "EMP-009",
       "fullName": "Etienne Dundee Walters-Du Plooy",
       "contractId": "EMP-CONTRACT-EMP-009-20260618",
-      "contractPdf": "Etienne_Dundee_Walters-Du_Plooy_EMP-009_employment_contract.pdf",
+      "contractPdf": "Etienne_Dundee_Walters_Du_Plooy_EMP-009_employment_contract.pdf",
       "grossEarningsZar": "1209300.00"
     },
     {
@@ -131,11 +131,25 @@
       "grossEarningsZar": "800765.00"
     },
     {
+      "employeeId": "EMP-159585",
+      "fullName": "MP BESTER",
+      "contractId": "EMP-CONTRACT-EMP-159585-20260618",
+      "contractPdf": "MP_BESTER_EMP-159585_employment_contract.pdf",
+      "grossEarningsZar": "812235.00"
+    },
+    {
       "employeeId": "EMP-161767",
       "fullName": "Willem Adriaan Bezuidenhout",
       "contractId": "EMP-CONTRACT-EMP-161767-20260618",
       "contractPdf": "Willem_Adriaan_Bezuidenhout_EMP-161767_employment_contract.pdf",
       "grossEarningsZar": "801999.00"
+    },
+    {
+      "employeeId": "EMP-167835",
+      "fullName": "Tzaphah P P Mathe",
+      "contractId": "EMP-CONTRACT-EMP-167835-20260618",
+      "contractPdf": "Tzaphah_P_P_Mathe_EMP-167835_employment_contract.pdf",
+      "grossEarningsZar": "801500.00"
     },
     {
       "employeeId": "EMP-170543",
@@ -320,6 +334,13 @@
       "grossEarningsZar": "825000.00"
     },
     {
+      "employeeId": "EMP-315487",
+      "fullName": "BONGIWE BC MBONGWE",
+      "contractId": "EMP-CONTRACT-EMP-315487-20260618",
+      "contractPdf": "BONGIWE_BC_MBONGWE_EMP-315487_employment_contract.pdf",
+      "grossEarningsZar": "802020.00"
+    },
+    {
       "employeeId": "EMP-321908",
       "fullName": "AJC Wilken",
       "contractId": "EMP-CONTRACT-EMP-321908-20260618",
@@ -397,6 +418,13 @@
       "grossEarningsZar": "839500.00"
     },
     {
+      "employeeId": "EMP-387890",
+      "fullName": "N.M Kamoto",
+      "contractId": "EMP-CONTRACT-EMP-387890-20260618",
+      "contractPdf": "N_M_Kamoto_EMP-387890_employment_contract.pdf",
+      "grossEarningsZar": "803350.00"
+    },
+    {
       "employeeId": "EMP-388448",
       "fullName": "Oath Bonkolo",
       "contractId": "EMP-CONTRACT-EMP-388448-20260618",
@@ -453,6 +481,13 @@
       "grossEarningsZar": "810999.00"
     },
     {
+      "employeeId": "EMP-451950",
+      "fullName": "SYLVESTER C JEWELL",
+      "contractId": "EMP-CONTRACT-EMP-451950-20260618",
+      "contractPdf": "SYLVESTER_C_JEWELL_EMP-451950_employment_contract.pdf",
+      "grossEarningsZar": "823240.00"
+    },
+    {
       "employeeId": "EMP-455192",
       "fullName": "Jackie Van Tonder",
       "contractId": "EMP-CONTRACT-EMP-455192-20260618",
@@ -488,6 +523,13 @@
       "grossEarningsZar": "722670.00"
     },
     {
+      "employeeId": "EMP-484554",
+      "fullName": "Nathaniel Kofi Kwei Smith",
+      "contractId": "EMP-CONTRACT-EMP-484554-20260618",
+      "contractPdf": "Nathaniel_Kofi_Kwei_Smith_EMP-484554_employment_contract.pdf",
+      "grossEarningsZar": "802350.00"
+    },
+    {
       "employeeId": "EMP-488431",
       "fullName": "Naledi Bolita",
       "contractId": "EMP-CONTRACT-EMP-488431-20260618",
@@ -507,6 +549,13 @@
       "contractId": "EMP-CONTRACT-EMP-509203-20260618",
       "contractPdf": "Johannes_France_Ford_EMP-509203_employment_contract.pdf",
       "grossEarningsZar": "275000.00"
+    },
+    {
+      "employeeId": "EMP-515044",
+      "fullName": "Adriaan Van Eeden",
+      "contractId": "EMP-CONTRACT-EMP-515044-20260618",
+      "contractPdf": "Adriaan_Van_Eeden_EMP-515044_employment_contract.pdf",
+      "grossEarningsZar": "812200.00"
     },
     {
       "employeeId": "EMP-516825",
@@ -561,7 +610,7 @@
       "employeeId": "EMP-547711",
       "fullName": "Dr. Thele L N Moema",
       "contractId": "EMP-CONTRACT-EMP-547711-20260618",
-      "contractPdf": "Dr._Thele_L_N_Moema_EMP-547711_employment_contract.pdf",
+      "contractPdf": "Dr_Thele_L_N_Moema_EMP-547711_employment_contract.pdf",
       "grossEarningsZar": "755345.00"
     },
     {
@@ -612,6 +661,13 @@
       "contractId": "EMP-CONTRACT-EMP-612512-20260618",
       "contractPdf": "Monjenverley_Mcs_Van_Heerden_EMP-612512_employment_contract.pdf",
       "grossEarningsZar": "825825.00"
+    },
+    {
+      "employeeId": "EMP-618936",
+      "fullName": "Steve Tshupo",
+      "contractId": "EMP-CONTRACT-EMP-618936-20260618",
+      "contractPdf": "Steve_Tshupo_EMP-618936_employment_contract.pdf",
+      "grossEarningsZar": "801500.00"
     },
     {
       "employeeId": "EMP-623879",
@@ -852,6 +908,13 @@
       "grossEarningsZar": "818437.00"
     },
     {
+      "employeeId": "EMP-826071",
+      "fullName": "Swinny Maudi Mogale",
+      "contractId": "EMP-CONTRACT-EMP-826071-20260618",
+      "contractPdf": "Swinny_Maudi_Mogale_EMP-826071_employment_contract.pdf",
+      "grossEarningsZar": "801240.00"
+    },
+    {
       "employeeId": "EMP-839218",
       "fullName": "Elise Tshilumba",
       "contractId": "EMP-CONTRACT-EMP-839218-20260618",
@@ -918,7 +981,7 @@
       "employeeId": "EMP-868882",
       "fullName": "Corn\u00e9 Kotze",
       "contractId": "EMP-CONTRACT-EMP-868882-20260618",
-      "contractPdf": "Corn_Kotze_EMP-868882_employment_contract.pdf",
+      "contractPdf": "Corn\u00e9_Kotze_EMP-868882_employment_contract.pdf",
       "grossEarningsZar": "1240900.00"
     },
     {
@@ -974,7 +1037,7 @@
       "employeeId": "EMP-910412",
       "fullName": "Duduzile E. Mnqayi",
       "contractId": "EMP-CONTRACT-EMP-910412-20260618",
-      "contractPdf": "Duduzile_E._Mnqayi_EMP-910412_employment_contract.pdf",
+      "contractPdf": "Duduzile_E_Mnqayi_EMP-910412_employment_contract.pdf",
       "grossEarningsZar": "801999.00"
     },
     {
@@ -983,6 +1046,13 @@
       "contractId": "EMP-CONTRACT-EMP-919906-20260618",
       "contractPdf": "L_Shabalala_EMP-919906_employment_contract.pdf",
       "grossEarningsZar": "815560.00"
+    },
+    {
+      "employeeId": "EMP-923811",
+      "fullName": "Sharon Mashinya",
+      "contractId": "EMP-CONTRACT-EMP-923811-20260618",
+      "contractPdf": "Sharon_Mashinya_EMP-923811_employment_contract.pdf",
+      "grossEarningsZar": "801500.00"
     },
     {
       "employeeId": "EMP-925835",
@@ -997,6 +1067,13 @@
       "contractId": "EMP-CONTRACT-EMP-937760-20260618",
       "contractPdf": "Samuel_Fidelis_EMP-937760_employment_contract.pdf",
       "grossEarningsZar": "876090.00"
+    },
+    {
+      "employeeId": "EMP-940133",
+      "fullName": "DS Mathe",
+      "contractId": "EMP-CONTRACT-EMP-940133-20260618",
+      "contractPdf": "DS_Mathe_EMP-940133_employment_contract.pdf",
+      "grossEarningsZar": "801500.00"
     },
     {
       "employeeId": "EMP-945150",
@@ -1063,21 +1140,21 @@
     }
   ],
   "statutoryTotals": {
-    "PAYE": "70217786.46",
-    "UIF_EE": "26568.00",
-    "UIF_ER": "26568.00",
-    "SDL": "1404355.71"
+    "PAYE": "74649103.96",
+    "UIF_EE": "28516.32",
+    "UIF_ER": "28516.32",
+    "SDL": "1492982.06"
   },
   "runTotals": {
-    "employee_net_total": "70191218.46",
-    "statutory_remittance_total": "71675278.17",
-    "total_funding_required": "141866496.63",
-    "gross_total": "140435572.92",
+    "employee_net_total": "74620587.64",
+    "statutory_remittance_total": "76199118.66",
+    "total_funding_required": "150819706.30",
+    "gross_total": "149298207.92",
     "remittances_by_type_and_jurisdiction": {
-      "ZA:PAYE": "70217786.46",
-      "ZA:UIF_EE": "26568.00",
-      "ZA:SDL": "1404355.71",
-      "ZA:UIF_ER": "26568.00"
+      "ZA:PAYE": "74649103.96",
+      "ZA:UIF_EE": "28516.32",
+      "ZA:SDL": "1492982.06",
+      "ZA:UIF_ER": "28516.32"
     }
   },
   "remittances": [
@@ -1090,13 +1167,13 @@
         "SDL",
         "UIF_ER"
       ],
-      "amount": "71675278.17",
+      "amount": "76199118.66",
       "currency": "ZAR",
       "period": "2026-06",
       "reference_kind": "EMP201_PRN",
-      "reference_value": "PRN-202606-D68A003E3BAC",
+      "reference_value": "PRN-202606-B7E94B62733D",
       "linked_run_id": "EMP-CONTRACTS-TAC-202606",
-      "correlation_id": "SCRIBE-EMP-CONTRACTS-f6c1bcdc-9c9b-4773-a2f6-d68a003e3bac",
+      "correlation_id": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
       "settlement_instruction_id": ""
     }
   ],
@@ -1578,6 +1655,34 @@
       ]
     },
     {
+      "employee_id": "EMP-159585",
+      "full_name": "MP BESTER",
+      "gross_earnings": "812235.00",
+      "net_pay": "405940.38",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "406117.50",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8122.35",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-161767",
       "full_name": "Willem Adriaan Bezuidenhout",
       "gross_earnings": "801999.00",
@@ -1596,6 +1701,34 @@
         {
           "tax_type": "SDL",
           "amount": "8019.99",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
+      "employee_id": "EMP-167835",
+      "full_name": "Tzaphah P P Mathe",
+      "gross_earnings": "801500.00",
+      "net_pay": "400572.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "400750.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8015.00",
           "reduces_net_pay": false
         },
         {
@@ -2334,6 +2467,34 @@
       ]
     },
     {
+      "employee_id": "EMP-315487",
+      "full_name": "BONGIWE BC MBONGWE",
+      "gross_earnings": "802020.00",
+      "net_pay": "400832.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "401010.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8020.20",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-321908",
       "full_name": "AJC Wilken",
       "gross_earnings": "798600.00",
@@ -2642,6 +2803,34 @@
       ]
     },
     {
+      "employee_id": "EMP-387890",
+      "full_name": "N.M Kamoto",
+      "gross_earnings": "803350.00",
+      "net_pay": "401497.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "401675.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8033.50",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-388448",
       "full_name": "Oath Bonkolo",
       "gross_earnings": "799800.00",
@@ -2866,6 +3055,34 @@
       ]
     },
     {
+      "employee_id": "EMP-451950",
+      "full_name": "SYLVESTER C JEWELL",
+      "gross_earnings": "823240.00",
+      "net_pay": "411442.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "411620.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8232.40",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-455192",
       "full_name": "Jackie Van Tonder",
       "gross_earnings": "745300.00",
@@ -3006,6 +3223,34 @@
       ]
     },
     {
+      "employee_id": "EMP-484554",
+      "full_name": "Nathaniel Kofi Kwei Smith",
+      "gross_earnings": "802350.00",
+      "net_pay": "400997.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "401175.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8023.50",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-488431",
       "full_name": "Naledi Bolita",
       "gross_earnings": "825820.00",
@@ -3080,6 +3325,34 @@
         {
           "tax_type": "SDL",
           "amount": "2750.00",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
+      "employee_id": "EMP-515044",
+      "full_name": "Adriaan Van Eeden",
+      "gross_earnings": "812200.00",
+      "net_pay": "405922.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "406100.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8122.00",
           "reduces_net_pay": false
         },
         {
@@ -3500,6 +3773,34 @@
         {
           "tax_type": "SDL",
           "amount": "8258.25",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
+      "employee_id": "EMP-618936",
+      "full_name": "Steve Tshupo",
+      "gross_earnings": "801500.00",
+      "net_pay": "400572.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "400750.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8015.00",
           "reduces_net_pay": false
         },
         {
@@ -4462,6 +4763,34 @@
       ]
     },
     {
+      "employee_id": "EMP-826071",
+      "full_name": "Swinny Maudi Mogale",
+      "gross_earnings": "801240.00",
+      "net_pay": "400442.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "400620.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8012.40",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-839218",
       "full_name": "Elise Tshilumba",
       "gross_earnings": "798056.00",
@@ -4994,6 +5323,34 @@
       ]
     },
     {
+      "employee_id": "EMP-923811",
+      "full_name": "Sharon Mashinya",
+      "gross_earnings": "801500.00",
+      "net_pay": "400572.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "400750.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8015.00",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
       "employee_id": "EMP-925835",
       "full_name": "Mkhululi N Mtakatya",
       "gross_earnings": "821395.00",
@@ -5040,6 +5397,34 @@
         {
           "tax_type": "SDL",
           "amount": "8760.90",
+          "reduces_net_pay": false
+        },
+        {
+          "tax_type": "UIF_ER",
+          "amount": "177.12",
+          "reduces_net_pay": false
+        }
+      ]
+    },
+    {
+      "employee_id": "EMP-940133",
+      "full_name": "DS Mathe",
+      "gross_earnings": "801500.00",
+      "net_pay": "400572.88",
+      "deductions": [
+        {
+          "tax_type": "PAYE",
+          "amount": "400750.00",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "UIF_EE",
+          "amount": "177.12",
+          "reduces_net_pay": true
+        },
+        {
+          "tax_type": "SDL",
+          "amount": "8015.00",
           "reduces_net_pay": false
         },
         {
