@@ -29,6 +29,8 @@ import os
 import threading
 from datetime import datetime, timezone
 
+import courses as catalogue
+import ui
 from flask import (
     Flask,
     abort,
@@ -40,11 +42,73 @@ from flask import (
 )
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-import courses as catalogue
-import ui
 from korenet_auth import register_auth
 
-VERSION = "1.0.0"
+# --------------------------------------------------------------------------- #
+# Sovereign online build (additive, all fail-open). Each module degrades to a   #
+# safe no-op if its optional surface is unavailable, so the portal always runs. #
+# --------------------------------------------------------------------------- #
+try:
+    import metrics as academy_metrics
+except Exception:  # pragma: no cover - metrics are enhancement-only
+    academy_metrics = None
+
+try:
+    import store as academy_store
+
+    _STORE = academy_store.get_store()
+except Exception:  # pragma: no cover
+    academy_store = None
+    _STORE = None
+
+try:
+    import anchor as academy_anchor
+except Exception:  # pragma: no cover
+    academy_anchor = None
+
+try:
+    import eventbus as academy_eventbus
+except Exception:  # pragma: no cover
+    academy_eventbus = None
+
+try:
+    import catalogue_full
+except Exception:  # pragma: no cover
+    catalogue_full = None
+
+try:
+    import tutor as academy_tutor
+    import tutor_ui
+except Exception:  # pragma: no cover
+    academy_tutor = None
+    tutor_ui = None
+
+try:
+    from integrations import aiml as academy_aiml
+except Exception:  # pragma: no cover
+    academy_aiml = None
+try:
+    from integrations import korehq as academy_korehq
+except Exception:  # pragma: no cover
+    academy_korehq = None
+try:
+    from integrations import onekore as academy_onekore
+except Exception:  # pragma: no cover
+    academy_onekore = None
+try:
+    from integrations import passport as academy_passport
+except Exception:  # pragma: no cover
+    academy_passport = None
+try:
+    from integrations import quest as academy_quest
+except Exception:  # pragma: no cover
+    academy_quest = None
+try:
+    from integrations import symbolic as academy_symbolic
+except Exception:  # pragma: no cover
+    academy_symbolic = None
+
+VERSION = "1.1.0"
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
@@ -70,6 +134,14 @@ _ATTEMPTS = 0
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def _corr() -> str:
+    """Current request correlationId (set by the observability middleware)."""
+    try:
+        return g.get("correlation_id") or "no-correlation"
+    except Exception:
+        return "no-correlation"
 
 
 def _current_user() -> dict:
@@ -98,17 +170,130 @@ def _ctx(**extra) -> dict:
 
 def _render(body: str, title: str, **ctx) -> str:
     template = ui.HEAD + ui.TOPBAR + body + ui.FOOT
-    return render_template_string(template, title=title, **_ctx(**ctx))
+    html = render_template_string(template, title=title, **_ctx(**ctx))
+    # Inject the AI tutor widget after rendering so its JS/CSS braces are never
+    # interpreted by Jinja. Skipped on the dedicated full-page tutor route.
+    if tutor_ui is not None and "/tutor-page-marker" not in body:
+        try:
+            html = html.replace("</body>", tutor_ui.TUTOR_WIDGET + "</body>", 1)
+        except Exception:
+            pass
+    return html
 
 
 def _earned_for(email: str) -> dict[str, dict]:
+    if _STORE is not None:
+        try:
+            return _STORE.get_credentials(email)
+        except Exception:
+            pass
     with _LOCK:
         return dict(_CREDENTIALS.get(email, {}))
 
 
+def _persist_credential(email: str, course_id: str, record: dict) -> dict:
+    """Persist a credential, keeping the best score. Uses the durable store
+    when available, otherwise the in-memory map."""
+    if _STORE is not None:
+        try:
+            return _STORE.save_credential(email, record)
+        except Exception:
+            pass
+    with _LOCK:
+        user_creds = _CREDENTIALS.setdefault(email, {})
+        existing = user_creds.get(course_id)
+        if not existing or record["score"] >= existing.get("score", 0):
+            user_creds[course_id] = record
+            return record
+        return existing
+
+
+def _enrich_and_broadcast(email: str, course: dict, record: dict) -> dict:
+    """Best-effort sovereign side effects for a freshly issued credential:
+    KoreChain/LICK anchoring, KorePassport VC, symbolic seal, QU.E.S.T.
+    readiness, metrics, and Service Bus events. Never raises."""
+    corr = _corr()
+    track = course.get("track", "")
+
+    if academy_metrics is not None:
+        try:
+            academy_metrics.record_credential(track)
+        except Exception:
+            pass
+
+    if academy_anchor is not None:
+        try:
+            anc = academy_anchor.anchor_credential(record, correlation_id=corr)
+            record["anchor"] = {
+                "anchor_id": anc.get("anchor_id"),
+                "ull_ref": anc.get("ull_ref"),
+                "anchored": anc.get("anchored"),
+            }
+            if academy_metrics is not None:
+                academy_metrics.record_anchor(bool(anc.get("anchored")))
+            if academy_eventbus is not None:
+                academy_eventbus.publish_event(
+                    "credential.anchored",
+                    {"credentialId": record.get("credential_id"), **record["anchor"]},
+                    correlation_id=corr,
+                )
+        except Exception:
+            pass
+
+    if academy_symbolic is not None:
+        try:
+            sym = academy_symbolic.get_symbolic_engine().mint_symbol(
+                record, correlation_id=corr
+            )
+            record["symbol"] = {
+                "symbol_id": sym.get("symbol_id"),
+                "glyph": sym.get("glyph"),
+                "token": sym.get("token"),
+            }
+        except Exception:
+            pass
+
+    if academy_passport is not None:
+        try:
+            holder = {"id": email, "name": _current_user().get("name") or email}
+            vc = academy_passport.get_passport_client().issue_passport_credential(
+                holder, record, correlation_id=corr
+            )
+            record["passport_id"] = vc.get("id")
+        except Exception:
+            pass
+
+    if academy_quest is not None:
+        try:
+            earned_codes = sorted(_earned_for(email).keys())
+            academy_quest.get_quest_client().attest_operator_readiness(
+                email, earned_codes, correlation_id=corr
+            )
+        except Exception:
+            pass
+
+    if academy_eventbus is not None:
+        try:
+            academy_eventbus.publish_event(
+                "credential.issued",
+                {
+                    "credentialId": record.get("credential_id"),
+                    "track": track,
+                    "score": record.get("score"),
+                },
+                correlation_id=corr,
+            )
+        except Exception:
+            pass
+
+    # Re-persist the enriched record (best-score store keeps it consistent).
+    return _persist_credential(email, course["id"], record)
+
+
 def _issue_credential(email: str, course: dict, score: int) -> dict:
-    """Create a LICK-stamped credential record and store it (idempotent-ish:
-    keeps the best score)."""
+    """Create a LICK-stamped credential record, persist it (idempotent: keeps
+    the best score), then run sovereign side effects (anchor/passport/symbol/
+    QU.E.S.T./metrics/events)."""
     issued = _now_iso()
     raw = f"{email}|{course['id']}|{issued}".encode("utf-8")
     credential_id = "KA-" + hashlib.sha256(raw).hexdigest()[:16].upper()
@@ -128,13 +313,11 @@ def _issue_credential(email: str, course: dict, score: int) -> dict:
         "lick": lick,
         "email": email,
     }
-    with _LOCK:
-        user_creds = _CREDENTIALS.setdefault(email, {})
-        existing = user_creds.get(course["id"])
-        if not existing or score >= existing.get("score", 0):
-            user_creds[course["id"]] = record
-            return record
-        return existing
+    stored = _persist_credential(email, course["id"], record)
+    # Only run side effects when this issuance actually won (best score path).
+    if stored.get("credential_id") == credential_id:
+        stored = _enrich_and_broadcast(email, course, stored)
+    return stored
 
 
 # --------------------------------------------------------------------------- #
@@ -188,7 +371,18 @@ def course_detail(cid: str):
     course = catalogue.course(cid)
     if not course:
         abort(404)
-    earned = _earned_for(_user_email()).get(cid)
+    email = _user_email()
+    if _STORE is not None:
+        try:
+            _STORE.record_enrollment(email, cid, correlation_id=_corr())
+        except Exception:
+            pass
+    if academy_metrics is not None:
+        try:
+            academy_metrics.record_enrollment(course.get("track"))
+        except Exception:
+            pass
+    earned = _earned_for(email).get(cid)
     return _render(ui.COURSE_BODY, title=course["title"], course=course, earned=earned)
 
 
@@ -219,11 +413,34 @@ def exam(cid: str):
     score = round((correct / total) * 100) if total else 0
     passed = score >= course["pass_mark"]
 
+    email = _user_email()
+    corr = _corr()
+
     with _LOCK:
         _ATTEMPTS += 1
 
+    if academy_metrics is not None:
+        try:
+            academy_metrics.record_exam(passed, score)
+        except Exception:
+            pass
+    if _STORE is not None:
+        try:
+            _STORE.record_attempt(email, cid, score, passed, correlation_id=corr)
+        except Exception:
+            pass
+    if academy_eventbus is not None:
+        try:
+            academy_eventbus.publish_event(
+                "exam.passed" if passed else "exam.failed",
+                {"course_id": cid, "score": score, "track": course.get("track")},
+                correlation_id=corr,
+            )
+        except Exception:
+            pass
+
     if passed:
-        _issue_credential(_user_email(), course, score)
+        _issue_credential(email, course, score)
 
     return _render(
         ui.RESULT_BODY,
@@ -277,11 +494,27 @@ def my_certifications():
 def admin():
     if not _is_admin():
         abort(403)
-    with _LOCK:
-        learner_count = len(_CREDENTIALS)
-        all_records = [r for creds in _CREDENTIALS.values() for r in creds.values()]
-        attempts = _ATTEMPTS
-    recent = sorted(all_records, key=lambda r: r["issued"], reverse=True)[:25]
+    learner_count = 0
+    all_records: list[dict] = []
+    attempts = 0
+    if _STORE is not None:
+        try:
+            st = _STORE.stats()
+            learner_count = st.get("learners", 0)
+            attempts = st.get("attempts", 0)
+            all_records = _STORE.all_credentials()
+        except Exception:
+            _STORE_OK = False
+        else:
+            _STORE_OK = True
+    else:
+        _STORE_OK = False
+    if not _STORE_OK:
+        with _LOCK:
+            learner_count = len(_CREDENTIALS)
+            all_records = [r for creds in _CREDENTIALS.values() for r in creds.values()]
+            attempts = _ATTEMPTS
+    recent = sorted(all_records, key=lambda r: r.get("issued", ""), reverse=True)[:25]
     return _render(
         ui.ADMIN_BODY,
         title="Academy Admin",
@@ -291,6 +524,240 @@ def admin():
         course_count=len(catalogue.COURSES),
         recent=recent,
     )
+
+
+# --------------------------------------------------------------------------- #
+# AI tutor — online assisted guidance                                         #
+# --------------------------------------------------------------------------- #
+@app.route("/tutor")
+def tutor_page():
+    if academy_tutor is None or tutor_ui is None:
+        abort(404)
+    # The marker keeps the floating widget from double-injecting on this page.
+    body = tutor_ui.TUTOR_PAGE_BODY + "<!--/tutor-page-marker-->"
+    return _render(body, title="Academy Tutor")
+
+
+@app.route("/tutor/ask", methods=["POST"])
+def tutor_ask():
+    if academy_tutor is None:
+        return {
+            "answer": "The tutor is not available.",
+            "citations": [],
+            "mode": "offline",
+        }, 503
+    body = request.get_json(silent=True) or {}
+    question = (body.get("question") or "").strip()
+    if not question:
+        return {"error": "question required"}, 400
+    course = catalogue.course(body.get("course_id") or "")
+    corr = _corr()
+    try:
+        result = academy_tutor.get_tutor().ask(
+            question, course=course, correlation_id=corr
+        )
+    except Exception:
+        return {
+            "answer": "The tutor could not answer right now. Please review the "
+            "course curriculum and try again.",
+            "citations": [],
+            "mode": "offline",
+            "correlation_id": corr,
+        }
+    if academy_metrics is not None:
+        try:
+            academy_metrics.record_tutor_call(result.get("mode", "offline"))
+        except Exception:
+            pass
+    if academy_aiml is not None:
+        try:
+            academy_aiml.get_aiml_client().record_tutor_usage(
+                result.get("mode", "offline"),
+                result.get("model", "offline"),
+                correlation_id=corr,
+            )
+        except Exception:
+            pass
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# Full institutional catalogue (65 credential units) + online prospectus      #
+# --------------------------------------------------------------------------- #
+@app.route("/catalogue/full")
+def catalogue_full_view():
+    if catalogue_full is None:
+        abort(404)
+    try:
+        by_prog = catalogue_full.by_programme()
+        stats = catalogue_full.stats()
+    except Exception:
+        abort(503)
+    return _render(
+        _FULL_CATALOGUE_BODY,
+        title="Full Certification Catalogue",
+        by_programme=by_prog,
+        stats=stats,
+    )
+
+
+@app.route("/prospectus")
+def prospectus_view():
+    """Serve the generated self-contained online prospectus if present, else
+    fall back to the live full-catalogue view."""
+    candidate = os.path.join(
+        os.path.dirname(__file__),
+        "..",
+        "..",
+        "docs",
+        "whitepapers",
+        "prospectus",
+        "online",
+        "index.html",
+    )
+    try:
+        with open(os.path.abspath(candidate), "r", encoding="utf-8") as fh:
+            return fh.read()
+    except Exception:
+        return redirect("/catalogue/full")
+
+
+# --------------------------------------------------------------------------- #
+# Academy JSON API (operational intelligence; read-only)                       #
+# --------------------------------------------------------------------------- #
+@app.route("/api/academy/status")
+def api_status():
+    def _safe(fn):
+        try:
+            return fn()
+        except Exception:
+            return None
+
+    return {
+        "service": "koreacademy",
+        "version": VERSION,
+        "correlationId": _corr(),
+        "courses": len(catalogue.COURSES),
+        "institutional_units": (
+            _safe(lambda: catalogue_full.stats().get("total_units"))
+            if catalogue_full
+            else None
+        ),
+        "store": _safe(lambda: _STORE.health()) if _STORE else None,
+        "tutor": _safe(academy_tutor.tutor_status) if academy_tutor else None,
+        "integrations": {
+            "passport": (
+                _safe(academy_passport.passport_status) if academy_passport else None
+            ),
+            "onekore": (
+                _safe(academy_onekore.onekore_status) if academy_onekore else None
+            ),
+            "korehq": _safe(academy_korehq.korehq_status) if academy_korehq else None,
+            "quest": _safe(academy_quest.quest_status) if academy_quest else None,
+            "symbolic": (
+                _safe(academy_symbolic.symbolic_status) if academy_symbolic else None
+            ),
+            "aiml": _safe(academy_aiml.aiml_status) if academy_aiml else None,
+        },
+        "anchor": _safe(academy_anchor.anchor_status) if academy_anchor else None,
+        "eventbus": (
+            _safe(academy_eventbus.eventbus_status) if academy_eventbus else None
+        ),
+    }
+
+
+@app.route("/api/academy/catalogue")
+def api_catalogue():
+    if catalogue_full is None:
+        return {"units": [], "stats": {}}
+    try:
+        return {"units": catalogue_full.units(), "stats": catalogue_full.stats()}
+    except Exception:
+        return {"units": [], "stats": {}}
+
+
+@app.route("/api/academy/recommend")
+def api_recommend():
+    if academy_aiml is None:
+        return {"recommendations": []}
+    earned = list(_earned_for(_user_email()).keys())
+    try:
+        recs = academy_aiml.get_aiml_client().recommend_next(earned, catalogue.COURSES)
+    except Exception:
+        recs = []
+    return {"recommendations": recs}
+
+
+@app.route("/metrics/academy")
+def metrics_academy():
+    if academy_metrics is None:
+        abort(404)
+    from flask import Response
+
+    return Response(academy_metrics.render_prometheus(), mimetype="text/plain")
+
+
+@app.route("/api/academy/sitrep")
+def api_sitrep():
+    if not _is_admin():
+        abort(403)
+    snap = {}
+    if academy_metrics is not None:
+        try:
+            snap = academy_metrics.snapshot()
+        except Exception:
+            snap = {}
+    store_stats = {}
+    if _STORE is not None:
+        try:
+            store_stats = _STORE.stats()
+        except Exception:
+            store_stats = {}
+    sitrep = {
+        "service": "koreacademy",
+        "correlationId": _corr(),
+        "metrics": snap,
+        "store": store_stats,
+        "courses": len(catalogue.COURSES),
+    }
+    if academy_korehq is not None:
+        try:
+            academy_korehq.get_korehq_client().publish_academy_sitrep(
+                {**store_stats, "courses": len(catalogue.COURSES)},
+                correlation_id=_corr(),
+            )
+        except Exception:
+            pass
+    return sitrep
+
+
+# Server-rendered body for the full institutional catalogue (65 units).
+_FULL_CATALOGUE_BODY = """
+<div class="wrap">
+  <div class="hero">
+    <h1>Full Sovereign Certification Catalogue</h1>
+    <p>The complete institutional curriculum across the KoreNet sovereign stack:
+       {{ stats.total_units }} credential units in {{ stats.programmes }} programmes
+       and {{ stats.tracks }} tracks. <a href="/prospectus">Open the full prospectus</a>.</p>
+  </div>
+  {% for programme, units in by_programme.items() %}
+  <div class="section-title">{{ programme }} <span class="ab">{{ units|length }} units</span></div>
+  <div class="grid">
+    {% for u in units %}
+    <div class="card">
+      <h3>{{ u.title }}</h3>
+      <p>{{ u.track_tagline }}</p>
+      <div class="meta">
+        <span class="tag">{{ u.credential_code }}</span>
+        <span class="tag level">{{ u.level_name }}</span>
+        <span class="tag time">{{ u.track_name }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+"""
 
 
 if __name__ == "__main__":
