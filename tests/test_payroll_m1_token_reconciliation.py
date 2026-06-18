@@ -3,16 +3,28 @@
 
 from __future__ import annotations
 
+import json
 from decimal import Decimal
+from pathlib import Path
 
 from korenet_infrastructure.sovereign.payroll_finality_credit import (
-    confirm_credit_line_with_bank_reference,
     ensure_payroll_finality_and_credit,
+    morgan_stanley_accounts_activated,
+    resolve_bank_profile,
 )
 from korenet_infrastructure.sovereign.payroll_m1_token_reconciliation import (
     reconcile_employee_m1_tokens,
     reconcile_from_pack_index,
+    reconcile_full_payroll_fleet,
 )
+
+
+def test_morgan_stanley_profile_when_activated(monkeypatch):
+    monkeypatch.setenv("MS_ACCOUNTS_ACTIVATED", "true")
+    assert morgan_stanley_accounts_activated() is True
+    profile = resolve_bank_profile(currency="USD")
+    assert profile["bankId"] == "MORGAN_STANLEY_USD"
+    assert profile["swift"] == "MSNYUS33"
 
 
 def test_confirm_credit_line_with_bank_reference():
@@ -93,3 +105,57 @@ def test_reconcile_from_pack_index():
     summary = reconcile_from_pack_index(pack_index)
     assert summary["employeeCount"] == 1
     assert summary["matchedCount"] == 1
+
+
+def test_reconcile_full_payroll_fleet(tmp_path: Path, monkeypatch):
+    last_run = tmp_path / "last-run.json"
+    last_run.write_text(
+        json.dumps(
+            {
+                "6_runbook_id": "EPR-TEST",
+                "4_employee_payment_summary": [
+                    {
+                        "beneficiary_id": "EMP-001",
+                        "amount": 1000.0,
+                        "currency": "USD",
+                        "status": "SETTLED",
+                        "rail": "SWIFT_MX",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    registry = tmp_path / "registry.json"
+    registry.write_text(
+        json.dumps(
+            {
+                "lastImport": {
+                    "batchId": "IMP-TEST",
+                    "employees": [
+                        {
+                            "beneficiaryId": "EMP-NEW-1",
+                            "destinationAccountHolder": "New Hire",
+                            "amount": 5000.0,
+                            "currency": "ZAR",
+                            "country": "ZA",
+                        }
+                    ],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("MS_ACCOUNTS_ACTIVATED", "true")
+    summary = reconcile_full_payroll_fleet(
+        correlation_id="corr-fleet",
+        period="2026-06",
+        last_run_path=last_run,
+        registry_path=registry,
+    )
+    assert summary["employeeCount"] == 2
+    assert summary["baselineSettledCount"] == 1
+    assert summary["newlyImportedCount"] == 1
+    assert summary["morganStanleyAccountsActivated"] is True
+    usd_rows = [r for r in summary["rows"] if r["currency"] == "USD"]
+    assert usd_rows[0]["creditLineId"]
