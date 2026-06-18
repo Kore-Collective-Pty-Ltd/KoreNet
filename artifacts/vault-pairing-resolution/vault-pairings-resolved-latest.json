@@ -1,0 +1,451 @@
+{
+  "ok": true,
+  "correlationId": "vault-pair-resolve-d19c",
+  "resolvedCount": 60,
+  "failedCount": 0,
+  "skippedCount": 0,
+  "primaryChain": [
+    "FNB_ZAR_NOMFC_PRIMARY",
+    "STANDBANK_ZAR_CORRIDOR",
+    "EMPLOYEE_ACCOUNT"
+  ],
+  "evidencePackDir": "/workspace/evidence/customer-visible-go-live/vault-pairing-resolution/vault-pair-resolve-d19c",
+  "failures": [],
+  "secretsBootstrap": {
+    "status": "OK",
+    "detail": {
+      "vaultUrl": "https://koreconfigsa.vault.azure.net",
+      "azureCredentialDetected": true,
+      "azCliLoggedIn": true,
+      "SENTINEL_BEARER": true,
+      "PNR_BEARER_TOKEN": true,
+      "PNR_PREFLIGHT_TOKEN": true,
+      "CRM_API_KEY": true,
+      "KORENET_JWT_SECRET": true,
+      "KORE_LICK_HMAC_KEY": true,
+      "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud"
+    }
+  },
+  "resolutions": [
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "STANDBANK_ZAR_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "ABSAZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "CITIUS33_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "IVESZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "TRWIGB22_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "REVOGB21_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "NEDSZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "CABLZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "FIRNZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "AFRCZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "CBZAZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "LOYDZA2X_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "BIDVZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "GRIDZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "SASFZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "LISAZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "UBANZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "EMLMZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "ITHLZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "SLIBZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "ABNGZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "CAPITEC_RETAIL_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "RMB_ZAR_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "MSNYUS33_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "CHASUS33_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "HSBCHKHH_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "BARCGB22_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "BKCHCNBJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "EBILAEAD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "BPMOIT22_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-ZKBKCHZZ",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "ZKBKCHZZ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-UBSWCHZH",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "UBSWCHZH_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-DEUTDEFF",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "DEUTDEFF_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-INGBNL2A",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "INGBNL2A_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-RABONL2U",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "RABONL2U_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-ABNANL2A",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "ABNANL2A_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-LOYDGB2L",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "LOYDGB2L_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-HBUKGB4B",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "HBUKGB4B_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-WFBIUS6S",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "WFBIUS6S_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-IRVTUS3N",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "IRVTUS3N_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-TRUSUS33",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "TRUSUS33_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BOFAUS3N",
+      "fromVaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "toVaultId": "BOFAUS3N_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-CHASUS33",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "CHASUS33_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-HSBCHKHH",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "HSBCHKHH_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BARCGB22",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "BARCGB22_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BKCHCNBJ",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "BKCHCNBJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-EBILAEAD",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "EBILAEAD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BPMOIT22",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "BPMOIT22_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-ABNGZAJJ",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "ABNGZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-CBZAZAJJ",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "CBZAZAJJ_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BNORPHMM",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "BNORPHMM_PHP_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-MBTCPHMM",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "MBTCPHMM_PHP_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-ROYCCAT2",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "ROYCCAT2_CAD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-TDOMCATT",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "TDOMCATT_CAD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-CTBAAU2S",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "CTBAAU2S_AUD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-WPACAU2S",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "WPACAU2S_AUD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-ANZBAU3M",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "ANZBAU3M_AUD_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-MHCBJPJT",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "MHCBJPJT_JPY_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-BOTKJPJT",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "BOTKJPJT_JPY_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    },
+    {
+      "pairingId": "PAIR-SMBCJPJT",
+      "fromVaultId": "CITIUS33_USD_CORRIDOR",
+      "toVaultId": "SMBCJPJT_JPY_CORRIDOR",
+      "status": "RESOLVED_LOCAL",
+      "apiOk": false
+    }
+  ]
+}
