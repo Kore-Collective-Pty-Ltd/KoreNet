@@ -582,6 +582,7 @@ def main() -> int:
     parser.add_argument("--skip-history", action="store_true", help="Only use visibility_settlements.json")
     parser.add_argument("--skip-crm", action="store_true", help="Skip CRM pipeline deals source")
     parser.add_argument("--register-orchestrator", action="store_true", default=True)
+    parser.add_argument("--no-register-orchestrator", dest="register_orchestrator", action="store_false")
     args = parser.parse_args()
 
     template = lock_letterhead()
