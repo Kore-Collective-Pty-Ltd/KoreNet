@@ -25,6 +25,7 @@ from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
     PayingAccount,
     build_payroll_settlement,
     resolve_paying_account,
+    za_statutory_tax_overrides,
 )
 from korenet_infrastructure.sovereign.payroll_finality_credit import (
     ensure_payroll_finality_and_credit,
@@ -236,9 +237,10 @@ def _compute_compliance(
     paying = _paying_account_for_employee(emp)
     gross = emp.amount
     overrides = dict(emp.tax_overrides)
-    if emp.currency == "ZAR" and "PAYE" not in overrides and gross > 0:
-        overrides.setdefault("PAYE", (gross * Decimal("0.25")).quantize(Decimal("0.01")))
-    if emp.currency == "USD" and "FED_WITHHOLDING" not in overrides and gross > 0:
+    if emp.currency == "ZAR" and gross > 0:
+        for tax_type, amount in za_statutory_tax_overrides(gross).items():
+            overrides.setdefault(tax_type, amount)
+    elif emp.currency == "USD" and "FED_WITHHOLDING" not in overrides and gross > 0:
         overrides.setdefault("FED_WITHHOLDING", (gross * Decimal("0.22")).quantize(Decimal("0.01")))
 
     line = EmployeePayrollLine(
@@ -790,6 +792,19 @@ def build_employee_document_pack(
         )
 
 
+def _load_employee_pack_inputs() -> List[EmployeePackInput]:
+    roster_path = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+    if roster_path.is_file():
+        try:
+            data = json.loads(roster_path.read_text(encoding="utf-8"))
+            rows = data.get("employees") or data.get("all_employees") or []
+            if rows:
+                return [employee_pack_input_from_config(r) for r in rows if r.get("beneficiaryId")]
+        except json.JSONDecodeError:
+            pass
+    return [employee_pack_input_from_config(r) for r in load_known_new_employees()]
+
+
 def generate_new_employee_document_packs(
     *,
     employees: Optional[List[EmployeePackInput]] = None,
@@ -798,7 +813,7 @@ def generate_new_employee_document_packs(
     run_id: str = "",
     correlation_id: str = "",
 ) -> Dict[str, Any]:
-    rows = employees or [employee_pack_input_from_config(r) for r in load_known_new_employees()]
+    rows = employees or _load_employee_pack_inputs()
     period_val = period or datetime.now(timezone.utc).strftime("%Y-%m")
     run_val = run_id or f"NEP-{period_val.replace('-', '')}-{uuid.uuid4().hex[:8].upper()}"
     corr = correlation_id or str(uuid.uuid4())
