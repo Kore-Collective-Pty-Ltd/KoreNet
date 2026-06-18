@@ -93,7 +93,11 @@ function Show-M365TeamsAppStatus {
     if (-not (Get-Command Get-M365TeamsApp -ErrorAction SilentlyContinue)) { return }
     try {
         $app = Get-M365TeamsApp -Id $TeamsAppId -ErrorAction Stop
-        Write-Host "  [status] $($app.DisplayName) blocked=$($app.IsBlocked) assignment=$($app.AppAssignmentType) install=$($app.AppInstallType)" -ForegroundColor DarkGray
+        $name = if ($app.DisplayName) { $app.DisplayName } elseif ($app.AppName) { $app.AppName } else { $TeamsAppId }
+        $assignment = $app.AvailableTo.AssignmentType
+        $install = $app.InstalledFor.AppInstallType
+        $installVer = $app.InstalledFor.Version
+        Write-Host "  [status] $name blocked=$($app.IsBlocked) assignment=$assignment install=$install version=$installVer" -ForegroundColor DarkGray
     } catch {
         Write-Host "  [status] Could not read Get-M365TeamsApp for $TeamsAppId" -ForegroundColor DarkYellow
     }
@@ -115,6 +119,10 @@ function Add-FleetAppTenantAvailability {
         [switch]$SkipConnect
     )
 
+    if ($InstallVersion) {
+        $InstallVersion = [string](@($InstallVersion | Select-Object -First 1))
+    }
+
     if (-not $SkipConnect) {
         Connect-FleetTeamsAdmin
     } elseif (-not (Test-FleetTeamsAdminConnected)) {
@@ -124,10 +132,7 @@ function Add-FleetAppTenantAvailability {
     if (Test-TeamsAppCentricManagement) {
         try {
             if ($AllowEveryone) {
-                Invoke-FleetTeamsCmdlet -Command {
-                    Update-M365TeamsApp -Id $TeamsAppId -IsBlocked $false -AppAssignmentType Everyone -ErrorAction Stop
-                }
-                # Copilot declarative agents need install posture, not just availability.
+                # Install first — a follow-up install-only Update-M365TeamsApp can clear assignment.
                 try {
                     Invoke-FleetTeamsCmdlet -Command {
                         Update-M365TeamsApp -Id $TeamsAppId -IsBlocked $false -AppInstallType Everyone -InstallForOperationType Add -ErrorAction Stop
@@ -135,6 +140,9 @@ function Add-FleetAppTenantAvailability {
                     Write-Host "  [OK] App install set to Everyone (ACM)" -ForegroundColor Green
                 } catch {
                     Write-Host "  [WARN] AppInstallType Everyone skipped: $($_.Exception.Message)" -ForegroundColor DarkYellow
+                }
+                Invoke-FleetTeamsCmdlet -Command {
+                    Update-M365TeamsApp -Id $TeamsAppId -IsBlocked $false -AppAssignmentType Everyone -ErrorAction Stop
                 }
                 Write-Host "  [OK] App availability set to Everyone (ACM)" -ForegroundColor Green
                 Show-M365TeamsAppStatus -TeamsAppId $TeamsAppId
@@ -175,6 +183,17 @@ function Add-FleetAppTenantAvailability {
                 } catch {
                     Write-Host "  [WARN] ACM install pin skipped: $($_.Exception.Message)" -ForegroundColor DarkYellow
                 }
+                # Re-assert availability — install-only update can clear assignment.
+                Invoke-FleetTeamsCmdlet -Command {
+                    Update-M365TeamsApp `
+                        -Id $TeamsAppId `
+                        -IsBlocked $false `
+                        -AppAssignmentType UsersAndGroups `
+                        -OperationType Add `
+                        -Users $userIds `
+                        -ErrorAction Stop
+                }
+                Write-Host "  [OK] App availability re-confirmed for $($UserPrincipalName -join ', ') (ACM)" -ForegroundColor Green
             }
             Show-M365TeamsAppStatus -TeamsAppId $TeamsAppId
             return [pscustomobject]@{ Success = $true; UsedAcm = $true; AcmInstall = $acmInstall }

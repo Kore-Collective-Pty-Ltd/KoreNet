@@ -34,7 +34,7 @@ Write-Host "Manifest id=$externalId version=$version" -ForegroundColor Gray
 
 $filter = [uri]::EscapeDataString("externalId eq '$externalId'")
 $resp = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?`$filter=$filter&`$expand=appDefinitions"
-$catalogApp = @($resp.value | Select-Object -First 1)
+$catalogApp = $resp.value | Select-Object -First 1
 if (-not $catalogApp) {
   $next = 'https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?$filter=distributionMethod eq ''organization''&$expand=appDefinitions'
   while ($next -and -not $catalogApp) {
@@ -49,8 +49,8 @@ if (-not $catalogApp) {
 
 $teamsAppId = [string]$catalogApp.id
 $pub = @($catalogApp.appDefinitions | Where-Object { $_.publishingState -eq 'published' })
-$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1 -ExpandProperty version)
-if (-not $publishedVersion) { $publishedVersion = $version }
+$topPub = $pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1
+$publishedVersion = if ($topPub) { [string]$topPub.version } else { $version }
 
 Write-Host "Catalog teamsAppId=$teamsAppId published=$publishedVersion" -ForegroundColor Gray
 
