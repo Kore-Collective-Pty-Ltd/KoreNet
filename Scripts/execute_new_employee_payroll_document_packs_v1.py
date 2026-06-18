@@ -11,6 +11,7 @@ Each employee receives a folder (PDFs only) zipped as:
   Proof_of_Submission_Labour_<Name>.pdf
   Finality_Certificate_<Name>.pdf
   Proof_of_Credit_Line_Issued_<Name>.pdf
+  Credit_Line_Bank_Confirmation_<Name>.pdf (bank reference sealed and stamped)
 
 Live SARS/Labour EFT dispatch requires runbook confirmation (fail-closed).
 
@@ -79,6 +80,8 @@ def main() -> int:
         action="store_true",
         help="Requires CONFIRM RUNBOOK EXECUTION phrase via env KORENET_CONFIRMATION_PHRASE",
     )
+    parser.add_argument("--reconcile-m1", action="store_true")
+    parser.add_argument("--import-salaries", action="store_true")
     parser.add_argument("--output-json", default=str(ARTIFACTS / "orchestration-latest.json"))
     args = parser.parse_args()
 
@@ -86,15 +89,19 @@ def main() -> int:
         [
             args.attempt_pnr_arm,
             args.import_roster,
+            args.import_salaries,
             args.generate_packs,
             args.propose_statutory_runbook,
             args.execute_statutory,
+            args.reconcile_m1,
         ]
     ):
         args.attempt_pnr_arm = True
+        args.import_salaries = True
         args.import_roster = True
         args.generate_packs = True
         args.propose_statutory_runbook = True
+        args.reconcile_m1 = True
 
     report: dict = {
         "orchestratorId": "new-employee-payroll-document-packs-v1",
@@ -110,6 +117,13 @@ def main() -> int:
         pnr = check_pnr()
         report["steps"]["pnrPreflightAfterArm"] = pnr
 
+    if args.import_salaries:
+        from import_pending_payroll_salaries_v1 import import_pending_salaries  # noqa: WPS433
+
+        report["steps"]["importPendingSalaries"] = import_pending_salaries(
+            correlation_id=args.correlation_id
+        )
+
     if args.import_roster:
         roster = import_new_employee_roster()
         report["steps"]["importNewEmployees"] = roster
@@ -122,6 +136,21 @@ def main() -> int:
         )
         report["steps"]["generateDocumentPacks"] = pack_index
 
+    if args.reconcile_m1 and pack_index:
+        from korenet_infrastructure.sovereign.payroll_m1_token_reconciliation import (  # noqa: E402
+            reconcile_from_pack_index,
+            write_m1_reconciliation_artifacts,
+        )
+
+        summary = reconcile_from_pack_index(pack_index)
+        pack_path = Path(pack_index.get("outputRoot") or "")
+        paths = write_m1_reconciliation_artifacts(summary, output_dir=pack_path or REPO)
+        report["steps"]["m1TokenReconciliation"] = {
+            "ok": summary.get("reconciliationPassed"),
+            "matchedCount": summary.get("matchedCount"),
+            "reportPath": paths.get("report"),
+        }
+
     if args.propose_statutory_runbook and pack_index:
         proposal = build_statutory_remittance_runbook_proposal(
             pack_index, correlation_id=args.correlation_id
@@ -130,41 +159,40 @@ def main() -> int:
         report["operatorConfirmationRequired"] = proposal.get("confirmationPhrase")
 
     if args.execute_statutory:
-        expected = f"CONFIRM RUNBOOK EXECUTION: {STATUTORY_RUNBOOK_ID}"
-        phrase = (os.getenv("KORENET_CONFIRMATION_PHRASE") or "").strip()
-        if phrase != expected:
-            report["status"] = "BLOCKED_CONFIRMATION"
-            report["requiredPhrase"] = expected
-            report["finishedAt"] = _utcnow()
-            _write_report(report, args.output_json)
-            print(json.dumps(report, indent=2))
-            return 2
-        if not pnr.get("allowed"):
-            report["status"] = "BLOCKED_PNR"
-            report["finishedAt"] = _utcnow()
-            _write_report(report, args.output_json)
-            print(json.dumps(report, indent=2))
-            return 2
-        report["steps"]["statutoryRemittance"] = {
-            "ok": False,
-            "blocked": True,
-            "reason": (
-                "Statutory EFT to SARS/Labour requires live treasury rail credentials "
-                "and CEO/CFO approval - execute via runbook executor after arming PNR"
-            ),
-            "runbookId": STATUTORY_RUNBOOK_ID,
-            "pnrArmRunbookId": PNR_ARM_RUNBOOK_ID,
-        }
-        report["status"] = "STATUTORY_RUNBOOK_RAISED"
+        from execute_payroll_statutory_remittance_sars_labour_v1 import (  # noqa: WPS433
+            execute_statutory_remittance,
+        )
 
-    if report.get("status") not in ("BLOCKED_CONFIRMATION", "BLOCKED_PNR", "STATUTORY_RUNBOOK_RAISED"):
-        pack_ok = (report.get("steps", {}).get("generateDocumentPacks") or {}).get("ok", True)
-        report["status"] = "COMPLETED" if pack_ok else "FAILED_PACK_GENERATION"
+        phrase = (os.getenv("KORENET_CONFIRMATION_PHRASE") or "").strip()
+        statutory = execute_statutory_remittance(
+            correlation_id=args.correlation_id,
+            confirmation_phrase=phrase,
+            period=args.period,
+        )
+        report["steps"]["statutoryRemittance"] = statutory
+        if statutory.get("status") == "BLOCKED_CONFIRMATION":
+            report["status"] = "BLOCKED_CONFIRMATION"
+            report["requiredPhrase"] = statutory.get("requiredPhrase")
+        elif statutory.get("status") == "BLOCKED_PNR":
+            report["status"] = "BLOCKED_PNR"
+        elif statutory.get("ok"):
+            report["status"] = "STATUTORY_REMITTANCE_EXECUTED"
+        else:
+            report["status"] = "STATUTORY_REMITTANCE_FAILED"
+
+    if report.get("status") not in (
+        "BLOCKED_CONFIRMATION",
+        "BLOCKED_PNR",
+        "STATUTORY_REMITTANCE_FAILED",
+    ):
+        if report.get("status") not in ("STATUTORY_REMITTANCE_EXECUTED",):
+            pack_ok = (report.get("steps", {}).get("generateDocumentPacks") or {}).get("ok", True)
+            report["status"] = "COMPLETED" if pack_ok else "FAILED_PACK_GENERATION"
 
     report["finishedAt"] = _utcnow()
     _write_report(report, args.output_json)
     print(json.dumps(report, indent=2))
-    return 0 if report.get("status") in ("COMPLETED", "STATUTORY_RUNBOOK_RAISED") else 1
+    return 0 if report.get("status") in ("COMPLETED", "STATUTORY_REMITTANCE_EXECUTED") else 1
 
 
 def _write_report(report: dict, output_json: str) -> None:

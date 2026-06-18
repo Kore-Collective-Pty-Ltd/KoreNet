@@ -29,6 +29,12 @@ knownNewEmployees:
     amount: 30000
     currency: USD
 
+# Secondary import pass: 4 additional employees arriving later.
+# Run: python3 Scripts/import_pending_payroll_salaries_v1.py --secondary
+pendingSecondaryImport:
+  expectedCount: 4
+  note: Run import_pending_payroll_salaries_v1.py --secondary when roster is updated
+
 phases:
   - id: PNR_PREFLIGHT
     fleetPhase: PNR_GOVERNANCE
