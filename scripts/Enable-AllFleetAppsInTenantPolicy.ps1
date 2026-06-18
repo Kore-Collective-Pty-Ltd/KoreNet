@@ -4,7 +4,8 @@
   Set ACM availability to Everyone for all production fleet agents in the tenant catalog.
 
 .PARAMETER TeamsAppIds
-  Resume: only process these catalog teamsAppIds (e.g. after AAD throttling).
+  Resume: catalog teamsAppIds. With pwsh -File use ONE comma-separated string, e.g.
+  -TeamsAppIds 'guid1,guid2,guid3'  (pwsh -File does not pass @() arrays correctly).
 
 .PARAMETER DelayMs
   Pause between per-app ACM updates (default 2000ms).
@@ -12,6 +13,7 @@
 [CmdletBinding()]
 param(
     [switch]$DryRun,
+    [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$TeamsAppIds = @(),
     [int]$DelayMs = 2000
 )
@@ -116,6 +118,6 @@ Write-Host "Updated availability for $updated/$($catalogIds.Count) fleet catalog
 if ($failed.Count -gt 0) {
     Write-Host "Failed ids ($($failed.Count)): $($failed -join ', ')" -ForegroundColor Yellow
     Write-Host 'Wait 5-10 minutes for AAD throttle to clear, then resume:' -ForegroundColor Gray
-    Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1 -TeamsAppIds @('$($failed -join ''',''')')" -ForegroundColor Gray
+    Write-Host "  pwsh -File Scripts/Enable-AllFleetAppsInTenantPolicy.ps1 -TeamsAppIds '$($failed -join ',')'" -ForegroundColor Gray
     exit 1
 }
