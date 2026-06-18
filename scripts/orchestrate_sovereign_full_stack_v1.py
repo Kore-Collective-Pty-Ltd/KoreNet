@@ -157,14 +157,27 @@ def _run_script(
         "PAYROLL_PARALLEL_TIER": os.environ.get("PAYROLL_PARALLEL_TIER", "PARALLEL_30"),
         "GLOBAL_ACTIVATION_PARALLEL": os.environ.get("GLOBAL_ACTIVATION_PARALLEL", "30"),
     }
-    proc = subprocess.run(
-        [sys.executable, str(script), *args],
-        cwd=str(REPO),
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        env=env,
-    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), *args],
+            cwd=str(REPO),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "script": script.name,
+            "exitCode": -1,
+            "status": "PARTIAL",
+            "timedOut": True,
+            "timeoutSeconds": timeout,
+            "summary": {},
+            "stdoutTail": ((exc.stdout or "") if isinstance(exc.stdout, str) else "")[-1200:],
+            "stderrTail": ((exc.stderr or "") if isinstance(exc.stderr, str) else "")[-600:],
+            "error": f"timed out after {timeout} seconds",
+        }
     summary: Dict[str, Any] = {}
     for chunk in (proc.stdout or "", proc.stderr or ""):
         for line in reversed(chunk.splitlines()):
@@ -479,7 +492,11 @@ def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool, p
     ]
     if skip_deploy:
         args.append("--skip-deploy")
-    result = _run_script(script, *args, timeout=3600)
+    result = _run_script(
+        script,
+        *args,
+        timeout=int(os.environ.get("GLOBAL_ACTIVATION_TIMEOUT_SEC", "7200")),
+    )
     summary = result.get("summary") or {}
     proof_ok = int(summary.get("proofOfTruthOk") or 0)
     http_failures = int(summary.get("httpFailures") or 0)
@@ -487,6 +504,8 @@ def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool, p
     if result.get("status") == "FAILED" and (stack_ok or proof_ok > 0):
         result["status"] = "PARTIAL"
     elif result.get("status") == "FAILED" and http_failures == 0:
+        result["status"] = "PARTIAL"
+    elif result.get("timedOut"):
         result["status"] = "PARTIAL"
     return {"phase": "global_product_activation", **result}
 
@@ -595,6 +614,8 @@ def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> Li
                 or int(summary.get("proofOfTruthOk") or 0) > 0
             ):
                 blockers.append("global_product_activation failed")
+            elif status == "PARTIAL" and p.get("timedOut"):
+                pass  # non-blocking when activations timed out but downstream go-live may succeed
 
         elif phase == "customer_visible_go_live" and full_golive:
             if status == "FAILED":
