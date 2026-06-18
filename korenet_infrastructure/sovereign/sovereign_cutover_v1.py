@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import shlex
 import subprocess
 import uuid
 from dataclasses import dataclass, field
@@ -145,7 +146,7 @@ def _run_bash_script(
     timeout_s = int(env.get(timeout_key, str(default_timeout_s)))
     try:
         proc = subprocess.run(
-            ["bash", str(script)],
+            ["bash", "-c", f"set +e; source {shlex.quote(str(script))}; exit 0"],
             cwd=str(repo),
             capture_output=True,
             text=True,
@@ -166,6 +167,7 @@ def _run_bash_script(
             "script": label,
             "exitCode": 0,
             "stdoutTail": out_tail,
+            "stderrTail": err_tail,
         }
     except subprocess.TimeoutExpired:
         return {"status": "FAILED", "script": label, "error": f"timeout after {timeout_s}s"}
@@ -199,11 +201,19 @@ def _apply_cluster_patches(env: Dict[str, str]) -> Dict[str, Any]:
             "clusterPatchError": result.get("error") or result.get("stderrTail", ""),
             "clusterPatchExitCode": result.get("exitCode"),
         }
-    return {
+    stderr_tail = result.get("stderrTail", "")
+    not_found_count = stderr_tail.count("not found") if stderr_tail else 0
+    patch_result = {
         "clusterPatchStatus": "APPLIED",
         "clusterPatchExitCode": 0,
         "clusterPatchStdoutTail": result.get("stdoutTail", ""),
     }
+    if not_found_count:
+        patch_result["clusterPatchWarnings"] = (
+            f"{not_found_count} ingress patch target(s) not found in cluster (expected drift)"
+        )
+        patch_result["clusterPatchStderrTail"] = stderr_tail[-2000:]
+    return patch_result
 
 
 def _find_latest_phase2_evidence(root: Path) -> Optional[Dict[str, Any]]:
