@@ -17,8 +17,31 @@ summary, and reconciliation documents.
 ```powershell
 $env:LICK_HMAC_KEY = (az keyvault secret show --vault-name koreconfigsa --name LICK-HMAC-KEY --query value -o tsv)
 $env:KORE_PAYSLIP_TEMPLATE_PATH = "c:\Users\BryanMaiden\OneDrive - Urban Hub\CI\Payslip_Template.docx"
-python Scripts/generate_full_payroll_audit_pack.py --period 2026-06
+# Roster authority: merge (default) pulls live CRM ACTIVE employees and overlays Scribe contracts.
+# Frozen Scribe snapshot alone is only 234; CRM may be 240+ after imports.
+$env:PAYROLL_AUDIT_ROSTER_SOURCE = "merge"
+# Allow 4h for full fleet (249 employees x ~18 PDFs each). Cursor/CI shells often kill at ~20m.
+$env:PAYROLL_AUDIT_PACK_TIMEOUT_S = "14400"
+python Scripts/generate_full_payroll_audit_pack.py --period 2026-06 --roster-source merge
 ```
+
+### Roster sources
+
+| `--roster-source` | Behaviour |
+|---|---|
+| `merge` (default) | Live CRM ACTIVE roster; Scribe `submission-manifest.json` supplies contract PDFs where present |
+| `crm` | CRM only (no manifest fallback if CRM empty) |
+| `manifest` | Frozen Scribe snapshot (`employeeCount` fixed at generation time, e.g. 234 on 2026-06-18) |
+
+Preflight JSON printed at start reports `crmActiveEmployees`, `manifestContracts`, and
+`missingContracts` (CRM rows without a Scribe contract PDF yet).
+
+### Timeout
+
+Full-pack generation is CPU/IO heavy. Use a long-running shell (not a ~20m agent task):
+
+- Env: `PAYROLL_AUDIT_PACK_TIMEOUT_S=14400` (4 hours)
+- Progress logs every `PAYROLL_AUDIT_PROGRESS_EVERY` employees (default 10)
 
 ### Per-employee folder (`payments/<Name_EMP-ID>/`)
 
