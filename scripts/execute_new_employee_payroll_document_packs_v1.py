@@ -136,20 +136,25 @@ def main() -> int:
         )
         report["steps"]["generateDocumentPacks"] = pack_index
 
-    if args.reconcile_m1 and pack_index:
+    if args.reconcile_m1:
         from korenet_infrastructure.sovereign.payroll_m1_token_reconciliation import (  # noqa: E402
-            reconcile_from_pack_index,
-            write_m1_reconciliation_artifacts,
+            reconcile_full_payroll_fleet,
+            write_full_fleet_reconciliation_artifacts,
         )
 
-        summary = reconcile_from_pack_index(pack_index)
-        pack_path = Path(pack_index.get("outputRoot") or "")
-        paths = write_m1_reconciliation_artifacts(summary, output_dir=pack_path or REPO)
-        report["steps"]["m1TokenReconciliation"] = {
+        summary = reconcile_full_payroll_fleet(correlation_id=args.correlation_id, period=args.period)
+        out_dir = REPO / "artifacts" / "emergency_payroll" / "full_fleet_reconciliation"
+        paths = write_full_fleet_reconciliation_artifacts(summary, output_dir=out_dir)
+        report["steps"]["fullFleetReconciliation"] = {
             "ok": summary.get("reconciliationPassed"),
+            "employeeCount": summary.get("employeeCount"),
+            "baselineSettledCount": summary.get("baselineSettledCount"),
+            "newlyImportedCount": summary.get("newlyImportedCount"),
             "matchedCount": summary.get("matchedCount"),
+            "usdCorrespondentBank": summary.get("usdCorrespondentBank"),
             "reportPath": paths.get("report"),
         }
+        report["steps"]["m1TokenReconciliation"] = report["steps"]["fullFleetReconciliation"]
 
     if args.propose_statutory_runbook and pack_index:
         proposal = build_statutory_remittance_runbook_proposal(

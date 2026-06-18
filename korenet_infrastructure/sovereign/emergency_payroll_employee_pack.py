@@ -872,20 +872,27 @@ def generate_new_employee_document_packs(
 
     try:
         from korenet_infrastructure.sovereign.payroll_m1_token_reconciliation import (
-            reconcile_from_pack_index,
-            write_m1_reconciliation_artifacts,
+            reconcile_full_payroll_fleet,
+            write_full_fleet_reconciliation_artifacts,
         )
 
-        m1_summary = reconcile_from_pack_index(index)
-        m1_paths = write_m1_reconciliation_artifacts(m1_summary, output_dir=root)
-        index["m1TokenReconciliation"] = {
+        m1_summary = reconcile_full_payroll_fleet(
+            correlation_id=corr,
+            period=period_val,
+        )
+        m1_dir = REPO / "artifacts" / "emergency_payroll" / "full_fleet_reconciliation"
+        m1_paths = write_full_fleet_reconciliation_artifacts(m1_summary, output_dir=m1_dir)
+        index["fullFleetReconciliation"] = {
             "ok": m1_summary.get("reconciliationPassed", False),
+            "employeeCount": m1_summary.get("employeeCount"),
+            "baselineSettledCount": m1_summary.get("baselineSettledCount"),
+            "newlyImportedCount": m1_summary.get("newlyImportedCount"),
             "matchedCount": m1_summary.get("matchedCount"),
-            "exceptionCount": m1_summary.get("exceptionCount"),
             "reportPath": m1_paths.get("report"),
         }
+        index["m1TokenReconciliation"] = index["fullFleetReconciliation"]
     except Exception as exc:
-        index["m1TokenReconciliation"] = {"ok": False, "error": str(exc)}
+        index["fullFleetReconciliation"] = {"ok": False, "error": str(exc)}
 
     (root / "NEW_EMPLOYEE_PACK_INDEX.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     index["ok"] = (
