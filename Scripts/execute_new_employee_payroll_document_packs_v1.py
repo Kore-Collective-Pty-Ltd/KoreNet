@@ -41,6 +41,7 @@ sys.path.insert(0, str(REPO / "Scripts"))
 
 from korenet_infrastructure.sovereign.emergency_payroll_employee_pack import (  # noqa: E402
     build_statutory_remittance_runbook_proposal,
+    employee_pack_input_from_config,
     generate_new_employee_document_packs,
     import_new_employee_roster,
 )
@@ -82,6 +83,7 @@ def main() -> int:
     )
     parser.add_argument("--reconcile-m1", action="store_true")
     parser.add_argument("--import-salaries", action="store_true")
+    parser.add_argument("--beneficiary-id", action="append", help="Limit document packs to specific beneficiary IDs")
     parser.add_argument("--output-json", default=str(ARTIFACTS / "orchestration-latest.json"))
     args = parser.parse_args()
 
@@ -130,7 +132,24 @@ def main() -> int:
 
     pack_index = None
     if args.generate_packs:
+        pack_employees = None
+        if args.beneficiary_id:
+            roster_path = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+            rows: list[dict] = []
+            if roster_path.is_file():
+                data = json.loads(roster_path.read_text(encoding="utf-8"))
+                rows = data.get("employees") or data.get("all_employees") or []
+            if not rows:
+                from korenet_infrastructure.sovereign.emergency_payroll_new_employees import (  # noqa: E402
+                    load_known_new_employees,
+                )
+
+                rows = load_known_new_employees()
+            wanted = {bid.strip() for bid in args.beneficiary_id if bid.strip()}
+            filtered = [r for r in rows if str(r.get("beneficiaryId") or "") in wanted]
+            pack_employees = [employee_pack_input_from_config(r) for r in filtered]
         pack_index = generate_new_employee_document_packs(
+            employees=pack_employees,
             period=args.period,
             correlation_id=args.correlation_id,
         )
