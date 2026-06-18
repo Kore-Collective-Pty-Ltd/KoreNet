@@ -35,6 +35,8 @@ MASTER_PHASES = [
     "ECOSYSTEM_DEPLOY",
     "UETR_UV_KOREID_UNIFICATION",
     "BANK_INTEGRATIONS",
+    "EMERGENCY_PAYROLL_NEW_EMPLOYEES",
+    "INGRESS_TLS_GODADDY",
     "SELF_HEAL_PROBE",
 ]
 
@@ -239,6 +241,59 @@ def step_bank_integrations(correlation_id: str, *, execute: bool) -> PhaseResult
     return result
 
 
+def step_ingress_tls_godaddy(*, execute: bool, verify_hosts: bool) -> PhaseResult:
+    extra = ["--fix-manifests"]
+    if execute:
+        extra.append("--apply-cluster")
+        if verify_hosts:
+            extra.append("--verify-hosts")
+        else:
+            extra.append("--skip-verify")
+    else:
+        extra.append("--skip-verify")
+    result = _run_script(REPO / "Scripts/ensure_godaddy_wildcard_ingress_tls_v1.py", "ingress-tls", extra)
+    result.phase = "INGRESS_TLS_GODADDY"
+    return result
+
+
+def step_probe_new_payroll(correlation_id: str, prior_runbook: str) -> PhaseResult:
+    extra = ["--prior-runbook", prior_runbook] if prior_runbook else []
+    result = _run_script(REPO / "Scripts/probe_emergency_payroll_new_employees_v1.py", correlation_id, extra)
+    result.phase = "EMERGENCY_PAYROLL_PROBE"
+    return result
+
+
+def step_payroll_new_employees(
+    correlation_id: str,
+    *,
+    execute: bool,
+    prior_runbook: str,
+) -> PhaseResult:
+    if not execute:
+        extra = [
+            "--readiness-only",
+            "--rerun-new",
+            "--prior-runbook",
+            prior_runbook,
+        ]
+    else:
+        extra = [
+            "--execute",
+            "--rerun-new",
+            "--prior-runbook",
+            prior_runbook,
+            "--ceo-approval",
+            "--cfo-approval",
+        ]
+    result = _run_script(
+        REPO / "Scripts/execute_emergency_payroll_sovereign_orchestration.py",
+        correlation_id,
+        extra,
+    )
+    result.phase = "EMERGENCY_PAYROLL_NEW_EMPLOYEES"
+    return result
+
+
 def run_unified_ecosystem_master(
     *,
     correlation_id: str,
@@ -246,6 +301,9 @@ def run_unified_ecosystem_master(
     phases: Optional[List[str]] = None,
     include_bank_integrations: bool = True,
     include_uetr_uv: bool = True,
+    include_payroll: bool = True,
+    include_ingress_tls: bool = True,
+    prior_payroll_runbook: str = "EPR-RB-20260607211128-BCB3D24B",
     env: Optional[Dict[str, str]] = None,
     on_phase: Optional[Callable[[PhaseResult], None]] = None,
 ) -> Dict[str, Any]:
@@ -255,6 +313,10 @@ def run_unified_ecosystem_master(
         phase_list = [p for p in phase_list if p != "BANK_INTEGRATIONS"]
     if not include_uetr_uv:
         phase_list = [p for p in phase_list if p != "UETR_UV_KOREID_UNIFICATION"]
+    if not include_payroll:
+        phase_list = [p for p in phase_list if p not in ("EMERGENCY_PAYROLL_NEW_EMPLOYEES",)]
+    if not include_ingress_tls:
+        phase_list = [p for p in phase_list if p != "INGRESS_TLS_GODADDY"]
 
     report: Dict[str, Any] = {
         "orchestratorId": ORCHESTRATOR_ID,
@@ -284,6 +346,15 @@ def run_unified_ecosystem_master(
         ),
         "UETR_UV_KOREID_UNIFICATION": lambda: step_uetr_uv_unification(correlation_id, execute=execute),
         "BANK_INTEGRATIONS": lambda: step_bank_integrations(correlation_id, execute=execute),
+        "INGRESS_TLS_GODADDY": lambda: step_ingress_tls_godaddy(
+            execute=execute,
+            verify_hosts=execute,
+        ),
+        "EMERGENCY_PAYROLL_NEW_EMPLOYEES": lambda: step_payroll_new_employees(
+            correlation_id,
+            execute=execute,
+            prior_runbook=prior_payroll_runbook,
+        ),
         "SELF_HEAL_PROBE": lambda: step_self_heal_probe(correlation_id),
     }
 

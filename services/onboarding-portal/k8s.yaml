@@ -156,7 +156,7 @@ spec:
   tls:
   - hosts:
     - onboarding.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: onboarding.korenet.cloud
     http:

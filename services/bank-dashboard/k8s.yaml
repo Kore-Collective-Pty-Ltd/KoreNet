@@ -156,7 +156,7 @@ spec:
   tls:
   - hosts:
     - bank.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: bank.korenet.cloud
     http:

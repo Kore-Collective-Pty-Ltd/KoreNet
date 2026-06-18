@@ -168,7 +168,7 @@ spec:
   - hosts:
     - command.korenet.cloud
     - ops.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: command.korenet.cloud
     http:

@@ -143,7 +143,6 @@ metadata:
     app: sentinel-krpt-api
   annotations:
     kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
@@ -156,7 +155,7 @@ spec:
   tls:
   - hosts:
     - sentinel-krpt.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: sentinel-krpt.korenet.cloud
     http:
