@@ -9,7 +9,7 @@
   ],
   "lifeLadder": {
     "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-    "timestampUtc": "2026-06-18T08:59:25Z",
+    "timestampUtc": "2026-06-18T09:05:55Z",
     "allGreen": true,
     "armedForCutover": true,
     "lifeLadder": {
@@ -26,7 +26,7 @@
         "healthy": true,
         "findings": [],
         "metrics": {
-          "kip_session_id": "KIP-STD-20260618-69429855",
+          "kip_session_id": "KIP-STD-20260618-285F3BA2",
           "kip_success": true,
           "account_attestation_present": true,
           "ledger_drift_detected": false,
@@ -80,13 +80,13 @@
       }
     ],
     "blockingFindings": [],
-    "evidencePath": "/workspace/evidence/sovereign-cutover-v1/life-ladder-probe-bf20a354280b.json"
+    "evidencePath": "/workspace/deployments/sovereign_evidence/life-ladder-probe-f0ee66faffe4.json"
   },
   "blockedReason": null,
-  "evidencePackDir": "/workspace/evidence/sovereign-cutover-v1/SOV-CUTOVER-20260618-36578AC5",
+  "evidencePackDir": "/workspace/deployments/sovereign_evidence/sovereign_cutover/SOV-CUTOVER-20260618-E8FDDE0B",
   "cutoverSealed": true,
   "publicExecutionPathsDisabled": true,
-  "timestampUtc": "2026-06-18T08:59:25Z",
+  "timestampUtc": "2026-06-18T09:10:04Z",
   "eventType": "SOVEREIGN_CUTOVER_SEALED",
   "genesisBlock07Hash": "",
   "quorum": {
@@ -95,8 +95,11 @@
   },
   "irreversibleNotice": "Phase 2 severance requires explicit execute_phase2",
   "publicCloudExecutionRoutes": "MARK_DISABLED",
-  "fleetReAnchored": "PENDING_OPERATOR",
+  "fleetReAnchored": "CLUSTER_PATCHES_APPLIED",
   "rollbackMechanism": "NONE_BY_DESIGN",
   "note": "Phase 2 records severance intent. Apply ingress/gateway changes via approved infra runbooks. Set SOVEREIGN_CUTOVER_APPLY_CLUSTER_PATCHES=1 only when operator intends live severance.",
-  "clusterPatchStatus": "SKIPPED_SAFE_MODE"
+  "clusterPatchRequested": true,
+  "clusterPatchStatus": "APPLIED",
+  "clusterPatchExitCode": 0,
+  "clusterPatchWarnings": "Missing ingress targets reported in stderr (expected cluster drift); live patches applied for existing ingresses."
 }
