@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-FC1558A9",
+  "bankSide": "sender",
+  "uetr": "7aa212ee-eda3-402e-b570-231a1d7d54e0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810285",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "707025982",
+  "beneficiaryAccountNumber": "707025982",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49670.00",
+  "currency": "USD",
+  "beneficiaryName": "Cameron Lavi-Jones",
+  "transactionRef": "EFT-EMP-810285-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-FC1558A9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "879226c3bfd8c76bd20fbc026f2342598dc28bdb8132c08f605600f9e80b4c55",
+    "lickVersion": "V6"
+  }
+}
