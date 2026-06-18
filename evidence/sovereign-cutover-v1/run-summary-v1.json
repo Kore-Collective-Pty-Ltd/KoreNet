@@ -2,39 +2,31 @@
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
   "runbookId": "sovereign-cutover-v1",
-  "phase": "phase2-severance-summary",
+  "phase": "phase3-fleet-reanchor-summary",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "correlationAlias": "SOV-CUTOVER-20260618-36578AC5",
-  "timestamp": "2026-06-18T08:59:25Z",
-  "executionStatus": "CUTOVER_COMPLETE",
+  "correlationAlias": "SOV-CUTOVER-20260618-ED6315E1",
+  "timestamp": "2026-06-18T09:03:27Z",
+  "executionStatus": "PHASE3_PARTIAL",
   "phasesCompleted": [
     "phase0",
-    "phase1_seal",
-    "phase2_severance"
+    "phase3_fleet_reanchor"
   ],
-  "publicExecutionPathsDisabled": true,
-  "clusterPatchStatus": "SKIPPED_SAFE_MODE",
-  "publicCloudExecutionRoutes": "MARK_DISABLED",
-  "fleetReAnchored": "PENDING_OPERATOR",
-  "lifeLadder": {
-    "L": "GREEN",
-    "I": "GREEN",
-    "F": "GREEN",
-    "E": "GREEN"
+  "blockedReason": "fleet registry reconcile failed; fleet readiness assessment failed",
+  "fleetReAnchored": "PARTIAL",
+  "priorPhase2EvidencePack": "/workspace/evidence/sovereign-cutover-v1/sovereign_cutover/SOV-CUTOVER-20260618-55B935DD",
+  "fleetRegistryReconcile": {
+    "status": "FAILED",
+    "error": "missing script: /workspace/Scripts/Reconcile-FleetRegistry.ps1",
+    "script": "Scripts/Reconcile-FleetRegistry.ps1"
   },
-  "quorum": {
-    "ceo": true,
-    "cfo": true
+  "fleetReadinessAssessment": {
+    "status": "FAILED",
+    "script": "Scripts/Assess-FleetReadiness.ps1",
+    "error": "[Errno 2] No such file or directory: 'pwsh'"
   },
-  "pnr": {
-    "armedBy": "Bryan Maiden",
-    "killSwitchArmed": false
-  },
+  "payrollSettledCount": 232,
   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: sovereign-cutover-v1",
-  "lickSignatureHex": "f4fe997a6fa1bbfac83fd1b86ac9855186fd1072b086d76df6b9edd0127cd651",
-  "evidencePackPath": "/workspace/evidence/sovereign-cutover-v1/cutover-phase2-v1-6343298f3e62.json",
-  "artifacts": {
-    "cutoverPhase2": "/workspace/evidence/sovereign-cutover-v1/cutover-phase2-v1.json",
-    "orchestrationSummary": "/workspace/evidence/sovereign-cutover-v1/SOV-CUTOVER-20260618-36578AC5/orchestration_summary.json"
-  }
+  "runMode": "--phase3-only",
+  "lickSignatureHex": "bca31790bfd43cf96ae158195af1b827d188b03f3bcf0da57c8da6bfdc45b919",
+  "evidencePackPath": "/workspace/evidence/sovereign-cutover-v1/cutover-phase3-v1-515f71d27de0.json"
 }
