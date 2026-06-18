@@ -18,7 +18,7 @@ spec:
             - /bin/sh
             - -c
             - |
-              pip install --no-cache-dir requests PyJWT >/dev/null
+              pip install --no-cache-dir requests PyJWT web3 >/dev/null
               python -u /bundle/execute_hot_wallet_usdt_transfer.py
           env:
             - name: PYTHONUNBUFFERED
@@ -27,15 +27,40 @@ spec:
               value: "10000"
             - name: HOT_WALLET_ADDRESS
               value: "0x983c50c743772F177C11c60dAD16832314FE9EBe"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
             - name: SOURCE_BRIDGE
               value: "MASTER-WALLET-PROD-20250923"
+            - name: FROM_VAULT_ID
+              value: "MASTER-WALLET-PROD-20250923"
+            - name: ALLOW_ONCHAIN_FALLBACK
+              value: "true"
             - name: KORENET_API_INTERNAL_URL
               value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+            - name: ETH_RPC_URL
+              value: "https://ethereum-rpc.publicnode.com"
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
+            - name: INFURA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: INFURA_API_KEY
+                  optional: true
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+                  optional: true
           volumeMounts:
             - name: bundle
               mountPath: /bundle
