@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "02b810291c2505bfdaaf0caa303eff80f30b0a477380e0e98ca106444b0ad5a1",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: ANZBAU3M_AUD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-ANZBAU3M",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "ANZBAU3M_AUD_CORRIDOR"
+  },
+  "lick_signature_hex": "b90e83068f9e6f737ec3596b385927548bd079afee49c99545c87d41dc13d155"
+}
