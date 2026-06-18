@@ -25,6 +25,8 @@ from korenet_infrastructure.sovereign.payroll_compliance_settlement import (  # 
     EmployeePayrollLine,
     build_payroll_settlement,
     resolve_paying_account,
+    split_za_statutory_totals,
+    za_statutory_tax_overrides,
 )
 from korenet_infrastructure.sovereign.payroll_finality_credit import _try_lick_seal  # noqa: E402
 
@@ -62,6 +64,12 @@ def _load_pack_index(path: Path | None) -> dict:
 
 
 def _load_imported_roster() -> list[dict]:
+    roster = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+    if roster.is_file():
+        data = json.loads(roster.read_text(encoding="utf-8"))
+        rows = data.get("employees") or data.get("all_employees") or []
+        if rows:
+            return rows
     reg = REPO / "artifacts" / "emergency_payroll" / "imported-salaries-registry.json"
     if reg.is_file():
         data = json.loads(reg.read_text(encoding="utf-8"))
@@ -98,9 +106,7 @@ def aggregate_statutory_remittance(
         emp = employee_pack_input_from_config(row)
         if emp.currency != "ZAR":
             continue
-        overrides = {}
-        if emp.amount > 0:
-            overrides["PAYE"] = (emp.amount * Decimal("0.25")).quantize(Decimal("0.01"))
+        overrides = za_statutory_tax_overrides(emp.amount) if emp.amount > 0 else {}
         lines.append(
             EmployeePayrollLine(
                 employee_id=emp.beneficiary_id,
@@ -123,8 +129,7 @@ def aggregate_statutory_remittance(
         correlation_id=correlation_id,
         emp201=Emp201Reference(prn=prn, period=period),
     )
-    sars_total = Decimal("0")
-    labour_total = Decimal("0")
+    sars_total, labour_total = split_za_statutory_totals(settlement)
     remittance_rows = []
     for rem in settlement.remittances:
         row = rem.to_dict() if hasattr(rem, "to_dict") else {
@@ -136,12 +141,6 @@ def aggregate_statutory_remittance(
             "tax_types_included": rem.tax_types_included,
         }
         remittance_rows.append(row)
-        amt = Decimal(str(row.get("amount") or 0))
-        auth = str(row.get("authority_name") or "").upper()
-        if "SARS" in auth or "IRS" in auth:
-            sars_total += amt
-        if any(t in ("UIF_EE", "UIF_ER", "SDL") for t in row.get("tax_types_included") or []):
-            labour_total += amt
 
     return {
         "ok": True,

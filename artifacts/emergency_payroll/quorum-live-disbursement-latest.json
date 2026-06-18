@@ -2,7 +2,7 @@
   "ok": false,
   "correlationId": "quorum-live-d19c",
   "runbookId": "execute-payroll-quorum-live-disbursement-v1",
-  "executedAt": "2026-06-18T18:10:14Z",
+  "executedAt": "2026-06-18T19:34:57Z",
   "fundingOk": true,
   "quorum": {
     "evidencePath": "/workspace/evidence/payroll-quorum-approvals/quorum-quorum-live-d19c-quorum.json",
@@ -11,25 +11,25 @@
       {
         "authority_ref": "Bryan Maiden CEO",
         "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
-        "approved_at_utc": "2026-06-18T18:09:47Z",
+        "approved_at_utc": "2026-06-18T19:34:28Z",
         "role": "CEO",
         "justification": ""
       },
       {
         "authority_ref": "Zaheer Sheikh CFO",
         "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
-        "approved_at_utc": "2026-06-18T18:09:47Z",
+        "approved_at_utc": "2026-06-18T19:34:28Z",
         "role": "CFO",
         "justification": ""
       }
     ]
   },
-  "eprRunbookId": "EPR-RB-20260618180947-4DAF816D",
+  "eprRunbookId": "EPR-RB-20260618193428-51980862",
   "executionStatus": "BLOCKED",
-  "blockedReason": "Vault pairing verify failed: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
-  "kipSessionId": "KIP-STD-20260618-1B3A9D7C",
+  "blockedReason": "Automated dispatch failed: EMP-159585: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-167835: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-315487: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-387890: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-451950: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-484554: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-515044: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-518155: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-618936: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-826071: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-923811: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-940133: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-120067: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-294392: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-409804: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-642619: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-929401: <html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n; EMP-669744: {\"detail\":\"Not Found\"}",
+  "kipSessionId": "KIP-STD-20260618-E7998579",
   "standardBankVaultStatus": "KIP_SYNCED",
-  "korechainAnchor": "c40965ec91ac3f8df65d28427e87a4ebb48e7d1ab14103cd743323bd7df9e529",
+  "korechainAnchor": "8ce63b95c4c4aeb75b33d9d307b49b5f35cff5a077d3faae801895e5da9186f1",
   "phasesCompleted": [
     "REGISTER",
     "KIP_ONBOARDING",
@@ -39,7 +39,11 @@
     "LOCK",
     "AUTHORISE",
     "ORCHESTRATE",
-    "VAULT_PAIRING"
+    "VAULT_PAIRING",
+    "HUB_TO_CORRIDOR",
+    "MT199_ADVICE",
+    "BANK_CHANNEL_ACK",
+    "DISPATCH"
   ],
   "waypointsCompleted": [
     "WP-KIP",
@@ -48,19 +52,23 @@
     "WP-LOCK",
     "WP-AUTH",
     "WP-TREAS",
-    "WP-VPAIR"
+    "WP-VPAIR",
+    "WP-HUB",
+    "WP-MT199",
+    "WP-BANK-ACK",
+    "WP-DISP"
   ],
-  "eftBatchReference": "PASA-BATCH-EPR-RB-20260618180947-4DAF816D",
-  "mt199Reference": "",
-  "pasaBatchReference": "PASA-BATCH-EPR-RB-20260618180947-4DAF816D",
-  "swiftMxBatchReference": "SWIFT-MX-BATCH-EPR-RB-20260618180947-4DAF816D",
-  "crmEmployeesSynced": 249,
+  "eftBatchReference": "PASA-BATCH-EPR-RB-20260618193428-51980862",
+  "mt199Reference": "MT199-EPR-RB-20260618193428-51980862",
+  "pasaBatchReference": "PASA-BATCH-EPR-RB-20260618193428-51980862",
+  "swiftMxBatchReference": "SWIFT-MX-BATCH-EPR-RB-20260618193428-51980862",
+  "crmEmployeesSynced": 250,
   "employeePayments": [
     {
       "beneficiaryId": "EMP-120067",
       "amount": 48800.0,
       "currency": "USD",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SWIFT_MX",
       "bankAck": ""
     },
@@ -68,7 +76,7 @@
       "beneficiaryId": "EMP-159585",
       "amount": 812235.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -76,7 +84,7 @@
       "beneficiaryId": "EMP-167835",
       "amount": 801500.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -84,7 +92,7 @@
       "beneficiaryId": "EMP-294392",
       "amount": 30000.0,
       "currency": "USD",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SWIFT_MX",
       "bankAck": ""
     },
@@ -92,7 +100,7 @@
       "beneficiaryId": "EMP-315487",
       "amount": 802020.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -100,7 +108,7 @@
       "beneficiaryId": "EMP-387890",
       "amount": 803350.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -108,7 +116,7 @@
       "beneficiaryId": "EMP-409804",
       "amount": 35499.0,
       "currency": "USD",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SWIFT_MX",
       "bankAck": ""
     },
@@ -116,7 +124,7 @@
       "beneficiaryId": "EMP-451950",
       "amount": 823240.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -124,7 +132,7 @@
       "beneficiaryId": "EMP-484554",
       "amount": 802350.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -132,7 +140,15 @@
       "beneficiaryId": "EMP-515044",
       "amount": 812200.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -140,7 +156,7 @@
       "beneficiaryId": "EMP-618936",
       "amount": 801500.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -148,7 +164,7 @@
       "beneficiaryId": "EMP-642619",
       "amount": 801500.0,
       "currency": "USD",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SWIFT_MX",
       "bankAck": ""
     },
@@ -156,7 +172,7 @@
       "beneficiaryId": "EMP-669744",
       "amount": 42800.0,
       "currency": "EUR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "IBAN_AMD",
       "bankAck": ""
     },
@@ -164,7 +180,7 @@
       "beneficiaryId": "EMP-826071",
       "amount": 801240.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -172,7 +188,7 @@
       "beneficiaryId": "EMP-923811",
       "amount": 801500.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     },
@@ -180,7 +196,7 @@
       "beneficiaryId": "EMP-929401",
       "amount": 30000.0,
       "currency": "USD",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SWIFT_MX",
       "bankAck": ""
     },
@@ -188,10 +204,10 @@
       "beneficiaryId": "EMP-940133",
       "amount": 801500.0,
       "currency": "ZAR",
-      "status": "PENDING_DISPATCH",
+      "status": "REJECTED",
       "rail": "SAMOS_RTGS",
       "bankAck": ""
     }
   ],
-  "evidencePack": "/workspace/evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260618180947-4DAF816D"
+  "evidencePack": "/workspace/evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260618193428-51980862"
 }
