@@ -1,11 +1,11 @@
-"""Operational evidence pack endpoints ó live generators, no REGISTERED stubs."""
+"""Operational evidence pack endpoints ù live generators, no REGISTERED stubs."""
 
 from __future__ import annotations
 
 import uuid
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Body, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from korenet_infrastructure.services.evidence_pack_service import (
