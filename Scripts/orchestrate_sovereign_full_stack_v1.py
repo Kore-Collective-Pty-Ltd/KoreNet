@@ -20,7 +20,7 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -584,6 +584,24 @@ def phase_godmode_orchestrator() -> Dict[str, Any]:
     return {"phase": "godmode_autonomous_orchestrator", **_run_script(script, timeout=3600)}
 
 
+PhaseStep = Tuple[str, Callable[[], Dict[str, Any]]]
+
+
+def _execute_phase_steps(steps: List[PhaseStep]) -> List[Dict[str, Any]]:
+    """Run orchestration phases with stable names (never ``<lambda>`` in evidence)."""
+    phases: List[Dict[str, Any]] = []
+    for phase_name, run in steps:
+        try:
+            result = run()
+            if not isinstance(result, dict):
+                result = {"status": "OK", "payload": result}
+            result.setdefault("phase", phase_name)
+            phases.append(result)
+        except Exception as exc:
+            phases.append({"phase": phase_name, "status": "FAILED", "error": str(exc)})
+    return phases
+
+
 def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> List[str]:
     blockers: List[str] = []
     for p in phases:
@@ -647,50 +665,50 @@ def run_orchestration(
     evidence_dir = EVIDENCE_ROOT / correlation_id
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
-    phases: List[Dict[str, Any]] = []
-    phase_fns = [
-        lambda: phase_life(correlation_id),
-        lambda: phase_arming(evidence_dir),
-        lambda: phase_fleet_arm(),
+    phase_steps: List[PhaseStep] = [
+        ("life_ladder", lambda: phase_life(correlation_id)),
+        ("sentinel_gbcc_autonomy", lambda: phase_arming(evidence_dir)),
+        ("fleet_arm_full_autonomy", lambda: phase_fleet_arm()),
     ]
     if not skip_mesh:
-        phase_fns.append(phase_mesh)
-    phase_fns.extend(
-        [
-            lambda: phase_rails_uetr_uv(evidence_dir),
-        ]
-    )
+        phase_steps.append(("complete_mesh", phase_mesh))
+    phase_steps.append(("rails_uetr_uv", lambda: phase_rails_uetr_uv(evidence_dir)))
     if not skip_topology:
-        phase_fns.append(lambda: phase_topology_unify(correlation_id, skip_deploy=skip_deploy))
-    phase_fns.extend(
+        phase_steps.append(
+            ("topology_unify_vault_account", lambda: phase_topology_unify(correlation_id, skip_deploy=skip_deploy))
+        )
+    phase_steps.extend(
         [
-            lambda: phase_settlement_stack(api_base, correlation_id),
-            lambda: phase_fleet_api(api_base, correlation_id),
+            ("atomic_eternal_fastpass", lambda: phase_settlement_stack(api_base, correlation_id)),
+            ("fleet_api_autonomy", lambda: phase_fleet_api(api_base, correlation_id)),
         ]
     )
     if full_golive:
-        phase_fns.append(lambda: phase_settlement_retry(api_base, correlation_id))
+        phase_steps.append(("settlement_retry_lift", lambda: phase_settlement_retry(api_base, correlation_id)))
         if not skip_heavy:
-            phase_fns.extend([phase_lift_force, phase_vault_sync])
-        phase_fns.extend(
+            phase_steps.extend(
+                [
+                    ("lift_force_runbook", phase_lift_force),
+                    ("global_vault_sync_pairing", phase_vault_sync),
+                ]
+            )
+        phase_steps.extend(
             [
-                lambda: phase_production_activation(evidence_dir),
-                lambda: phase_session_orchestrators(evidence_dir),
-                lambda: phase_global_product_activation(
-                    correlation_id, skip_deploy=skip_deploy, parallel_workers=parallel_workers
+                ("production_activation_launcher", lambda: phase_production_activation(evidence_dir)),
+                ("session_orchestrator_hub", lambda: phase_session_orchestrators(evidence_dir)),
+                (
+                    "global_product_activation",
+                    lambda: phase_global_product_activation(
+                        correlation_id, skip_deploy=skip_deploy, parallel_workers=parallel_workers
+                    ),
                 ),
-                lambda: phase_customer_visible_go_live(correlation_id, execute=True),
+                ("customer_visible_go_live", lambda: phase_customer_visible_go_live(correlation_id, execute=True)),
             ]
         )
         if include_godmode and not skip_heavy:
-            phase_fns.append(phase_godmode_orchestrator)
+            phase_steps.append(("godmode_autonomous_orchestrator", phase_godmode_orchestrator))
 
-    for fn in phase_fns:
-        try:
-            phases.append(fn())
-        except Exception as exc:
-            name = getattr(fn, "__name__", "phase")
-            phases.append({"phase": name, "status": "FAILED", "error": str(exc)})
+    phases = _execute_phase_steps(phase_steps)
 
     blockers = _evaluate_blockers(phases, full_golive=full_golive)
 
