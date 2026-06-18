@@ -72,6 +72,11 @@ phases:
     script: Scripts/probe_emergency_payroll_new_employees_v1.py
     required: true
 
+  - id: NEW_EMPLOYEE_DOCUMENT_PACKS
+    fleetPhase: CUSTOMER_FRONTLINE
+    script: Scripts/execute_new_employee_payroll_document_packs_v1.py
+    required: true
+
   - id: EMERGENCY_PAYROLL_NEW_EMPLOYEES
     fleetPhase: BATCH_SETTLEMENT
     script: Scripts/execute_emergency_payroll_sovereign_orchestration.py

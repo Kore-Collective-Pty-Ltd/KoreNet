@@ -207,6 +207,11 @@ def run_e2e_production_orchestrator(
             correlation_id,
             ["--prior-runbook", prior_payroll],
         ),
+        "NEW_EMPLOYEE_DOCUMENT_PACKS": lambda: _run_script(
+            REPO / "Scripts/execute_new_employee_payroll_document_packs_v1.py",
+            correlation_id,
+            [],
+        ),
         "EMERGENCY_PAYROLL_NEW_EMPLOYEES": lambda: _run_script(
             REPO / "Scripts/execute_emergency_payroll_sovereign_orchestration.py",
             correlation_id,
