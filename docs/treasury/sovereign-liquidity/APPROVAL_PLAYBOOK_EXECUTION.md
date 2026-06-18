@@ -3,7 +3,7 @@
 **Document:** `APPROVAL_PLAYBOOK.md`
 **Execution class:** Production deploy runbook refresh (`sovereign-liquidity-production-deploy-v1`)
 **Correlation ID:** `e19d8754-dba6-4388-b485-7bc52e6374e0`
-**Refreshed at:** 2026-06-17T16:17:05Z (UTC)
+**Refreshed at:** 2026-06-18T10:34:22Z (UTC)
 **Overall scaffold result:** **PASS**
 **SPENDABLE state:** **true**
 
