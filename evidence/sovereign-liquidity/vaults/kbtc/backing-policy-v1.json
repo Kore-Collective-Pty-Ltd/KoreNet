@@ -2,7 +2,7 @@
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -22,6 +22,6 @@
   "policyRatio": 1.0,
   "kbtcSupply": 1000000.0,
   "btcReserve": 1000000.0,
-  "lickSignatureHex": "de249ec7305f9e62bf76705b20e153358ab730beb31ab2dc994265afa4c7e6c1",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/vaults-kbtc-backing-policy-v1-9385c0d9676c.json"
+  "lickSignatureHex": "6ef7308d410c422790915c7d475ef2550d00710ba3d44f91da97e527c414822a",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/vaults-kbtc-backing-policy-v1-701f33b708bb.json"
 }
