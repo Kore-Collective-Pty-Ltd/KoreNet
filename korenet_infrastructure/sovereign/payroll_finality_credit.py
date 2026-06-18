@@ -46,6 +46,15 @@ BANK_PROFILES: Dict[str, Dict[str, str]] = {
         "branchCode": "021100361",
         "accountStatus": "FULLY_ACTIVATED",
     },
+    "CITIBANK_USD": {
+        "bankId": "CITIBANK_USD",
+        "name": "Citibank, N.A.",
+        "legal": "Citibank, N.A.",
+        "swift": "CITIUS33",
+        "regulator": "OCC / Federal Reserve",
+        "branchCode": "021000089",
+        "accountStatus": "FULLY_ACTIVATED",
+    },
 }
 
 FINAL_CORE_STATUSES = frozenset({"POSTED", "SETTLED"})
@@ -96,6 +105,9 @@ def resolve_bank_profile(
     if ccy == "USD" or ctry in ("US", "USA"):
         if morgan_stanley_accounts_activated(env):
             return dict(BANK_PROFILES["MORGAN_STANLEY_USD"])
+        corr = str((env or os.environ).get("PAYROLL_USD_CORRESPONDENT") or "").lower()
+        if corr in ("citibank", "citi", "citius33"):
+            return dict(BANK_PROFILES["CITIBANK_USD"])
         return dict(BANK_PROFILES["CORRESPONDENT_USD"])
     if ccy == "ZAR" or ctry in ("ZA", "ZAF"):
         return dict(BANK_PROFILES["FNB_ZA"])
