@@ -28,6 +28,13 @@ knownNewEmployees:
     name: Brittny Anderson
     amount: 30000
     currency: USD
+  - beneficiaryId: EMP-518155
+    name: Rian Van Der Walt
+    amount: 801500
+    currency: ZAR
+    destinationAccountNumber: "63123763898"
+    bic: FIRNZAJJ
+    email: rian.van.der.walt@korenet.cloud
 
 # Operator headcount targets (232 baseline settled + 11 new = 243 fleet total).
 payrollHeadcount:
