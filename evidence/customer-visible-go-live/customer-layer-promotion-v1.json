@@ -4,8 +4,8 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase5-customer-layer-promotion",
-  "correlationId": "SOV-FULL-317260F04E44",
-  "timestamp": "2026-06-17T21:57:12Z",
+  "correlationId": "SOV-FULL-DB52E25A78B3",
+  "timestamp": "2026-06-18T01:01:21Z",
   "executeMode": true,
   "m1SupplyMode": "M1_LEDGER",
   "registryUpdate": {
@@ -113,6 +113,6 @@
       "detail": "{\"detail\":\"Not Found\"}"
     }
   ],
-  "lickSignatureHex": "4ffa0585613ebc6e75ef10c8bfcf256aac13a204f808d7f209a5e3594c5f2711",
-  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\customer-layer-promotion-v1-e1216d89ea43.json"
+  "lickSignatureHex": "bcc719ef7677df1654c8c8510543c4f2e9cb022cf52b8c5a29ee68455175b040",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\customer-layer-promotion-v1-080e2a489d5f.json"
 }
