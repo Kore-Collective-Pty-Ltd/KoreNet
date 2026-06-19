@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "94f48ae54ebbc98fda9215d0e0d636b1df1fd5070e18aec9069486d1f1a6783f",
-  "evidence": {
-    "handshaked_at": "2026-06-19T19:34:02.026430+00:00",
-    "node": "kors"
-  },
-  "lick_signature_hex": "d15944b6e9fdfc9766116d141b74c5e60f22168cbab485ec100282a45ad4263b"
-}

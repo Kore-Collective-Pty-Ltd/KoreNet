@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "b2aa5a721fb48379bbe4402d70d3025d70d9f349c8b60c472e6a3a79001da2aa",
-  "evidence": {
-    "activated_at": "2026-06-19T19:34:02.105919+00:00",
-    "region": "africa"
-  },
-  "lick_signature_hex": "c8424887a415847e2b36c6db6846160bb8b275fd5434e9560a8dc21a6ea56d74"
-}
