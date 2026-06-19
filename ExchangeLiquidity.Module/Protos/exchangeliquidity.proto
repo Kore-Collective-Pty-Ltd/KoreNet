@@ -7,7 +7,11 @@ package exchangeliquidity;
 service ExchangeLiquidityService {
   // Kraken Operations
   rpc GetKrakenBalance (GetKrakenBalanceRequest) returns (GetKrakenBalanceResponse);
+  rpc PlaceKrakenOrder (PlaceKrakenOrderRequest) returns (PlaceKrakenOrderResponse);
+  rpc GetKrakenOrderStatus (GetKrakenOrderStatusRequest) returns (GetKrakenOrderStatusResponse);
   rpc WithdrawFromKraken (WithdrawFromKrakenRequest) returns (WithdrawFromKrakenResponse);
+  rpc GetKrakenWithdrawalStatus (GetKrakenWithdrawalStatusRequest) returns (GetKrakenWithdrawalStatusResponse);
+  rpc GetKrakenWithdrawalMethods (GetKrakenWithdrawalMethodsRequest) returns (GetKrakenWithdrawalMethodsResponse);
   rpc GetKrakenLedger (GetKrakenLedgerRequest) returns (GetKrakenLedgerResponse);
 
   // Bybit Operations
