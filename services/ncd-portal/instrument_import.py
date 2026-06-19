@@ -1,4 +1,4 @@
-"""Shared ISIN registry ? NCD portal instrument import helpers."""
+"""Shared ISIN registry -> NCD portal instrument import helpers."""
 
 from __future__ import annotations
 
@@ -35,6 +35,174 @@ def resolve_import_ncd_id(
     return fallback, canonical
 
 
+def isin_record_importable(isin: str, rec: dict) -> bool:
+    """Allow Euroclear-anchored rows even when internal Luhn disagrees."""
+    isin_clean = (isin or "").upper().strip()
+    if not isin_clean or rec.get("status") == "INVALID":
+        return False
+    if validate_isin_format(isin_clean):
+        return True
+    if rec.get("externally_provided"):
+        return True
+    validation = rec.get("validation") or {}
+    if validation.get("externally_validated"):
+        return True
+    ec = rec.get("euroclear_certification") or {}
+    euro_isin = (ec.get("euroclear_isin") or "").upper().strip()
+    if ec.get("euroclear_eligible") and euro_isin == isin_clean:
+        return True
+    return False
+
+
+def depository_fields_from_isin_record(rec: dict) -> Dict[str, Any]:
+    """Extract aligned Euroclear, Clearstream, Bloomberg, and custodian fields."""
+    additional = rec.get("additional_data") or {}
+    si = rec.get("searchable_identifiers") or {}
+    ec = rec.get("euroclear_certification") or {}
+    custodian = rec.get("custodian") or {}
+
+    euro_sec = (
+        ec.get("euroclear_security_number")
+        or ec.get("euroclear_common_code")
+        or si.get("euroclear")
+        or si.get("common_code")
+        or ""
+    )
+    clr_sec = (
+        ec.get("clearstream_security_number")
+        or si.get("clearstream")
+        or euro_sec
+    )
+    bloomberg = si.get("bloomberg") or additional.get("bloomberg") or ""
+    listing = (
+        si.get("listing")
+        or additional.get("listing")
+        or ec.get("euroclear_csd")
+        or "Euroclear Bank SA/NV / Clearstream Banking S.A."
+    )
+    depository_code = si.get("depository_code") or additional.get("depository_code") or "CEDELULLXXX"
+
+    include_euroclear = bool(
+        additional.get("include_euroclear")
+        or ec.get("euroclear_eligible")
+        or euro_sec
+    )
+    include_clearstream = bool(
+        additional.get("include_clearstream")
+        or (ec.get("clearstream_status") or "").upper() == "ELIGIBLE"
+        or clr_sec
+    )
+    include_bloomberg = bool(additional.get("include_bloomberg") or bloomberg)
+
+    pof_euroclear = (
+        additional.get("pof_euroclear_ref")
+        or additional.get("euroclear_ref")
+        or str(euro_sec)
+    ).strip()
+    pof_clearstream = (
+        additional.get("pof_clearstream_ref")
+        or additional.get("clearstream_ref")
+        or str(clr_sec)
+    ).strip()
+
+    fields: Dict[str, Any] = {
+        "include_euroclear": include_euroclear,
+        "include_clearstream": include_clearstream,
+        "include_bloomberg": include_bloomberg,
+        "include_binance": bool(additional.get("include_binance")),
+        "register_okx": bool(additional.get("register_okx")),
+        "pof_euroclear_ref": pof_euroclear,
+        "pof_clearstream_ref": pof_clearstream,
+        "bloomberg_ticker": bloomberg,
+        "depository_code": depository_code,
+        "depository_listing": listing,
+        "euroclear_depository_bic": "MABORBEAXXX",
+        "clearstream_depository_bic": depository_code or "CEDELULLXXX",
+    }
+    if ec:
+        fields["euroclear_certification"] = ec
+    if custodian:
+        fields["custodian_name"] = (
+            custodian.get("custodian_name") or custodian.get("custodian_legal_name") or ""
+        )
+        fields["custodian_swift"] = (
+            custodian.get("custodian_swift") or custodian.get("custodian_bic") or ""
+        )
+        fields["pof_custody_ref"] = custodian.get("custodian_account_ref") or ""
+    if rec.get("externally_provided"):
+        fields["externally_provided"] = True
+    validation = rec.get("validation") or {}
+    if validation.get("externally_validated"):
+        fields["validation"] = validation
+    return fields
+
+
+def enrich_instrument_from_isin_record(
+    inst: dict,
+    rec: dict,
+    *,
+    isin_key: str = "",
+) -> bool:
+    """Merge depository/custodian/Bloomberg/Euroclear fields into an existing row."""
+    isin_clean = (isin_key or rec.get("isin") or "").upper().strip()
+    if not isin_clean:
+        return False
+
+    changed = False
+    dep = depository_fields_from_isin_record(rec)
+    registry_isin = (rec.get("isin") or isin_clean).upper().strip()
+    superseded = (inst.get("superseded_invalid_isin") or "").upper().strip()
+    current = (inst.get("isin") or "").upper().strip()
+
+    if registry_isin and (
+        superseded == registry_isin
+        or (
+            current != registry_isin
+            and dep.get("include_euroclear")
+            and dep.get("pof_euroclear_ref")
+        )
+    ):
+        if current != registry_isin:
+            inst["isin"] = registry_isin
+            inst.pop("isin_invalid_reason", None)
+            changed = True
+
+    for key, value in dep.items():
+        if key == "validation":
+            if isinstance(value, dict) and not inst.get("validation"):
+                inst["validation"] = value
+                changed = True
+            continue
+        if key.startswith("include_") or key == "register_okx":
+            if value and not inst.get(key):
+                inst[key] = value
+                changed = True
+            continue
+        if value and not inst.get(key):
+            inst[key] = value
+            changed = True
+    return changed
+
+
+def _index_instruments(
+    instruments: list,
+) -> Tuple[Dict[str, dict], Dict[str, dict], Dict[str, dict]]:
+    by_isin: Dict[str, dict] = {}
+    by_ncd: Dict[str, dict] = {}
+    by_superseded: Dict[str, dict] = {}
+    for inst in instruments:
+        isin = (inst.get("isin") or "").upper().strip()
+        if isin:
+            by_isin[isin] = inst
+        ncd_id = (inst.get("ncd_id") or "").strip()
+        if ncd_id:
+            by_ncd[ncd_id] = inst
+        superseded = (inst.get("superseded_invalid_isin") or "").upper().strip()
+        if superseded:
+            by_superseded[superseded] = inst
+    return by_isin, by_ncd, by_superseded
+
+
 def instrument_manifest_from_isin_record(
     isin: str,
     rec: dict,
@@ -48,13 +216,12 @@ def instrument_manifest_from_isin_record(
     isin_clean = (isin or "").upper().strip()
     if not isin_clean or isin_clean in known_isins:
         return None
-    if rec.get("status") == "INVALID":
-        return None
-    if not validate_isin_format(isin_clean):
+    if not isin_record_importable(isin_clean, rec):
         return None
 
     additional = rec.get("additional_data") or {}
     si = rec.get("searchable_identifiers") or {}
+    dep = depository_fields_from_isin_record(rec)
     ncd_id, linked_ncd_id = resolve_import_ncd_id(isin_clean, rec, known_ncd_ids)
 
     maturity_raw = rec.get("maturity_date") or additional.get("maturity_date") or ""
@@ -66,7 +233,7 @@ def instrument_manifest_from_isin_record(
         amount_str = "0"
 
     coupon = additional.get("interest_rate") or additional.get("coupon_rate") or ""
-    period = additional.get("term_years") or additional.get("period_years") or ""
+    period = rec.get("term_years") or additional.get("term_years") or additional.get("period_years") or ""
 
     manifest: Dict[str, Any] = {
         "ncd_id": ncd_id,
@@ -91,7 +258,7 @@ def instrument_manifest_from_isin_record(
         "beneficiary_routing_code": additional.get("beneficiary_routing_code") or "",
         "globally_searchable": True,
         "pack_created_at": time.time(),
-        "status": "ACTIVE" if rec.get("status") != "REGISTERED" else "ACTIVE",
+        "status": "CERTIFIED" if rec.get("status") == "CERTIFIED" else "ACTIVE",
         "verification_url": f"{portal_base_url}/registry/{ncd_id}",
         "smart_contract_status": "ACTIVE_ESCROW",
         "documents": [],
@@ -101,12 +268,9 @@ def instrument_manifest_from_isin_record(
         "isin_org_url": additional.get("isin_org_url")
         or f"https://www.isin.org/en/isin/{isin_clean}",
         "instrument_kore_id": additional.get("instrument_kore_id") or "",
-        "include_euroclear": bool(additional.get("include_euroclear")),
-        "include_clearstream": bool(additional.get("include_clearstream")),
-        "include_bloomberg": bool(additional.get("include_bloomberg")),
-        "include_binance": bool(additional.get("include_binance")),
-        "register_okx": bool(additional.get("register_okx")),
     }
+    manifest.update(dep)
+
     if linked_ncd_id and linked_ncd_id != ncd_id:
         manifest["linked_ncd_id"] = linked_ncd_id
         manifest["isin_registration_id"] = rec.get("registration_id") or ""
@@ -162,24 +326,35 @@ def merge_isin_registry_into_instruments(
     portal_base_url: str = "https://ncd.korenet.cloud",
     apply_exchange_flags_fn=None,
 ) -> Tuple[list, dict]:
-    """Append missing valid ISIN registry rows to an instrument list."""
-    known_isins = {(i.get("isin") or "").upper() for i in instruments if i.get("isin")}
-    known_ncd_ids = {(i.get("ncd_id") or "") for i in instruments if i.get("ncd_id")}
+    """Append missing ISIN rows and enrich existing rows with depository metadata."""
+    by_isin, by_ncd, by_superseded = _index_instruments(instruments)
+    known_isins = set(by_isin.keys())
+    known_ncd_ids = set(by_ncd.keys())
     added = 0
+    enriched = 0
     skipped_invalid = 0
     skipped_present = 0
 
     for isin, rec in (isin_records or {}).items():
-        if (isin or "").upper() in known_isins:
+        isin_clean = (isin or "").upper().strip()
+        if not isin_clean:
+            continue
+
+        target = (
+            by_isin.get(isin_clean)
+            or by_superseded.get(isin_clean)
+            or by_ncd.get((rec.get("ncd_id") or "").strip())
+        )
+        if target is not None:
             skipped_present += 1
+            if enrich_instrument_from_isin_record(target, rec, isin_key=isin_clean):
+                enriched += 1
             continue
-        if rec.get("status") == "INVALID":
+
+        if not isin_record_importable(isin_clean, rec):
             skipped_invalid += 1
             continue
-        err = isin_validation_error(isin)
-        if err:
-            skipped_invalid += 1
-            continue
+
         manifest = instrument_manifest_from_isin_record(
             isin,
             rec,
@@ -191,9 +366,16 @@ def merge_isin_registry_into_instruments(
         if manifest:
             instruments.append(manifest)
             added += 1
+            isin_key = (manifest.get("isin") or "").upper().strip()
+            if isin_key:
+                by_isin[isin_key] = manifest
+            ncd_key = (manifest.get("ncd_id") or "").strip()
+            if ncd_key:
+                by_ncd[ncd_key] = manifest
 
     return instruments, {
         "added": added,
+        "enriched": enriched,
         "skipped_present": skipped_present,
         "skipped_invalid": skipped_invalid,
         "total": len(instruments),
