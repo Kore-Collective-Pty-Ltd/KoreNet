@@ -1,0 +1,40 @@
+# Deutsche Bank AG (DEUTDEFF) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin
+version: "1.0.0"
+pairingId: PAIR-DEUTDEFF
+parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_DEUTSCHE_BANK
+corridorId: DEUTDEFF_CORRIDOR
+swiftBic: DEUTDEFF
+
+vaults:
+  - vault_id: CITIUS33_USD_CORRIDOR
+    currency: USD
+    role: sovereign_hub
+    state: ACTIVE
+    swift_bic: CITIUS33
+    account_ref: "10958274"
+
+  - vault_id: DEUTDEFF_CORRIDOR
+    currency: EUR
+    role: settlement_corridor
+    state: ACTIVE
+    swift_bic: DEUTDEFF
+    bank_name: Deutsche Bank AG
+    account_ref: "1002050012345678"
+    treasury_account_id: SOV-DEUTDEFF-1002050012345678
+    liquidity_pool_id: POOL-DEUTDEFF
+    overdraft_limit: 75000000
+    edge_node_id: edge-deutsche-bank-westeurope
+    rails:
+      - SWIFT
+      - TARGET2
+
+hubToCorridor:
+  pairing_id: PAIR-DEUTDEFF
+  from_vault_id: CITIUS33_USD_CORRIDOR
+  to_vault_id: DEUTDEFF_CORRIDOR
+  direction: HUB_TO_CORRIDOR
+  settlement_mode: T+0
+  sender_bic: CITIUS33
+  receiver_bic: DEUTDEFF

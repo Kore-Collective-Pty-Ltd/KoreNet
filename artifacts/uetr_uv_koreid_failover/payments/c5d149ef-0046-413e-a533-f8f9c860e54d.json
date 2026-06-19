@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:04.378439+00:00",
+  "uetr": "c5d149ef-0046-413e-a533-f8f9c860e54d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-653293",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 53450.0,
+  "currency": "USD",
+  "beneficiaryName": "Jeffrey Pey",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

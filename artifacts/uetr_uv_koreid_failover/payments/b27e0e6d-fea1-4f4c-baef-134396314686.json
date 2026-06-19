@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:46.372529+00:00",
+  "uetr": "b27e0e6d-fea1-4f4c-baef-134396314686",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-790746",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 86501.0,
+  "currency": "USD",
+  "beneficiaryName": "Max Dino Salazar",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

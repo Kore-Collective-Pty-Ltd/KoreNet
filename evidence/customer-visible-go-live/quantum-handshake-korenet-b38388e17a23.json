@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "b38388e17a231c29d2d4f2c6dbb9ade3039ebd04856d304c73ba54f91cc86d5a",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.068844+00:00",
+    "node": "korenet"
+  },
+  "lick_signature_hex": "4837958b6311b10fe5ad36644a29abf3c016a3b3e3f545c842c3de022594928e"
+}

@@ -4,44 +4,12 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase0-pnr",
-  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:05Z",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "timestamp": "2026-06-19T19:32:51Z",
   "pnr": {
-    "allowed": true,
-    "reachable": true,
-    "state": 1,
-    "killSwitchArmed": false,
-    "rawStatus": {
-      "state": 1,
-      "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
-      "armedBy": "Bryan Maiden",
-      "killSwitchArmed": false,
-      "killSwitchArmedAtUtc": null,
-      "authoritativeTopics": [
-        "pnr.ingested",
-        "pnr.classified",
-        "pnr.ticket.created",
-        "pnr.acknowledged",
-        "pnr.assigned",
-        "pnr.approval.requested",
-        "pnr.approval.approved",
-        "pnr.approval.rejected",
-        "pnr.executed",
-        "pnr.verified",
-        "pnr.audit.complete",
-        "pnr.sla.warning",
-        "pnr.sla.breached",
-        "pnr.policy.violation",
-        "pnr.go_live.armed",
-        "pnr.go_live.revoked",
-        "pnr.kill.armed",
-        "pnr.kill.revoked",
-        "pnr.day1.attested",
-        "pnr.ready",
-        "pnr.not.ready"
-      ]
-    }
+    "skipped": true,
+    "allowed": true
   },
-  "lickSignatureHex": "677ac78d294f5d3038f3a1d3d6b173ae911b7b6f93158353ed6833ced8bc84bc",
-  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/pnr-preflight-v1-557b0974bbe9.json"
+  "lickSignatureHex": "b484f994174f11db35e1f69d74dfbf82b01a870b1822050184235d761246b1f4",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\pnr-preflight-v1-fd331ac1b88e.json"
 }

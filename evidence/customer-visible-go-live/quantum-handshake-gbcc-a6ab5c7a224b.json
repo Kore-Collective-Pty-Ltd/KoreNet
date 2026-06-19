@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "a6ab5c7a224bb2b3bf07e6449881e8f98307e45bc8bdd26abe671954a2ab1626",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.016187+00:00",
+    "node": "gbcc"
+  },
+  "lick_signature_hex": "90a11cac58ef55c187a9f2f53b695a233cc75788fe45fbef95694550421f3640"
+}

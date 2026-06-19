@@ -1,0 +1,11 @@
+{
+  "canonical_sha256": "bcc46911523d6bfae69a422252aed21dce0cceebff7715beddc1f6880c347304",
+  "evidence": {
+    "ack_reference": "MT199-ACK-A2825A685F71",
+    "acknowledged_by": "ENV",
+    "channel": "standard-bank-zar",
+    "detail": "corridor ACK from PAYROLL_CORRIDOR_BANK_ACK",
+    "source": "ENV"
+  },
+  "lick_signature_hex": "4b738c6ed590a1cdc89cca133bb447d886b3329f4363db24f90a5e0e456b476f"
+}

@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "69ae376543bced3e7e579763c127c0da4d9b0ad5fa6f66aba5877cdf78365d13",
+  "evidence": {
+    "attested_at": "2026-06-19T19:34:02.154490+00:00",
+    "system": "treasury_vault"
+  },
+  "lick_signature_hex": "a859a363a3d31b4b9d603e3c97c1283e6b66d7fb41db4a0edd973bab0b2ab5a6"
+}

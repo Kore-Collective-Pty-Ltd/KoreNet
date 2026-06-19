@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:00.771980+00:00",
+  "uetr": "651aff0d-3e43-4b5c-8d43-2fde802774f3",
+  "koreId": "KORE-TXN-20022602/52B1-7542",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 20000.0,
+  "currency": "EUR",
+  "beneficiaryName": "Zaheer Sheik",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

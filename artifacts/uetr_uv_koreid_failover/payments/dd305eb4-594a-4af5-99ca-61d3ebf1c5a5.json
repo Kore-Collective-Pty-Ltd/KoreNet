@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:48.719547+00:00",
+  "uetr": "dd305eb4-594a-4af5-99ca-61d3ebf1c5a5",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-554665",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 49800.0,
+  "currency": "USD",
+  "beneficiaryName": "Rokiah Binte Ahamed",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

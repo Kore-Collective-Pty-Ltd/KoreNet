@@ -1,0 +1,183 @@
+{
+  "canonical_sha256": "a7f833bccc824844cd3294d9361e4e31383dd9fdf78ba6256c46a8406f4e9216",
+  "evidence": {
+    "iban_amd_batch_ref": "IBAN-AMD-BATCH-EPR-RB-20260619191750-7D9F2C71",
+    "parallel_batch_id": "PB-C8F91019E7",
+    "parallel_tier": "PARALLEL_250",
+    "pasa_batch_ref": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71",
+    "payments": [
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-159585",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-159585\",\"PaymentId\":\"PAYROLL-RTGS-EMP-159585\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"4f7a89ca-25b1-4f67-8eb6-df43fbd00555\",\"Uetr\":\"4f7a89ca-25b1-4f67-8eb6-df43fbd00555\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-159585\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-159585\",\"amount\":812235.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-159585\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9751469Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-159585\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9751469Z\\\"}\"}}",
+        "duration_ms": 418,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-159585",
+        "seal_hash": "ceef0f0271b509fcec3788bc31fdbed19354a7bed69e2db7fccc3e704ba21c3a",
+        "success": false,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-167835",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-167835\",\"PaymentId\":\"PAYROLL-RTGS-EMP-167835\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"ddd74705-b5f9-45f6-bb9c-ba367f53c4e7\",\"Uetr\":\"ddd74705-b5f9-45f6-bb9c-ba367f53c4e7\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-167835\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-167835\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-167835\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9814039Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-167835\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9814039Z\\\"}\"}}",
+        "duration_ms": 424,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-167835",
+        "seal_hash": "f3b599cf022cfdcb07590add27a6a706d759c0b896762f060c69d0bb93a5d22a",
+        "success": false,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-315487",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-315487\",\"PaymentId\":\"PAYROLL-RTGS-EMP-315487\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"b8d3aad7-76a4-4d4e-aa14-78fdf2e8e493\",\"Uetr\":\"b8d3aad7-76a4-4d4e-aa14-78fdf2e8e493\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-315487\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-315487\",\"amount\":802020.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-315487\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.974998Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-315487\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.974998Z\\\"}\"}}",
+        "duration_ms": 417,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-315487",
+        "seal_hash": "299ada4eb104ddcf4e7409a3813958d8fd30a07f2a28bb9e373a4674b0792aca",
+        "success": false,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-387890",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-387890\",\"PaymentId\":\"PAYROLL-RTGS-EMP-387890\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"970a0062-d237-4ead-a17b-dad6b60907b2\",\"Uetr\":\"970a0062-d237-4ead-a17b-dad6b60907b2\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-387890\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-387890\",\"amount\":803350.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-387890\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0483546Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-387890\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0483546Z\\\"}\"}}",
+        "duration_ms": 487,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-387890",
+        "seal_hash": "9e14112faa42ffee6c95489b284f3c2072c023b32b06de145f5e30b4bc16e8f4",
+        "success": false,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-451950",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-451950\",\"PaymentId\":\"PAYROLL-RTGS-EMP-451950\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"dbb9c19a-a62b-4288-95ea-4c5af7e6aaaa\",\"Uetr\":\"dbb9c19a-a62b-4288-95ea-4c5af7e6aaaa\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-451950\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-451950\",\"amount\":823240.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-451950\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8649891Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-451950\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8649891Z\\\"}\"}}",
+        "duration_ms": 315,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-451950",
+        "seal_hash": "8007ec4e21e2ea07f35c0f762cbf799986758df6512de918b604e51f77dcf21e",
+        "success": false,
+        "worker_id": 4
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-484554",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-484554\",\"PaymentId\":\"PAYROLL-RTGS-EMP-484554\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"f0079ecd-38ae-4d15-b8f0-7eee9c6aa267\",\"Uetr\":\"f0079ecd-38ae-4d15-b8f0-7eee9c6aa267\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-484554\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-484554\",\"amount\":802350.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-484554\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8667399Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-484554\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8667399Z\\\"}\"}}",
+        "duration_ms": 325,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-484554",
+        "seal_hash": "8626dd6bab0e87c80b46b685c12472824d6ab514b5991b8653f0ba4b26ec4068",
+        "success": false,
+        "worker_id": 5
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-515044",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-515044\",\"PaymentId\":\"PAYROLL-RTGS-EMP-515044\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"2f846177-5d11-443a-9c8f-3207db851b19\",\"Uetr\":\"2f846177-5d11-443a-9c8f-3207db851b19\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-515044\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-515044\",\"amount\":812200.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-515044\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9926425Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-515044\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9926425Z\\\"}\"}}",
+        "duration_ms": 435,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-515044",
+        "seal_hash": "5ca9bf049aae6c3ff0e5f111b589624b28fe1dc322203d074fba01edaede779e",
+        "success": false,
+        "worker_id": 6
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-518155",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-518155\",\"PaymentId\":\"PAYROLL-RTGS-EMP-518155\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"2018b2c6-0a26-4ead-962c-e580e098808f\",\"Uetr\":\"2018b2c6-0a26-4ead-962c-e580e098808f\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-518155\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-518155\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-518155\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9879112Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-518155\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9879112Z\\\"}\"}}",
+        "duration_ms": 425,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-518155",
+        "seal_hash": "ba8cfdbd6d610b552b5ce2bc29edad728e7c6498cbabda0f61a9880a2d7bed83",
+        "success": false,
+        "worker_id": 7
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-618936",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-618936\",\"PaymentId\":\"PAYROLL-RTGS-EMP-618936\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"2940a8bd-d77e-4e5d-8238-19699269fa29\",\"Uetr\":\"2940a8bd-d77e-4e5d-8238-19699269fa29\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-618936\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-618936\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-618936\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0566533Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-618936\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0566533Z\\\"}\"}}",
+        "duration_ms": 493,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-618936",
+        "seal_hash": "a643dd9008efad0a3c2a02e036fd73920f164b462a2afda4610ce7582bdc9b0c",
+        "success": false,
+        "worker_id": 8
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-826071",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-826071\",\"PaymentId\":\"PAYROLL-RTGS-EMP-826071\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"15a61f64-d3da-46f5-9e99-7f6594ca2581\",\"Uetr\":\"15a61f64-d3da-46f5-9e99-7f6594ca2581\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-826071\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-826071\",\"amount\":801240.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-826071\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0118351Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-826071\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:30.0118351Z\\\"}\"}}",
+        "duration_ms": 461,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-826071",
+        "seal_hash": "5d0f1b6b6f26dd431fc046e32bcec053a224fc1a9ccb7bd477e93d1bbb8822a3",
+        "success": false,
+        "worker_id": 9
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-923811",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-923811\",\"PaymentId\":\"PAYROLL-RTGS-EMP-923811\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"b98cb81c-592e-4698-bd7c-a803b0f7b858\",\"Uetr\":\"b98cb81c-592e-4698-bd7c-a803b0f7b858\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-923811\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-923811\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-923811\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8731134Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-923811\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.8731134Z\\\"}\"}}",
+        "duration_ms": 363,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-923811",
+        "seal_hash": "6f4f289793c93d900477ca2fa7ad3d7aa6f5aee75e3d6d913886ed10157a64b4",
+        "success": false,
+        "worker_id": 10
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-940133",
+        "detail": "{\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-940133\",\"PaymentId\":\"PAYROLL-RTGS-EMP-940133\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"8760501f-57c6-4003-8441-b50a64ae5a66\",\"Uetr\":\"8760501f-57c6-4003-8441-b50a64ae5a66\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-940133\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-940133\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-940133\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9506085Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"LIVE_RAIL_ROUTING_REQUIRED\\\",\\\"rail\\\":\\\"SAMOS_RTGS\\\",\\\"koreId\\\":\\\"PAYROLL-RTGS-EMP-940133\\\",\\\"timestamp\\\":\\\"2026-06-19T19:21:29.9506085Z\\\"}\"}}",
+        "duration_ms": 387,
+        "eft_reference": "PASA-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-940133",
+        "seal_hash": "7f766e8f383decdcb49dcb51e57438feec643f8e6976f0a5f96fc875aa39c22c",
+        "success": false,
+        "worker_id": 11
+      },
+      {
+        "bank_ack": "ACK-PACS008-0af5f503-0bf7-458e-9928-ee46b4cf32b0",
+        "beneficiary_id": "EMP-120067",
+        "detail": "API_OK",
+        "duration_ms": 33,
+        "eft_reference": "af69233a-1204-4362-917e-bf99a238640c",
+        "seal_hash": "3c7b9f227d5b1fefd3595ce1a04cf697d0a970cff3836400290c2ff7b5ab5435",
+        "success": true,
+        "worker_id": 0
+      },
+      {
+        "bank_ack": "ACK-PACS008-d7237f02-53d9-4c24-a104-f58cd9b8a64d",
+        "beneficiary_id": "EMP-409804",
+        "detail": "API_OK",
+        "duration_ms": 31,
+        "eft_reference": "4db7712d-c818-4c26-b11a-1496e34bed99",
+        "seal_hash": "fa921b4d69b9873050e15fbd67008b4a716823dd352c6240c2bdc219082ba41c",
+        "success": true,
+        "worker_id": 1
+      },
+      {
+        "bank_ack": "ACK-PACS008-b331716e-c08a-4b5b-8d76-3192eba607ac",
+        "beneficiary_id": "EMP-642619",
+        "detail": "API_OK",
+        "duration_ms": 27,
+        "eft_reference": "afe187f7-fb06-4efc-a853-c41d5ade3a81",
+        "seal_hash": "c1333a935508f71c006c23536cc0ac443efc3be2cce18cf2a1b8159a445bec7b",
+        "success": true,
+        "worker_id": 2
+      },
+      {
+        "bank_ack": "ACK-PACS008-a665e67a-0c42-4ede-baed-04f17b72fec1",
+        "beneficiary_id": "EMP-929401",
+        "detail": "API_OK",
+        "duration_ms": 33,
+        "eft_reference": "d0bc34a8-5cb7-41bb-844d-2a5896e3b2da",
+        "seal_hash": "e11b9273e0b50e11796c7ac7bfb947cad3f1126c8d3020b16e54fad757e680f1",
+        "success": true,
+        "worker_id": 3
+      },
+      {
+        "bank_ack": "",
+        "beneficiary_id": "EMP-669744",
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "duration_ms": 102,
+        "eft_reference": "IBAN-AMD-BATCH-EPR-RB-20260619191750-7D9F2C71-EMP-669744",
+        "seal_hash": "1ad4bd555da310d3a4e28c78d6964b267f2065ab913f99af68fe2c8392c7eecd",
+        "success": false,
+        "worker_id": 0
+      }
+    ],
+    "swift_mx_batch_ref": "SWIFT-MX-BATCH-EPR-RB-20260619191750-7D9F2C71"
+  },
+  "lick_signature_hex": "0becd2533969e3962a7ca83bc29a3eabc985298b7d7ee4a0d32d71f282c5843c"
+}
