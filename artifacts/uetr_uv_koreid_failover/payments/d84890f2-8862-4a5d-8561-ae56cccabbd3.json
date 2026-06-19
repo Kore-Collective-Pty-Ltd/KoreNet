@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:59.450132+00:00",
+  "uetr": "d84890f2-8862-4a5d-8561-ae56cccabbd3",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-863032",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 49800.0,
+  "currency": "USD",
+  "beneficiaryName": "Paul Reichman",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

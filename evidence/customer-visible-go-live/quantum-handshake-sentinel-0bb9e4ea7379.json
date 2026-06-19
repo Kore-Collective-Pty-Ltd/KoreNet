@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "0bb9e4ea73790ec66d2f84c95d92b14682f96141de99198dff5b5a4734cc9414",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.035100+00:00",
+    "node": "sentinel"
+  },
+  "lick_signature_hex": "cc47a17dfd532c3c155ae25387e0b0fc3b76b3c5da53aeb480e60283b5753f68"
+}

@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:15.620098+00:00",
+  "uetr": "d2c65a0d-c83d-4539-8f08-fa096cc91b17",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-673441",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 51450.0,
+  "currency": "EUR",
+  "beneficiaryName": "Monique Mulder",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

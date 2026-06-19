@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:59.895421+00:00",
+  "uetr": "90660f23-4b43-41ef-bdc5-03b2161c735b",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-600634",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 45116.0,
+  "currency": "CAD",
+  "beneficiaryName": "Phillip Vandal",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

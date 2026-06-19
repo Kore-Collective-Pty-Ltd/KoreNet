@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:20.249875+00:00",
+  "uetr": "d151e09f-b85a-4793-bca3-0f9b8094244e",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-366705",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 49850.0,
+  "currency": "USD",
+  "beneficiaryName": "Guy Vandal",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

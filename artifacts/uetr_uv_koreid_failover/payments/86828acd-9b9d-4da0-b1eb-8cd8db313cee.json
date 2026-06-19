@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:26.813591+00:00",
+  "uetr": "86828acd-9b9d-4da0-b1eb-8cd8db313cee",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-396062",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 79871.0,
+  "currency": "USD",
+  "beneficiaryName": "Silumko Bushula",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

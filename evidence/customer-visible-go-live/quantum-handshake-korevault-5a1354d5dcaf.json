@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "5a1354d5dcaf22da966762bdcf9b55cb1eb2d75e52d10ed80567ebdc3d3df80e",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.058202+00:00",
+    "node": "korevault"
+  },
+  "lick_signature_hex": "f7501156fe82855275c96b8ff7303c68451a27b967f2ba4c1a37b17bfb9959c6"
+}

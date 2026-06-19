@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:09.324002+00:00",
+  "uetr": "b51b9005-f156-486c-af0c-8fd193b17dab",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-308924",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 72103.0,
+  "currency": "EUR",
+  "beneficiaryName": "Christopher Smith",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

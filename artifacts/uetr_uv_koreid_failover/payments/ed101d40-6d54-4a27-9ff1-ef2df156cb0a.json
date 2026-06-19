@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:18.074034+00:00",
+  "uetr": "ed101d40-6d54-4a27-9ff1-ef2df156cb0a",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-355287",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 86500.0,
+  "currency": "USD",
+  "beneficiaryName": "Jonathan Adam",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

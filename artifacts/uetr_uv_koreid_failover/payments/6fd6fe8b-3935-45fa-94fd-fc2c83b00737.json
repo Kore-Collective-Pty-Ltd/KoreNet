@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:41.283207+00:00",
+  "uetr": "6fd6fe8b-3935-45fa-94fd-fc2c83b00737",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163536",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 50000.0,
+  "currency": "GBP",
+  "beneficiaryName": "Wafa Iqbal",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}
