@@ -8,6 +8,7 @@ metadata:
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -19,7 +20,7 @@ spec:
   tls:
   - hosts:
     - api.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: api.korenet.cloud
     http:

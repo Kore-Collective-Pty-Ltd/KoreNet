@@ -3,8 +3,10 @@
 name: Security Automation
 
 on:
-  push:
-    branches: [ main ]
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main ]
   schedule:
     - cron: '0 0 * * 0'
   workflow_dispatch:

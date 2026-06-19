@@ -1,5 +1,6 @@
 """TransactionReportingR324 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class TransactionReportingR324:
     """Transaction reporting for regulatory compliance"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, TransactionReportingR324Item] = {}
+        self._items = ScaffoldPersistedDict('payment_transaction_reporting_r324', TransactionReportingR324Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

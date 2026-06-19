@@ -7,6 +7,9 @@ RETRY_SLEEP="${3:-15}"
 
 HDR=(-H "X-KoreNet-Sovereign-Override: 1" -H "Content-Type: application/json")
 PROBE_PATHS=(
+  /health
+  /api/v1/health
+  /api/health
   /api/onboard/health
   /api/onboard/enhanced/health
   /api/open-banking/health
@@ -16,6 +19,10 @@ PROBE_PATHS=(
   /api/v1/sovereign/ecosystem/health
   /api/v1/vault-ecosystem/health
   /api/v1/sovereign/stack/health
+  /api/unified/health
+  /api/unified/readiness
+  /api/bpm/health
+  /api/v1/bpm/health
 )
 
 for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do

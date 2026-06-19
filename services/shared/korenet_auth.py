@@ -86,16 +86,22 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
     "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
+    "francis@korenet.cloud",
+    "sarah@korenet.cloud",
+    "lara@korenet.cloud",
+    "benjii@korenet.cloud",
+    "luke@korenet.cloud",
     "michael@korenet.cloud",
+    "kris@korenet.cloud",
+    "quyen@korenet.cloud",
+    "petrus@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "thabiso@korenet.cloud",
 }
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
@@ -532,6 +538,15 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", True)  # requires HTTPS
+    # Cross-subdomain single sign-on. When AUTH_SESSION_COOKIE_DOMAIN is set
+    # (e.g. ".korenet.cloud"), the session cookie is scoped to the parent
+    # domain so a session established on one portal is presented to every
+    # *.korenet.cloud portal. Combined with a shared AUTH_SESSION_SECRET /
+    # KORENET_SIGNING_KEY this yields seamless SSO across the fleet. Unset =
+    # host-only cookie (previous behaviour), so this is backward compatible.
+    cookie_domain = os.environ.get("AUTH_SESSION_COOKIE_DOMAIN", "").strip()
+    if cookie_domain:
+        app.config["SESSION_COOKIE_DOMAIN"] = cookie_domain
 
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:

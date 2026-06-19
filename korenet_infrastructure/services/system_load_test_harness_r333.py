@@ -1,5 +1,6 @@
 """LoadTestHarnessR333 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class LoadTestHarnessR333:
     """Load testing harness for payment systems"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, LoadTestHarnessR333Item] = {}
+        self._items = ScaffoldPersistedDict('system_load_test_harness_r333', LoadTestHarnessR333Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

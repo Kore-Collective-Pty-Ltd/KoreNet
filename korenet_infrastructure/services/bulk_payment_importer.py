@@ -3,6 +3,7 @@ Bulk Payment Importer - Round 12 Feature 1.
 CSV/JSON batch import with validation, preview, and execution.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import csv, io, json, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

@@ -7,22 +7,24 @@
 name: JPM Genesis CI/CD
 
 on:
-  push:
-    branches:
-      - main
-      - 'devin/**'
-    paths:
-      - 'KoreNet.JPM.Genesis.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
-      - 'Infrastructure/bicep/jpm-genesis.bicep'
-      - '.github/workflows/jpm-genesis-ci-cd.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'KoreNet.JPM.Genesis.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
-      - 'Infrastructure/bicep/jpm-genesis.bicep'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#      - 'devin/**'
+#    paths:
+#      - 'KoreNet.JPM.Genesis.Module/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+#      - 'Infrastructure/bicep/jpm-genesis.bicep'
+#      - '.github/workflows/jpm-genesis-ci-cd.yml'
+#  pull_request:
+#    branches:
+#      - main
+#    paths:
+#      - 'KoreNet.JPM.Genesis.Module/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+#      - 'Infrastructure/bicep/jpm-genesis.bicep'
   workflow_dispatch:
     inputs:
       deploy_to_aks:

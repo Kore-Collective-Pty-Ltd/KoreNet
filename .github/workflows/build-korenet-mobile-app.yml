@@ -1,14 +1,16 @@
 name: Build KoreNet Mobile App
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'KoreNetMobileApp/**'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'KoreNetMobileApp/**'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'KoreNetMobileApp/**'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'KoreNetMobileApp/**'
   workflow_dispatch:
 
 permissions:

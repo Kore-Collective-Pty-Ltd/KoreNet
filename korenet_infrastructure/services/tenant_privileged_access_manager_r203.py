@@ -1,5 +1,6 @@
 """TenantPrivilegedAccessManager - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantPrivilegedAccessManagerItem:
 class TenantPrivilegedAccessManager:
     """Manages privileged access with just-in-time elevation and audit"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantPrivilegedAccessManagerItem] = {}
+        self._items = ScaffoldPersistedDict('tenant_privileged_access_manager_r203', TenantPrivilegedAccessManagerItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantPrivilegedAccessManagerItem:

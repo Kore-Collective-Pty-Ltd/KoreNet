@@ -13,41 +13,48 @@ Features:
 - Integration with KoreNet Fabric and credential management
 """
 
-try:
-    from .stripe_diagnostic import (
-        StripeEnvironmentDiagnostic,
-        run_full_diagnostic_workflow,
-    )
-except ImportError:
-    from stripe_diagnostic import (
-        StripeEnvironmentDiagnostic,
-        run_full_diagnostic_workflow,
-    )
 
-try:
-    from .payment_processor_diagnostics import PaymentProcessorDiagnostics
-except ImportError:
-    from payment_processor_diagnostics import PaymentProcessorDiagnostics
+# Imports are fail-soft: an optional/absent dependency (e.g. the ``stripe`` SDK)
+# must not crash the whole diagnostics package. Symbols that cannot be imported
+# resolve to ``None`` and degrade gracefully at call sites.
+def _optional(relative: str, top: str, names):
+    import importlib
 
-try:
-    from .enterprise_orchestrator import EnterpriseOrchestrator, ExpertiseLevel
-except ImportError:
-    from enterprise_orchestrator import EnterpriseOrchestrator, ExpertiseLevel
+    for modpath in (f"{__name__}.{relative}", top):
+        try:
+            mod = importlib.import_module(modpath)
+            return tuple(getattr(mod, n, None) for n in names)
+        except Exception:  # noqa: BLE001
+            continue
+    return tuple(None for _ in names)
 
-try:
-    from .military_security import MilitarySecurityModule
-except ImportError:
-    from military_security import MilitarySecurityModule
 
-try:
-    from .military_orchestrator import MilitaryOrchestrator
-except ImportError:
-    from military_orchestrator import MilitaryOrchestrator
-
-try:
-    from .comprehensive_orchestrator import ComprehensiveOrchestrator
-except ImportError:
-    from comprehensive_orchestrator import ComprehensiveOrchestrator
+StripeEnvironmentDiagnostic, run_full_diagnostic_workflow = _optional(
+    "stripe_diagnostic",
+    "stripe_diagnostic",
+    ("StripeEnvironmentDiagnostic", "run_full_diagnostic_workflow"),
+)
+(PaymentProcessorDiagnostics,) = _optional(
+    "payment_processor_diagnostics",
+    "payment_processor_diagnostics",
+    ("PaymentProcessorDiagnostics",),
+)
+EnterpriseOrchestrator, ExpertiseLevel = _optional(
+    "enterprise_orchestrator",
+    "enterprise_orchestrator",
+    ("EnterpriseOrchestrator", "ExpertiseLevel"),
+)
+(MilitarySecurityModule,) = _optional(
+    "military_security", "military_security", ("MilitarySecurityModule",)
+)
+(MilitaryOrchestrator,) = _optional(
+    "military_orchestrator", "military_orchestrator", ("MilitaryOrchestrator",)
+)
+(ComprehensiveOrchestrator,) = _optional(
+    "comprehensive_orchestrator",
+    "comprehensive_orchestrator",
+    ("ComprehensiveOrchestrator",),
+)
 
 __version__ = "2.0.5"
 __all__ = [

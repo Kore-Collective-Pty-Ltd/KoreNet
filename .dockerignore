@@ -33,11 +33,20 @@ agent-transcripts
 !korenet_infrastructure/
 !korenet_infrastructure/**
 !korenet_mtls_config.py
+!scripts/pay_pack_v7_7_7_locked_template.py
+!tests/
+!tests/**
 _*.txt
 _*.json
 Complete_*
 welcome-packs
-services/shared
+# Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
+!services/shared/
+!services/shared/**
+!services/crm-portal/
+!services/crm-portal/**
+!services/ncd-portal/
+!services/ncd-portal/**
 korenet-cli*
 # Large binary/archive files
 *.zip

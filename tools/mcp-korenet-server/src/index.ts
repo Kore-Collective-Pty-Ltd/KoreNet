@@ -144,7 +144,7 @@ function createMcpServer(): McpServer {
       try {
         const params = new URLSearchParams({ window });
         if (corridor) params.set('corridor', corridor);
-        const data = await korenetGet<unknown>(`/settlement/totals?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/totals?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getSettlementTotals', { window, corridor });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -171,7 +171,7 @@ function createMcpServer(): McpServer {
       const correlationId = uuidv4();
       try {
         const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
-        const data = await korenetGet<unknown>(`/settlement/pending?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/pending?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getPendingSettlements', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -192,7 +192,7 @@ function createMcpServer(): McpServer {
     async ({ window }: { window: string }) => {
       const correlationId = uuidv4();
       try {
-        const data = await korenetGet<unknown>(`/reconciliation/summary?window=${encodeURIComponent(window)}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/reconciliation?window=${encodeURIComponent(window)}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getReconciliationSummary', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -216,7 +216,7 @@ function createMcpServer(): McpServer {
       try {
         const params = new URLSearchParams({ window });
         if (type) params.set('type', type);
-        const data = await korenetGet<unknown>(`/exceptions/summary?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/exceptions?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getExceptionSummary', { window, type });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -237,7 +237,7 @@ function createMcpServer(): McpServer {
     async ({ window }: { window: string }) => {
       const correlationId = uuidv4();
       try {
-        const data = await korenetGet<unknown>(`/sla/status?window=${encodeURIComponent(window)}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/sla?window=${encodeURIComponent(window)}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getSlaStatus', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {

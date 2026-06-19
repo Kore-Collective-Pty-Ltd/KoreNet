@@ -3,6 +3,7 @@ Payment Batch Scheduler - Round 14 Feature 7.
 Schedule batch payments for future execution with cron-like patterns.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

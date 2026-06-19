@@ -4,25 +4,27 @@
 name: Sentinel Force Clear CI/CD
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'Sentinel.ForceClear/**'
-      - 'Sentinel.ForceClear.Engine/**'
-      - 'Sentinel.ForceClear.Service/**'
-      - 'KoreNet.API/Handlers/Sentinel/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear/**'
-      - 'Infrastructure/bicep/sentinel-forceclear/**'
-      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'Sentinel.ForceClear/**'
-      - 'Sentinel.ForceClear.Engine/**'
-      - 'Sentinel.ForceClear.Service/**'
-      - 'KoreNet.API/Handlers/Sentinel/**'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'Sentinel.ForceClear/**'
+#      - 'Sentinel.ForceClear.Engine/**'
+#      - 'Sentinel.ForceClear.Service/**'
+#      - 'KoreNet.API/Handlers/Sentinel/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear/**'
+#      - 'Infrastructure/bicep/sentinel-forceclear/**'
+#      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
+#  pull_request:
+#    branches:
+#      - main
+#    paths:
+#      - 'Sentinel.ForceClear/**'
+#      - 'Sentinel.ForceClear.Engine/**'
+#      - 'Sentinel.ForceClear.Service/**'
+#      - 'KoreNet.API/Handlers/Sentinel/**'
   workflow_dispatch:
     inputs:
       deploy_infra:
