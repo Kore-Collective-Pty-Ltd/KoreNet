@@ -328,6 +328,44 @@ def _issue_credential(email: str, course: dict, score: int) -> dict:
 # --------------------------------------------------------------------------- #
 # Health (bypassed by auth middleware)                                        #
 # --------------------------------------------------------------------------- #
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra federation health (Academy mesh)."""
+    import sys as _sys
+
+    _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
+    if _shared not in _sys.path:
+        _sys.path.insert(0, _shared)
+    from portal_integration_mesh import build_integration_status  # noqa: E402
+    from flask import request as _req
+
+    no_recurse = _req.args.get("no_recurse") == "1"
+    extra = {}
+    try:
+        from integrations.onekore import onekore_status
+        from integrations.korehq import korehq_status
+        from integrations.passport import passport_status
+        from integrations.quest import quest_status
+        from integrations.symbolic import symbolic_status
+
+        extra["integrations"] = {
+            "onekore": onekore_status(),
+            "korehq": korehq_status(),
+            "passport": passport_status(),
+            "quest": quest_status(),
+            "symbolic": symbolic_status(),
+        }
+    except Exception:
+        extra["integrations"] = {"status": "adapters_unavailable"}
+    return build_integration_status(
+        "academy",
+        service_name="KoreAcademy · academy.korenet.cloud",
+        public_url=os.environ.get("ACADEMY_PORTAL_PUBLIC_URL", "https://academy.korenet.cloud"),
+        no_recurse=no_recurse,
+        extra_peers=extra,
+    )
+
+
 @app.route("/health")
 @app.route("/health/live")
 def health_live():
