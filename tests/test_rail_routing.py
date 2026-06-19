@@ -21,7 +21,18 @@ def _rail(**kw):
     return select_rail(**kw).primary
 
 
-def test_za_domestic_under_5m_is_rtc():
+def test_za_domestic_under_3000_is_payshap():
+    assert (
+        _rail(source_country="ZA", dest_country="ZA", amount=Decimal("2999"))
+        == BankingRailType.PAYSHAP
+    )
+
+
+def test_za_domestic_3000_to_5m_is_rtc():
+    assert (
+        _rail(source_country="ZA", dest_country="ZA", amount=Decimal("3000"))
+        == BankingRailType.RTC
+    )
     assert (
         _rail(source_country="ZA", dest_country="ZA", amount=Decimal("4999999"))
         == BankingRailType.RTC
@@ -34,7 +45,7 @@ def test_za_domestic_5m_or_over_is_samos_rtgs():
         == BankingRailType.SAMOS_RTGS
     )
     assert (
-        _rail(source_country="ZA", dest_country="ZA", amount=100, urgency="urgent")
+        _rail(source_country="ZA", dest_country="ZA", amount=10000, urgency="urgent")
         == BankingRailType.SAMOS_RTGS
     )
 
@@ -115,6 +126,6 @@ def test_invalid_inputs_fail_closed():
 
 
 def test_route_to_dict_has_rationale():
-    route = select_rail(source_country="ZA", dest_country="ZA", amount=1000)
+    route = select_rail(source_country="ZA", dest_country="ZA", amount=5000)
     d = route.to_dict()
     assert d["primary"] == "RTC" and d["scope"] == "domestic" and d["rationale"]
