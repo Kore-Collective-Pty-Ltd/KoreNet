@@ -53,6 +53,26 @@ def _coerce_bool(value, default: bool = True) -> bool:
     return bool(value)
 
 
+def is_depository_anchored_isin(instrument: dict) -> bool:
+    """Preserve Euroclear/Clearstream-registered ISINs even when internal Luhn disagrees."""
+    if _coerce_bool(instrument.get("externally_provided"), False):
+        return True
+    validation = instrument.get("validation") or {}
+    if validation.get("externally_validated"):
+        return True
+    ec = instrument.get("euroclear_certification") or {}
+    if ec.get("euroclear_eligible"):
+        return True
+    if _coerce_bool(instrument.get("include_euroclear"), False) and (
+        instrument.get("pof_euroclear_ref") or ec.get("euroclear_security_number")
+    ):
+        return True
+    superseded = (instrument.get("superseded_invalid_isin") or "").strip()
+    if superseded and _coerce_bool(instrument.get("include_euroclear"), False):
+        return True
+    return False
+
+
 def apply_exchange_flags(instrument: dict) -> dict:
     """Enable all depository/exchange registrations and fix 5-year maturity."""
     updated = dict(instrument)
@@ -144,16 +164,26 @@ def refresh_instrument_sovereign_stack(
 
     from identifier_registry import isin_validation_error, validate_isin_format
 
-    if inst.get("isin") and not validate_isin_format(inst["isin"]):
-        inst["superseded_invalid_isin"] = inst["isin"]
-        inst["isin"] = ""
-        inst["identifiers_locked"] = False
-        inst["isin_immutable"] = False
-        invalid_reason = isin_validation_error(inst["superseded_invalid_isin"])
-        if invalid_reason:
-            inst["isin_invalid_reason"] = invalid_reason
+    superseded = (inst.get("superseded_invalid_isin") or "").strip().upper()
+    if superseded and is_depository_anchored_isin(inst):
+        inst["isin"] = superseded
+        inst.pop("isin_invalid_reason", None)
 
-    if resolve_identifiers:
+    if inst.get("isin") and not validate_isin_format(inst["isin"]):
+        if is_depository_anchored_isin(inst):
+            pass
+        else:
+            inst["superseded_invalid_isin"] = inst["isin"]
+            inst["isin"] = ""
+            inst["identifiers_locked"] = False
+            inst["isin_immutable"] = False
+            invalid_reason = isin_validation_error(inst["superseded_invalid_isin"])
+            if invalid_reason:
+                inst["isin_invalid_reason"] = invalid_reason
+
+    if resolve_identifiers and not (
+        is_depository_anchored_isin(inst) and (inst.get("isin") or "").strip()
+    ):
         country = (inst.get("bank_jurisdiction") or "FR")[:2].upper() or "FR"
         if country in {"SP", "XX", "ZZ"} or not country.isalpha():
             country = "FR"
@@ -179,6 +209,9 @@ def refresh_instrument_sovereign_stack(
                 "identifier_resolution_trace": resolved.get("resolution_trace", []),
             }
         )
+    elif is_depository_anchored_isin(inst) and (inst.get("isin") or "").strip():
+        inst["identifiers_locked"] = True
+        inst["isin_immutable"] = True
 
     populate_anna_fields(inst, portal_base_url=portal_base_url)
     if inst.get("isin"):

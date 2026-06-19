@@ -2565,13 +2565,14 @@ def _import_from_isin_registry_file() -> dict:
             apply_exchange_flags_fn=apply_exchange_flags,
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
-        if merge_stats.get("added") or repair_stats.get("fixed"):
+        if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
             _save_registry(existing)
 
     return {
         "ok": True,
         "action": "merged",
         "added": merge_stats.get("added", 0),
+        "enriched": merge_stats.get("enriched", 0),
         "skipped_present": merge_stats.get("skipped_present", 0),
         "skipped_invalid": merge_stats.get("skipped_invalid", 0),
         "duplicate_ncd_ids_repaired": repair_stats.get("fixed", 0),
