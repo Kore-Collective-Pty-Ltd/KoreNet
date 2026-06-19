@@ -51,6 +51,13 @@ def select_lane(
                 http_status=403,
                 context={"corridor": corridor.corridor},
             )
+        if requested == BridgeLane.VALE_EXCHANGE and not corridor.vale_exchange_supported:
+            raise BridgeError(
+                BridgeErrorCode.LANE_NOT_ALLOWED,
+                f"Corridor {corridor.corridor} does not support Vale exchange lane.",
+                http_status=403,
+                context={"corridor": corridor.corridor},
+            )
         return requested
 
     # Automatic selection - safe defaults only.

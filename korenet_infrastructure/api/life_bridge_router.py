@@ -115,7 +115,10 @@ def transfer_status(transfer_id: str) -> JSONResponse:
             },
             status_code=404,
         )
-    settled = any("bridge.settled" == (m.get("eventType") or "") for m in matched)
+    settled = any(
+        (m.get("eventType") or "") in ("bridge.settled", "bridge.completed")
+        for m in matched
+    )
     compensated = any(
         "bridge.compensated" == (m.get("eventType") or "") for m in matched
     )
@@ -129,6 +132,15 @@ def transfer_status(transfer_id: str) -> JSONResponse:
             "timestamp": utc_now(),
         }
     )
+
+
+@life_bridge_router.post("/transfer/{transfer_id}/resume", dependencies=_auth_deps())
+def resume_transfer(transfer_id: str) -> JSONResponse:
+    """Deterministically resume an in-flight bridge transfer after restart."""
+    from korenet_infrastructure.bridges.life_bridge.recovery import resume_transfer as _resume
+
+    result = _resume(transfer_id)
+    return _signed({"success": True, "result": result, "timestamp": utc_now()})
 
 
 @life_bridge_router.get("/health")
@@ -150,6 +162,10 @@ def health() -> JSONResponse:
         "usingKbtcFederation": cfg.using_kbtc_federation,
         "federationSigners": len(cfg.federation_addresses),
         "valePaired": orch.vale_paired,
+        "valeExchangeEnabled": cfg.corridors.get("KORECHAIN-ETHEREUM").vale_exchange_supported
+        if cfg.corridors.get("KORECHAIN-ETHEREUM")
+        else False,
+        "exchangeLiquidityConfigured": cfg.exchange_liquidity_configured,
         "escrow": orch.escrow_snapshot(),
         "escrowVault": cfg.escrow_vault,
         "lockMintBridge": cfg.lock_mint_bridge,

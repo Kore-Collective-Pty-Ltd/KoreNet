@@ -235,6 +235,295 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
         }
     }
 
+    }
+
+    public async Task<OrderResult> PlaceKrakenOrderAsync(
+        PlaceKrakenOrderRequest request, CancellationToken ct = default)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "Placing Kraken {Side} {OrderType} order: {Volume} {Base}/{Quote}",
+                request.Side, request.OrderType, request.Volume,
+                request.BaseAsset, request.QuoteAsset);
+
+            if (request.Volume <= 0)
+                return new OrderResult(false, null, request.ClientOrderId, "REJECTED", 0, 0,
+                    "Order volume must be positive");
+
+            var krakenApiKey = _configuration["ExchangeLiquidity:Kraken:ApiKey"];
+            var krakenApiSecret = _configuration["ExchangeLiquidity:Kraken:ApiSecret"];
+            if (string.IsNullOrWhiteSpace(krakenApiKey) || string.IsNullOrWhiteSpace(krakenApiSecret))
+                return new OrderResult(false, null, request.ClientOrderId, "REJECTED", 0, 0,
+                    "Kraken API credentials not configured");
+
+            var pair = $"{GetKrakenAssetName(request.BaseAsset)}{GetKrakenAssetName(request.QuoteAsset)}";
+            var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var type = request.Side.ToLowerInvariant();
+            var ordertype = request.OrderType.ToLowerInvariant();
+            var postData = $"nonce={nonce}&pair={pair}&type={type}&ordertype={ordertype}" +
+                           $"&volume={request.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture)}" +
+                           $"&userref={request.ClientOrderId}";
+            if (request.Price.HasValue && request.Price.Value > 0)
+                postData += $"&price={request.Price.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+
+            var path = "/0/private/AddOrder";
+            var signature = ComputeKrakenSignature(path, postData, nonce, krakenApiSecret);
+
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"https://api.kraken.com{path}");
+            httpRequest.Headers.Add("API-Key", krakenApiKey);
+            httpRequest.Headers.Add("API-Sign", signature);
+            httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+            var response = await _httpClient.SendAsync(httpRequest, ct);
+            var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+            var koreId = GenerateKoreId("KORD");
+            var pid = $"PID-KORD-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var orderId = $"KORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            var artifacts = new List<(string Type, string Uri, string Hash)>
+            {
+                ("kraken_order", $"kraken://order/{orderId}", ComputeHash(orderId)),
+                ("pair", $"pair://{pair}", ComputeHash(pair)),
+                ("side", $"side://{type}", ComputeHash(type)),
+                ("volume", $"volume://{request.Volume}", ComputeHash(request.Volume.ToString()))
+            };
+            var anchorReq = new AnchorRequest(koreId, pid, orderId, artifacts);
+            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorReq, ct);
+            await _koreChainClient.BroadcastAsync(orderId, koreId, pid, anchorResult.TxId, ct);
+
+            if (!response.IsSuccessStatusCode)
+                return new OrderResult(false, orderId, request.ClientOrderId, "FAILED", 0, 0,
+                    $"Kraken API error: {response.StatusCode}");
+
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                var errorMsg = errors[0].GetString();
+                await _auditTrail.LogAsync("KrakenOrderRejected", new { orderId, error = errorMsg });
+                return new OrderResult(false, orderId, request.ClientOrderId, "REJECTED", 0, 0,
+                    $"Kraken error: {errorMsg}");
+            }
+
+            string? txId = orderId;
+            if (root.TryGetProperty("result", out var result))
+            {
+                if (result.TryGetProperty("txid", out var txids) && txids.GetArrayLength() > 0)
+                    txId = txids[0].GetString() ?? orderId;
+            }
+
+            await _auditTrail.LogAsync("KrakenOrderPlaced", new
+            {
+                orderId = txId,
+                clientOrderId = request.ClientOrderId,
+                pair,
+                side = type,
+                orderType = ordertype,
+                volume = request.Volume,
+                anchorTxHash = anchorResult.TxId
+            });
+
+            return new OrderResult(true, txId, request.ClientOrderId, "SUBMITTED", 0,
+                request.Price ?? 0, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to place Kraken order");
+            throw;
+        }
+    }
+
+    public async Task<OrderStatusResult> GetKrakenOrderStatusAsync(
+        string orderId, CancellationToken ct = default)
+    {
+        try
+        {
+            var krakenApiKey = _configuration["ExchangeLiquidity:Kraken:ApiKey"];
+            var krakenApiSecret = _configuration["ExchangeLiquidity:Kraken:ApiSecret"];
+            if (string.IsNullOrWhiteSpace(krakenApiKey) || string.IsNullOrWhiteSpace(krakenApiSecret))
+                return new OrderStatusResult(false, orderId, "UNKNOWN", 0, 0, 0, DateTime.UtcNow,
+                    "Kraken API credentials not configured");
+
+            var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var postData = $"nonce={nonce}&txid={orderId}";
+            var path = "/0/private/QueryOrders";
+            var signature = ComputeKrakenSignature(path, postData, nonce, krakenApiSecret);
+
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"https://api.kraken.com{path}");
+            httpRequest.Headers.Add("API-Key", krakenApiKey);
+            httpRequest.Headers.Add("API-Sign", signature);
+            httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+            var response = await _httpClient.SendAsync(httpRequest, ct);
+            var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
+                return new OrderStatusResult(false, orderId, "UNKNOWN", 0, 0, 0, DateTime.UtcNow,
+                    $"Kraken API error: {response.StatusCode}");
+
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                var errorMsg = errors[0].GetString();
+                return new OrderStatusResult(false, orderId, "UNKNOWN", 0, 0, 0, DateTime.UtcNow,
+                    $"Kraken error: {errorMsg}");
+            }
+
+            var status = "UNKNOWN";
+            decimal filled = 0, remaining = 0, avgPrice = 0;
+            if (root.TryGetProperty("result", out var result))
+            {
+                foreach (var order in result.EnumerateObject())
+                {
+                    status = order.Value.GetProperty("status").GetString()?.ToUpperInvariant() ?? "UNKNOWN";
+                    decimal.TryParse(order.Value.GetProperty("vol_exec").GetString(), out filled);
+                    decimal.TryParse(order.Value.GetProperty("vol").GetString(), out var total);
+                    remaining = Math.Max(0, total - filled);
+                    decimal.TryParse(order.Value.GetProperty("price").GetString(), out avgPrice);
+                    break;
+                }
+            }
+
+            await _auditTrail.LogAsync("KrakenOrderStatusQueried", new { orderId, status, filled });
+            return new OrderStatusResult(true, orderId, status, filled, remaining, avgPrice,
+                DateTime.UtcNow, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to query Kraken order status for {OrderId}", orderId);
+            throw;
+        }
+    }
+
+    public async Task<WithdrawalStatusResult> GetKrakenWithdrawalStatusAsync(
+        string asset, string withdrawalReference, CancellationToken ct = default)
+    {
+        try
+        {
+            ValidateAsset(asset);
+            var krakenApiKey = _configuration["ExchangeLiquidity:Kraken:ApiKey"];
+            var krakenApiSecret = _configuration["ExchangeLiquidity:Kraken:ApiSecret"];
+            if (string.IsNullOrWhiteSpace(krakenApiKey) || string.IsNullOrWhiteSpace(krakenApiSecret))
+                return new WithdrawalStatusResult(false, withdrawalReference, "UNKNOWN", null, 0, 0,
+                    DateTime.UtcNow, "Kraken API credentials not configured");
+
+            var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var krakenAsset = GetKrakenAssetName(asset);
+            var postData = $"nonce={nonce}&asset={krakenAsset}&refid={withdrawalReference}";
+            var path = "/0/private/WithdrawStatus";
+            var signature = ComputeKrakenSignature(path, postData, nonce, krakenApiSecret);
+
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"https://api.kraken.com{path}");
+            httpRequest.Headers.Add("API-Key", krakenApiKey);
+            httpRequest.Headers.Add("API-Sign", signature);
+            httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+            var response = await _httpClient.SendAsync(httpRequest, ct);
+            var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
+                return new WithdrawalStatusResult(false, withdrawalReference, "UNKNOWN", null, 0, 0,
+                    DateTime.UtcNow, $"Kraken API error: {response.StatusCode}");
+
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                var errorMsg = errors[0].GetString();
+                return new WithdrawalStatusResult(false, withdrawalReference, "FAILED", null, 0, 0,
+                    DateTime.UtcNow, $"Kraken error: {errorMsg}");
+            }
+
+            var status = "PENDING";
+            string? txHash = null;
+            decimal amount = 0, fee = 0;
+            if (root.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var entry in result.EnumerateArray())
+                {
+                    status = entry.GetProperty("status").GetString()?.ToUpperInvariant() ?? "PENDING";
+                    txHash = entry.TryGetProperty("txid", out var tx) ? tx.GetString() : null;
+                    decimal.TryParse(entry.GetProperty("amount").GetString(), out amount);
+                    decimal.TryParse(entry.GetProperty("fee").GetString(), out fee);
+                    break;
+                }
+            }
+
+            await _auditTrail.LogAsync("KrakenWithdrawalStatusQueried",
+                new { withdrawalReference, asset, status, txHash });
+            return new WithdrawalStatusResult(true, withdrawalReference, status, txHash, amount, fee,
+                DateTime.UtcNow, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to query Kraken withdrawal status");
+            throw;
+        }
+    }
+
+    public async Task<WithdrawalMethodsResult> GetKrakenWithdrawalMethodsAsync(
+        string asset, string network, CancellationToken ct = default)
+    {
+        try
+        {
+            ValidateAsset(asset);
+            var krakenApiKey = _configuration["ExchangeLiquidity:Kraken:ApiKey"];
+            var krakenApiSecret = _configuration["ExchangeLiquidity:Kraken:ApiSecret"];
+            if (string.IsNullOrWhiteSpace(krakenApiKey) || string.IsNullOrWhiteSpace(krakenApiSecret))
+                return new WithdrawalMethodsResult(false, Enumerable.Empty<WithdrawalMethodInfo>(), null,
+                    "Kraken API credentials not configured");
+
+            var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var krakenAsset = GetKrakenAssetName(asset);
+            var postData = $"nonce={nonce}&asset={krakenAsset}";
+            var path = "/0/private/WithdrawMethods";
+            var signature = ComputeKrakenSignature(path, postData, nonce, krakenApiSecret);
+
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"https://api.kraken.com{path}");
+            httpRequest.Headers.Add("API-Key", krakenApiKey);
+            httpRequest.Headers.Add("API-Sign", signature);
+            httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+            var response = await _httpClient.SendAsync(httpRequest, ct);
+            var responseBody = await response.Content.ReadAsStringAsync(ct);
+
+            var methods = new List<WithdrawalMethodInfo>();
+            if (!response.IsSuccessStatusCode)
+                return new WithdrawalMethodsResult(false, methods, null,
+                    $"Kraken API error: {response.StatusCode}");
+
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                var errorMsg = errors[0].GetString();
+                return new WithdrawalMethodsResult(false, methods, null, $"Kraken error: {errorMsg}");
+            }
+
+            string? selected = _configuration["ExchangeLiquidity:Kraken:WithdrawalKey"];
+            if (root.TryGetProperty("result", out var result))
+            {
+                foreach (var entry in result.EnumerateArray())
+                {
+                    var method = entry.GetProperty("method").GetString() ?? "";
+                    decimal.TryParse(entry.GetProperty("limit-min").GetString(), out var minAmt);
+                    decimal.TryParse(entry.GetProperty("fee").GetString(), out var fee);
+                    methods.Add(new WithdrawalMethodInfo(asset, method, network, minAmt, fee, DateTime.UtcNow));
+                }
+            }
+
+            await _auditTrail.LogAsync("KrakenWithdrawalMethodsQueried", new { asset, network, count = methods.Count });
+            return new WithdrawalMethodsResult(true, methods, selected, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to query Kraken withdrawal methods");
+            throw;
+        }
+    }
+
     public async Task<LedgerResult> GetKrakenLedgerAsync(string asset, string ledgerType, int limit, CancellationToken ct = default)
     {
         try
@@ -904,6 +1193,109 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to fulfill BTC order {OrderId}", request.OrderId);
+            throw;
+        }
+    }
+
+    public async Task<FulfillmentResult> FulfillEthOrderAsync(FulfillEthRequest request, CancellationToken ct = default)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "Fulfilling ETH order {OrderId}: {Amount} ETH to {Address} on {Network} from {Exchange}",
+                request.OrderId, request.Amount, request.DestinationAddress,
+                request.Network, request.SourceExchange);
+
+            if (request.Amount <= 0)
+                return new FulfillmentResult(false, null, 0, null, request.SourceExchange, 0, "FAILED", null,
+                    "Amount must be positive");
+
+            var fulfillmentId =
+                $"FETH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            var exchange = request.SourceExchange.ToLowerInvariant();
+
+            if (exchange != "kraken")
+            {
+                return new FulfillmentResult(false, fulfillmentId, 0, null, request.SourceExchange, 0, "FAILED", null,
+                    $"Unsupported source exchange '{request.SourceExchange}' for ETH fulfillment");
+            }
+
+            // Ensure ETH balance / place conversion order if needed, then withdraw
+            var balance = await GetKrakenBalanceAsync("ETH", ct);
+            if (!balance.Success || balance.AvailableBalance < request.Amount)
+            {
+                var order = await PlaceKrakenOrderAsync(
+                    new PlaceKrakenOrderRequest(
+                        "ETH", "USD", "buy", "market", request.Amount, null,
+                        $"FETH-{request.OrderId}", request.LickSignature, request.LickTimestamp),
+                    ct);
+                if (!order.Success)
+                {
+                    return new FulfillmentResult(false, fulfillmentId, 0, null, request.SourceExchange, 0, "FAILED",
+                        null, order.ErrorMessage ?? "ETH acquisition order failed");
+                }
+
+                // Poll until filled or timeout
+                for (var i = 0; i < 60; i++)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(2), ct);
+                    var st = await GetKrakenOrderStatusAsync(order.OrderId!, ct);
+                    if (st.Success && (st.Status is "CLOSED" or "FILLED" || st.FilledQuantity >= request.Amount))
+                        break;
+                    if (st.Status is "CANCELED" or "CANCELLED" or "REJECTED" or "EXPIRED")
+                    {
+                        return new FulfillmentResult(false, fulfillmentId, 0, null, request.SourceExchange, 0,
+                            "FAILED", null, $"Order ended in state {st.Status}");
+                    }
+                }
+            }
+
+            var withdrawal = await WithdrawFromKrakenAsync(
+                new WithdrawRequest("ETH", request.Amount, request.DestinationAddress, request.Network,
+                    request.LickSignature, request.LickTimestamp), ct);
+
+            var koreId = GenerateKoreId("FETH");
+            var pid = $"PID-FETH-{DateTime.UtcNow:yyyyMMddHHmmss}-{fulfillmentId[^8..]}";
+            var artifacts = new List<(string Type, string Uri, string Hash)>
+            {
+                ("eth_fulfillment", $"fulfill://eth/{fulfillmentId}", ComputeHash(fulfillmentId)),
+                ("order", $"order://{request.OrderId}", ComputeHash(request.OrderId)),
+                ("amount", $"amount://eth/{request.Amount}", ComputeHash(request.Amount.ToString())),
+                ("destination", $"address://{request.DestinationAddress}", ComputeHash(request.DestinationAddress)),
+                ("exchange", $"exchange://{request.SourceExchange}", ComputeHash(request.SourceExchange))
+            };
+            var anchorReq = new AnchorRequest(koreId, pid, fulfillmentId, artifacts);
+            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorReq, ct);
+            await _koreChainClient.BroadcastAsync(fulfillmentId, koreId, pid, anchorResult.TxId, ct);
+
+            await _auditTrail.LogAsync("EthOrderFulfilled", new
+            {
+                fulfillmentId,
+                orderId = request.OrderId,
+                amount = request.Amount,
+                destination = request.DestinationAddress,
+                network = request.Network,
+                sourceExchange = request.SourceExchange,
+                withdrawalId = withdrawal.WithdrawalId,
+                txHash = withdrawal.TxHash,
+                status = withdrawal.Status,
+                anchorTxHash = anchorResult.TxId
+            });
+
+            return new FulfillmentResult(
+                withdrawal.Success,
+                fulfillmentId,
+                request.Amount,
+                withdrawal.TxHash,
+                request.SourceExchange,
+                withdrawal.Fee,
+                withdrawal.Status,
+                12,
+                withdrawal.ErrorMessage);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to fulfill ETH order {OrderId}", request.OrderId);
             throw;
         }
     }
