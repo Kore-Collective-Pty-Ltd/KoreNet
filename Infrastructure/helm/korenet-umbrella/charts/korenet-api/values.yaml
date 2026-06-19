@@ -558,6 +558,20 @@ env:
     value: /payments/history
   - name: FNB_API_BASE
     value: https://api.fnb.co.za
+  - name: PAYSHAP_BANKSERVAFRICA_URL
+    value: https://payshap.bankservafrica.com/api
+  - name: PayShap__BankservAfricaUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: PAYSHAP_API_BASE_URL
+    value: https://payshap.bankservafrica.com/api
+  - name: PayShap__ApiBaseUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: BankConnector__BaseUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: PASA_SYNTHETIC_ENABLED
+    value: 'false'
+  - name: Pasa__SyntheticEnabled
+    value: 'false'
   - name: FnbApi__Iso20022Scope
     value: cross_border_payment iso20022
   - name: FnbApi__Iso20022InitiatePath
@@ -729,6 +743,22 @@ citibankBankCredentials:
   fallbackBaseUrlKey: CITIBANK_API_BASE_URL
   fallbackAuthUrlKey: CITIBANK_AUTH_URL
   fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
+payshapBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-payshap-credentials
+  optional: true
+  apiKeyKey: PAYSHAP-API-KEY
+  apiSecretKey: PAYSHAP-API-SECRET
+  bankBicKey: PAYSHAP-BANK-BIC
+  baseUrlKey: PAYSHAP-API-BASE-URL
+  fallbackSecretName: korenet-secrets
+  fallbackApiKeyKey: PAYSHAP_API_KEY
+  fallbackApiSecretKey: PAYSHAP_API_SECRET
+  fallbackBankBicKey: PAYSHAP_BANK_BIC
+  fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true
   mountPath: /config/edge-routing
