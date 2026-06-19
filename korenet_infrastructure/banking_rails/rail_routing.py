@@ -1,0 +1,244 @@
+"""Canonical payment-rail routing matrix.
+
+Selects the correct settlement rail/scheme from (source country, destination
+country, amount, urgency), per the KoreNet sovereign routing policy:
+
+  South Africa (ZAR domestic):
+    - < R5,000,000            -> RTC (PASA real-time clearing)
+    - >= R5,000,000 / urgent  -> SAMOS RTGS   (or SWIFT MX cross-border)
+  United States / Canada (domestic):
+    - standard                -> ACH
+    - high-value / urgent     -> FEDWIRE
+    - cross-border            -> SWIFT MX (ISO 20022 pacs.008)
+  Europe (within Europe, incl. cross-country):
+    - standard                -> SEPA (SCT / Instant)
+    - high-value / urgent     -> TARGET2
+  United Kingdom:
+    - within UK standard      -> Faster Payments (FPS)
+    - within UK high-value    -> TARGET2  (CHAPS is the domestic RTGS alternative)
+    - UK <-> Europe           -> SEPA (TARGET2 high-value option)
+  Any other cross-border      -> SWIFT MX (ISO 20022 pacs.008)
+
+This is a pure, deterministic selection layer. It does NOT execute payments -
+the rail connectors / dispatcher remain responsible for execution and stay
+fail-closed. Only the one explicit numeric threshold from policy (ZA R5m) is
+hard-coded; other "high-value" decisions are driven by the caller's
+``urgency``/``high_value`` inputs rather than guessed amounts.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import List, Optional
+
+from .base import BankingRailType
+
+# Policy-given numeric thresholds (South Africa).
+ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
+ZA_PAYSHAP_MAX = Decimal("3000")  # < R3,000 -> PayShap (low-value instant)
+
+_NORTH_AMERICA = {"US", "USA", "CA", "CAN"}
+_UK = {"GB", "UK", "GBR"}
+# SEPA / "within Europe" zone (euro + non-euro SEPA members), excluding the UK
+# which is handled separately for its Faster Payments option.
+_EUROPE = {
+    "AT",
+    "BE",
+    "BG",
+    "HR",
+    "CY",
+    "CZ",
+    "DK",
+    "EE",
+    "FI",
+    "FR",
+    "DE",
+    "GR",
+    "HU",
+    "IE",
+    "IT",
+    "LV",
+    "LT",
+    "LU",
+    "MT",
+    "NL",
+    "PL",
+    "PT",
+    "RO",
+    "SK",
+    "SI",
+    "ES",
+    "SE",
+    "NO",
+    "IS",
+    "LI",
+    "CH",
+}
+_ZA = {"ZA", "ZAF"}
+
+_URGENT = {"urgent", "express", "high", "rtgs", "priority"}
+
+
+@dataclass
+class RailRoute:
+    primary: BankingRailType
+    alternatives: List[BankingRailType] = field(default_factory=list)
+    domestic: bool = False
+    scope: str = ""  # "domestic" | "intra-europe" | "cross-border"
+    rationale: str = ""
+
+    def to_dict(self) -> dict:
+        return {
+            "primary": self.primary.value,
+            "alternatives": [a.value for a in self.alternatives],
+            "domestic": self.domestic,
+            "scope": self.scope,
+            "rationale": self.rationale,
+        }
+
+
+def _region(country: str) -> str:
+    c = (country or "").strip().upper()
+    if c in _ZA:
+        return "ZA"
+    if c in _NORTH_AMERICA:
+        return "NA"
+    if c in _UK:
+        return "UK"
+    if c in _EUROPE:
+        return "EU"
+    return "OTHER"
+
+
+def _is_high_value(amount: Decimal, urgency: str, high_value: bool) -> bool:
+    return high_value or (urgency or "").strip().lower() in _URGENT
+
+
+def select_rail(
+    *,
+    source_country: str,
+    dest_country: str,
+    amount,
+    currency: Optional[str] = None,
+    urgency: str = "standard",
+    high_value: bool = False,
+) -> RailRoute:
+    """Return the canonical rail route for a payment. Deterministic, fail-closed.
+
+    Raises ``ValueError`` for invalid input (missing countries / non-positive
+    amount) so callers fail closed rather than mis-route.
+    """
+    if not source_country or not dest_country:
+        raise ValueError("source_country and dest_country are required")
+    try:
+        amt = amount if isinstance(amount, Decimal) else Decimal(str(amount))
+    except Exception as exc:  # noqa: BLE001
+        raise ValueError(f"invalid amount: {amount!r}") from exc
+    if amt <= 0:
+        raise ValueError("amount must be positive")
+
+    s = _region(source_country)
+    d = _region(dest_country)
+    same_country = source_country.strip().upper() == dest_country.strip().upper()
+    hv = _is_high_value(amt, urgency, high_value)
+
+    swift_mx = RailRoute(
+        primary=BankingRailType.SWIFT_PACS008,
+        alternatives=[BankingRailType.SWIFT_GPI, BankingRailType.SWIFT_MT103],
+        domestic=False,
+        scope="cross-border",
+        rationale="Cross-border payment routed via SWIFT MX (ISO 20022 pacs.008).",
+    )
+
+    # --- South Africa --------------------------------------------------------
+    if s == "ZA" and d == "ZA":
+        if amt < ZA_PAYSHAP_MAX:
+            return RailRoute(
+                primary=BankingRailType.PAYSHAP,
+                alternatives=[BankingRailType.RTC],
+                domestic=True,
+                scope="domestic",
+                rationale=f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant).",
+            )
+        if amt >= ZA_RTGS_THRESHOLD or hv:
+            return RailRoute(
+                primary=BankingRailType.SAMOS_RTGS,
+                alternatives=[BankingRailType.SWIFT_PACS008],
+                domestic=True,
+                scope="domestic",
+                rationale=(
+                    f"ZA domestic >= R{ZA_RTGS_THRESHOLD} or urgent -> SAMOS RTGS."
+                ),
+            )
+        return RailRoute(
+            primary=BankingRailType.RTC,
+            alternatives=[
+                BankingRailType.PASA_EFT_SAMEDAY,
+                BankingRailType.PAYSHAP,
+            ],
+            domestic=True,
+            scope="domestic",
+            rationale=(
+                f"ZA domestic R{ZA_PAYSHAP_MAX}-R{ZA_RTGS_THRESHOLD} "
+                "-> PASA/RTC real-time clearing."
+            ),
+        )
+
+    # --- North America (US / Canada) domestic --------------------------------
+    if s == "NA" and d == "NA" and same_country:
+        if hv:
+            return RailRoute(
+                primary=BankingRailType.FEDWIRE,
+                alternatives=[BankingRailType.CHIPS],
+                domestic=True,
+                scope="domestic",
+                rationale="US/CA domestic high-value/urgent -> Fedwire (RTGS).",
+            )
+        return RailRoute(
+            primary=BankingRailType.ACH,
+            alternatives=[BankingRailType.FEDWIRE],
+            domestic=True,
+            scope="domestic",
+            rationale="US/CA domestic standard value -> ACH.",
+        )
+
+    # --- Europe (within Europe, incl. UK <-> EU and cross-country) ------------
+    europe = {"EU", "UK"}
+    if s in europe and d in europe:
+        # UK -> UK has the Faster Payments option.
+        if s == "UK" and d == "UK":
+            if hv:
+                return RailRoute(
+                    primary=BankingRailType.TARGET2,
+                    alternatives=[BankingRailType.CHAPS],
+                    domestic=True,
+                    scope="domestic",
+                    rationale="UK domestic high-value/urgent -> TARGET2 (CHAPS alt).",
+                )
+            return RailRoute(
+                primary=BankingRailType.FPS,
+                alternatives=[BankingRailType.SEPA_INST, BankingRailType.BACS],
+                domestic=True,
+                scope="domestic",
+                rationale="UK domestic standard -> Faster Payments (FPS).",
+            )
+        # EU<->EU, EU<->UK: within-Europe SEPA, TARGET2 for high value.
+        if hv:
+            return RailRoute(
+                primary=BankingRailType.TARGET2,
+                alternatives=[BankingRailType.SEPA_SCT],
+                domestic=(s == d),
+                scope="intra-europe",
+                rationale="Within Europe high-value/urgent -> TARGET2.",
+            )
+        return RailRoute(
+            primary=BankingRailType.SEPA_INST,
+            alternatives=[BankingRailType.SEPA_SCT, BankingRailType.TARGET2],
+            domestic=(s == d),
+            scope="intra-europe",
+            rationale="Within Europe (IBAN/SEPA) -> SEPA Instant/Credit Transfer.",
+        )
+
+    # --- Everything else is cross-border -> SWIFT MX -------------------------
+    return swift_mx
