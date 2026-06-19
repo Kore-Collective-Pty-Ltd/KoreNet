@@ -79,6 +79,12 @@ spec:
               value: "1"
             - name: PYTHONPATH
               value: "/app"
+            - name: PAYROLL_PARALLEL_TIER
+              value: "PARALLEL_250"
+            - name: PAYROLL_PARALLEL_CONCURRENCY
+              value: "250"
+            - name: PAYROLL_EXPECTED_EMPLOYEE_COUNT
+              value: "250"
 
           securityContext:
             allowPrivilegeEscalation: false
