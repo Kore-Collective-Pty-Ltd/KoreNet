@@ -205,7 +205,7 @@ env:
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   - name: UnifiedApi__FastApiUpstreamEnabled
-    value: 'true'
+    value: 'false'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
