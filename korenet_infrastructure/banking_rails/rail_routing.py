@@ -37,7 +37,9 @@ from .base import BankingRailType
 # Policy-given numeric thresholds (South Africa).
 ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
 
-_NORTH_AMERICA = {"US", "USA", "CA", "CAN"}
+_USA = {"US", "USA"}
+_CANADA = {"CA", "CAN"}
+_NORTH_AMERICA = _USA | _CANADA
 _UK = {"GB", "UK", "GBR"}
 # SEPA / "within Europe" zone (euro + non-euro SEPA members), excluding the UK
 # which is handled separately for its Faster Payments option.
@@ -79,6 +81,27 @@ _ZA = {"ZA", "ZAF"}
 _URGENT = {"urgent", "express", "high", "rtgs", "priority"}
 
 
+# PASA clearing-family rails. When the payment is South-African domestic these
+# MUST be crossed at the PASA node desk (per sovereign policy / the canonical
+# emergency_payroll_rails "PASA node crossing"); SAMOS RTGS settles at SARB and
+# is not a node-desk crossing.
+PASA_RAILS = frozenset(
+    {
+        BankingRailType.PAYSHAP,
+        BankingRailType.RTC,
+        BankingRailType.PASA_EFT,
+        BankingRailType.PASA_EFT_SAMEDAY,
+    }
+)
+
+
+def requires_node_desk_crossing(
+    rail: BankingRailType, source_country: str = "ZA"
+) -> bool:
+    """True if a rail must be crossed at the PASA node desk (SA domestic only)."""
+    return (source_country or "").strip().upper() in _ZA and rail in PASA_RAILS
+
+
 @dataclass
 class RailRoute:
     primary: BankingRailType
@@ -86,6 +109,8 @@ class RailRoute:
     domestic: bool = False
     scope: str = ""  # "domestic" | "intra-europe" | "cross-border"
     rationale: str = ""
+    node_desk_crossing: bool = False
+    crossing_type: str = ""  # e.g. "INTER_BANK" | "HUB_TO_CORRIDOR"
 
     def to_dict(self) -> dict:
         return {
@@ -94,6 +119,8 @@ class RailRoute:
             "domestic": self.domestic,
             "scope": self.scope,
             "rationale": self.rationale,
+            "nodeDeskCrossing": self.node_desk_crossing,
+            "crossingType": self.crossing_type,
         }
 
 
@@ -152,6 +179,8 @@ def select_rail(
 
     # --- South Africa --------------------------------------------------------
     if s == "ZA" and d == "ZA":
+        # NOTE: PayShap is disabled for now; all sub-R5m ZA domestic value
+        # routes to RTC (PASA real-time clearing) until PayShap is re-enabled.
         if amt >= ZA_RTGS_THRESHOLD or hv:
             return RailRoute(
                 primary=BankingRailType.SAMOS_RTGS,
@@ -168,27 +197,47 @@ def select_rail(
             domestic=True,
             scope="domestic",
             rationale=(
-                f"ZA domestic < R{ZA_RTGS_THRESHOLD} (non-urgent) "
-                "-> PASA/RTC real-time clearing."
+                f"ZA domestic < R{ZA_RTGS_THRESHOLD} "
+                "-> PASA/RTC real-time clearing, crossed at the PASA node desk."
             ),
+            node_desk_crossing=True,
+            crossing_type="INTER_BANK",
         )
 
-    # --- North America (US / Canada) domestic --------------------------------
+    # --- North America domestic (US and Canada use their own native rails) ---
     if s == "NA" and d == "NA" and same_country:
+        src_cc = source_country.strip().upper()
+        if src_cc in _CANADA:
+            if hv:
+                return RailRoute(
+                    primary=BankingRailType.LYNX,
+                    alternatives=[BankingRailType.INTERAC, BankingRailType.ACSS],
+                    domestic=True,
+                    scope="domestic",
+                    rationale="CA domestic high-value/urgent -> Lynx (RTGS).",
+                )
+            return RailRoute(
+                primary=BankingRailType.ACSS,
+                alternatives=[BankingRailType.INTERAC, BankingRailType.LYNX],
+                domestic=True,
+                scope="domestic",
+                rationale="CA domestic standard value -> ACSS (with Interac instant alt).",
+            )
+        # United States
         if hv:
             return RailRoute(
                 primary=BankingRailType.FEDWIRE,
                 alternatives=[BankingRailType.CHIPS],
                 domestic=True,
                 scope="domestic",
-                rationale="US/CA domestic high-value/urgent -> Fedwire (RTGS).",
+                rationale="US domestic high-value/urgent -> Fedwire (RTGS).",
             )
         return RailRoute(
             primary=BankingRailType.ACH,
             alternatives=[BankingRailType.FEDWIRE],
             domestic=True,
             scope="domestic",
-            rationale="US/CA domestic standard value -> ACH.",
+            rationale="US domestic standard value -> ACH.",
         )
 
     # --- Europe (within Europe, incl. UK <-> EU and cross-country) ------------
@@ -230,3 +279,77 @@ def select_rail(
 
     # --- Everything else is cross-border -> SWIFT MX -------------------------
     return swift_mx
+
+
+def country_from_bic(bic: str) -> str:
+    """ISO country code from a SWIFT BIC (positions 5-6), or "" if undeterminable."""
+    b = (bic or "").strip().upper()
+    return b[4:6] if len(b) >= 6 else ""
+
+
+def recommend_rail_for_request(request) -> RailRoute:
+    """Recommend a rail for a PaymentRequest by deriving countries from BICs.
+
+    Fail-closed: raises ``ValueError`` if neither BIC yields a country (the
+    dispatcher then cannot policy-route and must reject rather than mis-route).
+    """
+    src = country_from_bic(getattr(request, "sender_bic", ""))
+    dst = country_from_bic(getattr(request, "beneficiary_bic", "")) or src
+    if not src:
+        src = dst
+    if not src or not dst:
+        raise ValueError(
+            "Cannot derive source/destination country from BICs for rail routing"
+        )
+    return select_rail(
+        source_country=src,
+        dest_country=dst,
+        amount=getattr(request, "amount", 0),
+        currency=getattr(request, "currency", None),
+        urgency=getattr(request, "urgency", "standard"),
+    )
+
+
+def resolve_dispatch_rail(request, rail_override=None) -> BankingRailType:
+    """Decide the rail to dispatch on (non-breaking, fail-soft).
+
+    Precedence:
+      1. explicit ``rail_override`` -> use it.
+      2. caller left the default ``PASA_EFT`` AND the source is NOT South African
+         -> apply the canonical policy matrix (so international/US/CA/EU/UK
+         payments are no longer mis-defaulted to a SA EFT rail).
+      3. otherwise (incl. ZA default, which the SA connector refines correctly)
+         -> keep ``request.rail_type``.
+
+    Never raises: if the policy rail cannot be derived, the existing rail_type is
+    retained and downstream validation decides.
+    """
+    if rail_override is not None:
+        return rail_override
+    current = getattr(request, "rail_type", None)
+    if current == BankingRailType.PASA_EFT:
+        src_cc = country_from_bic(getattr(request, "sender_bic", ""))
+        if src_cc and src_cc not in ("ZA", "ZAF"):
+            try:
+                return recommend_rail_for_request(request).primary
+            except Exception:  # noqa: BLE001 - fail-soft, keep default
+                return current
+    return current
+
+
+def group_requests_by_rail(requests) -> "dict":
+    """Group payment requests by their policy-selected primary rail.
+
+    Returns ``{BankingRailType: [request, ...]}``. Requests whose rail cannot be
+    determined are collected under the ``None`` key so callers can fail them
+    closed rather than silently dropping or mis-routing them.
+    """
+    groups: dict = {}
+    for req in requests:
+        try:
+            route = recommend_rail_for_request(req)
+            key = route.primary
+        except (ValueError, Exception):  # noqa: BLE001 - unroutable -> None bucket
+            key = None
+        groups.setdefault(key, []).append(req)
+    return groups
