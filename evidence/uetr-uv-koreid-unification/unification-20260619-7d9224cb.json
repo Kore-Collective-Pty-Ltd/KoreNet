@@ -1,0 +1,587 @@
+{
+  "orchestratorId": "uetr-uv-koreid-unification-v1",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "mode": "production_live",
+  "startedAt": "2026-06-19T19:32:41.735430+00:00",
+  "steps": {
+    "fleetQuorum": {
+      "ok": true,
+      "errors": [],
+      "summary": {
+        "registryCount": 43,
+        "assignedCount": 43,
+        "expectedAgentCount": 43,
+        "missingAgents": [],
+        "unknownAgents": [],
+        "commandTriad": {
+          "quorumAuthority": "general-benjii",
+          "executionEngine": "copilot-prime",
+          "sitrepCorrelation": "mass",
+          "apexOversight": "sovereign-cloud"
+        },
+        "phaseCount": 18,
+        "bankIntegrationPhaseCount": 5
+      },
+      "envelope": {
+        "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+        "orchestratorId": "uetr-uv-koreid-unification-v1",
+        "quorumValid": true,
+        "quorumErrors": [],
+        "summary": {
+          "registryCount": 43,
+          "assignedCount": 43,
+          "expectedAgentCount": 43,
+          "missingAgents": [],
+          "unknownAgents": [],
+          "commandTriad": {
+            "quorumAuthority": "general-benjii",
+            "executionEngine": "copilot-prime",
+            "sitrepCorrelation": "mass",
+            "apexOversight": "sovereign-cloud"
+          },
+          "phaseCount": 18,
+          "bankIntegrationPhaseCount": 5
+        },
+        "commandTriad": {
+          "quorumAuthority": "general-benjii",
+          "executionEngine": "copilot-prime",
+          "sitrepCorrelation": "mass",
+          "apexOversight": "sovereign-cloud"
+        },
+        "activePhase": {
+          "phaseId": "UETR_UV_KOREID_UNIFICATION",
+          "primary": "",
+          "support": [],
+          "allAgents": []
+        },
+        "requiredAgents": [
+          "admiral-togo",
+          "ananzi",
+          "anna",
+          "benjii",
+          "bob-the-builder",
+          "bryan-fury",
+          "bunny",
+          "captain-balto",
+          "captain-benton",
+          "copilot-prime",
+          "emperor-satoshi",
+          "eternal-dragon-kingdom",
+          "frontliners",
+          "general-benjii",
+          "hachiko",
+          "hardkore-team",
+          "hummingbird",
+          "inspector-gadget",
+          "invisible-force",
+          "invisible-hand",
+          "king-kong",
+          "koredoctor",
+          "korehq",
+          "koremesh",
+          "korenet-fleet",
+          "krypto",
+          "lex",
+          "livinci",
+          "livinci-codex",
+          "lord-vader",
+          "mass",
+          "morrison",
+          "quantum-satellite-mesh",
+          "sentinel",
+          "sniff-sniff",
+          "sovereign-cloud",
+          "the-commander",
+          "the-dominatrix",
+          "the-jurist",
+          "the-oracle",
+          "the-scribe",
+          "the-tart",
+          "tokoloshe"
+        ],
+        "highlightAgents": [
+          "sovereign-cloud",
+          "admiral-togo",
+          "eternal-dragon-kingdom",
+          "emperor-satoshi",
+          "king-kong",
+          "hachiko",
+          "tokoloshe",
+          "general-benjii",
+          "mass",
+          "copilot-prime"
+        ]
+      },
+      "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\fleet-production-quorum\\fleet-quorum-envelope.json",
+      "exitCode": 0
+    },
+    "syncRailsUetrUv": {
+      "exitCode": 0,
+      "stdout": "{\n  \"correlationId\": \"BENJII-FLEET-E64FFF5D0D20\",\n  \"orchestrator\": \"SyncRailsUETRUVOrchestrator\",\n  \"completedAtUtc\": \"2026-06-19T19:32:55.708024+00:00\",\n  \"evidenceRoot\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\sync_rails_uetr_uv_orchestrator\",\n  \"lickSealed\": {\n    \"status\": \"FULL_SYNC_COMPLETE\",\n    \"rails_synced\": 9,\n    \"uetrs_synced\": 0,\n    \"uvs_synced\": 0,\n    \"payment_bundles\": 0,\n    \"heartbeat\": {\n      \"heartbeat_id\": \"HB-875AD9251E\",\n      \"tick\": 1,\n      \"emitted_at\": \"2026-06-19T19:32:55.707977+00:00\",\n      \"canonical_sha256\": \"7c907ece406cd9ea1dfad68d4e613332bc5bd97b2e8fbe62871872ebc9036739\",\n      \"lick_signature_hex\": \"77d17c19f3258a985d901684b35b42f3e5983209d883b3891811fb95a4e9dda7\",\n      \"evidence_path\": \"C:\\\\Code\\\\KoreNetFinal\\\\KoreNet\\\\deployments\\\\sovereign_evidence\\\\sync_rails_uetr_uv_orchestrator\\\\sync-heartbeat-1-7c907ece406c.json\"\n    },\n    \"completed_at\": \"2026-06-19T19:32:55.708015+00:00\"\n  }\n}\n",
+      "stderr": ""
+    },
+    "visibilitySettlementsBackfill": {
+      "exitCode": 1,
+      "backfill": {
+        "ok": false,
+        "processed": 251,
+        "persisted": 88,
+        "skipped": 1,
+        "failed": 162,
+        "results": [
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "841013C2-1961-5272-B461-EC3058FF7AE9",
+            "koreId": "18032602/72815151-67fa-5231-b801-3d286eef325c",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '841013C2-1961-5272-B461-EC3058FF7AE9'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "6a554cc6-7657-41e3-bd13-502f11acf8c9",
+            "koreId": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\6a554cc6-7657-41e3-bd13-502f11acf8c9.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "koreId": "KORE-TXN-04022620/1dda-b248-bd29-472e",
+            "skipped": true,
+            "reason": "missing_uetr"
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "651aff0d-3e43-4b5c-8d43-2fde802774f3",
+            "koreId": "KORE-TXN-20022602/52B1-7542",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\651aff0d-3e43-4b5c-8d43-2fde802774f3.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "3a263656-47a8-4e19-8466-4d265849edcf",
+            "koreId": "KORE-TXN-20022602/58AB-5E5F",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\3a263656-47a8-4e19-8466-4d265849edcf.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "31aab2d7-d1d5-41c6-9871-20c9399f4f1d",
+            "koreId": "KORE-TXN-20022602/7E47-D471",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\31aab2d7-d1d5-41c6-9871-20c9399f4f1d.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "2d36e680-dae9-4939-af55-7275e1e53c80",
+            "koreId": "KORE-TXN-20022602/A943-4D61",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\2d36e680-dae9-4939-af55-7275e1e53c80.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "8c7a3db5-9f1e-41f7-bde3-f52d45e8ae66",
+            "koreId": "KORE-TXN-20022602/3CE6-66E7",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\8c7a3db5-9f1e-41f7-bde3-f52d45e8ae66.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+            "koreId": "KORE-TXN-C017DBE2-E64C",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '0787cb5b-bd68-5964-a0cd-22959beeb41c'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "80126c01-0126-4800-8000-bw0100000001",
+            "koreId": "MX-20260126-8000",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR is not a valid UUID v4: '80126c01-0126-4800-8000-bw0100000001'. Must be lowercase hyphenated UUID v4 (36 chars)."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "4b000001-2026-0611-b00a-000000000001",
+            "koreId": "KORENET-R4B-BWMAIDEN-FNB",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v0): '4b000001-2026-0611-b00a-000000000001'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "4b000002-2026-0611-b00b-000000000001",
+            "koreId": "KORENET-R4B-KORECHAIN-FNB",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v0): '4b000002-2026-0611-b00b-000000000001'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0a000001-2026-0611-a00a-000000000001",
+            "koreId": "KORENET-LARA-BOA-IOLTA",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v0): '0a000001-2026-0611-a00a-000000000001'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0c000001-2026-0611-c00c-000000000001",
+            "koreId": "KORENET-LARA-BOA-3.5M",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got vNone): '0c000001-2026-0611-c00c-000000000001'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0d000001-2026-0611-d00d-000000000001",
+            "koreId": "KORENET-LARA-BOA-5M",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got vNone): '0d000001-2026-0611-d00d-000000000001'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "2e2042a7-6e40-10a1-4243-72f39606098c",
+            "koreId": "EPR-RB-20260607211128-BCB3D24B-KORECHAIN",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got vNone): '2e2042a7-6e40-10a1-4243-72f39606098c'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "59a33f44-9774-5a85-ba37-8321616fd605",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-001",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '59a33f44-9774-5a85-ba37-8321616fd605'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "21cd97a4-9e3c-5a0d-9b2a-49b08b384334",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-002",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '21cd97a4-9e3c-5a0d-9b2a-49b08b384334'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "c75ee613-98a0-4925-bd27-843bfb1852b9",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-003",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\c75ee613-98a0-4925-bd27-843bfb1852b9.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "738a5696-e4ab-403e-89cd-48fb3464adf2",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-004",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\738a5696-e4ab-403e-89cd-48fb3464adf2.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "c967521b-345e-4696-9e8f-3ff70c98bf83",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-005",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\c967521b-345e-4696-9e8f-3ff70c98bf83.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "a232a119-85ef-5099-ab15-e17b77c0b4e2",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-006",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'a232a119-85ef-5099-ab15-e17b77c0b4e2'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "fcb4eb43-d0c5-578f-a1f1-9cc89c3e88f0",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-007",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'fcb4eb43-d0c5-578f-a1f1-9cc89c3e88f0'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "5e394960-4b73-47fc-a341-423d6350f13c",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-008",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\5e394960-4b73-47fc-a341-423d6350f13c.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "3216aa2d-38e4-5034-8d03-96850b168408",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-009",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '3216aa2d-38e4-5034-8d03-96850b168408'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "c521c943-8633-4b2a-927b-23ccf3261904",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-010",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\c521c943-8633-4b2a-927b-23ccf3261904.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "1a280902-d811-4936-ad4a-e90d3981aeef",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-011",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\1a280902-d811-4936-ad4a-e90d3981aeef.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "521f83d5-e0a0-4e92-bfcd-3b17d51fca10",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-012",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\521f83d5-e0a0-4e92-bfcd-3b17d51fca10.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "3f1a02ce-9776-4f7c-a00e-eb94d06110d2",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-013",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\3f1a02ce-9776-4f7c-a00e-eb94d06110d2.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "10a9e337-b961-4a9f-a123-6fb28fb555a1",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-014",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\10a9e337-b961-4a9f-a123-6fb28fb555a1.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "33eadedb-bcde-4630-98ab-e7c5571e66b0",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-015",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\33eadedb-bcde-4630-98ab-e7c5571e66b0.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0bf3e297-ca63-50f6-b1e8-8465a4ae8a55",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-106523",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '0bf3e297-ca63-50f6-b1e8-8465a4ae8a55'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "2c8c65db-b643-537d-bbd4-6158f13e46fc",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-110028",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '2c8c65db-b643-537d-bbd4-6158f13e46fc'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "9f36aeff-aa09-54cf-931a-d191951ae336",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-110513",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '9f36aeff-aa09-54cf-931a-d191951ae336'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "bf3a28b9-f92c-5d5e-be77-76bd6654528a",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-117433",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'bf3a28b9-f92c-5d5e-be77-76bd6654528a'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "7c2bc597-f119-5659-b29c-6ae336a6c60c",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-118522",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '7c2bc597-f119-5659-b29c-6ae336a6c60c'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "b2d701df-8b9b-4518-8977-9a295a5cbd20",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-120789",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\b2d701df-8b9b-4518-8977-9a295a5cbd20.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "e7a2bb3f-9e07-5fdb-a9d0-fdfa2984cdaa",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-128622",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'e7a2bb3f-9e07-5fdb-a9d0-fdfa2984cdaa'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "b3eba5b7-18a6-572e-8a96-af3c72725ed9",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-130308",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'b3eba5b7-18a6-572e-8a96-af3c72725ed9'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0263032a-3ecd-5e1f-ba58-a5923de20625",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-130602",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '0263032a-3ecd-5e1f-ba58-a5923de20625'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "6b21d8b9-263d-5dd2-b6dc-7b18b32dd410",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-132681",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '6b21d8b9-263d-5dd2-b6dc-7b18b32dd410'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "0a56bab1-69d0-58d4-84ec-3d6bbc748057",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-143105",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '0a56bab1-69d0-58d4-84ec-3d6bbc748057'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "b1b7d846-048d-55a7-8004-001c0aa467a3",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-145062",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'b1b7d846-048d-55a7-8004-001c0aa467a3'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "c9e1d1a3-e688-5de1-9c15-3ddf47a2b564",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-159104",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): 'c9e1d1a3-e688-5de1-9c15-3ddf47a2b564'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "a0cef468-6feb-4fc6-b81f-016afed590c3",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-160975",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\a0cef468-6feb-4fc6-b81f-016afed590c3.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "580a79af-da87-5506-8652-6657692a81e3",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-161767",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '580a79af-da87-5506-8652-6657692a81e3'."
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "6fd6fe8b-3935-45fa-94fd-fc2c83b00737",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163536",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\6fd6fe8b-3935-45fa-94fd-fc2c83b00737.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": true,
+            "tier": "evidence_failover",
+            "uetr": "d0df40e5-958b-43e5-906d-ece2459f8cda",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163941",
+            "uvState": "SPENDABLE",
+            "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\uetr_uv_koreid_failover\\payments\\d0df40e5-958b-43e5-906d-ece2459f8cda.json",
+            "error": "password authentication failed for user \"bryanadmin\""
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "6e06e477-ce81-5bb8-85ea-c2f2be9e8613",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-170543",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '6e06e477-ce81-5bb8-85ea-c2f2be9e8613'."
+          },
+          {
+            "ok": false,
+            "tier": "none",
+            "uetr": "03bb8b81-5f57-5465-b00e-61632e8710cb",
+            "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-179450",
+            "uvState": "",
+            "evidencePath": "",
+            "error": "UETR must be UUID v4 (got v5): '03bb8b81-5f57-5465-b00e-61632e8710cb'."
+          }
+        ],
+        "truncated": true,
+        "sourcePath": "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\visibility_settlements.json",
+        "sourceCount": 251
+      }
+    }
+  },
+  "status": "FAILED_BACKFILL",
+  "finishedAt": "2026-06-19T19:36:16.990097+00:00"
+}

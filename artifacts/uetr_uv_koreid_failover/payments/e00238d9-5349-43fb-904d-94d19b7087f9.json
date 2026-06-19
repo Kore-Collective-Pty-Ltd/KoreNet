@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:44.185292+00:00",
+  "uetr": "e00238d9-5349-43fb-904d-94d19b7087f9",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-784656",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 25996.0,
+  "currency": "EUR",
+  "beneficiaryName": "Richard Rudolf Ruijtenbeek",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

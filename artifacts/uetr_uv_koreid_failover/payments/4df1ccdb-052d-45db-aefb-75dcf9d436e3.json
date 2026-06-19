@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:02.747331+00:00",
+  "uetr": "4df1ccdb-052d-45db-aefb-75dcf9d436e3",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-276770",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 79300.0,
+  "currency": "USD",
+  "beneficiaryName": "Linh Pham",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

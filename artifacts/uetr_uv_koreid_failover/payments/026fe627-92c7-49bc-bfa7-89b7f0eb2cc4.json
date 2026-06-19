@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:11.057994+00:00",
+  "uetr": "026fe627-92c7-49bc-bfa7-89b7f0eb2cc4",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-669320",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 75500.0,
+  "currency": "USD",
+  "beneficiaryName": "Gregory Vierheilig",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

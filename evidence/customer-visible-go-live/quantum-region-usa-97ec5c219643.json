@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "97ec5c2196435755a368cdceb168dc7773549fabc27b88c78a05e5c09421dcfe",
+  "evidence": {
+    "activated_at": "2026-06-19T19:34:02.120451+00:00",
+    "region": "usa"
+  },
+  "lick_signature_hex": "a0145bea53c4c3dc7c3b6220789dd8eb653563231a2fcc834c16a903ac9edf44"
+}

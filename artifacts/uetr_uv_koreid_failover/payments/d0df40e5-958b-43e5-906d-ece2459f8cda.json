@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:44.259449+00:00",
+  "uetr": "d0df40e5-958b-43e5-906d-ece2459f8cda",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163941",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 25120.0,
+  "currency": "EUR",
+  "beneficiaryName": "Luke Maiden",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

@@ -1,0 +1,46 @@
+{
+  "canonical_sha256": "74af538bfd68d53a8638c6075bcec22c47c514299057baed1c3d6f2c751a6982",
+  "evidence": {
+    "agent": "VaultOrchestrator.Agent",
+    "api_response": {},
+    "api_step": "hub-to-corridor-pasa",
+    "channel": "vault-channel",
+    "payload": {
+      "amount_zar": 9664135.0,
+      "pasa_payload": {
+        "amount": 9664135.0,
+        "batchReference": "PASA-HUB-EPR-RB-20260619191750-7D9F2C71",
+        "chargeBearer": "DEBT",
+        "chargesPaidBy": "SENDER",
+        "crossingType": "HUB_TO_CORRIDOR",
+        "currency": "ZAR",
+        "destinationAccountNumber": "421058796",
+        "destinationBankBic": "SBZAZAJJ",
+        "executionDate": "2026-06-19",
+        "feeBearer": "OUR",
+        "intrBkSttlmDt": "2026-06-19",
+        "koreId": "VSET-236E0067874A",
+        "messageId": "PASA-HUB-VSET-236E0067874A",
+        "ownReference": "EPR-RB-20260619191750-7D9F2C71",
+        "rail": "PASA",
+        "senderPaysFullValue": true,
+        "settlementCycle": "T+0",
+        "sourceAccountNumber": "62792142095",
+        "sourceBankBic": "FIRNZAJJ",
+        "transferType": "PASA_EFT",
+        "uetr": "EPR-RB-20260619191750-7D9F2C71",
+        "valueDate": "2026-06-19"
+      },
+      "prefund_mode": "PAYROLL_TOTAL",
+      "receiver_bic": "SBZAZAJJ",
+      "runbook_id": "EPR-RB-20260619191750-7D9F2C71",
+      "sender_bic": "FIRNZAJJ",
+      "settlement_id": "VSET-236E0067874A"
+    },
+    "phase": "HUB_TO_CORRIDOR",
+    "success": false,
+    "timestamp": "2026-06-19T19:20:38.204176+00:00",
+    "waypoint_id": "WP-HUB"
+  },
+  "lick_signature_hex": "9032e1574aca7b9dd9ee8d4988c2f2a4558a318ce847bcf04229ab2c6ccde8fb"
+}

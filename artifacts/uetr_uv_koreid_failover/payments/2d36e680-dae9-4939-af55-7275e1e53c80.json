@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:07.359339+00:00",
+  "uetr": "2d36e680-dae9-4939-af55-7275e1e53c80",
+  "koreId": "KORE-TXN-20022602/A943-4D61",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 250000.0,
+  "currency": "GBP",
+  "beneficiaryName": "BLACKSTONE UK INVESTMENTS LIMITED",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}
