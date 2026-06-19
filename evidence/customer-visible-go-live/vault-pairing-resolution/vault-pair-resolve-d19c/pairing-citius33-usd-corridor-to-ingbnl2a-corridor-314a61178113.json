@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "314a6117811361b6e192fc7cb1710f436dd3ff714a49b2f52bc4941250c008f0",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: INGBNL2A_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-INGBNL2A",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "INGBNL2A_CORRIDOR"
+  },
+  "lick_signature_hex": "ada3dd0d775f6d6c8bd62d661aceddff6c815b0706ec6e6630427a12226f453b"
+}

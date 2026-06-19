@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "fb889a79c0539a5e147046ff81c646d1731b91c387a30a6910b35ab04aecd5b1",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: BOFAUS3N_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "PAIR-BOFAUS3N",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "BOFAUS3N_CORRIDOR"
+  },
+  "lick_signature_hex": "0642c637de19ffe98a44d249508982fe611be0556b1459ec913a7ee46013afb3"
+}
