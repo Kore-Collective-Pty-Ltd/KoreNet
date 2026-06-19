@@ -84,6 +84,11 @@ except Exception:  # pragma: no cover
     tutor_ui = None
 
 try:
+    import learning_paths as academy_paths
+except Exception:  # pragma: no cover
+    academy_paths = None
+
+try:
     from integrations import aiml as academy_aiml
 except Exception:  # pragma: no cover
     academy_aiml = None
@@ -108,7 +113,7 @@ try:
 except Exception:  # pragma: no cover
     academy_symbolic = None
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
@@ -474,6 +479,101 @@ def certificate(cid: str):
     )
 
 
+def _recommendations(email: str, limit: int = 5) -> list[dict]:
+    """Unified next-course recommendations: learning_paths (primary), aiml fallback."""
+    earned = list(_earned_for(email).keys())
+    if academy_paths is not None:
+        try:
+            recs = academy_paths.recommend_next(earned, limit=limit)
+            if recs:
+                return recs
+        except Exception:
+            pass
+    if academy_aiml is not None:
+        try:
+            return academy_aiml.get_aiml_client().recommend_next(
+                earned, catalogue.COURSES
+            )[:limit]
+        except Exception:
+            pass
+    return []
+
+
+# --------------------------------------------------------------------------- #
+# Learner dashboard + sovereign learning paths                                #
+# --------------------------------------------------------------------------- #
+@app.route("/dashboard")
+def dashboard():
+    email = _user_email()
+    earned = _earned_for(email)
+    records = sorted(earned.values(), key=lambda r: r["issued"], reverse=True)
+    earned_count = len(earned)
+    course_count = len(catalogue.COURSES)
+    return _render(
+        ui.DASHBOARD_BODY,
+        title="Dashboard",
+        records=records,
+        course_count=course_count,
+        earned_count=earned_count,
+        in_progress_count=max(0, course_count - earned_count),
+        recommendations=_recommendations(email, limit=6),
+    )
+
+
+@app.route("/paths")
+def paths_index():
+    email = _user_email()
+    earned_ids = list(_earned_for(email).keys())
+    paths: list[dict] = []
+    if academy_paths is not None:
+        try:
+            for p in academy_paths.get_paths():
+                prog = academy_paths.path_progress(p["id"], earned_ids)
+                paths.append({**p, "progress": prog})
+        except Exception:
+            paths = []
+    overview = {}
+    if academy_paths is not None:
+        try:
+            overview = academy_paths.catalogue_overview()
+        except Exception:
+            overview = {}
+    return _render(
+        _PATHS_BODY,
+        title="Learning Paths",
+        paths=paths,
+        overview=overview,
+        earned_count=len(earned_ids),
+    )
+
+
+@app.route("/paths/<path_id>")
+def path_detail(path_id: str):
+    email = _user_email()
+    earned_ids = list(_earned_for(email).keys())
+    p = None
+    prog = {"completed": 0, "total": 0, "percent": 0, "next_course_id": None}
+    if academy_paths is not None:
+        try:
+            p = academy_paths.path(path_id)
+            if p:
+                prog = academy_paths.path_progress(path_id, earned_ids)
+        except Exception:
+            p = None
+    if not p:
+        abort(404)
+    courses = [catalogue.course(cid) for cid in p.get("course_ids", [])]
+    courses = [c for c in courses if c]
+    return _render(
+        _PATH_DETAIL_BODY,
+        title=p.get("title", "Learning Path"),
+        path=p,
+        progress=prog,
+        courses=courses,
+        earned_ids=set(earned_ids),
+    )
+
+
 # --------------------------------------------------------------------------- #
 # My certifications                                                           #
 # --------------------------------------------------------------------------- #
@@ -515,6 +615,12 @@ def admin():
             all_records = [r for creds in _CREDENTIALS.values() for r in creds.values()]
             attempts = _ATTEMPTS
     recent = sorted(all_records, key=lambda r: r.get("issued", ""), reverse=True)[:25]
+    tutor_stats = {}
+    if academy_tutor is not None:
+        try:
+            tutor_stats = academy_tutor.tutor_analytics()
+        except Exception:
+            tutor_stats = {}
     return _render(
         ui.ADMIN_BODY,
         title="Academy Admin",
@@ -523,6 +629,7 @@ def admin():
         attempt_count=attempts,
         course_count=len(catalogue.COURSES),
         recent=recent,
+        tutor_stats=tutor_stats,
     )
 
 
@@ -579,6 +686,42 @@ def tutor_ask():
         except Exception:
             pass
     return result
+
+
+@app.route("/tutor/stream", methods=["POST"])
+def tutor_stream():
+    """Server-Sent Events streaming tutor answers (LLM or offline chunks)."""
+    if academy_tutor is None:
+        abort(503)
+    from flask import Response
+
+    body = request.get_json(silent=True) or {}
+    question = (body.get("question") or "").strip()
+    if not question:
+        return {"error": "question required"}, 400
+    course = catalogue.course(body.get("course_id") or "")
+    corr = _corr()
+
+    def _generate():
+        try:
+            for frame in academy_tutor.sse_answer(
+                question, course=course, correlation_id=corr
+            ):
+                yield frame
+        except Exception:
+            yield 'data: {"delta": "The tutor is unavailable right now."}\n\n'
+            yield 'data: {"done": true, "citations": [], "mode": "offline"}\n\n'
+
+    if academy_metrics is not None:
+        try:
+            academy_metrics.record_tutor_call("stream")
+        except Exception:
+            pass
+    return Response(
+        _generate(),
+        mimetype="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -645,6 +788,17 @@ def api_status():
         ),
         "store": _safe(lambda: _STORE.health()) if _STORE else None,
         "tutor": _safe(academy_tutor.tutor_status) if academy_tutor else None,
+        "tutor_analytics": (
+            _safe(academy_tutor.tutor_analytics) if academy_tutor else None
+        ),
+        "learning_paths": (
+            _safe(lambda: {"count": len(academy_paths.get_paths())})
+            if academy_paths
+            else None
+        ),
+        "catalogue_overview": (
+            _safe(academy_paths.catalogue_overview) if academy_paths else None
+        ),
         "integrations": {
             "passport": (
                 _safe(academy_passport.passport_status) if academy_passport else None
@@ -678,14 +832,23 @@ def api_catalogue():
 
 @app.route("/api/academy/recommend")
 def api_recommend():
-    if academy_aiml is None:
-        return {"recommendations": []}
+    earned = list(_earned_for(_user_email()).keys())
+    recs = _recommendations(_user_email(), limit=10)
+    return {"recommendations": recs, "earned": len(earned)}
+
+
+@app.route("/api/academy/paths")
+def api_paths():
+    if academy_paths is None:
+        return {"paths": []}
     earned = list(_earned_for(_user_email()).keys())
     try:
-        recs = academy_aiml.get_aiml_client().recommend_next(earned, catalogue.COURSES)
+        out = []
+        for p in academy_paths.get_paths():
+            out.append({**p, "progress": academy_paths.path_progress(p["id"], earned)})
+        return {"paths": out, "overview": academy_paths.catalogue_overview()}
     except Exception:
-        recs = []
-    return {"recommendations": recs}
+        return {"paths": [], "overview": {}}
 
 
 @app.route("/metrics/academy")
@@ -719,6 +882,15 @@ def api_sitrep():
         "metrics": snap,
         "store": store_stats,
         "courses": len(catalogue.COURSES),
+        "tutor_analytics": (
+            academy_tutor.tutor_analytics()
+            if academy_tutor and hasattr(academy_tutor, "tutor_analytics")
+            else {}
+        ),
+        "learning_paths": (len(academy_paths.get_paths()) if academy_paths else 0),
+        "institutional_units": (
+            catalogue_full.stats().get("total_units") if catalogue_full else None
+        ),
     }
     if academy_korehq is not None:
         try:
@@ -756,6 +928,72 @@ _FULL_CATALOGUE_BODY = """
     {% endfor %}
   </div>
   {% endfor %}
+</div>
+"""
+
+
+# Server-rendered learning paths index.
+_PATHS_BODY = """
+<div class="wrap">
+  <div class="hero">
+    <span class="eyebrow"><span class="spark"></span> Sovereign Learning Paths</span>
+    <h1>Curated Certification Journeys</h1>
+    <p>Structured paths across settlement, compliance, DLT, treasury, platform
+       engineering and business suite operations. You have {{ earned_count }}
+       credential(s) toward these journeys.</p>
+    {% if overview.total_units %}
+    <p class="note good">Institutional catalogue: {{ overview.total_units }} units
+       across {% for p in overview.programmes %}{{ p.name }} ({{ p.units }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+  </div>
+  <div class="grid">
+    {% for p in paths %}
+    <a class="card" href="/paths/{{ p.id }}">
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.summary }}</p>
+      <div class="meta">
+        <span class="tag">{{ p.progress.completed }}/{{ p.progress.total }} complete</span>
+        <span class="tag level">{{ p.progress.percent }}%</span>
+      </div>
+      <div class="progress" style="margin-top:14px"><i style="width:{{ p.progress.percent }}%"></i></div>
+    </a>
+    {% endfor %}
+    {% if not paths %}
+    <div class="note">Learning paths are loading. <a href="/">Browse the catalogue</a>.</div>
+    {% endif %}
+  </div>
+</div>
+"""
+
+_PATH_DETAIL_BODY = """
+<div class="wrap">
+  <div class="crumbs"><a href="/paths">Learning Paths</a> / {{ path.title }}</div>
+  <div class="hero">
+    <h1>{{ path.title }}</h1>
+    <p>{{ path.summary }}</p>
+    <div class="progress" style="max-width:480px;margin-top:16px"><i style="width:{{ progress.percent }}%"></i></div>
+    <p style="margin-top:10px;color:var(--muted)">{{ progress.completed }} of {{ progress.total }} courses complete ({{ progress.percent }}%)</p>
+  </div>
+  <div class="section-title">Path Courses <span class="ab">{{ courses|length }} courses</span></div>
+  <div class="grid">
+    {% for c in courses %}
+    <a class="card" href="/course/{{ c.id }}">
+      {% if c.id in earned_ids %}<div class="ribbon">EARNED</div>{% endif %}
+      <h3>{{ c.title }}</h3>
+      <p>{{ c.track_name }} - {{ c.level }}</p>
+      <div class="meta">
+        <span class="tag">{{ c.credential }}</span>
+        <span class="tag level">Pass {{ c.pass_mark }}%</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% if progress.next_course_id %}
+  <div class="btnrow">
+    <a class="btn primary" href="/course/{{ progress.next_course_id }}">Continue: next course</a>
+    <a class="btn" href="/tutor">Ask the AI tutor</a>
+  </div>
+  {% endif %}
 </div>
 """
 
