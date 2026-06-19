@@ -702,6 +702,8 @@ function dispatchPayrollQuorumLiveDisbursementRunbook(
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
       PAYROLL_RERUN_PENDING_ONLY: rerunAllPending ? '1' : process.env['PAYROLL_RERUN_PENDING_ONLY'] ?? '1',
+      PAYROLL_PARALLEL_TIER: process.env['PAYROLL_PARALLEL_TIER'] ?? 'PARALLEL_250',
+      PAYROLL_PARALLEL_CONCURRENCY: process.env['PAYROLL_PARALLEL_CONCURRENCY'] ?? '250',
       PAYROLL_EXPECTED_EMPLOYEE_COUNT:
         typeof parameters['expectedEmployeeCount'] === 'number'
           ? String(parameters['expectedEmployeeCount'])
