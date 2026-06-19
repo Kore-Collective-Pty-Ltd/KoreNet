@@ -19,8 +19,17 @@ from portal_sovereign_profile import (
     sovereign_activation_flags,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_file = Path(__file__).resolve()
+try:
+    _REPO_ROOT = _file.parents[2]
+except IndexError:
+    _REPO_ROOT = _file.parent
+
 _REGISTRY_PATH = _REPO_ROOT / "config" / "fleet" / "portal-ecosystem-registry.yaml"
+if not _REGISTRY_PATH.is_file():
+    _alt = Path("/app/repo/config/fleet/portal-ecosystem-registry.yaml")
+    if _alt.is_file():
+        _REGISTRY_PATH = _alt
 
 _DEFAULT_HOSTS: dict[str, str] = {
     "ncd": "ncd.korenet.cloud",
