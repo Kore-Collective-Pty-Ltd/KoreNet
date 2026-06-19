@@ -41,6 +41,7 @@ from .settlement import SixLayerSettlement
 from .exchange import ValeExchangeExecutor
 from .governance import enforce_bridge_governance
 from . import metrics as bridge_metrics
+from .sovereign_stack_integration import record_settlement_cross_integration
 from .vale import BridgeValeAdapter
 
 logger = logging.getLogger("KoreNet.LifeBridge.Orchestrator")
@@ -173,6 +174,7 @@ class LifeBridgeOrchestrator:
             receipt = pipeline.execute(
                 request, asset=asset, corridor=corridor, lane=lane
             )
+            record_settlement_cross_integration(receipt, request)
             bridge_metrics.record_completed(lane.value, time.monotonic() - start)
             return receipt
         except BridgeError as exc:

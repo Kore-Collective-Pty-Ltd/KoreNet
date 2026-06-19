@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "e755f7d940ae8672961649e9ca3b573a448c379d8e38c189ed83a9ff6a7a5b29",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: TDOMCATT_CAD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-TDOMCATT",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-19T17:15:38Z",
+    "to_vault_id": "TDOMCATT_CAD_CORRIDOR"
+  },
+  "lick_signature_hex": "ff7686faf47ac1e455681d496ef303fdb8fa2a9a09b4cf1897315e4cdeef397a"
+}
