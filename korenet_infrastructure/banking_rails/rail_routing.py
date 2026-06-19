@@ -82,6 +82,27 @@ _ZA = {"ZA", "ZAF"}
 _URGENT = {"urgent", "express", "high", "rtgs", "priority"}
 
 
+# PASA clearing-family rails. When the payment is South-African domestic these
+# MUST be crossed at the PASA node desk (per sovereign policy / the canonical
+# emergency_payroll_rails "PASA node crossing"); SAMOS RTGS settles at SARB and
+# is not a node-desk crossing.
+PASA_RAILS = frozenset(
+    {
+        BankingRailType.PAYSHAP,
+        BankingRailType.RTC,
+        BankingRailType.PASA_EFT,
+        BankingRailType.PASA_EFT_SAMEDAY,
+    }
+)
+
+
+def requires_node_desk_crossing(
+    rail: BankingRailType, source_country: str = "ZA"
+) -> bool:
+    """True if a rail must be crossed at the PASA node desk (SA domestic only)."""
+    return (source_country or "").strip().upper() in _ZA and rail in PASA_RAILS
+
+
 @dataclass
 class RailRoute:
     primary: BankingRailType
@@ -89,6 +110,8 @@ class RailRoute:
     domestic: bool = False
     scope: str = ""  # "domestic" | "intra-europe" | "cross-border"
     rationale: str = ""
+    node_desk_crossing: bool = False
+    crossing_type: str = ""  # e.g. "INTER_BANK" | "HUB_TO_CORRIDOR"
 
     def to_dict(self) -> dict:
         return {
@@ -97,6 +120,8 @@ class RailRoute:
             "domestic": self.domestic,
             "scope": self.scope,
             "rationale": self.rationale,
+            "nodeDeskCrossing": self.node_desk_crossing,
+            "crossingType": self.crossing_type,
         }
 
 
@@ -161,7 +186,12 @@ def select_rail(
                 alternatives=[BankingRailType.RTC],
                 domestic=True,
                 scope="domestic",
-                rationale=f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant).",
+                rationale=(
+                    f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant), "
+                    "crossed at the PASA node desk."
+                ),
+                node_desk_crossing=True,
+                crossing_type="INTER_BANK",
             )
         if amt >= ZA_RTGS_THRESHOLD or hv:
             return RailRoute(
@@ -183,8 +213,10 @@ def select_rail(
             scope="domestic",
             rationale=(
                 f"ZA domestic R{ZA_PAYSHAP_MAX}-R{ZA_RTGS_THRESHOLD} "
-                "-> PASA/RTC real-time clearing."
+                "-> PASA/RTC real-time clearing, crossed at the PASA node desk."
             ),
+            node_desk_crossing=True,
+            crossing_type="INTER_BANK",
         )
 
     # --- North America domestic (US and Canada use their own native rails) ---
