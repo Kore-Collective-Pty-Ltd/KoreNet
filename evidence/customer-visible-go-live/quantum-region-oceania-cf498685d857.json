@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "cf498685d8571c0c15b5caf871caea444740a9b491f0cffab333425100770ab4",
+  "evidence": {
+    "activated_at": "2026-06-19T19:34:02.148124+00:00",
+    "region": "oceania"
+  },
+  "lick_signature_hex": "18783bb58a48b61133e45ea82e3706a1c02220a1e665a815aaa88a0600a1c723"
+}

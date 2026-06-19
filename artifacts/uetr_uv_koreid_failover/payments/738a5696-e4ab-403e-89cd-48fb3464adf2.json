@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:14.017028+00:00",
+  "uetr": "738a5696-e4ab-403e-89cd-48fb3464adf2",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-004",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 154400.0,
+  "currency": "USD",
+  "beneficiaryName": "Lara Lavi",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

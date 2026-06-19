@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:46.551432+00:00",
+  "uetr": "090754c2-c632-4e26-8802-3447a590d765",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-518510",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 25447.0,
+  "currency": "USD",
+  "beneficiaryName": "Robert Terhune IV",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

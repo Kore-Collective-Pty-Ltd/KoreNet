@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:50.928548+00:00",
+  "uetr": "bac011e7-3610-43f5-87ff-2d6e8a72d244",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-557505",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 52765.0,
+  "currency": "EUR",
+  "beneficiaryName": "Willem Jan Scheele",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

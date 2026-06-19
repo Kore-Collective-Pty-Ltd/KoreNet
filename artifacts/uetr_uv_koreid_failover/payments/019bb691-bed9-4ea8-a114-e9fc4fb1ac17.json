@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:00.545500+00:00",
+  "uetr": "019bb691-bed9-4ea8-a114-e9fc4fb1ac17",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-244653",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 15000.0,
+  "currency": "GBP",
+  "beneficiaryName": "Roma Charline James",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

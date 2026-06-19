@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:58.351178+00:00",
+  "uetr": "668c282f-0018-4160-b7b8-a98f57c49e31",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-243160",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 48997.0,
+  "currency": "USD",
+  "beneficiaryName": "Tiffani Terhune",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

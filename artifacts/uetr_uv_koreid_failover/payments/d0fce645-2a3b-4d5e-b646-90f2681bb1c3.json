@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:35.439149+00:00",
+  "uetr": "d0fce645-2a3b-4d5e-b646-90f2681bb1c3",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-772411",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 108560.0,
+  "currency": "EUR",
+  "beneficiaryName": "Erwin Mulder",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

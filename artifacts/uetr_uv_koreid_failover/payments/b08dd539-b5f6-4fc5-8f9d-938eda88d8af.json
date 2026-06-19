@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:44.368769+00:00",
+  "uetr": "b08dd539-b5f6-4fc5-8f9d-938eda88d8af",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-509702",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 25212.0,
+  "currency": "EUR",
+  "beneficiaryName": "Antonia Maria van den Bedem (Lois)",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

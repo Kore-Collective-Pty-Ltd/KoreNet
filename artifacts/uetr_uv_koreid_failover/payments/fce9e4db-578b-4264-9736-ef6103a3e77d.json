@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:55.077742+00:00",
+  "uetr": "fce9e4db-578b-4264-9736-ef6103a3e77d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-829087",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 49987.0,
+  "currency": "USD",
+  "beneficiaryName": "Chen Wei",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}
