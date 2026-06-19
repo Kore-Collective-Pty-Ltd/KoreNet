@@ -173,6 +173,41 @@ def test_invalid_inputs_fail_closed():
         select_rail(source_country="ZA", dest_country="ZA", amount=0)
 
 
+def test_resolve_dispatch_rail_autoroutes_non_sa_default():
+    from korenet_infrastructure.banking_rails.rail_routing import resolve_dispatch_rail
+
+    class _Req:
+        def __init__(self, sb, bb, amt, cur="USD", urg="standard"):
+            self.sender_bic = sb
+            self.beneficiary_bic = bb
+            self.amount = amt
+            self.currency = cur
+            self.urgency = urg
+            self.rail_type = BankingRailType.PASA_EFT  # default (caller unset)
+
+    # Explicit override always wins.
+    assert (
+        resolve_dispatch_rail(_Req("CHASUS33", "CHASUS33", 1000), BankingRailType.CHIPS)
+        == BankingRailType.CHIPS
+    )
+    # US domestic default -> policy ACH (no longer mis-defaulted to PASA_EFT).
+    assert (
+        resolve_dispatch_rail(_Req("CHASUS33", "BOFAUS3N", 1000)) == BankingRailType.ACH
+    )
+    # US cross-border default -> SWIFT MX.
+    assert (
+        resolve_dispatch_rail(_Req("CHASUS33", "DEUTDEFF", 5000))
+        == BankingRailType.SWIFT_PACS008
+    )
+    # ZA default is LEFT as PASA_EFT (SA connector refines it).
+    za = _Req("SBZAZAJJ", "FIRNZAJJ", 1000, "ZAR")
+    assert resolve_dispatch_rail(za) == BankingRailType.PASA_EFT
+    # Caller's explicit non-default rail is preserved (no auto-route).
+    explicit = _Req("CHASUS33", "BOFAUS3N", 1000)
+    explicit.rail_type = BankingRailType.FEDWIRE
+    assert resolve_dispatch_rail(explicit) == BankingRailType.FEDWIRE
+
+
 def test_route_to_dict_has_rationale():
     route = select_rail(source_country="ZA", dest_country="ZA", amount=5000)
     d = route.to_dict()

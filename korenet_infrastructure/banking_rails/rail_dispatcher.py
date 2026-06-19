@@ -491,10 +491,21 @@ class RailDispatcher:
                 request = copy.copy(request)
                 request.beneficiary_branch = normalized_branch
 
-        # Apply rail override if specified (copy to avoid mutating caller's object)
-        if rail_override:
+        # Resolve the rail: explicit override > canonical policy (when the caller
+        # left the default and the source is non-SA) > existing rail_type (ZA
+        # default is left for the SA connector to refine). Fail-soft.
+        from .rail_routing import resolve_dispatch_rail
+
+        resolved_rail = resolve_dispatch_rail(request, rail_override)
+        if resolved_rail != request.rail_type:
             request = copy.copy(request)
-            request.rail_type = rail_override
+            request.rail_type = resolved_rail
+            if not rail_override:
+                logger.info(
+                    "Auto-routed payment %s to %s by policy",
+                    request.kore_id,
+                    resolved_rail.value,
+                )
 
         # Initiate payment
         response = sender_connector.initiate_payment(request)
