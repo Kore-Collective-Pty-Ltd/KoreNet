@@ -195,7 +195,6 @@ metadata:
   namespace: escrow-prod
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -214,7 +213,7 @@ spec:
   tls:
   - hosts:
     - escrow.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: escrow.korenet.cloud
     http:
@@ -234,7 +233,6 @@ metadata:
   namespace: escrow-prod
   annotations:
     kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -250,7 +248,7 @@ spec:
   tls:
   - hosts:
     - escrow-grpc.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: escrow-grpc.korenet.cloud
     http:

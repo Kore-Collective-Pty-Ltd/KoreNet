@@ -20,7 +20,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - koredoctor.korenet.cloud
         - api.korenet.cloud
