@@ -1,8 +1,13 @@
-name: Deploy to Kubernetes (deploy disabled)
-
-# Kubernetes deploy via GitHub Actions is disabled — manual only.
+name: Deploy to Kubernetes
 
 on:
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  workflow_run:
+#    workflows: ["KoreNet Build, Push & Deploy"]
+#    types:
+#      - completed
+#    branches: [ main ]
   workflow_dispatch:
     inputs:
       image_tag:
@@ -26,18 +31,9 @@ env:
   RELEASE_NAME: korenet
 
 jobs:
-  deploy-disabled:
-    name: Deploy disabled — manual only
-    runs-on: self-hosted
-    steps:
-      - run: |
-          echo "::error::Kubernetes deploy via GitHub Actions is disabled."
-          exit 1
-
   deploy-kubernetes:
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
     runs-on: self-hosted
-    needs: deploy-disabled
-    if: false
     strategy:
       matrix:
         include:

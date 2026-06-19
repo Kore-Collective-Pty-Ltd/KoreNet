@@ -3,6 +3,7 @@ Payment Link Generator - Round 11 Feature 5.
 Create shareable payment links with expiry, amount limits, tracking.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta

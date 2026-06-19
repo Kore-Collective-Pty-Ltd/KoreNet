@@ -20,10 +20,8 @@ spec:
   tls:
   - hosts:
     - korenet.cloud
-    secretName: wildcardcloudcert-fullchain
-  - hosts:
     - korenet.vip
-    secretName: wildcardvipcert
+    secretName: wildcardcloudcert-tls
   rules:
   - host: korenet.cloud
     http:

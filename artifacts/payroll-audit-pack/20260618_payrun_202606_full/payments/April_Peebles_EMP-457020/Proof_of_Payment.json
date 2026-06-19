@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-41A4AF12",
+  "bankSide": "sender",
+  "uetr": "4d085b05-8b7d-4ab7-ad78-581c5d96d5cb",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-457020",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "3890928873",
+  "beneficiaryAccountNumber": "3890928873",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "46556.00",
+  "currency": "USD",
+  "beneficiaryName": "April Peebles",
+  "transactionRef": "EFT-EMP-457020-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:42Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-41A4AF12",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ac5773bcc42a62dc45a2b972fcd4f08ce742b079c6072ce9a9eb656915a1628a",
+    "lickVersion": "V6"
+  }
+}

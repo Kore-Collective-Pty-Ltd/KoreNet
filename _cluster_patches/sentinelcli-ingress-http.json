@@ -1,11 +1,7 @@
 [
   {
-    "op": "replace",
+    "op": "add",
     "path": "/metadata/annotations/nginx.ingress.kubernetes.io~1backend-protocol",
     "value": "HTTP"
-  },
-  {
-    "op": "remove",
-    "path": "/metadata/annotations/nginx.ingress.kubernetes.io~1enable-grpc"
   }
 ]

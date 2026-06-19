@@ -1,32 +1,34 @@
 name: dotnet-build
 
 on:
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - '.github/workflows/dotnet-build.yml'
-      - 'services/crm-portal/**'
-      - '!kip_pack/**'
-      - '!.github/workflows/python-kip-pack.yml'
-  push:
-    branches: [ "main" ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - '.github/workflows/dotnet-build.yml'
-      - 'services/crm-portal/**'
-      - '!kip_pack/**'
-      - '!.github/workflows/python-kip-pack.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  pull_request:
+#    branches: [ "main" ]
+#    paths:
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - 'Common.Fabric/**'
+#      - 'KoreNet.API/**'
+#      - 'Kore*.Module/**'
+#      - '.github/workflows/dotnet-build.yml'
+#      - 'services/crm-portal/**'
+#      - '!kip_pack/**'
+#      - '!.github/workflows/python-kip-pack.yml'
+#  push:
+#    branches: [ "main" ]
+#    paths:
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - 'Common.Fabric/**'
+#      - 'KoreNet.API/**'
+#      - 'Kore*.Module/**'
+#      - '.github/workflows/dotnet-build.yml'
+#      - 'services/crm-portal/**'
+#      - '!kip_pack/**'
+#      - '!.github/workflows/python-kip-pack.yml'
   workflow_dispatch:
 
 env:

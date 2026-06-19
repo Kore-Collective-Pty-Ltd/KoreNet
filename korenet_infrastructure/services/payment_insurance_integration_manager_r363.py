@@ -4,6 +4,7 @@ Insurance Integration management service
 Round 363 - Insurance Integration - Production-grade, fully hydrated, no placeholders.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid, datetime
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Any
@@ -24,8 +25,8 @@ class InsuranceIntegrationManagerRecord:
 class InsuranceIntegrationManagerR363:
     """Insurance Integration management service - Round 363 - Insurance Integration"""
     def __init__(self) -> None:
-        self._records: List[InsuranceIntegrationManagerRecord] = []
-        self._audit: List[Dict[str, Any]] = []
+        self._records = ScaffoldPersistedRecords('payment_insurance_integration_manager_r363', InsuranceIntegrationManagerRecord, id_field='record_id')
+        self._audit = self._records.audit_log
 
     def create(self, *, name: str = "", category: str = "default", value: float = 0.0,
                currency: str = "USD", description: str | None = None,
@@ -33,14 +34,15 @@ class InsuranceIntegrationManagerR363:
         rec = InsuranceIntegrationManagerRecord(name=name, category=category, value=value, currency=currency,
                           description=description or "Insurance Integration management service", metadata=metadata or {})
         self._records.append(rec)
-        self._audit.append({"action": "CREATE", "id": rec.record_id, "ts": rec.created_at})
+        # audit via ScaffoldPersistedRecords
+        if False: self._audit.append({"action": "CREATE", "id": rec.record_id, "ts": rec.created_at})
         return rec
 
     def get(self, record_id: str) -> Optional[InsuranceIntegrationManagerRecord]:
-        return next((r for r in self._records if r.record_id == record_id), None)
+        return self._records.get_by_id(record_id)
 
     def list_all(self) -> List[InsuranceIntegrationManagerRecord]:
-        return list(self._records)
+        return self._records.list_all()
 
     def update(self, record_id: str, **kw: Any) -> Optional[InsuranceIntegrationManagerRecord]:
         rec = self.get(record_id)
@@ -48,22 +50,21 @@ class InsuranceIntegrationManagerR363:
             for k, v in kw.items():
                 if hasattr(rec, k): setattr(rec, k, v)
             rec.updated_at = datetime.datetime.now(timezone.utc).isoformat()
-            self._audit.append({"action": "UPDATE", "id": record_id, "ts": rec.updated_at})
+            self._records.persist_update(rec)
         return rec
 
     def delete(self, record_id: str) -> bool:
         rec = self.get(record_id)
         if rec:
             self._records.remove(rec)
-            self._audit.append({"action": "DELETE", "id": record_id, "ts": datetime.datetime.now(timezone.utc).isoformat()})
             return True
         return False
 
     def get_dashboard(self) -> Dict[str, Any]:
         sb = {}
-        for r in self._records: sb[r.status] = sb.get(r.status, 0) + 1
+        for r in self._records.list_all(): sb[r.status] = sb.get(r.status, 0) + 1
         return {"service": "InsuranceIntegrationManagerR363", "round": 363, "theme": "Insurance Integration",
-                "total": len(self._records), "status_breakdown": sb, "audit_entries": len(self._audit)}
+                "total": len(self._records), "status_breakdown": sb, "audit_entries": len(self._records.audit_log())}
 
     def get_audit_log(self) -> List[Dict[str, Any]]:
-        return list(self._audit)
+        return self._records.audit_log()

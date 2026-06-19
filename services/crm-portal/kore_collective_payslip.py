@@ -16,6 +16,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _PORTAL_DIR = Path(__file__).resolve().parent
 PAYSLIP_TEMPLATE_FILENAME = "Payslip_Template.docx"
+DEFAULT_KORE_COLLECTIVE_TEMPLATE = Path(
+    r"c:\Users\BryanMaiden\OneDrive - Urban Hub\CI\Payslip_Template.docx"
+)
 DEFAULT_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / PAYSLIP_TEMPLATE_FILENAME
 LEGACY_TEMPLATE_PATH = _PORTAL_DIR / "assets" / "templates" / "Kore_Collective_Template.docx"
 
@@ -60,6 +63,8 @@ def template_path() -> Path:
             path = Path(override)
             if path.is_file():
                 return path.resolve()
+    if DEFAULT_KORE_COLLECTIVE_TEMPLATE.is_file():
+        return DEFAULT_KORE_COLLECTIVE_TEMPLATE.resolve()
     if DEFAULT_TEMPLATE_PATH.is_file():
         return DEFAULT_TEMPLATE_PATH.resolve()
     if LEGACY_TEMPLATE_PATH.is_file():

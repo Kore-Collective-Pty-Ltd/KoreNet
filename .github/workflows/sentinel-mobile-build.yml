@@ -1,18 +1,20 @@
 name: Sentinel Mobile Build
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'SentinelMobileApp/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-mobile-build.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'SentinelMobileApp/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-mobile-build.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'SentinelMobileApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-mobile-build.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'SentinelMobileApp/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-mobile-build.yml'
   workflow_dispatch:
 
 env:

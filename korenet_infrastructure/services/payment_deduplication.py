@@ -3,6 +3,7 @@ Payment Deduplication Engine - Round 13 Feature 3.
 Content-based duplicate detection using payment fingerprints.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
