@@ -10,7 +10,11 @@ public interface IExchangeLiquidityService
 {
     // Kraken Operations
     Task<ExchangeBalanceResult> GetKrakenBalanceAsync(string asset, CancellationToken ct = default);
+    Task<OrderResult> PlaceKrakenOrderAsync(PlaceKrakenOrderRequest request, CancellationToken ct = default);
+    Task<OrderStatusResult> GetKrakenOrderStatusAsync(string orderId, CancellationToken ct = default);
     Task<WithdrawalResult> WithdrawFromKrakenAsync(WithdrawRequest request, CancellationToken ct = default);
+    Task<WithdrawalStatusResult> GetKrakenWithdrawalStatusAsync(string asset, string withdrawalReference, CancellationToken ct = default);
+    Task<WithdrawalMethodsResult> GetKrakenWithdrawalMethodsAsync(string asset, string network, CancellationToken ct = default);
     Task<LedgerResult> GetKrakenLedgerAsync(string asset, string ledgerType, int limit, CancellationToken ct = default);
 
     // Bybit Operations
@@ -52,6 +56,18 @@ public record WithdrawRequest(
     string DestinationAddress,
     string Network,
     string LickSignature,
+    long LickTimestamp,
+    string? WithdrawalKey = null);
+
+public record PlaceKrakenOrderRequest(
+    string BaseAsset,
+    string QuoteAsset,
+    string Side,
+    string OrderType,
+    decimal Volume,
+    decimal? Price,
+    string ClientOrderId,
+    string LickSignature,
     long LickTimestamp);
 
 public record WithdrawalResult(
@@ -61,6 +77,30 @@ public record WithdrawalResult(
     decimal AmountWithdrawn,
     decimal Fee,
     string Status,
+    string? ErrorMessage);
+
+public record WithdrawalStatusResult(
+    bool Success,
+    string WithdrawalReference,
+    string Status,
+    string? TxHash,
+    decimal Amount,
+    decimal Fee,
+    DateTime UpdatedAt,
+    string? ErrorMessage);
+
+public record WithdrawalMethodInfo(
+    string Asset,
+    string Method,
+    string Network,
+    decimal MinimumAmount,
+    decimal Fee,
+    DateTime Timestamp);
+
+public record WithdrawalMethodsResult(
+    bool Success,
+    IEnumerable<WithdrawalMethodInfo> Methods,
+    string? SelectedMethod,
     string? ErrorMessage);
 
 public record LedgerResult(
