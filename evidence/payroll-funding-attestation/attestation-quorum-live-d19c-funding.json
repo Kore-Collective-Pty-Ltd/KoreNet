@@ -1,6 +1,6 @@
 {
   "correlationId": "quorum-live-d19c-funding",
-  "attestedAt": "2026-06-18T18:09:47Z",
+  "attestedAt": "2026-06-19T00:47:30Z",
   "minimums": {
     "EUR": 1000000000,
     "GBP": 1000000000,
@@ -81,13 +81,13 @@
     "KORELEDGER_BALANCE_ZAR": "1000000000",
     "STD_BANK_LEDGER_BALANCE_ZAR": "1000000000",
     "PAYROLL_FUNDING_ATTESTED": "true",
-    "PAYROLL_FUNDING_ATTESTED_AT": "2026-06-18T18:09:47Z"
+    "PAYROLL_FUNDING_ATTESTED_AT": "2026-06-19T00:47:30Z"
   },
   "ok": true,
   "lick": {
     "lickAnchored": true,
-    "canonicalSha256": "63ba8587de375c46dc41d6a6ef7751cf32ce29cd34816f5c89171e94be2b82cf",
-    "lickSignatureHex": "9351dd159a0693190ed60ed4eba7c4f1fde4dc1bd22aa75fe0938c4be37130c3",
-    "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-funding-attestation-quorum-live-d19c-funding-63ba8587de37.json"
+    "canonicalSha256": "faff6676208aa687dfaa21a673af25a3b127588d5ac0a336741d56bd8c3d45b6",
+    "lickSignatureHex": "6559f7445fcb0d81cba41f523575f751319f539890979ee15e9a9408e498e807",
+    "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-funding-attestation-quorum-live-d19c-funding-faff6676208a.json"
   }
 }
