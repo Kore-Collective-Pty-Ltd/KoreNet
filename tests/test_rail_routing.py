@@ -21,22 +21,24 @@ def _rail(**kw):
     return select_rail(**kw).primary
 
 
-def test_za_domestic_under_3000_is_payshap():
+def test_za_domestic_under_5m_is_rtc():
+    # PayShap is disabled for now: all sub-R5m ZA domestic value routes to RTC.
     assert (
         _rail(source_country="ZA", dest_country="ZA", amount=Decimal("2999"))
-        == BankingRailType.PAYSHAP
-    )
-
-
-def test_za_domestic_3000_to_5m_is_rtc():
-    assert (
-        _rail(source_country="ZA", dest_country="ZA", amount=Decimal("3000"))
         == BankingRailType.RTC
     )
     assert (
         _rail(source_country="ZA", dest_country="ZA", amount=Decimal("4999999"))
         == BankingRailType.RTC
     )
+
+
+def test_payshap_not_selected_for_now():
+    for amt in (1, 100, 2999, 3000, 4_999_999):
+        assert (
+            _rail(source_country="ZA", dest_country="ZA", amount=amt)
+            != BankingRailType.PAYSHAP
+        )
 
 
 def test_za_domestic_5m_or_over_is_samos_rtgs():
@@ -99,9 +101,9 @@ def test_bic_country_derivation_and_recommend():
             self.currency = cur
             self.urgency = urg
 
-    # ZA domestic small -> PayShap
+    # ZA domestic small -> RTC (PayShap disabled for now)
     r = recommend_rail_for_request(_Req("SBZAZAJJ", "FIRNZAJJ", 1000))
-    assert r.primary == BankingRailType.PAYSHAP
+    assert r.primary == BankingRailType.RTC
     # CA domestic high-value -> Lynx
     r2 = recommend_rail_for_request(
         _Req("ROYCCAT2", "TDOMCATT", 1_000_000, "CAD", "urgent")
@@ -113,14 +115,14 @@ def test_bic_country_derivation_and_recommend():
 
     groups = group_requests_by_rail(
         [
-            _Req("SBZAZAJJ", "FIRNZAJJ", 1000),  # PayShap
+            _Req("SBZAZAJJ", "FIRNZAJJ", 1000),  # RTC (PayShap disabled)
             _Req("SBZAZAJJ", "FIRNZAJJ", 10000),  # RTC
             _Req("SBZAZAJJ", "CHASUS33", 5000, "USD"),  # SWIFT MX
         ]
     )
-    assert BankingRailType.PAYSHAP in groups
-    assert BankingRailType.RTC in groups
+    assert BankingRailType.RTC in groups and len(groups[BankingRailType.RTC]) == 2
     assert BankingRailType.SWIFT_PACS008 in groups
+    assert BankingRailType.PAYSHAP not in groups
 
 
 def test_us_to_canada_is_international_swift_mx():
@@ -213,10 +215,10 @@ def test_sa_pasa_rails_require_node_desk_crossing():
         requires_node_desk_crossing,
     )
 
-    # PayShap and RTC (SA domestic PASA family) cross at the node desk.
-    payshap = select_rail(source_country="ZA", dest_country="ZA", amount=2000)
+    # RTC (SA domestic PASA family) crosses at the node desk.
+    rtc_low = select_rail(source_country="ZA", dest_country="ZA", amount=2000)
     rtc = select_rail(source_country="ZA", dest_country="ZA", amount=10000)
-    assert payshap.node_desk_crossing is True and payshap.crossing_type == "INTER_BANK"
+    assert rtc_low.node_desk_crossing is True and rtc_low.crossing_type == "INTER_BANK"
     assert rtc.node_desk_crossing is True and rtc.crossing_type == "INTER_BANK"
     # SAMOS RTGS settles at SARB - not a PASA node-desk crossing.
     samos = select_rail(source_country="ZA", dest_country="ZA", amount=6_000_000)
