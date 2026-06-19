@@ -127,3 +127,24 @@ def test_sovereign_refresh_preserves_depository_anchored_isin():
     )
     assert refreshed["isin"] == "ZA38141GKN30"
     assert is_depository_anchored_isin(refreshed)
+
+
+def test_restore_signed_isins_reverts_superseded_value():
+    from instrument_import import restore_signed_isins
+
+    instruments = [
+        {
+            "ncd_id": "TBILL-GS25B-20260424-C01CC6CC",
+            "isin": "FR4961103060",
+            "superseded_invalid_isin": "ZA38141GKN30",
+            "anna_registration": "FR4961103060",
+        }
+    ]
+    stats = restore_signed_isins(
+        instruments, isin_records={"ZA38141GKN30": GS25B_REC}
+    )
+    assert stats["changed"] == 1
+    assert instruments[0]["isin"] == "ZA38141GKN30"
+    assert instruments[0]["anna_registration"] == "ZA38141GKN30"
+    assert instruments[0]["signed_isin_restored"] is True
+    assert instruments[0]["pof_euroclear_ref"] == "381419273"
