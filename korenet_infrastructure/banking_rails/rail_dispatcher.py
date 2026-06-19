@@ -494,7 +494,11 @@ class RailDispatcher:
         # Resolve the rail: explicit override > canonical policy (when the caller
         # left the default and the source is non-SA) > existing rail_type (ZA
         # default is left for the SA connector to refine). Fail-soft.
-        from .rail_routing import resolve_dispatch_rail
+        from .rail_routing import (
+            country_from_bic,
+            requires_node_desk_crossing,
+            resolve_dispatch_rail,
+        )
 
         resolved_rail = resolve_dispatch_rail(request, rail_override)
         if resolved_rail != request.rail_type:
@@ -522,6 +526,10 @@ class RailDispatcher:
             "rail_type": response.rail_type.value,
             "rail_payment_id": response.rail_payment_id,
             "status": response.status.value,
+            # PASA rails are crossed at the PASA node desk when SA domestic.
+            "node_desk_crossing": requires_node_desk_crossing(
+                response.rail_type, country_from_bic(request.sender_bic)
+            ),
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
         }
         self._dispatch_history.append(dispatch_record)
