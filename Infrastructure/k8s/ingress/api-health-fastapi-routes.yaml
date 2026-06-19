@@ -1,0 +1,33 @@
+# Public health probe on api.korenet.cloud — bypass zero-trust auth-url on /api/v1.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-health-fastapi
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/priority: "1100"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-fastapi
+                port:
+                  number: 8080
