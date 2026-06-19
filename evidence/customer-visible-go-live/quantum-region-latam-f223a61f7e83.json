@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "f223a61f7e835670d68703950e8b2c4fbeee3029bdd9119e4f01c7f1f4730578",
-  "evidence": {
-    "activated_at": "2026-06-19T19:34:02.141418+00:00",
-    "region": "latam"
-  },
-  "lick_signature_hex": "642ca0624466966378a3e18c0e5cf6c8055afdf6514fe2feb8ce637f43134487"
-}

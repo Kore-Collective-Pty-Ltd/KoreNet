@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "178fa3f5e35df79b6de6d9b453b353f6ac91f9e1cad7e35adf79d6803efddb15",
-  "evidence": {
-    "handshaked_at": "2026-06-19T19:34:02.077140+00:00",
-    "node": "lick"
-  },
-  "lick_signature_hex": "5099f3abf2b7bf4f16637dfe061ca5f26d3e7d3b022f691851a136b2fbc4bb8c"
-}
