@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "df67f68b0adbfc48a6fe1f76cd568bdb3f4a40c25d7231ff38103a8c2022cf9e",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.166664+00:00",
-    "system": "uetr_tracker"
-  },
-  "lick_signature_hex": "d4afc08d89a8fcef34bff3da50ce0d17d43d47718e937141206fe26ca724f3e1"
-}
