@@ -180,19 +180,8 @@ def select_rail(
 
     # --- South Africa --------------------------------------------------------
     if s == "ZA" and d == "ZA":
-        if amt < ZA_PAYSHAP_MAX:
-            return RailRoute(
-                primary=BankingRailType.PAYSHAP,
-                alternatives=[BankingRailType.RTC],
-                domestic=True,
-                scope="domestic",
-                rationale=(
-                    f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant), "
-                    "crossed at the PASA node desk."
-                ),
-                node_desk_crossing=True,
-                crossing_type="INTER_BANK",
-            )
+        # NOTE: PayShap is disabled for now; all sub-R5m ZA domestic value
+        # routes to RTC (PASA real-time clearing) until PayShap is re-enabled.
         if amt >= ZA_RTGS_THRESHOLD or hv:
             return RailRoute(
                 primary=BankingRailType.SAMOS_RTGS,
@@ -205,14 +194,11 @@ def select_rail(
             )
         return RailRoute(
             primary=BankingRailType.RTC,
-            alternatives=[
-                BankingRailType.PASA_EFT_SAMEDAY,
-                BankingRailType.PAYSHAP,
-            ],
+            alternatives=[BankingRailType.PASA_EFT_SAMEDAY],
             domestic=True,
             scope="domestic",
             rationale=(
-                f"ZA domestic R{ZA_PAYSHAP_MAX}-R{ZA_RTGS_THRESHOLD} "
+                f"ZA domestic < R{ZA_RTGS_THRESHOLD} "
                 "-> PASA/RTC real-time clearing, crossed at the PASA node desk."
             ),
             node_desk_crossing=True,
