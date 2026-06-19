@@ -2513,6 +2513,7 @@ def create_app(
         dashboard_upstream_router,
     )
     from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
     from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         bank_connector_router,
@@ -2552,6 +2553,7 @@ def create_app(
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
+    app.include_router(portal_ecosystem_router)
     app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
