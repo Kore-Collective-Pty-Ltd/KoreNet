@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "d947da25280aa9a621564cc372093481e6f4d52136cb224de235e8145235c460",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.181247+00:00",
-    "system": "broadcast_engine"
-  },
-  "lick_signature_hex": "0227a0f92096b4ada0c16cb3f6951d12c872c566fda4f07c67b94ada59d04025"
-}
