@@ -116,7 +116,7 @@ spec:
   tls:
   - hosts:
     - korequantum.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: korequantum.korenet.cloud
     http:
