@@ -208,7 +208,32 @@ def test_resolve_dispatch_rail_autoroutes_non_sa_default():
     assert resolve_dispatch_rail(explicit) == BankingRailType.FEDWIRE
 
 
+def test_sa_pasa_rails_require_node_desk_crossing():
+    from korenet_infrastructure.banking_rails.rail_routing import (
+        requires_node_desk_crossing,
+    )
+
+    # PayShap and RTC (SA domestic PASA family) cross at the node desk.
+    payshap = select_rail(source_country="ZA", dest_country="ZA", amount=2000)
+    rtc = select_rail(source_country="ZA", dest_country="ZA", amount=10000)
+    assert payshap.node_desk_crossing is True and payshap.crossing_type == "INTER_BANK"
+    assert rtc.node_desk_crossing is True and rtc.crossing_type == "INTER_BANK"
+    # SAMOS RTGS settles at SARB - not a PASA node-desk crossing.
+    samos = select_rail(source_country="ZA", dest_country="ZA", amount=6_000_000)
+    assert samos.node_desk_crossing is False
+
+    # Helper: PASA family requires crossing in SA; non-PASA / non-SA does not.
+    assert requires_node_desk_crossing(BankingRailType.PAYSHAP, "ZA") is True
+    assert requires_node_desk_crossing(BankingRailType.RTC, "ZA") is True
+    assert requires_node_desk_crossing(BankingRailType.PASA_EFT, "ZA") is True
+    assert requires_node_desk_crossing(BankingRailType.SAMOS_RTGS, "ZA") is False
+    assert requires_node_desk_crossing(BankingRailType.ACH, "US") is False
+    # A PASA rail outside SA does not get an SA node-desk crossing.
+    assert requires_node_desk_crossing(BankingRailType.PAYSHAP, "US") is False
+
+
 def test_route_to_dict_has_rationale():
     route = select_rail(source_country="ZA", dest_country="ZA", amount=5000)
     d = route.to_dict()
     assert d["primary"] == "RTC" and d["scope"] == "domestic" and d["rationale"]
+    assert d["nodeDeskCrossing"] is True and d["crossingType"] == "INTER_BANK"
