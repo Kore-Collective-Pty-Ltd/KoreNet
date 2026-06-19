@@ -12,6 +12,7 @@ Flow (fail-closed at every step):
 from __future__ import annotations
 
 import logging
+import time
 from typing import Optional
 
 from korenet_infrastructure.api._sovereign_gate import emit_error_event, pnr_preflight
@@ -29,12 +30,17 @@ from .ledger import LifeLedger
 from .models import (
     BridgeError,
     BridgeErrorCode,
+    BridgeLane,
     BridgeQuote,
     BridgeReceipt,
     BridgeRequest,
 )
+from .channels import SETTLEMENT_CHANNEL, NOTIFICATION_CHANNEL
 from .oracle import BridgeOracle
 from .settlement import SixLayerSettlement
+from .exchange import ValeExchangeExecutor
+from .governance import enforce_bridge_governance
+from . import metrics as bridge_metrics
 from .vale import BridgeValeAdapter
 
 logger = logging.getLogger("KoreNet.LifeBridge.Orchestrator")
@@ -53,6 +59,7 @@ class LifeBridgeOrchestrator:
         htlc_executor: object = None,
         escrow: Optional[BridgeEscrowAdapter] = None,
         vale: Optional[BridgeValeAdapter] = None,
+        exchange_executor: Optional[ValeExchangeExecutor] = None,
     ) -> None:
         self._config = config or load_config()
         # Wire Fabric to the bridge (and escrow): events broadcast to the
@@ -67,6 +74,7 @@ class LifeBridgeOrchestrator:
         # Pair escrow with the bridge (always on) and Vale (optional provider).
         self._escrow = escrow or BridgeEscrowAdapter()
         self._vale = vale if vale is not None else BridgeValeAdapter.from_environment()
+        self._injected_exchange = exchange_executor
 
     @property
     def config(self) -> LifeBridgeConfig:
@@ -139,14 +147,19 @@ class LifeBridgeOrchestrator:
 
     def execute(self, request: BridgeRequest) -> BridgeReceipt:
         """Execute a bridge transfer end-to-end. Fail-closed; never simulates."""
+        start = time.monotonic()
         try:
             self._failgate(request)
-            # Fail-closed governance gate (PNR GO-LIVE / killswitch).
             pnr_preflight(request.correlation_id, source="LifeBridge.execute")
             asset, corridor = self._resolve(request)
             lane = select_lane(request, asset, corridor, self._config)
+            enforce_bridge_governance(
+                request, asset=asset, corridor=corridor, lane=lane, config=self._config
+            )
+            bridge_metrics.record_request(lane.value, request.direction.value)
             executor = build_chain_executor(self._config, self._injected_executor)
             htlc_executor = self._build_htlc_executor()
+            exchange_executor = self._build_exchange_executor(lane)
             pipeline = SixLayerSettlement(
                 config=self._config,
                 ledger=self._ledger,
@@ -155,12 +168,18 @@ class LifeBridgeOrchestrator:
                 executor=executor,
                 htlc_executor=htlc_executor,
                 escrow=self._escrow,
+                exchange_executor=exchange_executor,
             )
             receipt = pipeline.execute(
                 request, asset=asset, corridor=corridor, lane=lane
             )
+            bridge_metrics.record_completed(lane.value, time.monotonic() - start)
             return receipt
         except BridgeError as exc:
+            bridge_metrics.record_failed(
+                str(getattr(exc, "context", {}).get("lane", "unknown")),
+                exc.code.value,
+            )
             emit_error_event(
                 code=exc.code.value,
                 message=exc.message,
@@ -187,6 +206,28 @@ class LifeBridgeOrchestrator:
         from .htlc import HtlcAtomicSwapExecutor
 
         return HtlcAtomicSwapExecutor.from_environment(self._config)
+
+    def _build_exchange_executor(self, lane: BridgeLane) -> Optional[ValeExchangeExecutor]:
+        if lane != BridgeLane.VALE_EXCHANGE:
+            return None
+        if self._injected_exchange is not None:
+            return self._injected_exchange
+
+        def _publish(event_type: str, data: dict) -> str:
+            channel = (
+                SETTLEMENT_CHANNEL
+                if event_type.startswith("bridge.exchange")
+                or event_type.startswith("bridge.route")
+                or event_type.startswith("bridge.source")
+                or event_type.startswith("bridge.destination")
+                else NOTIFICATION_CHANNEL
+            )
+            return self._publisher.publish(channel, event_type, data)
+
+        return ValeExchangeExecutor(
+            self._config,
+            event_publisher=_publish,
+        )
 
     def _failgate(self, request: BridgeRequest) -> None:
         try:

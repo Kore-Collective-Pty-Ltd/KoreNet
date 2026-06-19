@@ -41,6 +41,7 @@ does not introduce a parallel trust root.
 |---|---|---|
 | `LOCK_AND_MINT` | Vault-backed / wrapped assets (lock source, mint wrapped on dest; burn-and-release on return) | Yes (canonical default) |
 | `HTLC_ATOMIC_SWAP` | Corridors/assets that support atomic swap (`Quote -> Lock -> Swap -> Settle -> Release`) | Only when corridor enables atomic swap |
+| `VALE_EXCHANGE` | Internal liquidity → ExchangeLiquidity.Module + Kraken → ETH on Ethereum | When `LIFE_BRIDGE_VALE_EXCHANGE=true` and exchange endpoint configured |
 | `BURN_AND_MINT` | Sovereign supply-controlled assets with issuer mint/burn authority | **Never automatic** - must be explicitly requested AND `LIFE_BRIDGE_ALLOW_BURN_MINT=true` AND `asset.burn_mint_authority` |
 
 Lane selection lives in `lanes.py` and is never a brittle switch on chain names.
