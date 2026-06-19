@@ -210,6 +210,28 @@ env:
     value: 'true'
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
+  - name: SOVEREIGN_STACK_MODE
+    value: ETERNAL_GODMODE
+  - name: OMEGA777_ENABLED
+    value: 'true'
+  - name: OMEGA_ULTRA_ENABLED
+    value: 'true'
+  - name: SUPREME_SATOSHI_ENABLED
+    value: 'true'
+  - name: ETERNAL_LIFE_ENABLED
+    value: 'true'
+  - name: PNR_PREFLIGHT_URL
+    value: https://pnr.korenet.cloud
+  - name: LIFE_BRIDGE_INTEGRATION_MODE
+    value: live
+  - name: LIFE_BRIDGE_URL
+    value: https://api.korenet.cloud/api/v1/LifeBridge
+  - name: SOVEREIGN_STACK_LIVE_PROBES
+    value: 'true'
+  - name: KORENET_GODMODE_TOGGLE
+    value: 'ON'
+  - name: KORENET_SOVEREIGN_AUTHORITY
+    value: ASSERTED
   - name: SENTINEL_BEARER
     valueFrom:
       secretKeyRef:
