@@ -177,10 +177,22 @@ def validate_sovereign_stack(
     fail_closed: bool = True,
 ) -> Dict[str, Any]:
     """Validate LifeBridge + sovereign stack wiring (PNR, stack layers, health)."""
+    from korenet_infrastructure.services.sovereign_stack_config import missing_required_env
+
     cid = correlation_id or str(uuid.uuid4())
     bridge = probe_life_bridge_health(correlation_id=cid)
     pnr = _pnr_snapshot(cid)
     stack = _stack_layer_status()
+    config_missing = missing_required_env(["all"])
+    if os.environ.get("PNR_PREFLIGHT_DISABLED", "").strip().lower() == "true":
+        config_missing = [k for k in config_missing if k != "PNR_PREFLIGHT_URL"]
+    config_strict = os.environ.get("SOVEREIGN_VALIDATE_CONFIG", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+    if not config_strict:
+        config_missing = []
 
     checks: List[Dict[str, Any]] = [
         {
@@ -198,6 +210,11 @@ def validate_sovereign_stack(
             "valid": stack.get("status") == "OPERATIONAL",
             "detail": stack.get("crossIntegration"),
         },
+        {
+            "layer": "Config",
+            "valid": not config_missing,
+            "detail": config_missing or "required env present",
+        },
     ]
     all_valid = all(c["valid"] for c in checks)
     return {
@@ -210,12 +227,15 @@ def validate_sovereign_stack(
         "lifeBridge": bridge,
         "pnr": pnr,
         "sovereignStack": stack,
+        "missingRequiredEnv": config_missing,
         "crossIntegrationTargets": SOVEREIGN_CROSS_TARGETS,
         "validatedAt": _utc_now(),
     }
 
 
 def _target_probe(target: str, *, correlation_id: str) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_stack_config import probe_url
+
     entry: Dict[str, Any] = {
         "target": target,
         "synced": False,
@@ -233,6 +253,40 @@ def _target_probe(target: str, *, correlation_id: str) -> Dict[str, Any]:
             }
         )
         return entry
+
+    if target == "GODMODE":
+        url = probe_url("godmode")
+        if url:
+            resp = _http_json(url, headers={"X-Correlation-Id": correlation_id})
+            body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+            healthy = bool(resp.get("ok")) or body.get("status") in ("ok", "OPERATIONAL", "ACTIVE")
+            entry.update(
+                {
+                    "synced": healthy,
+                    "healthStatus": "OPERATIONAL" if healthy else "DEGRADED",
+                    "dataSource": "live_http_probe",
+                    "httpStatus": resp.get("statusCode"),
+                    "probe": body or resp,
+                }
+            )
+            return entry
+
+    if target == "Omega777":
+        url = probe_url("omega777")
+        if url:
+            resp = _http_json(url, headers={"X-Correlation-Id": correlation_id})
+            body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+            healthy = bool(resp.get("ok")) and body.get("status", "ok") in ("ok", "healthy", "OPERATIONAL")
+            entry.update(
+                {
+                    "synced": healthy,
+                    "healthStatus": "OPERATIONAL" if healthy else "DEGRADED",
+                    "dataSource": "live_http_probe",
+                    "httpStatus": resp.get("statusCode"),
+                    "probe": body or resp,
+                }
+            )
+            return entry
 
     fleet_map = {
         "KoreChain": "korechain",

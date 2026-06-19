@@ -23,7 +23,14 @@ from portal_sovereign_profile import (
     sovereign_activation_flags,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parent
+try:
+    if len(Path(__file__).resolve().parents) > 2:
+        _candidate = Path(__file__).resolve().parents[2]
+        if (_candidate / "config" / "fleet" / "portal-ecosystem-registry.yaml").is_file():
+            _REPO_ROOT = _candidate
+except IndexError:
+    pass
 
 
 def _utc_now() -> str:
