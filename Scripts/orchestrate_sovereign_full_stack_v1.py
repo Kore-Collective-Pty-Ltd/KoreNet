@@ -154,8 +154,8 @@ def _run_script(
     env = {
         **os.environ,
         "SOVEREIGN_PROFILE": SOVEREIGN_PROFILE,
-        "PAYROLL_PARALLEL_TIER": os.environ.get("PAYROLL_PARALLEL_TIER", "PARALLEL_30"),
-        "GLOBAL_ACTIVATION_PARALLEL": os.environ.get("GLOBAL_ACTIVATION_PARALLEL", "30"),
+        "PAYROLL_PARALLEL_TIER": os.environ.get("PAYROLL_PARALLEL_TIER", "PARALLEL_250"),
+        "GLOBAL_ACTIVATION_PARALLEL": os.environ.get("GLOBAL_ACTIVATION_PARALLEL", "250"),
     }
     try:
         proc = subprocess.run(

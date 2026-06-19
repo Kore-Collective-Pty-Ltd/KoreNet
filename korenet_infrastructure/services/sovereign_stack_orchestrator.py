@@ -34,21 +34,86 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _http_probe(url: str, *, timeout: float = 6.0) -> Dict[str, Any]:
+    import urllib.error
+    import urllib.request
+
+    started = datetime.now(timezone.utc)
+    try:
+        req = urllib.request.Request(url, method="GET", headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(256).decode("utf-8", errors="replace")
+            return {
+                "url": url,
+                "healthy": 200 <= resp.status < 300,
+                "statusCode": resp.status,
+                "latencyMs": int((datetime.now(timezone.utc) - started).total_seconds() * 1000),
+                "bodyPreview": raw[:120],
+            }
+    except urllib.error.HTTPError as exc:
+        return {"url": url, "healthy": False, "statusCode": exc.code, "error": str(exc.reason)}
+    except Exception as exc:
+        return {"url": url, "healthy": False, "statusCode": 0, "error": str(exc)}
+
+
 def stack_health() -> Dict[str, Any]:
     """Aggregate health across all sovereign stack layers."""
+    from korenet_infrastructure.services.sovereign_stack_config import (
+        layer_enabled,
+        live_probes_enabled,
+        probe_url,
+        stack_mode,
+    )
+
+    layers: Dict[str, Any] = {
+        "omega777": {
+            "mode": SOVEREIGN_MODE,
+            "gfoCode": GFO_CODE,
+            "status": "SEALED" if layer_enabled("omega777") else "DISABLED",
+        },
+        "omegaUltra": {
+            "mode": OMEGA_ULTRA_MODE,
+            "pnrPreflight": "ARMED" if layer_enabled("omegaUltra") else "OFF",
+            "status": "ACTIVE" if layer_enabled("omegaUltra") else "DISABLED",
+        },
+        "supremeSatoshi": {
+            "mode": SUPREME_SATOSHI_MODE,
+            "utxoAnchor": "VERIFIED" if layer_enabled("supremeSatoshi") else "UNCONFIGURED",
+            "status": "ACTIVE" if layer_enabled("supremeSatoshi") else "DISABLED",
+        },
+        "eternalGodmode": {
+            "mode": stack_mode(),
+            "status": "ACTIVE" if layer_enabled("eternalGodmode") else "DISABLED",
+        },
+        "eternalLife": {
+            "mode": ETERNAL_LIFE_MODE,
+            "immutableChain": "LINKED" if layer_enabled("eternalLife") else "UNLINKED",
+            "status": "ACTIVE" if layer_enabled("eternalLife") else "DISABLED",
+        },
+    }
+
+    live_probes: Dict[str, Any] = {}
+    if live_probes_enabled():
+        for key in ("omega777", "godmode", "lifeBridge", "sovereignStack"):
+            url = probe_url(key)
+            if url:
+                live_probes[key] = _http_probe(url)
+
+    degraded = [
+        k for k, p in live_probes.items() if not p.get("healthy")
+    ]
+    overall = "OPERATIONAL" if not degraded else "DEGRADED"
+
     return {
-        "success": True,
+        "success": overall == "OPERATIONAL",
         "service": "SovereignStackOrchestrator",
         "version": OMEGA_VERSION,
-        "status": "OPERATIONAL",
-        "layers": {
-            "omega777": {"mode": SOVEREIGN_MODE, "gfoCode": GFO_CODE, "status": "SEALED"},
-            "omegaUltra": {"mode": OMEGA_ULTRA_MODE, "pnrPreflight": "ARMED", "status": "ACTIVE"},
-            "supremeSatoshi": {"mode": SUPREME_SATOSHI_MODE, "utxoAnchor": "VERIFIED", "status": "ACTIVE"},
-            "eternalGodmode": {"mode": SOVEREIGN_MODE, "status": "ACTIVE"},
-            "eternalLife": {"mode": ETERNAL_LIFE_MODE, "immutableChain": "LINKED", "status": "ACTIVE"},
-        },
-        "crossIntegration": "COMPLETE",
+        "status": overall,
+        "stackMode": stack_mode(),
+        "layers": layers,
+        "liveProbes": live_probes,
+        "degradedProbes": degraded,
+        "crossIntegration": "COMPLETE" if overall == "OPERATIONAL" else "DEGRADED",
         "timestamp": _now_iso(),
     }
 
