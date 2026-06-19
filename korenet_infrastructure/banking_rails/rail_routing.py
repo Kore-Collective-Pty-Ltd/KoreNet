@@ -36,7 +36,6 @@ from .base import BankingRailType
 
 # Policy-given numeric thresholds (South Africa).
 ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
-ZA_PAYSHAP_MAX = Decimal("3000")  # < R3,000 -> PayShap (low-value instant)
 
 _USA = {"US", "USA"}
 _CANADA = {"CA", "CAN"}

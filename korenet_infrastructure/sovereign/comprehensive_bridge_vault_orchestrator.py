@@ -163,6 +163,7 @@ INTEGRATION_ENDPOINTS = [
     {"id": "KYC_GATE", "endpoint": f"{SOVEREIGN_API}/integration/kyc/status", "description": "KYC pre-compliance gate"},
     {"id": "TEAMS_BROADCAST", "endpoint": f"{SOVEREIGN_API}/integration/teams/status", "description": "Teams sovereign ops broadcast"},
     {"id": "SERVICE_BUS", "endpoint": f"{SOVEREIGN_API}/integration/service-bus/status", "description": "Azure Service Bus 17-topic routing"},
+    {"id": "LIFE_BRIDGE", "endpoint": f"{SOVEREIGN_API}/api/v1/LifeBridge/health", "description": "L.I.F.E. Bridge KoreChain-Ethereum sovereign corridor"},
 ]
 
 
@@ -261,7 +262,7 @@ class ComprehensiveBridgeVaultOrchestrator:
 
         report = BridgeVaultOrchestrationReport(
             vaults_total=len(VAULT_REGISTRY),
-            bridges_total=12,  # matches BRIDGES in bridge_orchestrator
+            bridges_total=13,  # matches BRIDGES in bridge_orchestrator (incl. LIFE_BRIDGE)
             integrations_total=len(INTEGRATION_ENDPOINTS),
         )
 

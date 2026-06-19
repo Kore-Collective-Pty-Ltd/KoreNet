@@ -134,7 +134,7 @@ def execute_quorum_live_disbursement(
     os.environ.setdefault("STANDBANK_VAULT_STATE", "PROVISIONED")
     os.environ.setdefault("PAYROLL_REQUIRE_LIVE_API", "1")
     os.environ.setdefault("PAYROLL_DRY_RUN", "0")
-    os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_30")
+    os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_250")
 
     if not os.environ.get("PAYROLL_VAULT_PAIRINGS_RESOLVED", "").strip().lower() in ("1", "true", "yes"):
         pairing_report = resolve_all_vault_pairings(
