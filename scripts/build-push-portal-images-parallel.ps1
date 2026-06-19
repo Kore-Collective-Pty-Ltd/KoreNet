@@ -13,11 +13,11 @@ New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 $builds = @(
     @{ Name = "ncd-portal"; Context = $Repo; File = "services/ncd-portal/Dockerfile" },
     @{ Name = "crm-portal"; Context = (Join-Path $Repo "services"); File = "crm-portal/Dockerfile.acr" },
-    @{ Name = "admin-portal"; Context = $Repo; File = "services/admin-portal/Dockerfile.acr" },
+    @{ Name = "admin-portal"; Context = (Join-Path $Repo "services"); File = "admin-portal/Dockerfile.release" },
     @{ Name = "superadmin-dashboard"; Context = (Join-Path $Repo "services"); File = "superadmin-dashboard/Dockerfile" },
     @{ Name = "koreacademy"; Context = (Join-Path $Repo "services"); File = "koreacademy/Dockerfile" },
     @{ Name = "business-suite-portal"; Context = (Join-Path $Repo "services"); File = "business-suite-portal/Dockerfile" },
-    @{ Name = "one-dashboard"; Context = (Join-Path $Repo "services"); File = "one-dashboard/Dockerfile" }
+    @{ Name = "one-dashboard"; Context = (Join-Path $Repo "services/one-dashboard"); File = "Dockerfile" }
 )
 
 Write-Host "IMAGE_TAG=$Tag LOG_ROOT=$LogRoot"
