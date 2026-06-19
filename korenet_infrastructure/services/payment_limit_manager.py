@@ -1,5 +1,6 @@
 """Payment Limit Manager - Round 18 Feature 2."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

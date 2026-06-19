@@ -3,6 +3,7 @@ KoreNet Metrics Collector - Round 15 Feature 8.
 Platform-wide metrics collection with trend tracking.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

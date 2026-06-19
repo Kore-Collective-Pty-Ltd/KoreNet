@@ -139,7 +139,11 @@ metadata:
   name: ecostress-lab
   namespace: default
   annotations:
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -154,7 +158,7 @@ spec:
   tls:
     - hosts:
         - ecostress.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
+      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: ecostress.korenet.cloud
       http:

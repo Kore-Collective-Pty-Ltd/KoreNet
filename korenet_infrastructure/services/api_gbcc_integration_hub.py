@@ -1,5 +1,6 @@
 """APIGBCCIntegrationHub - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class APIGBCCIntegrationHubItem:
 class APIGBCCIntegrationHub:
     """Integration hub for GBCC API standards and protocols"""
     def __init__(self) -> None:
-        self._items: Dict[str, APIGBCCIntegrationHubItem] = {}
+        self._items = ScaffoldPersistedDict('api_gbcc_integration_hub', APIGBCCIntegrationHubItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> APIGBCCIntegrationHubItem:

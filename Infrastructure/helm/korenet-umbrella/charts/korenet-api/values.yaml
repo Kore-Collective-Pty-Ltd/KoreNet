@@ -319,15 +319,15 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: AZURE_SERVICEBUS_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
@@ -525,9 +525,9 @@ env:
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
   - name: VISIBILITY_API_ENDPOINT
-    value: http://127.0.0.1:8080/visibility-metrics
+    value: https://api.korenet.cloud/visibility-metrics
   - name: COMPLIANCE_API_ENDPOINT
-    value: http://127.0.0.1:8080/api/v1/compliance
+    value: https://api.korenet.cloud/api/v1/compliance
   - name: FNB_ISO20022_LIVE
     value: 'true'
   - name: FnbApi__Iso20022Live
@@ -708,6 +708,27 @@ standardBankCredentials:
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+citibankBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-citibank-credentials
+  optional: true
+  clientIdKey: CITIBANK-CLIENT-ID
+  clientSecretKey: CITIBANK-CLIENT-SECRET
+  apiKeyKey: CITIBANK-API-KEY
+  fallbackApiKeyKey: CITI-FEDWIRE-API-KEY
+  baseUrlKey: CITIBANK-API-BASE-URL
+  authUrlKey: CITIBANK-AUTH-URL
+  operatorApprovalKey: CITIBANK-OPERATOR-APPROVAL-SECRET
+  fallbackSecretName: korenet-secrets
+  fallbackClientIdKey: CITIBANK_CLIENT_ID
+  fallbackClientSecretKey: CITIBANK_CLIENT_SECRET
+  fallbackApiKeyEnvKey: CITIBANK_API_KEY
+  fallbackBaseUrlKey: CITIBANK_API_BASE_URL
+  fallbackAuthUrlKey: CITIBANK_AUTH_URL
+  fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
 regionalEdgeRouting:
   enabled: true
   mountPath: /config/edge-routing

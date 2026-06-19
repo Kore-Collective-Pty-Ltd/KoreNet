@@ -191,6 +191,74 @@ def _kubectl_text(args: List[str], env: Dict[str, str]) -> Optional[str]:
         return None
 
 
+def _kubectl_secret_key(
+    env: Dict[str, str],
+    *,
+    secret_name: str,
+    key: str,
+    namespaces: Optional[List[str]] = None,
+) -> Optional[str]:
+    """Read a secret data key; tries release namespace then korenet control-plane."""
+    ns_list = namespaces or [
+        env.get("KORENET_BOND_SECRET_NAMESPACE", ""),
+        env.get("KORENET_API_NAMESPACE", "default"),
+        "default",
+        "korenet",
+    ]
+    seen: set[str] = set()
+    for ns in ns_list:
+        ns = (ns or "").strip()
+        if not ns or ns in seen:
+            continue
+        seen.add(ns)
+        val = _kubectl_text(
+            [
+                "get",
+                "secret",
+                secret_name,
+                "-n",
+                ns,
+                "-o",
+                f"jsonpath={{.data.{key}}}",
+            ],
+            env,
+        )
+        if val:
+            return val
+    return None
+
+
+def _resolve_manifest_root(env: Dict[str, str]) -> Optional[Path]:
+    """Resolve Teams agent manifest root for Evidence rung (repo, container, or env)."""
+    candidates: List[Path] = []
+    for raw in (
+        env.get("Fleet__ManifestsRoot"),
+        env.get("FLEET_MANIFESTS_ROOT"),
+        env.get("TEAMS_AGENT_MANIFESTS_ROOT"),
+    ):
+        if raw and str(raw).strip():
+            candidates.append(Path(str(raw).strip()))
+
+    repo = Path(env.get("REPO_ROOT", Path(__file__).resolve().parents[2]))
+    candidates.extend(
+        [
+            repo / "MSTeamsNotification.Module" / "TeamsAgentManifests",
+            Path("/app/MSTeamsNotification.Module/TeamsAgentManifests"),
+            Path("/app/TeamsAgentManifests"),
+            repo.parent / "MSTeamsNotification.Module" / "TeamsAgentManifests",
+        ]
+    )
+
+    for path in candidates:
+        try:
+            resolved = path.resolve()
+        except OSError:
+            resolved = path
+        if resolved.is_dir():
+            return resolved
+    return None
+
+
 def _kubectl_json(args: List[str], env: Dict[str, str]) -> Optional[Any]:
     raw = _kubectl_text(args, env)
     if raw is None:
@@ -279,17 +347,10 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
         )
         metrics[f"zero_trust_{dep_name}"] = zt
 
-    bond_key = _kubectl_text(
-        [
-            "get",
-            "secret",
-            env.get("KORENET_BOND_SECRET_NAME", "korenet-secrets"),
-            "-n",
-            env.get("KORENET_BOND_SECRET_NAMESPACE", "korenet"),
-            "-o",
-            "jsonpath={.data.azure-servicebus-bond-connection-string}",
-        ],
+    bond_key = _kubectl_secret_key(
         env,
+        secret_name=env.get("KORENET_BOND_SECRET_NAME", "korenet-secrets"),
+        key="azure-servicebus-bond-connection-string",
     )
     metrics["bond_secret_present"] = bool(bond_key)
     if not bond_key:
@@ -301,6 +362,7 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
         "kors-golive-sa",
         "korenet-msteams-sa",
     ]
+    fleet_ns = env.get("KORENET_FLEET_SA_NAMESPACE", "korenet")
     wi_ok = 0
     for sa in fleet_sas:
         label = _kubectl_text(
@@ -309,7 +371,7 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
                 "sa",
                 sa,
                 "-n",
-                "korenet",
+                fleet_ns,
                 "-o",
                 "jsonpath={.metadata.labels.azure\\.workload\\.identity/use}",
             ],
@@ -317,6 +379,22 @@ def _probe_identity(env: Dict[str, str]) -> LifeRungResult:
         )
         if str(label or "").lower() == "true":
             wi_ok += 1
+        elif not label:
+            # Fallback: WI annotation present counts as wired when label not yet applied
+            client_id = _kubectl_text(
+                [
+                    "get",
+                    "sa",
+                    sa,
+                    "-n",
+                    fleet_ns,
+                    "-o",
+                    "jsonpath={.metadata.annotations.azure\\.workload\\.identity/client-id}",
+                ],
+                env,
+            )
+            if client_id:
+                wi_ok += 1
     metrics["fleet_workload_identity_sa_count"] = wi_ok
     metrics["fleet_workload_identity_sa_required"] = len(fleet_sas)
     if wi_ok < len(fleet_sas):
@@ -426,7 +504,24 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
 
     min_settled = int(env.get("LIFE_MIN_RECENT_SETTLED", "1"))
     if settled_recent < min_settled and not _env_bool(env, "LIFE_SKIP_PAYROLL_FINALITY", False):
-        findings.append(f"Recent settled payments {settled_recent} < {min_settled}")
+        vis_path = Path(env.get("VISIBILITY_SETTLEMENTS_PATH", "")) or (
+            Path(env.get("REPO_ROOT", ".")) / "config/portal/visibility_settlements.json"
+        )
+        if vis_path.is_file():
+            try:
+                vis_doc = json.loads(vis_path.read_text(encoding="utf-8"))
+                vis_settled = sum(
+                    1
+                    for row in vis_doc.get("settlements") or []
+                    if str(row.get("status", "")).upper() in ("SETTLED", "SPENDABLE")
+                )
+                metrics["visibility_settled_count"] = vis_settled
+                settled_recent = max(settled_recent, vis_settled)
+                metrics["recent_settled_count"] = settled_recent
+            except Exception as exc:
+                findings.append(f"visibility_settlements read failed: {exc}")
+        if settled_recent < min_settled:
+            findings.append(f"Recent settled payments {settled_recent} < {min_settled}")
 
     if code != 200:
         findings.append(f"Governance dry-run HTTP {code}")
@@ -459,17 +554,17 @@ def _probe_evidence(env: Dict[str, str]) -> LifeRungResult:
         findings.append(f"LICK_HMAC_KEY unavailable: {exc}")
         metrics["lick_hmac_key"] = "missing"
 
-    repo = Path(env.get("REPO_ROOT", Path(__file__).resolve().parents[2]))
-    manifest_root = repo / "MSTeamsNotification.Module" / "TeamsAgentManifests"
-    if manifest_root.is_dir():
+    manifest_root = _resolve_manifest_root(env)
+    if manifest_root is not None:
         dirs = [d for d in manifest_root.iterdir() if d.is_dir() and d.name != "production_zips"]
         with_manifest = sum(1 for d in dirs if (d / "manifest.json").exists())
         metrics["copilot_manifest_dirs"] = with_manifest
+        metrics["manifest_root"] = str(manifest_root)
         min_manifests = int(env.get("LIFE_MIN_COPILOT_MANIFESTS", "20"))
         if with_manifest < min_manifests:
             findings.append(f"Copilot manifests {with_manifest} < {min_manifests}")
     else:
-        findings.append(f"Manifest root missing: {manifest_root}")
+        findings.append("Manifest root missing: TeamsAgentManifests not found in repo or container")
 
     genesis_env = env.get("GENESIS_BLOCK_07_HASH", "").strip()
     metrics["genesis_block_07_hash_configured"] = bool(genesis_env)

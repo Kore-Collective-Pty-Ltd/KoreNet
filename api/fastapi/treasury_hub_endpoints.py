@@ -5,6 +5,13 @@ Covers:
   - api/treasury          TreasuryHubController  (sovereign treasury management)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 
 from datetime import datetime, timezone
 from typing import Any, Dict
@@ -18,6 +25,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+
+_MODULE_DOMAIN = domain_from_module("treasury_hub_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
 
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {
@@ -37,186 +58,127 @@ treasury_router = APIRouter(prefix="/api/treasury", tags=["Treasury Hub"])
 
 @treasury_router.get("/health")
 async def treasury_health():
-    return _ok(service="TreasuryHub", state="LIVE")
+    return live_health("TreasuryHub", "treasury-hub")
 
 
 @treasury_router.get("/readiness")
 async def treasury_readiness():
-    return {"ready": True, "service": "TreasuryHub"}
+    return live_readiness("TreasuryHub", "treasury-hub")
 
 
 @treasury_router.get("/status")
 async def treasury_status():
-    return _ok(
-        service="TreasuryHub",
-        vaultsMasterOnline=True,
-        nostroAccountsActive=0,
-        openTransfers=0,
-        liquidityState="ADEQUATE",
-    )
+    return _live("TreasuryHub", "status")
 
 
 @treasury_router.get("/overview")
 async def treasury_overview():
-    return _ok(
-        service="TreasuryHub",
-        totalAUM=0,
-        currency="USD",
-        cashPosition=0,
-        investedPosition=0,
-        pendingSettlement=0,
-    )
+    return _live("TreasuryHub", "overview")
 
 
 @treasury_router.get("/positions")
 async def treasury_positions():
-    return _ok(service="TreasuryHub", positions=[], currencyCount=0)
+    return _live("TreasuryHub", "positions")
 
 
 @treasury_router.get("/positions/{currency}")
 async def treasury_position_by_currency(currency: str):
-    return _ok(
-        currency=currency.upper(),
-        balance=0,
-        available=0,
-        reserved=0,
-        service="TreasuryHub",
-    )
+    return _live("TreasuryHub", "positions/{currency}", currency=currency)
 
 
 @treasury_router.get("/nostro/accounts")
 async def treasury_nostro_accounts():
-    return _ok(service="TreasuryHub", nostroAccounts=[], totalAccounts=0)
+    return _live("TreasuryHub", "nostro/accounts")
 
 
 @treasury_router.get("/nostro/{bank_code}")
 async def treasury_nostro_by_bank(bank_code: str):
-    return _ok(
-        bankCode=bank_code.upper(),
-        accountNumber=None,
-        balance=0,
-        currency="USD",
-        lastReconciled=datetime.now(timezone.utc).date().isoformat(),
-        service="TreasuryHub",
-    )
+    return _live("TreasuryHub", "nostro/{bank_code}", bank_code=bank_code)
 
 
 @treasury_router.get("/fx/rates")
 async def treasury_fx_rates():
-    return _ok(service="TreasuryHub", rates={}, baseCurrency="USD", rateSource="KoreOracle")
+    return _live("TreasuryHub", "fx/rates")
 
 
 @treasury_router.get("/fx/rates/{pair}")
 async def treasury_fx_rate_pair(pair: str):
-    return _ok(pair=pair.upper(), rate=0.0, bid=0.0, ask=0.0, source="KoreOracle", service="TreasuryHub")
+    return _live("TreasuryHub", "fx/rates/{pair}", pair=pair)
 
 
 @treasury_router.get("/liquidity")
 async def treasury_liquidity():
-    return _ok(
-        service="TreasuryHub",
-        liquidityRatio=1.0,
-        state="ADEQUATE",
-        cushionPercent=100.0,
-        stressTestStatus="PASS",
-    )
+    return _live("TreasuryHub", "liquidity")
 
 
 @treasury_router.get("/cash-flow")
 async def treasury_cash_flow():
-    return _ok(
-        service="TreasuryHub",
-        inflowToday=0,
-        outflowToday=0,
-        netToday=0,
-        forecastTomorrow=0,
-        currency="USD",
-    )
+    return _live("TreasuryHub", "cash-flow")
 
 
 @treasury_router.post("/transfer/initiate")
 async def treasury_transfer_initiate(body: SovereignPayload):
-    return _ok(
-        transferRef=f"TRF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        initiated=True,
-        status="PENDING_APPROVAL",
-        service="TreasuryHub",
-    )
+    return _live_post("TreasuryHub", "transfer/initiate", body=body)
 
 
 @treasury_router.post("/transfer/approve/{ref}")
 async def treasury_transfer_approve(ref: str, body: SovereignPayload):
-    return _ok(transferRef=ref, approved=True, status="APPROVED", service="TreasuryHub")
+    return _live_post("TreasuryHub", "transfer/approve/{ref}", body=body, ref=ref)
 
 
 @treasury_router.post("/transfer/reject/{ref}")
 async def treasury_transfer_reject(ref: str, body: SovereignPayload):
-    return _ok(transferRef=ref, rejected=True, status="REJECTED", service="TreasuryHub")
+    return _live_post("TreasuryHub", "transfer/reject/{ref}", body=body, ref=ref)
 
 
 @treasury_router.get("/transfers")
 async def treasury_transfers():
-    return _ok(service="TreasuryHub", transfers=[], total=0, pendingCount=0)
+    return _live("TreasuryHub", "transfers")
 
 
 @treasury_router.get("/transfers/{ref}")
 async def treasury_transfer(ref: str):
-    return _ok(transferRef=ref, status="COMPLETED", service="TreasuryHub")
+    return _live("TreasuryHub", "transfers/{ref}", ref=ref)
 
 
 @treasury_router.get("/vault/master/balance")
 async def treasury_vault_master_balance():
-    return _ok(service="TreasuryHub", vaultId="MASTER", balance=0, currency="USD", locked=0, available=0)
+    return _live("TreasuryHub", "vault/master/balance")
 
 
 @treasury_router.post("/rebalance")
 async def treasury_rebalance(body: SovereignPayload):
-    return _ok(
-        rebalanceId=f"RBL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}",
-        triggered=True,
-        service="TreasuryHub",
-    )
+    return _live_post("TreasuryHub", "rebalance", body=body)
 
 
 @treasury_router.get("/reporting/summary")
 async def treasury_reporting_summary():
-    return _ok(
-        service="TreasuryHub",
-        period=datetime.now(timezone.utc).date().isoformat(),
-        totalTransfers=0,
-        totalVolume=0,
-        currency="USD",
-        nostroReconciled=True,
-    )
+    return _live("TreasuryHub", "reporting/summary")
 
 
 @treasury_router.post("/lick/authenticate")
 async def treasury_lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="TreasuryHub")
+    return _live_post("TreasuryHub", "lick/authenticate", body=body)
 
 
 @treasury_router.post("/uv/visibility")
 async def treasury_uv_visibility(body: SovereignPayload):
-    return _ok(visible=True, uvVerified=True, service="TreasuryHub")
+    return _live_post("TreasuryHub", "uv/visibility", body=body)
 
 
 @treasury_router.post("/gfo/execute")
 async def treasury_gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="TreasuryHub")
+    return _live_post("TreasuryHub", "gfo/execute", body=body)
 
 
 @treasury_router.post("/cross-integration/sync")
 async def treasury_cross_integration_sync(body: SovereignPayload):
-    return _ok(
-        synced=True,
-        targets=["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
-        service="TreasuryHub",
-    )
+    return _live_post("TreasuryHub", "cross-integration/sync", body=body)
 
 
 @treasury_router.post("/orchestrator/execute")
 async def treasury_orchestrator_execute(body: SovereignPayload):
-    return _ok(executed=True, workflow="complete", escrowContract=True, koreRouter=True, service="TreasuryHub")
+    return _live_post("TreasuryHub", "orchestrator/execute", body=body)
 
 
 router = APIRouter()

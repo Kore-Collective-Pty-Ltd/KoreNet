@@ -1,11 +1,13 @@
 name: Deploy Full Blockchain Production
 
 on:
-  workflow_run:
-    workflows: ["KoreNet Build, Push & Deploy"]
-    types:
-      - completed
-    branches: [ main ]
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  workflow_run:
+#    workflows: ["KoreNet Build, Push & Deploy"]
+#    types:
+#      - completed
+#    branches: [ main ]
   workflow_dispatch:
     inputs:
       image_tag:

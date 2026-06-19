@@ -31,6 +31,9 @@ COPY korenet_infrastructure/api/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY api/ /app/api/
+COPY config/ /app/config/
+COPY symbolic/ /app/symbolic/
 COPY korenet_mtls_config.py /app/korenet_mtls_config.py
 
 RUN addgroup --system --gid 1001 fastapi \

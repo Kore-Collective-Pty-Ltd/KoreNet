@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class SystemCloudCostOptimizerR151Item:
@@ -19,7 +21,7 @@ class SystemCloudCostOptimizerR151Item:
 
 class SystemCloudCostOptimizerR151:
     def __init__(self) -> None:
-        self._items: Dict[str, SystemCloudCostOptimizerR151Item] = {}
+        self._items = ScaffoldPersistedDict('system_cloud_cost_optimizer_r151', SystemCloudCostOptimizerR151Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> SystemCloudCostOptimizerR151Item:
         item = SystemCloudCostOptimizerR151Item(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(SystemCloudCostOptimizerR151Item)}})

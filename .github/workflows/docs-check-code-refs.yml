@@ -1,38 +1,40 @@
 name: Docs — check code refs
 
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'docs/**/*.md'
-      - 'scripts/check_doc_code_refs.py'
-      - '.github/workflows/docs-check-code-refs.yml'
-      - '**/*.cs'
-      - '**/*.csproj'
-      - '**/*.py'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.js'
-      - '**/*.yaml'
-      - '**/*.yml'
-      - '**/*.json'
-      - '**/*.sh'
-  pull_request:
-    branches: [main, master]
-    paths:
-      - 'docs/**/*.md'
-      - 'scripts/check_doc_code_refs.py'
-      - '.github/workflows/docs-check-code-refs.yml'
-      - '**/*.cs'
-      - '**/*.csproj'
-      - '**/*.py'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.js'
-      - '**/*.yaml'
-      - '**/*.yml'
-      - '**/*.json'
-      - '**/*.sh'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [main, master]
+#    paths:
+#      - 'docs/**/*.md'
+#      - 'scripts/check_doc_code_refs.py'
+#      - '.github/workflows/docs-check-code-refs.yml'
+#      - '**/*.cs'
+#      - '**/*.csproj'
+#      - '**/*.py'
+#      - '**/*.ts'
+#      - '**/*.tsx'
+#      - '**/*.js'
+#      - '**/*.yaml'
+#      - '**/*.yml'
+#      - '**/*.json'
+#      - '**/*.sh'
+#  pull_request:
+#    branches: [main, master]
+#    paths:
+#      - 'docs/**/*.md'
+#      - 'scripts/check_doc_code_refs.py'
+#      - '.github/workflows/docs-check-code-refs.yml'
+#      - '**/*.cs'
+#      - '**/*.csproj'
+#      - '**/*.py'
+#      - '**/*.ts'
+#      - '**/*.tsx'
+#      - '**/*.js'
+#      - '**/*.yaml'
+#      - '**/*.yml'
+#      - '**/*.json'
+#      - '**/*.sh'
   workflow_dispatch:
 jobs:
   check-code-refs:

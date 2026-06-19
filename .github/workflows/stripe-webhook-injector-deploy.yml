@@ -1,15 +1,17 @@
 name: Deploy Stripe Webhook Injector
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'scripts/stripe_webhook_injector_production.py'
-      - 'stripe_korevault_integration.json'
-      - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector/**'
-      - 'Infrastructure/docker/Dockerfile.stripe-webhook-injector'
-      - '.github/workflows/stripe-webhook-injector-deploy.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'scripts/stripe_webhook_injector_production.py'
+#      - 'stripe_korevault_integration.json'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector/**'
+#      - 'Infrastructure/docker/Dockerfile.stripe-webhook-injector'
+#      - '.github/workflows/stripe-webhook-injector-deploy.yml'
   workflow_dispatch:
     inputs:
       environments:

@@ -24,7 +24,7 @@ spec:
   tls:
     - hosts:
         - vault.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
+      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: vault.korenet.cloud
       http:

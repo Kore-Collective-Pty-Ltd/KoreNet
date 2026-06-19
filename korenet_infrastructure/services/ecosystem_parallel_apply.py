@@ -1,6 +1,7 @@
 """Parallel ecosystem apply - 40 workers x N rounds across all registry + fleet targets."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import logging
 import time
