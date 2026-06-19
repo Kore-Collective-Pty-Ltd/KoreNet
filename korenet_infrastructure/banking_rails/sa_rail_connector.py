@@ -286,16 +286,12 @@ class SARailConnector(BankingRailConnector):
         Auto-select the optimal rail based on payment characteristics.
 
         Rules:
-        - Amount > R0 and <= R50,000 and urgency=express -> PayShap
         - Amount > R0 and urgency=urgent or amount > R5M -> SAMOS RTGS
         - Same-day cutoff available -> Same-Day EFT
         - Default -> PASA EFT (T+1)
         """
         if request.rail_type != BankingRailType.PASA_EFT:
             return request.rail_type
-
-        if request.urgency == "express" and request.amount <= PAYSHAP_MAX_AMOUNT:
-            return BankingRailType.PAYSHAP
 
         if request.urgency == "urgent" or request.amount > 5_000_000:
             return BankingRailType.SAMOS_RTGS
@@ -353,6 +349,46 @@ class SARailConnector(BankingRailConnector):
                 )
 
         return errors
+
+    def _submit_target(
+        self,
+        selected_rail: BankingRailType,
+        request: PaymentRequest,
+        pacs008: Dict[str, Any],
+    ) -> tuple[str, Dict[str, Any]]:
+        """Resolve rail-specific submission endpoint (never default RTGS to PayShap)."""
+        base = self._api_base_url.rstrip("/")
+        common = {
+            "koreId": request.kore_id,
+            "uetr": request.uetr,
+            "senderBic": request.sender_bic,
+            "beneficiaryBic": request.beneficiary_bic,
+            "amount": request.amount,
+            "currency": request.currency,
+            "messageId": request.payment_reference or request.kore_id,
+        }
+        if selected_rail == BankingRailType.SAMOS_RTGS:
+            return f"{base}/pasa/nodedesk/submit", {**common, "rail": "SAMOS_RTGS"}
+        if selected_rail in (
+            BankingRailType.PASA_EFT,
+            BankingRailType.PASA_EFT_SAMEDAY,
+            BankingRailType.RTC,
+        ):
+            rail_label = selected_rail.value
+            return f"{base}/pasa/nodedesk/submit", {**common, "rail": rail_label}
+        if selected_rail == BankingRailType.PAYSHAP:
+            return f"{base}/payments/initiate", {
+                "idempotency_key": request.idempotency_key,
+                "rail": selected_rail.value,
+                "pacs008": pacs008,
+                "kore_id": request.kore_id,
+                "uetr": request.uetr,
+                "sender_bic": request.sender_bic,
+                "beneficiary_bic": request.beneficiary_bic,
+                "amount": request.amount,
+                "currency": request.currency,
+            }
+        return f"{base}/pasa/nodedesk/submit", {**common, "rail": selected_rail.value}
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
@@ -440,18 +476,7 @@ class SARailConnector(BankingRailConnector):
             settlement_date = next_day.strftime("%Y-%m-%d")
 
         # --- Submit to rail via real HTTP POST ---
-        submit_url = f"{self._api_base_url}/payments/initiate"
-        submit_payload = {
-            "idempotency_key": request.idempotency_key,
-            "rail": selected_rail.value,
-            "pacs008": pacs008,
-            "kore_id": request.kore_id,
-            "uetr": request.uetr,
-            "sender_bic": request.sender_bic,
-            "beneficiary_bic": request.beneficiary_bic,
-            "amount": request.amount,
-            "currency": request.currency,
-        }
+        submit_url, submit_payload = self._submit_target(selected_rail, request, pacs008)
         api_result = self._http_post(
             submit_url,
             submit_payload,

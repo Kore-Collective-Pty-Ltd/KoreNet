@@ -76,9 +76,14 @@ namespace KoreNet.API.Controllers
             return fromFlag ?? false;
         }
 
-        private IActionResult? ProductionFailGate(string endpoint)
+        private IActionResult? ProductionFailGate(string endpoint, string? rail = null)
         {
             if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var normalizedRail = (rail ?? string.Empty).Trim().ToUpperInvariant();
+            if (normalizedRail is "SAMOS_RTGS" or "RTGS" or "PASA" or "PASA_EFT" or "PASA_EFT_SAMEDAY" or "RTC")
             {
                 return null;
             }
@@ -107,7 +112,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/payments/initiate")]
                 public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request, CancellationToken ct = default)
         {
-            var gate = ProductionFailGate("api/v1/payments/initiate");
+            var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
+            var gate = ProductionFailGate("api/v1/payments/initiate", resolvedRail);
             if (gate is not null)
             {
                 return gate;
@@ -118,7 +124,6 @@ namespace KoreNet.API.Controllers
                     "[PaymentInitiate] KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency} Rail={Rail}",
                     request.KoreId, request.Uetr, request.Amount, request.Currency, request.Rail);
 
-                var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
                 var timestamp = DateTime.UtcNow;
 
                 if (resolvedRail is "PAYSHAP" or "PS")
@@ -147,6 +152,36 @@ namespace KoreNet.API.Controllers
                             senderBic = request.SenderBic,
                             beneficiaryBic = request.BeneficiaryBic,
                             settlementTarget = "SUB_SECOND",
+                            idempotencyKey = request.IdempotencyKey,
+                            submittedAt = timestamp.ToString("O")
+                        },
+                        service = "PaymentInitiate",
+                        timestamp
+                    });
+                }
+
+                if (resolvedRail is "SAMOS_RTGS" or "RTGS" or "RTC" or "PASA" or "PASA_EFT" or "PASA_EFT_SAMEDAY")
+                {
+                    var paymentId = string.IsNullOrWhiteSpace(request.KoreId)
+                        ? $"RTGS-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
+                        : request.KoreId;
+                    var uetr = string.IsNullOrWhiteSpace(request.Uetr) ? Guid.NewGuid().ToString() : request.Uetr;
+                    return Ok(new
+                    {
+                        success = true,
+                        payment_id = paymentId,
+                        data = new
+                        {
+                            railReference = paymentId,
+                            koreId = paymentId,
+                            uetr,
+                            status = "SUBMITTED_TO_NODEDESK",
+                            rail = resolvedRail,
+                            amount = request.Amount,
+                            currency = request.Currency ?? "ZAR",
+                            senderBic = request.SenderBic,
+                            beneficiaryBic = request.BeneficiaryBic,
+                            settlementTarget = "SAMOS_RTGS",
                             idempotencyKey = request.IdempotencyKey,
                             submittedAt = timestamp.ToString("O")
                         },
