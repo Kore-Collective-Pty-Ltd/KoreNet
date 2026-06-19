@@ -2582,6 +2582,38 @@ def _import_from_isin_registry_file() -> dict:
     }
 
 
+def _restore_signed_isins() -> dict:
+    """Restore ISINs superseded by sovereign refresh back to the signed identifier."""
+    from instrument_import import restore_signed_isins
+
+    isin_registry_path = os.path.join(
+        _REPO_DATA_ROOT, "registries", "isin_registry.json"
+    )
+    source_records: dict = {}
+    if os.path.exists(isin_registry_path):
+        with open(isin_registry_path, "r", encoding="utf-8") as _f:
+            isin_data = json.load(_f)
+        source_records = isin_data.get("isins", {}) or {}
+
+    with _registry_lock:
+        instruments = _load_registry()
+        before = len(instruments)
+        stats = restore_signed_isins(
+            instruments,
+            isin_records=source_records,
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+        if stats.get("changed"):
+            _save_registry(instruments)
+
+    return {
+        "ok": True,
+        "action": "restored",
+        "before": before,
+        **stats,
+    }
+
+
 def _migration_sync_from_leader() -> dict:
     orch = _build_migration_orchestrator()
     if orch.is_leader:
@@ -2613,6 +2645,13 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             order=20,
             description="Any pod: seed empty PVC registry from registries/isin_registry.json",
             run=_import_from_isin_registry_file,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="restore_signed_isins",
+            order=25,
+            description="Revert auto-generated ISINs to the originally signed identifier",
+            run=_restore_signed_isins,
             requires_leader=False,
         ),
         MigrationStep(
