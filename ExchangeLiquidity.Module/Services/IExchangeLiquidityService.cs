@@ -30,6 +30,7 @@ public interface IExchangeLiquidityService
     // Order Fulfillment
     Task<FulfillmentResult> FulfillUsdtOrderAsync(FulfillUsdtRequest request, CancellationToken ct = default);
     Task<FulfillmentResult> FulfillBtcOrderAsync(FulfillBtcRequest request, CancellationToken ct = default);
+    Task<FulfillmentResult> FulfillEthOrderAsync(FulfillEthRequest request, CancellationToken ct = default);
 
     // Rate & Analytics
     Task<ExchangeRatesResult> GetExchangeRatesAsync(string baseAsset, string quoteAsset, IEnumerable<string> exchanges, CancellationToken ct = default);
@@ -219,6 +220,15 @@ public record FulfillBtcRequest(
     string DestinationAddress,
     string SourceExchange,
     string Priority,
+    string LickSignature,
+    long LickTimestamp);
+
+public record FulfillEthRequest(
+    string OrderId,
+    decimal Amount,
+    string DestinationAddress,
+    string Network,
+    string SourceExchange,
     string LickSignature,
     long LickTimestamp);
 

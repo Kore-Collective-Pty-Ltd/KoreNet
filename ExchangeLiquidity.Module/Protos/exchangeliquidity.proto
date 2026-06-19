@@ -27,6 +27,7 @@ service ExchangeLiquidityService {
   // Order Fulfillment
   rpc FulfillUsdtOrder (FulfillUsdtOrderRequest) returns (FulfillUsdtOrderResponse);
   rpc FulfillBtcOrder (FulfillBtcOrderRequest) returns (FulfillBtcOrderResponse);
+  rpc FulfillEthOrder (FulfillEthOrderRequest) returns (FulfillEthOrderResponse);
 
   // Rate & Analytics
   rpc GetExchangeRates (GetExchangeRatesRequest) returns (GetExchangeRatesResponse);
@@ -67,6 +68,79 @@ message WithdrawFromKrakenResponse {
   string fee = 5;
   string status = 6;
   string error_message = 7;
+}
+
+message PlaceKrakenOrderRequest {
+  string base_asset = 1;
+  string quote_asset = 2;
+  string side = 3;
+  string order_type = 4;
+  string volume = 5;
+  string price = 6;
+  string client_order_id = 7;
+  string lick_signature = 8;
+  int64 lick_timestamp = 9;
+}
+
+message PlaceKrakenOrderResponse {
+  bool success = 1;
+  string order_id = 2;
+  string order_link_id = 3;
+  string status = 4;
+  string filled_quantity = 5;
+  string average_price = 6;
+  string error_message = 7;
+}
+
+message GetKrakenOrderStatusRequest {
+  string order_id = 1;
+}
+
+message GetKrakenOrderStatusResponse {
+  bool success = 1;
+  string order_id = 2;
+  string status = 3;
+  string filled_quantity = 4;
+  string remaining_quantity = 5;
+  string average_price = 6;
+  int64 updated_at = 7;
+  string error_message = 8;
+}
+
+message GetKrakenWithdrawalStatusRequest {
+  string asset = 1;
+  string withdrawal_reference = 2;
+}
+
+message GetKrakenWithdrawalStatusResponse {
+  bool success = 1;
+  string withdrawal_reference = 2;
+  string status = 3;
+  string tx_hash = 4;
+  string amount = 5;
+  string fee = 6;
+  int64 updated_at = 7;
+  string error_message = 8;
+}
+
+message GetKrakenWithdrawalMethodsRequest {
+  string asset = 1;
+  string network = 2;
+}
+
+message GetKrakenWithdrawalMethodsResponse {
+  bool success = 1;
+  repeated KrakenWithdrawalMethod methods = 2;
+  string selected_method = 3;
+  string error_message = 4;
+}
+
+message KrakenWithdrawalMethod {
+  string asset = 1;
+  string method = 2;
+  string network = 3;
+  string minimum_amount = 4;
+  string fee = 5;
 }
 
 message GetKrakenLedgerRequest {
@@ -236,6 +310,28 @@ message FulfillBtcOrderRequest {
 }
 
 message FulfillBtcOrderResponse {
+  bool success = 1;
+  string fulfillment_id = 2;
+  string amount_fulfilled = 3;
+  string tx_hash = 4;
+  string source_exchange = 5;
+  string fee = 6;
+  string confirmations_required = 7;
+  string status = 8;
+  string error_message = 9;
+}
+
+message FulfillEthOrderRequest {
+  string order_id = 1;
+  string amount = 2;
+  string destination_address = 3;
+  string network = 4;
+  string source_exchange = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message FulfillEthOrderResponse {
   bool success = 1;
   string fulfillment_id = 2;
   string amount_fulfilled = 3;
