@@ -22,7 +22,7 @@ def resolve_api_base(env: Dict[str, str]) -> str:
     ).rstrip("/")
 
 
-def probe_api_health(api_base: str, env: Dict[str, str], timeout: int = 8) -> Tuple[bool, str]:
+def probe_api_health(api_base: str, env: Dict[str, str], timeout: int = 20) -> Tuple[bool, str]:
     """GET health on KoreNet API; returns (ok, detail)."""
     token = (env.get("SENTINEL_BEARER") or env.get("PnrEmergencyPayroll:ApiBearer") or "").strip()
     paths = ("/health", "/api/health", "/api/v1/health")
