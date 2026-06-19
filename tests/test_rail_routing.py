@@ -21,10 +21,10 @@ def _rail(**kw):
     return select_rail(**kw).primary
 
 
-def test_za_domestic_under_3000_is_payshap():
+def test_za_domestic_under_3000_is_rtc():
     assert (
         _rail(source_country="ZA", dest_country="ZA", amount=Decimal("2999"))
-        == BankingRailType.PAYSHAP
+        == BankingRailType.RTC
     )
 
 

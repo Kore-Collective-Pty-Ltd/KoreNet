@@ -36,7 +36,6 @@ from .base import BankingRailType
 
 # Policy-given numeric thresholds (South Africa).
 ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
-ZA_PAYSHAP_MAX = Decimal("3000")  # < R3,000 -> PayShap (low-value instant)
 
 _NORTH_AMERICA = {"US", "USA", "CA", "CAN"}
 _UK = {"GB", "UK", "GBR"}
@@ -153,14 +152,6 @@ def select_rail(
 
     # --- South Africa --------------------------------------------------------
     if s == "ZA" and d == "ZA":
-        if amt < ZA_PAYSHAP_MAX:
-            return RailRoute(
-                primary=BankingRailType.PAYSHAP,
-                alternatives=[BankingRailType.RTC],
-                domestic=True,
-                scope="domestic",
-                rationale=f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant).",
-            )
         if amt >= ZA_RTGS_THRESHOLD or hv:
             return RailRoute(
                 primary=BankingRailType.SAMOS_RTGS,
@@ -173,14 +164,11 @@ def select_rail(
             )
         return RailRoute(
             primary=BankingRailType.RTC,
-            alternatives=[
-                BankingRailType.PASA_EFT_SAMEDAY,
-                BankingRailType.PAYSHAP,
-            ],
+            alternatives=[BankingRailType.PASA_EFT_SAMEDAY],
             domestic=True,
             scope="domestic",
             rationale=(
-                f"ZA domestic R{ZA_PAYSHAP_MAX}-R{ZA_RTGS_THRESHOLD} "
+                f"ZA domestic < R{ZA_RTGS_THRESHOLD} (non-urgent) "
                 "-> PASA/RTC real-time clearing."
             ),
         )
