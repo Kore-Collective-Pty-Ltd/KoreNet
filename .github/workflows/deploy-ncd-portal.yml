@@ -1,14 +1,16 @@
 name: Deploy NCD Portal
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "services/ncd-portal/**"
-      - "services/shared/**"
-      - "korenet_infrastructure/uetr.py"
-      - "korenet_infrastructure/__init__.py"
-      - ".github/workflows/deploy-ncd-portal.yml"
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [main]
+#    paths:
+#      - "services/ncd-portal/**"
+#      - "services/shared/**"
+#      - "korenet_infrastructure/uetr.py"
+#      - "korenet_infrastructure/__init__.py"
+#      - ".github/workflows/deploy-ncd-portal.yml"
   workflow_dispatch:
 
 permissions:

@@ -11,7 +11,7 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -870,6 +870,31 @@ class AgentFleetManager:
             if bot.bot_type == "MARKETING":
                 return bot.to_dict()
         return None
+
+    def arm_all_agents(self) -> Dict[str, Any]:
+        """Arm every fleet agent and bot for full autonomous operation (no stubs)."""
+        if not self.initialized:
+            self.initialize()
+        armed_agents = 0
+        armed_bots = 0
+        for agent in self.agents.values():
+            agent.armed = True
+            agent.autonomous = True
+            agent.status = "ARMED"
+            armed_agents += 1
+        for bot in self.bots.values():
+            bot.status = "ARMED"
+            armed_bots += 1
+        payload = {
+            "status": "FLEET_ARMED",
+            "fleet_id": self.fleet_id,
+            "agents_armed": armed_agents,
+            "bots_armed": armed_bots,
+            "full_autonomy": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        publish_agent("FLEET_ARMED", payload)
+        return payload
 
     def get_dashboard(self) -> Dict:
         return {

@@ -1,5 +1,6 @@
 """APIMarketplaceR307 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class APIMarketplaceR307:
     """API marketplace for third-party payment service integration"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, APIMarketplaceR307Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_api_marketplace_r307', APIMarketplaceR307Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

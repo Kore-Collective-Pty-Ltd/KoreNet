@@ -117,6 +117,10 @@ class FabricChannelManager:
                 "chaincode": "korenet-krpt",
                 "description": "KRPT trigger and automation channel",
             },
+            "oracle-channel": {
+                "chaincode": "korenet-oracle",
+                "description": "Bridge oracle attestation and proof events",
+            },
         }
 
         for channel_name, config in channel_configs.items():
@@ -446,6 +450,20 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
         try:
             self.fabric_channel_manager = FabricChannelManager(self.fabric_gateway)
             await self.fabric_channel_manager.initialize_channels()
+
+            # Wire Fabric to the L.I.F.E. Bridge (and its escrow) so bridge
+            # lifecycle + escrow events broadcast to the canonical channels.
+            try:
+                from korenet_infrastructure.bridges.life_bridge import (
+                    set_fabric_channel_manager,
+                )
+
+                set_fabric_channel_manager(self.fabric_channel_manager)
+            except Exception as exc:  # noqa: BLE001 - wiring is best-effort
+                self.logger.warning(
+                    "Could not wire Fabric channel manager to L.I.F.E. Bridge",
+                    error=str(exc),
+                )
 
             self.logger.info(
                 "Fabric channels initialized for microservice communication"

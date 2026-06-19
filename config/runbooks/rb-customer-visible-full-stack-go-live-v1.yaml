@@ -35,6 +35,14 @@ phases:
     requires:
       - pnr_state_armed
       - pnr_kill_switch_clear
+  phase0-fcmo:
+    name: Full-Chain Master Orchestrator (optional)
+    script: Scripts/run_fcmo_full.py
+    envLoader: Scripts/load_fcmo_env.py
+    note: >-
+      Optional. Use --load-fcmo-env to pull koreconfigsa secrets; --run-fcmo with --execute
+      runs genesis + Sentinel/GBCC arming. Requires kubectl port-forwards to arming-control-plane,
+      korechain-besu-0, and korebtc-node.
   phase1:
     name: Sovereign stack protocol attestation
     protocols:
@@ -151,3 +159,11 @@ parameters:
     type: string
     enum: [M1_LEDGER, COIN_BRIDGE, M1_PLUS_ULL_ANCHOR]
     default: M1_LEDGER
+  loadFcmoEnv:
+    type: boolean
+    default: false
+    description: Load FCMO env from Azure Key Vault koreconfigsa (Scripts/load_fcmo_env.py)
+  runFcmo:
+    type: boolean
+    default: false
+    description: Run Full-Chain Master Orchestrator after phase0 (requires --execute + port-forwards)

@@ -3,6 +3,7 @@ Payment Split Engine - Round 16 Feature 4.
 Split single payments across multiple beneficiaries.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -183,6 +184,43 @@ ALL_INTEGRATION_TOPICS = [
     "korenet-clearing-events",
     "korenet-registry-events",
     "korenet-accreditation-events",
+    "institution-bpm-events",
+    "global-infinity-mesh-events",
+    "infinity-vortex-events",
+    "global-mesh-events",
+    "quantum-satellite-mesh-events",
+    "escalation-events",
+    "bank-escalation-events",
+    "gbcc-events",
+    "gbcc-ops-events",
+    "grpc-events",
+    "operations-events",
+    "korenet-ops-events",
+    "royal-vault-events",
+    "corporate-vault-events",
+    "sovereign-vault-events",
+    "korenet-infrastructure-events",
+    "royal.treasury.settled",
+    "ull-events",
+    "omega777-mesh-events",
+    "quest-decision-log",
+    "ledger-events",
+    "middleware-events",
+    "payshap-events",
+    "pasa-events",
+    "payment-finality",
+    "ncd-events",
+    "uetr-events",
+    "fcmo-events",
+    "gfo-events",
+    "korenet-github-events",
+    "korenet-graph-events",
+    "sentinel-events",
+    "sovereign.block07.complete",
+    "sovereign.genesis.complete",
+    "sovereign.goLive.armed",
+    "sovereign.goLive.sealed",
+    "sovereign.operation.executed",
 ]
 
 
@@ -297,6 +335,8 @@ class EventBusTwoWayIntegrationHub:
         self._register_persona_bindings()
         self._register_bot_bindings()
         self._register_teams_bindings()
+        self._register_institution_mesh_bindings()
+        self._register_sovereign_mesh_bindings()
         self.initialized = True
 
         logger.info(
@@ -696,6 +736,15 @@ class EventBusTwoWayIntegrationHub:
         self._bind(
             "vault-events", "MasterVaultSync", "handle_vault_sync_command", "INBOUND"
         )
+        vault_tier_topics = {
+            "royal-vault-events": "RoyalVaultTier",
+            "corporate-vault-events": "CorporateVaultTier",
+            "sovereign-vault-events": "SovereignVaultTier",
+        }
+        for topic, component in vault_tier_topics.items():
+            self._bind(topic, component, "on_vault_tier_event", "OUTBOUND")
+            self._bind(topic, component, "handle_vault_tier_command", "INBOUND")
+            self._register_inbound_handler(topic, self._handle_vault_tier_command)
         self._register_inbound_handler("vault-events", self._handle_vault_command)
 
     def _handle_vault_command(self, payload: Dict) -> None:
@@ -707,6 +756,37 @@ class EventBusTwoWayIntegrationHub:
             payload.get("event_type", "UNKNOWN"),
             self.hub_id,
         )
+
+    def _handle_vault_tier_command(self, payload: Dict) -> None:
+        topic = payload.get("_topic") or "vault-events"
+        tier = payload.get("tier") or payload.get("event", "VAULT_TIER_COMMAND")
+        component = "SovereignVaultStack"
+        if "royal" in str(topic).lower() or str(tier).upper().startswith("ROYAL"):
+            component = "RoyalVaultTier"
+        elif "corporate" in str(topic).lower() or str(tier).upper().startswith("CORPORATE"):
+            component = "CorporateVaultTier"
+        elif "sovereign" in str(topic).lower() or str(tier).upper().startswith("SOVEREIGN"):
+            component = "SovereignVaultTier"
+        self._log_event(topic, str(tier).upper(), "INBOUND", component, payload)
+        try:
+            from korenet_infrastructure.sovereign.institution_comms_bridge import (
+                get_institution_comms_bridge,
+            )
+            from korenet_infrastructure.sovereign.sovereign_mesh_handlers import LEDGER_HANDLERS
+
+            bridge = get_institution_comms_bridge()
+            target_id = payload.get("institutionId") or payload.get("targetPlane")
+            if not target_id:
+                if "royal" in str(topic).lower():
+                    target_id = "ROYAL_VAULTS"
+                elif "corporate" in str(topic).lower():
+                    target_id = "CORPORATE_VAULTS"
+                elif "sovereign" in str(topic).lower():
+                    target_id = "SOVEREIGN_VAULTS"
+            if target_id and str(target_id).upper() in LEDGER_HANDLERS:
+                bridge.publish_inbound(str(target_id), payload, correlation_id=payload.get("correlationId"))
+        except Exception as exc:
+            logger.error("Vault tier command handler failed: %s", exc)
 
     # ------------------------------------------------------------------
     # Ledger bindings (two-way)
@@ -838,6 +918,165 @@ class EventBusTwoWayIntegrationHub:
         self._register_inbound_handler(
             "arming-transitions", self._handle_arming_transition_command
         )
+
+    def _register_institution_mesh_bindings(self) -> None:
+        """Wire institution registry two-way comms + BPM topics."""
+        try:
+            from korenet_infrastructure.sovereign.institution_registry import load_all_institutions
+            institutions = load_all_institutions()
+        except Exception as exc:
+            logger.warning("Institution mesh bindings skipped: %s", exc)
+            institutions = []
+
+        self._bind(
+            "institution-bpm-events",
+            "InstitutionMesh",
+            "on_bpm_event",
+            "OUTBOUND",
+        )
+        self._bind(
+            "institution-bpm-events",
+            "InstitutionMesh",
+            "handle_bpm_command",
+            "INBOUND",
+        )
+        self._bind(
+            "korenet-registry-events",
+            "InstitutionMesh",
+            "on_registry_event",
+            "OUTBOUND",
+        )
+        self._bind(
+            "korenet-registry-events",
+            "InstitutionMesh",
+            "handle_registry_command",
+            "INBOUND",
+        )
+
+        for inst in institutions:
+            inst_id = str(inst.get("id", "")).upper()
+            if not inst_id:
+                continue
+            for topic in inst.get("inbound_topics") or []:
+                self._bind(topic, f"Institution:{inst_id}", "handle_inbound", "INBOUND")
+            for topic in inst.get("outbound_topics") or []:
+                self._bind(topic, f"Institution:{inst_id}", "publish_outbound", "OUTBOUND")
+
+        self._register_inbound_handler(
+            "institution-bpm-events", self._handle_institution_bpm_command
+        )
+        self._register_inbound_handler(
+            "korenet-registry-events", self._handle_institution_registry_command
+        )
+
+    def _handle_institution_bpm_command(self, payload: Dict) -> None:
+        self._log_event(
+            "institution-bpm-events",
+            "INSTITUTION_BPM_COMMAND",
+            "INBOUND",
+            "InstitutionMesh",
+            payload,
+        )
+        try:
+            from korenet_infrastructure.sovereign.bpm_sovereign_orchestrator import (
+                get_bpm_sovereign_orchestrator,
+            )
+            flow_type = payload.get("flowType") or payload.get("flow_type")
+            institution_id = payload.get("institutionId") or payload.get("institution_id")
+            if flow_type and institution_id:
+                get_bpm_sovereign_orchestrator().start_flow(
+                    str(flow_type),
+                    institution_id=str(institution_id),
+                    correlation_id=payload.get("correlationId"),
+                    context=payload.get("context") or {},
+                )
+        except Exception as exc:
+            logger.error("Institution BPM command handler failed: %s", exc)
+
+    def _handle_institution_registry_command(self, payload: Dict) -> None:
+        self._log_event(
+            "korenet-registry-events",
+            "INSTITUTION_REGISTRY_COMMAND",
+            "INBOUND",
+            "InstitutionMesh",
+            payload,
+        )
+        try:
+            from korenet_infrastructure.sovereign.institution_comms_bridge import (
+                get_institution_comms_bridge,
+            )
+            institution_id = payload.get("institutionId") or payload.get("institution_id")
+            if institution_id:
+                get_institution_comms_bridge().publish_inbound(
+                    str(institution_id),
+                    payload,
+                    correlation_id=payload.get("correlationId"),
+                )
+        except Exception as exc:
+            logger.error("Institution registry command handler failed: %s", exc)
+
+    def _register_sovereign_mesh_bindings(self) -> None:
+        """Wire infinity mesh, vortex, global mesh, and quantum satellite two-way handlers."""
+        mesh_topics = {
+            "global-infinity-mesh-events": "InfinityMesh",
+            "infinity-vortex-events": "InfinityVortex",
+            "global-mesh-events": "GlobalMesh",
+            "quantum-satellite-mesh-events": "QuantumSatelliteMesh",
+        }
+        for topic, component in mesh_topics.items():
+            self._bind(topic, component, "on_mesh_event", "OUTBOUND")
+            self._bind(topic, component, "handle_mesh_command", "INBOUND")
+            self._register_inbound_handler(topic, self._handle_sovereign_mesh_command)
+
+        mesh_control_planes = [
+            "INFINITY_MESH",
+            "INFINITY_VORTEX",
+            "GLOBAL_MESH",
+            "QUANTUM_SATELLITE_MESH",
+        ]
+        for cp_id in mesh_control_planes:
+            self._bind("control-plane-events", f"Mesh:{cp_id}", "route_mesh_event", "INBOUND")
+
+    def _handle_sovereign_mesh_command(self, payload: Dict) -> None:
+        event_name = payload.get("event") or payload.get("eventType") or "MESH_COMMAND"
+        topic_hint = payload.get("_topic") or ""
+        component = "SovereignMesh"
+        if "vortex" in topic_hint or "vortex" in str(event_name).lower():
+            component = "InfinityVortex"
+        elif "quantum" in topic_hint or "satellite" in str(event_name).lower():
+            component = "QuantumSatelliteMesh"
+        elif "global-mesh" in topic_hint:
+            component = "GlobalMesh"
+        elif "infinity" in topic_hint:
+            component = "InfinityMesh"
+        self._log_event(
+            topic_hint or "sovereign-mesh-events",
+            str(event_name).upper(),
+            "INBOUND",
+            component,
+            payload,
+        )
+        try:
+            from korenet_infrastructure.sovereign.institution_comms_bridge import (
+                get_institution_comms_bridge,
+            )
+            from korenet_infrastructure.sovereign.sovereign_mesh_handlers import MESH_HANDLERS
+
+            bridge = get_institution_comms_bridge()
+            target_id = payload.get("institutionId") or payload.get("targetMesh")
+            if target_id:
+                bridge.publish_inbound(str(target_id), payload, correlation_id=payload.get("correlationId"))
+                return
+            action = (payload.get("action") or payload.get("event") or "").upper()
+            if action in ("ACTIVATE_ALL", "MESH_ACTIVATE_ALL"):
+                for mesh_id in MESH_HANDLERS:
+                    bridge.publish_inbound(
+                        mesh_id,
+                        {"action": "MESH_ACTIVATE", **payload},
+                        correlation_id=payload.get("correlationId"),
+                    )
+        except Exception as exc:
+            logger.error("Sovereign mesh command handler failed: %s", exc)
 
     def _handle_control_plane_command(self, payload: Dict) -> None:
         self._log_event(
@@ -1473,3 +1712,66 @@ class EventBusTwoWayIntegrationHub:
 
     def get_bindings_by_topic(self, topic: str) -> List[Dict[str, Any]]:
         return [b.to_dict() for b in self.bindings.values() if b.topic == topic]
+
+
+_HUB_SINGLETON: Optional[EventBusTwoWayIntegrationHub] = None
+_HUB_RECEIVERS_STARTED = False
+
+
+def get_eventbus_two_way_hub() -> EventBusTwoWayIntegrationHub:
+    """Return the process-wide two-way EventBus integration hub."""
+    global _HUB_SINGLETON
+    if _HUB_SINGLETON is None:
+        _HUB_SINGLETON = EventBusTwoWayIntegrationHub()
+    return _HUB_SINGLETON
+
+
+def activate_eventbus_two_way_integration(*, start_receivers: bool = True) -> Dict[str, Any]:
+    """Initialize hub bindings and optionally start Service Bus inbound receivers."""
+    global _HUB_RECEIVERS_STARTED
+    hub = get_eventbus_two_way_hub()
+    init_result = hub.initialize() if not hub.initialized else hub.get_dashboard()
+
+    receiver_result: Dict[str, Any] = {"started": False, "topics": 0}
+    disable = os.environ.get("KORENET_DISABLE_EB_TWO_WAY_RECEIVERS", "").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+    if start_receivers and not disable and not _HUB_RECEIVERS_STARTED:
+        try:
+            from korenet_infrastructure.middleware.event_bus_connector import EventBusConnector
+
+            connector = EventBusConnector()
+            subscribed: List[str] = []
+            subscription = os.environ.get(
+                "KORENET_EB_TWO_WAY_SUBSCRIPTION", "two-way-hub"
+            )
+            for topic in sorted(hub._inbound_handlers.keys()):
+                def _make_handler(topic_name: str):
+                    def _handler(payload: Dict[str, Any]) -> None:
+                        body = dict(payload or {})
+                        body.setdefault("_topic", topic_name)
+                        hub.dispatch_inbound(topic_name, body)
+
+                    return _handler
+
+                if connector.subscribe(topic, subscription, _make_handler(topic)):
+                    subscribed.append(topic)
+            _HUB_RECEIVERS_STARTED = True
+            receiver_result = {
+                "started": True,
+                "topics": len(subscribed),
+                "subscription": subscription,
+            }
+        except Exception as exc:
+            logger.error("EventBus two-way receiver startup failed: %s", exc)
+            receiver_result = {"started": False, "error": str(exc)[:200]}
+    elif _HUB_RECEIVERS_STARTED:
+        receiver_result = {"started": True, "topics": len(hub._inbound_handlers), "already_running": True}
+
+    return {
+        "noStubs": True,
+        "hub": init_result,
+        "receivers": receiver_result,
+    }

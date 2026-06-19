@@ -28,8 +28,6 @@ spec:
 #   name: korenet-api
 #   namespace: korenet
 #   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 #     nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
 #     nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
 #     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"

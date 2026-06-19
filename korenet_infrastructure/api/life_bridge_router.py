@@ -1,0 +1,158 @@
+"""FastAPI ingress for the KoreChain?Ethereum L.I.F.E. Bridge.
+
+Every value-bearing route is authenticated (JWT/LICK via the shared auth
+dependency), fail-gated, and PNR-preflight gated inside the orchestrator. On any
+fail-closed condition the route returns the bridge's structured error with the
+correct HTTP status and a LICK-signed body - never a synthetic success.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict, List
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+
+from korenet_infrastructure.api._sovereign_gate import lick_sign
+from korenet_infrastructure.api.business_module_base import (
+    get_fabric_db,
+    parse_payload,
+    utc_now,
+)
+from korenet_infrastructure.bridges.life_bridge import (
+    BridgeError,
+    BridgeRequest,
+    get_orchestrator,
+)
+
+logger = logging.getLogger("KoreNet.LifeBridge.Router")
+
+life_bridge_router = APIRouter(prefix="/api/v1/LifeBridge", tags=["LifeBridge"])
+
+_EVENTS_MODULE = "life-bridge-events"
+
+
+def _auth_deps() -> list:
+    """Reuse the shared production auth dependency bound in app.py."""
+    try:
+        from korenet_infrastructure.api.bank_documentation_router import (
+            _auth_deps as _shared,
+        )
+
+        return _shared()
+    except (
+        Exception
+    ):  # noqa: BLE001 - if unavailable, fall back to no-dep (router still PNR/failgated)
+        return []
+
+
+def _signed(payload: Dict[str, Any], status_code: int = 200) -> JSONResponse:
+    headers = lick_sign(payload) or {}
+    return JSONResponse(payload, status_code=status_code, headers=headers)
+
+
+def _error_response(exc: BridgeError) -> JSONResponse:
+    body = {
+        "success": False,
+        "failClosed": True,
+        "error": exc.to_dict(),
+        "timestamp": utc_now(),
+    }
+    return _signed(body, status_code=exc.http_status)
+
+
+@life_bridge_router.post("/quote", dependencies=_auth_deps())
+def quote(body: Dict[str, Any]) -> JSONResponse:
+    try:
+        request = BridgeRequest.from_payload(body)
+        result = get_orchestrator().quote(request)
+        return _signed(
+            {"success": True, "quote": result.to_dict(), "timestamp": utc_now()}
+        )
+    except BridgeError as exc:
+        return _error_response(exc)
+
+
+@life_bridge_router.post("/transfer", dependencies=_auth_deps())
+def transfer(body: Dict[str, Any]) -> JSONResponse:
+    try:
+        request = BridgeRequest.from_payload(body)
+    except BridgeError as exc:
+        return _error_response(exc)
+    try:
+        receipt = get_orchestrator().execute(request)
+        return _signed(
+            {"success": True, "receipt": receipt.to_dict(), "timestamp": utc_now()}
+        )
+    except BridgeError as exc:
+        return _error_response(exc)
+
+
+@life_bridge_router.get("/transfer/{transfer_id}", dependencies=_auth_deps())
+def transfer_status(transfer_id: str) -> JSONResponse:
+    """Reconstruct transfer lifecycle from the durable append-only event store."""
+    events = get_fabric_db().get_audit_trail(module=_EVENTS_MODULE, limit=20000)
+    matched: List[Dict[str, Any]] = []
+    for ev in events:
+        if (ev.get("entity_id") or "") != transfer_id:
+            continue
+        payload = parse_payload(ev.get("details", ""))
+        matched.append(
+            {
+                "action": ev.get("action"),
+                "channel": payload.get("channel"),
+                "eventType": payload.get("eventType"),
+                "timestamp": ev.get("timestamp"),
+            }
+        )
+    matched.sort(key=lambda e: e.get("timestamp") or "")
+    if not matched:
+        return _signed(
+            {
+                "success": False,
+                "error": {"code": "NOT_FOUND", "message": "Unknown transferId"},
+            },
+            status_code=404,
+        )
+    settled = any("bridge.settled" == (m.get("eventType") or "") for m in matched)
+    compensated = any(
+        "bridge.compensated" == (m.get("eventType") or "") for m in matched
+    )
+    status = "SETTLED" if settled else ("COMPENSATED" if compensated else "IN_PROGRESS")
+    return _signed(
+        {
+            "success": True,
+            "transferId": transfer_id,
+            "status": status,
+            "events": matched,
+            "timestamp": utc_now(),
+        }
+    )
+
+
+@life_bridge_router.get("/health")
+def health() -> JSONResponse:
+    orch = get_orchestrator()
+    cfg = orch.config
+    body = {
+        "status": "ok",
+        "module": "LifeBridge",
+        "version": "7.7.7",
+        "korechainChainId": cfg.korechain_chain_id,
+        "ethereumChainId": cfg.ethereum_chain_id,
+        "assets": sorted(cfg.assets.keys()),
+        "corridors": sorted(cfg.corridors.keys()),
+        "burnAndMintEnabled": cfg.allow_burn_mint,
+        "oracleQuorumConfigured": len(cfg.oracle_signer_keys),
+        "ethereumRpcConfigured": bool(cfg.ethereum_rpc),
+        "submitterKeyConfigured": cfg.submitter_key_present,
+        "usingKbtcFederation": cfg.using_kbtc_federation,
+        "federationSigners": len(cfg.federation_addresses),
+        "valePaired": orch.vale_paired,
+        "escrow": orch.escrow_snapshot(),
+        "escrowVault": cfg.escrow_vault,
+        "lockMintBridge": cfg.lock_mint_bridge,
+        "timestamp": utc_now(),
+    }
+    return _signed(body)

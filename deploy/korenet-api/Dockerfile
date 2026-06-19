@@ -29,7 +29,7 @@ COPY --from=deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
-COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
 COPY assets/ /app/assets/
 COPY tests/ /app/tests/
 COPY pyproject.toml /app/pyproject.toml

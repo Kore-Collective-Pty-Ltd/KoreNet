@@ -1,5 +1,6 @@
 """SanctionsWatchlistR303 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class SanctionsWatchlistR303:
     """OFAC/UN/EU sanctions watchlist screening with real-time updates"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, SanctionsWatchlistR303Item] = {}
+        self._items = ScaffoldPersistedDict('payment_sanctions_watchlist_r303', SanctionsWatchlistR303Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

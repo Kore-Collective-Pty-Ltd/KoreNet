@@ -28,7 +28,7 @@ param acrName string = 'acrkorenet'
 param createAcr bool = true
 
 @description('Service Bus namespace name.')
-param serviceBusNamespaceName string = 'korenet-bond-servicebus'
+param serviceBusNamespaceName string = 'korenet-servicebus'
 
 @description('Service Bus SKU.')
 @allowed(['Basic', 'Standard', 'Premium'])
