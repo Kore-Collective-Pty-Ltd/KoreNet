@@ -108,18 +108,50 @@ TUTOR_WIDGET = """
     var input=el('kt-input');var go=el('kt-go');
     var q=(input.value||'').trim();if(!q)return false;
     add('kt-user',q);input.value='';go.disabled=true;
-    var pending=add('kt-bot','Thinking...');
-    fetch('/tutor/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+    var pending=add('kt-bot','');
+    function finish(d){
+      pending.innerHTML=esc((d&&d.answer)||'Sorry, I could not answer that right now.');
+      addMode(d&&d.mode,d&&d.model);addCites(d&&d.citations);
+      go.disabled=false;input.focus();
+    }
+    function askJson(){
+      fetch('/tutor/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:q,course_id:courseId()})})
+        .then(function(r){return r.json();}).then(finish)
+        .catch(function(){
+          pending.innerHTML=esc('The tutor is unavailable right now. Please review the course lessons and try again.');
+          go.disabled=false;input.focus();
+        });
+    }
+    fetch('/tutor/stream',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({question:q,course_id:courseId()})})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        pending.innerHTML=esc((d&&d.answer)||'Sorry, I could not answer that right now.');
-        addMode(d&&d.mode,d&&d.model);addCites(d&&d.citations);
+      .then(function(r){
+        if(!r.ok||!r.body){askJson();return;}
+        var reader=r.body.getReader();var dec=new TextDecoder();var buf='';var text='';
+        function pump(){
+          return reader.read().then(function(res){
+            if(res.done){
+              if(!text) askJson();
+              else finish({answer:text,citations:[],mode:'stream'});
+              return;
+            }
+            buf+=dec.decode(res.value,{stream:true});
+            var parts=buf.split('\\n\\n');buf=parts.pop();
+            for(var i=0;i<parts.length;i++){
+              var line=parts[i].trim();
+              if(line.indexOf('data:')!==0) continue;
+              try{
+                var d=JSON.parse(line.slice(5).trim());
+                if(d.delta){text+=d.delta;pending.innerHTML=esc(text);}
+                if(d.done){finish({answer:text,citations:d.citations||[],mode:d.mode||'stream'});return;}
+              }catch(e){}
+            }
+            return pump();
+          });
+        }
+        return pump();
       })
-      .catch(function(){
-        pending.innerHTML=esc('The tutor is unavailable right now. Please review the course lessons and try again.');
-      })
-      .then(function(){go.disabled=false;input.focus();});
+      .catch(askJson);
     return false;
   };
 })();
@@ -201,18 +233,50 @@ TUTOR_PAGE_BODY = """
     var q=(input.value||'').trim();if(!q)return false;
     var cid=(el('ktp-course').value||'').trim();
     bubble('user',q);input.value='';go.disabled=true;
-    var pending=bubble('bot','Thinking...');
-    fetch('/tutor/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+    var pending=bubble('bot','');
+    function finish(d){
+      pending.innerHTML=esc((d&&d.answer)||'Sorry, I could not answer that right now.');
+      meta('bot',d&&d.mode,d&&d.model,d&&d.citations);
+      go.disabled=false;input.focus();
+    }
+    function askJson(){
+      fetch('/tutor/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:q,course_id:cid})})
+        .then(function(r){return r.json();}).then(finish)
+        .catch(function(){
+          pending.innerHTML=esc('The tutor is unavailable right now. Please review the course lessons and try again.');
+          go.disabled=false;input.focus();
+        });
+    }
+    fetch('/tutor/stream',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({question:q,course_id:cid})})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        pending.innerHTML=esc((d&&d.answer)||'Sorry, I could not answer that right now.');
-        meta('bot',d&&d.mode,d&&d.model,d&&d.citations);
+      .then(function(r){
+        if(!r.ok||!r.body){askJson();return;}
+        var reader=r.body.getReader();var dec=new TextDecoder();var buf='';var text='';
+        function pump(){
+          return reader.read().then(function(res){
+            if(res.done){
+              if(!text) askJson();
+              else finish({answer:text,citations:[],mode:'stream'});
+              return;
+            }
+            buf+=dec.decode(res.value,{stream:true});
+            var parts=buf.split('\\n\\n');buf=parts.pop();
+            for(var i=0;i<parts.length;i++){
+              var line=parts[i].trim();
+              if(line.indexOf('data:')!==0) continue;
+              try{
+                var d=JSON.parse(line.slice(5).trim());
+                if(d.delta){text+=d.delta;pending.innerHTML=esc(text);}
+                if(d.done){finish({answer:text,citations:d.citations||[],mode:d.mode||'stream'});return;}
+              }catch(e){}
+            }
+            return pump();
+          });
+        }
+        return pump();
       })
-      .catch(function(){
-        pending.innerHTML=esc('The tutor is unavailable right now. Please review the course lessons and try again.');
-      })
-      .then(function(){go.disabled=false;input.focus();});
+      .catch(askJson);
     return false;
   };
 })();
