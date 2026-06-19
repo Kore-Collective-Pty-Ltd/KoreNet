@@ -293,6 +293,33 @@ def recommend_rail_for_request(request) -> RailRoute:
     )
 
 
+def resolve_dispatch_rail(request, rail_override=None) -> BankingRailType:
+    """Decide the rail to dispatch on (non-breaking, fail-soft).
+
+    Precedence:
+      1. explicit ``rail_override`` -> use it.
+      2. caller left the default ``PASA_EFT`` AND the source is NOT South African
+         -> apply the canonical policy matrix (so international/US/CA/EU/UK
+         payments are no longer mis-defaulted to a SA EFT rail).
+      3. otherwise (incl. ZA default, which the SA connector refines correctly)
+         -> keep ``request.rail_type``.
+
+    Never raises: if the policy rail cannot be derived, the existing rail_type is
+    retained and downstream validation decides.
+    """
+    if rail_override is not None:
+        return rail_override
+    current = getattr(request, "rail_type", None)
+    if current == BankingRailType.PASA_EFT:
+        src_cc = country_from_bic(getattr(request, "sender_bic", ""))
+        if src_cc and src_cc not in ("ZA", "ZAF"):
+            try:
+                return recommend_rail_for_request(request).primary
+            except Exception:  # noqa: BLE001 - fail-soft, keep default
+                return current
+    return current
+
+
 def group_requests_by_rail(requests) -> "dict":
     """Group payment requests by their policy-selected primary rail.
 
