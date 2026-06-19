@@ -1,0 +1,87 @@
+{
+  "canonical_sha256": "6142ba8701bb8507e9c76d5b08e039314d6cfc415e09409ff5630f4cc19c97b5",
+  "evidence": {
+    "allGreen": false,
+    "armedForCutover": false,
+    "blockingFindings": [
+      "F (Finality): Governance dry-run HTTP 0"
+    ],
+    "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+    "evidencePath": "",
+    "lifeLadder": {
+      "E": "GREEN",
+      "F": "RED",
+      "I": "GREEN",
+      "L": "GREEN"
+    },
+    "rungs": [
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "account_attestation_present": true,
+          "halted_reason": null,
+          "kip_session_id": "KIP-STD-20260619-3E46DCB7",
+          "kip_success": true,
+          "ledger_drift_detected": false
+        },
+        "name": "Liquidity",
+        "rung": "L",
+        "status": "GREEN"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4,
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true"
+        },
+        "name": "Identity",
+        "rung": "I",
+        "status": "GREEN"
+      },
+      {
+        "findings": [
+          "Governance dry-run HTTP 0"
+        ],
+        "healthy": false,
+        "metrics": {
+          "fleet_agents_active": 0,
+          "fleet_agents_total": 0,
+          "governance_detail": "The read operation timed out",
+          "governance_fail_closed": null,
+          "governance_http_code": 0,
+          "governance_overall_status": null,
+          "governance_success": null,
+          "korechain_anchor_present": true,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "life_bridge_http_code": 200,
+          "life_bridge_module": "LifeBridge",
+          "life_bridge_status": "ok",
+          "recent_settled_count": 232
+        },
+        "name": "Finality",
+        "rung": "F",
+        "status": "RED"
+      },
+      {
+        "findings": [],
+        "healthy": true,
+        "metrics": {
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false,
+          "lick_hmac_key": "present",
+          "manifest_root": "C:\\Code\\KoreNetFinal\\KoreNet\\MSTeamsNotification.Module\\TeamsAgentManifests"
+        },
+        "name": "Evidence",
+        "rung": "E",
+        "status": "GREEN"
+      }
+    ],
+    "timestampUtc": "2026-06-19T19:33:39Z"
+  },
+  "lick_signature_hex": "e42935b474af24f1c273425108cd0f1b34a88465923734f6c50a8fa12cd4833e"
+}

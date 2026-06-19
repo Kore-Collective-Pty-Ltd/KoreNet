@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:36:03.824091+00:00",
+  "uetr": "ae0af527-d26d-4890-932b-0d1a1875e497",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-892579",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 49869.0,
+  "currency": "USD",
+  "beneficiaryName": "Caitlin Riley",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

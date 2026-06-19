@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "42844e43770906ed87b8a4a9f636577713773616c15e9718900f505e1ef47c90",
+  "evidence": {
+    "attested_at": "2026-06-19T19:34:02.194855+00:00",
+    "system": "pasa"
+  },
+  "lick_signature_hex": "be8447561fda94a551018fd8ce5d0dcd8d80a9fbc47dbd470b9a513430c5b3f2"
+}

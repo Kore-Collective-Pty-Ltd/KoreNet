@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "bfd711004268af69bc2f0ccdf7ece71acce774902523979d4e1d984927344a6c",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.083804+00:00",
+    "node": "uv"
+  },
+  "lick_signature_hex": "632298674af3d5c9a1f3608760d1f0035e69d7c65e68bbf7ff6adb9ba80993e5"
+}

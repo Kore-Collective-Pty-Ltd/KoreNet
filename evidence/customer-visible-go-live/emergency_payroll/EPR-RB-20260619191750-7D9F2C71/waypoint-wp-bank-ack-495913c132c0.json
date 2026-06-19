@@ -1,0 +1,22 @@
+{
+  "canonical_sha256": "495913c132c06d92f44a3f36da1233f4c33ce3d37414a51714062bd6fb2b3ca0",
+  "evidence": {
+    "agent": "KIP.Agent",
+    "api_response": {},
+    "api_step": "ack-chain-validate",
+    "channel": "settlement-channel",
+    "payload": {
+      "ack_reference": "MT199-ACK-A2825A685F71",
+      "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+      "mt199_reference": "MT199-EPR-RB-20260619191750-7D9F2C71",
+      "receiver_bic": "SBZAZAJJ",
+      "runbook_id": "EPR-RB-20260619191750-7D9F2C71",
+      "sender_bic": "FIRNZAJJ"
+    },
+    "phase": "BANK_CHANNEL_ACK",
+    "success": false,
+    "timestamp": "2026-06-19T19:21:12.487842+00:00",
+    "waypoint_id": "WP-BANK-ACK"
+  },
+  "lick_signature_hex": "b5fd3842af631cbf5a320735dad4a978b56c1319de305a617bd25fcf9cee6208"
+}

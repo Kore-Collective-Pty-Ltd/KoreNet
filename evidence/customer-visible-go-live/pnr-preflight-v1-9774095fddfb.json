@@ -1,0 +1,17 @@
+{
+  "canonical_sha256": "9774095fddfb9cc13f26e01237c2096387fd6a59e3c76206d737c1426ace6d83",
+  "evidence": {
+    "correlationId": "BENJII-FLEET-20260619-GLOBAL",
+    "phase": "phase0-pnr",
+    "pnr": {
+      "allowed": true,
+      "skipped": true
+    },
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-19T18:36:42Z"
+  },
+  "lick_signature_hex": "1fea7dd46d6f0e4e72cea8e3a3971b13e7649ca8ca054665423dfd991c09d48a"
+}

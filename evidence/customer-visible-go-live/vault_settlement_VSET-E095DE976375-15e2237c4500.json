@@ -1,0 +1,12 @@
+{
+  "canonical_sha256": "15e2237c450091b7601327319a0f923f43010f4376b8c7c37018988981d7fcaf",
+  "evidence": {
+    "amount": 9664135.0,
+    "currency": "ZAR",
+    "destination_vault": "STANDBANK_ZAR_CORRIDOR",
+    "settlement_id": "VSET-E095DE976375",
+    "source_vault": "FNB_ZAR_NOMFC_PRIMARY",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "f8089c5f91810a64ff005b775e52ab08bc6d624ebea0456c7aa69248c70603f2"
+}

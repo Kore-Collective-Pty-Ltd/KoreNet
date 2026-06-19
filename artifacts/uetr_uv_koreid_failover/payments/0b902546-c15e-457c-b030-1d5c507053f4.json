@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:34:13.680363+00:00",
+  "uetr": "0b902546-c15e-457c-b030-1d5c507053f4",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-311256",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 105220.0,
+  "currency": "USD",
+  "beneficiaryName": "Quyen Huynh",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

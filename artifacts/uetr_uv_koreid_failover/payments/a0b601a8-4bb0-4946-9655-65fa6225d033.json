@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:22.219375+00:00",
+  "uetr": "a0b601a8-4bb0-4946-9655-65fa6225d033",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-704462",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 36991.0,
+  "currency": "GBP",
+  "beneficiaryName": "Nadia Tetrault",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

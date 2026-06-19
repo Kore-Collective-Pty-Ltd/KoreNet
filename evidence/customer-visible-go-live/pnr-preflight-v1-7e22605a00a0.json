@@ -1,0 +1,17 @@
+{
+  "canonical_sha256": "7e22605a00a060e9b47a70787b4950939b0d33558698595ad2a2a32014605451",
+  "evidence": {
+    "correlationId": "SOV-FULL-20260619-RTGS",
+    "phase": "phase0-pnr",
+    "pnr": {
+      "allowed": true,
+      "skipped": true
+    },
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-19T18:40:36Z"
+  },
+  "lick_signature_hex": "b0473429d6142bfa44a09b95d97acc65228c64f0283e5fe3ae40a616240018f2"
+}

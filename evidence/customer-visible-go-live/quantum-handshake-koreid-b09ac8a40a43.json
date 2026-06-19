@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "b09ac8a40a43968ac9734302b9a79e23c7cbe7cd782ba10a473616cf5e7bc101",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.050995+00:00",
+    "node": "koreid"
+  },
+  "lick_signature_hex": "14ebaa593d4192ec9d51943492312093cb5487af6ab70de8c8a69bc9dcea2e9e"
+}

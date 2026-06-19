@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:38.446231+00:00",
+  "uetr": "a0cef468-6feb-4fc6-b81f-016afed590c3",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-160975",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 51430.0,
+  "currency": "EUR",
+  "beneficiaryName": "Wouterus Wilhelmus Maria van den Bedem",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

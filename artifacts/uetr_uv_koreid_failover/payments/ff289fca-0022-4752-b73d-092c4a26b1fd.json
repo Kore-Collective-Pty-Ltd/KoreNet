@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:36:16.987165+00:00",
+  "uetr": "ff289fca-0022-4752-b73d-092c4a26b1fd",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-996444",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 21200.0,
+  "currency": "GBP",
+  "beneficiaryName": "S.E Dawkins",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

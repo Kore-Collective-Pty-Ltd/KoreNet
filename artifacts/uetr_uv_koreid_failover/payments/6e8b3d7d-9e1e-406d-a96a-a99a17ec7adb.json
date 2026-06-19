@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:42.008166+00:00",
+  "uetr": "6e8b3d7d-9e1e-406d-a96a-a99a17ec7adb",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-783484",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 65500.0,
+  "currency": "USD",
+  "beneficiaryName": "William Bozeman III",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

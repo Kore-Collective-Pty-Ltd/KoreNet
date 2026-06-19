@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "c2a413bacc01b2e86b8ea14de4117016ab4d8be556bc2908d80747754c72b874",
+  "evidence": {
+    "attested_at": "2026-06-19T19:34:02.218944+00:00",
+    "system": "kcsa"
+  },
+  "lick_signature_hex": "9aa023a01a3e58688e48de5ce9a0a072266876a018c325ff77f47d804d79be1b"
+}

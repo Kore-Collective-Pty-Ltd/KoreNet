@@ -1,0 +1,23 @@
+{
+  "canonical_sha256": "673f9f21e849915bf8bfae6ab83ef7d8e59639e3aed024a98c4a457181b5569d",
+  "evidence": {
+    "correlationId": "SOV-FULL-BENJII-FLEET-20260619-GLOBAL",
+    "emergencyPayroll": {
+      "employeeCount": 232,
+      "runbookId": "EPR-RB-20260607211128-BCB3D24B",
+      "settledCount": 232
+    },
+    "fullyVisibleCount": 251,
+    "phase": "phase2-settlement-verification",
+    "policyVersion": "1.0.0",
+    "registryCount": 251,
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "spendableCount": 251,
+    "status": "ATTESTED",
+    "timestamp": "2026-06-19T18:51:11Z",
+    "visibilityRegistryPath": "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
+    "withCustomerIdCount": 0
+  },
+  "lick_signature_hex": "82e3b09d06d06655cd6f9e19c24ee45fb7945734052c676d3d31d9dc11140164"
+}

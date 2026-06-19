@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:17.813936+00:00",
+  "uetr": "bdae6f26-c27c-451c-a1fe-1c47d9be7d81",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-674114",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 25987.0,
+  "currency": "GBP",
+  "beneficiaryName": "Max Macauley",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}
