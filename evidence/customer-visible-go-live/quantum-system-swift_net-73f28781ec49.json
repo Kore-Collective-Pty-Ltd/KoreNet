@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "73f28781ec49a1f59ccd7d4461d66882dbd5538be4dc1417dfc4f5f685b2e500",
+  "evidence": {
+    "attested_at": "2026-06-19T19:34:02.202952+00:00",
+    "system": "swift_net"
+  },
+  "lick_signature_hex": "a012f448682e0370f72f7587228d5b0c7a6c0fceb72848b0ef88ef938047da06"
+}

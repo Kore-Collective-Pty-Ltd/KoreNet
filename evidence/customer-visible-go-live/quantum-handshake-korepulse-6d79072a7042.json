@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "6d79072a704236cef9b7b94eb0c9002909f6306ce23da0b68694105270d33fe1",
+  "evidence": {
+    "handshaked_at": "2026-06-19T19:34:02.042947+00:00",
+    "node": "korepulse"
+  },
+  "lick_signature_hex": "b9e6626a43080d7d9a5d0669abbf6a70c629c0e7d00b3033f2545c8946c5f27d"
+}

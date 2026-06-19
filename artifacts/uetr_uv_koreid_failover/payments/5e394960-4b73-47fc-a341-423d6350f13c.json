@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:18.440872+00:00",
+  "uetr": "5e394960-4b73-47fc-a341-423d6350f13c",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-008",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 208787.0,
+  "currency": "USD",
+  "beneficiaryName": "Millicent E Bozeman",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

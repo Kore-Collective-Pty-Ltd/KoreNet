@@ -1,0 +1,34 @@
+{
+  "canonical_sha256": "572e6bfe9ed0df663d2dfc73697e0fd0f276e0e57993b2f7938a95195442dd96",
+  "evidence": {
+    "approvals": [
+      {
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-06-19T19:38:29Z",
+        "authority_ref": "Bryan Maiden CEO",
+        "justification": "",
+        "role": "CEO"
+      },
+      {
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-06-19T19:38:29Z",
+        "authority_ref": "Zaheer Sheikh CFO",
+        "justification": "",
+        "role": "CFO"
+      }
+    ],
+    "authorities": {
+      "ceo": "Bryan Maiden CEO",
+      "cfo": "Zaheer Sheikh CFO",
+      "cfoAlternate": "Buddy Ford CFO"
+    },
+    "correlationId": "quorum-final-repair-20260619-quorum",
+    "linkedEprRunbook": "",
+    "ok": true,
+    "quorumSatisfied": true,
+    "recordedAt": "2026-06-19T19:38:29Z",
+    "requiredStatement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+    "runbookId": "record-payroll-quorum-approvals-v1"
+  },
+  "lick_signature_hex": "99a69efd12ece90825417bf45674b4752225e67a36698fe722d055621b82f3ac"
+}

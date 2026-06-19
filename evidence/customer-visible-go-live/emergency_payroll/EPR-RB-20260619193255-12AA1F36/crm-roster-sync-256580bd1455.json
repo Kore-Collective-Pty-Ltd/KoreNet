@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "256580bd145585aac9851c0af6480104486ada766dc1c3e2fbaa9a66dbb350b5",
+  "evidence": {
+    "crm_case_id": "CRM-EPR-EPR-RB-20260619193255-12AA1F36",
+    "detail": "OK",
+    "employees_synced": 249,
+    "mode": "API"
+  },
+  "lick_signature_hex": "cfff4a02b0279527d5fa5e00a49651487d8ec24cd03e5f202a420548f2a00e6c"
+}

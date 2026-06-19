@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:06.561265+00:00",
+  "uetr": "2c33a273-4792-4567-87f8-4640f0e570f9",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-660774",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 47566.0,
+  "currency": "USD",
+  "beneficiaryName": "Ike Olekaibe",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

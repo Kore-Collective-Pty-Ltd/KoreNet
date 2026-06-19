@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "5ccb6a4aaf4766f3d07e4d3ff39664b5d5682b7fdf3f904c97a69c58e8b381c0",
+  "evidence": {
+    "activated_at": "2026-06-19T19:34:02.134985+00:00",
+    "region": "apac"
+  },
+  "lick_signature_hex": "7425d4b8b22da18ad583e9eef4b063d997e7f6000245817cab68c7d306d24abd"
+}

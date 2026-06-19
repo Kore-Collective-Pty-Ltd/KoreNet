@@ -1,0 +1,2547 @@
+{
+  "workflow_id": "GLOBAL-SYNC-20260619211103-7C451323",
+  "timestamp": "2026-06-19T19:11:03.629597+00:00",
+  "vault_syncs": [
+    {
+      "vault_id": "citibank-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:15.841981+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-DFDC5A57-9C6B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.838319Z"
+      }
+    },
+    {
+      "vault_id": "boc-hk-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:15.842692+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-A632A31C-A6B8",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.8392889Z"
+      }
+    },
+    {
+      "vault_id": "investec-nostro-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:15.847835+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-536B8586-04BB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.8445927Z"
+      }
+    },
+    {
+      "vault_id": "hsbc-hk-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:15.851892+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2FDF4A7B-041F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.8486348Z"
+      }
+    },
+    {
+      "vault_id": "capitec-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:15.853974+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-EAC5AA04-7C1A",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.8450569Z"
+      }
+    },
+    {
+      "vault_id": "absa-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:16.506156+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C50E7543-E0CB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:16.5030099Z"
+      }
+    },
+    {
+      "vault_id": "fnb-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:16.509082+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-CEB90D4B-4DDC",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:16.5056539Z"
+      }
+    },
+    {
+      "vault_id": "standard-chartered-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:16.514019+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-64ED05F6-1D29",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:16.5109086Z"
+      }
+    },
+    {
+      "vault_id": "jp-morgan-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:16.524990+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-4A7A0E2A-5836",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:16.519408Z"
+      }
+    },
+    {
+      "vault_id": "barclays-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:16.563806+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-BC82F1D3-17A7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:16.5562253Z"
+      }
+    },
+    {
+      "vault_id": "wells-fargo-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.156263+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D0C0F47D-75C2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.1533394Z"
+      }
+    },
+    {
+      "vault_id": "bank-of-america-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.166412+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-FFF75247-AE07",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.1633719Z"
+      }
+    },
+    {
+      "vault_id": "emirates-nbd-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.187232+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-BBD6582E-97B1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.1838357Z"
+      }
+    },
+    {
+      "vault_id": "discovery-bank-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.187439+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C4C6C905-8BE4",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.1834135Z"
+      }
+    },
+    {
+      "vault_id": "master-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.222504+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-FA7BA15F-C611",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.2193715Z"
+      }
+    },
+    {
+      "vault_id": "kore-sovereign-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.959020+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-1889F255-A01E",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.9556226Z"
+      }
+    },
+    {
+      "vault_id": "kv-master-eur-500b",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.986230+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D0197863-E2A0",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.9798111Z"
+      }
+    },
+    {
+      "vault_id": "coinbase-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.993158+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-A0818095-2CE0",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.9888387Z"
+      }
+    },
+    {
+      "vault_id": "binance-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:17.997807+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-64906607-4260",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:17.9949258Z"
+      }
+    },
+    {
+      "vault_id": "kraken-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.013419+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-6CCE91CC-3911",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.0102598Z"
+      }
+    },
+    {
+      "vault_id": "spectrocoin-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.653105+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-3E010F33-FF59",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.6497908Z"
+      }
+    },
+    {
+      "vault_id": "okx-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.662334+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C3C3E77C-A9CB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.6560381Z"
+      }
+    },
+    {
+      "vault_id": "ovex-vault",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.677968+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-7EB22DB2-32C0",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.6748598Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-1",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.687322+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8DF162AD-7F02",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.6838721Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-2",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:18.690475+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-31316161-09CA",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:18.6870037Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-3",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.296903+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-79506261-F214",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.2937518Z"
+      }
+    },
+    {
+      "vault_id": "eth-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.350956+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2A9CF83F-1857",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.3478093Z"
+      }
+    },
+    {
+      "vault_id": "btc-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.356596+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E25A5EBA-3813",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.353099Z"
+      }
+    },
+    {
+      "vault_id": "usdt-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.361745+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2B39C2AC-7E62",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.3586684Z"
+      }
+    },
+    {
+      "vault_id": "usdc-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.374895+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-FE2A8C28-2C0F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.3714054Z"
+      }
+    },
+    {
+      "vault_id": "bnb-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:19.927963+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2FDB24E9-A5D1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:19.9249451Z"
+      }
+    },
+    {
+      "vault_id": "sol-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.019949+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-9FBE63BC-50D2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.0166712Z"
+      }
+    },
+    {
+      "vault_id": "eur-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.020533+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-22E06EF6-D1D5",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.0168908Z"
+      }
+    },
+    {
+      "vault_id": "usd-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.024732+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-BC060836-B5D3",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.0209792Z"
+      }
+    },
+    {
+      "vault_id": "gbp-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.027668+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-98726F38-E053",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.0241087Z"
+      }
+    },
+    {
+      "vault_id": "zar-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.522324+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-3EFAF56C-2108",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.519228Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-50023258486",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.634373+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-1449FD47-24AB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.6313354Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.652982+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D6505369-4C0F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.650189Z"
+      }
+    },
+    {
+      "vault_id": "aed-wallet",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:20.667305+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D7752DE6-7DF0",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:20.6638137Z"
+      }
+    }
+  ],
+  "currency_corridor_syncs": [
+    {
+      "corridor_id": "CORRIDOR-USD-GLOBAL",
+      "currency": "USD",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:21.021035+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-FFB3F4A9-F284",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:21.0176805Z"
+      }
+    },
+    {
+      "corridor_id": "CORRIDOR-EUR-GLOBAL",
+      "currency": "EUR",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:21.376523+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D427B301-2187",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:21.3733922Z"
+      }
+    },
+    {
+      "corridor_id": "CORRIDOR-GBP-GLOBAL",
+      "currency": "GBP",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:21.753953+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8C7922D2-7CF2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:21.7511Z"
+      }
+    },
+    {
+      "corridor_id": "CORRIDOR-ZAR-GLOBAL",
+      "currency": "ZAR",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:22.127971+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-DBAABEB4-D171",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:22.1241992Z"
+      }
+    },
+    {
+      "corridor_id": "CORRIDOR-AED-GLOBAL",
+      "currency": "AED",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "timestamp": "2026-06-19T19:11:22.481671+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-6E605D1E-A70F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:22.4780605Z"
+      }
+    }
+  ],
+  "ledger_syncs": [
+    {
+      "ledger_type": "master_vault",
+      "nodes": [
+        "master-vault-node-1",
+        "master-vault-node-2",
+        "master-vault-node-3"
+      ],
+      "timestamp": "2026-06-19T19:11:22.839935+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-4A353610-4182",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:22.8363337Z"
+      }
+    },
+    {
+      "ledger_type": "institutional_vaults",
+      "nodes": [
+        "hsbc-hk-node-1",
+        "investec-nostro-node-1",
+        "citibank-node-1"
+      ],
+      "timestamp": "2026-06-19T19:11:23.198069+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-6D4E4BD8-6A1F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:23.1947712Z"
+      }
+    },
+    {
+      "ledger_type": "exchange_vaults",
+      "nodes": [
+        "binance-node-1",
+        "coinbase-node-1"
+      ],
+      "timestamp": "2026-06-19T19:11:23.566796+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-51F76547-7026",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:23.5636157Z"
+      }
+    },
+    {
+      "ledger_type": "crypto_wallets",
+      "nodes": [
+        "btc-node-1",
+        "eth-node-1",
+        "usdt-node-1"
+      ],
+      "timestamp": "2026-06-19T19:11:23.946768+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E5553000-98C3",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:23.9422509Z"
+      }
+    },
+    {
+      "ledger_type": "fiat_wallets",
+      "nodes": [
+        "usd-node-1",
+        "eur-node-1",
+        "zar-node-1"
+      ],
+      "timestamp": "2026-06-19T19:11:24.318514+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-02518957-C70D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:24.315409Z"
+      }
+    }
+  ],
+  "pairing_releases": [
+    {
+      "vault_id": "citibank-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:04.365110+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8204C312-27B0",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:04.3577767Z"
+      }
+    },
+    {
+      "vault_id": "boc-hk-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:04.389844+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-92DAE110-D7A9",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:04.3867261Z"
+      }
+    },
+    {
+      "vault_id": "capitec-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:04.398761+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-731F058B-4810",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:04.3821432Z"
+      }
+    },
+    {
+      "vault_id": "hsbc-hk-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:04.401892+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-FE51CF8B-09E1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:04.3989391Z"
+      }
+    },
+    {
+      "vault_id": "investec-nostro-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:04.405245+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-6240323E-BEF5",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:04.4022961Z"
+      }
+    },
+    {
+      "vault_id": "fnb-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.149045+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D68E1914-248E",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.1456218Z"
+      }
+    },
+    {
+      "vault_id": "absa-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.214298+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-5ADB593A-F676",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.21094Z"
+      }
+    },
+    {
+      "vault_id": "jp-morgan-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.225983+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-114EEAE3-6BE9",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.2230215Z"
+      }
+    },
+    {
+      "vault_id": "barclays-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.232266+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-365C536F-AE1B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.2294307Z"
+      }
+    },
+    {
+      "vault_id": "standard-chartered-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.236665+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-97AEEBB3-0F8F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.2315792Z"
+      }
+    },
+    {
+      "vault_id": "wells-fargo-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.825984+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-A854A71C-31D3",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.8228259Z"
+      }
+    },
+    {
+      "vault_id": "discovery-bank-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.915107+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-049E4345-5276",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.9122791Z"
+      }
+    },
+    {
+      "vault_id": "emirates-nbd-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.921321+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B546E2B2-EFDB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.9184367Z"
+      }
+    },
+    {
+      "vault_id": "bank-of-america-vault",
+      "vault_type": "institutional",
+      "timestamp": "2026-06-19T19:11:05.930091+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8FD2FA92-0EC6",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.9270369Z"
+      }
+    },
+    {
+      "vault_id": "master-vault",
+      "vault_type": "sovereign",
+      "timestamp": "2026-06-19T19:11:05.937300+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F6210651-A23F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:05.9343017Z"
+      }
+    },
+    {
+      "vault_id": "kv-master-eur-500b",
+      "vault_type": "sovereign",
+      "timestamp": "2026-06-19T19:11:06.493568+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-859936D0-4852",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:06.490473Z"
+      }
+    },
+    {
+      "vault_id": "binance-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:06.620169+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-448257D6-C4D6",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:06.6166234Z"
+      }
+    },
+    {
+      "vault_id": "coinbase-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:06.628792+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-A10E2BDD-6523",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:06.6255116Z"
+      }
+    },
+    {
+      "vault_id": "kore-sovereign-vault",
+      "vault_type": "sovereign",
+      "timestamp": "2026-06-19T19:11:06.630987+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C619E6A4-25FC",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:06.6273181Z"
+      }
+    },
+    {
+      "vault_id": "kraken-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:06.638425+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B3C5FE2F-7B88",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:06.6355586Z"
+      }
+    },
+    {
+      "vault_id": "spectrocoin-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:07.157005+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D7EFB948-35D6",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:07.1530781Z"
+      }
+    },
+    {
+      "vault_id": "okx-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:07.423622+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C3D6BA8E-2333",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:07.4197699Z"
+      }
+    },
+    {
+      "vault_id": "ovex-vault",
+      "vault_type": "exchange",
+      "timestamp": "2026-06-19T19:11:07.446021+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F4A24073-A23B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:07.4427657Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-1",
+      "vault_type": "mirror",
+      "timestamp": "2026-06-19T19:11:07.448182+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F5B7AB12-29F4",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:07.4443935Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-2",
+      "vault_type": "mirror",
+      "timestamp": "2026-06-19T19:11:07.470486+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B33A64A6-BCC9",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:07.4673663Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-3",
+      "vault_type": "mirror",
+      "timestamp": "2026-06-19T19:11:08.079590+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-6370A5AD-14C2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.0758704Z"
+      }
+    },
+    {
+      "vault_id": "btc-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.228497+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D83F316B-70BA",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.2254624Z"
+      }
+    },
+    {
+      "vault_id": "usdt-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.249174+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-DDC0F227-8D74",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.2460238Z"
+      }
+    },
+    {
+      "vault_id": "eth-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.257787+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-99AAD0F9-F15D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.2544491Z"
+      }
+    },
+    {
+      "vault_id": "usdc-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.285706+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-04E81056-9CAC",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.2823974Z"
+      }
+    },
+    {
+      "vault_id": "bnb-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.782394+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E4215BA4-E6EB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.7790846Z"
+      }
+    },
+    {
+      "vault_id": "usd-wallet",
+      "vault_type": "fiat",
+      "timestamp": "2026-06-19T19:11:08.928220+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-AFC9D726-AB70",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.9248722Z"
+      }
+    },
+    {
+      "vault_id": "eur-wallet",
+      "vault_type": "fiat",
+      "timestamp": "2026-06-19T19:11:08.930899+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-76039A16-34B8",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.9275467Z"
+      }
+    },
+    {
+      "vault_id": "sol-wallet",
+      "vault_type": "crypto",
+      "timestamp": "2026-06-19T19:11:08.933132+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C5A8AAFF-9BA1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.928249Z"
+      }
+    },
+    {
+      "vault_id": "gbp-wallet",
+      "vault_type": "fiat",
+      "timestamp": "2026-06-19T19:11:08.969890+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E3AB8DB3-9900",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:08.9668748Z"
+      }
+    },
+    {
+      "vault_id": "zar-wallet",
+      "vault_type": "fiat",
+      "timestamp": "2026-06-19T19:11:09.434099+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-0C4109EC-0622",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:09.4308981Z"
+      }
+    },
+    {
+      "vault_id": "aed-wallet",
+      "vault_type": "fiat",
+      "timestamp": "2026-06-19T19:11:09.591243+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2BAE89B6-1D44",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:09.5880801Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-50023258486",
+      "vault_type": "nostro",
+      "timestamp": "2026-06-19T19:11:09.592904+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-800270CB-BA81",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:09.5897025Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+      "vault_type": "nostro",
+      "timestamp": "2026-06-19T19:11:09.595441+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-75E24A61-8177",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:09.592535Z"
+      }
+    }
+  ],
+  "pairing_dissolutions": [
+    {
+      "vault_id": "boc-hk-vault",
+      "timestamp": "2026-06-19T19:11:10.281777+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-0FEAA398-AF87",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.2786099Z"
+      }
+    },
+    {
+      "vault_id": "citibank-vault",
+      "timestamp": "2026-06-19T19:11:10.283633+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-877FC88E-F534",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.2776906Z"
+      }
+    },
+    {
+      "vault_id": "hsbc-hk-vault",
+      "timestamp": "2026-06-19T19:11:10.290511+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-065A76E0-7014",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.2812743Z"
+      }
+    },
+    {
+      "vault_id": "capitec-vault",
+      "timestamp": "2026-06-19T19:11:10.291119+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C47EEE3E-84C7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.2870829Z"
+      }
+    },
+    {
+      "vault_id": "investec-nostro-vault",
+      "timestamp": "2026-06-19T19:11:10.292631+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-AD749ADF-5263",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.2880323Z"
+      }
+    },
+    {
+      "vault_id": "fnb-vault",
+      "timestamp": "2026-06-19T19:11:10.968046+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-0636E418-39E6",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.9649619Z"
+      }
+    },
+    {
+      "vault_id": "absa-vault",
+      "timestamp": "2026-06-19T19:11:10.971035+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-A1D6265F-23B6",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.9674182Z"
+      }
+    },
+    {
+      "vault_id": "jp-morgan-vault",
+      "timestamp": "2026-06-19T19:11:10.977463+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-ADB8247B-160E",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.974726Z"
+      }
+    },
+    {
+      "vault_id": "barclays-vault",
+      "timestamp": "2026-06-19T19:11:10.980672+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B3F2E922-3041",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.9771532Z"
+      }
+    },
+    {
+      "vault_id": "standard-chartered-vault",
+      "timestamp": "2026-06-19T19:11:10.984496+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-34A3C55F-242D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:10.9813306Z"
+      }
+    },
+    {
+      "vault_id": "wells-fargo-vault",
+      "timestamp": "2026-06-19T19:11:11.645749+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E4AB3C22-8C40",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:11.6422604Z"
+      }
+    },
+    {
+      "vault_id": "bank-of-america-vault",
+      "timestamp": "2026-06-19T19:11:11.645950+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-66E3D675-4848",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:11.6361969Z"
+      }
+    },
+    {
+      "vault_id": "emirates-nbd-vault",
+      "timestamp": "2026-06-19T19:11:11.650203+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-2800043D-E87D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:11.6464472Z"
+      }
+    },
+    {
+      "vault_id": "discovery-bank-vault",
+      "timestamp": "2026-06-19T19:11:11.651061+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-52F7FDD8-023D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:11.6468801Z"
+      }
+    },
+    {
+      "vault_id": "master-vault",
+      "timestamp": "2026-06-19T19:11:11.655243+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-247CA7CD-D912",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:11.6518011Z"
+      }
+    },
+    {
+      "vault_id": "kore-sovereign-vault",
+      "timestamp": "2026-06-19T19:11:12.316537+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-DA1E12BC-FDE1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.3084665Z"
+      }
+    },
+    {
+      "vault_id": "binance-vault",
+      "timestamp": "2026-06-19T19:11:12.321118+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-75A6C96E-37D4",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.3178705Z"
+      }
+    },
+    {
+      "vault_id": "kraken-vault",
+      "timestamp": "2026-06-19T19:11:12.325405+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E5AD573A-3A95",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.3224787Z"
+      }
+    },
+    {
+      "vault_id": "coinbase-vault",
+      "timestamp": "2026-06-19T19:11:12.327072+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F7140A8A-AC51",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.3224918Z"
+      }
+    },
+    {
+      "vault_id": "kv-master-eur-500b",
+      "timestamp": "2026-06-19T19:11:12.330477+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-4B6746FE-E4D7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.3264442Z"
+      }
+    },
+    {
+      "vault_id": "spectrocoin-vault",
+      "timestamp": "2026-06-19T19:11:12.985110+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-10E4EBB5-ED58",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.9761103Z"
+      }
+    },
+    {
+      "vault_id": "okx-vault",
+      "timestamp": "2026-06-19T19:11:12.988197+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-5A0AF17D-EF69",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.9845698Z"
+      }
+    },
+    {
+      "vault_id": "ovex-vault",
+      "timestamp": "2026-06-19T19:11:12.997243+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-3B3E560A-AF52",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.9942343Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-2",
+      "timestamp": "2026-06-19T19:11:12.999691+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-409D33FF-8F91",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.995761Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-1",
+      "timestamp": "2026-06-19T19:11:13.003155+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-40ADC61E-9040",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:12.9990183Z"
+      }
+    },
+    {
+      "vault_id": "btc-wallet",
+      "timestamp": "2026-06-19T19:11:13.669332+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C062326C-146B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:13.6661591Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-3",
+      "timestamp": "2026-06-19T19:11:13.669878+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-58226219-CBC1",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:13.6630094Z"
+      }
+    },
+    {
+      "vault_id": "eth-wallet",
+      "timestamp": "2026-06-19T19:11:13.685806+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-AEC8DE76-77D2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:13.6812036Z"
+      }
+    },
+    {
+      "vault_id": "usdt-wallet",
+      "timestamp": "2026-06-19T19:11:13.691313+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F8EAA322-0720",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:13.6878257Z"
+      }
+    },
+    {
+      "vault_id": "usdc-wallet",
+      "timestamp": "2026-06-19T19:11:13.716377+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E3E13476-264F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:13.7131578Z"
+      }
+    },
+    {
+      "vault_id": "sol-wallet",
+      "timestamp": "2026-06-19T19:11:14.470210+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-59AE277D-E146",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:14.462606Z"
+      }
+    },
+    {
+      "vault_id": "bnb-wallet",
+      "timestamp": "2026-06-19T19:11:14.493049+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8BB99D95-1ADA",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:14.4896708Z"
+      }
+    },
+    {
+      "vault_id": "usd-wallet",
+      "timestamp": "2026-06-19T19:11:14.511493+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E67551ED-6518",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:14.5074877Z"
+      }
+    },
+    {
+      "vault_id": "eur-wallet",
+      "timestamp": "2026-06-19T19:11:14.519008+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-EA6F0569-2B9A",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:14.4952657Z"
+      }
+    },
+    {
+      "vault_id": "gbp-wallet",
+      "timestamp": "2026-06-19T19:11:14.534458+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-BFB04EDB-8532",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:14.5312689Z"
+      }
+    },
+    {
+      "vault_id": "zar-wallet",
+      "timestamp": "2026-06-19T19:11:15.104569+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C98D15DB-C323",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.100419Z"
+      }
+    },
+    {
+      "vault_id": "aed-wallet",
+      "timestamp": "2026-06-19T19:11:15.143441+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-471100D9-0AA2",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.1396946Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-50023258486",
+      "timestamp": "2026-06-19T19:11:15.155461+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-0A89DE44-417B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.1521105Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+      "timestamp": "2026-06-19T19:11:15.163575+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-9522D460-4C0B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:15.1605227Z"
+      }
+    }
+  ],
+  "pairing_reinstatements": [
+    {
+      "vault_id": "hsbc-hk-vault",
+      "timestamp": "2026-06-19T19:11:28.300316+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-1B6D119B-AA4D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:28.2971072Z"
+      }
+    },
+    {
+      "vault_id": "investec-nostro-vault",
+      "timestamp": "2026-06-19T19:11:28.664602+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-17EC2357-5426",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:28.6612185Z"
+      }
+    },
+    {
+      "vault_id": "boc-hk-vault",
+      "timestamp": "2026-06-19T19:11:29.038673+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-C0DE15D6-361B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:29.0350103Z"
+      }
+    },
+    {
+      "vault_id": "citibank-vault",
+      "timestamp": "2026-06-19T19:11:29.395188+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-159386DF-C240",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:29.3914378Z"
+      }
+    },
+    {
+      "vault_id": "capitec-vault",
+      "timestamp": "2026-06-19T19:11:29.758108+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-AE71F5C7-D589",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:29.7545684Z"
+      }
+    },
+    {
+      "vault_id": "fnb-vault",
+      "timestamp": "2026-06-19T19:11:30.117757+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B61D240B-10D8",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:30.1144858Z"
+      }
+    },
+    {
+      "vault_id": "absa-vault",
+      "timestamp": "2026-06-19T19:11:30.476014+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-9EA1FB70-31D7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:30.4728779Z"
+      }
+    },
+    {
+      "vault_id": "standard-chartered-vault",
+      "timestamp": "2026-06-19T19:11:30.850704+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-73E68E3F-C26A",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:30.8473521Z"
+      }
+    },
+    {
+      "vault_id": "barclays-vault",
+      "timestamp": "2026-06-19T19:11:31.211188+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-EF4870BF-9559",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:31.2075149Z"
+      }
+    },
+    {
+      "vault_id": "jp-morgan-vault",
+      "timestamp": "2026-06-19T19:11:31.585927+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-CF8EEDE7-78E8",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:31.5822122Z"
+      }
+    },
+    {
+      "vault_id": "wells-fargo-vault",
+      "timestamp": "2026-06-19T19:11:31.941512+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-159F6AF2-FDBB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:31.9383842Z"
+      }
+    },
+    {
+      "vault_id": "bank-of-america-vault",
+      "timestamp": "2026-06-19T19:11:32.304563+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-58E13246-DB9C",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:32.3010391Z"
+      }
+    },
+    {
+      "vault_id": "emirates-nbd-vault",
+      "timestamp": "2026-06-19T19:11:32.661241+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-E86DF37B-7A6E",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:32.6581593Z"
+      }
+    },
+    {
+      "vault_id": "discovery-bank-vault",
+      "timestamp": "2026-06-19T19:11:33.044076+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-9A13CFBB-FAE7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:33.0408705Z"
+      }
+    },
+    {
+      "vault_id": "master-vault",
+      "timestamp": "2026-06-19T19:11:33.416679+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-8B594EB6-52BD",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:33.4134811Z"
+      }
+    },
+    {
+      "vault_id": "kv-master-eur-500b",
+      "timestamp": "2026-06-19T19:11:33.933115+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-3C13CF59-F035",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:33.9289254Z"
+      }
+    },
+    {
+      "vault_id": "kore-sovereign-vault",
+      "timestamp": "2026-06-19T19:11:34.307944+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-04E76104-F3F9",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:34.3048702Z"
+      }
+    },
+    {
+      "vault_id": "binance-vault",
+      "timestamp": "2026-06-19T19:11:34.689103+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-7547A797-77E7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:34.6857443Z"
+      }
+    },
+    {
+      "vault_id": "coinbase-vault",
+      "timestamp": "2026-06-19T19:11:35.082079+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-7E586066-1875",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:35.0786157Z"
+      }
+    },
+    {
+      "vault_id": "kraken-vault",
+      "timestamp": "2026-06-19T19:11:35.466376+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-34030F8A-DA1A",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:35.4620822Z"
+      }
+    },
+    {
+      "vault_id": "spectrocoin-vault",
+      "timestamp": "2026-06-19T19:11:35.843703+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-B90DCC91-3CCF",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:35.8400212Z"
+      }
+    },
+    {
+      "vault_id": "okx-vault",
+      "timestamp": "2026-06-19T19:11:36.215841+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-26C29929-C639",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:36.2121959Z"
+      }
+    },
+    {
+      "vault_id": "ovex-vault",
+      "timestamp": "2026-06-19T19:11:36.601936+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-26072DF9-D69F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:36.5984272Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-1",
+      "timestamp": "2026-06-19T19:11:36.995414+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-D1A74E74-45E4",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:36.9920343Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-2",
+      "timestamp": "2026-06-19T19:11:37.355815+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-05FED214-DFBB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:37.3525411Z"
+      }
+    },
+    {
+      "vault_id": "mirror-vault-3",
+      "timestamp": "2026-06-19T19:11:37.714543+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-F00B081B-5D8B",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:37.7111324Z"
+      }
+    },
+    {
+      "vault_id": "btc-wallet",
+      "timestamp": "2026-06-19T19:11:38.080402+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-211452DF-AC09",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:38.0772082Z"
+      }
+    },
+    {
+      "vault_id": "eth-wallet",
+      "timestamp": "2026-06-19T19:11:38.467730+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-28460FAC-4065",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:38.4647675Z"
+      }
+    },
+    {
+      "vault_id": "usdt-wallet",
+      "timestamp": "2026-06-19T19:11:38.983628+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-CA88F0EB-CCA4",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:38.9802938Z"
+      }
+    },
+    {
+      "vault_id": "usdc-wallet",
+      "timestamp": "2026-06-19T19:11:39.350646+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-164B2D0E-FFE7",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:39.3473575Z"
+      }
+    },
+    {
+      "vault_id": "bnb-wallet",
+      "timestamp": "2026-06-19T19:11:39.726191+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-31FD424A-376D",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:39.7225175Z"
+      }
+    },
+    {
+      "vault_id": "sol-wallet",
+      "timestamp": "2026-06-19T19:11:40.105337+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-0EE06475-403F",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:40.1022729Z"
+      }
+    },
+    {
+      "vault_id": "usd-wallet",
+      "timestamp": "2026-06-19T19:11:40.490855+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-57F588DF-EBCD",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:40.4875227Z"
+      }
+    },
+    {
+      "vault_id": "eur-wallet",
+      "timestamp": "2026-06-19T19:11:40.870837+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-3E957140-A086",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:40.8673846Z"
+      }
+    },
+    {
+      "vault_id": "gbp-wallet",
+      "timestamp": "2026-06-19T19:11:41.231631+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-73A30F26-998E",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:41.2285721Z"
+      }
+    },
+    {
+      "vault_id": "zar-wallet",
+      "timestamp": "2026-06-19T19:11:41.599912+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-94419D90-44CF",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:41.5968466Z"
+      }
+    },
+    {
+      "vault_id": "aed-wallet",
+      "timestamp": "2026-06-19T19:11:41.977370+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-739DCF7B-E10C",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:41.9737283Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-50023258486",
+      "timestamp": "2026-06-19T19:11:42.365574+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-47C7B5DF-A9DC",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:42.3626168Z"
+      }
+    },
+    {
+      "vault_id": "INVESTEC-NOSTRO-EUR-39.5T",
+      "timestamp": "2026-06-19T19:11:42.728692+00:00",
+      "status": "success",
+      "response": {
+        "syncId": "KORE-TXN-9B65825A-E5CB",
+        "status": "SYNCHRONIZED",
+        "algorithm": "BFT-Sync++",
+        "throughput": "2M TPS",
+        "consensusAchieved": true,
+        "nodeCount": 5,
+        "timestamp": "2026-06-19T19:11:42.7255194Z"
+      }
+    }
+  ],
+  "ull_broadcasts": [
+    {
+      "system": "KoreNetwork",
+      "status": "success"
+    },
+    {
+      "system": "KorePulse",
+      "status": "success"
+    },
+    {
+      "system": "KoreGuard",
+      "status": "success"
+    },
+    {
+      "system": "KoreRouter",
+      "status": "success"
+    },
+    {
+      "system": "KoreSettlement",
+      "status": "success"
+    },
+    {
+      "system": "KoreVault",
+      "status": "success"
+    },
+    {
+      "system": "BALKC",
+      "status": "success"
+    },
+    {
+      "system": "KoreLedger",
+      "status": "success"
+    },
+    {
+      "system": "KoreCompliance",
+      "status": "success"
+    },
+    {
+      "system": "UniversalLedgerLayer",
+      "status": "success"
+    }
+  ],
+  "documentation_generated": [
+    "global_vault_sync_release_20260619_211103/hsbc-hk-vault_release_note_20260619_211128.pdf",
+    "global_vault_sync_release_20260619_211103/investec-nostro-vault_release_note_20260619_211128.pdf",
+    "global_vault_sync_release_20260619_211103/boc-hk-vault_release_note_20260619_211129.pdf",
+    "global_vault_sync_release_20260619_211103/citibank-vault_release_note_20260619_211129.pdf",
+    "global_vault_sync_release_20260619_211103/capitec-vault_release_note_20260619_211129.pdf",
+    "global_vault_sync_release_20260619_211103/fnb-vault_release_note_20260619_211130.pdf",
+    "global_vault_sync_release_20260619_211103/absa-vault_release_note_20260619_211130.pdf",
+    "global_vault_sync_release_20260619_211103/standard-chartered-vault_release_note_20260619_211130.pdf",
+    "global_vault_sync_release_20260619_211103/barclays-vault_release_note_20260619_211131.pdf",
+    "global_vault_sync_release_20260619_211103/jp-morgan-vault_release_note_20260619_211131.pdf",
+    "global_vault_sync_release_20260619_211103/wells-fargo-vault_release_note_20260619_211131.pdf",
+    "global_vault_sync_release_20260619_211103/bank-of-america-vault_release_note_20260619_211132.pdf",
+    "global_vault_sync_release_20260619_211103/emirates-nbd-vault_release_note_20260619_211132.pdf",
+    "global_vault_sync_release_20260619_211103/discovery-bank-vault_release_note_20260619_211133.pdf",
+    "global_vault_sync_release_20260619_211103/master-vault_release_note_20260619_211133.pdf",
+    "global_vault_sync_release_20260619_211103/kv-master-eur-500b_release_note_20260619_211133.pdf",
+    "global_vault_sync_release_20260619_211103/kore-sovereign-vault_release_note_20260619_211134.pdf",
+    "global_vault_sync_release_20260619_211103/binance-vault_release_note_20260619_211134.pdf",
+    "global_vault_sync_release_20260619_211103/coinbase-vault_release_note_20260619_211135.pdf",
+    "global_vault_sync_release_20260619_211103/kraken-vault_release_note_20260619_211135.pdf",
+    "global_vault_sync_release_20260619_211103/spectrocoin-vault_release_note_20260619_211135.pdf",
+    "global_vault_sync_release_20260619_211103/okx-vault_release_note_20260619_211136.pdf",
+    "global_vault_sync_release_20260619_211103/ovex-vault_release_note_20260619_211136.pdf",
+    "global_vault_sync_release_20260619_211103/mirror-vault-1_release_note_20260619_211136.pdf",
+    "global_vault_sync_release_20260619_211103/mirror-vault-2_release_note_20260619_211137.pdf",
+    "global_vault_sync_release_20260619_211103/mirror-vault-3_release_note_20260619_211137.pdf",
+    "global_vault_sync_release_20260619_211103/btc-wallet_release_note_20260619_211138.pdf",
+    "global_vault_sync_release_20260619_211103/eth-wallet_release_note_20260619_211138.pdf",
+    "global_vault_sync_release_20260619_211103/usdt-wallet_release_note_20260619_211138.pdf",
+    "global_vault_sync_release_20260619_211103/usdc-wallet_release_note_20260619_211139.pdf",
+    "global_vault_sync_release_20260619_211103/bnb-wallet_release_note_20260619_211139.pdf",
+    "global_vault_sync_release_20260619_211103/sol-wallet_release_note_20260619_211140.pdf",
+    "global_vault_sync_release_20260619_211103/usd-wallet_release_note_20260619_211140.pdf",
+    "global_vault_sync_release_20260619_211103/eur-wallet_release_note_20260619_211140.pdf",
+    "global_vault_sync_release_20260619_211103/gbp-wallet_release_note_20260619_211141.pdf",
+    "global_vault_sync_release_20260619_211103/zar-wallet_release_note_20260619_211141.pdf",
+    "global_vault_sync_release_20260619_211103/aed-wallet_release_note_20260619_211141.pdf",
+    "global_vault_sync_release_20260619_211103/INVESTEC-NOSTRO-50023258486_release_note_20260619_211142.pdf",
+    "global_vault_sync_release_20260619_211103/INVESTEC-NOSTRO-EUR-39.5T_release_note_20260619_211142.pdf"
+  ],
+  "preserved_accounts": [
+    "BOC_VALE_LIQUIDITY_BRIDGE",
+    "INFINITY_MASTER_VAULT",
+    "Vault_BOC_CBDC_Reserve",
+    "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+    "BOC-ESCROW-20B-USD",
+    "INVESTEC-NOSTRO-MARJORIE-20B",
+    "Vault_BOC_Institutional",
+    "BOC-ESCROW-MARJORIE-20B-USD"
+  ],
+  "overall_status": "COMPLETED",
+  "completion_timestamp": "2026-06-19T19:11:42.734766+00:00"
+}

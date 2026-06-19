@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:33:32.721452+00:00",
+  "uetr": "33eadedb-bcde-4630-98ab-e7c5571e66b0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-015",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 75543.0,
+  "currency": "USD",
+  "beneficiaryName": "Michael Joseph Iuliuicci",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

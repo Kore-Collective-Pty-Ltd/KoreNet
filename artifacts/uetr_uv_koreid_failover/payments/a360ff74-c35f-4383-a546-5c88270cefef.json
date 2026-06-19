@@ -1,0 +1,15 @@
+{
+  "persistedAt": "2026-06-19T19:35:37.627035+00:00",
+  "uetr": "a360ff74-c35f-4383-a546-5c88270cefef",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-776165",
+  "serviceName": "korenet-api",
+  "uvState": "SPENDABLE",
+  "coreStatus": "SETTLED",
+  "koreStatus": "SYNCED",
+  "correlationId": "BENJII-FLEET-E64FFF5D0D20",
+  "amount": 52334.0,
+  "currency": "EUR",
+  "beneficiaryName": "Jan Willem de Boer",
+  "beneficiaryAccount": "",
+  "pgError": "password authentication failed for user \"bryanadmin\""
+}

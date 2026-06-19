@@ -1,0 +1,8 @@
+{
+  "canonical_sha256": "5f6a1b78994c28fad6e0bee7436648b88abc6ce8e282f5c42f03cfc83efd3201",
+  "evidence": {
+    "attested_at": "2026-06-19T19:34:02.238378+00:00",
+    "system": "omniview"
+  },
+  "lick_signature_hex": "61e23a5a6dd861e2165e8d3191e23220a84575e3c92f5cf259f4814bf535861b"
+}
