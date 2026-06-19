@@ -1,6 +1,7 @@
 """Unified vault ecosystem orchestrator - Royal Dragon, corporate, crypto + KoreChain."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 import logging

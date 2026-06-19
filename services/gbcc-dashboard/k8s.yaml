@@ -145,6 +145,9 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
     nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -153,10 +156,11 @@ metadata:
       add_header X-Content-Type-Options "nosniff" always;
       add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - gbcc.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: gbcc.korenet.cloud
     http:

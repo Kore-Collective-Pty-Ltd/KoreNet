@@ -59,7 +59,7 @@ spec:
         - investec.korenet.cloud
         - vector.korenet.cloud
         - fnb.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
+      secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: korenet.cloud
       http:

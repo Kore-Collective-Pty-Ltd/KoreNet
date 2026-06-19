@@ -227,7 +227,7 @@ kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -c \
 - **Methods:**
   - `CreateRollbackPoint(RollbackPointRequest) → RollbackPoint`
   - `ExecuteRollback(ExecuteRollbackRequest) → RollbackResult`
-- **Proto file:** `Protos/rollback.proto`
+- **Proto file:** `protos/rollback.proto`
 
 ### Key Files
 - Service: `KoreNet.API/Services/VaultToCardFundingService.cs`

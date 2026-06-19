@@ -41,6 +41,7 @@ Omega-Ultra-Prime-Infinity+++ across all subprocess steps.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import subprocess
@@ -134,6 +135,17 @@ def _load_json(path: Path) -> dict[str, Any] | None:
         return None
 
 
+def _decode_k8s_secret_b64(value: str) -> str:
+    """Decode kubectl secret jsonpath output on Windows and Unix."""
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    try:
+        return base64.b64decode(raw).decode("utf-8").strip()
+    except Exception:
+        return ""
+
+
 def bootstrap_bearer_from_cluster() -> dict[str, Any]:
     """Best-effort: load pnr-ops-auth SENTINEL_BEARER when not already set."""
     if os.getenv("SENTINEL_BEARER") or os.getenv("PNR_BEARER_TOKEN"):
@@ -155,14 +167,7 @@ def bootstrap_bearer_from_cluster() -> dict[str, Any]:
     )
     if kubectl.returncode != 0 or not kubectl.stdout.strip():
         return {"status": "SKIP", "reason": "kubectl secret unavailable"}
-    decode = subprocess.run(
-        ["base64", "-d"],
-        input=kubectl.stdout.strip(),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    token = (decode.stdout or "").strip()
+    token = _decode_k8s_secret_b64(kubectl.stdout)
     if not token:
         return {"status": "SKIP", "reason": "empty token from secret"}
     os.environ["SENTINEL_BEARER"] = token

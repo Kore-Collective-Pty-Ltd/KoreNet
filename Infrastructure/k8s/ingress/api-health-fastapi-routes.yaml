@@ -1,4 +1,5 @@
-# Public health probe on api.korenet.cloud — bypass zero-trust auth-url on /api/v1.
+# Route core health probes directly to FastAPI upstream (bypasses dotnet crypto-readiness 503).
+# Priority above korenet-api catch-all; bypasses zero-trust auth-url on /api/v1/health.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -6,14 +7,14 @@ metadata:
   namespace: default
   annotations:
     kubernetes.io/ingress.class: nginx
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      modsecurity off;
-    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/priority: "1100"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
 spec:
   ingressClassName: nginx
   tls:
@@ -25,6 +26,40 @@ spec:
       http:
         paths:
           - path: /api/v1/health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-fastapi
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-health-alias
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/priority: "1100"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/rewrite-target: /api/v1/health
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/health
             pathType: Exact
             backend:
               service:

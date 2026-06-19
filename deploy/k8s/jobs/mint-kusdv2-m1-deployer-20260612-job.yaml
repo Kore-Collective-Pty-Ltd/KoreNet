@@ -81,7 +81,13 @@ spec:
                 secretKeyRef:
                   name: korechain-monetary-operator
                   key: private-key
+            # Recipient MUST be the real bridge source wallet (e.g. KoreSafe), NOT a
+            # Hardhat/dev default account. Sourced from a secret so the job fails
+            # closed (will not start) until ops provision the correct address.
             - name: MINT_RECIPIENT
-              value: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+              valueFrom:
+                secretKeyRef:
+                  name: korechain-monetary-operator
+                  key: mint-recipient
             - name: MINT_AMOUNT
               value: "500000"

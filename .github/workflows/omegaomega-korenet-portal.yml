@@ -1,18 +1,20 @@
 name: OmegaOmega KoreNet Portal
 
 on:
-  push:
-    branches: [ "main", "develop" ]
-    paths:
-      - 'OmegaOmega.KoreNet.PortalModule/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
-      - '.github/workflows/omegaomega-korenet-portal.yml'
-  pull_request:
-    branches: [ "main", "develop" ]
-    paths:
-      - 'OmegaOmega.KoreNet.PortalModule/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
-      - '.github/workflows/omegaomega-korenet-portal.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ "main", "develop" ]
+#    paths:
+#      - 'OmegaOmega.KoreNet.PortalModule/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
+#      - '.github/workflows/omegaomega-korenet-portal.yml'
+#  pull_request:
+#    branches: [ "main", "develop" ]
+#    paths:
+#      - 'OmegaOmega.KoreNet.PortalModule/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
+#      - '.github/workflows/omegaomega-korenet-portal.yml'
   workflow_dispatch:
 
 jobs:
