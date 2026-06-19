@@ -218,7 +218,12 @@ COURSES: List[Dict] = [
         [
             {
                 "q": "Where do cross-border legs source FX rates?",
-                "options": ["A hardcoded table", "KoreOracle", "The debtor bank", "Random"],
+                "options": [
+                    "A hardcoded table",
+                    "KoreOracle",
+                    "The debtor bank",
+                    "Random",
+                ],
                 "answer": 1,
             },
             {
@@ -235,6 +240,17 @@ COURSES: List[Dict] = [
                     "A longer timeout",
                 ],
                 "answer": 0,
+            },
+            {
+                "q": "A corridor is best described as:",
+                "options": [
+                    "A single bank account",
+                    "An ordered path of rails and counterparties between debtor "
+                    "and creditor jurisdictions",
+                    "A static FX rate table",
+                    "A monthly compliance report",
+                ],
+                "answer": 1,
             },
         ],
     ),
@@ -291,6 +307,16 @@ COURSES: List[Dict] = [
             {
                 "q": "Anchoring an event to the ULL makes it:",
                 "options": ["Editable", "Tamper-evident", "Private", "Slower to read"],
+                "answer": 1,
+            },
+            {
+                "q": "Which headers carry a LICK signature on an outbound call?",
+                "options": [
+                    "Authorization only",
+                    "X-Kore-LICK-Signature, Timestamp and Nonce",
+                    "A session cookie",
+                    "User-Agent",
+                ],
                 "answer": 1,
             },
         ],
@@ -356,6 +382,16 @@ COURSES: List[Dict] = [
                 ],
                 "answer": 1,
             },
+            {
+                "q": "An evidence pack primarily bundles:",
+                "options": [
+                    "Marketing material",
+                    "correlationId-linked events, signatures and approvals",
+                    "Customer card numbers",
+                    "Plain-text passwords",
+                ],
+                "answer": 1,
+            },
         ],
     ),
     # ------------------------------ Banking -------------------------------- #
@@ -412,6 +448,16 @@ COURSES: List[Dict] = [
                     "Delete records",
                 ],
                 "answer": 2,
+            },
+            {
+                "q": "A vostro account is:",
+                "options": [
+                    "Our account held at another bank",
+                    "Their account held with us",
+                    "A type of FX corridor",
+                    "A reconciliation break",
+                ],
+                "answer": 1,
             },
         ],
     ),
@@ -552,7 +598,12 @@ COURSES: List[Dict] = [
             },
             {
                 "q": "If PNR state != Armed, runbooks.execute will:",
-                "options": ["Proceed", "Refuse (fail-closed)", "Retry forever", "Email ops"],
+                "options": [
+                    "Proceed",
+                    "Refuse (fail-closed)",
+                    "Retry forever",
+                    "Email ops",
+                ],
                 "answer": 1,
             },
             {
@@ -627,6 +678,16 @@ COURSES: List[Dict] = [
                 ],
                 "answer": 1,
             },
+            {
+                "q": "The korenet-nginx zero-trust gateway can:",
+                "options": [
+                    "Disable all authentication",
+                    "Require mTLS and forward client-cert identity headers",
+                    "Store secrets in container logs",
+                    "Bypass Workload Identity",
+                ],
+                "answer": 1,
+            },
         ],
     ),
     # ------------------------------- Suite --------------------------------- #
@@ -681,6 +742,11 @@ COURSES: List[Dict] = [
             {
                 "q": "Module actions are fanned out to:",
                 "options": ["A spreadsheet", "Azure Service Bus", "FTP", "A fax"],
+                "answer": 1,
+            },
+            {
+                "q": "Which of these is a Business Suite module?",
+                "options": ["kubectl", "PMO", "A TLS certificate", "A nostro account"],
                 "answer": 1,
             },
         ],
