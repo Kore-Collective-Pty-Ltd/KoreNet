@@ -34,17 +34,46 @@ from typing import List, Optional
 
 from .base import BankingRailType
 
-# The single policy-given numeric threshold (South Africa).
-ZA_RTGS_THRESHOLD = Decimal("5000000")
+# Policy-given numeric thresholds (South Africa).
+ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
+ZA_PAYSHAP_MAX = Decimal("3000")  # < R3,000 -> PayShap (low-value instant)
 
 _NORTH_AMERICA = {"US", "USA", "CA", "CAN"}
 _UK = {"GB", "UK", "GBR"}
 # SEPA / "within Europe" zone (euro + non-euro SEPA members), excluding the UK
 # which is handled separately for its Faster Payments option.
 _EUROPE = {
-    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
-    "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
-    "SI", "ES", "SE", "NO", "IS", "LI", "CH",
+    "AT",
+    "BE",
+    "BG",
+    "HR",
+    "CY",
+    "CZ",
+    "DK",
+    "EE",
+    "FI",
+    "FR",
+    "DE",
+    "GR",
+    "HU",
+    "IE",
+    "IT",
+    "LV",
+    "LT",
+    "LU",
+    "MT",
+    "NL",
+    "PL",
+    "PT",
+    "RO",
+    "SK",
+    "SI",
+    "ES",
+    "SE",
+    "NO",
+    "IS",
+    "LI",
+    "CH",
 }
 _ZA = {"ZA", "ZAF"}
 
@@ -124,6 +153,14 @@ def select_rail(
 
     # --- South Africa --------------------------------------------------------
     if s == "ZA" and d == "ZA":
+        if amt < ZA_PAYSHAP_MAX:
+            return RailRoute(
+                primary=BankingRailType.PAYSHAP,
+                alternatives=[BankingRailType.RTC],
+                domestic=True,
+                scope="domestic",
+                rationale=f"ZA domestic < R{ZA_PAYSHAP_MAX} -> PayShap (low-value instant).",
+            )
         if amt >= ZA_RTGS_THRESHOLD or hv:
             return RailRoute(
                 primary=BankingRailType.SAMOS_RTGS,
@@ -142,7 +179,10 @@ def select_rail(
             ],
             domestic=True,
             scope="domestic",
-            rationale=f"ZA domestic < R{ZA_RTGS_THRESHOLD} -> PASA/RTC real-time clearing.",
+            rationale=(
+                f"ZA domestic R{ZA_PAYSHAP_MAX}-R{ZA_RTGS_THRESHOLD} "
+                "-> PASA/RTC real-time clearing."
+            ),
         )
 
     # --- North America (US / Canada) domestic --------------------------------
