@@ -1,0 +1,27 @@
+{
+  "canonical_sha256": "f52841f89453d895a39d3f728638973aa544634ab45a71c3084c8a2dae10d660",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: STANDBANK_ZAR_CORRIDOR",
+      "hub_to_corridor.from matches FNB hub",
+      "hub_to_corridor.to matches Standard Bank corridor",
+      "direction HUB_TO_CORRIDOR defined",
+      "pairing_chain FNB -> STANDBANK -> EMPLOYEE_ACCOUNT",
+      "hub FNB_ZAR_NOMFC_PRIMARY ACTIVE",
+      "corridor STANDBANK_ZAR_CORRIDOR provisioned"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+    "source": "activated.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "STANDBANK_ZAR_CORRIDOR"
+  },
+  "lick_signature_hex": "089aa255deb3e607aba8b1c47b7e135c43a36e7182f13e90f1ec64ba0776de3b"
+}

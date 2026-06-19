@@ -105,3 +105,13 @@ waves:
       - prefix: /api/v1/fnb
       - prefix: /api/v1/godmode
       - prefix: /api/v1/webhooks/stripe-payment-webhook
+
+  - id: wave-3b-banking-rails
+    status: deployed
+    armed: true
+    notes: Payroll RTGS/PASA/SWIFT dispatch + swift-pacs generation on FastAPI (ingress bypass)
+    fastapiPrimary:
+      - prefix: /api/v1/rails
+      - prefix: /api/v1/swift-pacs
+      - prefix: /api/Transfer/iban-transfer
+        methods: [POST]
