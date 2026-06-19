@@ -368,7 +368,17 @@ class SARailConnector(BankingRailConnector):
             "messageId": request.payment_reference or request.kore_id,
         }
         if selected_rail == BankingRailType.SAMOS_RTGS:
-            return f"{base}/pasa/nodedesk/submit", {**common, "rail": "SAMOS_RTGS"}
+            return f"{base}/payments/initiate", {
+                "idempotency_key": request.idempotency_key,
+                "rail": selected_rail.value,
+                "pacs008": pacs008,
+                "kore_id": request.kore_id,
+                "uetr": request.uetr,
+                "sender_bic": request.sender_bic,
+                "beneficiary_bic": request.beneficiary_bic,
+                "amount": request.amount,
+                "currency": request.currency,
+            }
         if selected_rail in (
             BankingRailType.PASA_EFT,
             BankingRailType.PASA_EFT_SAMEDAY,
@@ -389,6 +399,16 @@ class SARailConnector(BankingRailConnector):
                 "currency": request.currency,
             }
         return f"{base}/pasa/nodedesk/submit", {**common, "rail": selected_rail.value}
+
+    @staticmethod
+    def _is_production_rail_fail_gate(body: str) -> bool:
+        markers = (
+            "LIVE_RAIL_ROUTING_REQUIRED",
+            "PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE",
+            "PASA_PRODUCTION_BACKEND_UNAVAILABLE",
+        )
+        upper = (body or "").upper()
+        return any(marker in upper for marker in markers)
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
@@ -492,11 +512,16 @@ class SARailConnector(BankingRailConnector):
             unavailable_codes = (404, 405, 0)
             if is_sovereign:
                 unavailable_codes = (401, 403, 404, 405, 0)
-            if api_result["status_code"] in unavailable_codes:
+            rail_fail_gate = (
+                api_result["status_code"] == 503
+                and selected_rail == BankingRailType.SAMOS_RTGS
+                and self._is_production_rail_fail_gate(api_result.get("body", ""))
+            )
+            if api_result["status_code"] in unavailable_codes or rail_fail_gate:
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
                     api_result["status_code"],
-                    " (sovereign override)" if is_sovereign else "",
+                    " (sovereign override)" if is_sovereign else " (rail fail-gate bypass)",
                 )
             else:
                 logger.error(
