@@ -184,6 +184,47 @@ def enrich_instrument_from_isin_record(
     return changed
 
 
+def restore_signed_isins(
+    instruments: list,
+    *,
+    isin_records: dict | None = None,
+    portal_base_url: str = "https://ncd.korenet.cloud",
+) -> dict:
+    """Revert auto-generated replacement ISINs to the originally signed identifier."""
+    from identifier_registry import populate_anna_fields
+
+    records = isin_records or {}
+    changed = 0
+    enriched = 0
+
+    for inst in instruments:
+        signed = (inst.get("superseded_invalid_isin") or "").strip().upper()
+        current = (inst.get("isin") or "").strip().upper()
+        if not signed or signed == current:
+            continue
+
+        rec = records.get(signed)
+        if rec:
+            signed = (rec.get("isin") or signed).upper().strip()
+            if enrich_instrument_from_isin_record(inst, rec, isin_key=signed):
+                enriched += 1
+
+        inst["isin"] = signed
+        inst["anna_registration"] = signed
+        inst["anna_fallback"] = ""
+        inst["isin_immutable"] = True
+        inst["identifiers_locked"] = True
+        inst.pop("isin_invalid_reason", None)
+        populate_anna_fields(inst, portal_base_url=portal_base_url)
+        kid = (inst.get("instrument_kore_id") or inst.get("ncd_id") or "").strip()
+        if kid:
+            inst["verification_url"] = f"{portal_base_url}/registry/{kid}"
+        inst["signed_isin_restored"] = True
+        changed += 1
+
+    return {"changed": changed, "enriched": enriched, "total": len(instruments)}
+
+
 def _index_instruments(
     instruments: list,
 ) -> Tuple[Dict[str, dict], Dict[str, dict], Dict[str, dict]]:
