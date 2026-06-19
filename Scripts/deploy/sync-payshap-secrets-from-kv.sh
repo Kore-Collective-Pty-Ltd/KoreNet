@@ -45,8 +45,10 @@ apply_rail_env() {
     FnbApi__RtcLive="true" \
     FnbApi__RtcBaseUrl="https://api.fnbconnect.co.za"
   if kubectl get secret korenet-secrets -n "${ns}" -o jsonpath='{.data.PAYSHAP_API_SECRET}' 2>/dev/null | grep -q .; then
-    kubectl set env "deployment/${dep}" -n "${ns}" \
-      PAYSHAP_API_SECRET --from="secret/korenet-secrets" --keys=PAYSHAP_API_SECRET
+    kubectl patch "deployment/${dep}" -n "${ns}" --type=json -p='[
+      {"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"PAYSHAP_API_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"PAYSHAP_API_SECRET","optional":true}}}},
+      {"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"PayShap__ApiSecret","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"PAYSHAP_API_SECRET","optional":true}}}}
+    ]' 2>/dev/null || true
   fi
   log "Updated ${ns}/${dep} PayShap rail env"
 }
