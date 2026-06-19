@@ -45,6 +45,11 @@ class BankingRailType(Enum):
     FEDWIRE = "FEDWIRE"                        # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"                            # Clearing House Interbank Payments (US large-value)
 
+    # Canada
+    LYNX = "LYNX"                              # Bank of Canada Lynx high-value RTGS (ex-LVTS)
+    ACSS = "ACSS"                              # Automated Clearing Settlement System (retail batch)
+    INTERAC = "INTERAC"                        # Interac e-Transfer (real-time retail)
+
     # Europe
     SEPA_SCT = "SEPA_SCT"                      # SEPA Credit Transfer (EU/EEA)
     SEPA_INST = "SEPA_INST"                    # SEPA Instant Credit Transfer
