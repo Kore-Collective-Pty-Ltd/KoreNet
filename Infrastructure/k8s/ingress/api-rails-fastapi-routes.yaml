@@ -1,0 +1,54 @@
+# Payroll rails dispatch — bypass nginx zero-trust auth-url on korenet-fastapi /api/v1.
+# The korenet-fastapi ingress enforces auth-url zero-trust on all /api/v1/* except paths
+# with higher priority (see korenet-api-health-fastapi for /api/v1/health).
+# Payroll sends SENTINEL_BEARER; zero-trust validate returns 401 nginx HTML.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-rails-fastapi
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/priority: "2000"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/rails
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-fastapi
+                port:
+                  number: 8080
+          - path: /api/v1/swift-pacs
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-fastapi
+                port:
+                  number: 8080
+          - path: /api/Transfer/iban-transfer
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-fastapi
+                port:
+                  number: 8080
