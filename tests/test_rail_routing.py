@@ -68,11 +68,59 @@ def test_us_domestic_standard_is_ach_high_value_is_fedwire():
     )
 
 
-def test_canada_domestic_follows_na_policy():
+def test_canada_domestic_uses_native_rails():
+    # Standard -> ACSS; high-value/urgent -> Lynx (RTGS) - not US Fedwire/ACH.
     assert (
         _rail(source_country="CA", dest_country="CA", amount=1000)
-        == BankingRailType.ACH
+        == BankingRailType.ACSS
     )
+    assert (
+        _rail(source_country="CA", dest_country="CA", amount=1000, high_value=True)
+        == BankingRailType.LYNX
+    )
+
+
+def test_bic_country_derivation_and_recommend():
+    from korenet_infrastructure.banking_rails.rail_routing import (
+        country_from_bic,
+        group_requests_by_rail,
+        recommend_rail_for_request,
+    )
+
+    assert country_from_bic("SBZAZAJJ") == "ZA"  # Standard Bank ZA
+    assert country_from_bic("CHASUS33") == "US"  # JPMorgan US
+    assert country_from_bic("ROYCCAT2") == "CA"  # RBC Canada
+
+    class _Req:
+        def __init__(self, sb, bb, amt, cur="ZAR", urg="standard"):
+            self.sender_bic = sb
+            self.beneficiary_bic = bb
+            self.amount = amt
+            self.currency = cur
+            self.urgency = urg
+
+    # ZA domestic small -> PayShap
+    r = recommend_rail_for_request(_Req("SBZAZAJJ", "FIRNZAJJ", 1000))
+    assert r.primary == BankingRailType.PAYSHAP
+    # CA domestic high-value -> Lynx
+    r2 = recommend_rail_for_request(
+        _Req("ROYCCAT2", "TDOMCATT", 1_000_000, "CAD", "urgent")
+    )
+    assert r2.primary == BankingRailType.LYNX
+    # ZA -> US cross-border -> SWIFT MX
+    r3 = recommend_rail_for_request(_Req("SBZAZAJJ", "CHASUS33", 5000, "USD"))
+    assert r3.primary == BankingRailType.SWIFT_PACS008
+
+    groups = group_requests_by_rail(
+        [
+            _Req("SBZAZAJJ", "FIRNZAJJ", 1000),  # PayShap
+            _Req("SBZAZAJJ", "FIRNZAJJ", 10000),  # RTC
+            _Req("SBZAZAJJ", "CHASUS33", 5000, "USD"),  # SWIFT MX
+        ]
+    )
+    assert BankingRailType.PAYSHAP in groups
+    assert BankingRailType.RTC in groups
+    assert BankingRailType.SWIFT_PACS008 in groups
 
 
 def test_us_to_canada_is_international_swift_mx():
