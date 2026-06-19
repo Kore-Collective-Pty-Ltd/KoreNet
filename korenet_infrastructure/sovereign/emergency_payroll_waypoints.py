@@ -289,6 +289,7 @@ class EmergencyPayrollWaypointRunner:
         return {
             "koreId": str(
                 pasa.get("koreId")
+                or pasa.get("recipientReference")
                 or payload.get("settlement_id")
                 or payload.get("runbook_id")
                 or ""
@@ -311,6 +312,7 @@ class EmergencyPayrollWaypointRunner:
             "currency": str(pasa.get("currency") or "ZAR"),
             "messageId": str(
                 pasa.get("messageId")
+                or pasa.get("recipientReference")
                 or f"PASA-{payload.get('runbook_id', 'EPR')}"
             ),
             "valueDate": pasa.get("valueDate"),
@@ -391,6 +393,7 @@ class EmergencyPayrollWaypointRunner:
                 "eftReference": ref,
                 "bankAck": ack or f"ACK-RTGS-{ref}",
             }, detail
+        # Production gateway may not expose PASA node desk (404) — keep RTGS path only.
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"

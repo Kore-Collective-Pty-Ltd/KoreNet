@@ -57,6 +57,10 @@ const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-202
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
+const PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID =
+  'RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1';
+const PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID =
+  'RB-PAYROLL-QUORUM-LIVE-DISBURSEMENT-V1';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID =
   'sovereign-liquidity-production-deploy-v1';
@@ -608,6 +612,110 @@ function dispatchEmergencyPayrollRunbook(
     exitCode: proc.status,
     stdoutTail: (proc.stdout ?? '').slice(-8000),
     stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchPayrollStatutoryRemittanceRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_payroll_statutory_remittance_sars_labour_v1.py');
+  const period = typeof parameters['period'] === 'string' ? parameters['period'] : undefined;
+  const packIndex =
+    typeof parameters['packIndexPath'] === 'string'
+      ? parameters['packIndexPath']
+      : typeof parameters['pack_index_path'] === 'string'
+        ? parameters['pack_index_path']
+        : undefined;
+  const args = [
+    scriptPath,
+    '--correlation-id',
+    correlationId,
+    '--confirmation-phrase',
+    confirmationPhrase,
+  ];
+  if (period) args.push('--period', period);
+  if (packIndex) args.push('--pack-index', packIndex);
+
+  const liveRailRequested =
+    parameters['liveRailEnabled'] === true ||
+    parameters['liveRail'] === true ||
+    parameters['payrollStatutoryLiveRail'] === true;
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      PAYROLL_STATUTORY_LIVE_RAIL: liveRailRequested ? 'true' : process.env['PAYROLL_STATUTORY_LIVE_RAIL'] ?? '',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchPayrollQuorumLiveDisbursementRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_payroll_quorum_live_disbursement_v1.py');
+  const args = [scriptPath, '--correlation-id', correlationId];
+
+  const priorRunbook =
+    typeof parameters['priorRunbook'] === 'string' && parameters['priorRunbook'].trim().length > 0
+      ? parameters['priorRunbook'].trim()
+      : typeof parameters['prior_runbook'] === 'string' && parameters['prior_runbook'].trim().length > 0
+        ? parameters['prior_runbook'].trim()
+        : undefined;
+  if (priorRunbook) {
+    args.push('--prior-runbook', priorRunbook);
+  }
+
+  const rerunAllPending =
+    parameters['rerunAllPending'] === true ||
+    parameters['rerun_all_pending'] === true ||
+    parameters['scope'] === 'WHOLE_RUN_250';
+  args.push(rerunAllPending ? '--rerun-all-pending' : '--rerun-new');
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      PAYROLL_RERUN_PENDING_ONLY: rerunAllPending ? '1' : process.env['PAYROLL_RERUN_PENDING_ONLY'] ?? '1',
+      PAYROLL_PARALLEL_TIER: process.env['PAYROLL_PARALLEL_TIER'] ?? 'PARALLEL_250',
+      PAYROLL_PARALLEL_CONCURRENCY: process.env['PAYROLL_PARALLEL_CONCURRENCY'] ?? '250',
+      PAYROLL_EXPECTED_EMPLOYEE_COUNT:
+        typeof parameters['expectedEmployeeCount'] === 'number'
+          ? String(parameters['expectedEmployeeCount'])
+          : process.env['PAYROLL_EXPECTED_EMPLOYEE_COUNT'] ?? '250',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-5000),
   };
 }
 
@@ -1460,6 +1568,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID,
+    title: 'Payroll Statutory Remittance - SARS + Department of Employment and Labour',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_V1',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID,
+    title: 'Payroll Quorum Live Disbursement - CRM/250 Pending Employees',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYROLL_QUORUM_LIVE_DISBURSEMENT_V1',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
     runbookId: STRIPE_CARD_ISSUING_RUNBOOK_ID,
     title: 'Stripe Card Issuing — KoreOne Production Activation',
     registered: true,
@@ -1575,6 +1705,30 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function errorWithInnerException(error: unknown): Record<string, unknown> {
+  return {
+    name: error instanceof Error ? error.name : typeof error,
+    message: errorMessage(error),
+    innerExceptionChain: buildErrorChain(error),
+  };
+}
+
+function buildVisibleRunbookError(
+  runbookId: string,
+  correlationId: string,
+  severity: Severity,
+  error: unknown
+): Record<string, unknown> {
+  return {
+    status: 'FAILED',
+    runbookId,
+    correlationId,
+    severity,
+    message: errorMessage(error),
+    error: errorWithInnerException(error),
+  };
 }
 
 function primaryScriptDetail(dispatched: {
@@ -2459,6 +2613,62 @@ function createMcpServer(): McpServer {
             `Review script stderr/stdout and evidence artifacts.`
         );
       }
+    } else if (runbookId === PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID) {
+      const dispatched = dispatchPayrollStatutoryRemittanceRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review SARS/Labour statutory remittance stdout/stderr and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID) {
+      const dispatched = dispatchPayrollQuorumLiveDisbursementRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review payroll quorum live disbursement stdout/stderr and evidence artifacts.`
+        );
+      }
     } else if (isIngressWaveRunbookId(runbookId)) {
       const dispatched = dispatchIngressWaveRunbook(
         corrId,
@@ -2671,9 +2881,10 @@ function createMcpServer(): McpServer {
       };
     } catch (err: unknown) {
       const failureMessage = errorMessage(err);
+      const visibleError = buildVisibleRunbookError(runbookId, corrId, severity, err);
       log(corrId, 'CRITICAL', `Runbook execution FAILED: ${runbookId}`, {
         runbookId,
-        error: failureMessage,
+        error: visibleError['error'],
       });
 
       await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
@@ -2688,7 +2899,15 @@ function createMcpServer(): McpServer {
         log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
       });
 
-      throw err;
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(visibleError),
+          },
+        ],
+      };
     }
   }
 );

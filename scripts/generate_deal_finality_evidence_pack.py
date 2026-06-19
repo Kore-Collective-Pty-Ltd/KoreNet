@@ -588,6 +588,13 @@ def main() -> int:
     template = lock_letterhead()
     print(json.dumps({"letterheadLocked": str(template)}, indent=2))
 
+    try:
+        from Scripts.generate_pay_pack_v777_all_deals import bootstrap_payment_api_bearer
+
+        bootstrap_payment_api_bearer()
+    except Exception:
+        pass
+
     from korenet_infrastructure.sovereign.payroll_letterhead_pdf import _load_lick_key
 
     deals, preflight = load_deal_universe(

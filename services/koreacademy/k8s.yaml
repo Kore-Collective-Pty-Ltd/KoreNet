@@ -68,6 +68,8 @@ spec:
         # admin/superadmin/portal_admin by korenet_auth.
         - name: AUTH_ALLOW_ALL_M365_USERS
           value: "true"
+        - name: AUTH_BYPASS_PATHS
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
         # Fleet heartbeat / event identity for the academy domain events.
         - name: KORENET_AGENT_ID
           value: "mcp-koreacademy"
