@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import os
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 from urllib.request import urlopen
 
+from app import bank_ops
 from app import deal_detail as deal_detail_feed
 from app.deals import DEALS_HOST_FILTERS, _candidate_paths
 from app.portal_operators import matches_deals_scope
@@ -121,10 +122,18 @@ def build_integration_pack(host: str) -> dict[str, Any]:
             "integration": f"{api}/tenants/portal/integration",
             "deals": f"{api}/tenants/deals/feed",
             "settlements": f"{api}/tenants/portal/settlements/feed",
+            "settlementsStream": f"{api}/tenants/portal/settlements/stream",
+            "bankSettlementsStream": f"{api}/bank/settlements/stream",
             "payments": f"{api}/tenants/portal/payments/feed",
             "proofOfReserves": f"{api}/tenants/portal/proof-of-reserves/feed",
+            "proofOfReservesPdf": f"{api}/tenants/portal/proof-of-reserves/pdf",
             "documentTypes": f"{api}/tenants/portal/documents/types",
             "dealBundle": f"{api}/tenants/portal/deals/{{dealId}}/bundle",
+        },
+        "bankOps": {
+            "actions": bank_ops.BANK_OPS_ACTIONS,
+            "dealOpsPattern": f"{api}/tenants/portal/deals/{{dealId}}/ops/{{action}}",
+            "bankDealOpsPattern": f"{api}/bank/deals/{{dealId}}/{{action}}",
         },
         "documents": {
             "types": DOCUMENT_TYPES,
@@ -207,10 +216,35 @@ def payments_feed(
     }
 
 
+def build_por_pdf(por: Optional[dict[str, Any]] = None) -> bytes:
+    payload = por if por is not None else fetch_proof_of_reserves()
+    body = json.dumps(payload, indent=2, default=str)
+    return deal_detail_feed.build_text_pdf("KoreNet Proof of Reserves", body)
+
+
+def settlements_stream_lines(
+    host: str, limit: Optional[int] = None, scope: Optional[str] = None
+) -> Iterator[str]:
+    feed = settlements_feed(host, limit=limit, scope=scope)
+    meta = {
+        "type": "stream-meta",
+        "host": host,
+        "count": feed.get("count", 0),
+        "feed": feed.get("feed"),
+        "timestamp": feed.get("timestamp"),
+    }
+    yield json.dumps(meta, default=str) + "\n"
+    for item in feed.get("settlements", []):
+        yield json.dumps({"type": "settlement", **item}, default=str) + "\n"
+
+
 def deal_bundle(host: str, deal_id: str, scope: Optional[str] = None) -> dict[str, Any]:
     settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
     if not settlement:
         return {"success": False, "error": "deal_not_found", "dealId": deal_id}
+    from app.settlement_reconciliation import enrich_settlement
+
+    enriched = enrich_settlement(settlement)
     base = portal_base(host)
     api = api_base(host)
     docs = deal_detail_feed.fetch_documents(settlement)
@@ -219,14 +253,20 @@ def deal_bundle(host: str, deal_id: str, scope: Optional[str] = None) -> dict[st
         "success": True,
         "host": host,
         "dealId": deal_id,
-        "settlement": settlement,
+        "settlement": enriched,
+        "reconciliation": enriched.get("reconciliation"),
         "portalUrl": f"{base}/deals/{deal_id}",
         "documents": docs,
         "auditTrail": audit,
         "redemption": {
             "methods": REDEMPTION_METHODS,
+            "availableM1": deal_detail_feed.available_m1_amount(settlement),
             "m1Endpoint": f"{api}/tenants/portal/redeem/m1",
             "stablecoinEndpoint": f"{api}/tenants/portal/redeem/stablecoin",
+        },
+        "bankOps": {
+            "actions": bank_ops.BANK_OPS_ACTIONS,
+            "endpoints": bank_ops.ops_endpoints(host, deal_id),
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
