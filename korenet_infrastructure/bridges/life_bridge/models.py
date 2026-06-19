@@ -21,11 +21,12 @@ class BridgeDirection(str, Enum):
 
 
 class BridgeLane(str, Enum):
-    """The three execution lanes wired through one orchestration surface."""
+    """Execution lanes wired through one orchestration surface."""
 
     HTLC_ATOMIC_SWAP = "HTLC_ATOMIC_SWAP"
     LOCK_AND_MINT = "LOCK_AND_MINT"
     BURN_AND_MINT = "BURN_AND_MINT"
+    VALE_EXCHANGE = "VALE_EXCHANGE"
 
 
 class BridgeErrorCode(str, Enum):
@@ -58,6 +59,14 @@ class BridgeErrorCode(str, Enum):
     EVENT_PUBLISH_FAILED = "EVENT_PUBLISH_FAILED"
     LAYER_GATE_VIOLATION = "LAYER_GATE_VIOLATION"
     INVALID_REQUEST = "INVALID_REQUEST"
+    EXCHANGE_ROUTE_FAILED = "EXCHANGE_ROUTE_FAILED"
+    EXCHANGE_ORDER_REJECTED = "EXCHANGE_ORDER_REJECTED"
+    EXCHANGE_INSUFFICIENT_LIQUIDITY = "EXCHANGE_INSUFFICIENT_LIQUIDITY"
+    EXCHANGE_WITHDRAWAL_FAILED = "EXCHANGE_WITHDRAWAL_FAILED"
+    EXCHANGE_WITHDRAWAL_TIMEOUT = "EXCHANGE_WITHDRAWAL_TIMEOUT"
+    EXCHANGE_WITHDRAWAL_METHOD_UNAVAILABLE = "EXCHANGE_WITHDRAWAL_METHOD_UNAVAILABLE"
+    ROLLBACK_AMBIGUOUS = "ROLLBACK_AMBIGUOUS"
+    HALTED = "HALTED"
 
 
 # Error categories map to the AGENTS.md Service Bus error-routing table.
@@ -89,7 +98,48 @@ _CATEGORY_BY_CODE = {
     BridgeErrorCode.LAYER_GATE_VIOLATION: "settlement",
     BridgeErrorCode.FAILGATED_PAYLOAD: "compliance",
     BridgeErrorCode.INVALID_REQUEST: "settlement",
+    BridgeErrorCode.EXCHANGE_ROUTE_FAILED: "settlement",
+    BridgeErrorCode.EXCHANGE_ORDER_REJECTED: "settlement",
+    BridgeErrorCode.EXCHANGE_INSUFFICIENT_LIQUIDITY: "settlement",
+    BridgeErrorCode.EXCHANGE_WITHDRAWAL_FAILED: "settlement",
+    BridgeErrorCode.EXCHANGE_WITHDRAWAL_TIMEOUT: "settlement",
+    BridgeErrorCode.EXCHANGE_WITHDRAWAL_METHOD_UNAVAILABLE: "settlement",
+    BridgeErrorCode.ROLLBACK_AMBIGUOUS: "settlement",
+    BridgeErrorCode.HALTED: "infrastructure",
 }
+
+
+class BridgeTransferStatus(str, Enum):
+    """Explicit state machine for bridge transfers (durable, replay-safe)."""
+
+    RECEIVED = "RECEIVED"
+    AUTHENTICATED = "AUTHENTICATED"
+    AUTHORIZED = "AUTHORIZED"
+    QUOTED = "QUOTED"
+    SOURCE_LOCK_PENDING = "SOURCE_LOCK_PENDING"
+    SOURCE_LOCKED = "SOURCE_LOCKED"
+    EXCHANGE_ROUTE_QUOTED = "EXCHANGE_ROUTE_QUOTED"
+    EXCHANGE_EXECUTION_STARTED = "EXCHANGE_EXECUTION_STARTED"
+    EXCHANGE_ORDER_SUBMITTED = "EXCHANGE_ORDER_SUBMITTED"
+    EXCHANGE_ORDER_FILLED = "EXCHANGE_ORDER_FILLED"
+    EXCHANGE_WITHDRAWAL_SUBMITTED = "EXCHANGE_WITHDRAWAL_SUBMITTED"
+    EXCHANGE_WITHDRAWAL_CONFIRMED = "EXCHANGE_WITHDRAWAL_CONFIRMED"
+    BRIDGE_EXECUTION_PENDING = "BRIDGE_EXECUTION_PENDING"
+    DESTINATION_SUBMITTED = "DESTINATION_SUBMITTED"
+    DESTINATION_CONFIRMED = "DESTINATION_CONFIRMED"
+    DESTINATION_FINALITY_CONFIRMED = "DESTINATION_FINALITY_CONFIRMED"
+    PROOF_PENDING = "PROOF_PENDING"
+    PROOF_VERIFIED = "PROOF_VERIFIED"
+    SETTLEMENT_PENDING = "SETTLEMENT_PENDING"
+    LIFE_POSTED = "LIFE_POSTED"
+    RECONCILED = "RECONCILED"
+    ANCHORED = "ANCHORED"
+    RELEASED = "RELEASED"
+    COMPLETED = "COMPLETED"
+    ROLLBACK_PENDING = "ROLLBACK_PENDING"
+    ROLLED_BACK = "ROLLED_BACK"
+    FAILED = "FAILED"
+    HALTED = "HALTED"
 
 
 class BridgeError(Exception):
@@ -139,7 +189,14 @@ class BridgeRequest:
     kore_id: str = ""
     transfer_id: str = field(default_factory=_new_transfer_id)
     correlation_id: str = ""
+    causation_id: str = ""
     requested_lane: Optional[BridgeLane] = None
+    source_vault_id: str = ""
+    execution_lane: Optional[BridgeLane] = None
+    target_asset: str = "ETH"
+    destination_network: str = "ethereum"
+    requestor_id: str = ""
+    policy_envelope_id: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -147,6 +204,8 @@ class BridgeRequest:
             self.amount = Decimal(str(self.amount))
         if not self.correlation_id:
             self.correlation_id = self.transfer_id
+        if not self.causation_id:
+            self.causation_id = self.correlation_id
         if not self.kore_id:
             self.kore_id = f"KORE-{uuid.uuid4().hex[:12].upper()}"
 
@@ -196,9 +255,105 @@ class BridgeRequest:
             kore_id=str(payload.get("koreId", "")),
             transfer_id=str(payload.get("transferId") or _new_transfer_id()),
             correlation_id=str(payload.get("correlationId", "")),
+            causation_id=str(payload.get("causationId", "")),
             requested_lane=lane_enum,
+            source_vault_id=str(payload.get("sourceVaultId", "")),
+            target_asset=str(payload.get("targetAsset", "ETH")).upper(),
+            destination_network=str(payload.get("destinationNetwork", "ethereum")),
+            requestor_id=str(payload.get("requestorId", "")),
+            policy_envelope_id=str(payload.get("policyEnvelopeId", "")),
             metadata=dict(payload.get("metadata") or {}),
         )
+
+
+@dataclass
+class BridgeTransferRecord:
+    """Durable bridge transfer state for replay/recovery."""
+
+    bridge_transfer_id: str
+    correlation_id: str
+    causation_id: str
+    source_chain: str
+    destination_chain: str
+    asset_id: str
+    asset_type: str
+    execution_lane: str
+    amount: Decimal
+    sender: str
+    recipient: str
+    settlement_status: BridgeTransferStatus
+    source_vault_id: str = ""
+    source_lock_id: str = ""
+    source_escrow_id: str = ""
+    destination_contract_or_wallet: str = ""
+    source_tx_hash: str = ""
+    destination_tx_hash: str = ""
+    bridge_proof_id: str = ""
+    bridge_proof_hash: str = ""
+    reconciliation_proof_hash: str = ""
+    korechain_anchor_hash: str = ""
+    ledger_block_ref: str = ""
+    drift_score: int = 0
+    oracle_status: str = ""
+    finality_status: str = ""
+    rollback_status: str = ""
+    failure_code: str = ""
+    failure_reason: str = ""
+    exchange_venue: str = ""
+    exchange_account_or_vault: str = ""
+    exchange_order_id: str = ""
+    exchange_order_status: str = ""
+    exchange_withdrawal_ref: str = ""
+    exchange_withdrawal_method: str = ""
+    quoted_rate: Decimal = Decimal("0")
+    executed_rate: Decimal = Decimal("0")
+    exchange_fees: Decimal = Decimal("0")
+    bridge_fees: Decimal = Decimal("0")
+    timestamps: Dict[str, str] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "bridgeTransferId": self.bridge_transfer_id,
+            "correlationId": self.correlation_id,
+            "causationId": self.causation_id,
+            "sourceChain": self.source_chain,
+            "destinationChain": self.destination_chain,
+            "assetId": self.asset_id,
+            "assetType": self.asset_type,
+            "executionLane": self.execution_lane,
+            "amount": str(self.amount),
+            "sender": self.sender,
+            "recipient": self.recipient,
+            "settlementStatus": self.settlement_status.value,
+            "sourceVaultId": self.source_vault_id,
+            "sourceLockId": self.source_lock_id,
+            "sourceEscrowId": self.source_escrow_id,
+            "destinationContractOrWallet": self.destination_contract_or_wallet,
+            "sourceTxHash": self.source_tx_hash,
+            "destinationTxHash": self.destination_tx_hash,
+            "bridgeProofId": self.bridge_proof_id,
+            "bridgeProofHash": self.bridge_proof_hash,
+            "reconciliationProofHash": self.reconciliation_proof_hash,
+            "koreChainAnchorHash": self.korechain_anchor_hash,
+            "ledgerBlockRef": self.ledger_block_ref,
+            "driftScore": self.drift_score,
+            "oracleStatus": self.oracle_status,
+            "finalityStatus": self.finality_status,
+            "rollbackStatus": self.rollback_status,
+            "failureCode": self.failure_code,
+            "failureReason": self.failure_reason,
+            "exchangeVenue": self.exchange_venue,
+            "exchangeAccountOrVault": self.exchange_account_or_vault,
+            "exchangeOrderId": self.exchange_order_id,
+            "exchangeOrderStatus": self.exchange_order_status,
+            "exchangeWithdrawalRef": self.exchange_withdrawal_ref,
+            "exchangeWithdrawalMethod": self.exchange_withdrawal_method,
+            "quotedRate": str(self.quoted_rate),
+            "executedRate": str(self.executed_rate),
+            "exchangeFees": str(self.exchange_fees),
+            "bridgeFees": str(self.bridge_fees),
+            "timestamps": dict(self.timestamps),
+        }
 
 
 @dataclass
@@ -371,6 +526,8 @@ class BridgeReceipt:
     event_ids: List[str]
     created_at: str
     fail_closed_reason: Optional[Dict[str, Any]] = None
+    transfer_record: Optional[BridgeTransferRecord] = None
+    exchange_evidence: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -390,4 +547,8 @@ class BridgeReceipt:
             "eventIds": self.event_ids,
             "createdAt": self.created_at,
             "failClosedReason": self.fail_closed_reason,
+            "transferRecord": (
+                self.transfer_record.to_dict() if self.transfer_record else None
+            ),
+            "exchangeEvidence": self.exchange_evidence,
         }

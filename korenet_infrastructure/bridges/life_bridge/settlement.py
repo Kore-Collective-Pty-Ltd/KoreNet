@@ -44,6 +44,7 @@ from .models import (
     SettlementLayerResult,
 )
 from .oracle import BridgeOracle, compute_drift_bps, compute_value_hash
+from .state import BridgeTransferStatus, get_state_store
 
 
 class SixLayerSettlement:
@@ -57,6 +58,7 @@ class SixLayerSettlement:
         executor: ChainExecutor,
         htlc_executor: object = None,
         escrow: object = None,
+        exchange_executor: object = None,
     ) -> None:
         self._config = config
         self._ledger = ledger
@@ -65,6 +67,8 @@ class SixLayerSettlement:
         self._executor = executor
         self._htlc = htlc_executor
         self._escrow = escrow
+        self._exchange = exchange_executor
+        self._state = get_state_store()
 
     @staticmethod
     def _gate(result: SettlementLayerResult) -> None:
@@ -103,6 +107,16 @@ class SixLayerSettlement:
         posting: Optional[LedgerPosting] = None
         oracle_proof: Optional[OracleProof] = None
         escrow_id: Optional[str] = None
+        exchange_evidence: dict = {}
+        transfer_record = self._state.init_from_request(request, lane=lane)
+        self._publisher.publish(
+            SETTLEMENT_CHANNEL,
+            "bridge.request.received",
+            {"transferId": request.transfer_id, "lane": lane.value},
+        )
+        self._state.transition(request.transfer_id, BridgeTransferStatus.AUTHENTICATED)
+        self._state.transition(request.transfer_id, BridgeTransferStatus.AUTHORIZED)
+        self._state.transition(request.transfer_id, BridgeTransferStatus.QUOTED)
 
         source_account, dest_account = self._accounts(request, asset)
 
@@ -221,6 +235,7 @@ class SixLayerSettlement:
                     },
                 )
             )
+            self._state.transition(request.transfer_id, BridgeTransferStatus.LIFE_POSTED)
 
             # ---- Layer 3: Merge & Reconcile (balance + oracle attest) ------
             self._gate(layer_results[-1])
@@ -266,9 +281,45 @@ class SixLayerSettlement:
             # ---- Layer 4: Payment Execution (lane-specific, fail-closed) ----
             self._gate(layer_results[-1])
             amount_wei = to_wei(request.amount, asset.decimals)
+            source_tx_for_exchange: Optional[ChainTx] = None
+
+            exchange_evidence: dict = {}
+            if lane == BridgeLane.VALE_EXCHANGE:
+                if self._exchange is None:
+                    raise BridgeError(
+                        BridgeErrorCode.CHAIN_UNCONFIGURED,
+                        "VALE_EXCHANGE lane is not provisioned "
+                        "(configure EXCHANGE_LIQUIDITY_URL); "
+                        "refusing to fall back to lock-and-mint.",
+                        http_status=503,
+                        context={"lane": lane.value, "transferId": request.transfer_id},
+                    )
+                self._state.transition(
+                    request.transfer_id, BridgeTransferStatus.SOURCE_LOCK_PENDING
+                )
+                source_token = asset.korechain_token
+                source_tx_for_exchange = self._executor.lock_source(
+                    request, amount_wei=amount_wei, token=source_token
+                )
+                chain_txs.append(source_tx_for_exchange)
+                self._state.transition(
+                    request.transfer_id,
+                    BridgeTransferStatus.SOURCE_LOCKED,
+                    updates={"source_tx_hash": source_tx_for_exchange.tx_hash},
+                )
+                self._publisher.publish(
+                    SETTLEMENT_CHANNEL,
+                    "bridge.source.locked",
+                    {
+                        "transferId": request.transfer_id,
+                        "sourceTxHash": source_tx_for_exchange.tx_hash,
+                    },
+                    consistency_critical=True,
+                )
+
+            self._state.transition(request.transfer_id, BridgeTransferStatus.SETTLEMENT_PENDING)
 
             if lane == BridgeLane.HTLC_ATOMIC_SWAP:
-                # Real HTLC atomic swap via the KoreChain /atomicswap contract.
                 if self._htlc is None:
                     raise BridgeError(
                         BridgeErrorCode.CHAIN_UNCONFIGURED,
@@ -283,8 +334,6 @@ class SixLayerSettlement:
                 )
                 chain_txs.append(swap_tx)
                 confirmations = self._htlc.confirmations(swap_tx)
-                # HTLC atomicity is structural (hashlock all-or-nothing), so the
-                # 1:1 drift check does not apply; finality + oracle quorum gate.
                 drift_bps = 0
                 exec_evidence = {
                     "swapTx": swap_tx.to_dict(),
@@ -296,6 +345,32 @@ class SixLayerSettlement:
                     "oracleProof": None,
                 }
                 reorg = bool(swap_tx.evidence.get("reorg", False))
+            elif lane == BridgeLane.VALE_EXCHANGE:
+                ex_result = self._exchange.execute(
+                    request,
+                    source_lock_tx=source_tx_for_exchange,
+                    target_asset=request.target_asset or "ETH",
+                    network=request.destination_network or "ethereum",
+                )
+                source_tx = ex_result["sourceTx"]
+                dest_tx = ex_result["destTx"]
+                chain_txs.append(dest_tx)
+                confirmations = ex_result["confirmations"]
+                drift_bps = ex_result["driftBps"]
+                exchange_evidence = ex_result["evidence"]
+                exec_evidence = {
+                    "sourceTx": source_tx.to_dict(),
+                    "destTx": dest_tx.to_dict(),
+                    "exchange": exchange_evidence,
+                    "confirmations": confirmations,
+                    "driftBps": drift_bps,
+                }
+                anchor_evidence = {
+                    "sourceTxHash": source_tx.tx_hash,
+                    "destTxHash": dest_tx.tx_hash,
+                    "exchangeEvidence": exchange_evidence,
+                }
+                reorg = False
             else:
                 source_token = (
                     asset.korechain_token
@@ -327,6 +402,7 @@ class SixLayerSettlement:
                 }
                 reorg = bool(dest_tx.evidence.get("reorg", False))
 
+            self._state.transition(request.transfer_id, BridgeTransferStatus.PROOF_PENDING)
             oracle_proof = self._oracle.verify(
                 expected_value_hash=value_hash,
                 attestations=attestations,
@@ -335,6 +411,17 @@ class SixLayerSettlement:
                 drift_bps=drift_bps,
                 drift_threshold_bps=corridor.drift_threshold_bps,
                 reorg_detected=reorg,
+            )
+            self._state.transition(request.transfer_id, BridgeTransferStatus.PROOF_VERIFIED)
+            self._publisher.publish(
+                ORACLE_CHANNEL,
+                "oracle.bridge.proven",
+                {
+                    "transferId": request.transfer_id,
+                    "valueHash": value_hash,
+                    "quorumMet": oracle_proof.quorum_met,
+                },
+                consistency_critical=True,
             )
             eid = self._publisher.publish(
                 SETTLEMENT_CHANNEL,
@@ -350,6 +437,13 @@ class SixLayerSettlement:
             anchor_evidence["oracleProof"] = oracle_proof.to_dict()
             ref = self._anchor(request, 4, "Payment Execution", anchor_evidence)
             anchor_refs.append(ref)
+            self._state.transition(request.transfer_id, BridgeTransferStatus.RECONCILED)
+            self._publisher.publish(
+                SETTLEMENT_CHANNEL,
+                "bridge.reconciliation.completed",
+                {"transferId": request.transfer_id, "driftBps": drift_bps},
+                consistency_critical=True,
+            )
             layer_results.append(
                 self._confirmed(
                     4,
@@ -377,7 +471,7 @@ class SixLayerSettlement:
                 )
             n_eid = self._publisher.publish(
                 NOTIFICATION_CHANNEL,
-                "bridge.settled",
+                "bridge.completed",
                 {
                     "transferId": request.transfer_id,
                     "koreId": request.kore_id,
@@ -388,10 +482,18 @@ class SixLayerSettlement:
             )
             k_eid = self._publisher.publish(
                 KRPT_CHANNEL,
+                "bridge.anchor.completed",
+                {"transferId": request.transfer_id, "status": "SETTLED"},
+            )
+            k_vis = self._publisher.publish(
+                KRPT_CHANNEL,
                 "bridge.krpt.visibility",
                 {"transferId": request.transfer_id, "status": "SETTLED"},
             )
-            event_ids.extend([n_eid, k_eid])
+            event_ids.extend([n_eid, k_eid, k_vis])
+            self._state.transition(request.transfer_id, BridgeTransferStatus.ANCHORED)
+            self._state.transition(request.transfer_id, BridgeTransferStatus.RELEASED)
+            self._state.transition(request.transfer_id, BridgeTransferStatus.COMPLETED)
             ref = self._anchor(
                 request,
                 5,
@@ -414,6 +516,29 @@ class SixLayerSettlement:
             )
 
         except BridgeError as exc:
+            try:
+                self._state.transition(
+                    request.transfer_id,
+                    BridgeTransferStatus.FAILED,
+                    updates={
+                        "failure_code": exc.code.value,
+                        "failure_reason": exc.message,
+                    },
+                )
+            except BridgeError:
+                pass
+            try:
+                self._publisher.publish(
+                    NOTIFICATION_CHANNEL,
+                    "bridge.failed",
+                    {
+                        "transferId": request.transfer_id,
+                        "code": exc.code.value,
+                        "message": exc.message,
+                    },
+                )
+            except BridgeError:
+                pass
             # Cancel any held escrow on the fail-closed path.
             if self._escrow is not None and escrow_id:
                 self._escrow.cancel(escrow_id, exc.code.value)
@@ -447,6 +572,7 @@ class SixLayerSettlement:
                     pass
             raise
 
+        transfer_record = self._state.get(request.transfer_id)
         return BridgeReceipt(
             transfer_id=request.transfer_id,
             correlation_id=request.correlation_id,
@@ -463,6 +589,8 @@ class SixLayerSettlement:
             anchor_refs=anchor_refs,
             event_ids=event_ids,
             created_at=utc_now(),
+            transfer_record=transfer_record,
+            exchange_evidence=exchange_evidence if lane == BridgeLane.VALE_EXCHANGE else {},
         )
 
     # -- helpers ----------------------------------------------------------
