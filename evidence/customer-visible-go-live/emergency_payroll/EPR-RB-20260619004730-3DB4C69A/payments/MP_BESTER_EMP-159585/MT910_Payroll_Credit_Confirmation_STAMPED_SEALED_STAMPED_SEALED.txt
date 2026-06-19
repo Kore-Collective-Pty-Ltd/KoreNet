@@ -1,0 +1,21 @@
+==============================================================================
+MT910 CONFIRMATION OF CREDIT — PAYROLL (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT910-PAY-AC77B5BA
+Message Type  : MT910
+Bank Side     : receiver
+KoreID        : EPR-RB-20260619004730-3DB4C69A
+UETR          : d1ace5eb-368a-480f-9078-31cb99cd70a1
+To Account    : 9096349421
+Issued By     : Absa Bank Limited
+Bank Stamp    : ABSA BANK LIMITED - AUTHORIZED
+Connector     : ABSA-SA-ZA
+Status        : CREDIT_CONFIRMED_PAYROLL
+Issued At     : 2026-06-19T00:49:04.4789577Z
+Entry Dir     : CREDIT
+Credit        : ZAR 812235.00
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-A6FB3D15BD4D
+API Seal      : SEAL-20260619004904-C7B8DB1A
+==============================================================================

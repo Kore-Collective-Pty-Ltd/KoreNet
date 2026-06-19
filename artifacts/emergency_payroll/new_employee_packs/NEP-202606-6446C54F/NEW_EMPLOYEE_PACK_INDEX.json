@@ -1,0 +1,251 @@
+{
+  "runId": "NEP-202606-6446C54F",
+  "correlationId": "nepack-finality-d19c",
+  "period": "2026-06",
+  "generatedAtUtc": "2026-06-18T11:56:37Z",
+  "employeeCount": 3,
+  "okCount": 3,
+  "outputRoot": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F",
+  "packs": [
+    {
+      "beneficiaryId": "EMP-294392",
+      "fullName": "Tressia Ann Harman",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-294392_Tressia_Ann_Harman",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-294392_Tressia_Ann_Harman.zip",
+      "pdfFiles": [
+        "Employment_Contract_Tressia_Ann_Harman.pdf",
+        "Payslip_Tressia_Ann_Harman.pdf",
+        "EMP201_Declaration_Tressia_Ann_Harman.pdf",
+        "Proof_of_Submission_SARS_Tressia_Ann_Harman.pdf",
+        "Proof_of_Submission_Labour_Tressia_Ann_Harman.pdf",
+        "Finality_Certificate_Tressia_Ann_Harman.pdf",
+        "Proof_of_Credit_Line_Issued_Tressia_Ann_Harman.pdf",
+        "Pay_Pack_Tressia_Ann_Harman.pdf"
+      ],
+      "prn": "PRN-202606-7922A344",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-388E527A2F21",
+      "creditLineId": "CL-EMP-294392-6446C54F"
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "fullName": "Swinny Maudi Mogale",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-826071_Swinny_Maudi_Mogale",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-826071_Swinny_Maudi_Mogale.zip",
+      "pdfFiles": [
+        "Employment_Contract_Swinny_Maudi_Mogale.pdf",
+        "Payslip_Swinny_Maudi_Mogale.pdf",
+        "EMP201_Declaration_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Submission_SARS_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Submission_Labour_Swinny_Maudi_Mogale.pdf",
+        "Finality_Certificate_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Credit_Line_Issued_Swinny_Maudi_Mogale.pdf",
+        "Pay_Pack_Swinny_Maudi_Mogale.pdf"
+      ],
+      "prn": "PRN-202606-0E352FE8",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-476878D4C56A",
+      "creditLineId": "CL-EMP-826071-6446C54F"
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "fullName": "Brittny Anderson",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-929401_Brittny_Anderson",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-6446C54F/EMP-929401_Brittny_Anderson.zip",
+      "pdfFiles": [
+        "Employment_Contract_Brittny_Anderson.pdf",
+        "Payslip_Brittny_Anderson.pdf",
+        "EMP201_Declaration_Brittny_Anderson.pdf",
+        "Proof_of_Submission_SARS_Brittny_Anderson.pdf",
+        "Proof_of_Submission_Labour_Brittny_Anderson.pdf",
+        "Finality_Certificate_Brittny_Anderson.pdf",
+        "Proof_of_Credit_Line_Issued_Brittny_Anderson.pdf",
+        "Pay_Pack_Brittny_Anderson.pdf"
+      ],
+      "prn": "PRN-202606-AF14CED4",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-CF2E25CDA1F4",
+      "creditLineId": "CL-EMP-929401-6446C54F"
+    }
+  ],
+  "finalitySettlement": {
+    "ok": true,
+    "settledCount": 3,
+    "total": 3,
+    "runId": "NEP-202606-6446C54F",
+    "correlationId": "nepack-finality-d19c",
+    "results": [
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-294392",
+          "fullName": "Tressia Ann Harman",
+          "amount": "30000.0",
+          "netPay": "30000.0",
+          "currency": "USD",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-294392-NEP-202606-6446C54F",
+          "uetr": "1206993b-8f0f-804e-7ce2-1133025b8611",
+          "korechainAnchor": "49357b43d75f3de4921c1f47e94acbfd23ab4cbe669dd032b2825a37797fae7a",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-388E527A2F21",
+          "sealedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "7e9daa6f5b60da152e8e5cf1ab99909982ac0b39d328a4115f0c0b62e9cd3dbb",
+            "lickSignatureHex": "31eb71af053716bdded8cac9fb37ec933b14b0a553ef38301edf62991f6787d4",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-294392-NEP-202606-6446C54F-7e9daa6f5b60.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-294392-6446C54F",
+          "beneficiaryId": "EMP-294392",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-294392-45BC06EC",
+            "CLT-STAT-294392-B2F434D5"
+          ],
+          "issuedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "b9021386dfe7b7560a0531457198e8f58f69c3b89e273b669833a1afac737bc7",
+            "lickSignatureHex": "875b8c84edcea25cf3b3e104f9e5d6d60a794979dfef9014298aedcd58257d66",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-294392-NEP-202606-6446C54F-b9021386dfe7.json"
+          }
+        },
+        "bank": {
+          "bankId": "FNB_ZA",
+          "name": "First National Bank",
+          "legal": "FirstRand Bank Limited (trading as FNB)",
+          "swift": "FIRNZAJJ",
+          "regulator": "South African Reserve Bank / PASA"
+        }
+      },
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-826071",
+          "fullName": "Swinny Maudi Mogale",
+          "amount": "801240.0",
+          "netPay": "801240.0",
+          "currency": "ZAR",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-826071-NEP-202606-6446C54F",
+          "uetr": "b83d7b4c-8059-7cfa-e03c-399e807b579f",
+          "korechainAnchor": "73bcb1b39c62d008e755923465d4b0fbe5301c2f1122e7d76e624fa9c8a02b3a",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-476878D4C56A",
+          "sealedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "18337e7edef57ee6c6e9688801b2b91516096db841fd1639b29e3f21c4cf3f90",
+            "lickSignatureHex": "3d282abc438f0d1b015632ce29bb45385aa22ff1f884d82bd0d6ccf7d0712aa8",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-826071-NEP-202606-6446C54F-18337e7edef5.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-826071-6446C54F",
+          "beneficiaryId": "EMP-826071",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "creditLimit": "921426.00",
+          "currency": "ZAR",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-826071-B0A59DC2",
+            "CLT-STAT-826071-F8CA8A63"
+          ],
+          "issuedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "f121edc525472cc8505eb4c47fdcbf7d7d1a2179acf0f27801ef5cd8d72d7b91",
+            "lickSignatureHex": "fdb38a30097c2fa7608948b5ae9b31a16f64d896f7ef0b83831bf5fe4390ba1f",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-826071-NEP-202606-6446C54F-f121edc52547.json"
+          }
+        },
+        "bank": {
+          "bankId": "FNB_ZA",
+          "name": "First National Bank",
+          "legal": "FirstRand Bank Limited (trading as FNB)",
+          "swift": "FIRNZAJJ",
+          "regulator": "South African Reserve Bank / PASA"
+        }
+      },
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-929401",
+          "fullName": "Brittny Anderson",
+          "amount": "30000.0",
+          "netPay": "30000.0",
+          "currency": "USD",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-929401-NEP-202606-6446C54F",
+          "uetr": "a5753331-9d21-8103-d510-2ffe057f89af",
+          "korechainAnchor": "aac3fff16b8ab7f0a83306ebd1752e9f415bf892830310ca8be0c7c1c6658803",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-CF2E25CDA1F4",
+          "sealedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "c5a3a6d2c527dd46a9e3d464746961b3e1d7483717e4d8f5d08e307ce66dd56e",
+            "lickSignatureHex": "f79f05bce84a894977202454ebf3fbfc773d4846ca5d4b1ca54d26cde1339a68",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-929401-NEP-202606-6446C54F-c5a3a6d2c527.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-929401-6446C54F",
+          "beneficiaryId": "EMP-929401",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-929401-5A386525",
+            "CLT-STAT-929401-2FCA6DCA"
+          ],
+          "issuedAt": "2026-06-18T11:56:37Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "6631312af300cf6217108ba5225e263d33c4a3560e590b8126db5f783717c50a",
+            "lickSignatureHex": "32aa461f449a3524e7abb52f3fdcb600b02e8a526dc8636dbebc5441b107e3ca",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-929401-NEP-202606-6446C54F-6631312af300.json"
+          }
+        },
+        "bank": {
+          "bankId": "FNB_ZA",
+          "name": "First National Bank",
+          "legal": "FirstRand Bank Limited (trading as FNB)",
+          "swift": "FIRNZAJJ",
+          "regulator": "South African Reserve Bank / PASA"
+        }
+      }
+    ]
+  }
+}
