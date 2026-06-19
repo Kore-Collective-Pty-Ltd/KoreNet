@@ -253,8 +253,7 @@ spec:
 
         - "koretreasury.korenet.cloud"
 
-      secretName: korenet-api-tls
-
+      secretName: wildcardcloudcert-fullchain
   rules:
 
     - host: "koretreasury.korenet.cloud"

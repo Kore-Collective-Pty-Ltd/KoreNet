@@ -69,7 +69,7 @@ spec:
     spec:
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1-rails-d19c
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -137,6 +137,12 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+              optional: true
         - name: CITIBANK_CLIENT_ID
           valueFrom:
             secretKeyRef:

@@ -8,7 +8,6 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: akv-issuer
   hosts:
   - host: compliance.korenet.cloud
     paths:
