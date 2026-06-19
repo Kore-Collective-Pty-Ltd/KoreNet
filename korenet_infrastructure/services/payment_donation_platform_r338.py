@@ -1,5 +1,6 @@
 """DonationPlatformR338 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class DonationPlatformR338:
     """Donation and fundraising payment platform"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, DonationPlatformR338Item] = {}
+        self._items = ScaffoldPersistedDict('payment_donation_platform_r338', DonationPlatformR338Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

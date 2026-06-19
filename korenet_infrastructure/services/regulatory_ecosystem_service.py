@@ -1,6 +1,7 @@
 """Regulatory ecosystem - registrations, depositories, certifications, validations (live managers)."""
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 import logging

@@ -257,3 +257,6 @@ bank_docs_output/
 # Large execution summaries
 _acr_runbook_staging/**/*.json
 
+# Dev-volatile scaffold persistence (file-backed when PG unset)
+data/scaffold/
+

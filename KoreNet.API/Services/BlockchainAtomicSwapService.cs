@@ -65,6 +65,11 @@ public sealed class BlockchainAtomicSwapService : IBlockchainAtomicSwapService
             Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE"),
             "1",
             StringComparison.Ordinal);
+        if (!bypassRiskGate && !risk.HasValue)
+        {
+            _logger.LogError("Omega777 risk gate unreachable for swap {SwapId}; failing closed (blocked)", swapId);
+            return Fail(swapId, "Omega777 risk gate unreachable - swap blocked (fail-closed)");
+        }
         if (!bypassRiskGate && risk.HasValue)
         {
             if (risk.Value.TryGetProperty("halted", out var halted) && halted.GetBoolean())

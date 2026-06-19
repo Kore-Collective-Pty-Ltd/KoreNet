@@ -823,14 +823,17 @@ def generate_isin(country_code="FR"):
     if not cc.isalpha() or cc in {"SP", "XX", "ZZ"}:
         cc = "FR"
     candidate = f"{cc}0000000000"
-    for _attempt in range(50):
+    for _attempt in range(200):
         nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
         base = cc + nsin
         check = _isin_check_digit(base)
         candidate = cc + nsin + str(check)
         if validate_isin_format(candidate) and _isin_is_unique(candidate):
             return candidate
-    return candidate
+    raise RuntimeError(
+        "Unable to generate a valid, unique ISIN after 200 attempts "
+        f"(country={cc}); refusing to return a non-searchable identifier"
+    )
 
 
 # SWIFT/BIC format: 4-alpha bank code + 2-alpha country + 2-alphanum location
