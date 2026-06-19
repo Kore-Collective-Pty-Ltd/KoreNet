@@ -366,6 +366,27 @@ class RailDispatcher:
         )
         return results
 
+    def recommend_rail(self, request: PaymentRequest):
+        """Policy-recommend the rail for a payment via the canonical routing matrix.
+
+        Derives source/destination countries from the BICs and applies the
+        sovereign rail-routing policy (ZA PayShap/RTC/SAMOS; US ACH/Fedwire;
+        CA ACSS/Lynx; EU SEPA/TARGET2; UK FPS/TARGET2; else SWIFT MX).
+        """
+        from .rail_routing import recommend_rail_for_request
+
+        return recommend_rail_for_request(request)
+
+    def group_payments_by_rail(self, requests):
+        """Group a batch of payment requests by their policy-selected rail.
+
+        Returns ``{BankingRailType: [request, ...]}``; unroutable requests fall
+        under the ``None`` key for fail-closed handling by the caller.
+        """
+        from .rail_routing import group_requests_by_rail
+
+        return group_requests_by_rail(requests)
+
     def dispatch_payment(
         self,
         request: PaymentRequest,

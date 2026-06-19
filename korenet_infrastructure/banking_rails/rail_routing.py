@@ -38,7 +38,9 @@ from .base import BankingRailType
 ZA_RTGS_THRESHOLD = Decimal("5000000")  # >= R5m -> SAMOS RTGS
 ZA_PAYSHAP_MAX = Decimal("3000")  # < R3,000 -> PayShap (low-value instant)
 
-_NORTH_AMERICA = {"US", "USA", "CA", "CAN"}
+_USA = {"US", "USA"}
+_CANADA = {"CA", "CAN"}
+_NORTH_AMERICA = _USA | _CANADA
 _UK = {"GB", "UK", "GBR"}
 # SEPA / "within Europe" zone (euro + non-euro SEPA members), excluding the UK
 # which is handled separately for its Faster Payments option.
@@ -185,22 +187,40 @@ def select_rail(
             ),
         )
 
-    # --- North America (US / Canada) domestic --------------------------------
+    # --- North America domestic (US and Canada use their own native rails) ---
     if s == "NA" and d == "NA" and same_country:
+        src_cc = source_country.strip().upper()
+        if src_cc in _CANADA:
+            if hv:
+                return RailRoute(
+                    primary=BankingRailType.LYNX,
+                    alternatives=[BankingRailType.INTERAC, BankingRailType.ACSS],
+                    domestic=True,
+                    scope="domestic",
+                    rationale="CA domestic high-value/urgent -> Lynx (RTGS).",
+                )
+            return RailRoute(
+                primary=BankingRailType.ACSS,
+                alternatives=[BankingRailType.INTERAC, BankingRailType.LYNX],
+                domestic=True,
+                scope="domestic",
+                rationale="CA domestic standard value -> ACSS (with Interac instant alt).",
+            )
+        # United States
         if hv:
             return RailRoute(
                 primary=BankingRailType.FEDWIRE,
                 alternatives=[BankingRailType.CHIPS],
                 domestic=True,
                 scope="domestic",
-                rationale="US/CA domestic high-value/urgent -> Fedwire (RTGS).",
+                rationale="US domestic high-value/urgent -> Fedwire (RTGS).",
             )
         return RailRoute(
             primary=BankingRailType.ACH,
             alternatives=[BankingRailType.FEDWIRE],
             domestic=True,
             scope="domestic",
-            rationale="US/CA domestic standard value -> ACH.",
+            rationale="US domestic standard value -> ACH.",
         )
 
     # --- Europe (within Europe, incl. UK <-> EU and cross-country) ------------
@@ -242,3 +262,50 @@ def select_rail(
 
     # --- Everything else is cross-border -> SWIFT MX -------------------------
     return swift_mx
+
+
+def country_from_bic(bic: str) -> str:
+    """ISO country code from a SWIFT BIC (positions 5-6), or "" if undeterminable."""
+    b = (bic or "").strip().upper()
+    return b[4:6] if len(b) >= 6 else ""
+
+
+def recommend_rail_for_request(request) -> RailRoute:
+    """Recommend a rail for a PaymentRequest by deriving countries from BICs.
+
+    Fail-closed: raises ``ValueError`` if neither BIC yields a country (the
+    dispatcher then cannot policy-route and must reject rather than mis-route).
+    """
+    src = country_from_bic(getattr(request, "sender_bic", ""))
+    dst = country_from_bic(getattr(request, "beneficiary_bic", "")) or src
+    if not src:
+        src = dst
+    if not src or not dst:
+        raise ValueError(
+            "Cannot derive source/destination country from BICs for rail routing"
+        )
+    return select_rail(
+        source_country=src,
+        dest_country=dst,
+        amount=getattr(request, "amount", 0),
+        currency=getattr(request, "currency", None),
+        urgency=getattr(request, "urgency", "standard"),
+    )
+
+
+def group_requests_by_rail(requests) -> "dict":
+    """Group payment requests by their policy-selected primary rail.
+
+    Returns ``{BankingRailType: [request, ...]}``. Requests whose rail cannot be
+    determined are collected under the ``None`` key so callers can fail them
+    closed rather than silently dropping or mis-routing them.
+    """
+    groups: dict = {}
+    for req in requests:
+        try:
+            route = recommend_rail_for_request(req)
+            key = route.primary
+        except (ValueError, Exception):  # noqa: BLE001 - unroutable -> None bucket
+            key = None
+        groups.setdefault(key, []).append(req)
+    return groups
