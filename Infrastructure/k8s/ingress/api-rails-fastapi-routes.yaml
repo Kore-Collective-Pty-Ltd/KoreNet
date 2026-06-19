@@ -35,20 +35,20 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-fastapi
+                name: korenet-infrastructure-fastapi
                 port:
-                  number: 8080
+                  number: 8000
           - path: /api/v1/swift-pacs
             pathType: Prefix
             backend:
               service:
-                name: korenet-fastapi
+                name: korenet-infrastructure-fastapi
                 port:
-                  number: 8080
+                  number: 8000
           - path: /api/Transfer/iban-transfer
             pathType: Prefix
             backend:
               service:
-                name: korenet-fastapi
+                name: korenet-infrastructure-fastapi
                 port:
-                  number: 8080
+                  number: 8000

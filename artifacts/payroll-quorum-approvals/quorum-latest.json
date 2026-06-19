@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "correlationId": "quorum-live-d19c-quorum",
-  "recordedAt": "2026-06-18T18:09:47Z",
+  "correlationId": "quorum-resubmit-payshap-removed-quorum",
+  "recordedAt": "2026-06-19T17:22:49Z",
   "runbookId": "record-payroll-quorum-approvals-v1",
   "linkedEprRunbook": "",
   "requiredStatement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
@@ -10,14 +10,14 @@
     {
       "authority_ref": "Bryan Maiden CEO",
       "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
-      "approved_at_utc": "2026-06-18T18:09:47Z",
+      "approved_at_utc": "2026-06-19T17:22:49Z",
       "role": "CEO",
       "justification": ""
     },
     {
       "authority_ref": "Zaheer Sheikh CFO",
       "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
-      "approved_at_utc": "2026-06-18T18:09:47Z",
+      "approved_at_utc": "2026-06-19T17:22:49Z",
       "role": "CFO",
       "justification": ""
     }
@@ -29,8 +29,8 @@
   },
   "lick": {
     "lickAnchored": true,
-    "canonicalSha256": "eccac7490377a492fccadf064f1eb6315ee27da2167cb62656a32b46a5ad076d",
-    "lickSignatureHex": "516813901d169f0595986490109aa5c347628233f13fb5332b16d838c55002f8",
-    "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-quorum-quorum-live-d19c-quorum-eccac7490377.json"
+    "canonicalSha256": "03cb2cdb8d0ee7057cca692f16054e44f49ed0ed4f690cfdd85310dff25ac3e7",
+    "lickSignatureHex": "f84891ddc9c5c9f3fdf66196d952acb3a2493ce500fb521c4df0fdeaee4946b1",
+    "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\payroll-quorum-quorum-resubmit-payshap-removed-quorum-03cb2cdb8d0e.json"
   }
 }

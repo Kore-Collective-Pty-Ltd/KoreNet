@@ -53,6 +53,18 @@ spec:
           value: "http://korenet-api:8000"
         - name: HOME
           value: "/home/appuser"
+        - name: AUTH_BYPASS_PATHS
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
         envFrom:
         - secretRef:
             name: korenet-secrets

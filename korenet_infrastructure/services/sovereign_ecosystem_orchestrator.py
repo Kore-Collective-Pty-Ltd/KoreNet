@@ -69,7 +69,7 @@ _DOMAIN_SERVICE_KEYS: Dict[str, List[str]] = {
     "governance": ["admin", "koreid", "kesf"],
     "monitoring": ["korepulse", "korevalues", "korenow"],
     "sovereign": ["omega777", "korebridge", "koreoracle"],
-    "portals": ["one", "cards", "vaults", "banking", "superadmin"],
+    "portals": ["one", "cards", "vaults", "banking", "superadmin", "admin", "ncd", "crm", "academy", "suite"],
     "banking": ["banking", "banks", "payments"],
     "cryptoChain": ["korechain", "korebridge", "crypto", "cryptohost"],
     "regulatory": ["admin", "koreid", "kesf"],
@@ -308,6 +308,25 @@ def cross_integrate(
             "latencyMs": 0,
             "dataSource": "registry_declared",
         }
+        if target == "LifeBridge":
+            try:
+                from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
+                    probe_life_bridge_health,
+                )
+
+                lb = probe_life_bridge_health(correlation_id=cid)
+                entry.update(
+                    {
+                        "synced": bool(lb.get("healthy")),
+                        "healthStatus": lb.get("status", "DEGRADED"),
+                        "dataSource": lb.get("dataSource", "life_bridge_sovereign"),
+                        "probe": lb,
+                    }
+                )
+            except Exception as exc:
+                entry["error"] = str(exc)
+            sync_results.append(entry)
+            continue
         if probe:
             entry.update(
                 {
