@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "17f7fa007e70c3f6be912ba08785134d0e6a1b110ebc311e94d38180da670119",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.245698+00:00",
-    "system": "liquiditycard"
-  },
-  "lick_signature_hex": "a5c68ee3e188193ae2e59b4e9e41799f750816ae06ae231a76793aeb5ec9a405"
-}

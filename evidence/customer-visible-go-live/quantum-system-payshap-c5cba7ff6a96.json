@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "c5cba7ff6a96c406afe844dbc3353e6e1d9fa2bb15b0d75997ca37e38f88bb01",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.188129+00:00",
-    "system": "payshap"
-  },
-  "lick_signature_hex": "29256674f0bdc251fb7fa9cf3ea649bc8bf82397a34b86ee224dca47cf331e90"
-}

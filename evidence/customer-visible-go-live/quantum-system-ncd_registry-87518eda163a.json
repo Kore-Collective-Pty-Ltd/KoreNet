@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "87518eda163ad01d084fe5e3779e146cb4ecddcd59c33bb21ca95a05e14a7c23",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.160565+00:00",
-    "system": "ncd_registry"
-  },
-  "lick_signature_hex": "d8142aac0bb0f53e73dccceaebd5bcf9d16cc3c46a1215a5ba78cf02eaa6a5d7"
-}

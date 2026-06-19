@@ -1,8 +1,0 @@
-{
-  "canonical_sha256": "0ddd85edf4868eff54c5963e79fd26e8e97322d88012c985fcff5917b4012808",
-  "evidence": {
-    "attested_at": "2026-06-19T19:34:02.211585+00:00",
-    "system": "global_bank_ledger"
-  },
-  "lick_signature_hex": "bb8ecb824b4ec2db56fc1f0183e7a05dfe63161450e5763c6caf6731b8c1530b"
-}
