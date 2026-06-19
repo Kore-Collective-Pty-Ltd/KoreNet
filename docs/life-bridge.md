@@ -210,3 +210,5 @@ Orchestrators/registries updated:
 
 Set `LIFE_BRIDGE_INTEGRATION_MODE=live` in Omega777 to route transfers to the
 production LifeBridge HTTP surface instead of the internal Omega777 path.
+
+Full Omega777 / GODMODE / Eternal activation: `docs/omega777-godmode-eternal-activation.md`
