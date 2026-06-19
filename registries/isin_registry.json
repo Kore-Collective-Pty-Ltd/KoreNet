@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-06-07T08:06:14.353910+00:00",
-    "total_isins": 419,
+    "last_updated": "2026-06-19T16:32:39.091176+00:00",
+    "total_isins": 420,
     "searchability_backfill": {
       "timestamp": "2026-05-07T23:01:53.934219+00:00",
       "updated_records": 208,
@@ -17969,7 +17969,7 @@
         "country_code": "ZA",
         "externally_validated": true,
         "externally_validated_date": "2026-06-10",
-        "source": "KoreNet ISIN Registry — Certified",
+        "source": "KoreNet ISIN Registry \u00e2\u20ac\u201d Certified",
         "certified_by": "KoreNet Sovereign Certifier v7.7.7",
         "certification_ref": "CERT-ZA38141GKN30-20260610"
       },
@@ -35822,6 +35822,67 @@
         "okx": "OKX-FR7CFD64AFB3",
         "oin": "",
         "anna_dsb": "FR7CFD64AFB3"
+      }
+    },
+    "ZA2664236315": {
+      "isin": "ZA2664236315",
+      "coreledger_isin": "CLBK202606196B3462",
+      "registration_id": "ISIN-REG-4DD29ED638CE",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Tiger Plant Mining Pty Ltd",
+      "principal": 20000000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-06-19T16:32:39.070525+00:00",
+      "maturity_date": "2036-06-16T16:32:39.070525+00:00",
+      "ncd_id": "SSB_1781886759_TPM_20B_ZAR",
+      "coreledger_ref": "CLBK20260619703B34",
+      "deposit_reference": "CLR-SSB-20B-ZAR-TPM-REG",
+      "registration_timestamp": "2026-06-19T16:32:39.090633+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "780977b641e0465ec74392f039eb5d6cbb32662c853e6278a8a24300d852126a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "SOVEREIGN_SURETY_BOND",
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "puttable_status": "IMMEDIATELY_PUTTABLE",
+        "lloyds_wrap_percentage": 200,
+        "exchange_registrations": [
+          "BINANCE",
+          "EUROCLEAR"
+        ],
+        "clearstream_registered": true,
+        "euroclear_registered": true,
+        "source_of_funds": "Cash held in escrow across multiple prime banks",
+        "transferable": true,
+        "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
+        "beneficiary_account": "1053670109",
+        "anna_dsb_registered": true,
+        "anna_dsb": "ZA2664236315",
+        "anna_isin_org_registered": true,
+        "isin_org_url": "https://www.isin.org/en/isin/ZA2664236315"
+      },
+      "searchable_identifiers": {
+        "isin": "ZA2664236315",
+        "cusip": "266423631",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "CLR-SSB-20B-ZAR-TPM-REG",
+        "binance": "",
+        "okx": "",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ZA2664236315"
       }
     }
   },
