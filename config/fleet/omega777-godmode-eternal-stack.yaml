@@ -1,0 +1,93 @@
+# Omega777 + GODMODE + Eternal sovereign stack - canonical env and probe registry
+version: "7.7.7"
+mode: FAIL_CLOSED
+updatedAt: 2026-06-19T00:00:00Z
+
+sovereignLayers:
+  omega777:
+    mode: ETERNAL_GODMODE
+    gfoCode: "777"
+    enabledEnv: OMEGA777_ENABLED
+  omegaUltra:
+    mode: PNR_ARMED_MAD_FILTERED
+    enabledEnv: OMEGA_ULTRA_ENABLED
+  supremeSatoshi:
+    mode: BTC_TREASURY_ANCHORED
+    enabledEnv: SUPREME_SATOSHI_ENABLED
+  eternalGodmode:
+    mode: ETERNAL_GODMODE
+    enabledEnv: KORENET_GODMODE_TOGGLE
+  eternalLife:
+    mode: IMMUTABLE_LIFE_CHAIN
+    enabledEnv: ETERNAL_LIFE_ENABLED
+
+stackModeEnv: SOVEREIGN_STACK_MODE
+stackModeDefault: ETERNAL_GODMODE
+
+liveProbesEnv: SOVEREIGN_STACK_LIVE_PROBES
+
+probeEndpoints:
+  omega777:
+    host: omega777.korenet.cloud
+    path: /health
+    fleetKey: omega777
+  godmode:
+    host: api.korenet.cloud
+    path: /api/v1/godmode/health
+  lifeBridge:
+    host: api.korenet.cloud
+    path: /api/v1/LifeBridge/health
+  sovereignStack:
+    host: api.korenet.cloud
+    path: /api/v1/sovereign/stack/health
+  koreOracle:
+    host: koreoracle.korenet.cloud
+    path: /health
+    fleetKey: koreoracle
+
+requiredEnv:
+  all:
+    - KORE_LICK_HMAC_KEY
+    - PNR_PREFLIGHT_URL
+  omega777:
+    - OMEGA_MAX_SLIPPAGE_BPS
+    - OMEGA_NAV_STALENESS_S
+    - KORE_ORACLE_ENDPOINT
+  godmodeSupervisor:
+    - KORENET_SOVEREIGN_AUTHORITY
+    - KORENET_GODMODE_TOGGLE
+    - KORENET_MTLS_CLIENT_FINGERPRINT
+    - KORENET_MTLS_ALLOWED_FINGERPRINTS
+    - KORENET_JWT_SUPERADMIN_SUBJECT
+    - KORENET_QUANTUM_HANDSHAKE_NONCE
+  lifeBridgeLive:
+    - LIFE_BRIDGE_INTEGRATION_MODE
+    - LIFE_BRIDGE_URL
+    - LIFE_BRIDGE_ORACLE_SIGNERS
+
+recommendedEnv:
+  omega777:
+    LIFE_BRIDGE_INTEGRATION_MODE: live
+    LIFE_BRIDGE_URL: https://api.korenet.cloud/api/v1/LifeBridge
+    OMEGA777_ENABLED: "true"
+    SOVEREIGN_STACK_MODE: ETERNAL_GODMODE
+  korenetApi:
+    OMEGA777_ENABLED: "true"
+    OMEGA_ULTRA_ENABLED: "true"
+    SUPREME_SATOSHI_ENABLED: "true"
+    ETERNAL_LIFE_ENABLED: "true"
+    SOVEREIGN_STACK_MODE: ETERNAL_GODMODE
+    PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  godmodeSupervisor:
+    KORENET_SOVEREIGN_AUTHORITY: ASSERTED
+    KORENET_GODMODE_TOGGLE: "ON"
+    KORENET_UV_TIER: VERIFIED
+
+k8sSecretKeys:
+  lickHmac: UNIVERSAL_LICK_HMAC_KEY
+  jwt: jwt-secret-key
+
+deployArtifacts:
+  omega777: korenet-omega777/deploy/k8s-omega777.yaml
+  apiConfigMap: k8s/korenet-api-configmap.yaml
+  helmApi: Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/values.yaml
