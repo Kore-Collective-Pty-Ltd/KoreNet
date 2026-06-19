@@ -6,6 +6,8 @@ metadata:
   name: sahara-sands-ingress
   namespace: {{ .Values.namespace }}
   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     kubernetes.io/ingress.class: webapprouting.kubernetes.azure.com
     korenet.cloud/zero-trust: "enabled"
     {{- include "korenet.zeroTrustIngressAnnotations" . | nindent 4 }}

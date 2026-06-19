@@ -22,7 +22,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - governance.korenet.cloud
   rules:
