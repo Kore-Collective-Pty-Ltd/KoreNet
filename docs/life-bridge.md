@@ -185,4 +185,28 @@ test-only in-process executor), and every fail-closed path.
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 pytest tests/bridges/test_life_bridge.py -v
+pytest tests/bridges/test_life_bridge_sovereign_integration.py -v
 ```
+
+## Sovereign stack cross-integration
+
+LifeBridge is wired into the full sovereign mesh (Omega777, Omega Ultra, GODMODE,
+Eternal Dragon Kingdom, Lord Vader, Apex Sovereign, Passport, Symbolic, OneKore,
+KoreHQ, KoreChain, KoreOracle, Sentinel, KoreMesh):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/v1/LifeBridge/sovereign/validate` | GET/POST | PNR + stack + bridge validation |
+| `/api/v1/LifeBridge/sovereign/orchestrate` | POST | 5× ENHANCE→VALIDATE→MONITOR→DEPLOY cycle |
+| `/api/v1/LifeBridge/sovereign/monitor` | GET | Runtime monitor snapshot |
+
+Orchestrators/registries updated:
+
+- `korenet_infrastructure/bridges/life_bridge/sovereign_stack_integration.py`
+- `korenet_infrastructure/sovereign/bridge_orchestrator.py` (`LIFE_BRIDGE`)
+- `config/fleet/sovereign-ecosystem-registry.yaml` + `portal-ecosystem-registry.yaml`
+- `korenet-omega777/integrations/korebridge_integration.py` (live HTTP when `LIFE_BRIDGE_INTEGRATION_MODE=live`)
+- LIFE ladder Finality rung probes `/api/v1/LifeBridge/health`
+
+Set `LIFE_BRIDGE_INTEGRATION_MODE=live` in Omega777 to route transfers to the
+production LifeBridge HTTP surface instead of the internal Omega777 path.
