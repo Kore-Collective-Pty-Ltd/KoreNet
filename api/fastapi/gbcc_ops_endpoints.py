@@ -10,12 +10,18 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
+
+from korenet_infrastructure.services.gbcc_ops_service import (
+    aggregate_active_escalations,
+    aggregate_pending_bank_acks,
+    load_sentinel_posture,
+)
 
 VERSION = "7.7.7"
 SERVICE = "GBCCOpsDashboard"
@@ -103,44 +109,15 @@ def _health_payload(*, readiness: bool = False) -> Dict[str, Any]:
     else:
         healthy = module_endpoint is not None
 
+    bank_acks = aggregate_pending_bank_acks()
+    checks["bankAckStatus"] = bank_acks.get("status", "unknown")
+
     return {
         "success": healthy,
         "ready": healthy,
         "healthy": healthy,
         "service": SERVICE,
         "checks": checks,
-        "timestamp": _utcnow(),
-    }
-
-
-def _bank_ack_status() -> Dict[str, Any]:
-    """Poll corridor bank ACK posture for statutory remittance drive-through."""
-    pending: List[Dict[str, Any]] = []
-    try:
-        from korenet_infrastructure.services.payment_monitor import PaymentMonitor
-
-        dashboard = PaymentMonitor().get_dashboard()
-        for item in dashboard.get("recent", []) or []:
-            ack = str(item.get("bankAck") or item.get("bank_ack") or "").strip()
-            if not ack:
-                pending.append(
-                    {
-                        "reference": item.get("reference") or item.get("uetr"),
-                        "status": item.get("status", "PENDING_BANK_ACK"),
-                        "amount": item.get("amount"),
-                        "currency": item.get("currency"),
-                    }
-                )
-    except Exception:
-        pending = []
-
-    return {
-        "success": True,
-        "service": SERVICE,
-        "status": "PENDING_BANK_ACK" if pending else "NO_PENDING_ACKS",
-        "pendingCount": len(pending),
-        "pending": pending[:25],
-        "moduleEndpoint": _resolve_module_endpoint() or "missing",
         "timestamp": _utcnow(),
     }
 
@@ -180,6 +157,8 @@ async def gbcc_ops_status():
     module_probe = (
         _probe_module_health(module_endpoint) if module_endpoint else "missing"
     )
+    sentinel = load_sentinel_posture()
+    bank_acks = aggregate_pending_bank_acks()
     return {
         "success": module_probe == "reachable",
         "service": SERVICE,
@@ -189,10 +168,10 @@ async def gbcc_ops_status():
             "moduleEndpoint": module_endpoint or "missing",
             "moduleProbe": module_probe,
         },
-        "sentinel": {
-            "status": "ARMED",
-            "statusColor": "amber",
-            "mode": "EXECUTE_WITH_HUMAN_ACK",
+        "sentinel": sentinel,
+        "bankAcks": {
+            "status": bank_acks.get("status"),
+            "pendingCount": bank_acks.get("pendingCount", 0),
         },
         "timestamp": _utcnow(),
     }
@@ -200,15 +179,9 @@ async def gbcc_ops_status():
 
 @router.get("/escalations")
 async def gbcc_ops_escalations():
-    return {
-        "success": True,
-        "service": SERVICE,
-        "escalations": [],
-        "activeCount": 0,
-        "timestamp": _utcnow(),
-    }
+    return aggregate_active_escalations()
 
 
 @router.get("/bank-acks/pending")
 async def gbcc_ops_bank_acks_pending():
-    return _bank_ack_status()
+    return aggregate_pending_bank_acks()
