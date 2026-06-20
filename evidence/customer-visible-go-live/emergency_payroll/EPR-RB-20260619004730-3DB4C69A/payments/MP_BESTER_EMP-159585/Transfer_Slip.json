@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "TS-5193C977",
+  "uetr": "EMP-159585",
+  "koreId": "EPR-RB-20260619004730-3DB4C69A",
+  "slipNumber": "TRF-20260619-TS-5193C977",
+  "transferType": "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
+  "senderName": "Kore Collective Treasury",
+  "senderAccount": "62792142095",
+  "beneficiaryName": "MP BESTER",
+  "beneficiaryAccount": "9096349421",
+  "amount": "812235.00",
+  "currency": "ZAR",
+  "valueDate": "2026-06-19",
+  "reference": "EPR-EPR-RB-20260619004730-3DB4C69A-EMP-159585",
+  "bankOfficer": "KORENET TREASURY OPERATIONS",
+  "status": "TRANSFER_COMPLETED",
+  "issuedAt": "2026-06-19T00:49:04.2241807Z",
+  "service": "BankBridge"
+}

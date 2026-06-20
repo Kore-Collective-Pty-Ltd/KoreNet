@@ -9,7 +9,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: paylockx-monitor-tls
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - monitor.korenet.cloud
 image:
