@@ -140,8 +140,9 @@ $pub = @($catalogApp.appDefinitions | Where-Object { $_.publishingState -eq 'pub
 Write-Host "Catalog: teamsAppId=$teamsAppId externalId=$externalId displayName=$($catalogApp.displayName)" -ForegroundColor Gray
 Write-Host "Published versions: $(@($pub.version) -join ', ')" -ForegroundColor Gray
 
-$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1 -ExpandProperty version)
+$publishedVersion = @($pub | Sort-Object { [version]$_.version } -Descending | Select-Object -First 1)
 if (-not $publishedVersion) { $publishedVersion = [string]$manifest.version }
+else { $publishedVersion = [string]$publishedVersion.version }
 
 $policyResult = [pscustomobject]@{ Success = $false; UsedAcm = $false; AcmInstall = $false }
 if (-not $SkipPolicy) {

@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-30C3C1A1",
+  "bankSide": "sender",
+  "uetr": "7aa212ee-eda3-402e-b570-231a1d7d54e0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810285",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "707025982",
+  "beneficiaryAccountNumber": "707025982",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49670.00",
+  "currency": "USD",
+  "beneficiaryName": "Cameron Lavi-Jones",
+  "transactionRef": "EFT-EMP-810285-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:13Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-30C3C1A1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "879226c3bfd8c76bd20fbc026f2342598dc28bdb8132c08f605600f9e80b4c55",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>EFT-EMP-810285-202606</MsgId>\n\n      <CreDtTm>2026-06-18T17:19:13</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>49670.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>EFT-EMP-810285-202606</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810285</EndToEndId>\n\n        <UETR>7aa212ee-eda3-402e-b570-231a1d7d54e0</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"USD\">49670.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>CHASUS33XX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\n\n      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>\n      <Cdtr><Nm>Cameron Lavi-Jones</Nm></Cdtr>\n\n      <CdtrAcct><Id><Othr><Id>707025982</Id></Othr></Id></CdtrAcct>\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}

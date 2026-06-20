@@ -54,13 +54,15 @@ def list_workflows(workflow_type: Optional[str] = None) -> List[Dict[str, Any]]:
 
 
 def _start_bpm_instance(workflow_type: str, subject: str, context: Dict[str, Any]) -> Optional[str]:
-    """Start a Business Suite BPM instance when payroll/emergency definitions exist."""
+    """Start a Business Suite BPM instance when sovereign definitions exist."""
     try:
+        from korenet_infrastructure.api.business_suite.bpm_seed import ensure_sovereign_bpm_definitions
         from korenet_infrastructure.api.business_suite.bpm_router import (
             _DEFS,
             _INSTANCES,
         )
 
+        ensure_sovereign_bpm_definitions()
         definitions = _DEFS.list()
         definition_id = None
         for definition in definitions:
@@ -70,12 +72,13 @@ def _start_bpm_instance(workflow_type: str, subject: str, context: Dict[str, Any
         if not definition_id and definitions:
             definition_id = definitions[0].get("definition_id")
         if not definition_id:
+            logger.warning("BPM instance start skipped — no definition for %s", workflow_type)
             return None
         instance = _INSTANCES.create(
             {
                 "definition_id": definition_id,
                 "subject": subject,
-                "context": context,
+                "context": {**context, "orchestrationMode": "LIVE"},
                 "current_state": _DEFS.get(definition_id)["initial_state"],
                 "status": "running",
                 "history": [],
@@ -93,6 +96,7 @@ def start_orchestration_workflow(
     ecosystem_id: str,
     correlation_id: str,
     phases: Optional[List[str]] = None,
+    workflow_type: str = "SOVEREIGN_ECOSYSTEM_ORCHESTRATE",
 ) -> Dict[str, Any]:
     phase_list = phases or [
         "ENHANCE",
@@ -117,16 +121,17 @@ def start_orchestration_workflow(
     result = {
         "started": True,
         "workflowId": wf_id,
-        "workflowType": "SOVEREIGN_ECOSYSTEM_ORCHESTRATE",
+        "workflowType": workflow_type,
         "phases": phase_list,
         "topic": "korenet.workflow.sovereign-ecosystem",
         "sovereignModifiers": GODMODE_MODIFIERS,
+        "orchestrationMode": "LIVE",
         "startedAt": _utc_now(),
         "ecosystemId": ecosystem_id,
         "correlationId": correlation_id,
     }
     instance_id = _start_bpm_instance(
-        "SOVEREIGN_ECOSYSTEM_ORCHESTRATE",
+        workflow_type,
         f"{ecosystem_id}-orchestrate",
         {"correlationId": correlation_id, "phases": phase_list},
     )

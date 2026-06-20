@@ -21,6 +21,16 @@ done
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${REPO_ROOT}"
 
+if [ -x "${REPO_ROOT}/Scripts/deploy/sync-citibank-secrets-from-kv.sh" ]; then
+  echo "Syncing Citibank CitiConnect secrets from Key Vault..."
+  "${REPO_ROOT}/Scripts/deploy/sync-citibank-secrets-from-kv.sh" || echo "WARN: Citibank secret sync skipped/failed"
+fi
+
+if [ -x "${REPO_ROOT}/Scripts/deploy/sync-redis-secrets-from-kv.sh" ]; then
+  echo "Syncing Redis connection string from Key Vault..."
+  "${REPO_ROOT}/Scripts/deploy/sync-redis-secrets-from-kv.sh" || echo "WARN: Redis secret sync skipped/failed"
+fi
+
 if [ -z "${TAG}" ]; then
   TAG="$(git rev-parse HEAD | cut -c1-12)"
 fi

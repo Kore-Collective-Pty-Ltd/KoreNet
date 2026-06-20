@@ -55,7 +55,19 @@ metadata:
     korenet.io/component: orchestrator
 
 ---
-# ── Key Vault SecretProviderClass — KORS.GoLive ───────────────
+# ── MSTeams Fleet Service Account (Workload Identity) ─────────
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-msteams-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "9cb2ad18-87fe-4e9d-ba77-f4fddbfeaff2"
+  labels:
+    azure.workload.identity/use: "true"
+    korenet.io/component: msteams-fleet
+
+---
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
@@ -216,7 +228,7 @@ spec:
               memory: "1Gi"
           env:
             - name: SERVICE_BUS_NAMESPACE
-              value: "korenet-bond-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: CORRELATION_ID_HEADER
@@ -330,7 +342,7 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: SERVICE_BUS_NAMESPACE
-              value: "korenet-bond-servicebus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
           livenessProbe:
             httpGet:
               path: /health

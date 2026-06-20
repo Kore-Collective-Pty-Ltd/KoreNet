@@ -34,6 +34,8 @@ class MaskLiftRequest(BaseModel):
 
 @router.get("/health")
 async def health() -> Dict[str, Any]:
+    from korenet_infrastructure.services.scaffold_redis_cache import redis_configured
+
     creds = citibank_credentials_configured()
     return {
         "success": True,
@@ -41,15 +43,19 @@ async def health() -> Dict[str, Any]:
         "state": "LIVE",
         "citibankCredentialsConfigured": creds,
         "portalUetrRequiresCredentials": True,
+        "redisMirrorConfigured": redis_configured(),
     }
 
 
 @router.get("/credentials/status")
 async def credentials_status() -> Dict[str, Any]:
+    from korenet_infrastructure.services.scaffold_redis_cache import redis_configured
+
     configured = citibank_credentials_configured()
     return {
         "success": True,
         "citibankCredentialsConfigured": configured,
+        "redisMirrorConfigured": redis_configured(),
         "requiredEnv": [
             "CITIBANK_CLIENT_ID",
             "CITIBANK_CLIENT_SECRET",

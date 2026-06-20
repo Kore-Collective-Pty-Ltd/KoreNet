@@ -1,0 +1,25 @@
+{
+  "generatedAtUtc": "2026-06-18T17:15:08Z",
+  "sourceManifest": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\submission-manifest.json",
+  "correlationId": "SCRIBE-EMP-CONTRACTS-88c18b9e-7ff2-4a8b-9334-b7e94b62733d",
+  "counts": {
+    "sa_labour": 161,
+    "sa_tac": 161,
+    "global_intl": 88,
+    "global_total": 249
+  },
+  "tacStatutoryTotals": {
+    "PAYE": "74649103.96",
+    "UIF_EE": "28516.32",
+    "UIF_ER": "28516.32",
+    "SDL": "1492982.06"
+  },
+  "emp201Prn": "PRN-202606-B7E94B62733D",
+  "packs": {
+    "saLabourZa": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\sa-labour-za-2026-06-18.zip",
+    "saTaxTac": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\sa-tax-tac-2026-06-18.zip",
+    "globalIntl": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\global-intl-2026-06-18.zip",
+    "tacStatutorySummaryJson": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\tac-statutory-summary-2026-06.json",
+    "tacStatutorySummaryPdf": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\employment-contracts\\sa-labour-submission\\tac-emp201-statutory-summary-2026-06.pdf"
+  }
+}

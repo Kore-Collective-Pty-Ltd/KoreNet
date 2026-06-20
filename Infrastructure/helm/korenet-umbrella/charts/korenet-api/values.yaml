@@ -1,6 +1,6 @@
 replicaCount: 2
 zeroTrust:
-  enabled: false
+  enabled: true
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
@@ -205,11 +205,33 @@ env:
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   - name: UnifiedApi__FastApiUpstreamEnabled
-    value: 'true'
+    value: 'false'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
     value: sovereign-fleet-readiness
+  - name: SOVEREIGN_STACK_MODE
+    value: ETERNAL_GODMODE
+  - name: OMEGA777_ENABLED
+    value: 'true'
+  - name: OMEGA_ULTRA_ENABLED
+    value: 'true'
+  - name: SUPREME_SATOSHI_ENABLED
+    value: 'true'
+  - name: ETERNAL_LIFE_ENABLED
+    value: 'true'
+  - name: PNR_PREFLIGHT_URL
+    value: https://pnr.korenet.cloud
+  - name: LIFE_BRIDGE_INTEGRATION_MODE
+    value: live
+  - name: LIFE_BRIDGE_URL
+    value: https://api.korenet.cloud/api/v1/LifeBridge
+  - name: SOVEREIGN_STACK_LIVE_PROBES
+    value: 'true'
+  - name: KORENET_GODMODE_TOGGLE
+    value: 'ON'
+  - name: KORENET_SOVEREIGN_AUTHORITY
+    value: ASSERTED
   - name: SENTINEL_BEARER
     valueFrom:
       secretKeyRef:
@@ -319,15 +341,15 @@ env:
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: AZURE_SERVICEBUS_FQDN
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-bond-servicebus.servicebus.windows.net
+    value: korenet-servicebus.servicebus.windows.net
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
@@ -525,9 +547,9 @@ env:
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
   - name: VISIBILITY_API_ENDPOINT
-    value: http://127.0.0.1:8080/visibility-metrics
+    value: https://api.korenet.cloud/visibility-metrics
   - name: COMPLIANCE_API_ENDPOINT
-    value: http://127.0.0.1:8080/api/v1/compliance
+    value: https://api.korenet.cloud/api/v1/compliance
   - name: FNB_ISO20022_LIVE
     value: 'true'
   - name: FnbApi__Iso20022Live
@@ -558,6 +580,20 @@ env:
     value: /payments/history
   - name: FNB_API_BASE
     value: https://api.fnb.co.za
+  - name: PAYSHAP_BANKSERVAFRICA_URL
+    value: https://payshap.bankservafrica.com/api
+  - name: PayShap__BankservAfricaUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: PAYSHAP_API_BASE_URL
+    value: https://payshap.bankservafrica.com/api
+  - name: PayShap__ApiBaseUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: BankConnector__BaseUrl
+    value: https://payshap.bankservafrica.com/api
+  - name: PASA_SYNTHETIC_ENABLED
+    value: 'false'
+  - name: Pasa__SyntheticEnabled
+    value: 'false'
   - name: FnbApi__Iso20022Scope
     value: cross_border_payment iso20022
   - name: FnbApi__Iso20022InitiatePath
@@ -662,6 +698,8 @@ env:
     value: http://koreexchange.korenet.svc:80
   - name: GBCC_ENDPOINT
     value: http://gbcc.korenet.svc:80
+  - name: GBCCOPSDASHBOARD_ENDPOINT
+    value: http://gbcc.korenet.svc.cluster.local:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
     value: http://quantum-handshake.korenet.svc:80
   - name: GLOBALPASSPORT_ENDPOINT
@@ -708,6 +746,43 @@ standardBankCredentials:
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+citibankBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-citibank-credentials
+  optional: true
+  clientIdKey: CITIBANK-CLIENT-ID
+  clientSecretKey: CITIBANK-CLIENT-SECRET
+  apiKeyKey: CITIBANK-API-KEY
+  fallbackApiKeyKey: CITI-FEDWIRE-API-KEY
+  baseUrlKey: CITIBANK-API-BASE-URL
+  authUrlKey: CITIBANK-AUTH-URL
+  operatorApprovalKey: CITIBANK-OPERATOR-APPROVAL-SECRET
+  fallbackSecretName: korenet-secrets
+  fallbackClientIdKey: CITIBANK_CLIENT_ID
+  fallbackClientSecretKey: CITIBANK_CLIENT_SECRET
+  fallbackApiKeyEnvKey: CITIBANK_API_KEY
+  fallbackBaseUrlKey: CITIBANK_API_BASE_URL
+  fallbackAuthUrlKey: CITIBANK_AUTH_URL
+  fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
+payshapBankCredentials:
+  enabled: true
+  useKeyVaultCsi: true
+  keyVaultName: koreconfigsa
+  tenantId: ''
+  secretName: korenet-api-payshap-credentials
+  optional: true
+  apiKeyKey: PAYSHAP-API-KEY
+  apiSecretKey: PAYSHAP-API-SECRET
+  bankBicKey: PAYSHAP-BANK-BIC
+  baseUrlKey: PAYSHAP-API-BASE-URL
+  fallbackSecretName: korenet-secrets
+  fallbackApiKeyKey: PAYSHAP_API_KEY
+  fallbackApiSecretKey: PAYSHAP_API_SECRET
+  fallbackBankBicKey: PAYSHAP_BANK_BIC
+  fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true
   mountPath: /config/edge-routing
