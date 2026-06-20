@@ -190,6 +190,56 @@ def sovereign_monitor() -> JSONResponse:
     return _signed(result, status_code=200 if result.get("success") else 503)
 
 
+@life_bridge_router.post("/transfer/koresafe-vale/preflight", dependencies=_auth_deps())
+def koresafe_vale_preflight(body: Dict[str, Any]) -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import preflight
+
+    cid = str(body.get("correlationId") or "")
+    result = preflight(correlation_id=cid or f"LIFE-PF-{utc_now()}")
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.post("/transfer/koresafe-vale", dependencies=_auth_deps())
+def koresafe_vale_transfer(body: Dict[str, Any]) -> JSONResponse:
+    from decimal import Decimal
+
+    from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import (
+        execute_koresafe_vale_transfer,
+    )
+
+    try:
+        target_eth = Decimal(str(body.get("targetEth") or body.get("ethAmount")))
+    except Exception as exc:
+        return _error_response(
+            BridgeError(
+                BridgeErrorCode.INVALID_REQUEST,
+                f"Invalid targetEth: {body.get('targetEth')!r}",
+            )
+        )
+    from_address = str(body.get("fromAddress") or "").strip()
+    if not from_address:
+        return _error_response(
+            BridgeError(
+                BridgeErrorCode.INVALID_REQUEST,
+                "fromAddress is required (KoreChain source lock address).",
+            )
+        )
+    dry_run = body.get("dryRun", True)
+    if isinstance(dry_run, str):
+        dry_run = dry_run.strip().lower() not in ("0", "false", "no")
+    result = execute_koresafe_vale_transfer(
+        target_eth=target_eth,
+        from_address=from_address,
+        wallet_name=body.get("walletName"),
+        asset_symbol=str(body.get("asset") or "KUSDV2").upper(),
+        correlation_id=body.get("correlationId"),
+        source_vault_id=str(body.get("sourceVaultId") or ""),
+        dry_run=bool(dry_run),
+    )
+    status = 200 if result.get("success") else 503
+    return _signed(result, status_code=status)
+
+
 @life_bridge_router.get("/health")
 def health() -> JSONResponse:
     orch = get_orchestrator()
