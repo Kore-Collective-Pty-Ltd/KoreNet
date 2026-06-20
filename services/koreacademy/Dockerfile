@@ -6,16 +6,13 @@ LABEL org.opencontainers.image.title="KoreAcademy" \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY koreacademy/requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY koreacademy/ .
+COPY shared/ /shared/
 
-# Non-root runtime user with a writable HOME. gunicorn's control socket lives
-# under $HOME/.gunicorn; with readOnlyRootFilesystem the deployment mounts a
-# writable emptyDir over /home/appuser so the socket can be created (otherwise
-# the worker returns empty replies and nginx serves 503).
 RUN useradd -m -u 1000 appuser
 USER appuser
 

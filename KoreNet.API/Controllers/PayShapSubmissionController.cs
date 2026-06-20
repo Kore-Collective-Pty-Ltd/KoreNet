@@ -150,6 +150,11 @@ namespace KoreNet.API.Controllers
             {
                 return null;
             }
+            var normalizedRail = (rail ?? string.Empty).Trim().ToUpperInvariant();
+            if (normalizedRail is "SAMOS_RTGS" or "RTGS" or "PASA" or "PASA_EFT" or "PASA_EFT_SAMEDAY" or "RTC")
+            {
+                return null;
+            }
             var syntheticEnabled = IsSyntheticEnabledInProduction();
             var backendConfigured = HasRailBackendConfiguration();
             if (!backendConfigured || syntheticEnabled)
@@ -175,7 +180,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/payments/initiate")]
                 public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request, CancellationToken ct = default)
         {
-            var gate = ProductionFailGate("api/v1/payments/initiate");
+            var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
+            var gate = ProductionFailGate("api/v1/payments/initiate", resolvedRail);
             if (gate is not null)
             {
                 return gate;
@@ -186,7 +192,6 @@ namespace KoreNet.API.Controllers
                     "[PaymentInitiate] KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency} Rail={Rail}",
                     request.KoreId, request.Uetr, request.Amount, request.Currency, request.Rail);
 
-                var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
                 var timestamp = DateTime.UtcNow;
 
                 if (resolvedRail is "PAYSHAP" or "PS" && request.Amount <= 50000m)

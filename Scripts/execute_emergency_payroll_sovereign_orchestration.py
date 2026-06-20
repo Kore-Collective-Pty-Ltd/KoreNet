@@ -26,10 +26,10 @@ Usage:
   # Readiness only (no quorum, fail-closed probe — safe partial run):
   python Scripts/execute_emergency_payroll_sovereign_orchestration.py --readiness-only
 
-  # Parallel tier 30 (default; override with env or CLI):
-  set PAYROLL_PARALLEL_TIER=PARALLEL_30
-  set PAYROLL_PARALLEL_CONCURRENCY=30
-  python Scripts/execute_emergency_payroll_sovereign_orchestration.py --readiness-only --parallel-tier PARALLEL_30
+  # Parallel tier 250 (default whole-run; override with env or CLI):
+  set PAYROLL_PARALLEL_TIER=PARALLEL_250
+  set PAYROLL_PARALLEL_CONCURRENCY=250
+  python Scripts/execute_emergency_payroll_sovereign_orchestration.py --readiness-only --parallel-tier PARALLEL_250
 
   # Full dispatch requires CEO/CFO approvals; do not run production payroll without quorum.
 
@@ -158,14 +158,14 @@ def main() -> int:
         "--parallel-tier",
         default="",
         metavar="TIER",
-        help="Parallel dispatch tier (default PARALLEL_30). Env: PAYROLL_PARALLEL_TIER",
+        help="Parallel dispatch tier (default PARALLEL_250). Env: PAYROLL_PARALLEL_TIER",
     )
     parser.add_argument(
         "--parallel-concurrency",
         type=int,
         default=None,
         metavar="N",
-        help="Documented concurrency for tier (30 for PARALLEL_30). Engine uses tier map; env PAYROLL_PARALLEL_CONCURRENCY",
+        help="Documented concurrency for tier (250 for PARALLEL_250). Engine uses tier map; env PAYROLL_PARALLEL_CONCURRENCY",
     )
     args = parser.parse_args()
 
@@ -187,8 +187,8 @@ def main() -> int:
     os.environ.setdefault("KIP_SKIP_LIVE_HANDSHAKE", "1")
     os.environ.setdefault("STANDBANK_VAULT_STATE", "PENDING_BANK_PROVISION")
     os.environ.setdefault("PAYROLL_OPERATOR_HANDOVER_REQUIRED", "0")
-    os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_30")
-    os.environ.setdefault("PAYROLL_PARALLEL_CONCURRENCY", "30")
+    os.environ.setdefault("PAYROLL_PARALLEL_TIER", "PARALLEL_250")
+    os.environ.setdefault("PAYROLL_PARALLEL_CONCURRENCY", "250")
     if args.parallel_tier:
         os.environ["PAYROLL_PARALLEL_TIER"] = args.parallel_tier.strip().upper()
     if args.parallel_concurrency is not None:
