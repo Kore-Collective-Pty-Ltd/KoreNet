@@ -198,7 +198,19 @@ public sealed class ProductionOperationalGuard : IProductionOperationalGuard
             }
         }
 
-        return _configuration[$"Modules:{normalized}:Endpoint"];
+        var fromConfig = _configuration[$"Modules:{normalized}:Endpoint"];
+        if (!string.IsNullOrWhiteSpace(fromConfig))
+        {
+            return fromConfig;
+        }
+
+        // GBCC Ops dashboard health probes the GBCC control-plane module (same backend as GBCC_ENDPOINT).
+        if (string.Equals(normalized, "GBCCOpsDashboard", StringComparison.Ordinal))
+        {
+            return ResolveEnv("GBCC_ENDPOINT", "GlobalBankLedgerSync:GbccEndpoint", "GlobalRestrictionRevocation:GbccEndpoint");
+        }
+
+        return null;
     }
 
     private string? ResolveEnv(params string[] keys)
