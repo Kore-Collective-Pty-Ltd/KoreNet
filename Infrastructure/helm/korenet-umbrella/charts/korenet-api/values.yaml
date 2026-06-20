@@ -684,6 +684,8 @@ env:
     value: http://koreexchange.korenet.svc:80
   - name: GBCC_ENDPOINT
     value: http://gbcc.korenet.svc:80
+  - name: GBCCOPSDASHBOARD_ENDPOINT
+    value: http://gbcc.korenet.svc:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
     value: http://quantum-handshake.korenet.svc:80
   - name: GLOBALPASSPORT_ENDPOINT
