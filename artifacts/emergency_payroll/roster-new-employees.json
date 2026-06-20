@@ -1,8 +1,8 @@
 {
   "meta": {
     "source": "new_employee_import",
-    "generatedAtUtc": "2026-06-18T19:27:29Z",
-    "count": 18
+    "generatedAtUtc": "2026-06-20T01:04:26Z",
+    "count": 19
   },
   "employees": [
     {
@@ -91,7 +91,7 @@
     {
       "beneficiaryId": "EMP-409804",
       "name": "Sarah Puckett",
-      "amount": 35499.0,
+      "amount": 49899.0,
       "currency": "USD",
       "source": "crm"
     },
@@ -133,7 +133,7 @@
     {
       "beneficiaryId": "EMP-669744",
       "name": "W Bozeman",
-      "amount": 42800.0,
+      "amount": 43624.0,
       "currency": "EUR",
       "source": "crm"
     },
@@ -150,6 +150,20 @@
       "amount": 801500.0,
       "currency": "ZAR",
       "source": "crm"
+    },
+    {
+      "beneficiaryId": "EMP-753139",
+      "destinationAccountHolder": "Abigail C Bozeman",
+      "amount": 65500.0,
+      "currency": "USD",
+      "country": "US",
+      "department": "Operations",
+      "position": "Employee",
+      "email": "abigail@korenet.cloud",
+      "destinationAccountNumber": "7054564542",
+      "bic": "NFCUUS33XXX",
+      "rail": "Pacs008",
+      "source": "pending_secondary_config"
     }
   ],
   "all_employees": [
@@ -239,7 +253,7 @@
     {
       "beneficiaryId": "EMP-409804",
       "name": "Sarah Puckett",
-      "amount": 35499.0,
+      "amount": 49899.0,
       "currency": "USD",
       "source": "crm"
     },
@@ -281,7 +295,7 @@
     {
       "beneficiaryId": "EMP-669744",
       "name": "W Bozeman",
-      "amount": 42800.0,
+      "amount": 43624.0,
       "currency": "EUR",
       "source": "crm"
     },
@@ -298,6 +312,20 @@
       "amount": 801500.0,
       "currency": "ZAR",
       "source": "crm"
+    },
+    {
+      "beneficiaryId": "EMP-753139",
+      "destinationAccountHolder": "Abigail C Bozeman",
+      "amount": 65500.0,
+      "currency": "USD",
+      "country": "US",
+      "department": "Operations",
+      "position": "Employee",
+      "email": "abigail@korenet.cloud",
+      "destinationAccountNumber": "7054564542",
+      "bic": "NFCUUS33XXX",
+      "rail": "Pacs008",
+      "source": "pending_secondary_config"
     }
   ]
 }
