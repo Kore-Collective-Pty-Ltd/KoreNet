@@ -38,7 +38,17 @@ domains:
     fleetServices: [omega777, korebridge, koreoracle]
     internalPaths: [/api/v1/sovereign/stack/health, /api/bank-documentation/sovereign-stack/health]
   portals:
-    fleetServices: [one, cards, vaults, banking, superadmin, admin]
+    fleetServices: [one, cards, vaults, banking, superadmin, admin, ncd, crm, academy, suite, omniview]
+    inventoryRef: config/fleet/portal-ecosystem-registry.yaml
+    externalHosts:
+      - ncd.korenet.cloud
+      - crm.korenet.cloud
+      - academy.korenet.cloud
+      - suite.korenet.cloud
+      - omniview.korenet.cloud
+    internalPaths:
+      - /api/v1/portals/ecosystem/health
+      - /api/v1/portals/ecosystem/monitor
   banking:
     fleetServices: [banking, banks, payments]
     internalPaths: [/api/bank-documentation/health, /api/bankconnector/health]
@@ -124,6 +134,7 @@ orchestrationPhases:
 crossIntegrationTargets:
   - KoreChain
   - KoreBridge
+  - LifeBridge
   - KoreOracle
   - MasterVault
   - ULL

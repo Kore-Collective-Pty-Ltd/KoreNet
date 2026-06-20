@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-DE73F85E",
+  "bankSide": "sender",
+  "uetr": "6d0e9b34-0537-4a1d-9b01-eaecfa9f9db2",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-778718",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "PK62ALFH0136001010457602",
+  "beneficiaryAccountNumber": "PK62ALFH0136001010457602",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "51250.00",
+  "currency": "USD",
+  "beneficiaryName": "Muhammad Bilal",
+  "transactionRef": "EFT-EMP-778718-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:02Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-DE73F85E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4c462ac4b8a6bfadd91119c51283437c88dd647049c10fd0d8ddf357b1f89c30",
+    "lickVersion": "V6"
+  }
+}

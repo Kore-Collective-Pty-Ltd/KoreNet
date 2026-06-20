@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-CBD5ED6E",
+  "bankSide": "sender",
+  "uetr": "2ac38ff3-c85c-4224-801d-17dc13617ddc",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-451950",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62232481979",
+  "beneficiaryAccountNumber": "62232481979",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "823240.00",
+  "currency": "ZAR",
+  "beneficiaryName": "SYLVESTER C JEWELL",
+  "transactionRef": "EFT-EMP-451950-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:42Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-CBD5ED6E",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b8bf65d3a3c080ee65609ea0914c1ed7b0e4946d90e72699ea76d4254a63583b",
+    "lickVersion": "V6"
+  }
+}

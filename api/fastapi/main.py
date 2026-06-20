@@ -63,7 +63,6 @@ app = FastAPI(
 
 from router_bootstrap import register_routers
 
-register_routers(app)
 # Security
 security = HTTPBearer(auto_error=False)
 
@@ -280,11 +279,44 @@ def generate_token() -> str:
     return hashlib.sha256(f"{time.time()}:{uuid4()}".encode()).hexdigest()
 
 
+def _resolve_sentinel_bearer() -> str:
+    for env_name in ("SENTINEL_BEARER", "SENTINEL-BEARER"):
+        value = (os.environ.get(env_name) or "").strip()
+        if not value or value.startswith("${") or value.lower() == "placeholder":
+            continue
+        return value
+    return ""
+
+
 async def verify_token(
     request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ) -> dict:
-    """Verify JWT token or LICK HMAC signature."""
+    """Verify JWT token, SENTINEL_BEARER ops token, or LICK HMAC signature."""
+    expected_sentinel = _resolve_sentinel_bearer()
+    api_key = request.headers.get("X-API-Key", "")
+    bearer_token = credentials.credentials if credentials else ""
+    if expected_sentinel and (
+        (bearer_token and hmac.compare_digest(expected_sentinel, bearer_token.strip()))
+        or (api_key and hmac.compare_digest(expected_sentinel, api_key.strip()))
+    ):
+        return {
+            "user_id": "pnr-ops",
+            "username": "pnr-ops",
+            "role": "admin",
+            "permissions": [
+                "payments:write",
+                "payments:read",
+                "settlement:execute",
+                "settlement:read",
+                "user:manage",
+                "monitor:read",
+                "audit:read",
+                "sentinel.admin",
+            ],
+            "auth_method": "sentinel_bearer",
+        }
+
     lick_sig, lick_ts = _extract_lick_auth(request)
     if lick_sig and lick_ts:
         lick_key = _get_lick_key_bytes()
@@ -339,6 +371,15 @@ async def verify_token(
 
     return auth_tokens[token]
 
+
+try:
+    from rails_gateway_endpoints import register_rails_gateway
+
+    register_rails_gateway(app, verify_token)
+except Exception as exc:
+    logger.warning("Could not load rails gateway endpoints: %s", exc)
+
+register_routers(app)
 
 try:
     from korenet_infrastructure.api.project_office_router import router as project_office_router
