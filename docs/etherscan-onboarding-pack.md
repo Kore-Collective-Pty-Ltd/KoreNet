@@ -31,8 +31,8 @@ Submit via: https://etherscan.io/contactus#TokenInformation
 Fields to fill:
 - Contract Address: `0x…`
 - Token Name: KoreNet BTC
-- Website: https://korenet.io
-- Email: compliance@korenet.io
+- Website: https://korenet.cloud
+- Email: compliance@korenet.cloud
 - GitHub: https://github.com/KoreNet/contracts
 - Logo: attach PNG 32×32
 

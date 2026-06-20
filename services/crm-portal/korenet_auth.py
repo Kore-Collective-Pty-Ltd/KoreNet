@@ -99,8 +99,10 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "buddy@korenet.cloud",
     "buddyf@korenet.cloud",
     "brett@korenet.cloud",
+    "brett.riley@korenet.cloud",
     "francis@korenet.cloud",
     "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
     "lara@korenet.cloud",
     "benjii@korenet.cloud",
     "luke@korenet.cloud",
@@ -111,6 +113,24 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "zaheer@korenet.cloud",
     "thabiso@korenet.cloud",
 }
+FLEET_ALLOWED_M365_DOMAINS = frozenset({
+    "korenet.cloud",
+    "korecollective.co.za",
+    "korenet.vip",
+    "korechain.cloud",
+})
+FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "guy@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "brett@korenet.cloud",
+    "brett.riley@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
+})
 _CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -120,12 +140,48 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _crm_admin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("CRM_ADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
-        os.environ.get("CRM_ADMIN_EXTRA_EMAILS", "")
+    base = (
+        _DEFAULT_CRM_ADMIN_EMAILS
+        | FLEET_EXEC_SUPERADMIN_EMAILS
+        | _parse_email_set(os.environ.get("CRM_ADMIN_EXTRA_EMAILS", ""))
     )
+    for env_name in ("CRM_ADMIN_EMAILS", "AUTH_SUPERADMIN_EMAILS"):
+        configured = os.environ.get(env_name)
+        if configured is not None:
+            base |= _parse_email_set(configured)
+    return base
+
+
+def _allowed_m365_domains_from_env() -> frozenset[str]:
+    configured = os.environ.get("AUTH_ALLOWED_M365_DOMAINS", "").strip()
+    if configured:
+        domains = {d.strip().lower().lstrip("@") for d in configured.split(",") if d.strip()}
+        return FLEET_ALLOWED_M365_DOMAINS | frozenset(domains)
+    legacy = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "").strip().lower().lstrip("@")
+    if legacy:
+        return FLEET_ALLOWED_M365_DOMAINS | frozenset({legacy})
+    return FLEET_ALLOWED_M365_DOMAINS
+
+
+def _email_domain(email: str) -> str:
+    em = (email or "").lower().strip()
+    if "@" not in em:
+        return ""
+    return em.rsplit("@", 1)[-1]
+
+
+def _is_allowed_m365_email(email: str) -> bool:
+    domain = _email_domain(email)
+    return bool(domain) and domain in _allowed_m365_domains_from_env()
+
+
+def _is_crm_admin(email: str) -> bool:
+    em = (email or "").lower().strip()
+    if not em:
+        return False
+    if _is_allowed_m365_email(em):
+        return True
+    return em in _crm_admin_emails_from_env()
 
 
 def _env_first(*names: str) -> str:
@@ -475,9 +531,21 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
+    allowed_m365_domains = _allowed_m365_domains_from_env()
     required_domain = (
         "" if allow_all_m365_users else os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
     )
+
+    def _m365_login_allowed(email: str) -> bool:
+        if os.environ.get("AUTH_ALLOWED_M365_DOMAINS", "").strip():
+            return _is_allowed_m365_email(email)
+        if allow_all_m365_users:
+            return True
+        if required_domain:
+            return (email or "").lower().endswith(f"@{required_domain.lower()}")
+        return _is_allowed_m365_email(email)
+
+    allowed_domains_label = ", ".join(f"@{d}" for d in sorted(allowed_m365_domains))
     crm_admin_emails = _crm_admin_emails_from_env()
     # AUTH_SESSION_SECRET (with KORENET_SIGNING_KEY / KORENET_JWT_SECRET
     # as last-resort aliases) MUST be shared across all replicas of this
@@ -548,8 +616,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _grant_crm_admin_roles(email: str, roles: list) -> list:
-        em = email.lower()
-        if em in crm_admin_emails or em.endswith("@korenet.cloud"):
+        if _is_crm_admin(email):
             return sorted(set(roles) | set(_CRM_ADMIN_ROLES))
         return roles
 
@@ -660,12 +727,12 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         upn = id_token_claims.get("preferred_username", "")
 
         # Domain restriction check
-        if required_domain and not upn.lower().endswith(f"@{required_domain.lower()}"):
+        if not _m365_login_allowed(upn):
             log.warning("Login rejected: domain restriction — %s", upn)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error=f"Access restricted to @{required_domain} accounts",
+                    error=f"Access restricted to {allowed_domains_label} accounts",
                 )
             )
 
@@ -694,14 +761,12 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             claims = _validate_aad_jwt(token, tenant_id, client_id)
             if claims:
                 upn = claims.get("preferred_username", "")
-                if required_domain and not upn.lower().endswith(
-                    f"@{required_domain.lower()}"
-                ):
+                if not _m365_login_allowed(upn):
                     return (
                         jsonify(
                             {
                                 "ok": False,
-                                "error": f"Access restricted to @{required_domain}",
+                                "error": f"Access restricted to {allowed_domains_label}",
                             }
                         ),
                         403,
@@ -763,6 +828,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 "jwt_configured": bool(jwt_secret),
                 "service_key_configured": bool(service_key),
                 "allow_all_m365_users": allow_all_m365_users,
+                "allowed_m365_domains": sorted(allowed_m365_domains),
                 "required_domain": required_domain or None,
                 "tenant_id": tenant_id or None,
             }
@@ -824,9 +890,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 claims = _validate_aad_jwt(token, tenant_id, client_id)
                 if claims:
                     upn = claims.get("preferred_username", "")
-                    if required_domain and not upn.lower().endswith(
-                        f"@{required_domain.lower()}"
-                    ):
+                    if not _m365_login_allowed(upn):
                         return (
                             jsonify(
                                 {"error": "forbidden", "detail": "Domain restriction"}
