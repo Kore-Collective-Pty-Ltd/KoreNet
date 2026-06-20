@@ -27,6 +27,8 @@ spec:
               value: "10000"
             - name: HOT_WALLET_ADDRESS
               value: "0x983c50c743772F177C11c60dAD16832314FE9EBe"
+            - name: ETHEREUM_TREASURY_ADDRESS
+              value: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
             - name: SOURCE_BRIDGE
               value: "MASTER-WALLET-PROD-20250923"
             - name: FROM_VAULT_ID
@@ -53,6 +55,10 @@ spec:
                   name: korenet-secrets
                   key: INFURA_API_KEY
                   optional: true
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
             - name: KORENET_HOT_WALLET_KEY
               valueFrom:
                 secretKeyRef:
@@ -66,8 +72,9 @@ spec:
             - name: ETHEREUM_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
-                  name: hot-wallet-transfer-runtime
+                  name: korenet-secrets
                   key: ETHEREUM_PRIVATE_KEY
+                  optional: true
           volumeMounts:
             - name: bundle
               mountPath: /bundle
