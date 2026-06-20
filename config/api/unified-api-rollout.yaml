@@ -84,7 +84,14 @@ waves:
       - prefix: /api/v1/BankBridge
       - prefix: /api/v1/settlements
 
-  - id: wave-3-full-unification
+  - id: wave-3-citidirect-uetr
+    status: deployed
+    armed: true
+    notes: Citidirect UETR registry (local FastAPI implementation)
+    fastapiPrimary:
+      - prefix: /api/v1/citidirect/uetr
+
+  - id: wave-4-full-unification
     status: deployed
     armed: true
     notes: >
