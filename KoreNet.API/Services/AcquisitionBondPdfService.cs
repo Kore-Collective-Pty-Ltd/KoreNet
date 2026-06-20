@@ -155,7 +155,7 @@ namespace KoreNet.API.Services
             {
                 row.RelativeItem().Column(column =>
                 {
-                    column.Item().Text("KORECHAIN.IO + KORECONEX").FontSize(16).Bold();
+                    column.Item().Text("korechain.cloud + KORECONEX").FontSize(16).Bold();
                     column.Item().Text("JOINT ACQUISITION SURETY BOND").FontSize(14).Bold();
                     column.Item().Text("Powered by KoreNet Enterprise Platform").FontSize(9).Italic();
                 });

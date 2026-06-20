@@ -100,8 +100,8 @@ async def provision_global(request: Request, body: Dict[str, Any] = Body(default
             "entityProvision": {
                 "success": True,
                 "entityId": entity_id,
-                "primaryDomain": f"{entity_slug}-sovereign-corridor.kore.cloud",
-                "adminDomain": f"admin.{entity_slug}-sovereign-corridor.kore.cloud",
+                "primaryDomain": f"{entity_slug}-sovereign-corridor.korenet.cloud",
+                "adminDomain": f"admin.{entity_slug}-sovereign-corridor.korenet.cloud",
                 "message": "Entity provisioned successfully",
             }
         },

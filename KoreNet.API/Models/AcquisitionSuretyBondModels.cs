@@ -6,10 +6,10 @@ namespace KoreNet.API.Models
     public class AcquisitionSuretyBondRequest
     {
         public string BeneficiaryName { get; set; } = "KoreNet Acquisition Entity";
-        public string CounterpartyName { get; set; } = "KoreChain.io + KoreConex Joint Venture";
+        public string CounterpartyName { get; set; } = "korechain.cloud + KoreConex Joint Venture";
         public decimal BondAmount { get; set; } = 225000000m; // $225M
         public string Currency { get; set; } = "USD";
-        public string Purpose { get; set; } = "Joint acquisition of KoreChain.io and KoreConex platforms with callable terms and Lloyd's insurance";
+        public string Purpose { get; set; } = "Joint acquisition of korechain.cloud and KoreConex platforms with callable terms and Lloyd's insurance";
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public int MultiSignatureThreshold { get; set; } = 2;
         public int CallableWindowDays { get; set; } = 90;
