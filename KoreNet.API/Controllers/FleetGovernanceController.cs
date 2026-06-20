@@ -46,6 +46,32 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _logger = logger;
         }
+        /// <summary>
+        /// Fleet communication plane health (Teams bot, API, EventBus, registry count).
+        /// Lives on this controller so activation does not require Sentinel sovereign orchestrator secrets.
+        /// </summary>
+        [HttpGet("/api/v1/fleet/health")]
+        public async Task<IActionResult> GetFleetCommunicationHealth(CancellationToken ct = default)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var report = await _fleetHealth.CheckAsync(correlationId, ct);
+
+            var payload = new
+            {
+                success = !report.FailClosed,
+                correlationId = report.CorrelationId,
+                overallStatus = report.OverallStatus,
+                failClosed = report.FailClosed,
+                probes = report.Probes,
+                timestamp = report.Timestamp
+            };
+
+            if (report.FailClosed)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, payload);
+
+            return Ok(payload);
+        }
+
         [HttpGet("agents")]
         public IActionResult QueryFleetForGovernance(
             [FromQuery] string? status = "active",
@@ -218,7 +244,7 @@ namespace KoreNet.API.Controllers
                 failClosed,
                 auditTopic = "quest-decision-log",
                 auditSubscription = "audit-consumer",
-                serviceBusNamespace = "korenet-bond-servicebus",
+                serviceBusNamespace = "korenet-servicebus",
                 health = healthReport,
                 agentSummary = agents,
                 timestamp = DateTime.UtcNow
