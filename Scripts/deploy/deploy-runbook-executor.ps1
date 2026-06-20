@@ -1,0 +1,43 @@
+# Build mcp/runbook-executor from a minimal staged context and roll out on AKS.
+param(
+    [string]$Tag = "",
+    [string]$Registry = "korenetsacr",
+    [string]$Namespace = "korenet-copilot",
+    [string]$Deployment = "mcp-runbook-executor",
+    [switch]$SkipBuild,
+    [switch]$SkipRollout
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+Set-Location $RepoRoot
+
+if (-not $Tag) {
+    $Tag = "payroll-parallel-250-$((git rev-parse --short HEAD))"
+}
+
+$Image = "${Registry}.azurecr.io/mcp/runbook-executor:${Tag}"
+$StageRoot = & (Join-Path $PSScriptRoot "stage-runbook-executor-context.ps1")
+
+if (-not $SkipBuild) {
+    Write-Host "Staging context: $StageRoot"
+    Write-Host "ACR build -> $Image"
+    az acr build `
+        --registry $Registry `
+        --image "mcp/runbook-executor:$Tag" `
+        --file Tools/runbook-executor/Dockerfile `
+        $StageRoot
+    if ($LASTEXITCODE -ne 0) {
+        throw "ACR build failed for $Image"
+    }
+}
+
+if (-not $SkipRollout) {
+    Write-Host "Rolling $Namespace/$Deployment to $Image"
+    kubectl set image "deployment/$Deployment" `
+        "mcp-runbook-executor=$Image" `
+        -n $Namespace
+    kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=300s
+}
+
+Write-Host "Done: $Image"

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-82BD9896",
+  "bankSide": "sender",
+  "uetr": "73b5e742-c56f-4a92-9c7c-1bfb3c5e11b0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-583352",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63071120538",
+  "beneficiaryAccountNumber": "63071120538",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "802100.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mbulelo Mfuku",
+  "transactionRef": "EFT-EMP-583352-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-82BD9896",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "06dcb5de7dd9d03bac22122cb732daa48187be99c1b77c2f685e1164c26b2892",
+    "lickVersion": "V6"
+  }
+}

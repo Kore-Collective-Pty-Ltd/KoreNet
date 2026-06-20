@@ -5,8 +5,11 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using KoreNet.API.Security;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Sentinel.LedgerFinality.Enums;
 
@@ -42,6 +45,12 @@ namespace KoreNet.API.Controllers
 
         private static string NormalizeBankingEmail(string? email) =>
             Uri.UnescapeDataString(email ?? string.Empty).Trim().ToLowerInvariant();
+
+        private BankingPortalScope ResolveBankingPortalScope(string normalizedEmail)
+        {
+            var environment = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+            return BankingPortalScope.Resolve(normalizedEmail, _configuration, environment);
+        }
 
         private async Task<IActionResult?> RequireBankingAuthAsync(CancellationToken ct = default)
         {
@@ -113,6 +122,44 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        // ??? Scope ???????????????????????????????????????????????????????????????
+
+        [HttpGet("banking/scope")]
+        [HttpGet("api/banking/scope")]
+        [HttpGet("api/v1/banking/scope")]
+        [AllowAnonymous]
+        public Task<IActionResult> BankingScopeQuery([FromQuery] string? email, CancellationToken ct = default) =>
+            BankingScopeByEmail(email ?? string.Empty, ct);
+
+        [HttpGet("banking/scope/{email}")]
+        [HttpGet("api/banking/scope/{email}")]
+        [HttpGet("api/v1/banking/scope/{email}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> BankingScopeByEmail(string email, CancellationToken ct = default)
+        {
+            var denied = await RequireBankingAuthAsync(ct);
+            if (denied != null) return denied;
+
+            var correlationId = BankingCorrelationId;
+            var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+
+            return Ok(new
+            {
+                status = scope.Kind == BankingPortalScopeKind.Denied ? "denied" : "success",
+                correlationId,
+                email = normalizedEmail,
+                scope = scope.Kind.ToString(),
+                regulator = scope.Regulator,
+                bankCodes = scope.BankCodes,
+                bankNamePatterns = scope.BankNamePatterns,
+                jurisdictions = scope.Jurisdictions,
+                hasFullAccess = scope.HasFullAccess,
+                hasScopedAccess = scope.HasScopedAccess,
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         // ??? Accounts ?????????????????????????????????????????????????????????
 
         [HttpGet("banking/accounts")]
@@ -133,21 +180,35 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (accountsWhere, accountsParams) = BankingPortalScopeSql.LinkedAccountsFilter(scope);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT id, vault_id, kore_id, role, account_name, bank_name,
                            swift_code, account_number, currency, jurisdiction,
                            available_balance AS balance, pending_balance,
                            is_reconciled, linked_at AS last_activity_at, linked_by
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE {accountsWhere}
                     ORDER BY bank_name, currency
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
+                var rows = (await conn.QueryAsync(sql, accountsParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
@@ -155,6 +216,8 @@ namespace KoreNet.API.Controllers
                     source = "FabricDb",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     accounts = rows,
                     items = rows,
                     count = rows.Count,
@@ -199,28 +262,49 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (transactionsWhere, transactionsParams) = BankingPortalScopeSql.TransactionsFilter(scope);
             var take = Math.Clamp(limit, 1, 500);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT "Id" AS id, "Corridor" AS corridor,
                            ("AmountMinorUnits"::numeric / 100.0) AS amount,
                            "Currency" AS currency, "Uetr" AS reference,
+                           "SenderBankCode" AS sender_bank_code,
+                           "ReceiverBankCode" AS receiver_bank_code,
                            "CreatedAt" AS created_at, "CurrentState" AS status
                     FROM ledger_finality.transactions
+                    WHERE {transactionsWhere}
                     ORDER BY "CreatedAt" DESC
                     LIMIT @take
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 30)).AsList();
+                var queryParams = new DynamicParameters(transactionsParams);
+                queryParams.Add("take", take);
+                var rows = (await conn.QueryAsync(sql, queryParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     transactions = rows,
                     items = rows,
                     count = rows.Count,
@@ -252,29 +336,43 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (accountsWhere, accountsParams) = BankingPortalScopeSql.LinkedAccountsFilter(scope);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT *
                     FROM (
-                        SELECT id,
-                               role AS card_type,
-                               CASE WHEN is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
-                               currency,
-                               account_name AS holder_name,
-                               account_number AS masked_number,
-                               bank_name AS network,
-                               available_balance AS available_credit,
-                               pending_balance AS credit_limit,
-                               vault_id,
-                               linked_at,
+                        SELECT lba.id,
+                               lba.role AS card_type,
+                               CASE WHEN lba.is_reconciled THEN 'active' ELSE 'pending' END AS card_status,
+                               lba.currency,
+                               lba.account_name AS holder_name,
+                               lba.account_number AS masked_number,
+                               lba.bank_name AS network,
+                               lba.available_balance AS available_credit,
+                               lba.pending_balance AS credit_limit,
+                               lba.vault_id,
+                               lba.linked_at,
                                NULL::text AS expiry,
                                'linked_bank_accounts' AS source
-                        FROM linked_bank_accounts
-                        WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
-                          AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
+                        FROM linked_bank_accounts lba
+                        WHERE ({accountsWhere.Replace("linked_by", "lba.linked_by", StringComparison.Ordinal).Replace("kore_id", "lba.kore_id", StringComparison.Ordinal).Replace("swift_code", "lba.swift_code", StringComparison.Ordinal).Replace("bank_name", "lba.bank_name", StringComparison.Ordinal).Replace("jurisdiction", "lba.jurisdiction", StringComparison.Ordinal)})
+                          AND lba.role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
 
                         UNION ALL
 
@@ -303,10 +401,6 @@ namespace KoreNet.API.Controllers
                               lower(COALESCE(cr."CardholderEmail", '')) = @email
                               OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korenet.cloud', '@korecollective.co.za')
                               OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korecollective.co.za', '@korenet.cloud')
-                              OR (
-                                  lower(COALESCE(cr."CardholderName", '')) <> ''
-                                  AND lower(COALESCE(cr."CardholderName", '')) LIKE '%' || split_part(@email, '@', 1) || '%'
-                              )
                           )
                     ) cards
                     ORDER BY
@@ -316,13 +410,15 @@ namespace KoreNet.API.Controllers
                         linked_at DESC NULLS LAST
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
+                var rows = (await conn.QueryAsync(sql, accountsParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     cards = rows,
                     items = rows,
                     count = rows.Count,
@@ -349,26 +445,42 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (accountsWhere, accountsParams) = BankingPortalScopeSql.LinkedAccountsFilter(scope);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT DISTINCT bank_name, swift_code AS swift_bic, jurisdiction AS corridor, currency,
                            COUNT(*) AS account_count
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE {accountsWhere}
                     GROUP BY bank_name, swift_code, jurisdiction, currency
                     ORDER BY bank_name
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
+                var rows = (await conn.QueryAsync(sql, accountsParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     linkedBanks = rows,
                     items = rows,
                     count = rows.Count,
@@ -392,19 +504,33 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (accountsWhere, accountsParams) = BankingPortalScopeSql.LinkedAccountsFilter(scope);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT id, bank_name, account_name, account_number AS account_number_masked, currency,
                            available_balance AS balance, jurisdiction AS corridor, linked_at AS last_activity_at
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE {accountsWhere}
                     ORDER BY currency, bank_name
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
+                var rows = (await conn.QueryAsync(sql, accountsParams, commandTimeout: 30)).AsList();
                 var totals = rows
                     .GroupBy(r => (string)(r.currency ?? "UNK"))
                     .Select(g => new { currency = g.Key, totalBalance = g.Sum(x => (decimal?)(x.balance ?? 0m) ?? 0m) })
@@ -415,6 +541,8 @@ namespace KoreNet.API.Controllers
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     balances = rows,
                     items = rows,
                     totals,
@@ -442,29 +570,48 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            var scope = ResolveBankingPortalScope(normalizedEmail);
+            if (scope.Kind == BankingPortalScopeKind.Denied)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "banking_scope_denied",
+                    correlationId,
+                    email = normalizedEmail,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var (transactionsWhere, transactionsParams) = BankingPortalScopeSql.TransactionsFilter(scope);
             var take = Math.Clamp(limit, 1, 500);
 
             try
             {
                 await using var conn = OpenFabricConnection();
-                var sql = """
+                var sql = $"""
                     SELECT "Id" AS id, "Corridor" AS corridor,
                            ("AmountMinorUnits"::numeric / 100.0) AS amount,
                            "Currency" AS currency, "Uetr" AS reference,
                            "CreatedAt" AS created_at, "CurrentState" AS status,
                            'ledger_finality' AS statement_type
                     FROM ledger_finality.transactions
+                    WHERE {transactionsWhere}
                     ORDER BY "CreatedAt" DESC
                     LIMIT @take
                     """;
 
-                var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 30)).AsList();
+                var queryParams = new DynamicParameters(transactionsParams);
+                queryParams.Add("take", take);
+                var rows = (await conn.QueryAsync(sql, queryParams, commandTimeout: 30)).AsList();
 
                 return Ok(new
                 {
                     status = "success",
                     correlationId,
                     email = normalizedEmail,
+                    scope = scope.Kind.ToString(),
+                    regulator = scope.Regulator,
                     statements = rows,
                     items = rows,
                     count = rows.Count,

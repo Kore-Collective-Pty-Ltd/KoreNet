@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-10B7B03D",
+  "bankSide": "sender",
+  "uetr": "47aa06ad-b8cd-4154-8971-3d171e0c5493",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-725665",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "637764138",
+  "beneficiaryAccountNumber": "637764138",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49800.00",
+  "currency": "USD",
+  "beneficiaryName": "Adam Fowler",
+  "transactionRef": "EFT-EMP-725665-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-10B7B03D",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "59eaf493c25b2dc8515267ee51f7a647162d57a8cc2165c14a2fb7a2a6e8908a",
+    "lickVersion": "V6"
+  }
+}

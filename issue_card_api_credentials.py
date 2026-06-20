@@ -213,13 +213,13 @@ def create_api_credential(
         "endpoints": {
             "base_url": api_config["base_url"],
             "health_check": f"{api_config['base_url']}/health",
-            "webhook_url": f"https://api.korenet.global/webhooks/{network_key.lower()}/{api_key.lower()}",
+            "webhook_url": f"https://api.korenet.cloud/webhooks/{network_key.lower()}/{api_key.lower()}",
         },
         "webhooks": {
             "enabled": True,
             "signing_secret": generate_webhook_secret(32),
             "events": api_config["scopes"],
-            "callback_url": f"https://api.korenet.global/callbacks/{network_key.lower()}/{api_key.lower()}",
+            "callback_url": f"https://api.korenet.cloud/callbacks/{network_key.lower()}/{api_key.lower()}",
         },
         "rate_limits": {
             "requests_per_second": 100,

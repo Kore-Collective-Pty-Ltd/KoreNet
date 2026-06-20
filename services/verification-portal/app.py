@@ -37,6 +37,11 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from ledger_trace_source import (  # noqa: E402
+    LedgerEntriesNotFound,
+    LedgerSourceUnavailable,
+    build_ledger_trace,
+)
 from live_settlements import fetch_settlements_payload, settlements_index  # noqa: E402
 
 app = Flask(__name__)
@@ -2526,63 +2531,49 @@ def deep_root_trace():
 
 @app.route("/api/trace/ledger", methods=["POST"])
 def ledger_trace():
-    """Execute deep ledger trace analysis"""
+    """Execute deep ledger trace analysis against the REAL KoreLedger.
+
+    Wired to the canonical KoreLedger query API; never fabricates ledger
+    entries, amounts, block heights or transaction hashes. Fail-closed: 503 when
+    the ledger source is unavailable, 404 when the reference has no real entries.
+    """
     try:
-        data = request.json
+        data = request.json or {}
         reference = data.get("reference")
         levels = data.get("levels", ["L1", "L2"])
-
-        trace_result = {
-            "success": True,
-            "trace_type": "ledger",
-            "reference": reference,
-            "levels": levels,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "ledger_entries": [],
-        }
-
-        if "L1" in levels:
-            trace_result["ledger_entries"].append(
-                {
-                    "level": "L1",
-                    "ledger": "KoreGL Master Ledger",
-                    "entry_id": f"GL-{reference}-001",
-                    "debit_account": "1100-SETTLEMENTS-PENDING",
-                    "credit_account": "2100-CUSTOMER-PAYABLE",
-                    "amount": 2500.00,
-                    "currency": "BTC",
-                    "status": "POSTED",
-                }
+        if not reference:
+            return jsonify({"success": False, "error": "reference is required"}), 400
+        try:
+            return jsonify(build_ledger_trace(reference, levels))
+        except LedgerSourceUnavailable as exc:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "ledger",
+                        "reference": reference,
+                        "error": "ledger_source_unavailable",
+                        "detail": str(exc),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                503,
             )
-
-        if "L2" in levels:
-            trace_result["ledger_entries"].append(
-                {
-                    "level": "L2",
-                    "ledger": "Bank Nostro Ledger",
-                    "entry_id": f"NOSTRO-{reference}-001",
-                    "debit_account": "NOSTRO-CITIBANK-USD",
-                    "credit_account": "BENEFICIARY-ACCOUNT",
-                    "amount": 2500.00,
-                    "currency": "BTC",
-                    "status": "SETTLED",
-                }
+        except LedgerEntriesNotFound as exc:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "trace_type": "ledger",
+                        "reference": reference,
+                        "error": "not_found",
+                        "detail": str(exc),
+                        "ledger_entries": [],
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                ),
+                404,
             )
-
-        if "L3" in levels:
-            trace_result["ledger_entries"].append(
-                {
-                    "level": "L3",
-                    "ledger": "Blockchain Ledger",
-                    "entry_id": f"BLOCK-{reference}-001",
-                    "block_height": 850123,
-                    "transaction_hash": "0x" + "a" * 64,
-                    "confirmations": 6,
-                    "status": "CONFIRMED",
-                }
-            )
-
-        return jsonify(trace_result)
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
