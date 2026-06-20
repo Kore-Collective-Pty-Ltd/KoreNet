@@ -212,9 +212,23 @@ def try_onchain_fallback(amount: float, to_address: str) -> int:
     return 0 if receipt["status"] == 1 else 1
 
 
+def run_preflight_if_enabled(amount: float) -> None:
+    if os.getenv("SKIP_TREASURY_PREFLIGHT", "").lower() in ("1", "true", "yes"):
+        return
+    try:
+        from probe_hot_wallet_treasury_preflight import probe
+    except ImportError:
+        print("WARN: probe_hot_wallet_treasury_preflight not in bundle; skipping preflight")
+        return
+    code = probe(amount)
+    if code != 0:
+        print(f"WARN: treasury preflight exit {code} (transfer will still be attempted)")
+
+
 def main() -> int:
     amount = float(os.environ.get("USDT_AMOUNT", "10000"))
     to_address = os.environ["HOT_WALLET_ADDRESS"]
+    run_preflight_if_enabled(amount)
     source_bridge = os.environ.get("SOURCE_BRIDGE", "MASTER-WALLET-PROD-20250923")
     from_vault = os.environ.get("FROM_VAULT_ID", source_bridge)
     api_base = os.environ.get(
