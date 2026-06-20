@@ -3,7 +3,7 @@
 #   copy ..\config\portal\visibility_settlements.json visibility_settlements.json
 #   docker build -f Dockerfile.overlay -t korenetsaacr.azurecr.io/korenet-portal:TAG .
 
-FROM korenetsaacr.azurecr.io/korenet-portal:7.7.13-deal-detail-20260613
+FROM korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613
 
 USER root
 RUN pip install --no-cache-dir requests==2.31.0 \

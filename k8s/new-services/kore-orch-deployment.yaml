@@ -125,7 +125,7 @@ spec:
   tls:
   - hosts:
     - kore-orch.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: kore-orch.korenet.cloud
     http:

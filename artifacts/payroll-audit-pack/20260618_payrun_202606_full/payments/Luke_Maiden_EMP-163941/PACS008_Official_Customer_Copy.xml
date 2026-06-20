@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>EFT-EMP-163941-202606</MsgId>
+
+      <CreDtTm>2026-06-18T17:16:31</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>25120.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>EFT-EMP-163941-202606</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163941</EndToEndId>
+
+        <UETR>2336d070-ca04-4a5c-9944-7ea7adf41eed</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="EUR">25120.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>REVONL22</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Luke Maiden</Nm></Cdtr>
+
+      <CdtrAcct><Id><IBAN>NL38REVO8461355980</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

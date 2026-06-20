@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+
+  <FIToFICstmrCdtTrf>
+
+    <GrpHdr>
+
+      <MsgId>EFT-EMP-332930-202606</MsgId>
+
+      <CreDtTm>2026-06-18T17:17:17</CreDtTm>
+
+      <NbOfTxs>1</NbOfTxs>
+
+      <CtrlSum>52350.00</CtrlSum>
+
+    </GrpHdr>
+
+    <CdtTrfTxInf>
+
+      <PmtId>
+
+        <InstrId>EFT-EMP-332930-202606</InstrId>
+
+        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-332930</EndToEndId>
+
+        <UETR>2d54de2a-11bb-4583-a134-31c32e032a5c</UETR>
+
+      </PmtId>
+
+      <IntrBkSttlmAmt Ccy="EUR">52350.00</IntrBkSttlmAmt>
+
+      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>
+
+      <CdtrAgt><FinInstnId><BICFI>ABNANL2AXXX</BICFI></FinInstnId></CdtrAgt>
+
+      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>
+
+      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>
+      <Cdtr><Nm>Erica Swart</Nm></Cdtr>
+
+      <CdtrAcct><Id><IBAN>NL37ABNA0125412649</IBAN></Id></CdtrAcct>
+      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>
+
+    </CdtTrfTxInf>
+
+  </FIToFICstmrCdtTrf>
+
+</Document>

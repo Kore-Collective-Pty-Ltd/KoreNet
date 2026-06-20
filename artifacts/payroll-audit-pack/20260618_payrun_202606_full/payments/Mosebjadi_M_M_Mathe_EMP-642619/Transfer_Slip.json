@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-C48BAECA",
+  "bankSide": "sender",
+  "uetr": "ead694c3-f58b-44d4-bc01-cfbc8051d152",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-642619",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63107851586",
+  "beneficiaryAccountNumber": "63107851586",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801500.00",
+  "currency": "USD",
+  "beneficiaryName": "Mosebjadi M M Mathe",
+  "transactionRef": "EFT-EMP-642619-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:26Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-C48BAECA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "68aa128c757aeefad6aea1a56749db13e8af63b63fdbbc4d231b5913d8c9b38e",
+    "lickVersion": "V6"
+  }
+}

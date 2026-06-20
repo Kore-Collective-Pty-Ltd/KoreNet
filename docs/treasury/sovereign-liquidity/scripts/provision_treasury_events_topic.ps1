@@ -1,4 +1,4 @@
-# Provision treasury-events topic on korenet-bond-servicebus (Phase 9 platform wiring).
+# Provision treasury-events topic on korenet-servicebus (Phase 9 platform wiring).
 # Idempotent: creates topic only when missing. Does not echo secrets.
 #
 # Usage:
@@ -7,7 +7,7 @@
 
 param(
     [string]$ResourceGroup = "korenetprod",
-    [string]$Namespace = "korenet-bond-servicebus",
+    [string]$Namespace = "korenet-servicebus",
     [string]$TopicName = "treasury-events",
     [switch]$WhatIf
 )
