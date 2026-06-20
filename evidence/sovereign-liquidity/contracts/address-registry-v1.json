@@ -3,7 +3,7 @@
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:00Z",
+  "timestamp": "2026-06-18T10:34:17Z",
   "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
   "btcVault": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
   "ethVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
@@ -81,6 +81,6 @@
     "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
   },
   "openItems": [],
-  "lickSignatureHex": "ef6cdff3d63d2fe1224ff883ae784472fafbedc2fe0ab6ea100baa15f30d464c",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/contracts-address-registry-v1-2d9292a95e1a.json"
+  "lickSignatureHex": "5be54f1ae3928f9fa0b79756b2d7ab0ee304ea307d0c91d1123f00c91c6a291a",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/contracts-address-registry-v1-1bde9a43d257.json"
 }

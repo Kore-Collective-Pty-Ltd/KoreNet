@@ -33,7 +33,7 @@ This playbook covers the end-to-end onboarding process for **Kingdom** entities 
 ```mermaid
 graph TB
     subgraph External
-        A[nations.korenation.cloud] -->|Public Intake| B[Application Portal]
+        A[nations.korenet.cloud] -->|Public Intake| B[Application Portal]
         C[Applicant Kingdom] -->|Submit| A
     end
     subgraph KoreNation Control Plane
@@ -48,8 +48,8 @@ graph TB
         J --> K[Kingdom Tenant]
     end
     subgraph Kingdom Tenant
-        K --> L[kingdom.korenation.cloud]
-        K --> M[admin.kingdom.korenation.cloud]
+        K --> L[kingdom.korenet.cloud]
+        K --> M[admin.kingdom.korenet.cloud]
         K --> N[Ministerial RBAC]
         K --> O[Royal RBAC]
         K --> P[Dual Trust Roots]
@@ -105,7 +105,7 @@ graph LR
 ```mermaid
 sequenceDiagram
     participant Applicant
-    participant Portal as nations.korenation.cloud
+    participant Portal as nations.korenet.cloud
     participant VE as Verification Engine
     participant Admin as Admin Console
     participant GovReviewer as Government Reviewer
@@ -171,7 +171,7 @@ graph TD
 ## 6. External Intake
 
 ### Application Portal
-- **URL**: `https://nations.korenation.cloud/apply`
+- **URL**: `https://nations.korenet.cloud/apply`
 - **Entity Selection**: Kingdom
 - **Required Fields (in addition to Country fields)**:
   - Monarchy type (constitutional/absolute)

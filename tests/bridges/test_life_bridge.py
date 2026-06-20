@@ -114,6 +114,9 @@ class _InProcessChainExecutor:
 
 
 def _orch(monkeypatch, **executor_kwargs) -> LifeBridgeOrchestrator:
+    from korenet_infrastructure.bridges.life_bridge.state import reset_state_store
+
+    reset_state_store()
     monkeypatch.setenv("LIFE_BRIDGE_ORACLE_SIGNERS", ORACLE_SIGNERS_JSON)
     monkeypatch.setenv("PNR_PREFLIGHT_DISABLED", "true")
     monkeypatch.setenv("LIFE_BRIDGE_SIGNER_QUORUM", "2")
@@ -494,6 +497,9 @@ class _InProcessHtlc:
 
 
 def _htlc_orch(monkeypatch, htlc=None):
+    from korenet_infrastructure.bridges.life_bridge.state import reset_state_store
+
+    reset_state_store()
     monkeypatch.setenv("LIFE_BRIDGE_ORACLE_SIGNERS", ORACLE_SIGNERS_JSON)
     monkeypatch.setenv("PNR_PREFLIGHT_DISABLED", "true")
     monkeypatch.setenv("LIFE_BRIDGE_MIN_CONFIRMATIONS", "12")

@@ -2,7 +2,7 @@
   "status": "APPROVED",
   "notes": "Attested per signed role form in evidence/signatures/ (Commander)",
   "artifactRef": "exchange-envelope-v1.json",
-  "artifactHash": "9626f287cc7c303490dbde03cc02558a5bc44ad0cc0ab754e392c476cd1a5fb0",
+  "artifactHash": "e4e2b0bb4b9f9de280d24bb112be984edf8e3cdfccffb87f1af02861005c028c",
   "signerId": "bm2026",
   "checkpointId": "C7",
   "role": "Commander",
@@ -10,7 +10,7 @@
   "policyVersion": "1.0.0",
   "multisigTxRef": "MSIG-C7-bm2026",
   "phase": "phase-c",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
