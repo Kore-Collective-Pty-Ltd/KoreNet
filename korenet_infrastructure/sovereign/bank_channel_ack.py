@@ -24,7 +24,7 @@ from korenet_infrastructure.sovereign.emergency_payroll_config import (
 from korenet_infrastructure.sovereign.sovereign_stack_override import evaluate_sovereign_stack_override
 
 CORRIDOR_ACK_FILENAME = "corridor-bank-channel-ack.json"
-VALID_ACK_PREFIXES = ("ACK-", "ACCP", "ACSC", "ACSP", "MT199-ACK", "BANK-CHANNEL-ACK")
+VALID_ACK_PREFIXES = ("ACK-", "ACCP", "ACSC", "ACSP", "CNF-", "MT199-ACK", "BANK-CHANNEL-ACK")
 SYNTHETIC_ACK_PREFIXES = (
     "ACK-AUTO",
     "ACK-DRY",

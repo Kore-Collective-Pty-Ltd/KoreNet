@@ -17,8 +17,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Settlement"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-
 
 class EscrowSettlementRequest(BaseModel):
     operation: str = Field(..., description="Operation type")
@@ -65,19 +63,27 @@ def verify_lick_signature(
     timestamp: str,
     signature: str
 ) -> bool:
-    """Verify LICK HMAC-SHA256 signature"""
-    if not LICK_HMAC_KEY:
-        logger.warning("LICK_HMAC_KEY not configured, skipping signature verification")
-        return True
-    
+    """Verify LICK HMAC-SHA256 signature (fail-closed in production)."""
     try:
+        try:
+            from .lick_env import lick_key_string
+        except ImportError:
+            from lick_env import lick_key_string
+
+        lick_key = lick_key_string()
+        if not lick_key:
+            if os.environ.get("KORENET_DEV_VOLATILE"):
+                logger.warning("LICK key not configured; skipping verification (dev volatile)")
+                return True
+            raise RuntimeError("LICK HMAC key is required but not configured")
+
         canonical = f"{body}{timestamp}"
         expected_signature = hmac.new(
-            LICK_HMAC_KEY.encode("utf-8"),
+            lick_key.encode("utf-8"),
             canonical.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-        
+
         return hmac.compare_digest(signature, expected_signature)
     except Exception as e:
         logger.error(f"Signature verification failed: {e}")
