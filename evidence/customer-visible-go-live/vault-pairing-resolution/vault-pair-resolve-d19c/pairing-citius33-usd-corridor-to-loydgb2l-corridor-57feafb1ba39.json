@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "57feafb1ba39b6527921ad84226776b0ed38a59270e3de40544719d733bc253c",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: LOYDGB2L_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-LOYDGB2L",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:49Z",
+    "to_vault_id": "LOYDGB2L_CORRIDOR"
+  },
+  "lick_signature_hex": "32ff979b2c36be31ed061b2c4aaa731e2165ee1bb7954f28666346951c826cb6"
+}

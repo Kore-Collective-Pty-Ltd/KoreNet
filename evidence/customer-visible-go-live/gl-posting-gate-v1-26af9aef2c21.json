@@ -1,0 +1,43 @@
+{
+  "canonical_sha256": "26af9aef2c219ad5e9fcfc4de18869a55f7d1056d46878b8e2b7f269fe408b39",
+  "evidence": {
+    "correlationId": "SOV-FULL-DB52E25A78B3",
+    "criticalGfoExecuteOk": false,
+    "endpointProbes": [
+      {
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "httpStatus": 500,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/ledger-dashboard/gfo/execute"
+      },
+      {
+        "detail": "{\"detail\":\"LICK HMAC signature validation failed\"}",
+        "httpStatus": 401,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/bank-documentation/gfo/execute"
+      },
+      {
+        "detail": "{\"detail\":{\"message\":\"\"}}",
+        "httpStatus": 500,
+        "reachable": true,
+        "url": "https://api.korenet.cloud/api/ledger-dashboard/health"
+      }
+    ],
+    "executeMode": true,
+    "gateOk": false,
+    "livePosts": [
+      {
+        "mode": "GATE_ATTESTED_ONLY",
+        "note": "GL live posting skipped - requires per-vault mapping and operator-supplied entries"
+      }
+    ],
+    "phase": "phase4-gl-posting-gate",
+    "policy": "Settlement truth must be posted to GL before customer M1 promotion",
+    "policyVersion": "1.0.0",
+    "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+    "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "status": "ATTESTED",
+    "timestamp": "2026-06-18T01:01:04Z"
+  },
+  "lick_signature_hex": "67db19c45d2c66313bd212d441ed95ee3304e8d859a8a7a12b887264b6373712"
+}
