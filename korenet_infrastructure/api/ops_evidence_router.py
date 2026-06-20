@@ -1,4 +1,4 @@
-"""Operational evidence pack endpoints ù live generators, no REGISTERED stubs."""
+"""Operational evidence pack endpoints - live generators, no REGISTERED stubs."""
 
 from __future__ import annotations
 
