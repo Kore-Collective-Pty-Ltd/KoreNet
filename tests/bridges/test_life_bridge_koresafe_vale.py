@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import (
+    resolve_korechain_source_address,
     size_kusd_for_target_eth,
 )
 
@@ -20,6 +21,16 @@ def _env(monkeypatch):
         "LIFE_BRIDGE_ORACLE_SIGNERS",
         '{"s1":"k1","s2":"k2","s3":"k3"}',
     )
+
+
+def test_resolve_korechain_source_address_default():
+    addr = resolve_korechain_source_address()
+    assert addr.lower() == "0x5b73c48d5829f8454b4f7087535480b55ea1fc25"
+
+
+def test_resolve_korechain_source_address_explicit():
+    explicit = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    assert resolve_korechain_source_address(explicit) == explicit
 
 
 def test_size_kusd_for_target_eth():

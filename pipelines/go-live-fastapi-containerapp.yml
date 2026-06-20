@@ -163,6 +163,8 @@ stages:
                         /api/payments/v1/health
                         /api/v1/sovereign/ecosystem/health
                         /api/v1/vault-ecosystem/health
+                        /api/v1/LifeBridge/health
+                        /api/v1/LifeBridge/sovereign/monitor
                       )
                       for attempt in 1 2 3 4 5; do
                         echo "Gateway probe attempt ${attempt}/5"
