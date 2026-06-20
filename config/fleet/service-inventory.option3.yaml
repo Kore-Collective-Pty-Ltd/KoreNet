@@ -45,7 +45,7 @@ serviceDomains:
   - name: identity-admin-tenant
     services: [superadmin, admin, koreid, tenant]
   - name: portals
-    services: [one, koreone, cards, vaults, banking, banks]
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview]
   - name: payments-settlement
     services: [payments, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
@@ -105,6 +105,56 @@ services:
       root: 200
       health: 200
     adapterHints: [admin-console, tenant-admin]
+
+  - key: ncd
+    aliases: [ncd-portal]
+    host: ncd.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, instrument-issuance, sovereign-certify]
+
+  - key: crm
+    aliases: [crm-portal]
+    host: crm.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, crm-contacts, ncd-sync]
+
+  - key: academy
+    aliases: [koreacademy]
+    host: academy.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, certification, onekore-handoff]
+
+  - key: suite
+    aliases: [business-suite-portal, business-suite]
+    host: suite.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint, business-module-hub, suite-api-upstream]
+
+  - key: omniview
+    aliases: [omnivision, omni-view]
+    host: omniview.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [command-center, omni-tile-layout]
 
   - key: vaults
     aliases: [vault, korevault, korevaultdao]

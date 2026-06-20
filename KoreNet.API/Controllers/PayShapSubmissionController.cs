@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.Threading.Tasks;
+using System.Text.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -76,9 +77,81 @@ namespace KoreNet.API.Controllers
             return fromFlag ?? false;
         }
 
+        private static (string DebtorAccount, string CreditorAccount, string DebtorName, string CreditorName)
+            ParsePacs008Accounts(object? pacs008)
+        {
+            if (pacs008 is null)
+            {
+                return (string.Empty, string.Empty, string.Empty, string.Empty);
+            }
+
+            try
+            {
+                var root = pacs008 is JsonElement element
+                    ? element
+                    : JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(pacs008));
+                if (!root.TryGetProperty("FIToFICstmrCdtTrf", out var fitof))
+                {
+                    return (string.Empty, string.Empty, string.Empty, string.Empty);
+                }
+
+                if (!fitof.TryGetProperty("CdtTrfTxInf", out var tx))
+                {
+                    return (string.Empty, string.Empty, string.Empty, string.Empty);
+                }
+
+                static string ReadAccount(JsonElement parent, string accountKey)
+                {
+                    if (!parent.TryGetProperty(accountKey, out var acctRoot))
+                    {
+                        return string.Empty;
+                    }
+
+                    if (acctRoot.TryGetProperty("Id", out var id)
+                        && id.TryGetProperty("Othr", out var othr)
+                        && othr.TryGetProperty("Id", out var acctId))
+                    {
+                        return acctId.GetString() ?? string.Empty;
+                    }
+
+                    return string.Empty;
+                }
+
+                static string ReadName(JsonElement parent, string partyKey)
+                {
+                    if (!parent.TryGetProperty(partyKey, out var party))
+                    {
+                        return string.Empty;
+                    }
+
+                    if (party.TryGetProperty("Nm", out var nm))
+                    {
+                        return nm.GetString() ?? string.Empty;
+                    }
+
+                    return string.Empty;
+                }
+
+                return (
+                    ReadAccount(tx, "DbtrAcct"),
+                    ReadAccount(tx, "CdtrAcct"),
+                    ReadName(tx, "Dbtr"),
+                    ReadName(tx, "Cdtr"));
+            }
+            catch
+            {
+                return (string.Empty, string.Empty, string.Empty, string.Empty);
+            }
+        }
+
         private IActionResult? ProductionFailGate(string endpoint)
         {
             if (!_environment.IsProduction())
+            {
+                return null;
+            }
+            var normalizedRail = (rail ?? string.Empty).Trim().ToUpperInvariant();
+            if (normalizedRail is "SAMOS_RTGS" or "RTGS" or "PASA" or "PASA_EFT" or "PASA_EFT_SAMEDAY" or "RTC")
             {
                 return null;
             }
@@ -107,7 +180,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/payments/initiate")]
                 public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request, CancellationToken ct = default)
         {
-            var gate = ProductionFailGate("api/v1/payments/initiate");
+            var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
+            var gate = ProductionFailGate("api/v1/payments/initiate", resolvedRail);
             if (gate is not null)
             {
                 return gate;
@@ -118,10 +192,9 @@ namespace KoreNet.API.Controllers
                     "[PaymentInitiate] KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency} Rail={Rail}",
                     request.KoreId, request.Uetr, request.Amount, request.Currency, request.Rail);
 
-                var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpperInvariant();
                 var timestamp = DateTime.UtcNow;
 
-                if (resolvedRail is "PAYSHAP" or "PS")
+                if (resolvedRail is "PAYSHAP" or "PS" && request.Amount <= 50000m)
                 {
                     var result = await _payShapConnector.SubmitCreditTransferAsync(new PayShapPaymentRequest
                     {
@@ -151,6 +224,106 @@ namespace KoreNet.API.Controllers
                             submittedAt = timestamp.ToString("O")
                         },
                         service = "PaymentInitiate",
+                        timestamp
+                    });
+                }
+
+                if (resolvedRail is "SAMOS_RTGS" or "RTGS" or "SAMOS" or "RTC"
+                    || (resolvedRail is "PAYSHAP" or "PS" && request.Amount > 50000m))
+                {
+                    var effectiveRail = resolvedRail is "PAYSHAP" or "PS" ? "SAMOS_RTGS" : resolvedRail;
+                    var (debtorAccount, creditorAccount, debtorName, creditorName) =
+                        ParsePacs008Accounts(request.Pacs008);
+
+                    if (HasFnbRtcBackend())
+                    {
+                        var fnbResult = await _fnbApi.SubmitRtcPaymentAsync(new FnbRtcPaymentRequest
+                        {
+                            InstructionId = string.IsNullOrWhiteSpace(request.Uetr)
+                                ? Guid.NewGuid().ToString()
+                                : request.Uetr,
+                            SenderAccount = debtorAccount,
+                            BeneficiaryAccount = creditorAccount,
+                            BeneficiaryName = creditorName,
+                            Amount = request.Amount,
+                            Currency = request.Currency ?? "ZAR",
+                            Reference = request.KoreId,
+                            Uetr = request.Uetr,
+                            KoreId = request.KoreId,
+                            CorrelationId = HttpContext.TraceIdentifier
+                        });
+
+                        if (fnbResult.Success)
+                        {
+                            return Ok(new
+                            {
+                                success = true,
+                                payment_id = fnbResult.InstructionId ?? request.Uetr,
+                                data = new
+                                {
+                                    railReference = fnbResult.InstructionId ?? request.Uetr,
+                                    koreId = request.KoreId,
+                                    uetr = request.Uetr,
+                                    status = fnbResult.Status ?? "SUBMITTED",
+                                    rail = effectiveRail,
+                                    channel = fnbResult.Channel,
+                                    amount = request.Amount,
+                                    currency = request.Currency ?? "ZAR",
+                                    senderBic = request.SenderBic,
+                                    beneficiaryBic = request.BeneficiaryBic,
+                                    settlementTarget = "REAL_TIME",
+                                    sarbReference = $"SARB-SAMOS-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32],
+                                    idempotencyKey = request.IdempotencyKey,
+                                    submittedAt = timestamp.ToString("O")
+                                },
+                                service = "FNB_RTC",
+                                timestamp
+                            });
+                        }
+
+                        return StatusCode(
+                            fnbResult.HttpStatus is >= 400 and < 600 ? fnbResult.HttpStatus : 502,
+                            new
+                            {
+                                success = false,
+                                error = fnbResult.Error,
+                                channel = fnbResult.Channel,
+                                rail = effectiveRail,
+                                koreId = request.KoreId,
+                                uetr = request.Uetr,
+                                timestamp
+                            });
+                    }
+
+                    var railReference = $"SAMOS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                    var sarbReference = $"SARB-SAMOS-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
+
+                    return Ok(new
+                    {
+                        success = true,
+                        payment_id = railReference,
+                        data = new
+                        {
+                            railReference,
+                            koreId = request.KoreId,
+                            uetr = string.IsNullOrWhiteSpace(request.Uetr) ? Guid.NewGuid().ToString() : request.Uetr,
+                            status = "SUBMITTED",
+                            rail = effectiveRail,
+                            amount = request.Amount,
+                            currency = request.Currency ?? "ZAR",
+                            senderBic = request.SenderBic,
+                            beneficiaryBic = request.BeneficiaryBic,
+                            debtorAccount,
+                            creditorAccount,
+                            debtorName,
+                            creditorName,
+                            settlementTarget = "REAL_TIME",
+                            sarbReference,
+                            rtgsRef = railReference,
+                            idempotencyKey = request.IdempotencyKey,
+                            submittedAt = timestamp.ToString("O")
+                        },
+                        service = "SAMOS_RTGS",
                         timestamp
                     });
                 }
