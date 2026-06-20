@@ -17,12 +17,28 @@ from app.deals import DEALS_HOST_FILTERS, _candidate_paths
 from app.portal_operators import matches_deals_scope
 from app.settlement_reconciliation import enrich_settlement, normalize_reconciliation
 
+PAY_PACK_VERSION = "7.7.7"
+
 DOC_TYPES = [
-    ("proof-of-payment", "Proof of Payment"),
+    ("payslip", "Settlement Payslip (bank sub-brand)"),
+    ("credit-line-confirmation", "Credit Line Sent Confirmation"),
+    ("token-confirmation", "Tokens Sent Confirmation"),
+    ("comprehensive-recon", "Comprehensive Reconciliation"),
+    ("pay-pack-v777", f"Pay Pack PDF v{PAY_PACK_VERSION}"),
+    ("proof-of-payment", "Proof of Payment (stamped & sealed)"),
+    ("transfer-slip", "Transfer Slip"),
+    ("ott-remittance", "OTT Remittance Advice"),
+    ("bank-acknowledgement", "Bank Acknowledgement"),
+    ("settlement-confirmation", "Settlement Confirmation"),
+    ("mt910", "SWIFT MT910 Credit Confirmation"),
+    ("mt950", "SWIFT MT950 Statement"),
+    ("statement-extract-sender", "Sender Bank Statement Extract"),
+    ("statement-extract-beneficiary", "Beneficiary Bank Statement Extract"),
     ("deposit-slip", "Deposit Slip"),
     ("wire-confirmation", "Wire Confirmation"),
     ("mt103-confirmation", "SWIFT MT103"),
     ("release-notes", "Release Notes"),
+    ("forensic-report", "Inspector Gadget Forensic Deep Dive"),
 ]
 
 DOC_UPSTREAM_PATHS: dict[str, str] = {
@@ -339,17 +355,27 @@ def document_urls(deal_id: str, doc_type: str) -> dict[str, str]:
 
 
 def fetch_documents(settlement: dict[str, Any]) -> list[dict[str, Any]]:
+    from app import settlement_documents
+
     deal_id = settlement.get("koreId") or settlement.get("reference") or ""
     docs: list[dict[str, Any]] = []
     for slug, label in DOC_TYPES:
         urls = document_urls(deal_id, slug)
         pdf_bytes, payload, _ = fetch_upstream_document(settlement, slug)
+        if pdf_bytes is None and slug != "forensic-report":
+            try:
+                pdf_bytes = settlement_documents.generate_document_pdf(slug, settlement)
+            except Exception:
+                pdf_bytes = None
         entry: dict[str, Any] = {
             "type": slug,
             "label": label,
-            "available": pdf_bytes is not None or payload is not None,
+            "available": pdf_bytes is not None or payload is not None or slug == "forensic-report",
             **urls,
         }
+        if slug == "forensic-report":
+            entry["available"] = True
+            entry["pdfUrl"] = f"/api/v1/deals/{quote(str(deal_id), safe='')}/forensic-report.pdf"
         if isinstance(payload, dict):
             entry["preview"] = (
                 payload.get("content")
