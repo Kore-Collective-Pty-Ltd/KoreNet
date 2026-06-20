@@ -21,10 +21,10 @@ KoreNet provides cross-border payment rails bridging traditional banking
 (SWIFT, SEPA, ACH) with on-chain settlement via KBTC.  Our contracts are
 source-verified on Etherscan and our architecture is open-source.
 
-- Website: https://korenet.io
+- Website: https://korenet.cloud
 - GitHub: https://github.com/KoreNet
-- Whitepaper: https://korenet.io/whitepaper.pdf
-- Compliance contact: compliance@korenet.io
+- Whitepaper: https://korenet.cloud/whitepaper.pdf
+- Compliance contact: compliance@korenet.cloud
 
 ## Contract Details
 
@@ -37,7 +37,7 @@ source-verified on Etherscan and our architecture is open-source.
 
 ## API Integration
 
-We run a public Etherscan-compatible API at `https://explorer.korenet.io/api`
+We run a public Etherscan-compatible API at `https://explorer.korenet.cloud/api`
 and would like to be listed in the Etherscan multi-chain explorer registry.
 
 Please let us know what additional information is required.
@@ -45,4 +45,4 @@ Please let us know what additional information is required.
 Kind regards,  
 [Name]  
 KoreNet Engineering  
-compliance@korenet.io
+compliance@korenet.cloud
