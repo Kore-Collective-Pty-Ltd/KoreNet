@@ -331,7 +331,7 @@ All reports include:
 ### Master Prompt 2: Entity Platform Provisioning + Capabilities
 **Criteria**: "Entity tenant is created, integrated, monitored, and governed"
 **Status**: PASS
-- Tenant creation ({entity}.kore.cloud + admin.{entity}.kore.cloud)
+- Tenant creation ({entity}.korenet.cloud + admin.{entity}.korenet.cloud)
 - Identity model (JWT, mTLS, signing keys)
 - Permission templates per 6 entity classes
 - Integration engine (5 protocols, schema mapping, replay, reconciliation)

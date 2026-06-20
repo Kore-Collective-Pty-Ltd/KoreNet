@@ -173,7 +173,7 @@ class PassportClient:
         vc: Dict[str, Any] = {
             "@context": [
                 "https://www.w3.org/2018/credentials/v1",
-                "https://schema.kore.cloud/academy/v1",
+                "https://schema.korenet.cloud/academy/v1",
             ],
             "id": f"urn:kore:academy:vc:{credential_id}",
             "type": list(_VC_TYPES),

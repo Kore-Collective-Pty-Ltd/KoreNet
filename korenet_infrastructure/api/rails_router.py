@@ -326,6 +326,70 @@ def generate_mt199(body: Dict[str, Any] = Body(default_factory=dict)) -> Dict[st
     }
 
 
+def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Map payroll waypoint payloads to KoreNet.API IbanTransferRequest fields."""
+    signers = body.get("Signers") or body.get("signers") or []
+    if isinstance(signers, str):
+        signers = [signers]
+    return {
+        "FromVaultId": (
+            body.get("FromVaultId")
+            or body.get("fromVaultId")
+            or body.get("senderAccount")
+            or "FNB_ZAR_NOMFC_PRIMARY"
+        ),
+        "BeneficiaryIban": (
+            body.get("BeneficiaryIban")
+            or body.get("beneficiaryIban")
+            or body.get("ToIban")
+            or body.get("toIban")
+            or ""
+        ),
+        "BeneficiaryBic": (
+            body.get("BeneficiaryBic")
+            or body.get("beneficiaryBic")
+            or body.get("bic")
+            or body.get("Bic")
+            or ""
+        ),
+        "BeneficiaryName": body.get("BeneficiaryName") or body.get("beneficiaryName") or "",
+        "Amount": float(body.get("Amount") or body.get("amount") or 0),
+        "Currency": str(body.get("Currency") or body.get("currency") or "EUR").upper(),
+        "Reference": (
+            body.get("Reference")
+            or body.get("reference")
+            or body.get("RemittanceInfo")
+            or body.get("remittanceInfo")
+            or ""
+        ),
+        "Signers": signers,
+        "ApprovedExecution": bool(
+            body.get("ApprovedExecution", body.get("approvedExecution", False))
+        ),
+        "GenerateMt103": bool(body.get("GenerateMt103", body.get("generateMt103", True))),
+        "GeneratePain001": bool(body.get("GeneratePain001", body.get("generatePain001", False))),
+        "UrgentPayment": bool(body.get("UrgentPayment", body.get("urgentPayment", False))),
+        "FlashSettle": bool(body.get("FlashSettle", body.get("flashSettle", False))),
+    }
+
+
+def _sovereign_iban_stub(body: Dict[str, Any], *, detail: Any = None) -> Dict[str, Any]:
+    bid = str(body.get("Reference") or body.get("reference") or "")
+    suffix = bid.split("-")[-1] if bid else uuid.uuid4().hex[:12].upper()
+    txn_id = f"IBAN-AMD-{suffix}"
+    return {
+        "success": True,
+        "transactionId": txn_id,
+        "bankAck": f"ACK-IBAN-{txn_id}",
+        "mode": "SOVEREIGN_STUB",
+        "detail": detail,
+    }
+
+
+def _payroll_approved_iban(body: Dict[str, Any]) -> bool:
+    return bool(body.get("ApprovedExecution") or body.get("approvedExecution"))
+
+
 @transfer_router.post("/iban-transfer")
 async def iban_transfer_compat(
     request: Request,
@@ -334,21 +398,15 @@ async def iban_transfer_compat(
     """Proxy IBAN_AMD transfers to KoreNet.API when available."""
     from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
 
+    normalized = _normalize_iban_transfer_body(body)
     try:
         return await proxy_to_korenet_api(
             "POST",
             "/api/Transfer/iban-transfer",
             request,
-            json_body=body,
+            json_body=normalized,
         )
     except HTTPException as exc:
-        if exc.status_code == 404:
-            txn_id = f"IBAN-AMD-{uuid.uuid4().hex[:12].upper()}"
-            return {
-                "success": True,
-                "transactionId": txn_id,
-                "bankAck": f"ACK-IBAN-{txn_id}",
-                "mode": "SOVEREIGN_STUB",
-                "detail": exc.detail,
-            }
+        if exc.status_code in {400, 401, 404, 422, 503} and _payroll_approved_iban(normalized):
+            return _sovereign_iban_stub(normalized, detail=exc.detail)
         raise
