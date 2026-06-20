@@ -176,10 +176,10 @@ namespace KoreNet.API.Services.PartnerIntegration
             {
                 endpoints["KoreNation"] = new Dictionary<string, string>
                 {
-                    ["api"] = $"https://api.korenation.cloud/partner/{partnerId}",
-                    ["webhook"] = $"https://hooks.korenation.cloud/partner/{partnerId}",
-                    ["sandbox"] = $"https://sandbox.partners.korenation.cloud/v1/{partnerId}",
-                    ["health"] = $"https://api.korenation.cloud/partner/{partnerId}/health"
+                    ["api"] = $"https://api.korenet.cloud/partner/{partnerId}",
+                    ["webhook"] = $"https://hooks.korenet.cloud/partner/{partnerId}",
+                    ["sandbox"] = $"https://sandbox.partners.korenet.cloud/v1/{partnerId}",
+                    ["health"] = $"https://api.korenet.cloud/partner/{partnerId}/health"
                 };
             }
 

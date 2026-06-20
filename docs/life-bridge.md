@@ -41,6 +41,7 @@ does not introduce a parallel trust root.
 |---|---|---|
 | `LOCK_AND_MINT` | Vault-backed / wrapped assets (lock source, mint wrapped on dest; burn-and-release on return) | Yes (canonical default) |
 | `HTLC_ATOMIC_SWAP` | Corridors/assets that support atomic swap (`Quote -> Lock -> Swap -> Settle -> Release`) | Only when corridor enables atomic swap |
+| `VALE_EXCHANGE` | Internal liquidity → ExchangeLiquidity.Module + Kraken → ETH on Ethereum | When `LIFE_BRIDGE_VALE_EXCHANGE=true` and exchange endpoint configured |
 | `BURN_AND_MINT` | Sovereign supply-controlled assets with issuer mint/burn authority | **Never automatic** - must be explicitly requested AND `LIFE_BRIDGE_ALLOW_BURN_MINT=true` AND `asset.burn_mint_authority` |
 
 Lane selection lives in `lanes.py` and is never a brittle switch on chain names.
@@ -184,4 +185,30 @@ test-only in-process executor), and every fail-closed path.
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 pytest tests/bridges/test_life_bridge.py -v
+pytest tests/bridges/test_life_bridge_sovereign_integration.py -v
 ```
+
+## Sovereign stack cross-integration
+
+LifeBridge is wired into the full sovereign mesh (Omega777, Omega Ultra, GODMODE,
+Eternal Dragon Kingdom, Lord Vader, Apex Sovereign, Passport, Symbolic, OneKore,
+KoreHQ, KoreChain, KoreOracle, Sentinel, KoreMesh):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/v1/LifeBridge/sovereign/validate` | GET/POST | PNR + stack + bridge validation |
+| `/api/v1/LifeBridge/sovereign/orchestrate` | POST | 5× ENHANCE→VALIDATE→MONITOR→DEPLOY cycle |
+| `/api/v1/LifeBridge/sovereign/monitor` | GET | Runtime monitor snapshot |
+
+Orchestrators/registries updated:
+
+- `korenet_infrastructure/bridges/life_bridge/sovereign_stack_integration.py`
+- `korenet_infrastructure/sovereign/bridge_orchestrator.py` (`LIFE_BRIDGE`)
+- `config/fleet/sovereign-ecosystem-registry.yaml` + `portal-ecosystem-registry.yaml`
+- `korenet-omega777/integrations/korebridge_integration.py` (live HTTP when `LIFE_BRIDGE_INTEGRATION_MODE=live`)
+- LIFE ladder Finality rung probes `/api/v1/LifeBridge/health`
+
+Set `LIFE_BRIDGE_INTEGRATION_MODE=live` in Omega777 to route transfers to the
+production LifeBridge HTTP surface instead of the internal Omega777 path.
+
+Full Omega777 / GODMODE / Eternal activation: `docs/omega777-godmode-eternal-activation.md`
