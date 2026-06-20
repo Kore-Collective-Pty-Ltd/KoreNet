@@ -7,8 +7,11 @@ KoreNet.API GBCC/Sentinel/KORS controllers.
 from __future__ import annotations
 
 try:
-    from gbcc_sentinel_live_proxy import router
+    from korenet_external_fastapi.gbcc_sentinel_live_proxy import router
 except ImportError:
-    from korenet_external_fastapi.gbcc_sentinel_live_proxy import router  # type: ignore[no-redef]
+    try:
+        from gbcc_sentinel_live_proxy import router
+    except ImportError:
+        from .gbcc_sentinel_live_proxy import router  # type: ignore[no-redef]
 
 __all__ = ["router"]
