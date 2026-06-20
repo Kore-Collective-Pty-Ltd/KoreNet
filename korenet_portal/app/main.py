@@ -296,7 +296,12 @@ def home(request: Request):
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
-    return templates.TemplateResponse("packs.html", ctx(request))
+    from korenet_infrastructure.sovereign.pack_country_registry import group_tenants_by_country
+
+    return templates.TemplateResponse(
+        "packs.html",
+        ctx(request, tenant_groups=group_tenants_by_country(TENANTS)),
+    )
 
 
 @app.get("/deals", response_class=HTMLResponse)
@@ -798,22 +803,31 @@ def pack_download(tenant_id: str):
     # URL that has been seen to 401 in production.
     zpath = PACKS_DIR / t.pack_zip
     if not zpath.exists():
+        try:
+            from korenet_infrastructure.sovereign.pack_country_registry import resolve_pack_path
+
+            zpath = resolve_pack_path(PACKS_DIR, tenant_id, t.country_code)
+        except Exception:
+            pass
+    if not zpath.exists():
         # Fall back to building the pack on demand. This keeps things
         # working on a developer's box where the build step hasn't run
         # without dragging in the docker build pipeline.
         try:
             from scripts.build_welcome_packs import build_one  # local import
 
-            built = build_one(tenant_id, PACKS_DIR)
+            built = build_one(tenant_id, PACKS_DIR, country_iso=t.country_code)
             if not built or not built.exists():
                 raise HTTPException(404, f"Pack not yet built: {t.pack_zip}")
             zpath = built
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(404, f"Pack not available: {exc}")
     return FileResponse(
         str(zpath),
         media_type="application/zip",
-        filename=t.pack_zip,
+        filename=Path(t.pack_zip).name,
     )
 
 

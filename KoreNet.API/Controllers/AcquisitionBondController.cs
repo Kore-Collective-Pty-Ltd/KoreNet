@@ -49,7 +49,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Creating $225M acquisition surety bond for KoreChain.io + KoreConex");
+                _logger.LogInformation("Creating $225M acquisition surety bond for korechain.cloud + KoreConex");
 
                 var result = await _bondService.CreateAcquisitionSuretyBondAsync(request);
 
