@@ -1,0 +1,1427 @@
+{
+  "generatedAtUtc": "2026-06-19T04:02:41Z",
+  "correlationId": "ONBOARD-EMP-518155-737b55bb-17cf-4d72-8c1b-7877039a74aa",
+  "period": "2026-06",
+  "paymentsIndex": "/workspace/artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/PAYMENTS_INDEX.json",
+  "crmRosterCount": 250,
+  "refreshTargetCount": 201,
+  "byReason": {
+    "missing_record": [
+      "EMP-001",
+      "EMP-002",
+      "EMP-003",
+      "EMP-004",
+      "EMP-005",
+      "EMP-006",
+      "EMP-007",
+      "EMP-008",
+      "EMP-009",
+      "EMP-010",
+      "EMP-011",
+      "EMP-012",
+      "EMP-013",
+      "EMP-014",
+      "EMP-015",
+      "EMP-106523",
+      "EMP-110028",
+      "EMP-110513",
+      "EMP-117433",
+      "EMP-118522",
+      "EMP-120067",
+      "EMP-120789",
+      "EMP-128622",
+      "EMP-130308",
+      "EMP-130602",
+      "EMP-132681",
+      "EMP-143105",
+      "EMP-145062",
+      "EMP-159104",
+      "EMP-159585",
+      "EMP-160975",
+      "EMP-161767",
+      "EMP-163536",
+      "EMP-163941",
+      "EMP-167835",
+      "EMP-170543",
+      "EMP-179450",
+      "EMP-180054",
+      "EMP-181911",
+      "EMP-185581",
+      "EMP-190564",
+      "EMP-191538",
+      "EMP-199932",
+      "EMP-201436",
+      "EMP-204929",
+      "EMP-206049",
+      "EMP-206771",
+      "EMP-209706",
+      "EMP-217511",
+      "EMP-225297",
+      "EMP-231181",
+      "EMP-236355",
+      "EMP-237221",
+      "EMP-238490",
+      "EMP-243160",
+      "EMP-244653",
+      "EMP-258069",
+      "EMP-264795",
+      "EMP-267344",
+      "EMP-268769",
+      "EMP-276770",
+      "EMP-279075",
+      "EMP-282783",
+      "EMP-284096",
+      "EMP-290085",
+      "EMP-291442",
+      "EMP-294392",
+      "EMP-299451",
+      "EMP-308736",
+      "EMP-308924",
+      "EMP-310525",
+      "EMP-311256",
+      "EMP-311660",
+      "EMP-314663",
+      "EMP-315487",
+      "EMP-321908",
+      "EMP-322473",
+      "EMP-328366",
+      "EMP-332930",
+      "EMP-333910",
+      "EMP-334202",
+      "EMP-335703",
+      "EMP-340196",
+      "EMP-355287",
+      "EMP-366705",
+      "EMP-374197",
+      "EMP-381933",
+      "EMP-382517",
+      "EMP-386428",
+      "EMP-387406",
+      "EMP-387890",
+      "EMP-388448",
+      "EMP-388952",
+      "EMP-396062",
+      "EMP-396879",
+      "EMP-398832",
+      "EMP-406077",
+      "EMP-409804",
+      "EMP-412967",
+      "EMP-420258"
+    ],
+    "account_added": [
+      "EMP-435922",
+      "EMP-436908",
+      "EMP-444615",
+      "EMP-445563",
+      "EMP-447049",
+      "EMP-451950",
+      "EMP-455192",
+      "EMP-457485",
+      "EMP-457552",
+      "EMP-466482",
+      "EMP-483642",
+      "EMP-484554",
+      "EMP-488431",
+      "EMP-500204",
+      "EMP-509203",
+      "EMP-515044",
+      "EMP-516825",
+      "EMP-518112",
+      "EMP-523141",
+      "EMP-523696",
+      "EMP-532273",
+      "EMP-536072",
+      "EMP-547289",
+      "EMP-547711",
+      "EMP-551423",
+      "EMP-555654",
+      "EMP-569101",
+      "EMP-580720",
+      "EMP-583352",
+      "EMP-608725",
+      "EMP-612512",
+      "EMP-618936",
+      "EMP-623879",
+      "EMP-630002",
+      "EMP-638081",
+      "EMP-640177",
+      "EMP-642968",
+      "EMP-649117",
+      "EMP-651474",
+      "EMP-651744",
+      "EMP-656468",
+      "EMP-659993",
+      "EMP-660782",
+      "EMP-660964",
+      "EMP-663215",
+      "EMP-670858",
+      "EMP-671624",
+      "EMP-685119",
+      "EMP-696386",
+      "EMP-696850",
+      "EMP-715100",
+      "EMP-717931",
+      "EMP-725504",
+      "EMP-726869",
+      "EMP-735074",
+      "EMP-759150",
+      "EMP-761748",
+      "EMP-761967",
+      "EMP-762056",
+      "EMP-780478",
+      "EMP-790816",
+      "EMP-797228",
+      "EMP-809316",
+      "EMP-811549",
+      "EMP-816729",
+      "EMP-817167",
+      "EMP-826071",
+      "EMP-839218",
+      "EMP-842947",
+      "EMP-844692",
+      "EMP-852730",
+      "EMP-854309",
+      "EMP-855182",
+      "EMP-856569",
+      "EMP-866958",
+      "EMP-867624",
+      "EMP-868882",
+      "EMP-882899",
+      "EMP-885943",
+      "EMP-889662",
+      "EMP-893038",
+      "EMP-893130",
+      "EMP-896610",
+      "EMP-908049",
+      "EMP-910412",
+      "EMP-919906",
+      "EMP-923811",
+      "EMP-925835",
+      "EMP-937760",
+      "EMP-940133",
+      "EMP-945150",
+      "EMP-951788",
+      "EMP-954948",
+      "EMP-967716",
+      "EMP-972025",
+      "EMP-972306",
+      "EMP-982501",
+      "EMP-987497",
+      "EMP-993518"
+    ],
+    "new": [
+      "EMP-518155"
+    ],
+    "amount": [
+      "EMP-669744"
+    ]
+  },
+  "targets": [
+    {
+      "beneficiaryId": "EMP-015",
+      "fullName": "Michael Joseph Iuliuicci",
+      "amount": 75543.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-009",
+      "fullName": "Etienne Dundee Walters-Du Plooy",
+      "amount": 1209300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-002",
+      "fullName": "David Andrew Ford",
+      "amount": 5350770.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-003",
+      "fullName": "Zaheer Mohammed Sheikh",
+      "amount": 215500.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-010",
+      "fullName": "Robert Duran",
+      "amount": 68955.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-006",
+      "fullName": "Thabiso Morrison Mokoena",
+      "amount": 3573200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-005",
+      "fullName": "Guy R Vandal",
+      "amount": 215501.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-209706",
+      "fullName": "Andrea Marie Rahme",
+      "amount": 45663.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-001",
+      "fullName": "Bryan Wayne Maiden",
+      "amount": 9530500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-011",
+      "fullName": "Albert P Vandal",
+      "amount": 145676.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-308924",
+      "fullName": "Christopher Smith",
+      "amount": 72103.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-008",
+      "fullName": "Millicent E Bozeman",
+      "amount": 208787.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-007",
+      "fullName": "Brett Riley",
+      "amount": 3566734.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-004",
+      "fullName": "Lara Lavi",
+      "amount": 154400.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-321908",
+      "fullName": "AJC Wilken",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-322473",
+      "fullName": "Anastasia Alexander",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-516825",
+      "fullName": "CBB Mahlati",
+      "amount": 832400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-518112",
+      "fullName": "Arista Williams",
+      "amount": 724540.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-523696",
+      "fullName": "Ashley Stringer",
+      "amount": 723570.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-638081",
+      "fullName": "Asindile E Sipungu",
+      "amount": 837533.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-651744",
+      "fullName": "A Nkosi",
+      "amount": 835720.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-725504",
+      "fullName": "Anton P Vidima",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-759150",
+      "fullName": "Adv R Thulare",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-893038",
+      "fullName": "Christiaan Sklar",
+      "amount": 481198.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-110513",
+      "fullName": "Daniel Venges",
+      "amount": 1650000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-128622",
+      "fullName": "Ernest Saunders",
+      "amount": 823500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-170543",
+      "fullName": "Evelyn Nompumelelo Kunene",
+      "amount": 800590.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-199932",
+      "fullName": "HKK Nkuna",
+      "amount": 832098.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-206049",
+      "fullName": "Jabulani J Dhludhlu",
+      "amount": 833250.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-258069",
+      "fullName": "Hlanganisile A Ngwenya",
+      "amount": 788650.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-282783",
+      "fullName": "Eugene Joubert",
+      "amount": 822200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-291442",
+      "fullName": "Connor Ford",
+      "amount": 721150.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-328366",
+      "fullName": "Corne Van Tonder",
+      "amount": 822350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-435922",
+      "fullName": "Christo Sean Visser",
+      "amount": 798500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-444615",
+      "fullName": "Francis Hendrika Van Heerden",
+      "amount": 1665590.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-455192",
+      "fullName": "Jackie Van Tonder",
+      "amount": 745300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-457552",
+      "fullName": "Deuron Ntshingila",
+      "amount": 803500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-523141",
+      "fullName": "Dan Plato",
+      "amount": 822120.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-547711",
+      "fullName": "Dr. Thele L N Moema",
+      "amount": 755345.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-555654",
+      "fullName": "Jacobus Van Der Merwe",
+      "amount": 801000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-569101",
+      "fullName": "Innocent Mabaso",
+      "amount": 834434.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-642968",
+      "fullName": "GS Zwane",
+      "amount": 800560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-663215",
+      "fullName": "James S Chapman",
+      "amount": 875650.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-717931",
+      "fullName": "Evette Nareen De Beer",
+      "amount": 444300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-809316",
+      "fullName": "EC Smith",
+      "amount": 732335.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-817167",
+      "fullName": "Irma Du Toit",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-839218",
+      "fullName": "Elise Tshilumba",
+      "amount": 798056.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-842947",
+      "fullName": "Dr Gloria Neo Coangae",
+      "amount": 771900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-855182",
+      "fullName": "Dawn Ford",
+      "amount": 1560900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-866958",
+      "fullName": "Cornelius T Hlatsiwayo",
+      "amount": 856400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-868882",
+      "fullName": "Corn\u00e9 Kotze",
+      "amount": 1240900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-967716",
+      "fullName": "Gilbert T Makotore",
+      "amount": 798700.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-993518",
+      "fullName": "Iain J L Sturgeon",
+      "amount": 600000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-117433",
+      "fullName": "Leon Perumal",
+      "amount": 785599.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-181911",
+      "fullName": "Kathleen-Ann Mariano",
+      "amount": 34275.72,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-185581",
+      "fullName": "Jonathan Mduduzi Gumbi",
+      "amount": 765900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-264795",
+      "fullName": "JM Wilken",
+      "amount": 864300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-276770",
+      "fullName": "Linh Pham",
+      "amount": 79300.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-279075",
+      "fullName": "Manuel Portes Medina",
+      "amount": 76800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-299451",
+      "fullName": "Lucas Ebersohn",
+      "amount": 803450.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-308736",
+      "fullName": "Jesse Brookes",
+      "amount": 152350.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-311660",
+      "fullName": "Johan Nicolaas Bouwer",
+      "amount": 766400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-355287",
+      "fullName": "Jonathan Adam",
+      "amount": 86500.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-382517",
+      "fullName": "Jody Bloch",
+      "amount": 824400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-398832",
+      "fullName": "Jemayne Andrews",
+      "amount": 829900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-406077",
+      "fullName": "Joy I Hughes",
+      "amount": 68536.0,
+      "currency": "CAD"
+    },
+    {
+      "beneficiaryId": "EMP-457485",
+      "fullName": "Johannes P Jordaan",
+      "amount": 765300.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-466482",
+      "fullName": "LMA Badenhorst",
+      "amount": 822100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-651474",
+      "fullName": "Mandisa Sibongile Mashego",
+      "amount": 818675.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-656468",
+      "fullName": "Linda Madikizela",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-660782",
+      "fullName": "Khutjo Kevin Moloto",
+      "amount": 829900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-790816",
+      "fullName": "Leslie Loggenberg",
+      "amount": 416890.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-811549",
+      "fullName": "Latham William Dixon",
+      "amount": 776900.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-889662",
+      "fullName": "King Dwafiba Ongama Koyana",
+      "amount": 1560080.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-893130",
+      "fullName": "Johannes Michael Wilken",
+      "amount": 843560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-919906",
+      "fullName": "L Shabalala",
+      "amount": 815560.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-951788",
+      "fullName": "Liezl Saunders",
+      "amount": 800090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-143105",
+      "fullName": "Moegammad Zieyaad Hattas",
+      "amount": 252600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-159104",
+      "fullName": "Monyameli Mosoeu",
+      "amount": 800765.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-179450",
+      "fullName": "Mthunzi Zazu Mthimkhulu",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-180054",
+      "fullName": "Odwa Oscar Gxumisa",
+      "amount": 802155.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-217511",
+      "fullName": "Nomfefe Zintle Mokoena",
+      "amount": 821025.12,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-231181",
+      "fullName": "Promise Ncube",
+      "amount": 866454.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-244653",
+      "fullName": "Roma Charline James",
+      "amount": 15000.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-267344",
+      "fullName": "Nthabiseng D Mashego",
+      "amount": 818437.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-311256",
+      "fullName": "Quyen Huynh",
+      "amount": 105220.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-333910",
+      "fullName": "Mounkala Nkatansi Las Rudolph Steiner",
+      "amount": 803400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-374197",
+      "fullName": "Moeketsi Valashiya",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-388448",
+      "fullName": "Oath Bonkolo",
+      "amount": 799800.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-388952",
+      "fullName": "Robert Beringer",
+      "amount": 52700.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-488431",
+      "fullName": "Naledi Bolita",
+      "amount": 825820.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-500204",
+      "fullName": "Mazhar Iqbal",
+      "amount": 810090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-547289",
+      "fullName": "Neliswa Sobukwe",
+      "amount": 801120.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-612512",
+      "fullName": "Monjenverley Mcs Van Heerden",
+      "amount": 825825.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-659993",
+      "fullName": "Rabichunderan Selvanathan",
+      "amount": 823400.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-685119",
+      "fullName": "Mazwi Lunga Genius Gono",
+      "amount": 801100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-761967",
+      "fullName": "M Ngoasheng",
+      "amount": 744098.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-797228",
+      "fullName": "Mbuleo M Singaphi",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-844692",
+      "fullName": "Nene  Reginald",
+      "amount": 734344.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-854309",
+      "fullName": "Peter Nienaber",
+      "amount": 819880.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-882899",
+      "fullName": "Nhlanhla Xakaza",
+      "amount": 756659.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-925835",
+      "fullName": "Mkhululi N Mtakatya",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-945150",
+      "fullName": "Neville S Peterson",
+      "amount": 813430.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-987497",
+      "fullName": "Naledi Boltina",
+      "amount": 821174.36,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-106523",
+      "fullName": "Shani Naidoo",
+      "amount": 789050.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-163536",
+      "fullName": "Wafa Iqbal",
+      "amount": 50000.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-190564",
+      "fullName": "Wakhe Mahamba",
+      "amount": 825820.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-201436",
+      "fullName": "Simphwevi Vilakazi",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-236355",
+      "fullName": "Rueben Martin",
+      "amount": 795454.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-237221",
+      "fullName": "Zia  Mohammed Sheik",
+      "amount": 40075.0,
+      "currency": "GBP"
+    },
+    {
+      "beneficiaryId": "EMP-243160",
+      "fullName": "Tiffani Terhune",
+      "amount": 48997.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-268769",
+      "fullName": "Shela FM Moyo",
+      "amount": 790409.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-284096",
+      "fullName": "Bhekithemba Cele",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-387406",
+      "fullName": "Antonio M F Dos Santos",
+      "amount": 839500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-396062",
+      "fullName": "Silumko Bushula",
+      "amount": 79871.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-420258",
+      "fullName": "Tahlia Torcat Iannucci",
+      "amount": 26455.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-483642",
+      "fullName": "Sheree Carla Lavin",
+      "amount": 722670.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-608725",
+      "fullName": "Zelmari Botha",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-649117",
+      "fullName": "Wakhe Mahamba",
+      "amount": 821438.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-671624",
+      "fullName": "Victor Mudau",
+      "amount": 822200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-696850",
+      "fullName": "Zethu Damane",
+      "amount": 801330.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-726869",
+      "fullName": "Steve Crawford",
+      "amount": 821395.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-735074",
+      "fullName": "Timothy Siganga",
+      "amount": 803276.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-816729",
+      "fullName": "Winny WM Ramoloto",
+      "amount": 796890.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-937760",
+      "fullName": "Samuel Fidelis",
+      "amount": 876090.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-954948",
+      "fullName": "Tandeka Toni",
+      "amount": 798800.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-982501",
+      "fullName": "Talitha Roxanne Du Rand",
+      "amount": 723554.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-118522",
+      "fullName": "Mncedisi Mlilo",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-120789",
+      "fullName": "Michael Strasser",
+      "amount": 49599.99,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-130308",
+      "fullName": "E Silosky",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-130602",
+      "fullName": "Erwin Da Gama",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-145062",
+      "fullName": "Eric Xander Striger",
+      "amount": 35000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-204929",
+      "fullName": "KMS Mogomotsi",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-225297",
+      "fullName": "Pule Mokoena",
+      "amount": 799898.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-290085",
+      "fullName": "Solomon Kofi Nimako",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-310525",
+      "fullName": "Micheal Ma",
+      "amount": 49998.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-314663",
+      "fullName": "Shaheed Desai",
+      "amount": 825000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-334202",
+      "fullName": "Jan Hendrik Wilken",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-335703",
+      "fullName": "Francois Kotze",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-340196",
+      "fullName": "Maxmillian HA Van Wyk",
+      "amount": 801000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-386428",
+      "fullName": "Jerome Van Der Byl",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-396879",
+      "fullName": "LMA Badenhorst",
+      "amount": 801899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-436908",
+      "fullName": "Dewald Reyenders",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-445563",
+      "fullName": "Is Kgomo",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-447049",
+      "fullName": "JJ Muller",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-536072",
+      "fullName": "N Manaka",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-551423",
+      "fullName": "Piliswa Makubalo",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-623879",
+      "fullName": "Lungile John Fisanti",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-715100",
+      "fullName": "TB Septipa",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-761748",
+      "fullName": "Nj Nkosi",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-762056",
+      "fullName": "Thembelani S Mbolekwana",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-780478",
+      "fullName": "Mark Andrew Greenslade",
+      "amount": 765000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-852730",
+      "fullName": "KL Matseke",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-856569",
+      "fullName": "Jana Wilken",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-910412",
+      "fullName": "Duduzile E. Mnqayi",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-972306",
+      "fullName": "Itumeleng Mokoena",
+      "amount": 799989.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-366705",
+      "fullName": "Guy Vandal",
+      "amount": 49850.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-381933",
+      "fullName": "John A. Goldring",
+      "amount": 55980.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-412967",
+      "fullName": "Brian Miller",
+      "amount": 49989.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-509203",
+      "fullName": "Johannes France Ford",
+      "amount": 275000.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-532273",
+      "fullName": "Tumeka Nangu",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-013",
+      "fullName": "Sarah Thompson",
+      "amount": 76087.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-012",
+      "fullName": "Robert Terhune III",
+      "amount": 158787.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-110028",
+      "fullName": "Deon Nico Strydom",
+      "amount": 756500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-132681",
+      "fullName": "Mfundo Nela",
+      "amount": 843200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-160975",
+      "fullName": "Wouterus Wilhelmus Maria van den Bedem",
+      "amount": 51430.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-161767",
+      "fullName": "Willem Adriaan Bezuidenhout",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-163941",
+      "fullName": "Luke Maiden",
+      "amount": 25120.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-191538",
+      "fullName": "Millicent Eason Bozeman",
+      "amount": 98899.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-206771",
+      "fullName": "Dominique Bester",
+      "amount": 799899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-238490",
+      "fullName": "Princess Majali",
+      "amount": 825725.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-332930",
+      "fullName": "Erica Swart",
+      "amount": 52350.0,
+      "currency": "EUR"
+    },
+    {
+      "beneficiaryId": "EMP-580720",
+      "fullName": "Willem Adriaan Bezuidenhout",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-583352",
+      "fullName": "Mbulelo Mfuku",
+      "amount": 802100.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-630002",
+      "fullName": "Wyatt Unoxio",
+      "amount": 799899.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-640177",
+      "fullName": "Thabani Mabizela",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-660964",
+      "fullName": "Grant Hudson Veale",
+      "amount": 806921.48,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-670858",
+      "fullName": "Z Shabangu",
+      "amount": 810999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-696386",
+      "fullName": "G Modimoeng",
+      "amount": 799790.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-867624",
+      "fullName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+      "amount": 799787.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-896610",
+      "fullName": "Themba Hilton Sukumani",
+      "amount": 801999.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-972025",
+      "fullName": "CN Jasper",
+      "amount": 802230.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-885943",
+      "fullName": "Daniel Sekudu",
+      "amount": 812500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-908049",
+      "fullName": "Katrina Catherine Nandipha Gogela",
+      "amount": 798600.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-014",
+      "fullName": "Kris William Barrett",
+      "amount": 75556.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-167835",
+      "fullName": "Tzaphah P P Mathe",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-294392",
+      "fullName": "Tressia Ann Harman",
+      "amount": 30000.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-315487",
+      "fullName": "BONGIWE BC MBONGWE",
+      "amount": 802020.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "fullName": "Swinny Maudi Mogale",
+      "amount": 801240.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-159585",
+      "fullName": "MP BESTER",
+      "amount": 812235.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-515044",
+      "fullName": "Adriaan Van Eeden",
+      "amount": 812200.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-387890",
+      "fullName": "N.M Kamoto",
+      "amount": 803350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-484554",
+      "fullName": "Nathaniel Kofi Kwei Smith",
+      "amount": 802350.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-451950",
+      "fullName": "SYLVESTER C JEWELL",
+      "amount": 823240.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-618936",
+      "fullName": "Steve Tshupo",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-923811",
+      "fullName": "Sharon Mashinya",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-940133",
+      "fullName": "DS Mathe",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-120067",
+      "fullName": "Mogau Mathe",
+      "amount": 48800.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "fullName": "Rian Van Der Walt",
+      "amount": 801500.0,
+      "currency": "ZAR"
+    },
+    {
+      "beneficiaryId": "EMP-409804",
+      "fullName": "Sarah Puckett",
+      "amount": 49899.0,
+      "currency": "USD"
+    },
+    {
+      "beneficiaryId": "EMP-669744",
+      "fullName": "W Bozeman",
+      "amount": 43624.0,
+      "currency": "EUR"
+    }
+  ]
+}

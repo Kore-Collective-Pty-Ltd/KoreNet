@@ -1,9 +1,9 @@
 
 global:
   domains:
-    qhs: "qhs.korenet.tech"
-    qhs_api: "api.qhs.korenet.tech"
-    qhs_freedom: "freedom.qhs.korenet.tech"
+    qhs: "qhs.korenet.cloud"
+    qhs_api: "api.qhs.korenet.cloud"
+    qhs_freedom: "freedom.qhs.korenet.cloud"
 
   qhs:
     enabled: true
@@ -44,7 +44,7 @@ qhs-api:
   replicaCount: 1
   
   image:
-    repository: registry.korenet.tech/qhs/qhs-api
+    repository: registry.korenet.cloud/qhs/qhs-api
     tag: "6.0.0"
     pullPolicy: IfNotPresent
   
@@ -65,26 +65,26 @@ qhs-api:
       nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
       nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     hosts:
-      - host: api.qhs.korenet.tech
+      - host: api.qhs.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
-      - host: freedom.qhs.korenet.tech
+      - host: freedom.qhs.korenet.cloud
         paths:
           - path: /e2e
             pathType: Prefix
           - path: /
             pathType: Prefix
-      - host: qhs.korenet.tech
+      - host: qhs.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
     tls:
       - secretName: qhs-tls
         hosts:
-          - api.qhs.korenet.tech
-          - freedom.qhs.korenet.tech
-          - qhs.korenet.tech
+          - api.qhs.korenet.cloud
+          - freedom.qhs.korenet.cloud
+          - qhs.korenet.cloud
   
   resources:
     limits:
@@ -187,7 +187,7 @@ qpm:
   replicaCount: 1
   
   image:
-    repository: registry.korenet.tech/qhs/qpm
+    repository: registry.korenet.cloud/qhs/qpm
     tag: "3.0.0"
     pullPolicy: IfNotPresent
   
@@ -366,6 +366,6 @@ dependencies:
   hsm:
     enabled: true
     provider: "YubiHSM2"
-    connection_string: "yhsm://hsm.korenet.tech:12345"
+    connection_string: "yhsm://hsm.korenet.cloud:12345"
     key_size: 4096
     fips_compliance: "140-3"

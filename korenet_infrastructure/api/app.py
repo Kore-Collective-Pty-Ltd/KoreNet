@@ -12,6 +12,9 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
+- POST /api/v1/rails/rtgs             - Initiate SAMOS RTGS payment
+- POST /api/v1/rails/pasa             - Initiate PASA EFT payment
+- POST /api/v1/rails/swift            - Initiate SWIFT GPI payment
 - POST /api/v1/onboarding             - Initiate bank onboarding
 - GET  /api/v1/onboarding             - List onboarding records
 - GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
@@ -357,6 +360,7 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.project_office_router import router as project_office_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.uv_search_router import uv_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2470,6 +2474,11 @@ def create_app(
     bind_uetr_auth_dependency(auth_mw.require_auth)
     app.include_router(uetr_search_router)
 
+    from korenet_infrastructure.api.uv_search_router import bind_uv_auth_dependency
+
+    bind_uv_auth_dependency(auth_mw.require_auth)
+    app.include_router(uv_search_router)
+
     # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
     from korenet_infrastructure.api.bank_bridge_router import bank_bridge_router
     from korenet_infrastructure.api.bank_documentation_router import (
@@ -2484,6 +2493,11 @@ def create_app(
         router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.rails_router import (
+        rails_router,
+        swift_pacs_router,
+        transfer_router,
+    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2493,11 +2507,13 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
     from korenet_infrastructure.api.dashboard_upstream_router import (
         dashboard_upstream_enabled,
         dashboard_upstream_router,
     )
     from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
     from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         bank_connector_router,
@@ -2507,6 +2523,18 @@ def create_app(
 
     app.include_router(
         orchestrator_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        transfer_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(bofa_treasury_journal_router)
@@ -2521,9 +2549,11 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(ops_evidence_router)
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
+    app.include_router(portal_ecosystem_router)
     app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
@@ -3283,7 +3313,15 @@ def create_app(
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
-        return rail_dispatcher.health_check()
+        try:
+            return rail_dispatcher.health_check()
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("rails health_check failed")
+            return {
+                "status": "DEGRADED",
+                "message": str(exc),
+                "dispatcher": "RailDispatcher",
+            }
 
     @app.get(
         "/api/v1/rails/connectors",

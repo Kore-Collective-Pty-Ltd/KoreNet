@@ -55,7 +55,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - uma.korenet.cloud
 
@@ -72,7 +72,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert-fullchain
       hosts:
         - uma-grpc.korenet.cloud
 

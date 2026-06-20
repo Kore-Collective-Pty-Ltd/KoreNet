@@ -1,18 +1,20 @@
 # KoreNet Rails — Tenant Configuration
-# Tenant: South African Reserve Bank (SARB)
+# Tenant: South African Reserve Bank
 # Subdomain: sarb.korenet.cloud
-# Generated: April 20, 2026
+# Generated: May 27, 2026
 
 tenant:
   id: sarb
-  name: "South African Reserve Bank (SARB)"
+  name: "South African Reserve Bank"
   type: "Sovereign Regulator"
   subdomain: sarb.korenet.cloud
   registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
   swift_code:        RESBZAJJ
+  branch_code:       "000045"
   jurisdiction:      SARB
-  regulatory_tier:   TIER_0_REGULATOR
-  weekly_limit:      "UNLIMITED"
+  regulatory_tier:   TIER_0_SOVEREIGN
+  weekly_limit:      "unlimited"
+  settlement_currency: ZAR
 
 endpoints:
   portal: https://korenet.cloud
@@ -25,12 +27,12 @@ endpoints:
 
 oauth2:
   grant_type: client_credentials
-  client_id: "sa_3984248a349ca484bdcf0a0ca75e42f5"
+  client_id: "sa_219aff4896835402749aaf6af5fc70fe"
   client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
   audience:
     - https://api.korenet.cloud
     - https://sarb.korenet.cloud
-  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:admin vault:extract vault:rebalance ncd:issue ncd:redeem regulator:read regulator:supervise regulator:freeze compliance:read compliance:write ledger:write lick:sign korechain:anchor apo:admin"
+  scope: "rails:read rails:write transfers:read transfers:write vault:read vault:write ledger:read sentinel:read kip:submit vault:admin ncd:issue compliance:read compliance:write nostro:read nostro:write"
 
 mtls:
   enabled: true
@@ -41,11 +43,11 @@ mtls:
   client_fullchain:   certificates/sarb-client.fullchain.pem
   pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
   issuing_ca:         certificates/korenet-issuing-ca.crt
-  sha256_fingerprint: "C8:12:AF:59:34:D4:D5:19:10:4F:94:69:AD:30:CF:32:B9:D2:C0:15:9B:CA:07:92:08:77:5B:9B:E4:AA:60:32"
-  sha1_fingerprint:   "5F:B5:E5:04:E1:1A:62:6A:34:AF:25:84:69:70:C7:0A:6B:09:A4:D7"
-  subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = South African Reserve Bank (SARB), CN = sarb.korenet.cloud, emailAddress = ops@sarb.korenet.cloud"
-  valid_from:         "April 20, 2026"
-  valid_until:        "April 20, 2027"
+  sha256_fingerprint: "C2:CC:04:EE:52:AE:EF:7A:FB:09:BD:8C:B6:93:9D:E1:FA:8A:DC:30:79:D3:DC:13:68:70:B9:87:93:E4:23:36"
+  sha1_fingerprint:   "96:52:37:FD:01:78:4A:D2:BB:A2:58:0D:DF:4B:48:04:2D:89:9E:2C"
+  subject_dn:         "ZA, ST = Gauteng, L = Pretoria, O = KoreNet Rails, OU = South African Reserve Bank, CN = sarb.korenet.cloud, emailAddress = ops@sarb.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
 
 security:
   jwt_algorithm: HS256

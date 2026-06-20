@@ -172,6 +172,7 @@ class CorridorPolicy:
     signer_quorum: int = 2  # M
     signer_set_size: int = 3  # N
     atomic_swap_supported: bool = False
+    vale_exchange_supported: bool = False
 
 
 @dataclass
@@ -191,6 +192,7 @@ class LifeBridgeConfig:
     submitter_key_present: bool = False
     using_kbtc_federation: bool = False
     federation_addresses: tuple = ()
+    exchange_liquidity_configured: bool = False
 
     def asset(self, symbol: str) -> Optional[AssetDefinition]:
         return self.assets.get(symbol.upper())
@@ -237,7 +239,11 @@ def _default_assets() -> Dict[str, AssetDefinition]:
                 "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
             ),
             decimals=18,
-            lanes_allowed={BridgeLane.LOCK_AND_MINT, BridgeLane.HTLC_ATOMIC_SWAP},
+            lanes_allowed={
+                BridgeLane.LOCK_AND_MINT,
+                BridgeLane.HTLC_ATOMIC_SWAP,
+                BridgeLane.VALE_EXCHANGE,
+            },
             burn_mint_authority=False,
             enabled=True,
         ),
@@ -263,6 +269,10 @@ def _default_corridors() -> Dict[str, CorridorPolicy]:
                 )
             ),
             atomic_swap_supported=os.environ.get("LIFE_BRIDGE_ATOMIC_SWAP", "true")
+            .strip()
+            .lower()
+            == "true",
+            vale_exchange_supported=os.environ.get("LIFE_BRIDGE_VALE_EXCHANGE", "true")
             .strip()
             .lower()
             == "true",
@@ -364,5 +374,11 @@ def load_config() -> LifeBridgeConfig:
         submitter_key_present=submitter_key_present(),
         using_kbtc_federation=using_kbtc_federation(),
         federation_addresses=tuple(kbtc_federation_addresses()),
+        exchange_liquidity_configured=bool(
+            os.environ.get("EXCHANGE_LIQUIDITY_URL")
+            or os.environ.get("EXCHANGE_LIQUIDITY_HTTP_URL")
+            or os.environ.get("ExchangeLiquidity__Kraken__ApiKey")
+            or os.environ.get("KRAKEN_API_KEY")
+        ),
     )
     return _maybe_load_json_overrides(cfg)

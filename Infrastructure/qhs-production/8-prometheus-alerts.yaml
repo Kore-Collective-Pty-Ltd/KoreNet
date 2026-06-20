@@ -13,8 +13,8 @@ groups:
     annotations:
       summary: "QHS API is down on {{ $labels.instance }}"
       description: "QHS API has been down for more than 30 seconds on instance {{ $labels.instance }}"
-      runbook_url: "https://docs.korenet.tech/runbooks/qhs-api-down"
-      dashboard_url: "https://grafana.korenet.tech/d/qhs-overview"
+      runbook_url: "https://docs.korenet.cloud/runbooks/qhs-api-down"
+      dashboard_url: "https://grafana.korenet.cloud/d/qhs-overview"
 
   - alert: QHSAPIHighLatency
     expr: histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job="qhs-api"}[2m])) by (le)) > 0.1
@@ -48,7 +48,7 @@ groups:
     annotations:
       summary: "QPM service is down on {{ $labels.instance }}"
       description: "Quantum Postman L3 service has been down for more than 30 seconds"
-      runbook_url: "https://docs.korenet.tech/runbooks/qpm-down"
+      runbook_url: "https://docs.korenet.cloud/runbooks/qpm-down"
 
   - alert: QPMTransactionThroughputDrop
     expr: increase(qpm_transactions_total[1m]) < 1000
@@ -93,7 +93,7 @@ groups:
     annotations:
       summary: "Sovereign endpoint {{ $labels.endpoint }} is down"
       description: "Critical sovereign banking endpoint is unreachable"
-      runbook_url: "https://docs.korenet.tech/runbooks/sovereign-endpoint-down"
+      runbook_url: "https://docs.korenet.cloud/runbooks/sovereign-endpoint-down"
 
   - alert: ComplianceEngineFailure
     expr: increase(qhs_compliance_failures_total[5m]) > 0
@@ -105,7 +105,7 @@ groups:
     annotations:
       summary: "QHS compliance engine failure detected"
       description: "{{ $value }} compliance failures in the last 5 minutes"
-      runbook_url: "https://docs.korenet.tech/runbooks/compliance-failure"
+      runbook_url: "https://docs.korenet.cloud/runbooks/compliance-failure"
 
   - alert: QHSHighCPUUsage
     expr: rate(container_cpu_usage_seconds_total{pod=~"qhs-api-.*|qpm-.*"}[5m]) > 0.8
@@ -139,7 +139,7 @@ groups:
     annotations:
       summary: "Multiple unauthorized access attempts detected"
       description: "{{ $value }} unauthorized requests in the last 5 minutes"
-      runbook_url: "https://docs.korenet.tech/runbooks/security-incident"
+      runbook_url: "https://docs.korenet.cloud/runbooks/security-incident"
 
   - alert: QHSCertificateExpiry
     expr: (qhs_certificate_expiry_timestamp - time()) / 86400 < 30
@@ -162,7 +162,7 @@ groups:
     annotations:
       summary: "QHS settlement failure detected"
       description: "{{ $value }} settlement failures in the last 5 minutes"
-      runbook_url: "https://docs.korenet.tech/runbooks/settlement-failure"
+      runbook_url: "https://docs.korenet.cloud/runbooks/settlement-failure"
 
   - alert: QHSVaultBalanceAnomaly
     expr: abs(delta(qhs_vault_balance_total[10m])) > 1000000
@@ -174,7 +174,7 @@ groups:
     annotations:
       summary: "Large vault balance change detected"
       description: "Vault balance changed by {{ $value }} in the last 10 minutes"
-      runbook_url: "https://docs.korenet.tech/runbooks/vault-anomaly"
+      runbook_url: "https://docs.korenet.cloud/runbooks/vault-anomaly"
 
   - alert: QHSPodCrashLooping
     expr: rate(kube_pod_container_status_restarts_total{pod=~"qhs-api-.*|qpm-.*"}[15m]) > 0
@@ -233,12 +233,12 @@ receivers:
 
 - name: 'qhs-compliance'
   email_configs:
-  - to: 'compliance@korenet.tech'
+  - to: 'compliance@korenet.cloud'
     subject: 'QHS Compliance Alert: {{ .GroupLabels.alertname }}'
     body: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
 
 - name: 'qhs-security'
   email_configs:
-  - to: 'security@korenet.tech'
+  - to: 'security@korenet.cloud'
     subject: 'QHS Security Alert: {{ .GroupLabels.alertname }}'
     body: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'

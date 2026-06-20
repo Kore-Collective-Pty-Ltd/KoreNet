@@ -284,6 +284,15 @@ class TestParallelEngine:
         assert d["tier"] == "PARALLEL_40"
         assert d["concurrency"] == 40
 
+    def test_parallel_250_tier(self):
+        from korenet_infrastructure.engines.parallel_engine import ParallelEngine
+
+        engine = ParallelEngine(tier="PARALLEL_250", fail_fast=True)
+        d = engine.to_dict()
+        assert d["tier"] == "PARALLEL_250"
+        assert d["concurrency"] == 250
+        assert d["fail_fast"] is True
+
     def test_parallel_30_tier(self):
         from korenet_infrastructure.engines.parallel_engine import ParallelEngine
 

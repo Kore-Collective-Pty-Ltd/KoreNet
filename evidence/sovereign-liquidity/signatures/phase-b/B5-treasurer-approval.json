@@ -10,7 +10,7 @@
   "policyVersion": "1.0.0",
   "multisigTxRef": "MSIG-B5-gv2026",
   "phase": "phase-b",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
   "requiredQuorum": {
     "rule": "2-of-3-distinct",
