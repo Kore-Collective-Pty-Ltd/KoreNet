@@ -321,6 +321,116 @@ def recover_uetr(settlement: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def close_deal(settlement: dict[str, Any], *, reason: str = "", notes: str = "") -> dict[str, Any]:
+    """Close deal with reason and notes; queues treasury confirmation."""
+    base = _deal_payload(settlement)
+    body = {
+        **base,
+        "operation": "DEAL_CLOSE",
+        "reason": reason or "portal_bank_ops_close",
+        "notes": notes or "",
+        "closedBy": "tenants-portal",
+    }
+    paths = [
+        "/api/v1/deals/close",
+        "/api/v1/settlement/deals/close",
+        "/api/v1/treasury/deals/close",
+    ]
+    data, source = _post_upstream(paths, body)
+    if data:
+        deal_detail.append_audit_event(
+            settlement,
+            event="DEAL_CLOSED",
+            actor="tenants-portal",
+            detail=f"Deal closed via {source}: {reason}",
+            reference=str(data.get("operationId") or base["koreId"]),
+        )
+        data["action"] = "close-deal"
+        return data
+    return _queued(
+        settlement,
+        action="close-deal",
+        event="DEAL_CLOSE_QUEUED",
+        detail=f"Deal closure queued: {reason}",
+        reference_prefix="CLS",
+        extra={"reason": reason, "notes": notes},
+    )
+
+
+def reprint_documents(settlement: dict[str, Any]) -> dict[str, Any]:
+    """Regenerate and reprint all deal PDFs (credit line, tokens, bank docs)."""
+    base = _deal_payload(settlement)
+    body = {
+        **base,
+        "operation": "DOCUMENT_REPRINT",
+        "formats": ["PDF"],
+        "include": [
+            "CREDIT_LINE_DEED",
+            "TOKEN_ATTESTATION",
+            "SETTLEMENT_CONFIRMATION",
+            "NOSTRO_RECON",
+            "BANK_ISSUED",
+            "KORENET_ISSUED",
+        ],
+    }
+    paths = [
+        "/api/v1/deals/documents/reprint",
+        "/api/v1/documents/reprint",
+        "/api/v1/treasury/documents/regenerate",
+    ]
+    data, source = _post_upstream(paths, body)
+    if data:
+        deal_detail.append_audit_event(
+            settlement,
+            event="DOCUMENTS_REPRINTED",
+            actor="DocumentController",
+            detail=f"Documents reprinted via {source}",
+            reference=str(data.get("batchId") or base["koreId"]),
+        )
+        data["action"] = "reprint-documents"
+        return data
+    return _queued(
+        settlement,
+        action="reprint-documents",
+        event="DOCUMENT_REPRINT_QUEUED",
+        detail="Document reprint queued for credit line, token, and settlement PDFs",
+        reference_prefix="RPT",
+    )
+
+
+def nostro_reconcile(settlement: dict[str, Any]) -> dict[str, Any]:
+    """Run nostro / ledger / credit line / token reconciliation for the deal."""
+    base = _deal_payload(settlement)
+    body = {
+        **base,
+        "operation": "NOSTRO_RECON",
+        "scopes": ["nostro", "ledger", "credit_line", "tokens", "payment"],
+    }
+    paths = [
+        "/api/v1/payment-nostro-reconciliation/reconcile",
+        "/api/v1/nostro/reconcile",
+        "/api/v1/reconciliation/deal",
+    ]
+    data, source = _post_upstream(paths, body)
+    if data:
+        deal_detail.append_audit_event(
+            settlement,
+            event="NOSTRO_RECON_RUN",
+            actor="NostroReconciliationController",
+            detail=f"Nostro recon via {source}",
+            reference=str(data.get("reconId") or base["koreId"]),
+        )
+        data["action"] = "nostro-reconcile"
+        return data
+    return _queued(
+        settlement,
+        action="nostro-reconcile",
+        event="NOSTRO_RECON_QUEUED",
+        detail="Nostro / ledger / credit line / token reconciliation queued",
+        reference_prefix="NRC",
+    )
+
+
 BANK_OPS_ACTIONS: list[dict[str, str]] = [
     {
         "id": "resend-credit-line",
@@ -346,6 +456,24 @@ BANK_OPS_ACTIONS: list[dict[str, str]] = [
         "description": "Search, repair, and re-anchor UETR across rails and visibility.",
         "httpMethod": "POST",
     },
+    {
+        "id": "reprint-documents",
+        "label": "Reprint documents",
+        "description": "Regenerate credit line, token, settlement, and bank-issued PDFs.",
+        "httpMethod": "POST",
+    },
+    {
+        "id": "nostro-reconcile",
+        "label": "Nostro recon",
+        "description": "Reconcile nostro, ledger, credit line, and tokens against payment.",
+        "httpMethod": "POST",
+    },
+    {
+        "id": "close-deal",
+        "label": "Close deal",
+        "description": "Close the deal with reason and notes (requires confirmation).",
+        "httpMethod": "POST",
+    },
 ]
 
 _ACTION_HANDLERS: dict[str, ActionFn] = {
@@ -353,10 +481,18 @@ _ACTION_HANDLERS: dict[str, ActionFn] = {
     "resend-tokens": resend_tokens,
     "resync-settle": resync_settle_deal,
     "recover-uetr": recover_uetr,
+    "reprint-documents": reprint_documents,
+    "nostro-reconcile": nostro_reconcile,
 }
 
 
-def run_action(settlement: dict[str, Any], action: str) -> dict[str, Any]:
+def run_action(settlement: dict[str, Any], action: str, **kwargs: Any) -> dict[str, Any]:
+    if action == "close-deal":
+        return close_deal(
+            settlement,
+            reason=str(kwargs.get("reason") or "portal_close"),
+            notes=str(kwargs.get("notes") or ""),
+        )
     handler = _ACTION_HANDLERS.get(action)
     if not handler:
         return {"success": False, "error": f"Unknown bank operation: {action}"}
