@@ -6,7 +6,7 @@ Document Type:        MT103 - Single Customer Cash Transfer (Fully Compensated)
 Issuing Bank:         First National Bank - A Division of FirstRand Bank Limited
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
-Date/Time Generated:  2026-06-15 03:53:29 UTC
+Date/Time Generated:  2026-06-15 07:41:38 UTC
 ================================================================================
 
 TRANSACTION DETAILS
