@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "062c073b93b2b1395b971fbae251686a006f931212d0fff8092accc9c0dbfeb5",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: SMBCJPJT_JPY_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-SMBCJPJT",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-19T17:15:39Z",
+    "to_vault_id": "SMBCJPJT_JPY_CORRIDOR"
+  },
+  "lick_signature_hex": "0f296341606df7ac61b6245aa7fb75193181dd5ebb833ee4985bb7a7b51e7570"
+}

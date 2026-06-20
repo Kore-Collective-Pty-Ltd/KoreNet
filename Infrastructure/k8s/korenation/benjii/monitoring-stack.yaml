@@ -213,7 +213,7 @@ spec:
   - hosts:
     - prometheus.korenet.cloud
     - alertmanager.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: prometheus.korenet.cloud
     http:

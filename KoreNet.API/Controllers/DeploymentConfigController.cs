@@ -276,7 +276,7 @@ namespace KoreNet.API.Controllers
 
                     {
 
-                        Api = "https://api.korenow.global/v1 - UnifiedAPI ISO 20022 compliant",
+                        Api = "https://api.korenet.cloud/v1 - UnifiedAPI ISO 20022 compliant",
 
                         PostmanAutomation = "https://documenter.getpostman.com/view/9576712/2s7YtWCtNX",
 
@@ -290,7 +290,7 @@ namespace KoreNet.API.Controllers
 
                     ActivatedAt = DateTime.Parse("2025-07-17T12:01:00Z"),
 
-                    Notes = "LIVE deployment with sovereign integration across Africa, Europe, Asia, South America, North America, Australia. Admin portal: https://admin.korenow.global, DevOps: https://dev.korenow.global"
+                    Notes = "LIVE deployment with sovereign integration across Africa, Europe, Asia, South America, North America, Australia. Admin portal: https://admin.korenet.cloud, DevOps: https://dev.korenet.cloud"
 
                 };
 
