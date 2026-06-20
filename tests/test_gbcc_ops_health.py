@@ -83,3 +83,12 @@ def test_gbcc_ops_bank_acks_pending_endpoint(gbcc_ops_client, monkeypatch):
     body = response.json()
     assert body["service"] == "GBCCOpsDashboard"
     assert "pendingCount" in body
+    assert body["status"] in ("PENDING_BANK_ACK", "NO_PENDING_ACKS", "BANK_ACK_CAPTURED")
+
+
+def test_gbcc_ops_escalations_endpoint(gbcc_ops_client):
+    response = gbcc_ops_client.get("/api/gbcc/ops/escalations")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert "escalationConfig" in body

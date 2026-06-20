@@ -27,6 +27,14 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
         "CryptoHost", "Dex", "Exchange", "Vault", "Treasury", "Settlement", "PayBlockX", "PayLockX"
     };
 
+    private static readonly HashSet<string> ControlPlaneServices = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "GodmodeOrchestrator",
+        "GBCCOpsDashboard",
+        "SovereignGlobalStack",
+        "SovereignEcosystem"
+    };
+
     private readonly IAuthServiceHealthProbe _authProbe;
     private readonly IEcosystemApexOrchestrationService _ecosystem;
     private readonly IFleetSovereignStackOrchestrationService _fleetSovereign;
@@ -72,6 +80,11 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
     {
         var correlationId = $"HEALTH-{serviceName}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         var checks = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+
+        if (ControlPlaneServices.Contains(serviceName) && !readiness)
+        {
+            return await ProbeControlPlaneHealthAsync(serviceName, checks, ct);
+        }
 
         var auth = await _authProbe.ProbeAsync(serviceName, ct: ct);
         checks["lick"] = auth.LickAvailable ? "OK" : auth.LickError ?? "UNAVAILABLE";
@@ -140,7 +153,7 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
             }
         }
 
-        if (readiness)
+        if (readiness && !ControlPlaneServices.Contains(serviceName))
         {
             try
             {
@@ -161,6 +174,10 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
                 checks["fleet"] = $"ERROR:{ex.Message}";
                 return Fail(serviceName, checks, ex.Message);
             }
+        }
+        else if (readiness && ControlPlaneServices.Contains(serviceName))
+        {
+            checks["fleet"] = "control_plane_skipped";
         }
 
         var moduleProbe = await ProbeMappedModuleAsync(serviceName, ct);
@@ -191,6 +208,100 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
                 timestamp = DateTime.UtcNow
             }
         };
+    }
+
+    private async Task<LiveHealthProbeResult> ProbeControlPlaneHealthAsync(
+        string serviceName,
+        Dictionary<string, object> checks,
+        CancellationToken ct)
+    {
+        checks["sovereignAuthority"] = EnvConfigured("KORENET_SOVEREIGN_AUTHORITY");
+        checks["godmodeToggle"] = string.Equals(
+            Environment.GetEnvironmentVariable("KORENET_GODMODE_TOGGLE"),
+            "ON",
+            StringComparison.OrdinalIgnoreCase)
+            ? "ON"
+            : "off_or_missing";
+        checks["lickHmacKey"] = EnvConfigured("KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY");
+        checks["pnrPreflightUrl"] = EnvConfigured("PNR_PREFLIGHT_URL");
+        checks["omega777"] = EnvConfigured("OMEGA777_ENABLED");
+        checks["stackMode"] = Environment.GetEnvironmentVariable("SOVEREIGN_STACK_MODE") ?? "unset";
+
+        try
+        {
+            var auth = await _authProbe.ProbeAsync(serviceName, ct: ct);
+            checks["lick"] = auth.LickAvailable ? "OK" : auth.LickError ?? "UNAVAILABLE";
+            checks["visibility"] = auth.VisibilityAvailable
+                ? auth.OverallHealth ?? "OK"
+                : auth.VisibilityError ?? "UNAVAILABLE";
+            checks["tenant"] = auth.TenantConfigured ? "CONFIGURED" : "MISSING";
+        }
+        catch (Exception ex)
+        {
+            checks["auth_probe"] = $"ERROR:{ex.Message}";
+        }
+
+        if (string.Equals(serviceName, "GBCCOpsDashboard", StringComparison.Ordinal))
+        {
+            var gbccEndpoint = ResolveEnv(
+                "GBCCOPSDASHBOARD_ENDPOINT",
+                "GBCC_ENDPOINT",
+                "GlobalBankLedgerSync:GbccEndpoint",
+                "GlobalRestrictionRevocation:GbccEndpoint");
+            checks["moduleEndpoint"] = string.IsNullOrWhiteSpace(gbccEndpoint) ? "missing" : "configured";
+            var moduleProbe = await ProbeMappedModuleAsync(serviceName, ct);
+            if (moduleProbe != null)
+                checks["module_probe"] = moduleProbe;
+        }
+
+        if (string.Equals(serviceName, "GodmodeOrchestrator", StringComparison.Ordinal))
+        {
+            var godmodeOk = checks["godmodeToggle"]?.ToString() == "ON"
+                && checks["sovereignAuthority"]?.ToString() == "configured";
+            if (!godmodeOk)
+                return Fail(serviceName, checks, "GODMODE_AUTHORITY_NOT_ARMED");
+        }
+
+        var healthy = checks.GetValueOrDefault("lickHmacKey")?.ToString() == "configured"
+            && checks.GetValueOrDefault("sovereignAuthority")?.ToString() == "configured";
+
+        if (string.Equals(serviceName, "GBCCOpsDashboard", StringComparison.Ordinal)
+            && checks.GetValueOrDefault("moduleEndpoint")?.ToString() == "missing")
+        {
+            healthy = false;
+        }
+
+        if (!healthy)
+            return Fail(serviceName, checks, "CONTROL_PLANE_NOT_CONFIGURED");
+
+        return new LiveHealthProbeResult
+        {
+            Healthy = true,
+            Ready = false,
+            Payload = new
+            {
+                success = true,
+                service = serviceName,
+                status = "healthy",
+                ready = false,
+                checks,
+                timestamp = DateTime.UtcNow
+            }
+        };
+    }
+
+    private static string EnvConfigured(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = Environment.GetEnvironmentVariable(key);
+            if (!string.IsNullOrWhiteSpace(value))
+                return "configured";
+            var fromConfig = key.Contains(':') ? null : Environment.GetEnvironmentVariable(key.Replace("__", ":"));
+            if (!string.IsNullOrWhiteSpace(fromConfig))
+                return "configured";
+        }
+        return "missing";
     }
 
     private async Task<object?> ProbeMappedModuleAsync(string serviceName, CancellationToken ct)
