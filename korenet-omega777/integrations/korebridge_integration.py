@@ -11,7 +11,11 @@ Provides:
 
 from __future__ import annotations
 
+import json
+import os
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -87,6 +91,7 @@ class KoreBridgeCrossIntegration:
         risk_controller: RiskController,
         liquidity_engine: LiquidityEngine,
         korebridge_url: str = "http://korebridge:8080",
+        life_bridge_url: str | None = None,
     ) -> None:
         self._nav = nav_oracle
         self._router = routing_engine
@@ -95,8 +100,110 @@ class KoreBridgeCrossIntegration:
         self._risk = risk_controller
         self._liquidity = liquidity_engine
         self._bridge_url = korebridge_url
+        api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
+        self._life_bridge_url = (
+            life_bridge_url
+            or os.environ.get("LIFE_BRIDGE_URL", "").strip().rstrip("/")
+            or f"{api_base}/api/v1/LifeBridge"
+        )
+        self._life_bridge_live = os.environ.get(
+            "LIFE_BRIDGE_INTEGRATION_MODE", ""
+        ).strip().lower() in ("live", "true", "1")
         self._transfers_executed: int = 0
         self._total_volume_usd: Decimal = Decimal("0")
+
+    def _life_bridge_transfer_payload(
+        self, request: BridgeTransferRequest, correlation_id: str
+    ) -> dict:
+        direction = "KORECHAIN_TO_ETHEREUM"
+        if request.source_chain.lower() in ("ethereum", "eth") and request.dest_chain.lower() in (
+            "korechain",
+            "besu",
+        ):
+            direction = "ETHEREUM_TO_KORECHAIN"
+        return {
+            "correlationId": correlation_id,
+            "assetSymbol": request.asset,
+            "amount": str(request.amount),
+            "direction": direction,
+            "fromAddress": request.from_address,
+            "toAddress": request.to_address,
+            "corridor": request.corridor or "KORECHAIN-ETHEREUM",
+        }
+
+    def _execute_via_life_bridge_http(
+        self, request: BridgeTransferRequest, correlation_id: str
+    ) -> BridgeTransferResult | None:
+        """POST to production LifeBridge /transfer when live integration is enabled."""
+        if not self._life_bridge_live:
+            return None
+        url = f"{self._life_bridge_url.rstrip('/')}/transfer"
+        payload = self._life_bridge_transfer_payload(request, correlation_id)
+        body = json.dumps(payload).encode("utf-8")
+        headers = {"Content-Type": "application/json", "X-Correlation-Id": correlation_id}
+        lick = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY")
+        if lick:
+            headers["X-Kore-LICK-Signature"] = lick[:16]
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30.0) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                doc = json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            return BridgeTransferResult(
+                False,
+                "",
+                correlation_id,
+                self._nav.current_nav,
+                Decimal("0"),
+                0,
+                0,
+                Decimal("0"),
+                f"LifeBridge HTTP {exc.code}: {detail[:200]}",
+            )
+        except Exception as exc:
+            return BridgeTransferResult(
+                False,
+                "",
+                correlation_id,
+                self._nav.current_nav,
+                Decimal("0"),
+                0,
+                0,
+                Decimal("0"),
+                f"LifeBridge transport error: {exc}",
+            )
+
+        if not doc.get("success"):
+            err = (doc.get("error") or {}).get("message") or "LifeBridge transfer rejected"
+            return BridgeTransferResult(
+                False,
+                "",
+                correlation_id,
+                self._nav.current_nav,
+                Decimal("0"),
+                0,
+                0,
+                Decimal("0"),
+                err,
+            )
+        receipt = doc.get("receipt") or {}
+        transfer_id = str(receipt.get("transferId") or "")
+        fees = request.amount * Decimal("0.001")
+        self._capital.record_fee(FeeSource.TRADING, fees)
+        self._transfers_executed += 1
+        self._total_volume_usd += request.amount
+        return BridgeTransferResult(
+            True,
+            transfer_id,
+            correlation_id,
+            self._nav.current_nav,
+            self._nav.current_nav,
+            5,
+            3,
+            fees,
+        )
 
     def execute_bridge_transfer(self, request: BridgeTransferRequest) -> BridgeTransferResult:
         """Execute a cross-chain transfer with full Omega777 integration.
@@ -139,7 +246,11 @@ class KoreBridgeCrossIntegration:
                 f"Risk check failed: {failed[0].message}"
             )
 
-        # 4. Execute (in production: call KoreBridge gRPC)
+        # 4. Execute via LifeBridge HTTP when live integration enabled, else Omega777 internal path
+        live_result = self._execute_via_life_bridge_http(request, correlation_id)
+        if live_result is not None:
+            return live_result
+
         transfer_id = f"OMEGA-BRIDGE-{correlation_id}"
         execution_price = nav
         fees = request.amount * Decimal("0.001")  # 10bps bridge fee
@@ -191,6 +302,8 @@ class KoreBridgeCrossIntegration:
             "nav_stale": self._nav.is_stale,
             "bridge_transfers_executed": self._transfers_executed,
             "bridge_volume_usd": str(self._total_volume_usd),
+            "life_bridge_url": self._life_bridge_url,
+            "life_bridge_live_mode": self._life_bridge_live,
             "capital_fees_from_bridge": str(
                 sum(e.amount_usd for e in self._capital._fee_events if e.source == FeeSource.TRADING)
             ),

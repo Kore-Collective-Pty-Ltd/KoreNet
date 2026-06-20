@@ -20,7 +20,7 @@
     "resourceGroup": "korenetprod",
     "aksCluster": "akskoreneet",
     "aksNamespace": "korenet",
-    "serviceBusNamespace": "korenet-bond-servicebus",
+    "serviceBusNamespace": "korenet-servicebus",
     "keyVaultSecrets": "koreconfigsa",
     "keyVaultCertificates": "korenet-kv",
     "acr": "korenetsacr.azurecr.io",
@@ -35,7 +35,7 @@
       "gates": [
         {
           "gate": "SERVICE_BUS_TOPICS",
-          "check": "All 7 topics exist on korenet-bond-servicebus",
+          "check": "All 7 topics exist on korenet-servicebus",
           "status": "CONFIRMED",
           "evidence": "8 topics + 13 subscriptions Active. Provisioned 2026-05-10. Includes sentinel-events (4 subs). All topic details verified via servicebus_topic_details tool.",
           "resolvedAt": "2026-05-10T00:00:00Z",

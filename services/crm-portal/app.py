@@ -17165,6 +17165,25 @@ def _crm_fetch_ncd_instruments() -> list:
     return []
 
 
+def _parse_numeric_field(value: Any, *, default: float = 0.0) -> float:
+    """Parse amount/coupon fields that may include percent signs or commas."""
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip().replace(",", "")
+    if not text:
+        return default
+    if text.endswith("%"):
+        text = text[:-1].strip()
+    elif "%" in text:
+        text = text.replace("%", "").strip()
+    try:
+        return float(text)
+    except ValueError:
+        return default
+
+
 async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
     """Upsert NCD portal instruments into crm_instruments."""
     import datetime as _dt
@@ -17223,8 +17242,8 @@ async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
                     name,
                     item.get("isin"),
                     item.get("currency"),
-                    float(item.get("amount") or item.get("face_value") or 0),
-                    float(item.get("coupon_rate") or 0),
+                    _parse_numeric_field(item.get("amount") or item.get("face_value"), default=0.0),
+                    _parse_numeric_field(item.get("coupon_rate"), default=0.0),
                     _md,
                     item.get("bank_name") or item.get("issuer"),
                     item.get("cusip"),

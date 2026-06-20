@@ -224,7 +224,7 @@ spec:
           claimName: knowledge-base-pvc
       - name: tls-certs
         secret:
-          secretName: wildcardcloudcert
+          secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
