@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/name: sentinel-enforce
     app.kubernetes.io/component: sentinel-enforce
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/instance: korenet
@@ -60,6 +60,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
           readinessProbe:
             httpGet:
               path: /health

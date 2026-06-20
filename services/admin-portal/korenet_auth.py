@@ -83,17 +83,43 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
     "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
+    "francis@korenet.cloud",
+    "sarah@korenet.cloud",
+    "lara@korenet.cloud",
+    "benjii@korenet.cloud",
+    "luke@korenet.cloud",
     "michael@korenet.cloud",
+    "kris@korenet.cloud",
+    "quyen@korenet.cloud",
+    "petrus@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "thabiso@korenet.cloud",
 }
+FLEET_ALLOWED_M365_DOMAINS = frozenset({
+    "korenet.cloud",
+    "korecollective.co.za",
+    "korenet.vip",
+    "korechain.cloud",
+})
+
+FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
+    "millicent@korenet.cloud",
+    "millicent.bozeman@korenet.cloud",
+    "guy@korenet.cloud",
+    "guy.vandal@korenet.cloud",
+    "brett@korenet.cloud",
+    "brett.riley@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
+})
+
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -101,19 +127,55 @@ _M365_USER_ROLES = ["m365_user"]
 def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
 
+def _allowed_m365_domains_from_env() -> frozenset[str]:
+    configured = os.environ.get("AUTH_ALLOWED_M365_DOMAINS", "").strip()
+    if configured:
+        domains = {
+            d.strip().lower().lstrip("@") for d in configured.split(",") if d.strip()
+        }
+        return FLEET_ALLOWED_M365_DOMAINS | frozenset(domains)
+    legacy = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "").strip().lower().lstrip("@")
+    if legacy:
+        return FLEET_ALLOWED_M365_DOMAINS | frozenset({legacy})
+    return FLEET_ALLOWED_M365_DOMAINS
+
+
+def _email_domain(email: str) -> str:
+    em = (email or "").lower().strip()
+    if "@" not in em:
+        return ""
+    return em.rsplit("@", 1)[-1]
+
+
+def _is_allowed_m365_email(email: str) -> bool:
+    domain = _email_domain(email)
+    return bool(domain) and domain in _allowed_m365_domains_from_env()
+
+
 
 def _superadmin_emails_from_env() -> set[str]:
+    base = (
+        _DEFAULT_SUPERADMIN_EMAILS
+        | FLEET_EXEC_SUPERADMIN_EMAILS
+        | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+    )
     configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
     if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
+        return base | _parse_email_set(configured_admins)
+    return base
+
+
+def _is_fleet_superadmin(email: str) -> bool:
+    em = (email or "").lower().strip()
+    if not em:
+        return False
+    if _is_allowed_m365_email(em):
+        return True
+    return em in _superadmin_emails_from_env()
 
 
 def _grant_superadmin_roles(email: str, roles: list) -> list:
-    em = email.lower()
-    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
+    if _is_fleet_superadmin(email):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
     return roles
 

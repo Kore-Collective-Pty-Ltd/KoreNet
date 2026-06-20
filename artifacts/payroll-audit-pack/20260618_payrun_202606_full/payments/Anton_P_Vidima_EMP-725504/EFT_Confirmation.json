@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-F70510A3",
+  "bankSide": "sender",
+  "uetr": "1b241b31-2284-410c-ac9c-261213eb1c8a",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-725504",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1381442771",
+  "beneficiaryAccountNumber": "1381442771",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "818437.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Anton P Vidima",
+  "transactionRef": "EFT-EMP-725504-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:52Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-F70510A3",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "6e8ab50595253754be86b11139941c625851eb973d30e0bb055546c8ec45f9a1",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

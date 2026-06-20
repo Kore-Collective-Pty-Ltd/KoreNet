@@ -72,8 +72,13 @@ class KoreVaultIntegration:
         self.rollback_system = SymbolicRollbackSystem()
 
         # Vault storage
-        self.vaults = {}
-        self.operation_history = []
+        self.vault_dir = Path(self.config.get("vault_directory", "data/symbolic/vaults"))
+        self.vault_dir.mkdir(parents=True, exist_ok=True)
+        self.operations_file = self.vault_dir / "operations.jsonl"
+        self.vaults: Dict[str, VaultState] = {}
+        self.operation_history: List[VaultOperation] = []
+        self._load_vaults_from_disk()
+        self._load_operation_history()
 
         # Security settings
         self.security_levels = {
@@ -96,12 +101,47 @@ class KoreVaultIntegration:
 
         self.logger.info("KoreVault SYMBOLIC Integration initialized")
 
+    def _vault_file(self, vault_id: str) -> Path:
+        safe_id = vault_id.replace("/", "_")
+        return self.vault_dir / f"{safe_id}.json"
+
+    def _load_vaults_from_disk(self) -> None:
+        for path in self.vault_dir.glob("VAULT_*.json"):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                self.vaults[payload["vault_id"]] = VaultState(**payload)
+            except Exception as exc:
+                self.logger.warning("Skipping corrupt vault file %s: %s", path, exc)
+
+    def _load_operation_history(self) -> None:
+        if not self.operations_file.exists():
+            return
+        for line in self.operations_file.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                payload = json.loads(line)
+                self.operation_history.append(VaultOperation(**payload))
+            except Exception as exc:
+                self.logger.warning("Skipping corrupt vault operation line: %s", exc)
+
+    def _persist_vault(self, vault_state: VaultState) -> None:
+        self._vault_file(vault_state.vault_id).write_text(
+            json.dumps(vault_state.__dict__, indent=2),
+            encoding="utf-8",
+        )
+
+    def _append_operation(self, operation: VaultOperation) -> None:
+        with self.operations_file.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(operation.__dict__) + "\n")
+
     def _default_config(self) -> Dict:
         """Default KoreVault configuration"""
         return {
+            "vault_directory": "data/symbolic/vaults",
             "default_security_level": "enhanced",
             "enable_symbolic_tracking": True,
-            "auto_backup_interval": 3600,  # seconds
+            "auto_backup_interval": 3600,
             "max_transaction_amount": 1000000.0,
             "require_multi_sig": False,
             "audit_all_operations": True,
@@ -152,6 +192,7 @@ class KoreVaultIntegration:
 
             # Store vault
             self.vaults[vault_id] = vault_state
+            self._persist_vault(vault_state)
 
             # Create rollback point
             if self.config["audit_all_operations"]:
@@ -292,6 +333,8 @@ class KoreVaultIntegration:
             # Complete operation
             operation.status = "completed"
             self.operation_history.append(operation)
+            self._append_operation(operation)
+            self._persist_vault(vault_state)
 
             # Record in ledger
             await self.ledger.record_operation(
@@ -414,6 +457,8 @@ class KoreVaultIntegration:
             # Complete operation
             operation.status = "completed"
             self.operation_history.append(operation)
+            self._append_operation(operation)
+            self._persist_vault(vault_state)
 
             # Record in ledger
             await self.ledger.record_operation(

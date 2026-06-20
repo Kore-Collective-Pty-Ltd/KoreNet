@@ -1,5 +1,6 @@
 """PaymentSwiftGPIObserver - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentSwiftGPIObserverItem:
 class PaymentSwiftGPIObserver:
     """Observes SWIFT gpi payment flows with SLA tracking and alerts"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSwiftGPIObserverItem] = {}
+        self._items = ScaffoldPersistedDict('payment_swift_gpi_observer_r207', PaymentSwiftGPIObserverItem, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentSwiftGPIObserverItem:

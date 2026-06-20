@@ -1,5 +1,6 @@
 """TenantKoreOrchestratorAfricanBankConfigR226 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class TenantKoreOrchestratorAfricanBankConfigR226Item:
 class TenantKoreOrchestratorAfricanBankConfigR226:
     """KoreOrchestrator configuration for AfricanBank operations"""
     def __init__(self) -> None:
-        self._items: Dict[str, TenantKoreOrchestratorAfricanBankConfigR226Item] = {}
+        self._items = ScaffoldPersistedDict('tenant_kore_orchestrator_african_config_r226', TenantKoreOrchestratorAfricanBankConfigR226Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> TenantKoreOrchestratorAfricanBankConfigR226Item:

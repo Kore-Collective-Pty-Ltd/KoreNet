@@ -1,18 +1,20 @@
 name: Sentinel API Deploy
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'SentinelWebApi/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-api-deploy.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'SentinelWebApi/**'
-      - 'Shared/**'
-      - '.github/workflows/sentinel-api-deploy.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'SentinelWebApi/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-api-deploy.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'SentinelWebApi/**'
+#      - 'Shared/**'
+#      - '.github/workflows/sentinel-api-deploy.yml'
   workflow_dispatch:
 
 env:
@@ -24,7 +26,7 @@ env:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - name: Checkout code
@@ -55,7 +57,7 @@ jobs:
         retention-days: 30
 
   build-container:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-and-test
     if: github.ref == 'refs/heads/main'
     
@@ -96,7 +98,7 @@ jobs:
         cache-to: type=gha,mode=max
 
   deploy-to-azure:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build-and-test, build-container]
     if: github.ref == 'refs/heads/main'
     environment: production

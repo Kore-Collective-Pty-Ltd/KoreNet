@@ -1,5 +1,6 @@
 """EmbeddedFinanceR323 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class EmbeddedFinanceR323:
     """Embedded finance API for non-bank platforms"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, EmbeddedFinanceR323Item] = {}
+        self._items = ScaffoldPersistedDict('payment_embedded_finance_r323', EmbeddedFinanceR323Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

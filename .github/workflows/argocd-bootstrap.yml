@@ -33,7 +33,7 @@ env:
 jobs:
   bootstrap-argocd:
     name: Install ArgoCD & Apply Manifests
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - name: Checkout

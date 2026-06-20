@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from app.portal_operators import matches_deals_scope
 
@@ -37,6 +37,23 @@ def _candidate_paths() -> list[Path]:
         base / "config" / "portal" / "visibility_settlements.json",
         Path("/app/config/portal/visibility_settlements.json"),
     ]
+
+
+def deals_feed_payload(
+    host: str,
+    limit: Optional[int] = None,
+    scope: Optional[str] = None,
+) -> dict[str, Any]:
+    from dataclasses import asdict
+
+    rows = load_deals(host, limit=limit, scope=scope)
+    return {
+        "success": True,
+        "host": host,
+        "count": len(rows),
+        "deals": [asdict(row) for row in rows],
+        "feed": f"https://{host}/api/v1/tenants/deals/feed",
+    }
 
 
 def load_deals(

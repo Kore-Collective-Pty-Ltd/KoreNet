@@ -8,45 +8,53 @@
     RSA mTLS client certificate chain, OAuth 2.0 client credentials, a 365-day
     HS256 JWT bearer bound to the certificate, a KoreNation-branded welcome
     letter PDF, integration guides, and OpenAPI specs. Each pack is LICK-signed
-    and countersigned by the Four-Signatory Quorum.
+    and countersigned by the Four-Signatory Quorum. Packs are grouped by country.
   </p>
 </div>
 
-<div class="grid-2">
-{% for tid, t in tenants.items() %}
-  <div class="card">
-    <h2>{{ t.display }}</h2>
-    <div style="margin-bottom: 14px;">
-      <span class="pill">{{ t.tenant_type }}</span>
-      {% if t.regulatory_tier %}
-        <span class="pill {% if 'TIER_0' in t.regulatory_tier %}reg{% else %}ok{% endif %}">{{ t.regulatory_tier }}</span>
-      {% endif %}
-      <span class="pill ok">Sentinel Tier-{{ t.sentinel_tier }}</span>
-      <span class="pill">{{ t.signatories_required }}-sig quorum</span>
+{% for country_name, country_tenants in tenant_groups %}
+<section class="card" style="margin-bottom: 24px;">
+  <h2>{{ country_name }}</h2>
+  <p style="font-size: 12px; color: var(--muted, #8b949e); margin-bottom: 16px;">
+    {{ country_tenants | length }} tenant pack{% if country_tenants | length != 1 %}s{% endif %}
+  </p>
+  <div class="grid-2">
+  {% for tid, t in country_tenants %}
+    <div class="card" style="margin: 0;">
+      <h3>{{ t.display }}</h3>
+      <div style="margin-bottom: 14px;">
+        <span class="pill">{{ t.tenant_type }}</span>
+        {% if t.regulatory_tier %}
+          <span class="pill {% if 'TIER_0' in t.regulatory_tier %}reg{% else %}ok{% endif %}">{{ t.regulatory_tier }}</span>
+        {% endif %}
+        <span class="pill ok">Sentinel Tier-{{ t.sentinel_tier }}</span>
+        <span class="pill">{{ t.signatories_required }}-sig quorum</span>
+      </div>
+      <dl class="kv">
+        <dt>Rails subdomain</dt><dd class="mono">{{ t.subdomain }}</dd>
+        <dt>Portal</dt><dd>https://korenet.cloud</dd>
+        {% if t.swift %}<dt>SWIFT</dt><dd class="mono">{{ t.swift }}</dd>{% endif %}
+        {% if t.jurisdiction %}<dt>Jurisdiction</dt><dd>{{ t.jurisdiction }}</dd>{% endif %}
+        {% if t.weekly_limit %}<dt>Weekly limit</dt><dd>{{ t.weekly_limit }}</dd>{% endif %}
+        <dt>Issued</dt><dd>{{ t.issued }}</dd>
+        <dt>Expires</dt><dd>{{ t.expires }}</dd>
+        <dt>Pack size</dt><dd>{{ t.pack_bytes | humansize }}</dd>
+      </dl>
+      <h4>Granted scopes</h4>
+      <div>
+        {% for s in t.scopes %}
+          {% set is_reg = s.startswith('vault:admin') or s.startswith('regulator') or s.startswith('ncd') or s.startswith('lick') or s.startswith('korechain') or s.startswith('apo:admin') or s.endswith(':write') and s.startswith('ledger') %}
+          <span class="scope-chip {% if is_reg %}reg{% endif %}">{{ s }}</span>
+        {% endfor %}
+      </div>
+      <div style="margin-top: 18px;">
+        <a class="button alt" href="/packs/{{ tid }}/download">Download ZIP ({{ t.pack_bytes | humansize }})</a>
+      </div>
     </div>
-    <dl class="kv">
-      <dt>Rails subdomain</dt><dd class="mono">{{ t.subdomain }}</dd>
-      <dt>Portal</dt><dd>https://korenet.cloud</dd>
-      {% if t.swift %}<dt>SWIFT</dt><dd class="mono">{{ t.swift }}</dd>{% endif %}
-      {% if t.jurisdiction %}<dt>Jurisdiction</dt><dd>{{ t.jurisdiction }}</dd>{% endif %}
-      {% if t.weekly_limit %}<dt>Weekly limit</dt><dd>{{ t.weekly_limit }}</dd>{% endif %}
-      <dt>Issued</dt><dd>{{ t.issued }}</dd>
-      <dt>Expires</dt><dd>{{ t.expires }}</dd>
-      <dt>Pack size</dt><dd>{{ t.pack_bytes | humansize }}</dd>
-    </dl>
-    <h3>Granted scopes</h3>
-    <div>
-      {% for s in t.scopes %}
-        {% set is_reg = s.startswith('vault:admin') or s.startswith('regulator') or s.startswith('ncd') or s.startswith('lick') or s.startswith('korechain') or s.startswith('apo:admin') or s.endswith(':write') and s.startswith('ledger') %}
-        <span class="scope-chip {% if is_reg %}reg{% endif %}">{{ s }}</span>
-      {% endfor %}
-    </div>
-    <div style="margin-top: 18px;">
-      <a class="button alt" href="/packs/{{ tid }}/download">Download ZIP ({{ t.pack_bytes | humansize }})</a>
-    </div>
+  {% endfor %}
   </div>
+</section>
 {% endfor %}
-</div>
 
 <div class="card">
   <h2>Every Pack Contains</h2>

@@ -74,6 +74,21 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
     return params
 
 
+def _is_production() -> bool:
+    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    if env in ("production", "prod"):
+        return True
+    return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
+
+
+def _volatile_store_allowed() -> bool:
+    if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
+        return True
+    if _is_production():
+        return False
+    return not bool(PG_CONNECTION_STRING)
+
+
 def _pg_available() -> bool:
     """Check if psycopg2 is available."""
     try:
@@ -184,6 +199,12 @@ class KoreNetPGDatabase:
                 self._database or "default",
             )
         else:
+            if _is_production() and not _volatile_store_allowed():
+                raise RuntimeError(
+                    "KoreNetPGDatabase: production requires KORENET_PG_CONNECTION_STRING "
+                    "(volatile in-memory store is dev-only). Set KORENET_DEV_VOLATILE=1 "
+                    "only for explicit local development."
+                )
             logger.info(
                 "KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)",
             )
@@ -1678,17 +1699,67 @@ CREATE TABLE IF NOT EXISTS transactions (
     core_status TEXT,
     kore_status TEXT,
     sender_bic TEXT,
+    sender_bank TEXT,
+    sender_account TEXT,
     receiver_bic TEXT,
+    receiver_bank TEXT,
     beneficiary_name TEXT,
     beneficiary_account TEXT,
     beneficiary_bic TEXT,
+    beneficiary_bank TEXT,
     amount REAL,
     currency TEXT DEFAULT 'ZAR',
     payment_type TEXT DEFAULT 'EFT',
     sync_status TEXT DEFAULT 'SYNCED',
+    transaction_reference TEXT,
+    end_to_end_id TEXT,
+    payment_reference TEXT,
+    reference_line TEXT,
+    remittance_info TEXT,
+    runbook_id TEXT,
+    purpose_code TEXT,
+    gfo_protocol TEXT,
+    settlement TEXT,
+    correlation_id TEXT,
+    payment_key TEXT,
+    rail TEXT,
+    label TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     data TEXT
+);
+CREATE TABLE IF NOT EXISTS transaction_settlement_parties (
+    kore_id TEXT PRIMARY KEY REFERENCES transactions (kore_id) ON DELETE CASCADE,
+    uetr TEXT,
+    sender_bic TEXT,
+    sender_bank TEXT,
+    sender_account TEXT,
+    receiver_bic TEXT,
+    receiver_bank TEXT,
+    beneficiary_name TEXT,
+    beneficiary_account TEXT,
+    beneficiary_bic TEXT,
+    beneficiary_bank TEXT,
+    rail TEXT,
+    amount NUMERIC(20, 2),
+    currency TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS transaction_payment_references (
+    kore_id TEXT PRIMARY KEY REFERENCES transactions (kore_id) ON DELETE CASCADE,
+    transaction_reference TEXT,
+    end_to_end_id TEXT,
+    payment_reference TEXT,
+    reference_line TEXT,
+    remittance_info TEXT,
+    runbook_id TEXT,
+    purpose_code TEXT,
+    gfo_protocol TEXT,
+    settlement TEXT,
+    correlation_id TEXT,
+    payment_key TEXT,
+    label TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS state_history (
     id TEXT PRIMARY KEY,

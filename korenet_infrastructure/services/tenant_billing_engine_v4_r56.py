@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 
 @dataclass
 class TenantBillingRecordV4R56:
@@ -19,7 +21,7 @@ class TenantBillingRecordV4R56:
 
 class TenantBillingEngineV4R56:
     def __init__(self) -> None:
-        self._items: Dict[str, TenantBillingRecordV4R56] = {}
+        self._items = ScaffoldPersistedDict('tenant_billing_engine_v4_r56', TenantBillingRecordV4R56, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, **kwargs: Any) -> TenantBillingRecordV4R56:
         item = TenantBillingRecordV4R56(**{k: v for k, v in kwargs.items() if k in {f.name for f in fields(TenantBillingRecordV4R56)}})
