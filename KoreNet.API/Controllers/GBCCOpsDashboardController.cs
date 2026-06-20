@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
+using KoreNet.API.Filters;
 using KoreNet.API.Helpers;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -1175,6 +1176,8 @@ namespace KoreNet.API.Controllers
 
         [AllowAnonymous]
 
+        [SkipProductionOperationalGuard]
+
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
 
         /// <summary>
@@ -1196,6 +1199,8 @@ namespace KoreNet.API.Controllers
         [HttpGet("readiness")]
 
         [AllowAnonymous]
+
+        [SkipProductionOperationalGuard]
 
         public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
 
