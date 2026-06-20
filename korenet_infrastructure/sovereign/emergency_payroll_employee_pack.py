@@ -171,6 +171,7 @@ def import_new_employee_roster(
         try:
             from korenet_infrastructure.sovereign.emergency_payroll_new_employees import (
                 detect_new_payroll_employees,
+                load_pending_secondary_employees,
             )
 
             probe = detect_new_payroll_employees(
@@ -181,6 +182,27 @@ def import_new_employee_roster(
                 bid = str(row.get("beneficiaryId") or "")
                 if bid and not any(e["beneficiaryId"] == bid for e in employees):
                     employees.append(row)
+            for row in load_pending_secondary_employees():
+                bid = str(row.get("beneficiaryId") or "")
+                if not bid or any(e["beneficiaryId"] == bid for e in employees):
+                    continue
+                emp = employee_pack_input_from_config(row)
+                employees.append(
+                    {
+                        "beneficiaryId": emp.beneficiary_id,
+                        "destinationAccountHolder": emp.full_name,
+                        "amount": float(emp.amount),
+                        "currency": emp.currency,
+                        "country": emp.country,
+                        "department": emp.department,
+                        "position": emp.position,
+                        "email": emp.email,
+                        "destinationAccountNumber": emp.destination_account,
+                        "bic": row.get("bic"),
+                        "rail": row.get("rail") or ("Pacs008" if emp.currency == "USD" else "Eft"),
+                        "source": "pending_secondary_config",
+                    }
+                )
         except Exception:
             pass
 
