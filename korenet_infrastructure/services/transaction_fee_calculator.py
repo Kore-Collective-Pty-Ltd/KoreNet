@@ -3,6 +3,7 @@ Transaction Fee Calculator - Round 12 Feature 7.
 Configurable fee schedules per rail, amount tier, and tenant.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

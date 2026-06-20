@@ -1,0 +1,29 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-18T10:34:19Z",
+  "sovereignStack": {
+    "stackId": "korenet-sovereign-liquidity-v1",
+    "modules": [
+      "KoreBridge",
+      "KoreVault",
+      "KoreOracle",
+      "KoreChain",
+      "PNR",
+      "Sentinel",
+      "ULL",
+      "KoreSwiftNet"
+    ],
+    "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+    "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure"
+  },
+  "checkpointId": "E3",
+  "exchangeHealth": "GREEN",
+  "venues": [
+    "kraken",
+    "bybit"
+  ],
+  "lickSignatureHex": "22b4b8df9b26ee8c5f4f5e3b962f3841a39591117ddc3d9ebc8c71ca37125638",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/phase-e-exchange-health-v1-cb42540915d7.json"
+}

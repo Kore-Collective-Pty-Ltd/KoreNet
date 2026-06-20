@@ -7,22 +7,24 @@
 name: JPM Genesis CI/CD
 
 on:
-  push:
-    branches:
-      - main
-      - 'devin/**'
-    paths:
-      - 'KoreNet.JPM.Genesis.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
-      - 'Infrastructure/bicep/jpm-genesis.bicep'
-      - '.github/workflows/jpm-genesis-ci-cd.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'KoreNet.JPM.Genesis.Module/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
-      - 'Infrastructure/bicep/jpm-genesis.bicep'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#      - 'devin/**'
+#    paths:
+#      - 'KoreNet.JPM.Genesis.Module/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+#      - 'Infrastructure/bicep/jpm-genesis.bicep'
+#      - '.github/workflows/jpm-genesis-ci-cd.yml'
+#  pull_request:
+#    branches:
+#      - main
+#    paths:
+#      - 'KoreNet.JPM.Genesis.Module/**'
+#      - 'Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/**'
+#      - 'Infrastructure/bicep/jpm-genesis.bicep'
   workflow_dispatch:
     inputs:
       deploy_to_aks:
@@ -53,7 +55,7 @@ jobs:
   # ============================================================================
   build:
     name: Build and Test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -112,7 +114,7 @@ jobs:
   # ============================================================================
   security-scan:
     name: Security Scan
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     steps:
       - name: Checkout repository
@@ -138,7 +140,7 @@ jobs:
   # ============================================================================
   docker-build:
     name: Build and Push Docker Image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build, security-scan]
     steps:
       - name: Checkout repository
@@ -200,7 +202,7 @@ jobs:
   # ============================================================================
   helm-validate:
     name: Validate Helm Charts
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     steps:
       - name: Checkout repository
@@ -226,7 +228,7 @@ jobs:
   # ============================================================================
   bicep-validate:
     name: Validate Bicep Templates
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     steps:
       - name: Checkout repository
@@ -254,7 +256,7 @@ jobs:
   # ============================================================================
   deploy:
     name: Deploy to AKS
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [docker-build, helm-validate, bicep-validate]
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     environment: production
@@ -322,7 +324,7 @@ jobs:
   # ============================================================================
   deploy-azure:
     name: Deploy Azure Resources
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [bicep-validate]
     if: github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_aks == 'true'
     environment: production

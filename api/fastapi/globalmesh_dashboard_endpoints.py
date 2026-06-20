@@ -5,6 +5,13 @@ Covers:
   - api/globalmesh-dashboard   GlobalMeshDashboardController
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +22,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("globalmesh_dashboard_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -22,72 +43,71 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/globalmesh-dashboard", tags=["GlobalMesh Dashboard"])
 
 @router.get("/health")
-async def health(): return _ok(service="GlobalMeshDashboard", state="LIVE")
+async def health(): return live_health("GlobalMeshDashboard", "globalmesh-dashboard")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "GlobalMeshDashboard"}
+async def readiness(): return live_readiness("GlobalMeshDashboard", "globalmesh-dashboard")
 
 @router.get("/status")
 async def status():
-    return _ok(service="GlobalMeshDashboard", meshState="ACTIVE", nodesConnected=0, corridorsMeshed=0, partitionsActive=0)
+    return _live("GlobalMeshDashboard", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="GlobalMeshDashboard", totalNodes=0, activeNodes=0, regions=0, latencyP99Ms=0, packetLossPct=0.0)
+    return _live("GlobalMeshDashboard", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="GlobalMeshDashboard", throughputMbps=0, activeConnections=0, routingTableSize=0, syncLagMs=0)
+    return _live("GlobalMeshDashboard", "metrics")
 
 @router.get("/nodes")
 async def nodes():
-    return _ok(service="GlobalMeshDashboard", nodes=[], total=0, active=0, degraded=0, offline=0)
+    return _live("GlobalMeshDashboard", "nodes")
 
 @router.get("/nodes/{node_id}")
 async def node_detail(node_id: str):
-    return _ok(service="GlobalMeshDashboard", nodeId=node_id, region=None, state="ACTIVE", latencyMs=0)
+    return _live("GlobalMeshDashboard", "nodes/{node_id}", node_id=node_id)
 
 @router.get("/routes")
 async def routes():
-    return _ok(service="GlobalMeshDashboard", routes=[], total=0, activeRoutes=0)
+    return _live("GlobalMeshDashboard", "routes")
 
 @router.get("/corridors/mesh")
 async def corridors_mesh():
-    return _ok(service="GlobalMeshDashboard", corridors=[], meshedCount=0, pendingMesh=0)
+    return _live("GlobalMeshDashboard", "corridors/mesh")
 
 @router.get("/service-discovery/status")
 async def service_discovery_status():
-    return _ok(service="GlobalMeshDashboard", sdState="ACTIVE", servicesRegistered=0, healthyEndpoints=0)
+    return _live("GlobalMeshDashboard", "service-discovery/status")
 
 @router.get("/distributed-state/sync")
 async def distributed_state_sync():
-    return _ok(service="GlobalMeshDashboard", syncState="IN_SYNC", lagMs=0, lastSyncAt=datetime.now(timezone.utc).isoformat())
+    return _live("GlobalMeshDashboard", "distributed-state/sync")
 
 @router.get("/satellite/mesh")
 async def satellite_mesh():
-    return _ok(service="GlobalMeshDashboard", satelliteNodes=0, groundStations=0, quantumRelays=0, orbitState="ACTIVE")
+    return _live("GlobalMeshDashboard", "satellite/mesh")
 
 @router.get("/topology")
 async def topology():
-    return _ok(service="GlobalMeshDashboard", topology="MESH", ringNodes=0, hubNodes=0, spokeNodes=0)
+    return _live("GlobalMeshDashboard", "topology")
 
 @router.post("/node/{node_id}/reconnect")
 async def node_reconnect(node_id: str, body: SovereignPayload):
-    return _ok(nodeId=node_id, reconnected=True, service="GlobalMeshDashboard")
+    return _live_post("GlobalMeshDashboard", "node/{node_id}/reconnect", body=body, node_id=node_id)
 
 @router.get("/reporting/network-summary")
 async def reporting_network_summary():
-    return _ok(service="GlobalMeshDashboard", date=datetime.now(timezone.utc).date().isoformat(),
-               uptimePct=100.0, avgLatencyMs=0, peakThroughputMbps=0)
+    return _live("GlobalMeshDashboard", "reporting/network-summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="GlobalMeshDashboard")
+    return _live_post("GlobalMeshDashboard", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="GlobalMeshDashboard")
+    return _live_post("GlobalMeshDashboard", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreMesh", "GlobalMesh", "SatelliteMesh", "QuantumSatellite", "KoreMeshAPI"], service="GlobalMeshDashboard")
+    return _live_post("GlobalMeshDashboard", "cross-integration/sync", body=body)

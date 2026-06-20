@@ -13,7 +13,15 @@
 
 Regenerate PDFs: `python docs/treasury/sovereign-liquidity/scripts/generate_signoff_pdfs.py`
 
-## Phase indexes
+Reconstruct phase quorum + multisig roster scaffold: `python docs/treasury/sovereign-liquidity/scripts/reconstruct_quorum.py`
+
+## Quorum artifacts
+
+| File | Purpose |
+| --- | --- |
+| [phase-quorum-v1.json](phase-quorum-v1.json) | Phase minimum quorums (A–E) and joint checkpoints (A8, E7) |
+| [multisig-roster-v1.json](multisig-roster-v1.json) | 2-of-3 roster slots (populate after key ceremony) |
+
 
 | Phase | Index |
 | --- | --- |

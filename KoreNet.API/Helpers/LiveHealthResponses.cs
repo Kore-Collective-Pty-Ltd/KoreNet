@@ -25,20 +25,49 @@ namespace KoreNet.API.Helpers
             ResolveMetrics(controller, serviceName ?? ServiceName(controller));
 
         public static ActionResult ProviderHealth(string providerName, string? configuredStatus = null) =>
-            new OkObjectResult(new
+            string.IsNullOrWhiteSpace(configuredStatus)
+                ? new ObjectResult(new
+                {
+                    success = false,
+                    provider = providerName,
+                    status = "PROBE_REQUIRED",
+                    error = "LIVE_PROVIDER_HEALTH_PROBE_REQUIRED",
+                    timestamp = DateTime.UtcNow
+                }) { StatusCode = StatusCodes.Status503ServiceUnavailable }
+                : new OkObjectResult(new
+                {
+                    success = true,
+                    provider = providerName,
+                    status = configuredStatus,
+                    isSimulated = false,
+                    timestamp = DateTime.UtcNow
+                });
+
+        public static ObjectResult UnavailablePayload(string serviceName, string reason) =>
+            new(new
             {
-                success = true,
-                provider = providerName,
-                status = configuredStatus ?? "CONFIGURED",
-                isSimulated = false,
+                success = false,
+                service = serviceName,
+                status = "unavailable",
+                error = reason,
                 timestamp = DateTime.UtcNow
-            });
+            }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
-        public static OkObjectResult HealthPayload(string serviceName) =>
-            new(new { success = true, service = serviceName, status = "healthy", timestamp = DateTime.UtcNow });
+        public static ObjectResult UnavailableReadinessPayload(string serviceName, string reason) =>
+            new(new
+            {
+                success = false,
+                service = serviceName,
+                ready = false,
+                error = reason,
+                timestamp = DateTime.UtcNow
+            }) { StatusCode = StatusCodes.Status503ServiceUnavailable };
 
-        public static OkObjectResult ReadinessPayload(string serviceName) =>
-            new(new { success = true, service = serviceName, ready = true, timestamp = DateTime.UtcNow });
+        public static ObjectResult HealthPayload(string serviceName) =>
+            UnavailablePayload(serviceName, "LIVE_HEALTH_PROBE_REQUIRED");
+
+        public static ObjectResult ReadinessPayload(string serviceName) =>
+            UnavailableReadinessPayload(serviceName, "LIVE_READINESS_PROBE_REQUIRED");
 
         public static OkObjectResult MetricsPayload(string serviceName) =>
             new(new
@@ -51,6 +80,11 @@ namespace KoreNet.API.Helpers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
 
+        /// <summary>Deprecated — use <see cref="Health"/> for live dependency probes.</summary>
+        [Obsolete("Use LiveHealthResponses.Health — synthetic stubs are not allowed in production.")]
+        public static ActionResult HealthyStub(string serviceName) =>
+            UnavailablePayload(serviceName, "HEALTHY_STUB_DEPRECATED_USE_LIVE_PROBE");
+
         public static ActionResult FromProbeResult(LiveHealthProbeResult result) =>
             result.Healthy
                 ? new OkObjectResult(result.Payload)
@@ -62,7 +96,7 @@ namespace KoreNet.API.Helpers
             CancellationToken ct = default)
         {
             if (probe == null)
-                return MetricsPayload(serviceName);
+                return UnavailablePayload(serviceName, "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED");
 
             var result = await probe.ProbeHealthAsync(serviceName, ct);
             var payload = new
@@ -87,7 +121,9 @@ namespace KoreNet.API.Helpers
             var resolvedName = serviceName ?? ServiceName(controller);
             var probe = controller.HttpContext.RequestServices.GetService<ILiveDependencyHealthService>();
             if (probe == null)
-                return readiness ? ReadinessPayload(resolvedName) : HealthPayload(resolvedName);
+                return readiness
+                    ? UnavailableReadinessPayload(resolvedName, "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED")
+                    : UnavailablePayload(resolvedName, "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED");
 
             var result = readiness
                 ? probe.ProbeReadinessAsync(resolvedName, controller.HttpContext.RequestAborted).GetAwaiter().GetResult()

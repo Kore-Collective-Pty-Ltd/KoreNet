@@ -1,9 +1,11 @@
 name: KoreNet Build, Push & Deploy
 
 on:
-  push:
-    branches:
-      - main
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ env:
 
 jobs:
   discover-and-set-matrix:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
@@ -89,7 +91,7 @@ jobs:
   build-push-deploy:
     needs: discover-and-set-matrix
     if: needs['discover-and-set-matrix'].outputs.matrix_json != '' && needs['discover-and-set-matrix'].outputs.matrix_json != 'null'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     env:
       IMAGE_TAG: "7777.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
@@ -479,7 +481,7 @@ jobs:
 
   deployment-summary:
     needs: [discover-and-set-matrix, build-push-deploy]
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
