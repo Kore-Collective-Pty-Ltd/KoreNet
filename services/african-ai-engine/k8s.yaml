@@ -147,7 +147,7 @@ spec:
   tls:
   - hosts:
     - african-ai.korenet.cloud
-    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
+    secretName: african-ai-tls
   rules:
   - host: african-ai.korenet.cloud
     http:

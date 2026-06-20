@@ -32,7 +32,12 @@ if str(_REPO) not in sys.path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="LifeBridge Vale -> KoreSafe transfer")
     parser.add_argument("--target-eth", type=str, required=True, help="Target ETH delivery amount")
-    parser.add_argument("--from-address", type=str, required=True, help="Source KoreChain lock address")
+    parser.add_argument(
+        "--from-address",
+        type=str,
+        default="",
+        help="Source KoreChain lock address (default: KoreSafe alpha treasury)",
+    )
     parser.add_argument("--asset", type=str, default="KUSDV2")
     parser.add_argument("--wallet-name", type=str, default="")
     parser.add_argument("--source-vault-id", type=str, default="")
@@ -60,7 +65,7 @@ def main() -> int:
 
     result = execute_koresafe_vale_transfer(
         target_eth=target,
-        from_address=args.from_address,
+        from_address=args.from_address or None,
         wallet_name=args.wallet_name or None,
         asset_symbol=args.asset.upper(),
         correlation_id=cid,
