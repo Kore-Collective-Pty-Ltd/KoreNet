@@ -1,0 +1,35 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-051A076B
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-EPR-RB-20260607211128-BCB3D24B-EMP-863032
+UETR          : f1078ead-3236-4530-abfb-0f922b44499c
+To Account    : 8284065
+Issued By     : Receiving Bank
+Bank Stamp    : RECEIVING BANK - STAMPED AND SEALED
+Connector     : 
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-06-18T17:19:29Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-F1078EAD-RCVR
+:25:8284065
+:28C:00001/001
+:60F:CUSD0,00
+:61:260618C49800,00NTRFNONREF//EFT-EMP-863032-202606
+:86:/PURP/SOV-SALARY
+     /EMPR/KORE COLLECTIVE (PTY) LTD
+     /PERIOD/2026-06
+     /EMP/EMP-863032
+     /T0SETTL/CONFIRMED
+:62F:CUSD49800,00
+
+Statement No  : STM950-PAY-20260618-RCVR
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-081594C7F225
+API Seal      : SEAL-MT950-PAY-051A076B
+==============================================================================

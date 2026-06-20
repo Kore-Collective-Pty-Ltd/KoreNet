@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-382823F8",
+  "bankSide": "sender",
+  "uetr": "52f2790d-7efa-404d-84e5-0fe0ea938ffa",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-685119",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10256255146",
+  "beneficiaryAccountNumber": "10256255146",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801100.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mazwi Lunga Genius Gono",
+  "transactionRef": "EFT-EMP-685119-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-382823F8",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "9f08854b9e048890c38c7da2a8ed275e7e219ea26b52ec90c63f4b0e08c988d7",
+    "lickVersion": "V6"
+  }
+}

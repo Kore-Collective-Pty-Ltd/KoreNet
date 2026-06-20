@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "bdc495e45e8c5782cd1ee10c40e650fbfd535151606d92a41d1476add11eea7a",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: HSBCHKHH_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001",
+    "source": "activated.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "HSBCHKHH_CORRIDOR"
+  },
+  "lick_signature_hex": "8a12c48883c31f55b294129effed72c3181c3747c22a09a17e6a4b007a378a47"
+}

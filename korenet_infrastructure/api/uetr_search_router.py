@@ -13,9 +13,17 @@ from korenet_infrastructure.uetr_search import (
     get_rail_sync_status,
     get_uetr_sync_status,
     get_uv_sync_status,
+    persist_uetr_uv_bundle,
     search_by_kore_id,
     search_by_uetr,
+    search_by_uetr_with_failover,
+    search_by_uv,
     validate_topology_sync,
+)
+from korenet_infrastructure.koreid_search import (
+    resolve_koreid_uetr_uv,
+    search_kore_id as search_kore_id_discover,
+    search_kore_id_prefix,
 )
 
 uetr_search_router = APIRouter(prefix="/api/v1/uetr", tags=["UETR Search"])
@@ -45,6 +53,54 @@ async def search_kore_id(kore_id: str, source: str = Query(default="engines_rout
     """Search by KoreID with full cross-service integration."""
     result = await search_by_kore_id(kore_id, source)
     return result.to_dict()
+
+
+@uetr_search_router.get("/search/failover/{uetr}")
+async def search_uetr_failover(uetr: str, source: str = Query(default="engines_router")):
+    """Search UETR with PG -> UV -> bank-api -> evidence failover tiers."""
+    result = await search_by_uetr_with_failover(uetr, source)
+    return result.to_dict()
+
+
+@uetr_search_router.get("/uv/search/{uetr}")
+async def search_uv_for_uetr(uetr: str, source: str = Query(default="engines_router")):
+    """Resolve UV ladder state (VISIBLE..SPENDABLE) for a UETR with failover."""
+    return await search_by_uv(uetr, source)
+
+
+@uetr_search_router.get("/koreid/search/{kore_id}")
+async def search_koreid_discover(kore_id: str, source: str = Query(default="engines_router")):
+    """KoreID searchability with linked UETR + UV resolution."""
+    return await resolve_koreid_uetr_uv(kore_id, source=source)
+
+
+@uetr_search_router.get("/koreid/prefix/{prefix}")
+async def search_koreid_by_prefix(prefix: str, limit: int = Query(default=20, ge=1, le=100)):
+    """Prefix search for KoreID discoverability."""
+    return await search_kore_id_prefix(prefix, limit=limit, source="engines_router")
+
+
+@uetr_search_router.post("/persist", dependencies=_auth_deps())
+async def persist_uetr_uv(
+    payload: dict,
+    source: str = Query(default="engines_router"),
+):
+    """Persist UETR + UV + KoreID bundle (PG primary, evidence failover)."""
+    return await persist_uetr_uv_bundle(
+        uetr=str(payload.get("uetr") or ""),
+        kore_id=str(payload.get("koreId") or payload.get("kore_id") or ""),
+        service_name=str(payload.get("serviceName") or payload.get("service_name") or "korenet-api"),
+        uv_state=str(payload.get("uvState") or payload.get("uv_state") or "SPENDABLE"),
+        core_status=str(payload.get("coreStatus") or payload.get("core_status") or "SETTLED"),
+        kore_status=str(payload.get("koreStatus") or payload.get("kore_status") or "SYNCED"),
+        correlation_id=str(payload.get("correlationId") or payload.get("correlation_id") or ""),
+        amount=payload.get("amount"),
+        currency=str(payload.get("currency") or "ZAR"),
+        beneficiary_name=str(payload.get("beneficiaryName") or payload.get("beneficiary_name") or ""),
+        beneficiary_account=str(
+            payload.get("beneficiaryAccount") or payload.get("beneficiary_account") or ""
+        ),
+    )
 
 
 @uetr_search_router.post("/search/batch", dependencies=_auth_deps())

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-15T02:00:40Z",
+  "generatedAt": "2026-06-19T18:51:11Z",
   "source": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1-promotion",
   "count": 251,
   "settlements": [
@@ -3776,5 +3776,7 @@
       "visibilityLift": true,
       "customerLayerPosted": true
     }
-  ]
+  ],
+  "runbookId": "EPR-RB-20260607211128-BCB3D24B",
+  "sovereignProfile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi"
 }

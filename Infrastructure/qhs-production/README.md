@@ -13,7 +13,7 @@ This production-ready deployment package contains everything needed to deploy th
 - **`5-qhs-hpa.yaml`** - Horizontal Pod Autoscaler for dynamic scaling
 
 #### Infrastructure as Code
-- **`6-terraform-dns.tf`** - DNS records for qhs.korenet.tech domains (Cloudflare/Azure DNS)
+- **`6-terraform-dns.tf`** - DNS records for qhs.korenet.cloud domains (Cloudflare/Azure DNS)
 - **`9-helm-values-qhs.yaml`** - Helm values fragment for umbrella chart integration
 
 #### CI/CD & Automation
@@ -93,7 +93,7 @@ Create these secrets before deployment:
 kubectl create secret generic qhs-secrets -n qhs \
   --from-literal=jwt-secret="$(openssl rand -base64 64)" \
   --from-literal=encryption-key="$(openssl rand -base64 32)" \
-  --from-literal=hsm-connection="yhsm://hsm.korenet.tech:12345"
+  --from-literal=hsm-connection="yhsm://hsm.korenet.cloud:12345"
 
 # Sovereign certificates (obtain from respective central banks)
 kubectl create secret tls qhs-sovereign-certs -n qhs \
@@ -164,15 +164,15 @@ chmod +x 10-smoke-tests.sh
 #### API Testing with Postman
 1. Import `11-postman-collection.json` into Postman
 2. Set environment variables:
-   - `qhs_api_base`: `https://api.qhs.korenet.tech`
-   - `qhs_freedom_base`: `https://freedom.qhs.korenet.tech`
+   - `qhs_api_base`: `https://api.qhs.korenet.cloud`
+   - `qhs_freedom_base`: `https://freedom.qhs.korenet.cloud`
    - `kore_id`: `QID-INST-QPM-ACCESS`
 3. Run collection tests
 
 #### Load Testing
 ```bash
 # QPM transfer load test
-curl -k -X POST https://api.qhs.korenet.tech/performance/v1/load-test \
+curl -k -X POST https://api.qhs.korenet.cloud/performance/v1/load-test \
   -H "Content-Type: application/json" \
   -d '{
     "load_test": {
@@ -198,7 +198,7 @@ kubectl exec -n qhs deployment/qhs-api -- /app/compliance/nist-pqc-check.sh
 kubectl exec -n qhs deployment/qhs-api -- /app/compliance/daily-check.sh
 
 # OFAC screening test
-curl -k -X POST https://api.qhs.korenet.tech/compliance/v1/ofac-screen \
+curl -k -X POST https://api.qhs.korenet.cloud/compliance/v1/ofac-screen \
   -H "Content-Type: application/json" \
   -d '{"entity_name": "Test Entity", "country": "US"}'
 ```
@@ -217,12 +217,12 @@ See `12-comprehensive-runbook.md` for detailed procedures:
 #### Emergency Procedures
 - **Rollback**: `kubectl rollout undo deployment/qhs-api -n qhs`
 - **Scale Up**: `kubectl scale deployment qhs-api --replicas=10 -n qhs`
-- **Health Check**: `curl -k https://api.qhs.korenet.tech/health`
+- **Health Check**: `curl -k https://api.qhs.korenet.cloud/health`
 
 #### Support Contacts
-- **Platform Team**: platform@korenet.tech
-- **Security Team**: security@korenet.tech  
-- **Compliance Team**: compliance@korenet.tech
+- **Platform Team**: platform@korenet.cloud
+- **Security Team**: security@korenet.cloud  
+- **Compliance Team**: compliance@korenet.cloud
 
 ### 📋 Compliance Framework
 
@@ -273,7 +273,7 @@ Cross-region replication and failover procedures are detailed in the operational
 **Created**: August 8, 2025  
 **Compatibility**: Kubernetes 1.24+, Helm 3.x  
 **Based on**: KoreNet Infrastructure Patterns  
-**Support**: platform@korenet.tech
+**Support**: platform@korenet.cloud
 
 ### 📄 License & Usage
 

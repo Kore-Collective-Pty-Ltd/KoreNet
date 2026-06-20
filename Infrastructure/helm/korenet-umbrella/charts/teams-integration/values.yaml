@@ -180,7 +180,7 @@ env:
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: "korenet-bond-servicebus.servicebus.windows.net"
+    value: "korenet-servicebus.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

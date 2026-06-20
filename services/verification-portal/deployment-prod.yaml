@@ -74,7 +74,6 @@ metadata:
   name: verification-portal
   namespace: korenet-prod
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -91,7 +90,7 @@ spec:
   tls:
   - hosts:
     - verify.korenet.cloud
-    secretName: wildcardcloudcert-wildcard
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: verify.korenet.cloud
     http:
