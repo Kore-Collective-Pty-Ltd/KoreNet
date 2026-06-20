@@ -46,7 +46,7 @@ COPY config/portal/visibility_settlements.json /app/config/portal/visibility_set
 COPY korenet_portal/app /app/app
 COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs
-COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
+COPY Scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
 # Bake per-tenant welcome-pack ZIPs into the image. The build script reads
 # from /app/packs_meta + /app/welcome-packs and writes ZIPs to /app/packs.

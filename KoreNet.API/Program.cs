@@ -235,11 +235,13 @@ static bool ShouldProxyBankDocumentationToFastApi(PathString path)
         || value.StartsWith("/api/v1/open-banking", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/onboard", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase)
-        || value.StartsWith("/api/v1/sovereign/ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/ops/evidence", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
         || value.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
@@ -291,13 +293,11 @@ static async Task ForwardHttpToFastApiAsync(HttpContext context, string fastApiU
     }
     catch (HttpRequestException ex)
     {
-        context.Response.StatusCode = StatusCodes.Status502BadGateway;
-        await context.Response.WriteAsync("FastAPI upstream unavailable", context.RequestAborted);
         var logger = context.RequestServices
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("FastApiUpstreamForward");
         logger.LogWarning(ex, "FastAPI upstream request failed for {Path}", context.Request.Path.Value);
-        return;
+        throw;
     }
     catch (TaskCanceledException) when (!context.RequestAborted.IsCancellationRequested)
     {
@@ -329,7 +329,7 @@ static async Task<bool> TryForwardHttpToFastApiAsync(HttpContext context, string
     try
     {
         await ForwardHttpToFastApiAsync(context, fastApiUpstream);
-        return true;
+        return context.Response.StatusCode is >= 200 and < 500;
     }
     catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException)
     {
@@ -1134,7 +1134,7 @@ builder.Services.AddKoreOrchestratorServices(builder.Configuration);
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient("EcosystemHealthProbe", c => c.Timeout = TimeSpan.FromSeconds(8));
-builder.Services.AddSingleton<KoreNet.API.Services.Ecosystem.IEcosystemApexOrchestrationService,
+builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemApexOrchestrationService,
     KoreNet.API.Services.Ecosystem.EcosystemApexOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifier,
     KoreNet.API.Services.Ecosystem.EcosystemSitrepNotifier>();
@@ -3419,6 +3419,7 @@ app.UseWhen(
                !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
                !context.Request.Path.StartsWithSegments("/health") &&
                !IsUnifiedGatewayHealthProbe(context) &&
+               !KoreNet.API.Infrastructure.UnifiedGatewayHealthProbePolicy.IsFastApiForwardedHealthProbe(context) &&
                !context.Request.Path.StartsWithSegments("/visibility-metrics") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/health") &&
                !context.Request.Path.StartsWithSegments("/api/v1/fleet/governance") &&

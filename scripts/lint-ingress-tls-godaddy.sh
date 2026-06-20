@@ -7,6 +7,9 @@ cd "$ROOT"
 FORBIDDEN='wildcard-korenet-cloud-tls|korenet-wildcard-cloud-tls|wildcardcloudcert[^-]|secretName: korenetcloud|crm-portal-tls|ncd-portal-tls'
 ALLOW='wildcardcloudcert-fullchain|wildcardvipcert'
 
+# Also fail bare wildcardcloudcert (must use full GoDaddy chain secret)
+BARE_WILDCARD='secretName: wildcardcloudcert$'
+
 scan_files() {
   if [[ "${GITHUB_EVENT_NAME:-}" == "pull_request" ]]; then
     git diff --name-only HEAD^1 HEAD^2 \
@@ -26,6 +29,11 @@ while IFS= read -r f; do
   if grep -E "secretName:.*(${FORBIDDEN})" "$f" 2>/dev/null | grep -vE "$ALLOW" >/dev/null; then
     echo "FORBIDDEN TLS secret in $f:" >&2
     grep -nE "secretName:.*(${FORBIDDEN})" "$f" | grep -vE "$ALLOW" >&2 || true
+    fail=1
+  fi
+  if grep -E "$BARE_WILDCARD" "$f" 2>/dev/null >/dev/null; then
+    echo "FORBIDDEN bare wildcardcloudcert (use wildcardcloudcert-fullchain) in $f:" >&2
+    grep -nE "$BARE_WILDCARD" "$f" >&2 || true
     fail=1
   fi
   if grep -q 'cert-manager.io/cluster-issuer' "$f" 2>/dev/null && grep -q 'crm.korenet.cloud\|ncd.korenet.cloud' "$f" 2>/dev/null; then

@@ -594,8 +594,8 @@ KORE_COLLECTIVE = {
     "registration": "2020/118214/07",
     "ceo": "Bryan Wayne Maiden",
     "address": "Johannesburg, South Africa",
-    "email": "treasury@kore-collective.com",
-    "website": "https://kore-collective.com",
+    "email": "treasury@korenet.cloud",
+    "website": "https://korenet.cloud",
 }
 
 # Extended LICK Tiers (including Celestial Sovereign Quantum and Primeval Grandmaster)

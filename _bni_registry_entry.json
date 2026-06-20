@@ -44,7 +44,7 @@
   "immediate_put": false,
   "transmit_intrabank": false,
   "escrow_id": "ESCROW-BLKS-BNI-1D2CB96A",
-  "verification_url": "https://ncd.korenet.io/registry/NCD-BLKS-20260326-1D2CB96A",
+  "verification_url": "https://ncd.korenet.cloud/registry/NCD-BLKS-20260326-1D2CB96A",
   "smart_contract_status": "ACTIVE_ESCROW",
   "cis_ref": "",
   "include_pof": true,

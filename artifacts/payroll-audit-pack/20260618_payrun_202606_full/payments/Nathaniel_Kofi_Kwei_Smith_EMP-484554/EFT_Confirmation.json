@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-6099086C",
+  "bankSide": "sender",
+  "uetr": "65b8a11c-cd5c-4bc6-853e-49cf3c9196cd",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-484554",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "12157659763",
+  "beneficiaryAccountNumber": "12157659763",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "802350.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nathaniel Kofi Kwei Smith",
+  "transactionRef": "EFT-EMP-484554-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6099086C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "3772309becbc1df0a719638f2db58c81e8bf0ec165f9f6d8ff1190697c425137",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

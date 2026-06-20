@@ -1348,6 +1348,29 @@ def api_crypto_trade():
 # ---------------------------------------------------------------------------
 # Health Endpoints
 # ---------------------------------------------------------------------------
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra federation health (SuperAdmin mesh)."""
+    import sys as _sys
+
+    _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
+    if _shared not in _sys.path:
+        _sys.path.insert(0, _shared)
+    from portal_integration_mesh import build_integration_status  # noqa: E402
+
+    no_recurse = request.args.get("no_recurse") == "1"
+    return jsonify(
+        build_integration_status(
+            "superadmin",
+            service_name="SuperAdmin Dashboard · superadmin.korenet.cloud",
+            public_url=os.environ.get(
+                "SUPERADMIN_PORTAL_PUBLIC_URL", "https://superadmin.korenet.cloud"
+            ),
+            no_recurse=no_recurse,
+        )
+    )
+
+
 @app.route("/health")
 def health():
     return jsonify(

@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "documentType": "PACS008_FI_CREDIT_TRANSFER",
+  "documentId": "PACS008-5DFD91C6",
+  "bankSide": "sender",
+  "uetr": "8bb1017f-bb16-4508-bea1-2dca72ffcd99",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810945",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "GB48TRWI60846475420385",
+  "beneficiaryAccountNumber": "GB48TRWI60846475420385",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "40540.00",
+  "currency": "GBP",
+  "beneficiaryName": "Zaib Mohammed Sheikh",
+  "transactionRef": "EFT-EMP-810945-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:14Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-PACS008-5DFD91C6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f2c016ed3d547831d5f1e38e5d27473ea113e74d51bf5e97ac4f3a3d36dd54ce",
+    "lickVersion": "V6"
+  },
+  "iso20022Xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n\n  <FIToFICstmrCdtTrf>\n\n    <GrpHdr>\n\n      <MsgId>EFT-EMP-810945-202606</MsgId>\n\n      <CreDtTm>2026-06-18T17:19:14</CreDtTm>\n\n      <NbOfTxs>1</NbOfTxs>\n\n      <CtrlSum>40540.00</CtrlSum>\n\n    </GrpHdr>\n\n    <CdtTrfTxInf>\n\n      <PmtId>\n\n        <InstrId>EFT-EMP-810945-202606</InstrId>\n\n        <EndToEndId>EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810945</EndToEndId>\n\n        <UETR>8bb1017f-bb16-4508-bea1-2dca72ffcd99</UETR>\n\n      </PmtId>\n\n      <IntrBkSttlmAmt Ccy=\"GBP\">40540.00</IntrBkSttlmAmt>\n\n      <DbtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></DbtrAgt>\n\n      <CdtrAgt><FinInstnId><BICFI>TRWIGB2LXX</BICFI></FinInstnId></CdtrAgt>\n\n      <Dbtr><Nm>KORE COLLECTIVE (PTY) LTD</Nm></Dbtr>\n\n      <DbtrAcct><Id><Othr><Id>62792142095</Id></Othr></Id></DbtrAcct>\n      <Cdtr><Nm>Zaib Mohammed Sheikh</Nm></Cdtr>\n\n      <CdtrAcct><Id><IBAN>GB48TRWI60846475420385</IBAN></Id></CdtrAcct>\n      <RmtInf><Ustrd>Emergency payroll EPR-RB-20260607211128-BCB3D24B</Ustrd></RmtInf>\n\n    </CdtTrfTxInf>\n\n  </FIToFICstmrCdtTrf>\n\n</Document>",
+  "messageType": "pacs.008.001.08"
+}
