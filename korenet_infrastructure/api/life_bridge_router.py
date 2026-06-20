@@ -115,7 +115,10 @@ def transfer_status(transfer_id: str) -> JSONResponse:
             },
             status_code=404,
         )
-    settled = any("bridge.settled" == (m.get("eventType") or "") for m in matched)
+    settled = any(
+        (m.get("eventType") or "") in ("bridge.settled", "bridge.completed")
+        for m in matched
+    )
     compensated = any(
         "bridge.compensated" == (m.get("eventType") or "") for m in matched
     )
@@ -129,6 +132,119 @@ def transfer_status(transfer_id: str) -> JSONResponse:
             "timestamp": utc_now(),
         }
     )
+
+
+@life_bridge_router.post("/transfer/{transfer_id}/resume", dependencies=_auth_deps())
+def resume_transfer(transfer_id: str) -> JSONResponse:
+    """Deterministically resume an in-flight bridge transfer after restart."""
+    from korenet_infrastructure.bridges.life_bridge.recovery import resume_transfer as _resume
+
+    result = _resume(transfer_id)
+    return _signed({"success": True, "result": result, "timestamp": utc_now()})
+
+
+@life_bridge_router.get("/sovereign/validate", dependencies=_auth_deps())
+def sovereign_validate_get(correlation_id: str | None = None) -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
+        validate_sovereign_stack,
+    )
+
+    result = validate_sovereign_stack(correlation_id=correlation_id, fail_closed=True)
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.post("/sovereign/validate", dependencies=_auth_deps())
+def sovereign_validate_post(body: Dict[str, Any]) -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
+        validate_sovereign_stack,
+    )
+
+    result = validate_sovereign_stack(
+        correlation_id=body.get("correlationId"),
+        fail_closed=body.get("failClosed", True),
+    )
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.post("/sovereign/orchestrate", dependencies=_auth_deps())
+def sovereign_orchestrate(body: Dict[str, Any]) -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
+        orchestrate_sovereign_maximum,
+    )
+
+    result = orchestrate_sovereign_maximum(
+        correlation_id=body.get("correlationId"),
+        repeat=int(body.get("repeat") or 5),
+        phases=body.get("phases"),
+    )
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.get("/sovereign/monitor", dependencies=_auth_deps())
+def sovereign_monitor() -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
+        monitor_sovereign_bridge,
+    )
+
+    result = monitor_sovereign_bridge()
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.post("/transfer/koresafe-vale/preflight", dependencies=_auth_deps())
+def koresafe_vale_preflight(body: Dict[str, Any]) -> JSONResponse:
+    from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import preflight
+
+    cid = str(body.get("correlationId") or "")
+    result = preflight(correlation_id=cid or f"LIFE-PF-{utc_now()}")
+    return _signed(result, status_code=200 if result.get("success") else 503)
+
+
+@life_bridge_router.post("/transfer/koresafe-vale", dependencies=_auth_deps())
+def koresafe_vale_transfer(body: Dict[str, Any]) -> JSONResponse:
+    from decimal import Decimal
+
+    from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import (
+        execute_koresafe_vale_transfer,
+    )
+
+    try:
+        target_eth = Decimal(str(body.get("targetEth") or body.get("ethAmount")))
+    except Exception as exc:
+        return _error_response(
+            BridgeError(
+                BridgeErrorCode.INVALID_REQUEST,
+                f"Invalid targetEth: {body.get('targetEth')!r}",
+            )
+        )
+    from_address = str(body.get("fromAddress") or body.get("sourceKoreChainAddress") or "").strip()
+    if not from_address:
+        try:
+            from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import (
+                resolve_korechain_source_address,
+            )
+
+            from_address = resolve_korechain_source_address()
+        except ValueError as exc:
+            return _error_response(
+                BridgeError(
+                    BridgeErrorCode.INVALID_REQUEST,
+                    str(exc),
+                )
+            )
+    dry_run = body.get("dryRun", True)
+    if isinstance(dry_run, str):
+        dry_run = dry_run.strip().lower() not in ("0", "false", "no")
+    result = execute_koresafe_vale_transfer(
+        target_eth=target_eth,
+        from_address=from_address,
+        wallet_name=body.get("walletName"),
+        asset_symbol=str(body.get("asset") or "KUSDV2").upper(),
+        correlation_id=body.get("correlationId"),
+        source_vault_id=str(body.get("sourceVaultId") or ""),
+        dry_run=bool(dry_run),
+    )
+    status = 200 if result.get("success") else 503
+    return _signed(result, status_code=status)
 
 
 @life_bridge_router.get("/health")
@@ -150,6 +266,10 @@ def health() -> JSONResponse:
         "usingKbtcFederation": cfg.using_kbtc_federation,
         "federationSigners": len(cfg.federation_addresses),
         "valePaired": orch.vale_paired,
+        "valeExchangeEnabled": cfg.corridors.get("KORECHAIN-ETHEREUM").vale_exchange_supported
+        if cfg.corridors.get("KORECHAIN-ETHEREUM")
+        else False,
+        "exchangeLiquidityConfigured": cfg.exchange_liquidity_configured,
         "escrow": orch.escrow_snapshot(),
         "escrowVault": cfg.escrow_vault,
         "lockMintBridge": cfg.lock_mint_bridge,

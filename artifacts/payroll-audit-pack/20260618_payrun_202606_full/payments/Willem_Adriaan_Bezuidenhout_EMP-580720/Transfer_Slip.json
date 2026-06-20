@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-00855794",
+  "bankSide": "sender",
+  "uetr": "d511a5dc-36f8-4083-ab02-4318627c4829",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-580720",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "15743054579",
+  "beneficiaryAccountNumber": "15743054579",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Willem Adriaan Bezuidenhout",
+  "transactionRef": "EFT-EMP-580720-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:15Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-00855794",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "d0af6d0a57279e6872f34b448f22f8c4fe682a51635d84750256de6f4fa89613",
+    "lickVersion": "V6"
+  }
+}

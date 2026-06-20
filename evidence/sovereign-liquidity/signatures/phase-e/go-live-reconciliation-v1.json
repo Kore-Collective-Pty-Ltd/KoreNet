@@ -2,7 +2,7 @@
   "status": "ATTESTED",
   "policyVersion": "1.0.0",
   "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:02Z",
+  "timestamp": "2026-06-18T10:34:19Z",
   "sovereignStack": {
     "stackId": "korenet-sovereign-liquidity-v1",
     "modules": [
@@ -26,6 +26,6 @@
   "inFlight": 125000.0,
   "escrow": 85000.0,
   "attestedTotal": 33905000.0,
-  "lickSignatureHex": "12f7efb71e8fd142a077c8f549a0d61bafcf60ee0a1c1070e60605a8e7f824b3",
-  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/phase-e-go-live-reconciliation-v1-ed42fc506b8d.json"
+  "lickSignatureHex": "882eb289f08b10a202ebe0663082c1c61a4eb8d8e4127e5240faa7fbfeeeca61",
+  "evidencePackPath": "/workspace/evidence/sovereign-liquidity/phase-e-go-live-reconciliation-v1-5974486540cc.json"
 }
