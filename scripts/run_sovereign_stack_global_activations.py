@@ -33,7 +33,7 @@ EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence" / "global_activ
 DEFAULT_PARALLEL_WORKERS = int(
     os.getenv(
         "GLOBAL_ACTIVATION_PARALLEL",
-        os.getenv("PAYROLL_PARALLEL_CONCURRENCY", "30" if os.getenv("PAYROLL_PARALLEL_TIER") == "PARALLEL_30" else "30"),
+        os.getenv("PAYROLL_PARALLEL_CONCURRENCY", "250"),
     )
 )
 
@@ -1670,7 +1670,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Global sovereign stack overdraft/card activations",
         epilog=(
-            "Emergency payroll parallel dispatch uses PAYROLL_PARALLEL_TIER=PARALLEL_30 (30 workers) "
+            "Emergency payroll parallel dispatch uses PAYROLL_PARALLEL_TIER=PARALLEL_250 (250 workers) "
             "via execute_emergency_payroll_sovereign_orchestration.py. "
             "Partial production-safe probe: --banks standard-bank --mode truth --dry-run"
         ),
@@ -1693,7 +1693,7 @@ def main() -> int:
         "--parallel-workers",
         type=int,
         default=DEFAULT_PARALLEL_WORKERS,
-        help="Parallel worker count for per-nostro activation (default 30 / PARALLEL_30)",
+        help="Parallel worker count for per-nostro activation (default 250 / PARALLEL_250)",
     )
     args = parser.parse_args()
 

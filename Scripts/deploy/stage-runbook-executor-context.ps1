@@ -1,0 +1,72 @@
+# Stage a minimal ACR build context for mcp/runbook-executor (avoids 5GB+ monorepo upload).
+param(
+    [string]$StageRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) ".acr/runbook-executor-context")
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+
+function Copy-RepoPath {
+    param(
+        [string]$RelativePath,
+        [switch]$Recurse
+    )
+    $source = Join-Path $RepoRoot $RelativePath
+    if (-not (Test-Path $source)) {
+        throw "Missing required path for runbook-executor context: $RelativePath"
+    }
+    $dest = Join-Path $StageRoot $RelativePath
+    $destParent = Split-Path $dest -Parent
+    if (-not (Test-Path $destParent)) {
+        New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+    }
+    if ($Recurse) {
+        Copy-Item -Path $source -Destination $dest -Recurse -Force
+    } else {
+        Copy-Item -Path $source -Destination $dest -Force
+    }
+}
+
+if (Test-Path $StageRoot) {
+    Remove-Item -Path $StageRoot -Recurse -Force
+}
+New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
+
+Copy-RepoPath "Tools/runbook-executor/package.json"
+Copy-RepoPath "Tools/runbook-executor/package-lock.json"
+Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
+Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
+
+$scriptFiles = @(
+    "Scripts/sovereign_cutover_v1_runbook.py",
+    "Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py",
+    "Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
+    "Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
+    "Scripts/execute_emergency_payroll_dispatch.py",
+    "Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py",
+    "Scripts/execute_payroll_quorum_live_disbursement_v1.py",
+    "Scripts/load_pnr_env_from_koreconfigsa.py",
+    "Scripts/pnr_preflight_check.py",
+    "Scripts/execute_korenet_go_live_prod_001.py",
+    "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
+    "Scripts/probe_life_ladder_phase0.py",
+    "Scripts/execute_ingress_wave_runbook.py"
+)
+foreach ($rel in $scriptFiles) {
+    Copy-RepoPath $rel
+}
+
+Copy-RepoPath "execute_global_vault_sync_and_pairing_release.py"
+Copy-RepoPath "execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py"
+Copy-RepoPath "kore_lick_key_shim.py"
+Copy-RepoPath "generate_superadmin_jwt_token.py"
+Copy-RepoPath "korenet_infrastructure/__init__.py"
+Copy-RepoPath "korenet_infrastructure/sovereign" -Recurse
+Copy-RepoPath "korenet_infrastructure/services/__init__.py"
+Copy-RepoPath "korenet_infrastructure/services/sovereign_stack_orchestrator.py"
+Copy-RepoPath "config/vaults" -Recurse
+Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
+Copy-RepoPath "korenet_portal/visibility_settlements.json"
+
+Write-Output $StageRoot

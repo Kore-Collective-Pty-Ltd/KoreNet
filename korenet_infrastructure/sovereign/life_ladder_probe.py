@@ -526,6 +526,18 @@ def _probe_finality(env: Dict[str, str]) -> LifeRungResult:
     if code != 200:
         findings.append(f"Governance dry-run HTTP {code}")
 
+    if not _env_bool(env, "LIFE_SKIP_BRIDGE_FINALITY", False):
+        life_bridge_url = f"{api_base}/api/v1/LifeBridge/health"
+        lb_code, lb_body, lb_detail = _http_json(life_bridge_url)
+        metrics["life_bridge_http_code"] = lb_code
+        if isinstance(lb_body, dict):
+            metrics["life_bridge_status"] = lb_body.get("status")
+            metrics["life_bridge_module"] = lb_body.get("module")
+        if lb_code != 200:
+            findings.append(f"LifeBridge health HTTP {lb_code}")
+        elif isinstance(lb_body, dict) and lb_body.get("status") != "ok":
+            findings.append("LifeBridge health status not ok")
+
     if findings and (any("inactive" in f for f in findings) or governance_soft_fail):
         status: RungStatus = "AMBER"
     elif findings:

@@ -6,8 +6,27 @@ Cross-platform equivalent of Scripts/load_fcmo_env.ps1 and Scripts/fcmo_env.sh.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
+import sys
 from typing import Any
+
+def _resolve_az_executable() -> str:
+    """Resolve Azure CLI on Windows (az.cmd) and POSIX."""
+    for candidate in ("az", "az.cmd", "az.bat"):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    if sys.platform == "win32":
+        for pat in (
+            os.path.join(os.environ.get("ProgramFiles", ""), "Microsoft SDKs", "Azure", "CLI2", "wbin", "az.cmd"),
+            os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft SDKs", "Azure", "CLI2", "wbin", "az.cmd"),
+        ):
+            if pat and os.path.isfile(pat):
+                return pat
+    return "az"
+
+
 
 VAULT = "koreconfigsa"
 
@@ -84,9 +103,10 @@ _PORT_FORWARDS = (
 
 def _az_kv_get(secret_name: str) -> str | None:
     try:
+        az_exe = _resolve_az_executable()
         proc = subprocess.run(
             [
-                "az",
+                az_exe,
                 "keyvault",
                 "secret",
                 "show",
