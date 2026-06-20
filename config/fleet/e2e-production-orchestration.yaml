@@ -47,7 +47,18 @@ payrollHeadcount:
 pendingSecondaryImport:
   expectedCount: 4
   note: Run import_pending_payroll_salaries_v1.py --secondary when roster is updated
-  employees: []
+  employees:
+    - beneficiaryId: EMP-753139
+      name: Abigail C Bozeman
+      amount: 65500
+      currency: USD
+      destinationAccountNumber: "7054564542"
+      bic: NFCUUS33XXX
+      email: abigail@korenet.cloud
+      country: US
+      department: Operations
+      position: Employee
+      rail: Pacs008
 
 phases:
   - id: PNR_PREFLIGHT
