@@ -7,6 +7,7 @@ cd "${REPO_ROOT}"
 kubectl apply -f Infrastructure/k8s/korenet-fastapi-service-bridge.yaml
 kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default-service.yaml
 kubectl apply -f Infrastructure/k8s/ingress/api-health-fastapi-routes.yaml
+kubectl apply -f Infrastructure/k8s/ingress/api-rails-fastapi-routes.yaml
 kubectl apply -f Infrastructure/k8s/ingress/api-bank-doc-fastapi-routes.yaml
 kubectl apply -f Infrastructure/k8s/ingress/bankconnector-fastapi-routes.yaml
 kubectl apply -f Infrastructure/k8s/ingress/orchestrator-wave1-fastapi-routes.yaml
