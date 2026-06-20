@@ -47,6 +47,7 @@ public static class UnifiedGatewayHealthProbePolicy
         || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/gbcc/ops", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
@@ -99,6 +100,8 @@ public static class UnifiedGatewayHealthProbePolicy
             return "SaTopology";
         if (path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase))
             return "Certification";
+        if (path.StartsWith("/api/gbcc/ops", StringComparison.OrdinalIgnoreCase))
+            return "GBCCOpsDashboard";
 
         return "UnifiedGateway";
     }
