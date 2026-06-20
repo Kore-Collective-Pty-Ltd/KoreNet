@@ -24,7 +24,7 @@ spec:
         app: ncd-portal
         app.kubernetes.io/name: ncd-portal
         app.kubernetes.io/part-of: korenet
-        azure.workload.identity/use: "true"
+      # Do NOT set azure.workload.identity/use — shadows AZURE_CLIENT_ID from korenet-secrets.
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
@@ -136,6 +136,12 @@ spec:
               value: "true"
             - name: AUTH_BYPASS_PATHS
               value: "/,/api,/api/internal/migration"
+            - name: AUTH_SUPERADMIN_EMAILS
+              value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud"
+            - name: AUTH_ALLOWED_M365_DOMAINS
+              value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "false"
           livenessProbe:
             httpGet:
               path: /health
