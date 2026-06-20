@@ -27,6 +27,28 @@ logger = logging.getLogger("KoreNet.LifeBridge.KoreSafeValeTransfer")
 
 DEFAULT_SLIPPAGE_BPS = int(os.environ.get("LIFE_BRIDGE_KORESAFE_SLIPPAGE_BPS", "50"))
 
+# KoreSafe Production Alpha — canonical KoreChain treasury (all sovereign coins).
+_DEFAULT_KORECHAIN_SOURCE = "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+
+
+def resolve_korechain_source_address(explicit: Optional[str] = None) -> str:
+    """Resolve KoreChain lock source (KoreSafe alpha wallet by default)."""
+    for candidate in (
+        explicit,
+        os.environ.get("fromAddress"),
+        os.environ.get("KORESAFE_KORECHAIN_SOURCE_ADDRESS"),
+        os.environ.get("KORECHAIN_BRIDGE_KORESAFE_ADDRESS"),
+        os.environ.get("KORESAFE_ADDRESS"),
+        _DEFAULT_KORECHAIN_SOURCE,
+    ):
+        addr = str(candidate or "").strip()
+        if addr.startswith("0x") and len(addr) == 42:
+            return addr
+    raise ValueError(
+        "KoreChain source address required. Set fromAddress or "
+        "KORESAFE_KORECHAIN_SOURCE_ADDRESS (default KoreSafe alpha wallet)."
+    )
+
 
 def preflight(*, correlation_id: str) -> Dict[str, Any]:
     """Validate all dependencies before a KoreSafe Vale transfer."""
@@ -138,7 +160,7 @@ def size_kusd_for_target_eth(
 def execute_koresafe_vale_transfer(
     *,
     target_eth: Decimal,
-    from_address: str,
+    from_address: Optional[str] = None,
     wallet_name: Optional[str] = None,
     asset_symbol: str = "KUSDV2",
     correlation_id: Optional[str] = None,
@@ -147,6 +169,7 @@ def execute_koresafe_vale_transfer(
 ) -> Dict[str, Any]:
     """Create KoreSafe wallet and execute VALE_EXCHANGE bridge transfer."""
     cid = correlation_id or f"LIFE-KORESAFE-{uuid.uuid4().hex[:12].upper()}"
+    source_address = resolve_korechain_source_address(from_address)
     pf = preflight(correlation_id=cid)
     if not pf.get("success"):
         return {
@@ -176,7 +199,7 @@ def execute_koresafe_vale_transfer(
         direction=BridgeDirection.KORECHAIN_TO_ETHEREUM,
         asset_symbol=asset_symbol,
         amount=Decimal(sizing["kusdAmount"]),
-        from_address=from_address,
+        from_address=source_address,
         to_address=eth_address,
         corridor="KORECHAIN-ETHEREUM",
         correlation_id=cid,
@@ -200,6 +223,7 @@ def execute_koresafe_vale_transfer(
         "dryRun": dry_run,
         "correlationId": cid,
         "sizing": sizing,
+        "sourceKoreChainAddress": source_address,
         "koreSafe": {
             "walletName": wname,
             "walletId": wallet_resp.get("walletId"),
