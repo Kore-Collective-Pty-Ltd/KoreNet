@@ -416,6 +416,14 @@ def deal_document(request: Request, doc_type: str, dealId: str = "", format: str
         )
 
     pdf_bytes, payload, content_type = deal_detail_feed.fetch_upstream_document(settlement, doc_type)
+    if not pdf_bytes:
+        try:
+            from app import settlement_documents
+
+            pdf_bytes = settlement_documents.generate_document_pdf(doc_type, settlement)
+            content_type = "application/pdf"
+        except Exception:
+            pdf_bytes = None
     if pdf_bytes:
         filename = f"{doc_type}-{dealId[:32]}.pdf".replace("/", "-")
         return Response(
@@ -440,6 +448,27 @@ def deal_document(request: Request, doc_type: str, dealId: str = "", format: str
         content=pdf,
         media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
+
+
+@app.get("/api/v1/deals/{deal_id:path}/forensic-report.pdf")
+def deal_forensic_report_pdf(request: Request, deal_id: str):
+    """Inspector Gadget technical forensic deep dive (PDF)."""
+    from app import forensic_report
+
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    pdf = forensic_report.generate_forensic_pdf(settlement)
+    safe = deal_id.replace("/", "-")[:48]
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="inspector-gadget-forensic-{safe}.pdf"'
+        },
     )
 
 
@@ -492,12 +521,22 @@ def _portal_scope(request: Request) -> Optional[str]:
     return portal_operators.deals_scope_from_session(request.session)
 
 
-def _run_deal_bank_op(request: Request, deal_id: str, action: str) -> JSONResponse:
+def _run_deal_bank_op(request: Request, deal_id: str, action: str, body: Optional[dict] = None) -> JSONResponse:
     host = _portal_host(request)
     scope = _portal_scope(request)
     settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
     if not settlement:
         return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    extra = body or {}
+    if action == "close-deal":
+        return JSONResponse(
+            bank_ops.run_action(
+                settlement,
+                action,
+                reason=str(extra.get("reason") or ""),
+                notes=str(extra.get("notes") or ""),
+            )
+        )
     return JSONResponse(bank_ops.run_action(settlement, action))
 
 
@@ -653,7 +692,7 @@ async def deals_bank_op_by_body(request: Request, action: str):
     deal_id = str(data.get("dealId", "")).strip()
     if not deal_id:
         return JSONResponse({"success": False, "error": "dealId is required"}, status_code=400)
-    return _run_deal_bank_op(request, deal_id, action)
+    return _run_deal_bank_op(request, deal_id, action, body=data)
 
 
 @app.get("/api/v1/tenants/portal/documents/types")
