@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-1BE57A69",
+  "bankSide": "sender",
+  "uetr": "0f97aec3-49c7-4d9c-ae22-9679c79bf498",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-455192",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "2366581145",
+  "beneficiaryAccountNumber": "2366581145",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "745300.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jackie Van Tonder",
+  "transactionRef": "EFT-EMP-455192-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-1BE57A69",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b78319b775777278576abbac0df6cc46fa254888a9586d03c0ded8b809ccbc4f",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

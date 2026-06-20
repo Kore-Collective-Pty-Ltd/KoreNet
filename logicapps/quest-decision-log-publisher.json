@@ -4,7 +4,7 @@
   "parameters": {
     "serviceBusNamespace": {
       "type": "string",
-      "defaultValue": "korenet-bond-servicebus"
+      "defaultValue": "korenet-servicebus"
     },
     "keyVaultName": {
       "type": "string",

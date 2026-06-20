@@ -5,7 +5,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-portal
-    korenet.cloud/component: tenant-portal
+    korenet.io/component: tenant-portal
 spec:
   replicas: 2
   revisionHistoryLimit: 5
@@ -21,7 +21,7 @@ spec:
     metadata:
       labels:
         app: korenet-portal
-        korenet.cloud/component: tenant-portal
+        korenet.io/component: tenant-portal
     spec:
       imagePullSecrets:
         - name: acr-pull-secret
@@ -36,7 +36,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: portal
-          image: korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613
+          image: korenetsacr.azurecr.io/korenet-portal:08cff35917
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

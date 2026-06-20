@@ -56,6 +56,51 @@ RAIL = "ERC20-MAINNET"
 
 DEFAULT_TREASURY = "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
 
+# Key Vault may store hex (64 chars) or base64-wrapped hex
+def _normalize_private_key(raw: str) -> str:
+    import base64
+
+    raw = (raw or "").strip()
+    if raw.startswith("0x") and len(raw) == 66:
+        return raw
+    if len(raw) == 64 and all(c in "0123456789abcdefABCDEF" for c in raw):
+        return raw
+    try:
+        dec = base64.b64decode(raw)
+        if len(dec) == 32:
+            return dec.hex()
+        if len(dec) == 64:
+            txt = dec.decode("ascii", errors="ignore")
+            if len(txt) == 64 and all(c in "0123456789abcdefABCDEF" for c in txt):
+                return txt
+    except Exception:
+        pass
+    return raw
+
+
+def _resolved_hot_wallet_key() -> str:
+    candidates = [
+        os.environ.get("KORENET_HOT_WALLET_KEY", ""),
+        os.environ.get("OPERATOR_PRIVATE_KEY", ""),
+        os.environ.get("ETHEREUM_TREASURY_PRIVATE_KEY", ""),
+        os.environ.get("ETHEREUM_PRIVATE_KEY", ""),
+    ]
+    from eth_account import Account
+
+    for raw in candidates:
+        if not raw:
+            continue
+        normalized = _normalize_private_key(raw)
+        try:
+            Account.from_key(normalized)
+            return normalized
+        except Exception:
+            continue
+    return _normalize_private_key(candidates[0] if candidates else "")
+
+
+HOT_WALLET_KEY = _resolved_hot_wallet_key()
+
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 LICK_KEY = os.environ.get("LICK_HMAC_KEY", "").encode()
 INFURA_API_KEY = os.environ.get("INFURA_API_KEY", "")
@@ -209,11 +254,12 @@ def gate_amount(amount: Decimal) -> None:
 
 
 async def gate_balance(amount: Decimal, *, dry_run: bool) -> str:
-    if dry_run or not ETH_RPC_URL or not HOT_WALLET_KEY:
+    hot_key = _resolved_hot_wallet_key()
+    if dry_run or not ETH_RPC_URL or not hot_key:
         missing = []
         if not ETH_RPC_URL:
             missing.append("ETH_RPC_URL")
-        if not HOT_WALLET_KEY:
+        if not hot_key:
             missing.append("KORENET_HOT_WALLET_KEY/OPERATOR_PRIVATE_KEY")
         if missing:
             print(f"  ? Balance check skipped - missing: {', '.join(missing)}")
@@ -294,11 +340,12 @@ async def execute_transfer(
         print("  ? Dry run - no on-chain broadcast")
         return payload
 
-    if not ETH_RPC_URL or not HOT_WALLET_KEY:
+    hot_key = _resolved_hot_wallet_key()
+    if not ETH_RPC_URL or not hot_key:
         missing = []
         if not ETH_RPC_URL:
             missing.append("ETH_RPC_URL")
-        if not HOT_WALLET_KEY:
+        if not hot_key:
             missing.append("KORENET_HOT_WALLET_KEY/OPERATOR_PRIVATE_KEY")
         raise RunbookGateError(f"Cannot broadcast - missing: {', '.join(missing)}")
 

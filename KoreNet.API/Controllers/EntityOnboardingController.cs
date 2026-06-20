@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
 
                             Status = existing.Status,
 
-                            TrackingUrl = $"https://entities.kore.cloud/status/{existing.ApplicationId}",
+                            TrackingUrl = $"https://entities.korenet.cloud/status/{existing.ApplicationId}",
 
                             Message = "Application already submitted (idempotent response)",
 
@@ -364,7 +364,7 @@ namespace KoreNet.API.Controllers
 
                     Status = "submitted",
 
-                    TrackingUrl = $"https://entities.kore.cloud/status/{applicationId}",
+                    TrackingUrl = $"https://entities.korenet.cloud/status/{applicationId}",
 
                     Message = "Entity application submitted successfully",
 

@@ -3,7 +3,7 @@
   "contentVersion": "1.0.0.0",
   "parameters": {
     "serviceBusNamespaceName": {
-      "value": "korenet-bond-servicebus"
+      "value": "korenet-servicebus"
     },
     "controlPlaneManagedIdentityPrincipalId": {
       "reference": {
