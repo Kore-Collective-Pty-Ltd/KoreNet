@@ -143,22 +143,76 @@ def test_within_europe_is_sepa_high_value_target2():
     )
 
 
-def test_uk_domestic_is_faster_payments_high_value_target2():
+def test_uk_domestic_is_faster_payments_high_value_chaps():
+    # GBP RTGS is CHAPS (TARGET2 is EUR-only, not eligible for GBP).
     assert (
         _rail(source_country="GB", dest_country="GB", amount=1000)
         == BankingRailType.FPS
     )
     assert (
         _rail(source_country="GB", dest_country="GB", amount=1000, urgency="urgent")
-        == BankingRailType.TARGET2
+        == BankingRailType.CHAPS
+    )
+    assert (
+        _rail(source_country="GB", dest_country="GB", amount=Decimal("1000001"))
+        == BankingRailType.CHAPS
     )
 
 
-def test_uk_to_europe_is_sepa():
+def test_uk_to_europe_in_eur_is_sepa():
     assert (
-        _rail(source_country="GB", dest_country="DE", amount=1000)
+        _rail(source_country="GB", dest_country="DE", amount=1000, currency="EUR")
         == BankingRailType.SEPA_INST
     )
+
+
+def test_currency_mismatch_and_caps():
+    # GBP UK->EU is not SEPA-eligible (SEPA is EUR) -> SWIFT MX.
+    assert (
+        _rail(source_country="GB", dest_country="DE", amount=1000, currency="GBP")
+        == BankingRailType.SWIFT_PACS008
+    )
+    # USD ZA domestic -> forex -> SWIFT MX.
+    assert (
+        _rail(source_country="ZA", dest_country="ZA", amount=1000, currency="USD")
+        == BankingRailType.SWIFT_PACS008
+    )
+    # US ACH cap $1m -> above to Fedwire.
+    assert (
+        _rail(source_country="US", dest_country="US", amount=Decimal("1000000"))
+        == BankingRailType.ACH
+    )
+    assert (
+        _rail(source_country="US", dest_country="US", amount=Decimal("1000001"))
+        == BankingRailType.FEDWIRE
+    )
+    # SEPA Instant cap EUR 100k -> above to SEPA Credit Transfer.
+    assert (
+        _rail(source_country="DE", dest_country="FR", amount=Decimal("100000"))
+        == BankingRailType.SEPA_INST
+    )
+    assert (
+        _rail(source_country="DE", dest_country="FR", amount=Decimal("100001"))
+        == BankingRailType.SEPA_SCT
+    )
+
+
+def test_rail_allows_restrictions():
+    from korenet_infrastructure.banking_rails.rail_routing import rail_allows
+
+    assert rail_allows(BankingRailType.FPS, Decimal("1000000"), "GBP") is True
+    assert rail_allows(BankingRailType.FPS, Decimal("1000001"), "GBP") is False
+    assert rail_allows(BankingRailType.TARGET2, Decimal("1"), "GBP") is False
+    assert rail_allows(BankingRailType.SEPA_INST, Decimal("100001"), "EUR") is False
+    assert rail_allows(BankingRailType.INTERAC, Decimal("25001"), "CAD") is False
+    assert rail_allows(BankingRailType.SWIFT_PACS008, Decimal("1e9"), "XAU") is True
+
+
+def test_canada_interac_alt_only_within_cap():
+    small = select_rail(source_country="CA", dest_country="CA", amount=Decimal("20000"))
+    big = select_rail(source_country="CA", dest_country="CA", amount=Decimal("30000"))
+    assert BankingRailType.INTERAC in small.alternatives
+    assert BankingRailType.INTERAC not in big.alternatives
 
 
 def test_europe_to_rest_of_world_is_swift_mx():
