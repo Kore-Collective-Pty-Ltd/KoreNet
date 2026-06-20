@@ -59,6 +59,11 @@ spec:
         - investec.korenet.cloud
         - vector.korenet.cloud
         - fnb.korenet.cloud
+        - nedbank.korenet.cloud
+        - standardbank.korenet.cloud
+        - capitec.korenet.cloud
+        - capitec-business.korenet.cloud
+        - rmb.korenet.cloud
       secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: korenet.cloud
@@ -148,6 +153,56 @@ spec:
                 port:
                   number: 80
     - host: vector.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: nedbank.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: capitec.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: capitec-business.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: rmb.korenet.cloud
       http:
         paths:
           - path: /
