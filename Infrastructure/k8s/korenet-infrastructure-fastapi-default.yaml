@@ -69,7 +69,7 @@ spec:
     spec:
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:2f4f35d50e09
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:db462dcac7
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
