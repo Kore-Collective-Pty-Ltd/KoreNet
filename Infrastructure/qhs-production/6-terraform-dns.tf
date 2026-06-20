@@ -33,7 +33,7 @@ variable "cloudflare_api_key" {
 }
 
 variable "cloudflare_zone_id" {
-  description = "Cloudflare zone ID for korenet.tech"
+  description = "Cloudflare zone ID for korenet.cloud"
   type        = string
 }
 
@@ -72,7 +72,7 @@ resource "cloudflare_record" "qhs_main" {
 
 resource "azurerm_dns_zone" "korenet_tech" {
   count               = var.use_azure_dns ? 1 : 0
-  name                = "korenet.tech"
+  name                = "korenet.cloud"
   resource_group_name = var.azure_resource_group_name
 
   tags = {
@@ -124,9 +124,9 @@ variable "azure_resource_group_name" {
 output "qhs_dns_records" {
   description = "QHS DNS record information"
   value = {
-    api_endpoint     = "https://api.qhs.korenet.tech"
-    freedom_endpoint = "https://freedom.qhs.korenet.tech"
-    main_endpoint    = "https://qhs.korenet.tech"
+    api_endpoint     = "https://api.qhs.korenet.cloud"
+    freedom_endpoint = "https://freedom.qhs.korenet.cloud"
+    main_endpoint    = "https://qhs.korenet.cloud"
     external_ip      = var.kubernetes_external_ip
   }
 }
@@ -134,10 +134,10 @@ output "qhs_dns_records" {
 output "dns_validation_commands" {
   description = "Commands to validate DNS propagation"
   value = [
-    "dig api.qhs.korenet.tech",
-    "dig freedom.qhs.korenet.tech", 
-    "dig qhs.korenet.tech",
-    "curl -k https://api.qhs.korenet.tech/health",
-    "curl -k https://freedom.qhs.korenet.tech/health"
+    "dig api.qhs.korenet.cloud",
+    "dig freedom.qhs.korenet.cloud", 
+    "dig qhs.korenet.cloud",
+    "curl -k https://api.qhs.korenet.cloud/health",
+    "curl -k https://freedom.qhs.korenet.cloud/health"
   ]
 }

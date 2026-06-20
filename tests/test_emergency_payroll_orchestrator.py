@@ -80,6 +80,35 @@ def test_vault_pairing_connection_refused_not_success_with_fallback(tmp_path):
     assert data.get("mode") != "SOVEREIGN_LOCAL"
 
 
+def test_vault_pairing_resolved_local_passes_with_nginx_500(tmp_path):
+    cfg = load_emergency_payroll_config(
+        REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
+    )
+    env = {"PAYROLL_VAULT_PAIRINGS_RESOLVED": "1"}
+    runner = EmergencyPayrollWaypointRunner(
+        cfg,
+        bytes.fromhex("ab" * 32),
+        tmp_path,
+        env,
+        "https://api.korenet.cloud",
+    )
+
+    def _nginx500(*_args, **_kwargs):
+        return False, {}, "<html><title>500 Internal Server Error</title></html>"
+
+    runner._http_post = _nginx500  # type: ignore[method-assign]
+    ok, data, detail = runner._api_vault_pairing_verify(
+        {
+            "runbook_id": "EPR-TEST",
+            "primary_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+            "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+        },
+        require_api=True,
+    )
+    assert ok
+    assert data.get("mode") == "SOVEREIGN_LOCAL_RESOLVED"
+
+
 def test_samos_rtgs_connection_refused_not_success(tmp_path):
     cfg = load_emergency_payroll_config(
         REPO / "config" / "vaults" / "emergency-payroll-sovereign-vault-pairing.yaml"
@@ -204,7 +233,7 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
     assert "AUDIT" in result.phases_completed
     assert len(result.waypoints_completed) >= 1
     assert Path(result.evidence_pack_dir, "audit_certificate.txt").exists()
-    assert result.parallel_tier == "PARALLEL_30"
+    assert result.parallel_tier == "PARALLEL_250"
     payments_root = Path(result.evidence_pack_dir) / "payments"
     assert payments_root.is_dir()
     assert (payments_root / "PAYMENTS_INDEX.json").is_file()

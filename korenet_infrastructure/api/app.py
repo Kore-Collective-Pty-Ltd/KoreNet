@@ -12,6 +12,9 @@ Endpoints:
 - GET  /api/v1/rails/health           - Rail dispatcher health
 - GET  /api/v1/rails/connectors       - List connectors
 - GET  /api/v1/rails/history          - Dispatch history
+- POST /api/v1/rails/rtgs             - Initiate SAMOS RTGS payment
+- POST /api/v1/rails/pasa             - Initiate PASA EFT payment
+- POST /api/v1/rails/swift            - Initiate SWIFT GPI payment
 - POST /api/v1/onboarding             - Initiate bank onboarding
 - GET  /api/v1/onboarding             - List onboarding records
 - GET  /api/v1/onboarding/{bic}       - Get onboarding by BIC
@@ -149,6 +152,26 @@ _EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
 # "attempted relative import with no known parent package" and the whole
 # router silently fails to mount.
 _EXTERNAL_FASTAPI_PACKAGE = "korenet_external_fastapi"
+_CRITICAL_EXTERNAL_ROUTERS = frozenset(
+    {
+        "citidirect_uetr_endpoints",
+        "escrow_endpoints",
+        "settlement_endpoints",
+        "gbcc_sentinel_endpoints",
+    }
+)
+
+
+def _external_router_fail_gate() -> bool:
+    return os.environ.get("NO_STUBS", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
 
 
 def _ensure_external_fastapi_package() -> None:
@@ -195,12 +218,12 @@ def _load_external_fastapi_router(module_name: str):
             raise AttributeError(f"{module_name} does not expose 'router'")
         return router
     except Exception as exc:  # noqa: BLE001
-        logger.warning(
-            "Could not load external FastAPI router '%s' from %s: %s",
-            module_name,
-            module_path,
-            exc,
+        msg = (
+            f"Could not load external FastAPI router '{module_name}' from {module_path}: {exc}"
         )
+        if _external_router_fail_gate() and module_name in _CRITICAL_EXTERNAL_ROUTERS:
+            raise RuntimeError(f"FAIL-GATE: {msg}") from exc
+        logger.warning(msg)
         return None
 
 
@@ -219,6 +242,10 @@ def _include_external_fastapi_routers(app: FastAPI) -> None:
     for module_name in _external_fastapi_router_modules():
         external_router = _load_external_fastapi_router(module_name)
         if external_router is None:
+            if _external_router_fail_gate() and module_name in _CRITICAL_EXTERNAL_ROUTERS:
+                raise RuntimeError(
+                    f"FAIL-GATE: critical external router '{module_name}' failed to load"
+                )
             continue
 
         mounted_routes = 0
@@ -357,6 +384,7 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.project_office_router import router as project_office_router
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+from korenet_infrastructure.api.uv_search_router import uv_search_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2470,6 +2498,11 @@ def create_app(
     bind_uetr_auth_dependency(auth_mw.require_auth)
     app.include_router(uetr_search_router)
 
+    from korenet_infrastructure.api.uv_search_router import bind_uv_auth_dependency
+
+    bind_uv_auth_dependency(auth_mw.require_auth)
+    app.include_router(uv_search_router)
+
     # Bank documentation — POP, deposit slips, MT103, wire confirmations, packages
     from korenet_infrastructure.api.bank_bridge_router import bank_bridge_router
     from korenet_infrastructure.api.bank_documentation_router import (
@@ -2484,6 +2517,11 @@ def create_app(
         router as bofa_treasury_journal_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.rails_router import (
+        rails_router,
+        swift_pacs_router,
+        transfer_router,
+    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2493,11 +2531,13 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
     from korenet_infrastructure.api.dashboard_upstream_router import (
         dashboard_upstream_enabled,
         dashboard_upstream_router,
     )
     from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
+    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
     from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         bank_connector_router,
@@ -2507,6 +2547,18 @@ def create_app(
 
     app.include_router(
         orchestrator_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
+    app.include_router(
+        transfer_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(bofa_treasury_journal_router)
@@ -2521,9 +2573,11 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(ops_evidence_router)
     if dashboard_upstream_enabled():
         app.include_router(dashboard_upstream_router)
     app.include_router(sovereign_ecosystem_router)
+    app.include_router(portal_ecosystem_router)
     app.include_router(vault_ecosystem_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
@@ -3283,7 +3337,15 @@ def create_app(
         """Get health status of all banking rail connectors."""
         if not rail_dispatcher:
             return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
-        return rail_dispatcher.health_check()
+        try:
+            return rail_dispatcher.health_check()
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("rails health_check failed")
+            return {
+                "status": "DEGRADED",
+                "message": str(exc),
+                "dispatcher": "RailDispatcher",
+            }
 
     @app.get(
         "/api/v1/rails/connectors",
@@ -70176,6 +70238,17 @@ def _validate_fleet_governance_probe(request: Request) -> None:
         )
 
 
+def _build_fleet_governance_rows(
+    agents: List[Dict[str, Any]],
+    manifest_agents: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    from korenet_infrastructure.sovereign.fleet_governance import (
+        build_fleet_governance_rows,
+    )
+
+    return build_fleet_governance_rows(agents, manifest_agents)
+
+
 @app.get("/api/v1/fleet/health")
 async def fleet_health(request: Request):
     """Read-only fleet health endpoint used by readiness tooling."""
@@ -70208,27 +70281,7 @@ async def fleet_governance_agents(request: Request):
     _validate_fleet_governance_probe(request)
     agents = _get_fleet().list_agents() or []
     manifest = _agent_manifest_registry()
-    manifest_index = {
-        str(a.get("agentId") or ""): a for a in manifest.get("agents", []) if isinstance(a, dict)
-    }
-
-    rows = []
-    for agent in agents:
-        agent_id = str(agent.get("agentId") or agent.get("id") or "")
-        status = str(agent.get("status") or "unknown")
-        manifest_entry = manifest_index.get(agent_id, {})
-        health = manifest_entry.get("health", {}) if isinstance(manifest_entry, dict) else {}
-        manifest_healthy = bool(health.get("healthy", False)) if isinstance(health, dict) else False
-        routable = status.lower() in {"active", "healthy", "running", "online"} and manifest_healthy
-        rows.append(
-            {
-                "agentId": agent_id,
-                "name": agent.get("name") or agent.get("agentName") or agent_id,
-                "status": status,
-                "routable": routable,
-                "manifestHealthy": manifest_healthy,
-            }
-        )
+    rows = _build_fleet_governance_rows(agents, manifest.get("agents", []))
 
     return {
         "success": True,
@@ -70312,7 +70365,9 @@ async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
     fleet_dashboard = _get_fleet().get_dashboard()
-    fleet_agent = _get_fleet().get_agent(agent.get("agentId") or agent_id) or {}
+    fleet_agent = _get_fleet().get_agent(
+        agent.get("agentId") or agent_id
+    ) or _get_fleet().get_agent(agent_id) or {}
     last_heartbeat = fleet_agent.get("last_heartbeat") or datetime.now(timezone.utc).isoformat()
     events_processed = int(fleet_agent.get("tasks_completed") or 0)
     return {

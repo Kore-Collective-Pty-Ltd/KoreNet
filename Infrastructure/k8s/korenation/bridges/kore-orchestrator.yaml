@@ -161,7 +161,6 @@ metadata:
   namespace: kore-orchestrator
   annotations:
     kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -176,7 +175,7 @@ spec:
   tls:
   - hosts:
     - koreorchestrator.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain
   rules:
   - host: koreorchestrator.korenet.cloud
     http:
