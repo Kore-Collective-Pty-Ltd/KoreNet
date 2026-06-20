@@ -152,6 +152,26 @@ _EXTERNAL_FASTAPI_DIR = Path(__file__).resolve().parents[2] / "api" / "fastapi"
 # "attempted relative import with no known parent package" and the whole
 # router silently fails to mount.
 _EXTERNAL_FASTAPI_PACKAGE = "korenet_external_fastapi"
+_CRITICAL_EXTERNAL_ROUTERS = frozenset(
+    {
+        "citidirect_uetr_endpoints",
+        "escrow_endpoints",
+        "settlement_endpoints",
+        "gbcc_sentinel_endpoints",
+    }
+)
+
+
+def _external_router_fail_gate() -> bool:
+    return os.environ.get("NO_STUBS", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    ) or os.environ.get("KORENET_PRODUCTION", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
 
 
 def _ensure_external_fastapi_package() -> None:
@@ -198,12 +218,12 @@ def _load_external_fastapi_router(module_name: str):
             raise AttributeError(f"{module_name} does not expose 'router'")
         return router
     except Exception as exc:  # noqa: BLE001
-        logger.warning(
-            "Could not load external FastAPI router '%s' from %s: %s",
-            module_name,
-            module_path,
-            exc,
+        msg = (
+            f"Could not load external FastAPI router '{module_name}' from {module_path}: {exc}"
         )
+        if _external_router_fail_gate() and module_name in _CRITICAL_EXTERNAL_ROUTERS:
+            raise RuntimeError(f"FAIL-GATE: {msg}") from exc
+        logger.warning(msg)
         return None
 
 
@@ -222,6 +242,10 @@ def _include_external_fastapi_routers(app: FastAPI) -> None:
     for module_name in _external_fastapi_router_modules():
         external_router = _load_external_fastapi_router(module_name)
         if external_router is None:
+            if _external_router_fail_gate() and module_name in _CRITICAL_EXTERNAL_ROUTERS:
+                raise RuntimeError(
+                    f"FAIL-GATE: critical external router '{module_name}' failed to load"
+                )
             continue
 
         mounted_routes = 0
