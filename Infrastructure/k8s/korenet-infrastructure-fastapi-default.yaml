@@ -69,7 +69,7 @@ spec:
     spec:
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:5d0e5059d8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -78,6 +78,8 @@ spec:
         env:
         - name: PYTHONUNBUFFERED
           value: "1"
+        - name: PYTHONPATH
+          value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
           value: "2"
         - name: KORE_ENVIRONMENT
@@ -111,20 +113,93 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
           value: "true"
+        - name: KORENET_PRODUCTION
+          value: "1"
+        - name: NO_STUBS
+          value: "1"
         - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
           value: "1"
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: UNIVERSAL_LICK_HMAC_KEY
+              key: LICK_HMAC_KEY
+              optional: true
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+              optional: true
         - name: UNIVERSAL_LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+              optional: true
+        - name: CITIBANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_ID
+              optional: true
+        - name: CITIBANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_SECRET
+              optional: true
+        - name: CITIBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_KEY
+              optional: true
+        - name: CITIBANK_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_BASE_URL
+              optional: true
+        - name: CITIBANK_AUTH_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_AUTH_URL
+              optional: true
+        - name: CITIBANK_OPERATOR_APPROVAL_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_OPERATOR_APPROVAL_SECRET
+              optional: true
+        - name: CITIBANK_MTLS_REQUIRED
+          value: "1"
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         resources:
@@ -154,9 +229,9 @@ spec:
           httpGet:
             path: /api/v1/health
             port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 10
-          failureThreshold: 36
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          failureThreshold: 60
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true
