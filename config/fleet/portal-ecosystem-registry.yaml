@@ -1,0 +1,146 @@
+# Portal Ecosystem Registry - Omega Ultra Apex Sovereign Quantum Global Audit Federation
+version: "1.0.0"
+mode: FAIL_CLOSED
+tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
+updatedAt: 2026-06-19T00:00:00Z
+
+sovereignTier:
+  id: primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit
+  label: >-
+    World Expert / Enterprise / Military / Primeval Grandmaster Omega Ultra /
+    Apex Sovereign / Quantum Global Audit
+  passportTier: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
+  version: "77.7.62-ultra"
+
+orchestrationPhases:
+  - ENHANCE
+  - VALIDATE
+  - CROSS_INTEGRATE
+  - ORCHESTRATE
+  - MONITOR
+  - DEPLOY
+
+crossIntegrationTargets:
+  - OneKore
+  - KoreHQ
+  - Omega777
+  - OmegaUltra
+  - InfinitePrime
+  - QUEST
+  - Passport
+  - Symbolic
+  - OmniVision
+  - UniversalRegistry
+  - Sentinel
+  - KoreMesh
+  - KoreOracle
+  - KoreChain
+
+validateMonitorDeploy:
+  repeat: 3
+  failClosed: true
+
+portals:
+  - key: ncd
+    service: ncd-portal
+    host: ncd.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [crm, admin, superadmin, one, suite, academy]
+    sovereignProfile: true
+
+  - key: crm
+    service: crm-portal
+    host: crm.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [ncd, admin, superadmin, one, suite, academy]
+    sovereignProfile: true
+
+  - key: admin
+    service: admin-portal
+    host: admin.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [superadmin, one, crm, ncd, suite, academy]
+
+  - key: superadmin
+    service: superadmin-dashboard
+    host: superadmin.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [admin, one, crm, ncd, suite, academy, cards]
+
+  - key: academy
+    service: koreacademy
+    host: academy.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [one, korehq, admin, suite, crm, ncd]
+    integrations: [onekore, korehq, passport, quest, symbolic]
+
+  - key: suite
+    service: business-suite-portal
+    host: suite.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [one, admin, superadmin, academy]
+    upstreamApi: /api/v1/suite
+
+  - key: one
+    service: one-dashboard
+    host: one.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    auth: korenet_auth
+    peers: [admin, superadmin, suite, academy, crm, ncd, korehq]
+
+  - key: cards
+    service: cards-portal
+    host: cards.korenet.cloud
+    healthPath: /health
+    integrationPath: /health
+    auth: nginx-proxy
+    peers: [superadmin, one]
+
+  - key: cardpairing
+    service: card-pairing-portal
+    host: cardpairing.korenet.cloud
+    healthPath: /health
+    integrationPath: /health
+    auth: nginx-proxy
+    peers: [cards, superadmin]
+
+  - key: omniview
+    service: omniview
+    host: omniview.korenet.cloud
+    healthPath: /health
+    integrationPath: /health
+    auth: korenet_auth
+    peers: [one, superadmin, korehq]
+
+externalHubs:
+  - key: korehq
+    host: korehq.korenet.cloud
+    healthPath: /health
+  - key: omega777
+    host: omega777.korenet.cloud
+    healthPath: /health
+
+deploy:
+  k8sManifests:
+    - services/ncd-portal/k8s.yaml
+    - services/crm-portal/k8s.yaml
+    - services/admin-portal/k8s.yaml
+    - services/superadmin-dashboard/k8s.yaml
+    - services/koreacademy/k8s.yaml
+    - services/business-suite-portal/k8s.yaml
+    - services/one-dashboard/k8s.yaml
+  scripts:
+    - Scripts/orchestrate_portal_ecosystem_maximum_evolution.py

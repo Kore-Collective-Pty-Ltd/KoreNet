@@ -47,9 +47,26 @@ public static class UnifiedGatewayHealthProbePolicy
         || path.StartsWith("/api/v1/vault-ecosystem", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/sa-topology", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/api/gbcc/ops", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
         || path.Equals("/api/v1/readiness", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Health/readiness probes served by FastAPI upstream (not dotnet LiveDependencyHealthService).
+    /// These paths bypass ZeroTrust but are excluded from <see cref="IsCompatPath"/> so the gateway
+    /// forwards to FastAPI instead of returning dotnet-primary probe payloads.
+    /// </summary>
+    public static bool IsFastApiForwardedHealthPath(string path) =>
+        (path.StartsWith("/api/unified", StringComparison.OrdinalIgnoreCase)
+         || path.StartsWith("/api/bpm", StringComparison.OrdinalIgnoreCase)
+         || path.StartsWith("/api/v1/bpm", StringComparison.OrdinalIgnoreCase))
+        && (path.EndsWith("/health", StringComparison.OrdinalIgnoreCase)
+            || path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase));
+
+    public static bool IsFastApiForwardedHealthProbe(HttpContext context) =>
+        (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+        && IsFastApiForwardedHealthPath(context.Request.Path.Value ?? string.Empty);
 
     public static string ResolveServiceName(string path)
     {
@@ -83,6 +100,8 @@ public static class UnifiedGatewayHealthProbePolicy
             return "SaTopology";
         if (path.StartsWith("/api/v1/certification", StringComparison.OrdinalIgnoreCase))
             return "Certification";
+        if (path.StartsWith("/api/gbcc/ops", StringComparison.OrdinalIgnoreCase))
+            return "GBCCOpsDashboard";
 
         return "UnifiedGateway";
     }
@@ -92,9 +111,41 @@ public static class UnifiedGatewayHealthProbePolicy
         var path = context.Request.Path.Value ?? string.Empty;
         var service = ResolveServiceName(path);
         var isReadiness = path.EndsWith("/readiness", StringComparison.OrdinalIgnoreCase);
-        var probe = context.RequestServices.GetService<ILiveDependencyHealthService>();
 
-        if (probe == null)
+        try
+        {
+            await using var scope = context.RequestServices.CreateAsyncScope();
+            var probe = scope.ServiceProvider.GetService<ILiveDependencyHealthService>();
+
+            if (probe == null)
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                context.Response.ContentType = "application/json; charset=utf-8";
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    success = false,
+                    ready = false,
+                    healthy = false,
+                    service,
+                    status = "unavailable",
+                    error = "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED",
+                    probe = isReadiness ? "readiness" : "health",
+                    timestamp = DateTime.UtcNow
+                });
+                return;
+            }
+
+            var result = isReadiness
+                ? await probe.ProbeReadinessAsync(service, context.RequestAborted)
+                : await probe.ProbeHealthAsync(service, context.RequestAborted);
+
+            context.Response.StatusCode = result.Healthy
+                ? StatusCodes.Status200OK
+                : StatusCodes.Status503ServiceUnavailable;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(result.Payload);
+        }
+        catch (Exception ex)
         {
             context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             context.Response.ContentType = "application/json; charset=utf-8";
@@ -105,21 +156,11 @@ public static class UnifiedGatewayHealthProbePolicy
                 healthy = false,
                 service,
                 status = "unavailable",
-                error = "LIVE_HEALTH_PROBE_SERVICE_NOT_REGISTERED",
+                error = "LIVE_HEALTH_PROBE_FAILED",
+                detail = ex.Message,
                 probe = isReadiness ? "readiness" : "health",
                 timestamp = DateTime.UtcNow
             });
-            return;
         }
-
-        var result = isReadiness
-            ? await probe.ProbeReadinessAsync(service, context.RequestAborted)
-            : await probe.ProbeHealthAsync(service, context.RequestAborted);
-
-        context.Response.StatusCode = result.Healthy
-            ? StatusCodes.Status200OK
-            : StatusCodes.Status503ServiceUnavailable;
-        context.Response.ContentType = "application/json; charset=utf-8";
-        await context.Response.WriteAsJsonAsync(result.Payload);
     }
 }

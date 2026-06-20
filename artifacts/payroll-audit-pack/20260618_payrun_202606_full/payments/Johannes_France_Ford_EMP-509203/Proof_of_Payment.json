@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-5F8B5BA1",
+  "bankSide": "sender",
+  "uetr": "21f626c7-a278-411c-9573-3c84e4ac7353",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-509203",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10218619667",
+  "beneficiaryAccountNumber": "10218619667",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "275000.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Johannes France Ford",
+  "transactionRef": "EFT-EMP-509203-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:55Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-5F8B5BA1",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "18f37c776ec893ca2c1c8352541752889342f4a47e3f3bab0338c4df5aad8886",
+    "lickVersion": "V6"
+  }
+}

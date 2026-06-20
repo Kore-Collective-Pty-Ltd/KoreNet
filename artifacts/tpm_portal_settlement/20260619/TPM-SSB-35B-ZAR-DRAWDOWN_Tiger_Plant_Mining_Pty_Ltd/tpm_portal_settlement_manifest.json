@@ -1,0 +1,30 @@
+{
+  "correlationId": "SOV-TPM-3.5B-PORTAL-SETTLEMENT",
+  "runbookId": "RB-TPM-3.5B-DRAWDOWN-PORTAL-EVIDENCE",
+  "runId": "TPM-PORTAL-20260619-3C333E3D",
+  "uetr": "002E7A926381C7DA99878F9B72C9259C",
+  "beneficiary": "Tiger Plant Mining Pty Ltd",
+  "settlementBank": "Capitec Bank",
+  "accountNumber": "1053670109",
+  "swift": "CABLZAJJ",
+  "amount": "3500000000.00",
+  "currency": "ZAR",
+  "bondIsin": "ZA8403138175",
+  "bondNcdId": "SSB_1772788437_TPM_20B_ZAR",
+  "creditLineFolder": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\tpm_portal_settlement\\20260619\\TPM-SSB-35B-ZAR-DRAWDOWN_Tiger_Plant_Mining_Pty_Ltd",
+  "pdfFiles": [
+    "Credit_Line_Bank_Confirmation_Tiger_Plant_Mining_Pty_Ltd.pdf",
+    "Credit_Line_Token_Confirmation_Tiger_Plant_Mining_Pty_Ltd.pdf",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\tpm_portal_settlement\\20260619\\TPM-SSB-35B-ZAR-DRAWDOWN_Tiger_Plant_Mining_Pty_Ltd\\M1_Token_Confirmation_Tiger_Plant_Mining_Pty_Ltd.pdf",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\tpm_portal_settlement\\20260619\\TPM-SSB-35B-ZAR-DRAWDOWN_Tiger_Plant_Mining_Pty_Ltd\\Token_Reconciliation_Tiger_Plant_Mining_Pty_Ltd.pdf",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\tpm_portal_settlement\\20260619\\TPM-SSB-35B-ZAR-DRAWDOWN_Tiger_Plant_Mining_Pty_Ltd\\Ledger_Reconciliation_Tiger_Plant_Mining_Pty_Ltd.pdf"
+  ],
+  "bankReference": "BK-REF-0AA56773CBC7",
+  "tokenIds": [
+    "CLT-DISB-670109-052C49DD",
+    "CLT-STAT-670109-0EBA2CD1"
+  ],
+  "m1Token": "M1-KORE-TPM-SSB-3.5B-ZAR-DRAWDOWN-ZAR",
+  "documentOnly": true,
+  "liveSettlementNote": "Live T+0 settlement requires operator runbook confirmation (CONFIRM RUNBOOK EXECUTION: <runbookId>)."
+}

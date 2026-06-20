@@ -19,7 +19,7 @@ spec:
   tls:
   - hosts:
     - chain.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: chain.korenet.cloud
     http:
