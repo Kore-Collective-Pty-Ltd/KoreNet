@@ -216,14 +216,21 @@ def koresafe_vale_transfer(body: Dict[str, Any]) -> JSONResponse:
                 f"Invalid targetEth: {body.get('targetEth')!r}",
             )
         )
-    from_address = str(body.get("fromAddress") or "").strip()
+    from_address = str(body.get("fromAddress") or body.get("sourceKoreChainAddress") or "").strip()
     if not from_address:
-        return _error_response(
-            BridgeError(
-                BridgeErrorCode.INVALID_REQUEST,
-                "fromAddress is required (KoreChain source lock address).",
+        try:
+            from korenet_infrastructure.bridges.life_bridge.koresafe_vale_transfer import (
+                resolve_korechain_source_address,
             )
-        )
+
+            from_address = resolve_korechain_source_address()
+        except ValueError as exc:
+            return _error_response(
+                BridgeError(
+                    BridgeErrorCode.INVALID_REQUEST,
+                    str(exc),
+                )
+            )
     dry_run = body.get("dryRun", True)
     if isinstance(dry_run, str):
         dry_run = dry_run.strip().lower() not in ("0", "false", "no")
