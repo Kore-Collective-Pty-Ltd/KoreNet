@@ -12,7 +12,7 @@ commandTriad:
 defaults:
   priorPayrollRunbook: EPR-RB-20260607211128-BCB3D24B
   lastRunArtifact: artifacts/emergency_payroll/last-run.json
-  payrollParallelTier: PARALLEL_30
+  payrollParallelTier: PARALLEL_250
 
 # Known new CRM employees pending first settlement (vs priorPayrollRunbook baseline).
 knownNewEmployees:
@@ -36,10 +36,10 @@ knownNewEmployees:
     bic: FIRNZAJJ
     email: rian.van.der.walt@korenet.cloud
 
-# Operator headcount targets (232 baseline settled + 11 new = 243 fleet total).
+# Operator headcount targets (232 baseline settled + 18 new = 250 fleet total).
 payrollHeadcount:
-  expectedFleetTotal: 243
-  expectedNewEmployees: 11
+  expectedFleetTotal: 250
+  expectedNewEmployees: 18
 
 # Secondary import pass: 4 additional employees arriving later (2 may arrive early).
 # Populate employees[] with beneficiaryId/name/amount/currency, then re-run import.
@@ -47,7 +47,18 @@ payrollHeadcount:
 pendingSecondaryImport:
   expectedCount: 4
   note: Run import_pending_payroll_salaries_v1.py --secondary when roster is updated
-  employees: []
+  employees:
+    - beneficiaryId: EMP-753139
+      name: Abigail C Bozeman
+      amount: 65500
+      currency: USD
+      destinationAccountNumber: "7054564542"
+      bic: NFCUUS33XXX
+      email: abigail@korenet.cloud
+      country: US
+      department: Operations
+      position: Employee
+      rail: Pacs008
 
 phases:
   - id: PNR_PREFLIGHT

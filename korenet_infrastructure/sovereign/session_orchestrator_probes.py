@@ -90,7 +90,7 @@ def _auth_headers(*, method: str = "GET") -> Dict[str, str]:
     return headers
 
 
-def _http_get(path: str, timeout: int = 12, *, authed: bool = True) -> Tuple[int, Dict[str, Any]]:
+def _http_get(path: str, timeout: int = 30, *, authed: bool = True) -> Tuple[int, Dict[str, Any]]:
     try:
         import requests
 

@@ -113,6 +113,8 @@ spec:
               value: "http://0.0.0.0:8080"
             - name: ZeroTrust__Enabled
               value: {{ .Values.zeroTrust.enabled | quote }}
+            - name: Fleet__ManifestsRoot
+              value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
