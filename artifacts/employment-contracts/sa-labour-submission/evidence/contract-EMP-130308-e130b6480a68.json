@@ -1,0 +1,51 @@
+{
+  "canonical_sha256": "e130b6480a682011fa66a4447e7e93a118acfdfa8aa50712f283359023943e17",
+  "evidence": {
+    "contractDateUtc": "2026-06-18T08:59:04Z",
+    "contractId": "EMP-CONTRACT-EMP-130308-20260618",
+    "correlationId": "SCRIBE-EMP-CONTRACTS-f6c1bcdc-9c9b-4773-a2f6-d68a003e3bac",
+    "employee": {
+      "department": "Operations",
+      "email": "e.silosky@korenet.cloud",
+      "employeeId": "EMP-130308",
+      "fullName": "E Silosky",
+      "physicalAddress": "As per employee records",
+      "position": "Operations Staff",
+      "startDate": "2026-06-18",
+      "status": "ACTIVE"
+    },
+    "employer": {
+      "legalName": "Kore Collective (Pty) Ltd",
+      "physicalAddress": "KoreNet Sovereign Operations Centre, Johannesburg, Gauteng, South Africa",
+      "registrationNumber": "2020/118214/07",
+      "representative": "Bryan Maiden",
+      "representativeTitle": "Chief Executive Officer"
+    },
+    "jurisdiction": "ZA",
+    "runbookId": "RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1",
+    "scribeAgent": "the-scribe",
+    "signatures": {
+      "canonical_sha256": "e130b6480a682011fa66a4447e7e93a118acfdfa8aa50712f283359023943e17",
+      "document_lick_hex": "2eb4a2e8e320c9b1b31844cca4bc736047cf647e9d554f56d59794d8508ee0fe",
+      "employee_lick_hex": "be6f493ae2411e0cd6228ec115e177a154445a5bd74f657ae47b5183498aed30",
+      "employer_lick_hex": "b8afb07d8112d7a5b166ff1cb364bf0e61898cbc68bc76c93f03b70b0080ec2f"
+    },
+    "submissionTarget": "Department of Employment and Labour (South Africa)",
+    "terms": {
+      "annualLeave": "21 consecutive days per annual leave cycle (BCEA minimum)",
+      "employmentType": "Permanent full-time",
+      "noticePeriod": "1 month written notice unless otherwise agreed in writing",
+      "placeOfWork": "Remote / KoreNet sovereign operations - South Africa primary",
+      "probation": "3 months unless otherwise specified in writing",
+      "remuneration": {
+        "amount": 810999.0,
+        "currency": "ZAR",
+        "frequency": "Monthly",
+        "note": "Net remuneration per CRM payroll register; benefits per enrolled schemes."
+      },
+      "sickLeave": "30 days over 36-month cycle (BCEA minimum for 5-day week)",
+      "workingHours": "45 hours per week per Basic Conditions of Employment Act 75 of 1997"
+    }
+  },
+  "lick_signature_hex": "2eb4a2e8e320c9b1b31844cca4bc736047cf647e9d554f56d59794d8508ee0fe"
+}

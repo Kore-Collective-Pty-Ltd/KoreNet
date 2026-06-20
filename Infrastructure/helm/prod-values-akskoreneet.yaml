@@ -46,13 +46,12 @@ korenet-api:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       deployment.timestamp: "2025-10-18T15:35:00Z"
       deployment.trigger: "universal-lick-production-deployment"
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -140,7 +139,7 @@ customer-portal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - portal.korenet.cloud
 
@@ -388,14 +387,13 @@ treasury:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
     hosts:
       - host: koretreasury.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - koretreasury.korenet.cloud
 
@@ -419,7 +417,6 @@ licksovereign:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -430,7 +427,7 @@ licksovereign:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - sovereign.korenet.cloud
   env:
@@ -498,7 +495,7 @@ paylockx-monitor:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: paylockx-monitor-tls
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - monitor.korenet.cloud
   image:
@@ -592,7 +589,6 @@ governance:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
     hosts: 
       - host: governance.korenet.cloud
         paths:
@@ -621,7 +617,6 @@ compliance:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
     hosts:
       - host: compliance.korenet.cloud
         paths:
@@ -680,14 +675,13 @@ bitcoin-service:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
     hosts:
       - host: bitcoin.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - bitcoin.korenet.cloud
 
@@ -702,7 +696,6 @@ cryptohost-service:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
@@ -716,7 +709,7 @@ cryptohost-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - btc.korenet.cloud
   resources:
@@ -756,7 +749,6 @@ kores2siban:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -766,7 +758,7 @@ kores2siban:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - s2siban.korenet.cloud
   env:
@@ -821,7 +813,6 @@ korecard:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -832,7 +823,7 @@ korecard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - korecard.korenet.cloud
   env:
@@ -884,7 +875,6 @@ korecardgateway:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -895,7 +885,7 @@ korecardgateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - cardgateway.korenet.cloud
   resources:
@@ -1068,7 +1058,6 @@ cardportal:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     hosts:
@@ -1077,7 +1066,7 @@ cardportal:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - cards.korenet.cloud
   resources:

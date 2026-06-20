@@ -27,6 +27,7 @@ class BankingRailType(Enum):
     PASA_EFT = "PASA_EFT"                    # PASA Electronic Funds Transfer (T+1/T+2)
     PASA_EFT_SAMEDAY = "PASA_EFT_SAMEDAY"    # PASA Same-Day EFT
     PAYSHAP = "PAYSHAP"                        # PayShap real-time (low-value, R3000 limit)
+    RTC = "RTC"                                # BankservAfrica Real-Time Clearing (sub-R5m)
     SAMOS_RTGS = "SAMOS_RTGS"                  # SARB SAMOS RTGS (real-time, high-value)
     DEBICHECK = "DEBICHECK"                    # Authenticated debit orders
 
@@ -43,6 +44,11 @@ class BankingRailType(Enum):
     ACH = "ACH"                                # Automated Clearing House (US domestic)
     FEDWIRE = "FEDWIRE"                        # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"                            # Clearing House Interbank Payments (US large-value)
+
+    # Canada
+    LYNX = "LYNX"                              # Bank of Canada Lynx high-value RTGS (ex-LVTS)
+    ACSS = "ACSS"                              # Automated Clearing Settlement System (retail batch)
+    INTERAC = "INTERAC"                        # Interac e-Transfer (real-time retail)
 
     # Europe
     SEPA_SCT = "SEPA_SCT"                      # SEPA Credit Transfer (EU/EEA)

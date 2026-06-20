@@ -1,5 +1,5 @@
 # Route core health probes directly to FastAPI upstream (bypasses dotnet crypto-readiness 503).
-# Priority above korenet-api catch-all; /api/health rewrites to FastAPI /api/v1/health.
+# Priority above korenet-api catch-all; bypasses zero-trust auth-url on /api/v1/health.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

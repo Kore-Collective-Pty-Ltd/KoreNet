@@ -42,6 +42,8 @@ const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
+const FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID =
+  'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -57,6 +59,10 @@ const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-202
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
+const PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID =
+  'RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1';
+const PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID =
+  'RB-PAYROLL-QUORUM-LIVE-DISBURSEMENT-V1';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID =
   'sovereign-liquidity-production-deploy-v1';
@@ -65,6 +71,16 @@ const CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID =
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
+const ULL_DEPLOY_RUNBOOK_ID = 'RB-ULL-DEPLOY-001';
+const ULL_BANKING_INTEGRATE_RUNBOOK_ID = 'RB-ULL-BANKING-INTEGRATE-001';
+const ULL_VALIDATOR_DEPLOY_RUNBOOK_ID = 'RB-ULL-VALIDATOR-DEPLOY-001';
+const ULL_CIRCUIT_BREAKER_RUNBOOK_ID = 'RB-ULL-CIRCUIT-BREAKER-001';
+const ULL_RUNBOOK_IDS = new Set([
+  ULL_DEPLOY_RUNBOOK_ID,
+  ULL_BANKING_INTEGRATE_RUNBOOK_ID,
+  ULL_VALIDATOR_DEPLOY_RUNBOOK_ID,
+  ULL_CIRCUIT_BREAKER_RUNBOOK_ID,
+]);
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -175,6 +191,37 @@ function dispatchForceLiquidityLiftQuantumSovereign(
   };
 }
 
+function dispatchUllRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_ull_runbook_dispatch.py');
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-2000),
+  };
+}
+
 function dispatchGlobalVaultSyncPairingRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -192,6 +239,45 @@ function dispatchGlobalVaultSyncPairingRunbook(
       ...process.env,
       REPO_ROOT,
       TMPDIR: runbookWorkingDirectory,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchFnbCapitecPayshap500ZarT0Runbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_fnb_capitec_payshap_500zar_t0_runbook.py'
+  );
+
+  const args = [scriptPath, '--correlation-id', correlationId, '--confirmation-phrase', confirmationPhrase];
+  if (parameters['execute'] === true || parameters['dryRun'] === false) {
+    args.push('--execute');
+  }
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
@@ -567,6 +653,110 @@ function dispatchEmergencyPayrollRunbook(
     exitCode: proc.status,
     stdoutTail: (proc.stdout ?? '').slice(-8000),
     stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchPayrollStatutoryRemittanceRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_payroll_statutory_remittance_sars_labour_v1.py');
+  const period = typeof parameters['period'] === 'string' ? parameters['period'] : undefined;
+  const packIndex =
+    typeof parameters['packIndexPath'] === 'string'
+      ? parameters['packIndexPath']
+      : typeof parameters['pack_index_path'] === 'string'
+        ? parameters['pack_index_path']
+        : undefined;
+  const args = [
+    scriptPath,
+    '--correlation-id',
+    correlationId,
+    '--confirmation-phrase',
+    confirmationPhrase,
+  ];
+  if (period) args.push('--period', period);
+  if (packIndex) args.push('--pack-index', packIndex);
+
+  const liveRailRequested =
+    parameters['liveRailEnabled'] === true ||
+    parameters['liveRail'] === true ||
+    parameters['payrollStatutoryLiveRail'] === true;
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      PAYROLL_STATUTORY_LIVE_RAIL: liveRailRequested ? 'true' : process.env['PAYROLL_STATUTORY_LIVE_RAIL'] ?? '',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchPayrollQuorumLiveDisbursementRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_payroll_quorum_live_disbursement_v1.py');
+  const args = [scriptPath, '--correlation-id', correlationId];
+
+  const priorRunbook =
+    typeof parameters['priorRunbook'] === 'string' && parameters['priorRunbook'].trim().length > 0
+      ? parameters['priorRunbook'].trim()
+      : typeof parameters['prior_runbook'] === 'string' && parameters['prior_runbook'].trim().length > 0
+        ? parameters['prior_runbook'].trim()
+        : undefined;
+  if (priorRunbook) {
+    args.push('--prior-runbook', priorRunbook);
+  }
+
+  const rerunAllPending =
+    parameters['rerunAllPending'] === true ||
+    parameters['rerun_all_pending'] === true ||
+    parameters['scope'] === 'WHOLE_RUN_250';
+  args.push(rerunAllPending ? '--rerun-all-pending' : '--rerun-new');
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      PAYROLL_RERUN_PENDING_ONLY: rerunAllPending ? '1' : process.env['PAYROLL_RERUN_PENDING_ONLY'] ?? '1',
+      PAYROLL_PARALLEL_TIER: process.env['PAYROLL_PARALLEL_TIER'] ?? 'PARALLEL_250',
+      PAYROLL_PARALLEL_CONCURRENCY: process.env['PAYROLL_PARALLEL_CONCURRENCY'] ?? '250',
+      PAYROLL_EXPECTED_EMPLOYEE_COUNT:
+        typeof parameters['expectedEmployeeCount'] === 'number'
+          ? String(parameters['expectedEmployeeCount'])
+          : process.env['PAYROLL_EXPECTED_EMPLOYEE_COUNT'] ?? '250',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-5000),
   };
 }
 
@@ -1327,6 +1517,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID,
+    title: 'FNB Treasury → Capitec PayShap ZAR 500 (T+0 Instant)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FNB_CAPITEC_PAYSHAP_500ZAR_T0_20260616',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
     runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
     title: 'FNB Local Book Transfer ENLOPROX 29.9M T+0 Immediate',
     registered: true,
@@ -1413,6 +1614,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: resolveEmergencyRunbookDisabled(
       'RUNBOOK_DISABLE_EMERGENCY_PAYROLL_CRM_INITIATED',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID,
+    title: 'Payroll Statutory Remittance - SARS + Department of Employment and Labour',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_V1',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID,
+    title: 'Payroll Quorum Live Disbursement - CRM/250 Pending Employees',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYROLL_QUORUM_LIVE_DISBURSEMENT_V1',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -1534,6 +1757,30 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function errorWithInnerException(error: unknown): Record<string, unknown> {
+  return {
+    name: error instanceof Error ? error.name : typeof error,
+    message: errorMessage(error),
+    innerExceptionChain: buildErrorChain(error),
+  };
+}
+
+function buildVisibleRunbookError(
+  runbookId: string,
+  correlationId: string,
+  severity: Severity,
+  error: unknown
+): Record<string, unknown> {
+  return {
+    status: 'FAILED',
+    runbookId,
+    correlationId,
+    severity,
+    message: errorMessage(error),
+    error: errorWithInnerException(error),
+  };
 }
 
 function primaryScriptDetail(dispatched: {
@@ -1725,6 +1972,50 @@ function createMcpServer(): McpServer {
               title: 'Global Vault Sync and Pairing Orchestrator',
               executable: true,
               executionPath: 'python-script',
+            },
+            {
+              runbookId: FORCE_LIQUIDITY_LIFT_RUNBOOK_ID,
+              title: 'Force Liquidity Lift — Quantum Sovereign',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/force_lift_liquidity_blanket_quantum_sovereign.py',
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_DEPLOY_RUNBOOK_ID,
+              title: 'ULL Deploy',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_BANKING_INTEGRATE_RUNBOOK_ID,
+              title: 'ULL Banking Integration',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_VALIDATOR_DEPLOY_RUNBOOK_ID,
+              title: 'ULL Validator Network Deploy',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: ULL_CIRCUIT_BREAKER_RUNBOOK_ID,
+              title: 'ULL Circuit Breaker',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/execute_ull_runbook_dispatch.py',
+              defaultDryRun: true,
+              risk: 'CRITICAL',
             },
             {
               runbookId: KORENET_GO_LIVE_PROD_RUNBOOK_ID,
@@ -1994,6 +2285,35 @@ function createMcpServer(): McpServer {
             `Review script output tail in audit event/logs.`
         );
       }
+    } else if (ULL_RUNBOOK_IDS.has(runbookId)) {
+      const dispatched = dispatchUllRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review evidence under deployments/sovereign_evidence/ull_runbooks.`
+        );
+      }
     } else if (runbookId === GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID) {
       const dispatched = dispatchGlobalVaultSyncPairingRunbook(
         corrId,
@@ -2052,6 +2372,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KORENET_GO_LIVE_PROD_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review KORS validate/execute output and evidence under korenet_go_live_prod_001/.`
+        );
+      }
+    } else if (runbookId === FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID) {
+      const dispatched = dispatchFnbCapitecPayshap500ZarT0Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-payment-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review PayShap submission output and evidence under fnb_capitec_payshap_500zar_t0/.`
         );
       }
     } else if (runbookId === FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID) {
@@ -2345,6 +2694,62 @@ function createMcpServer(): McpServer {
             `Review script stderr/stdout and evidence artifacts.`
         );
       }
+    } else if (runbookId === PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID) {
+      const dispatched = dispatchPayrollStatutoryRemittanceRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review SARS/Labour statutory remittance stdout/stderr and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID) {
+      const dispatched = dispatchPayrollQuorumLiveDisbursementRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review payroll quorum live disbursement stdout/stderr and evidence artifacts.`
+        );
+      }
     } else if (isIngressWaveRunbookId(runbookId)) {
       const dispatched = dispatchIngressWaveRunbook(
         corrId,
@@ -2557,9 +2962,10 @@ function createMcpServer(): McpServer {
       };
     } catch (err: unknown) {
       const failureMessage = errorMessage(err);
+      const visibleError = buildVisibleRunbookError(runbookId, corrId, severity, err);
       log(corrId, 'CRITICAL', `Runbook execution FAILED: ${runbookId}`, {
         runbookId,
-        error: failureMessage,
+        error: visibleError['error'],
       });
 
       await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
@@ -2574,7 +2980,15 @@ function createMcpServer(): McpServer {
         log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
       });
 
-      throw err;
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(visibleError),
+          },
+        ],
+      };
     }
   }
 );

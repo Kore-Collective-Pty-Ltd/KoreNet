@@ -27,7 +27,6 @@ api:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/enable-http2: "true"
     hosts:
