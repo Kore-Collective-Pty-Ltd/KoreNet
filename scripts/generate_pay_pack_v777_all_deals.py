@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import re
+import subprocess
 import sys
 import time
 import uuid
@@ -160,6 +161,60 @@ def _lick_headers(body_json: str = "") -> Dict[str, str]:
     return headers
 
 
+def bootstrap_payment_api_bearer() -> Optional[str]:
+    """Load API bearer for payment history (env, kubectl secret, or KoreNet login)."""
+    for name in ("LICK_BEARER", "LICK_TOKEN", "SENTINEL_BEARER", "PNR_BEARER_TOKEN"):
+        token = (os.getenv(name) or "").strip()
+        if token:
+            os.environ.setdefault("LICK_BEARER", token)
+            return token
+
+    try:
+        proc = subprocess.run(
+            [
+                "kubectl",
+                "-n",
+                os.getenv("PNR_OPS_NAMESPACE", "korenet"),
+                "get",
+                "secret",
+                os.getenv("PNR_OPS_SECRET", "pnr-ops-auth"),
+                "-o",
+                "jsonpath={.data.SENTINEL_BEARER}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=25,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            token = base64.b64decode(proc.stdout.strip()).decode("utf-8").strip()
+            if token:
+                os.environ["LICK_BEARER"] = token
+                os.environ.setdefault("PNR_BEARER_TOKEN", token)
+                return token
+    except Exception:
+        pass
+
+    api_base = os.getenv("KORENET_API_BASE", API_BASE_URL).rstrip("/")
+    user = os.getenv("KORENET_ADMIN_USER", "admin")
+    password = os.getenv("KORENET_ADMIN_PASSWORD") or os.getenv("KORENET_ADMIN_PASS")
+    if password:
+        try:
+            resp = requests.post(
+                f"{api_base}/api/v1/auth/login",
+                json={"username": user, "password": password},
+                timeout=20,
+            )
+            if resp.ok:
+                token = (resp.json() or {}).get("access_token") or (resp.json() or {}).get("token")
+                if token:
+                    os.environ["LICK_BEARER"] = str(token)
+                    return str(token)
+        except Exception:
+            pass
+    return None
+
+
 class BarcodeFlowable(Flowable):
     def __init__(self, value: str, width: int = 180, height: int = 30):
         Flowable.__init__(self)
@@ -188,6 +243,7 @@ class PaymentFetcher:
         since: Optional[str] = None,
         until: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
+        bootstrap_payment_api_bearer()
         payments: List[Dict[str, Any]] = []
         if transport == "grpc":
             try:

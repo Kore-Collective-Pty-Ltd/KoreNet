@@ -15,7 +15,7 @@ metadata:
     nginx.ingress.kubernetes.io/client-max-body-size: "50m"
     nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-KoreID,X-Quantum-Signature"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET,POST,PUT,DELETE,OPTIONS"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://qhs.korenet.tech,https://freedom.qhs.korenet.tech"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://qhs.korenet.cloud,https://freedom.qhs.korenet.cloud"
     nginx.ingress.kubernetes.io/enable-cors: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
