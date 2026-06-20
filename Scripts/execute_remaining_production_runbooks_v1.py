@@ -389,6 +389,93 @@ def step_godmode_autonomous() -> dict[str, Any]:
     )
 
 
+def step_bank_integrations_and_onboarding(
+    correlation_id: str,
+    *,
+    execute: bool,
+    include_full_onboarding: bool,
+) -> dict[str, Any]:
+    extra: list[str] = []
+    if execute:
+        extra.append("--execute")
+    if include_full_onboarding:
+        extra.append("--include-full-onboarding")
+    return run_python_script(
+        REPO / "Scripts/execute_bank_integrations_and_onboarding_v1.py",
+        runbook_id="bank-integrations-and-onboarding-v1",
+        correlation_id=correlation_id,
+        extra_args=extra,
+        env_extra=_apex_env_extra(),
+        timeout_s=14400,
+    )
+
+
+def step_uetr_uv_koreid_unification(
+    correlation_id: str,
+    *,
+    execute: bool,
+    backfill_limit: int = 0,
+) -> dict[str, Any]:
+    extra: list[str] = []
+    if execute:
+        extra.append("--execute")
+    else:
+        extra.append("--skip-sync-rails")
+    if backfill_limit > 0:
+        extra.extend(["--backfill-limit", str(backfill_limit)])
+    return run_python_script(
+        REPO / "Scripts/execute_uetr_uv_koreid_unification_v1.py",
+        runbook_id="uetr-uv-koreid-unification-v1",
+        correlation_id=correlation_id,
+        extra_args=extra,
+        env_extra=_apex_env_extra(),
+        timeout_s=7200,
+    )
+
+
+def step_unified_ecosystem_master(
+    correlation_id: str,
+    *,
+    execute: bool,
+) -> dict[str, Any]:
+    extra: list[str] = []
+    if execute:
+        extra.append("--execute")
+    return run_python_script(
+        REPO / "Scripts/execute_unified_ecosystem_master_orchestrator_v1.py",
+        runbook_id="unified-ecosystem-master-v1",
+        correlation_id=correlation_id,
+        extra_args=extra,
+        env_extra=_apex_env_extra(),
+        timeout_s=14400,
+    )
+
+
+def step_ingress_tls_godaddy(
+    correlation_id: str,
+    *,
+    execute: bool,
+    verify_hosts: bool,
+) -> dict[str, Any]:
+    extra = ["--fix-manifests"]
+    if execute:
+        extra.append("--apply-cluster")
+        if verify_hosts:
+            extra.append("--verify-hosts")
+        else:
+            extra.append("--skip-verify")
+    else:
+        extra.append("--skip-verify")
+    return run_python_script(
+        REPO / "Scripts/ensure_godaddy_wildcard_ingress_tls_v1.py",
+        runbook_id="ensure-godaddy-wildcard-ingress-tls-v1",
+        correlation_id=correlation_id,
+        extra_args=extra,
+        env_extra=_apex_env_extra(),
+        timeout_s=3600,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=ORCHESTRATOR_ID)
     parser.add_argument(
@@ -448,6 +535,54 @@ def parse_args() -> argparse.Namespace:
         help="Run execute_godmode_autonomous_orchestrator.py after Batch B (heavy)",
     )
     parser.add_argument(
+        "--include-bank-integrations",
+        action="store_true",
+        help=(
+            "Run bank integrations / activations / outstanding onboarding "
+            "(execute_bank_integrations_and_onboarding_v1.py; full 43-agent fleet quorum)"
+        ),
+    )
+    parser.add_argument(
+        "--include-full-bank-onboarding",
+        action="store_true",
+        help="With --include-bank-integrations: run full 16-step onboarding for outstanding banks",
+    )
+    parser.add_argument(
+        "--include-uetr-uv-unification",
+        action="store_true",
+        help=(
+            "Run UETR + UV + KoreID unification "
+            "(execute_uetr_uv_koreid_unification_v1.py; visibility settlement backfill + failover search)"
+        ),
+    )
+    parser.add_argument(
+        "--uetr-uv-backfill-limit",
+        type=int,
+        default=0,
+        help="With --include-uetr-uv-unification: limit visibility settlement backfill count (0 = all)",
+    )
+    parser.add_argument(
+        "--include-unified-ecosystem-master",
+        action="store_true",
+        help=(
+            "Run unified ecosystem master (LIFE gate + General Benjii quorum + "
+            "enhance/validate/cross-integrate/monitor/deploy/self-heal)"
+        ),
+    )
+    parser.add_argument(
+        "--include-ingress-tls-godaddy",
+        action="store_true",
+        help=(
+            "Ensure GoDaddy wildcard full-chain TLS on all ingress manifests "
+            "(wildcardcloudcert-fullchain; optional cluster apply with --execute)"
+        ),
+    )
+    parser.add_argument(
+        "--include-e2e-production",
+        action="store_true",
+        help="Run full e2e production orchestrator (General Benjii triad + payroll + TLS)",
+    )
+    parser.add_argument(
         "--output-json",
         default=str(ARTIFACTS / "orchestration-latest.json"),
     )
@@ -494,6 +629,9 @@ def main() -> int:
             "masterVaultTopologySync (optional)",
             "customerVisibleExecute",
             "batchBUllAndForceLift",
+            "bankIntegrationsAndOnboarding (optional)",
+            "uetrUvKoreidUnification (optional)",
+            "unifiedEcosystemMaster (optional)",
             "godmodeAutonomous (optional)",
         ],
     }
@@ -537,6 +675,70 @@ def main() -> int:
             return 2
 
     if not execute:
+        if args.include_bank_integrations:
+            step = step_bank_integrations_and_onboarding(
+                correlation_id,
+                execute=False,
+                include_full_onboarding=False,
+            )
+            report["steps"]["bankIntegrationsAndOnboarding"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_BANK_INTEGRATIONS_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
+        if args.include_uetr_uv_unification:
+            step = step_uetr_uv_koreid_unification(
+                correlation_id,
+                execute=False,
+                backfill_limit=args.uetr_uv_backfill_limit,
+            )
+            report["steps"]["uetrUvKoreidUnification"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_UETR_UV_UNIFICATION_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
+        if args.include_unified_ecosystem_master:
+            step = step_unified_ecosystem_master(correlation_id, execute=False)
+            report["steps"]["unifiedEcosystemMaster"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_UNIFIED_ECOSYSTEM_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
+        if args.include_ingress_tls_godaddy:
+            step = step_ingress_tls_godaddy(
+                correlation_id,
+                execute=False,
+                verify_hosts=False,
+            )
+            report["steps"]["ingressTlsGodaddy"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_INGRESS_TLS_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
+        if args.include_e2e_production:
+            step = run_python_script(
+                REPO / "Scripts/execute_e2e_production_orchestrator_v1.py",
+                runbook_id="e2e-production-orchestrator-v1",
+                correlation_id=correlation_id,
+                extra_args=[],
+                env_extra=_apex_env_extra(),
+                timeout_s=14400,
+            )
+            report["steps"]["e2eProductionOrchestrator"] = step
+            if _step_failed(step):
+                report["status"] = "FAILED_E2E_PRODUCTION_PROBE"
+                report["finishedAt"] = _utcnow()
+                _write_report(report, args.output_json)
+                print(json.dumps(report, indent=2))
+                return 1
         report["status"] = "PHASE0_READY"
         report["operatorNext"] = [
             "Re-run with --execute to run customer-visible live + Batch B",
@@ -546,6 +748,11 @@ def main() -> int:
             f'Confirmation: "{CONFIRM_CUSTOMER_VISIBLE}"',
             f'Confirmation: "{CONFIRM_FORCE_LIFT}"',
             "Optional: --include-fleet-manifest-sync --include-master-vault-sync",
+            "Optional: --include-bank-integrations (43-agent fleet quorum + outstanding onboarding probe)",
+            "Optional: --include-uetr-uv-unification (UETR + UV + KoreID persistence/search/failover probe)",
+            "Optional: --include-unified-ecosystem-master (LIFE + General Benjii + full ecosystem probe)",
+            "Optional: --include-ingress-tls-godaddy (GoDaddy wildcard full-chain manifest lint/fix)",
+            "Optional: --include-e2e-production (full E2E orchestrator dry-run probe)",
         ]
         report["finishedAt"] = _utcnow()
         _write_report(report, args.output_json)
@@ -591,6 +798,75 @@ def main() -> int:
         report["steps"]["batchBUllAndForceLift"] = step
         if _step_failed(step):
             report["status"] = "FAILED_BATCH_B"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_bank_integrations:
+        step = step_bank_integrations_and_onboarding(
+            correlation_id,
+            execute=True,
+            include_full_onboarding=args.include_full_bank_onboarding,
+        )
+        report["steps"]["bankIntegrationsAndOnboarding"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_BANK_INTEGRATIONS"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_uetr_uv_unification:
+        step = step_uetr_uv_koreid_unification(
+            correlation_id,
+            execute=True,
+            backfill_limit=args.uetr_uv_backfill_limit,
+        )
+        report["steps"]["uetrUvKoreidUnification"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_UETR_UV_UNIFICATION"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_unified_ecosystem_master:
+        step = step_unified_ecosystem_master(correlation_id, execute=True)
+        report["steps"]["unifiedEcosystemMaster"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_UNIFIED_ECOSYSTEM"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_ingress_tls_godaddy:
+        step = step_ingress_tls_godaddy(
+            correlation_id,
+            execute=True,
+            verify_hosts=True,
+        )
+        report["steps"]["ingressTlsGodaddy"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_INGRESS_TLS"
+            report["finishedAt"] = _utcnow()
+            _write_report(report, args.output_json)
+            print(json.dumps(report, indent=2))
+            return 1
+
+    if args.include_e2e_production:
+        step = run_python_script(
+            REPO / "Scripts/execute_e2e_production_orchestrator_v1.py",
+            runbook_id="e2e-production-orchestrator-v1",
+            correlation_id=correlation_id,
+            extra_args=["--execute"],
+            env_extra=_apex_env_extra(),
+            timeout_s=14400,
+        )
+        report["steps"]["e2eProductionOrchestrator"] = step
+        if _step_failed(step):
+            report["status"] = "FAILED_E2E_PRODUCTION"
             report["finishedAt"] = _utcnow()
             _write_report(report, args.output_json)
             print(json.dumps(report, indent=2))

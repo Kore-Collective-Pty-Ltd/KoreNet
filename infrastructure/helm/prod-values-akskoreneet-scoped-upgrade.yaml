@@ -52,7 +52,6 @@ korenet-api:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "akv-issuer"
       deployment.timestamp: "2025-10-18T15:35:00Z"
       deployment.trigger: "universal-lick-production-deployment"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -60,11 +59,11 @@ korenet-api:
     clientAuth:
       enabled: true
       verifyClient: optional
-      secretName: korenetcloud
+      secretName: wildcardcloudcert-fullchain
       verifyDepth: 1
       passCertToUpstream: true
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud

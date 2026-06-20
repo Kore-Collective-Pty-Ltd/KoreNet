@@ -175,7 +175,7 @@ namespace KoreNet.API.Services.NationOnboarding
             var expiry = DateTime.UtcNow.AddMinutes(expiryMinutes);
             var token = Convert.ToBase64String(
                 SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{documentId}:{expiry:O}")));
-            var signedUrl = $"https://storage.korenation.cloud/documents/{documentId}?token={Uri.EscapeDataString(token)}&expires={expiry:O}";
+            var signedUrl = $"https://storage.korenet.cloud/documents/{documentId}?token={Uri.EscapeDataString(token)}&expires={expiry:O}";
             return Task.FromResult(signedUrl);
         }
     }

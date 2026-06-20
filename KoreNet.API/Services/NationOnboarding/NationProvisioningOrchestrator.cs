@@ -51,10 +51,10 @@ namespace KoreNet.API.Services.NationOnboarding
                 EntityType = "country",
                 LegalName = app.LegalName,
                 ShortName = app.ShortName,
-                PortalDomain = $"{shortNameLower}.korenation.cloud",
-                AdminPortalDomain = $"admin.{shortNameLower}.korenation.cloud",
-                OnboardingSiteUrl = $"https://nation.korenation.cloud/{shortNameLower}/onboarding",
-                UserOnboardingSiteUrl = $"https://nation.korenation.cloud/{shortNameLower}/users/onboarding",
+                PortalDomain = $"{shortNameLower}.korenet.cloud",
+                AdminPortalDomain = $"admin.{shortNameLower}.korenet.cloud",
+                OnboardingSiteUrl = $"https://nation.korenet.cloud/{shortNameLower}/onboarding",
+                UserOnboardingSiteUrl = $"https://nation.korenet.cloud/{shortNameLower}/users/onboarding",
                 DualTrustRoots = false,
                 DualControlEnabled = false,
                 Status = "provisioning"
@@ -121,10 +121,10 @@ namespace KoreNet.API.Services.NationOnboarding
                 EntityType = "kingdom",
                 LegalName = app.LegalName,
                 ShortName = app.ShortName,
-                PortalDomain = $"{shortNameLower}.korenation.cloud",
-                AdminPortalDomain = $"admin.{shortNameLower}.korenation.cloud",
-                OnboardingSiteUrl = $"https://nation.korenation.cloud/{shortNameLower}/onboarding",
-                UserOnboardingSiteUrl = $"https://nation.korenation.cloud/{shortNameLower}/users/onboarding",
+                PortalDomain = $"{shortNameLower}.korenet.cloud",
+                AdminPortalDomain = $"admin.{shortNameLower}.korenet.cloud",
+                OnboardingSiteUrl = $"https://nation.korenet.cloud/{shortNameLower}/onboarding",
+                UserOnboardingSiteUrl = $"https://nation.korenet.cloud/{shortNameLower}/users/onboarding",
                 DualTrustRoots = app.RoyalCaRequired,
                 DualControlEnabled = app.DualControlRequired,
                 Status = "provisioning"
@@ -181,13 +181,13 @@ namespace KoreNet.API.Services.NationOnboarding
 
         public async Task<bool> CreateTenantDomainsAsync(string tenantId, string shortName)
         {
-            _logger.LogInformation("Creating tenant domains for {TenantId}: {ShortName}.korenation.cloud", tenantId, shortName);
+            _logger.LogInformation("Creating tenant domains for {TenantId}: {ShortName}.korenet.cloud", tenantId, shortName);
 
             var tenant = await _db.NationTenants.FirstOrDefaultAsync(t => t.TenantId == tenantId);
             if (tenant != null)
             {
-                tenant.PortalDomain = $"{shortName}.korenation.cloud";
-                tenant.AdminPortalDomain = $"admin.{shortName}.korenation.cloud";
+                tenant.PortalDomain = $"{shortName}.korenet.cloud";
+                tenant.AdminPortalDomain = $"admin.{shortName}.korenet.cloud";
                 tenant.UpdatedAt = DateTime.UtcNow;
                 await _db.SaveChangesAsync();
             }
@@ -200,7 +200,7 @@ namespace KoreNet.API.Services.NationOnboarding
             var tenant = await _db.NationTenants.FirstOrDefaultAsync(t => t.TenantId == tenantId);
             if (tenant == null) return false;
 
-            _logger.LogInformation("Registered tenant {TenantId} ({LegalName}) in nation.korenation.cloud directory",
+            _logger.LogInformation("Registered tenant {TenantId} ({LegalName}) in nation.korenet.cloud directory",
                 tenantId, tenant.LegalName);
             return true;
         }
