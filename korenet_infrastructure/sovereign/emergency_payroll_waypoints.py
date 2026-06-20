@@ -203,16 +203,41 @@ class EmergencyPayrollWaypointRunner:
     def _api_vault_pairing_verify(
         self, payload: Dict[str, Any], require_api: bool
     ) -> tuple[bool, Dict[str, Any], str]:
+        runbook_id = str(payload.get("runbook_id") or payload.get("transferId") or "")
         body = {
             "koreId": payload.get("corridor_vault_id"),
+            "uetr": runbook_id or f"VPAIR-{payload.get('corridor_vault_id', 'STANDBANK_ZAR_CORRIDOR')}",
             "currency": "ZAR",
-            "transferId": payload.get("runbook_id"),
+            "transferId": runbook_id,
             "sovereignMode": True,
             "failGate": True,
+            "primaryVaultId": payload.get("primary_vault_id"),
         }
         ok, data, detail = self._http_post("/api/v1/kip/vault-pairing-verify", body)
         if ok:
             return True, data, detail
+
+        from korenet_infrastructure.sovereign.vault_pairing_resolver import (
+            verify_emergency_payroll_pairing_local,
+        )
+
+        local_ok, local_data, local_detail = verify_emergency_payroll_pairing_local(
+            self._config,
+            primary_vault_id=str(payload.get("primary_vault_id") or ""),
+            corridor_vault_id=str(payload.get("corridor_vault_id") or ""),
+            runbook_id=runbook_id,
+        )
+        if local_ok and (
+            self._env_bool("PAYROLL_VAULT_PAIRINGS_RESOLVED")
+            or (not require_api and self._allow_api_failure_fallback(detail))
+        ):
+            mode = (
+                "SOVEREIGN_LOCAL_RESOLVED"
+                if self._env_bool("PAYROLL_VAULT_PAIRINGS_RESOLVED")
+                else "SOVEREIGN_LOCAL"
+            )
+            return True, {**local_data, "mode": mode}, f"{mode}:{local_detail}"
+
         if require_api:
             return False, data, detail
         if self._allow_api_failure_fallback(detail):
@@ -264,6 +289,7 @@ class EmergencyPayrollWaypointRunner:
         return {
             "koreId": str(
                 pasa.get("koreId")
+                or pasa.get("recipientReference")
                 or payload.get("settlement_id")
                 or payload.get("runbook_id")
                 or ""
@@ -286,6 +312,7 @@ class EmergencyPayrollWaypointRunner:
             "currency": str(pasa.get("currency") or "ZAR"),
             "messageId": str(
                 pasa.get("messageId")
+                or pasa.get("recipientReference")
                 or f"PASA-{payload.get('runbook_id', 'EPR')}"
             ),
             "valueDate": pasa.get("valueDate"),
@@ -366,6 +393,7 @@ class EmergencyPayrollWaypointRunner:
                 "eftReference": ref,
                 "bankAck": ack or f"ACK-RTGS-{ref}",
             }, detail
+        # Production gateway may not expose PASA node desk (404) — keep RTGS path only.
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"{payload.get('batch_ref')}-{bid}"
@@ -404,21 +432,44 @@ class EmergencyPayrollWaypointRunner:
 
     def _api_iban_amd(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         iban_payload = dict(payload.get("iban_amd_payload") or {})
+        bid = str(payload.get("beneficiary_id") or "")
+        signers = iban_payload.get("signers") or ["Bryan Maiden CEO", "Zaheer Sheikh CFO"]
         transfer_body = {
-            "beneficiaryIban": iban_payload.get("beneficiaryIban") or iban_payload.get("beneficiaryAccount"),
-            "beneficiaryName": iban_payload.get("beneficiaryName"),
-            "amount": iban_payload.get("amount"),
-            "currency": iban_payload.get("currency", "AMD"),
-            "bic": iban_payload.get("beneficiaryBic"),
-            "reference": iban_payload.get("recipientReference") or iban_payload.get("ownReference"),
-            "senderAccountNumber": iban_payload.get("senderAccountNumber"),
+            "FromVaultId": (
+                self._env.get("PnrEmergencyPayroll:PrimaryVaultId")
+                or self._env.get("PAYROLL_PRIMARY_VAULT_ID")
+                or "FNB_ZAR_NOMFC_PRIMARY"
+            ),
+            "BeneficiaryIban": iban_payload.get("beneficiaryIban") or iban_payload.get("beneficiaryAccount"),
+            "BeneficiaryBic": iban_payload.get("beneficiaryBic") or iban_payload.get("bic") or "",
+            "BeneficiaryName": iban_payload.get("beneficiaryName") or bid,
+            "Amount": float(iban_payload.get("amount") or 0),
+            "Currency": str(iban_payload.get("currency") or "EUR").upper(),
+            "Reference": (
+                iban_payload.get("recipientReference")
+                or iban_payload.get("ownReference")
+                or f"PAYROLL-IBAN-AMD-{bid}"
+            ),
+            "Signers": signers,
+            "ApprovedExecution": bool(iban_payload.get("approvedExecution", True)),
+            "GenerateMt103": bool(iban_payload.get("generateMt103", True)),
+            "GeneratePain001": False,
+            "UrgentPayment": False,
+            "FlashSettle": False,
             "deliveryChannel": "IBAN_AMD",
-            "generateMt103": iban_payload.get("generateMt103", True),
-            "approvedExecution": iban_payload.get("approvedExecution", True),
-            "signers": ["Bryan Maiden CEO", "Zaheer Sheikh CFO"],
+            "senderAccountNumber": iban_payload.get("senderAccountNumber"),
         }
         ok, data, detail = self._http_post("/api/Transfer/iban-transfer", transfer_body)
         if ok:
+            bank_ack = str(
+                data.get("bankAck")
+                or data.get("BankAck")
+                or data.get("transactionId")
+                or data.get("TransferId")
+                or ""
+            )
+            if bank_ack and "bankAck" not in data:
+                data = {**data, "bankAck": bank_ack}
             return True, data, detail
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")

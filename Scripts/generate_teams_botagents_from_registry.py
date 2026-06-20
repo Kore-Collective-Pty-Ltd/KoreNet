@@ -12,15 +12,25 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = REPO_ROOT / "infra" / "agent-registry" / "agents.yaml"
-OUT = (
-    REPO_ROOT
-    / "Infrastructure"
-    / "helm"
-    / "KoreNet-umbrella"
-    / "charts"
-    / "teams-integration"
-    / "values-botagents-fleet.generated.yaml"
-)
+
+
+def _teams_botagents_out() -> Path:
+    """Resolve teams-integration chart path (case differs across checkouts)."""
+    rel = Path("charts") / "teams-integration" / "values-botagents-fleet.generated.yaml"
+    for helm_root in (
+        REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella",
+        REPO_ROOT / "Infrastructure" / "helm" / "KoreNet-umbrella",
+        REPO_ROOT / "infrastructure" / "helm" / "KoreNet-umbrella",
+    ):
+        candidate = helm_root / rel
+        if candidate.parent.is_dir():
+            return candidate
+    fallback = REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / rel
+    fallback.parent.mkdir(parents=True, exist_ok=True)
+    return fallback
+
+
+OUT = _teams_botagents_out()
 
 # Slugs with teams-bot-{slug}-secret in Key Vault (koreconfigsa). Regenerate this set when
 # Provision-RegistryAgent creates a new bot password secret.

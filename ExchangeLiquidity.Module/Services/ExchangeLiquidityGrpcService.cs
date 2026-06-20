@@ -22,7 +22,6 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
     {
         try
         {
-
             var result = await _service.GetKrakenBalanceAsync(request.Asset, context.CancellationToken);
             return new GetKrakenBalanceResponse
             {
@@ -34,12 +33,130 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
                 Timestamp = result.Timestamp.Ticks,
                 ErrorMessage = result.ErrorMessage ?? ""
             };
-            }
+        }
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "GetKrakenBalance failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenBalance failed: {ex.Message}"));
+        }
+    }
+
+    public override async Task<PlaceKrakenOrderResponse> PlaceKrakenOrder(
+        PlaceKrakenOrderRequest request, ServerCallContext context)
+    {
+        try
+        {
+            var result = await _service.PlaceKrakenOrderAsync(
+                new Services.PlaceKrakenOrderRequest(
+                    request.BaseAsset, request.QuoteAsset, request.Side, request.OrderType,
+                    decimal.Parse(request.Volume),
+                    string.IsNullOrEmpty(request.Price) ? null : decimal.Parse(request.Price),
+                    request.ClientOrderId, request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+            return new PlaceKrakenOrderResponse
+            {
+                Success = result.Success,
+                OrderId = result.OrderId ?? "",
+                OrderLinkId = result.OrderLinkId ?? "",
+                Status = result.Status,
+                FilledQuantity = result.FilledQuantity.ToString(),
+                AveragePrice = result.AveragePrice.ToString(),
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+        }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "PlaceKrakenOrder failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"PlaceKrakenOrder failed: {ex.Message}"));
+        }
+    }
+
+    public override async Task<GetKrakenOrderStatusResponse> GetKrakenOrderStatus(
+        GetKrakenOrderStatusRequest request, ServerCallContext context)
+    {
+        try
+        {
+            var result = await _service.GetKrakenOrderStatusAsync(request.OrderId, context.CancellationToken);
+            return new GetKrakenOrderStatusResponse
+            {
+                Success = result.Success,
+                OrderId = result.OrderId ?? "",
+                Status = result.Status,
+                FilledQuantity = result.FilledQuantity.ToString(),
+                RemainingQuantity = result.RemainingQuantity.ToString(),
+                AveragePrice = result.AveragePrice.ToString(),
+                UpdatedAt = result.UpdatedAt.Ticks,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+        }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetKrakenOrderStatus failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenOrderStatus failed: {ex.Message}"));
+        }
+    }
+
+    public override async Task<GetKrakenWithdrawalStatusResponse> GetKrakenWithdrawalStatus(
+        GetKrakenWithdrawalStatusRequest request, ServerCallContext context)
+    {
+        try
+        {
+            var result = await _service.GetKrakenWithdrawalStatusAsync(
+                request.Asset, request.WithdrawalReference, context.CancellationToken);
+            return new GetKrakenWithdrawalStatusResponse
+            {
+                Success = result.Success,
+                WithdrawalReference = result.WithdrawalReference,
+                Status = result.Status,
+                TxHash = result.TxHash ?? "",
+                Amount = result.Amount.ToString(),
+                Fee = result.Fee.ToString(),
+                UpdatedAt = result.UpdatedAt.Ticks,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+        }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetKrakenWithdrawalStatus failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenWithdrawalStatus failed: {ex.Message}"));
+        }
+    }
+
+    public override async Task<GetKrakenWithdrawalMethodsResponse> GetKrakenWithdrawalMethods(
+        GetKrakenWithdrawalMethodsRequest request, ServerCallContext context)
+    {
+        try
+        {
+            var result = await _service.GetKrakenWithdrawalMethodsAsync(
+                request.Asset, request.Network, context.CancellationToken);
+            var response = new GetKrakenWithdrawalMethodsResponse
+            {
+                Success = result.Success,
+                SelectedMethod = result.SelectedMethod ?? "",
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            foreach (var m in result.Methods)
+            {
+                response.Methods.Add(new KrakenWithdrawalMethod
+                {
+                    Asset = m.Asset,
+                    Method = m.Method,
+                    Network = m.Network,
+                    MinimumAmount = m.MinimumAmount.ToString(),
+                    Fee = m.Fee.ToString()
+                });
+            }
+            return response;
+        }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetKrakenWithdrawalMethods failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenWithdrawalMethods failed: {ex.Message}"));
         }
     }
 
@@ -363,6 +480,38 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
         {
             _logger?.LogError(ex, "FulfillBtcOrder failed");
             throw new RpcException(new Status(StatusCode.Internal, $"FulfillBtcOrder failed: {ex.Message}"));
+        }
+    }
+
+    public override async Task<FulfillEthOrderResponse> FulfillEthOrder(
+        FulfillEthOrderRequest request, ServerCallContext context)
+    {
+        try
+        {
+            var result = await _service.FulfillEthOrderAsync(
+                new Services.FulfillEthRequest(
+                    request.OrderId, decimal.Parse(request.Amount),
+                    request.DestinationAddress, request.Network,
+                    request.SourceExchange, request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+            return new FulfillEthOrderResponse
+            {
+                Success = result.Success,
+                FulfillmentId = result.FulfillmentId ?? "",
+                AmountFulfilled = result.AmountFulfilled.ToString(),
+                TxHash = result.TxHash ?? "",
+                SourceExchange = result.SourceExchange,
+                Fee = result.Fee.ToString(),
+                ConfirmationsRequired = result.ConfirmationsRequired?.ToString() ?? "12",
+                Status = result.Status,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+        }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "FulfillEthOrder failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"FulfillEthOrder failed: {ex.Message}"));
         }
     }
 
