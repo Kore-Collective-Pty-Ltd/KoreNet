@@ -110,6 +110,33 @@ try:
 except Exception:
     pass
 
+
+@app.errorhandler(Exception)
+def _handle_uncaught_error(exc):
+    """Surface uncaught errors as structured JSON — never a silent/opaque 500.
+
+    HTTP errors (404/400/etc.) keep their own status; everything else is logged
+    at error level and returned to the caller as {success: false, error: ...}
+    so failures (e.g. identifier persistence) are visible, not swallowed.
+    """
+    from werkzeug.exceptions import HTTPException
+
+    if isinstance(exc, HTTPException):
+        return exc
+    logging.error(
+        json.dumps(
+            {
+                "event": "unhandled_request_error",
+                "severity": "HIGH",
+                "path": getattr(request, "path", ""),
+                "method": getattr(request, "method", ""),
+                "error": str(exc),
+                "type": type(exc).__name__,
+            }
+        )
+    )
+    return jsonify({"success": False, "error": str(exc)}), 500
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -796,14 +823,17 @@ def generate_isin(country_code="FR"):
     if not cc.isalpha() or cc in {"SP", "XX", "ZZ"}:
         cc = "FR"
     candidate = f"{cc}0000000000"
-    for _attempt in range(50):
+    for _attempt in range(200):
         nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
         base = cc + nsin
         check = _isin_check_digit(base)
         candidate = cc + nsin + str(check)
         if validate_isin_format(candidate) and _isin_is_unique(candidate):
             return candidate
-    return candidate
+    raise RuntimeError(
+        "Unable to generate a valid, unique ISIN after 200 attempts "
+        f"(country={cc}); refusing to return a non-searchable identifier"
+    )
 
 
 # SWIFT/BIC format: 4-alpha bank code + 2-alpha country + 2-alphanum location
@@ -2225,25 +2255,56 @@ def _load_registry() -> list:
 
 
 def _persist_instrument_identifiers(instrument: dict) -> None:
-    """Best-effort sync of UETR/ISIN/CUSIP/CINS into korenet_persistence."""
+    """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
+
+    Fail-closed: when the PG connection string is configured, any failure to
+    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
+    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
+    so this surfaces quickly instead of hanging the save.
+    """
     if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        # Identifier sync is a deliberately-gated feature; no connection string
+        # means it is not wired in this environment. This is config, not error.
         return
     try:
         from korenet_infrastructure.persistence.identifier_schema import (
             upsert_instrument_identifiers,
         )
 
-        upsert_instrument_identifiers(instrument)
+        result = upsert_instrument_identifiers(instrument)
     except Exception as _ex:
-        logging.warning(
+        logging.error(
             json.dumps(
                 {
-                    "event": "identifier_persist_skipped",
+                    "event": "identifier_persist_failed",
+                    "severity": "HIGH",
                     "ncd_id": instrument.get("ncd_id"),
                     "error": str(_ex),
                 }
             )
         )
+        raise RuntimeError(
+            f"Identifier persistence failed for {instrument.get('ncd_id')}: {_ex}"
+        ) from _ex
+    if isinstance(result, dict) and not result.get("persisted", True):
+        # The only non-error "not persisted" reason is an instrument with no
+        # identifiers to sync; anything else is surfaced.
+        reason = str(result.get("reason", ""))
+        if "no identifiers" not in reason.lower():
+            logging.error(
+                json.dumps(
+                    {
+                        "event": "identifier_persist_failed",
+                        "severity": "HIGH",
+                        "ncd_id": instrument.get("ncd_id"),
+                        "reason": reason,
+                    }
+                )
+            )
+            raise RuntimeError(
+                f"Identifier persistence not completed for "
+                f"{instrument.get('ncd_id')}: {reason}"
+            )
 
 
 def _save_registry(instruments: list) -> None:
@@ -2504,19 +2565,52 @@ def _import_from_isin_registry_file() -> dict:
             apply_exchange_flags_fn=apply_exchange_flags,
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
-        if merge_stats.get("added") or repair_stats.get("fixed"):
+        if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
             _save_registry(existing)
 
     return {
         "ok": True,
         "action": "merged",
         "added": merge_stats.get("added", 0),
+        "enriched": merge_stats.get("enriched", 0),
         "skipped_present": merge_stats.get("skipped_present", 0),
         "skipped_invalid": merge_stats.get("skipped_invalid", 0),
         "duplicate_ncd_ids_repaired": repair_stats.get("fixed", 0),
         "before": before,
         "total_in_registry": len(existing),
         "backup_total": backup_total,
+    }
+
+
+def _restore_signed_isins() -> dict:
+    """Restore ISINs superseded by sovereign refresh back to the signed identifier."""
+    from instrument_import import restore_signed_isins
+
+    isin_registry_path = os.path.join(
+        _REPO_DATA_ROOT, "registries", "isin_registry.json"
+    )
+    source_records: dict = {}
+    if os.path.exists(isin_registry_path):
+        with open(isin_registry_path, "r", encoding="utf-8") as _f:
+            isin_data = json.load(_f)
+        source_records = isin_data.get("isins", {}) or {}
+
+    with _registry_lock:
+        instruments = _load_registry()
+        before = len(instruments)
+        stats = restore_signed_isins(
+            instruments,
+            isin_records=source_records,
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+        if stats.get("changed"):
+            _save_registry(instruments)
+
+    return {
+        "ok": True,
+        "action": "restored",
+        "before": before,
+        **stats,
     }
 
 
@@ -2551,6 +2645,13 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             order=20,
             description="Any pod: seed empty PVC registry from registries/isin_registry.json",
             run=_import_from_isin_registry_file,
+            requires_leader=False,
+        ),
+        MigrationStep(
+            step_id="restore_signed_isins",
+            order=25,
+            description="Revert auto-generated ISINs to the originally signed identifier",
+            run=_restore_signed_isins,
             requires_leader=False,
         ),
         MigrationStep(
@@ -7137,6 +7238,93 @@ def api_crm_summary():
             "reachable": bool(data),
         }
     )
+
+
+@app.route("/api/crm/pipelines/deals")
+def api_crm_pipeline_deals():
+    """Pipeline deals for an NCD instrument — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/pipelines/deals"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("deals") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/pipelines/deals?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "deals": data.get("deals", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/pipelines/stages")
+def api_crm_pipeline_stages():
+    """Pipeline stages from live KoreNet API."""
+    pipeline = request.args.get("pipeline", "DEFAULT")
+    data = _korenet_api_get(f"/api/v1/crm/pipelines/stages?pipeline={pipeline}")
+    return jsonify(
+        {
+            "pipeline": pipeline,
+            "stages": data.get("stages", data.get("data", [])),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl")
+def api_crm_essl():
+    """ESSL settlement records for CRM/NCD — live KoreNet API."""
+    from urllib.parse import quote
+
+    ncd_id = request.args.get("ncd_id", "") or request.args.get("instrument_id", "")
+    qs = request.query_string.decode("utf-8")
+    path = "/api/v1/crm/essl"
+    if qs:
+        path = f"{path}?{qs}"
+    data = _korenet_api_get(path)
+    if not data.get("records") and ncd_id:
+        data = _korenet_api_get(
+            f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}"
+        )
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "records": data.get("records", data.get("data", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/essl/sync-from-instrument", methods=["POST"])
+def api_crm_essl_sync_from_instrument():
+    """Create ESSL lifecycle record for an NCD instrument via KoreNet API."""
+    body = request.get_json(force=True) or {}
+    ncd_id = body.get("ncd_id") or body.get("instrument_id")
+    beneficiary_id = body.get("beneficiary_id") or body.get("crm_beneficiary_id")
+    if not ncd_id or not beneficiary_id:
+        return jsonify({"error": "ncd_id and beneficiary_id required"}), 400
+    payload = {
+        "instruments": [
+            {
+                "ncdId": str(ncd_id),
+                "instrumentId": str(ncd_id),
+                "beneficiaryId": str(beneficiary_id),
+                "amount": body.get("amount"),
+                "currency": body.get("currency"),
+            }
+        ]
+    }
+    data = _korenet_api_post("/api/v1/crm/sync/essl-from-ncd-instruments", payload)
+    return jsonify({"success": True, **data, "source": "korenet-api"})
 
 
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

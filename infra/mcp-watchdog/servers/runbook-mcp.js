@@ -59,6 +59,27 @@ const APPROVED_RUNBOOKS = [
       },
     },
   },
+  {
+    id:'RB-ETH-KKUSD-TRANSFER-100K-001',
+    name:'Ethereum kKUSD 100K Treasury Transfer',
+    description:'Transfer kKUSD (Kore Bridged KUSD) on Ethereum mainnet from KoreNet treasury hot wallet to an approved beneficiary wallet. Blocks the kKUSD token contract as a destination.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ETH-KKUSD-TRANSFER-100K',
+    scriptPath:'runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py',
+    parametersSchema: {
+      type:'object',
+      required:['to_address','correlationId'],
+      properties: {
+        to_address: { type:'string', description:'Beneficiary Ethereum wallet (not the kKUSD token contract)', default:'0xbF84A2aD67DEC0FfFb2B9B8a7928a30cf4A49A3d' },
+        amount_kkusd: { type:'number', description:'Transfer amount in kKUSD', default:100000 },
+        correlationId: { type:'string', description:'Audit correlation identifier' },
+        dryRun: { type:'boolean', description:'Seal payload without on-chain broadcast', default:false },
+        koreId: { type:'string', description:'Optional Kore transaction identifier' },
+        evidenceTag: { type:'string', description:'Optional evidence bundle tag' },
+      },
+    },
+  },
   { id:'RB-KRAKEN-FIAT50K-VAULT-WALLET-001', name:'Kraken Fiat 50K Vault to Wallet', description:'50,000 USD fiat KRAKEN-TREASURY-VAULT-20B to VAULT-EXCH / KRAKEN-INST-WALLET (single vault-to-vault, idempotent)', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-FIAT-KRAKEN-GRANT-20260521' },
   { id:'RB-MS-TREASURY-SEED-50B-USD-001', name:'Morgan Stanley 50B NCD Treasury Seed (NAM)', description:'Issue 50B USD 5Y 5% NCD on MS balance sheet NAM corridor; CSD/exchange registration; central-bank escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
   { id:'RB-MS-PROMISSORY-BOND-1B-USD-001', name:'Morgan Stanley 1B Callable Promissory Bond (Lloyds 200%)', description:'Issue 1B USD immediately callable promissory bond; 200% Lloyds wrap; Clearstream/Euroclear/Bloomberg/Binance/OKX; escrow tokenisation', risk:'CRITICAL', requiresConfirmation: true, correlationIdAlias:'SOV-MS-INSTRUMENTS-20260521' },
@@ -167,6 +188,33 @@ const APPROVED_RUNBOOKS = [
     },
   },
   {
+    id:'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
+    name:'FNB Treasury → Capitec PayShap ZAR 500 (T+0 Instant)',
+    description:'Immediate T+0 PayShap transfer of ZAR 500 from FNB treasury to ASINDILE SPUNGU via proxy 0810584920@CAPITEC under sovereign stack controls (OMEGA777, godmode, supreme eternal life apex).',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FNB-CAPITEC-PAYSHAP-500ZAR-OMEGA777-20260616',
+    scriptPath:'Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py',
+    parametersSchema: {
+      type:'object',
+      required:['sourceBank','beneficiaryHandle','beneficiaryName','amount','currency','rail','settlementType'],
+      properties: {
+        sourceBank: { type:'string', default:'FNB' },
+        sourceAccountType: { type:'string', default:'Treasury' },
+        beneficiaryName: { type:'string', default:'ASINDILE SPUNGU' },
+        beneficiaryHandle: { type:'string', default:'0810584920@CAPITEC' },
+        beneficiaryBank: { type:'string', default:'Capitec' },
+        amount: { type:'number', default:500 },
+        currency: { type:'string', default:'ZAR' },
+        rail: { type:'string', default:'PayShap' },
+        settlementType: { type:'string', default:'T+0 Immediate' },
+        dryRun: { type:'boolean', default:true },
+        execute: { type:'boolean', default:false },
+        sovereignProfile: { type:'string', default:'OMEGA777 GODMODE SUPREME ETERNAL LIFE APEX SOVEREIGN QUANTUM GLOBAL' },
+      },
+    },
+  },
+  {
     id:'RB-CAPITEC-TREASURY-FNB-PAYSHAP-3000ZAR-T0-20260611',
     name:'Capitec Treasury → FNB PayShap ZAR 3,000 (Emergency Relief T+0)',
     description:'Immediate T+0 PayShap transfer of ZAR 3,000 from Capitec treasury account to beneficiary 0609294720@FNB under full sovereign stack controls (omega ultra, omega777, godmode, eternal, genesis, life, satoshi).',
@@ -254,6 +302,94 @@ const APPROVED_RUNBOOKS = [
     scriptPath:'runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py',
     parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
   },
+  {
+    id:'sovereign-liquidity-production-deploy-v1',
+    name:'Sovereign Liquidity Production Deploy and Phase Closure',
+    description:'Wire KoreChain addresses, sovereign stack (Omega777/Godmode/LIFE/Eternal/Genesis/Satoshi), ALIE, pool seed, bridge arm, PNR alignment, SPENDABLE gates. Dry-run default.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-LIQUIDITY-PROD-DEPLOY-v1',
+    scriptPath:'Scripts/execute_sovereign_liquidity_production_deploy_v1.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', description:'Seal evidence only (default true)', default:true },
+        armPnrLive: { type:'boolean', description:'Live POST /api/v1/pnr/go-live/arm when execute (requires PNR_BEARER_TOKEN)', default:false },
+        publishManifest: { type:'boolean', description:'LICK-sign audit manifest before gate eval', default:true },
+        skipAlieLive: { type:'boolean', description:'Skip live ALIE HTTP when unreachable', default:false },
+      },
+    },
+  },
+  {
+    id:'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1',
+    name:'Customer Visible Full-Stack Production Go-Live',
+    description:'Omega777/Omega Ultra/Godmode/Eternal/LIFE/Genesis/Supreme Satoshi/Apex audit - PNR+LIFE preflight, settlement to GL to M1 customer layer (not KMIRROR to bank), portal visibility, M1 vs coin policy seal.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-CUSTOMER-VISIBLE-GO-LIVE-V1',
+    scriptPath:'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
+    parametersSchema: {
+      type:'object',
+      properties: {
+        dryRun: { type:'boolean', default:true },
+        phase0Only: { type:'boolean', default:false },
+        skipPnrCheck: { type:'boolean', default:false },
+        promoteEmergencyPayroll: { type:'boolean', default:true },
+        refreshPortalConfigMap: { type:'boolean', default:false },
+        postClientApps: { type:'boolean', default:false },
+        m1SupplyMode: { type:'string', enum:['M1_LEDGER','COIN_BRIDGE','M1_PLUS_ULL_ANCHOR'], default:'M1_LEDGER' },
+      },
+    },
+  },
+  {
+    id:'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001',
+    name:'Force Liquidity Lift — Quantum Sovereign',
+    description:'Force-lift visibility/liquidity blankets on Kore Collective ABSA/FNB accounts; seal evidence and transition APO state to SPENDABLE (evidence generator — no live bank API calls).',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-FORCE-LIQUIDITY-LIFT-QUANTUM',
+    scriptPath:'Scripts/force_lift_liquidity_blanket_quantum_sovereign.py',
+  },
+  {
+    id:'RB-ULL-DEPLOY-001',
+    name:'ULL Deploy',
+    description:'Deploy and orchestrate Universal Liquidity Ledger nodes; initialize perpetual sync/merge/integrate/unify pipeline.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-DEPLOY-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-BANKING-INTEGRATE-001',
+    name:'ULL Banking Integration',
+    description:'Integrate ULL with banking rails (PASA/SAMOS/SWIFT/Fedwire) and synchronize ledger tiers.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-BANKING-INTEGRATE-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-VALIDATOR-DEPLOY-001',
+    name:'ULL Validator Network Deploy',
+    description:'Deploy ULL validator network across regional hubs and broadcast validator quorum state.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-VALIDATOR-DEPLOY-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
+  {
+    id:'RB-ULL-CIRCUIT-BREAKER-001',
+    name:'ULL Circuit Breaker',
+    description:'Arm ULL circuit breaker (fail-closed) and broadcast OPEN state to all ULL hubs.',
+    risk:'CRITICAL',
+    requiresConfirmation: true,
+    correlationIdAlias:'SOV-ULL-CIRCUIT-BREAKER-001',
+    scriptPath:'Scripts/execute_ull_runbook_dispatch.py',
+    parametersSchema: { type:'object', properties: { dryRun: { type:'boolean', default:true } } },
+  },
 
 ];
 
@@ -269,11 +405,19 @@ const CONFIRMATION_ALIASES = {
   'RB-JPM-GROTH-600M-USD-GFO36-T0': ['SOV-GFO36-KORE-COLLECTIVE-20260521'],
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601': ['SOV-FNB-ENLOPROX-29900000-20260601'],
   'RB-STANDBANK-TREASURY-BWMAIDEN-5000ZAR-T0-20260611': ['SOV-STANDBANK-BWMAIDEN-5000ZAR-T0-20260611'],
+  'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616': ['SOV-FNB-CAPITEC-PAYSHAP-500ZAR-OMEGA777-20260616'],
   'RB-CAPITEC-TREASURY-FNB-PAYSHAP-3000ZAR-T0-20260611': ['SOV-CAPITEC-FNB-PAYSHAP-3000ZAR-T0-20260611'],
   'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02': ['SOV-INGRESS-WAVE1-P30-20260602'],
   'sovereign-cutover-v1': ['GENESIS-07-SOVEREIGN-CUTOVER'],
   'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612': ['SOV-MBTC-CHF-500M-FIDELITER-20260612'],
   'RB-PAYROLL-VAULT-PREFUND-MULTI-001': ['SOV-PAYROLL-VAULT-PREFUND-MULTI-001'],
+  'sovereign-liquidity-production-deploy-v1': ['SOV-LIQUIDITY-PROD-DEPLOY-v1'],
+  'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': ['SOV-CUSTOMER-VISIBLE-GO-LIVE-V1'],
+  'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001': ['SOV-FORCE-LIQUIDITY-LIFT-QUANTUM'],
+  'RB-ULL-DEPLOY-001': ['SOV-ULL-DEPLOY-001'],
+  'RB-ULL-BANKING-INTEGRATE-001': ['SOV-ULL-BANKING-INTEGRATE-001'],
+  'RB-ULL-VALIDATOR-DEPLOY-001': ['SOV-ULL-VALIDATOR-DEPLOY-001'],
+  'RB-ULL-CIRCUIT-BREAKER-001': ['SOV-ULL-CIRCUIT-BREAKER-001'],
 };
 
 const TOOLS = [
@@ -366,7 +510,17 @@ function executeRunbook(args) {
     if (p.ceoApproval) pyArgs.push('--ceo-approval');
     if (p.cfoApproval) pyArgs.push('--cfo-approval');
     if (p.genesisBlockHash) pyArgs.push('--genesis-block-hash', String(p.genesisBlockHash));
-    if (p.dryRun) pyArgs.push('--dry-run');
+    if (runbookId === 'sovereign-liquidity-production-deploy-v1') {
+      if (p.dryRun !== false && p.execute !== true) pyArgs.push('--dry-run');
+      else pyArgs.push('--execute');
+      if (p.skipAlieLive) pyArgs.push('--skip-alie-live');
+      if (p.publishManifest === false) pyArgs.push('--no-publish-manifest');
+    } else if (p.execute && !p.dryRun) pyArgs.push('--execute');
+    else if (p.dryRun) pyArgs.push('--dry-run');
+    if (p.skipPnrCheck) pyArgs.push('--skip-pnr-check');
+    if (p.refreshPortalConfigMap) pyArgs.push('--refresh-portal-configmap');
+    if (p.postClientApps) pyArgs.push('--post-client-apps');
+    if (p.m1SupplyMode) pyArgs.push('--m1-supply-mode', String(p.m1SupplyMode));
     if (p.skipBankDocs) pyArgs.push('--skip-bank-docs');
     if (p.payloadPath) pyArgs.push('--payload-path', String(p.payloadPath));
     if (p.evidenceTag) pyArgs.push('--evidence-tag', String(p.evidenceTag));

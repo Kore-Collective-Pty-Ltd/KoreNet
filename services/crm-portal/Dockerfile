@@ -22,7 +22,13 @@ COPY --from=builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 WORKDIR /app
 COPY services/crm-portal/ .
 COPY services/shared/ /shared/
-RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app /shared
+# Payroll letters / payslips import korenet_infrastructure.sovereign.payroll_letter_fx
+# at runtime; without it those saves raise ModuleNotFoundError. Ship only the
+# leaf module (no sovereign/__init__.py) so it loads as a PEP 420 namespace
+# package and never executes the heavy real sovereign/__init__.py.
+COPY korenet_infrastructure/__init__.py /app/korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/sovereign/payroll_letter_fx.py /app/korenet_infrastructure/sovereign/payroll_letter_fx.py
+RUN mkdir -p /tmp/gunicorn && chown -R crm:korenet /tmp/gunicorn /app /shared /app/korenet_infrastructure
 
 USER 1001
 

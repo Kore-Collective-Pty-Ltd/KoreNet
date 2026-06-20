@@ -1,5 +1,6 @@
 """PaymentSAMOSLiquidityMonitorR235 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ class PaymentSAMOSLiquidityMonitorR235Item:
 class PaymentSAMOSLiquidityMonitorR235:
     """Monitors SAMOS account liquidity and settlement queue"""
     def __init__(self) -> None:
-        self._items: Dict[str, PaymentSAMOSLiquidityMonitorR235Item] = {}
+        self._items = ScaffoldPersistedDict('payment_samos_liquidity_monitor_r235', PaymentSAMOSLiquidityMonitorR235Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
     def create(self, **kwargs: Any) -> PaymentSAMOSLiquidityMonitorR235Item:

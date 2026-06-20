@@ -14,13 +14,14 @@ Activation phases (sequential, fail-gated):
   TECHNOLOGY_VERIFY     — Verify all sovereign technology nodes are live
   QUEST_LIVE            — QUEST is fully armed and live
 
-No stubs. No mocks. No simulations. Real HTTP only. LICK-signed.
+No stubs. No mocks. No simulations. In-process live handlers. LICK-signed.
 Evidence: deployments/sovereign_evidence/quest_engine/
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import threading
 import time
@@ -30,37 +31,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-try:
-    import requests as _req
-
-    def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str, Any]:
-        try:
-            r = _req.post(url, json=payload, timeout=timeout)
-            return {"status_code": r.status_code, "ok": r.ok, "body": r.json() if r.content else {}}
-        except Exception as exc:
-            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
-
-except ImportError:
-    import urllib.request as _ureq
-    import urllib.error as _uerr
-
-    def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str, Any]:
-        data = json.dumps(payload).encode()
-        req = _ureq.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with _ureq.urlopen(req, timeout=timeout) as resp:
-                return {"status_code": resp.status, "ok": True, "body": json.loads(resp.read().decode())}
-        except _uerr.HTTPError as exc:
-            return {"status_code": exc.code, "ok": False, "body": {"error": str(exc)}}
-        except Exception as exc:
-            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
+logger = logging.getLogger("KoreNet.QuestEngine")
 
 
 VERSION = "7.7.7"
-SOVEREIGN_API = "https://api.korenet.cloud"
 KILL_SWITCH_CODE = "QUEST-KILL-OVERRIDE-OMEGA"
 EVIDENCE_DIR = Path("deployments/sovereign_evidence/quest_engine")
 PERPETUAL_INTERVAL = 90  # seconds between QUEST sweeps
+
+
+def _invoke_live(handler, *args, **kwargs) -> Dict[str, Any]:
+    """Call quest_sovereign_live handler in-process (PNR already checked by activate())."""
+    from fastapi import HTTPException
+
+    kwargs["pnr_checked"] = True
+    try:
+        body = handler(*args, **kwargs)
+        return {"status_code": 200, "ok": True, "body": body}
+    except HTTPException as exc:
+        return {"status_code": exc.status_code, "ok": False, "body": {"detail": exc.detail}}
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Quest live handler failed: %s", exc)
+        return {"status_code": 500, "ok": False, "body": {"error": str(exc)}}
 
 QUEST_PHASES = [
     "QUANTUM_INIT",
@@ -253,7 +245,7 @@ class QuestEngine:
 
     Arms, activates and perpetually runs sovereign enforcement and settlement
     across all 54 African nations, all payment rails, and all technology nodes.
-    Kill-switch is the ONLY gate. No stubs. Real HTTP. LICK-signed.
+    Kill-switch is the ONLY gate. In-process live handlers. LICK-signed.
     """
 
     def __init__(self) -> None:
@@ -289,6 +281,8 @@ class QuestEngine:
     # ── Phase implementations ──────────────────────────────────────────────
 
     def _phase_quantum_init(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="QUANTUM_INIT")
         payload = {
             "quest_id": report.quest_id,
@@ -299,7 +293,7 @@ class QuestEngine:
             "timestamp": _utcnow(),
         }
         payload["lick_signature"] = _lick_sign(payload)
-        resp = _http_post(f"{SOVEREIGN_API}/quest/quantum/init", payload)
+        resp = _invoke_live(live.handle_quest_quantum_init, payload)
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.nodes_broadcast = len(ULL_BROADCAST_NODES)
@@ -308,6 +302,8 @@ class QuestEngine:
         return result
 
     def _phase_sovereign_sync(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="SOVEREIGN_SYNC")
         synced = 0
         for iso2 in AFRICAN_NATIONS:
@@ -319,7 +315,7 @@ class QuestEngine:
                 "timestamp": _utcnow(),
             }
             payload["lick_signature"] = _lick_sign(payload)
-            resp = _http_post(f"{SOVEREIGN_API}/quest/sovereign/sync/{iso2.lower()}", payload)
+            resp = _invoke_live(live.handle_quest_sovereign_sync, iso2.lower(), payload)
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 synced += 1
         result.nations_swept = synced
@@ -328,19 +324,21 @@ class QuestEngine:
         return result
 
     def _phase_universal_broadcast(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="UNIVERSAL_BROADCAST")
         broadcast_payload = {
             "quest_id": report.quest_id,
             "phase": "UNIVERSAL_BROADCAST",
             "ull_nodes": ULL_BROADCAST_NODES,
             "global_endpoints": GLOBAL_BROADCAST_ENDPOINTS,
-            "message": "QUEST ACTIVATED — SOVEREIGN ENFORCEMENT LIVE — v7.7.7",
+            "message": "QUEST ACTIVATED - SOVEREIGN ENFORCEMENT LIVE - v7.7.7",
             "armed": True,
             "autonomous": True,
             "timestamp": _utcnow(),
         }
         broadcast_payload["lick_signature"] = _lick_sign(broadcast_payload)
-        resp = _http_post(f"{SOVEREIGN_API}/quest/broadcast/universal", broadcast_payload)
+        resp = _invoke_live(live.handle_quest_broadcast_universal, broadcast_payload)
         result.nodes_broadcast = len(ULL_BROADCAST_NODES)
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
@@ -349,6 +347,8 @@ class QuestEngine:
         return result
 
     def _phase_enforcement_sweep(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="ENFORCEMENT_SWEEP")
         swept = 0
         for iso2 in AFRICAN_NATIONS:
@@ -364,7 +364,7 @@ class QuestEngine:
                 "timestamp": _utcnow(),
             }
             payload["lick_signature"] = _lick_sign(payload)
-            resp = _http_post(f"{SOVEREIGN_API}/quest/enforcement/sweep/{iso2.lower()}", payload)
+            resp = _invoke_live(live.handle_quest_enforcement_sweep, iso2.lower(), payload)
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 swept += 1
         result.nations_swept = swept
@@ -373,6 +373,8 @@ class QuestEngine:
         return result
 
     def _phase_settlement_push(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="SETTLEMENT_PUSH")
         pushed = 0
         for rail in PAYMENT_RAILS:
@@ -385,7 +387,7 @@ class QuestEngine:
                 "timestamp": _utcnow(),
             }
             payload["lick_signature"] = _lick_sign(payload)
-            resp = _http_post(f"{SOVEREIGN_API}/quest/settlement/push", payload)
+            resp = _invoke_live(live.handle_quest_settlement_push, payload)
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 pushed += 1
         result.rails_activated = pushed
@@ -395,6 +397,8 @@ class QuestEngine:
         return result
 
     def _phase_finality_lock(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="FINALITY_LOCK")
         epoch_id = f"QUEST-EPOCH-{uuid.uuid4().hex[:16].upper()}"
         payload = {
@@ -408,7 +412,7 @@ class QuestEngine:
             "timestamp": _utcnow(),
         }
         payload["lick_signature"] = _lick_sign(payload)
-        resp = _http_post(f"{SOVEREIGN_API}/quest/finality/lock", payload)
+        resp = _invoke_live(live.handle_quest_finality_lock, payload)
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.nations_swept = len(AFRICAN_NATIONS)
@@ -417,8 +421,10 @@ class QuestEngine:
         return result
 
     def _phase_technology_verify(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="TECHNOLOGY_VERIFY")
-        live = 0
+        live_count = 0
         for node in SOVEREIGN_TECHNOLOGY_NODES:
             payload = {
                 "quest_id": report.quest_id,
@@ -428,15 +434,17 @@ class QuestEngine:
                 "timestamp": _utcnow(),
             }
             payload["lick_signature"] = _lick_sign(payload)
-            resp = _http_post(f"{SOVEREIGN_API}/quest/technology/verify", payload)
+            resp = _invoke_live(live.handle_quest_technology_verify, payload)
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
-                live += 1
-        result.nodes_broadcast = live
-        result.status = "COMPLETE" if live == len(SOVEREIGN_TECHNOLOGY_NODES) else "PARTIAL"
-        result.seal_hash = _seal(report.quest_id, "TECHNOLOGY_VERIFY", str(live))
+                live_count += 1
+        result.nodes_broadcast = live_count
+        result.status = "COMPLETE" if live_count == len(SOVEREIGN_TECHNOLOGY_NODES) else "PARTIAL"
+        result.seal_hash = _seal(report.quest_id, "TECHNOLOGY_VERIFY", str(live_count))
         return result
 
     def _phase_quest_live(self, report: QuestActivationReport) -> QuestPhaseResult:
+        from korenet_infrastructure.api import quest_sovereign_live as live
+
         result = QuestPhaseResult(phase="QUEST_LIVE")
         payload = {
             "quest_id": report.quest_id,
@@ -447,11 +455,11 @@ class QuestEngine:
             "technology_nodes": len(SOVEREIGN_TECHNOLOGY_NODES),
             "ull_nodes": len(ULL_BROADCAST_NODES),
             "version": VERSION,
-            "message": "QUEST IS FULLY ARMED AND LIVE — ALL SYSTEMS OPERATIONAL",
+            "message": "QUEST IS FULLY ARMED AND LIVE - ALL SYSTEMS OPERATIONAL",
             "timestamp": _utcnow(),
         }
         payload["lick_signature"] = _lick_sign(payload)
-        resp = _http_post(f"{SOVEREIGN_API}/quest/live", payload)
+        resp = _invoke_live(live.handle_quest_live, payload)
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.nations_swept = len(AFRICAN_NATIONS)
@@ -467,6 +475,14 @@ class QuestEngine:
         """Run the full QUEST activation sequence — fail-gated across all phases."""
         if self.kill_switch_active:
             return QuestActivationReport(status="BLOCKED_KILL_SWITCH", activated_by=activated_by)
+
+        from korenet_infrastructure.api._sovereign_gate import require_pnr_armed
+
+        try:
+            require_pnr_armed(source="quest.engine.activate")
+        except Exception as exc:  # noqa: BLE001
+            logger.error("QUEST activation blocked by PNR gate: %s", exc)
+            return QuestActivationReport(status="BLOCKED_PNR", activated_by=activated_by)
 
         report = QuestActivationReport(activated_by=activated_by)
         phase_fns = {

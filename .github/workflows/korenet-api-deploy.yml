@@ -1,12 +1,14 @@
 name: KoreNet API — Build & Deploy
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'korenet_infrastructure/**'
-      - 'deploy/korenet-api/**'
-      - '.github/workflows/korenet-api-deploy.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [main]
+#    paths:
+#      - 'korenet_infrastructure/**'
+#      - 'deploy/korenet-api/**'
+#      - '.github/workflows/korenet-api-deploy.yml'
   workflow_dispatch:
     inputs:
       environment:
@@ -25,7 +27,7 @@ jobs:
   # ── Tests ───────────────────────────────────────────────────────
   test:
     name: Test Suite
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,7 +51,7 @@ jobs:
   build:
     name: Build Container Image
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
@@ -85,7 +87,7 @@ jobs:
   deploy:
     name: Deploy (${{ github.event.inputs.environment || 'staging' }})
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:

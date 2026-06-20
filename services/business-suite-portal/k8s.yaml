@@ -1,0 +1,179 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: business-suite-portal-sa
+  namespace: default
+  labels:
+    app: business-suite-portal
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-suite-portal
+  namespace: default
+  labels:
+    app: business-suite-portal
+    version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: business-suite-portal
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: business-suite-portal
+        version: "7.7.7"
+      # Do NOT set azure.workload.identity/use — the WI webhook injects
+      # AZURE_CLIENT_ID from the unsubstituted SA annotation and breaks M365 OAuth.
+    spec:
+      serviceAccountName: business-suite-portal-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: business-suite-portal
+        image: korenetsacr.azurecr.io/business-suite-portal:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: KORENET_API_BASE
+          value: "http://korenet-api:8000"
+        - name: HOME
+          value: "/home/appuser"
+        - name: AUTH_BYPASS_PATHS
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud"
+        - name: AUTH_ALLOWED_M365_DOMAINS
+          value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+        - name: AUTH_ALLOW_ALL_M365_USERS
+          value: "false"
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+            optional: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 8
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 18
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+        - name: home-volume
+          mountPath: /home/appuser
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+      - name: home-volume
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: business-suite-portal
+  namespace: default
+  labels:
+    app: business-suite-portal
+spec:
+  type: ClusterIP
+  selector:
+    app: business-suite-portal
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: business-suite-portal
+  namespace: default
+  labels:
+    app: business-suite-portal
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    korenet.io/tls-source: godaddy-wildcard-fullchain
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+      add_header X-Frame-Options "SAMEORIGIN" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - suite.korenet.cloud
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
+  rules:
+  - host: suite.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: business-suite-portal
+            port:
+              number: 8080

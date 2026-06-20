@@ -8,14 +8,13 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: akv-issuer
   hosts:
   - host: koretreasury.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
     - koretreasury.korenet.cloud
 helmInstance: korenet-akskoreneet

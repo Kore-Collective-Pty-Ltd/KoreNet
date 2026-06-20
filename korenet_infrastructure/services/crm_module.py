@@ -22,6 +22,7 @@ In-memory backend for dev/testing when PostgreSQL unavailable.
 """
 
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import hmac

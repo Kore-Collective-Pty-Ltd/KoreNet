@@ -22,13 +22,15 @@ from typing import Optional
 
 from app import deal_detail as deal_detail_feed
 from app import deals as deals_feed
+from app import bank_ops
 from app import portal_bank
 from app import portal_operators
 from app import sentinel as sentinel_feed
+from app.settlement_reconciliation import enrich_settlement, normalize_reconciliation
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -294,7 +296,12 @@ def home(request: Request):
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
-    return templates.TemplateResponse("packs.html", ctx(request))
+    from korenet_infrastructure.sovereign.pack_country_registry import group_tenants_by_country
+
+    return templates.TemplateResponse(
+        "packs.html",
+        ctx(request, tenant_groups=group_tenants_by_country(TENANTS)),
+    )
 
 
 @app.get("/deals", response_class=HTMLResponse)
@@ -343,17 +350,41 @@ def deal_detail_page(request: Request, deal_id: str):
                         "reference": deal_id,
                     }
                 ],
+                reconciliation={
+                    "available_m1": 0,
+                    "beneficiary_bank_credit": 0,
+                    "outstanding_balance": 0,
+                    "currency": "",
+                    "status": "UNKNOWN",
+                },
             ),
         )
+    enriched = enrich_settlement(settlement)
     return templates.TemplateResponse(
         "deal_detail.html",
         ctx(
             request,
-            settlement=settlement,
+            settlement=enriched,
             documents=deal_detail_feed.fetch_documents(settlement),
-            audit_trail=deal_detail_feed.build_audit_trail(settlement),
+            audit_trail=deal_detail_feed.build_audit_trail(
+                settlement, record_view=True
+            ),
+            reconciliation=enriched.get("reconciliation") or normalize_reconciliation(settlement),
         ),
     )
+
+
+@app.get("/api/v1/tenants/deals/feed")
+def deals_feed_json(request: Request, limit: int = 0):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    payload = deals_feed.deals_feed_payload(
+        host,
+        limit=limit if limit > 0 else None,
+        scope=scope,
+    )
+    payload["timestamp"] = datetime.now(timezone.utc).isoformat()
+    return JSONResponse(payload)
 
 
 @app.get("/api/v1/deals/documents/{doc_type}")
@@ -390,6 +421,14 @@ def deal_document(request: Request, doc_type: str, dealId: str = "", format: str
         )
 
     pdf_bytes, payload, content_type = deal_detail_feed.fetch_upstream_document(settlement, doc_type)
+    if not pdf_bytes:
+        try:
+            from app import settlement_documents
+
+            pdf_bytes = settlement_documents.generate_document_pdf(doc_type, settlement)
+            content_type = "application/pdf"
+        except Exception:
+            pdf_bytes = None
     if pdf_bytes:
         filename = f"{doc_type}-{dealId[:32]}.pdf".replace("/", "-")
         return Response(
@@ -414,6 +453,27 @@ def deal_document(request: Request, doc_type: str, dealId: str = "", format: str
         content=pdf,
         media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
+
+
+@app.get("/api/v1/deals/{deal_id:path}/forensic-report.pdf")
+def deal_forensic_report_pdf(request: Request, deal_id: str):
+    """Inspector Gadget technical forensic deep dive (PDF)."""
+    from app import forensic_report
+
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    pdf = forensic_report.generate_forensic_pdf(settlement)
+    safe = deal_id.replace("/", "-")[:48]
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="inspector-gadget-forensic-{safe}.pdf"'
+        },
     )
 
 
@@ -443,6 +503,16 @@ async def deal_redeem_m1(request: Request):
             {"success": False, "error": "Amount must be greater than zero"},
             status_code=400,
         )
+    available = deal_detail_feed.available_m1_amount(settlement)
+    if amount_value > available:
+        return JSONResponse(
+            {
+                "success": False,
+                "error": f"Amount exceeds available M1 ({available})",
+                "availableM1": available,
+            },
+            status_code=400,
+        )
     return JSONResponse(
         deal_detail_feed.submit_m1_redemption(settlement, amount_value, to_account)
     )
@@ -454,6 +524,25 @@ def _portal_host(request: Request) -> str:
 
 def _portal_scope(request: Request) -> Optional[str]:
     return portal_operators.deals_scope_from_session(request.session)
+
+
+def _run_deal_bank_op(request: Request, deal_id: str, action: str, body: Optional[dict] = None) -> JSONResponse:
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    settlement = deal_detail_feed.lookup_settlement(deal_id, host, scope=scope)
+    if not settlement:
+        return JSONResponse({"success": False, "error": "Deal not found"}, status_code=404)
+    extra = body or {}
+    if action == "close-deal":
+        return JSONResponse(
+            bank_ops.run_action(
+                settlement,
+                action,
+                reason=str(extra.get("reason") or ""),
+                notes=str(extra.get("notes") or ""),
+            )
+        )
+    return JSONResponse(bank_ops.run_action(settlement, action))
 
 
 @app.get("/settlements", response_class=HTMLResponse)
@@ -540,10 +629,75 @@ def portal_por_json(request: Request):
             "source": portal_bank.POR_URL,
             "proofOfReserves": por,
             "portalPage": f"https://{host}/proof-of-reserves",
+            "pdfUrl": pack["feeds"]["proofOfReservesPdf"],
             "feed": pack["feeds"]["proofOfReserves"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+
+
+@app.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
+def portal_por_pdf(request: Request):
+    por = portal_bank.fetch_proof_of_reserves()
+    pdf = portal_bank.build_por_pdf(por)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'inline; filename="korenet-proof-of-reserves.pdf"'
+        },
+    )
+
+
+@app.get("/api/v1/tenants/portal/settlements/stream")
+def portal_settlements_stream(request: Request, limit: int = 0):
+    host = _portal_host(request)
+    scope = _portal_scope(request)
+    lines = portal_bank.settlements_stream_lines(
+        host,
+        limit=limit if limit > 0 else None,
+        scope=scope,
+    )
+    return StreamingResponse(lines, media_type="application/x-ndjson")
+
+
+@app.get("/api/v1/bank/settlements/stream")
+def bank_settlements_stream(request: Request, limit: int = 0):
+    return portal_settlements_stream(request, limit=limit)
+
+
+@app.post("/api/v1/tenants/portal/deals/{deal_id:path}/ops/{action}")
+async def portal_deal_bank_op(request: Request, deal_id: str, action: str):
+    return _run_deal_bank_op(request, deal_id, action)
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resend-credit-line")
+async def bank_resend_credit_line(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resend-credit-line")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resend-tokens")
+async def bank_resend_tokens(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resend-tokens")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/resync-settle")
+async def bank_resync_settle(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "resync-settle")
+
+
+@app.post("/api/v1/bank/deals/{deal_id:path}/recover-uetr")
+async def bank_recover_uetr(request: Request, deal_id: str):
+    return _run_deal_bank_op(request, deal_id, "recover-uetr")
+
+
+@app.post("/api/v1/deals/ops/{action}")
+async def deals_bank_op_by_body(request: Request, action: str):
+    data = await request.json()
+    deal_id = str(data.get("dealId", "")).strip()
+    if not deal_id:
+        return JSONResponse({"success": False, "error": "dealId is required"}, status_code=400)
+    return _run_deal_bank_op(request, deal_id, action, body=data)
 
 
 @app.get("/api/v1/tenants/portal/documents/types")
@@ -649,22 +803,31 @@ def pack_download(tenant_id: str):
     # URL that has been seen to 401 in production.
     zpath = PACKS_DIR / t.pack_zip
     if not zpath.exists():
+        try:
+            from korenet_infrastructure.sovereign.pack_country_registry import resolve_pack_path
+
+            zpath = resolve_pack_path(PACKS_DIR, tenant_id, t.country_code)
+        except Exception:
+            pass
+    if not zpath.exists():
         # Fall back to building the pack on demand. This keeps things
         # working on a developer's box where the build step hasn't run
         # without dragging in the docker build pipeline.
         try:
             from scripts.build_welcome_packs import build_one  # local import
 
-            built = build_one(tenant_id, PACKS_DIR)
+            built = build_one(tenant_id, PACKS_DIR, country_iso=t.country_code)
             if not built or not built.exists():
                 raise HTTPException(404, f"Pack not yet built: {t.pack_zip}")
             zpath = built
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(404, f"Pack not available: {exc}")
     return FileResponse(
         str(zpath),
         media_type="application/zip",
-        filename=t.pack_zip,
+        filename=Path(t.pack_zip).name,
     )
 
 

@@ -253,7 +253,7 @@ namespace KoreNet.API.Services
 
                 return new SentinelOperationResult
                 {
-                    Success       = true,
+                    Success       = IsSuccessfulServiceResult(serviceResult),
                     OperationId   = operationId,
                     ServiceResult = serviceResult,
                     Passport      = passport
@@ -431,6 +431,21 @@ namespace KoreNet.API.Services
                 TotalityHash          = totalityHash,
                 IssuedAt              = ts
             };
+        }
+
+        private static bool IsSuccessfulServiceResult(object? serviceResult)
+        {
+            if (serviceResult is System.Text.Json.JsonElement element && element.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                if (element.TryGetProperty("success", out var successProp))
+                {
+                    return successProp.ValueKind == System.Text.Json.JsonValueKind.True;
+                }
+
+                return element.EnumerateObject().Any();
+            }
+
+            return serviceResult != null;
         }
     }
 }

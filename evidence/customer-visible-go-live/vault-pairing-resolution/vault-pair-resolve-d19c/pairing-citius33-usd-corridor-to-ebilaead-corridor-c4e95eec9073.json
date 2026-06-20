@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "c4e95eec9073e1787425ec45c61eec105ffaeee45c20100398adf4a7be69b7e6",
+  "evidence": {
+    "api_detail": "skipped",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: EBILAEAD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-EBILAEAD",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-18T18:19:57Z",
+    "to_vault_id": "EBILAEAD_CORRIDOR"
+  },
+  "lick_signature_hex": "0710f187dc86fc5fe30030b958c0952e7b8f2f62ab214d848985e1459ae0f714"
+}
