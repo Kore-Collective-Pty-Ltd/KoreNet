@@ -233,11 +233,37 @@ public sealed class LiveDependencyHealthService : ILiveDependencyHealthService
             _ => null
         };
 
+        if (string.Equals(serviceName, "GBCCOpsDashboard", StringComparison.Ordinal))
+        {
+            var gbccEndpoint = ResolveEnv(
+                "GBCCOPSDASHBOARD_ENDPOINT",
+                "GBCC_ENDPOINT",
+                "GlobalBankLedgerSync:GbccEndpoint",
+                "GlobalRestrictionRevocation:GbccEndpoint");
+            return string.IsNullOrWhiteSpace(gbccEndpoint) ? null : $"{gbccEndpoint.TrimEnd('/')}/health";
+        }
+
         if (key == null)
             return null;
 
         var baseUrl = _configuration[key];
         return string.IsNullOrWhiteSpace(baseUrl) ? null : $"{baseUrl.TrimEnd('/')}/health";
+    }
+
+    private string? ResolveEnv(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var fromEnv = Environment.GetEnvironmentVariable(key);
+            if (!string.IsNullOrWhiteSpace(fromEnv))
+                return fromEnv;
+
+            var fromConfig = _configuration[key.Replace("__", ":")];
+            if (!string.IsNullOrWhiteSpace(fromConfig))
+                return fromConfig;
+        }
+
+        return null;
     }
 
     private static LiveHealthProbeResult Fail(
