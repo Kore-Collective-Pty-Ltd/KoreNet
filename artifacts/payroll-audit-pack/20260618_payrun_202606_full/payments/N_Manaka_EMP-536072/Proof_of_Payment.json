@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-2E9CA6AA",
+  "bankSide": "sender",
+  "uetr": "c9c0ff7b-6baf-4ad3-a703-e3f69bfbe47d",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-536072",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62573469816",
+  "beneficiaryAccountNumber": "62573469816",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "N Manaka",
+  "transactionRef": "EFT-EMP-536072-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:05Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-2E9CA6AA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5f838971b478be223b261a7c792f3f052670b0a8fd8bbfdbd7167ccf2f6cb22a",
+    "lickVersion": "V6"
+  }
+}

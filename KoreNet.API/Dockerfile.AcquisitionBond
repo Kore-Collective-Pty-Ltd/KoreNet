@@ -1,4 +1,4 @@
-# Dockerfile for KoreChain.io + KoreConex $225M Acquisition Surety Bond Service
+# Dockerfile for korechain.cloud + KoreConex $225M Acquisition Surety Bond Service
 # Version: 7.7.7
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base

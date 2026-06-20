@@ -1,0 +1,29 @@
+# Deal finality evidence pack defaults (RB-DEAL-FINALITY-EVIDENCE-PACK-V777)
+
+finality_scope: since_inception
+timeout_seconds: 14400
+progress_every: 25
+
+sources:
+  - visibility_settlements
+  - payment_history
+  - crm_pipeline
+
+excluded_document_types:
+  - payslip
+  - employment_contract
+  - emp201
+  - labour_submission_proof
+
+required_document_types:
+  - settlement_confirmation
+  - credit_line_confirmation
+  - finality_certificate
+  - token_reconciliation
+  - m1_token_confirmation
+  - nostro_reconciliation
+  - ledger_reconciliation
+  - proof_of_payment
+  - gpi_tracker
+  - mt103_confirmation
+  - mt950_statement_extract

@@ -31,6 +31,7 @@ COPY korenet_infrastructure/api/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY services/shared/ /app/services/shared/
 COPY api/ /app/api/
 COPY config/ /app/config/
 COPY symbolic/ /app/symbolic/

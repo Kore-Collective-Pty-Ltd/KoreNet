@@ -1,0 +1,70 @@
+{
+  "title": "Operator hand-off \u2014 EMP-518155 payroll, statutory-first ordering",
+  "stage": "PENDING_OPERATOR (no payment executed by agent)",
+  "period": "2026-06",
+  "beneficiary": {
+    "employeeId": "EMP-518155",
+    "fullName": "Rian Van Der Walt",
+    "currency": "ZAR",
+    "rail": "SA_EFT/SAMOS_RTGS",
+    "bank": "FNB Bank",
+    "account": "63123763898",
+    "branch": "250655"
+  },
+  "dryRun": {
+    "runId": "EPR-DRYRUN-F4E745A94C",
+    "mode": "SIMULATION",
+    "result": "SIMULATED_SETTLED",
+    "fundsMoved": false,
+    "summary": "artifacts/payroll-onboarding/EMP-518155_2026-06/dryrun/EPR-DRYRUN-F4E745A94C/execution_summary.json"
+  },
+  "amounts": {
+    "currency": "ZAR",
+    "netToEmployee": 801500.0,
+    "statutoryLineTotal": 400750.0,
+    "totalFundingRequired": 1202250.0,
+    "model": "Emergency-payroll convention: statutory line = 50% of nett (see dry_run DEFAULT_TAX_RATE). Exact PAYE/UIF/SDL split must be confirmed by the statutory engine before remittance."
+  },
+  "executionOrder": [
+    {
+      "step": 1,
+      "payee": "SARS",
+      "type": "EMP201 statutory remittance (PAYE + SDL + UIF consolidated)",
+      "prn": "PRN-202606-20260619",
+      "amount": 400750.0,
+      "mustSettleBefore": "net payout",
+      "status": "PENDING"
+    },
+    {
+      "step": 2,
+      "payee": "Department of Employment & Labour",
+      "type": "UIF declaration (uFiling UI-19)",
+      "note": "UIF cash is collected by SARS via EMP201 for this employer model; Labour step is the declaration/return.",
+      "status": "PENDING"
+    },
+    {
+      "step": 3,
+      "payee": "EMP-518155 (Rian Van Der Walt)",
+      "type": "Net salary payout (SA_EFT/SAMOS_RTGS T+0)",
+      "amount": 801500.0,
+      "precondition": "Steps 1 & 2 SETTLED/FILED",
+      "status": "PENDING"
+    }
+  ],
+  "gatedRunbook": {
+    "runbookId": "RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+    "parameters": {
+      "period": "2026-06",
+      "beneficiaries": [
+        "EMP-518155"
+      ],
+      "statutoryFirst": true,
+      "prn": "PRN-202606-20260619",
+      "fundingVault": "FNB_ZAR_NOMFC_PRIMARY"
+    },
+    "preflight": "PNR go-live status must be Armed, kill-switch off",
+    "executor": "runbook-mcp / runbooks.execute (authorized operator), or ADO pipeline \u2014 NOT the coding agent"
+  },
+  "agentBoundary": "Agent prepared evidence and ran SIMULATION only. Live settlement/SARS/Labour remittance is operator-executed per AGENTS.md (do not execute payments/settlements)."
+}
