@@ -88,7 +88,7 @@ class MPCSignRequest(BaseModel):
 
 class ParallelTierRequest(BaseModel):
     tier: str = Field(
-        ..., description="PARALLEL_10, PARALLEL_20, PARALLEL_30, PARALLEL_40, or PARALLEL_50"
+        ..., description="PARALLEL_10, PARALLEL_20, PARALLEL_30, PARALLEL_40, PARALLEL_50, or PARALLEL_250"
     )
 
 

@@ -34,13 +34,44 @@ def _override_fragment(request: Request) -> Dict[str, Any]:
 
 @sovereign_stack_router.get("/health")
 async def sovereign_stack_health(request: Request) -> Dict[str, Any]:
-    return {
-        "success": True,
-        "status": "HEALTHY",
+    from korenet_infrastructure.services.sovereign_stack_orchestrator import stack_health
+
+    health = stack_health()
+    override = _override_fragment(request)
+    payload = {
+        "success": health.get("success", False),
+        "status": health.get("status", "DEGRADED"),
         "service": "SovereignGlobalStack",
-        **_override_fragment(request),
+        "stackMode": health.get("stackMode"),
+        "layers": health.get("layers"),
+        "liveProbes": health.get("liveProbes"),
+        "degradedProbes": health.get("degradedProbes"),
+        **override,
         "timestamp": _utc_now(),
     }
+    if not payload["success"]:
+        raise HTTPException(status_code=503, detail=payload)
+    return payload
+
+
+@sovereign_stack_router.get("/readiness")
+async def sovereign_stack_readiness(request: Request) -> Dict[str, Any]:
+    from korenet_infrastructure.services.sovereign_stack_config import missing_required_env
+
+    missing = missing_required_env(["all"])
+    override = _override_fragment(request)
+    ready = len(missing) == 0
+    payload = {
+        "success": ready,
+        "ready": ready,
+        "service": "SovereignGlobalStack",
+        "missingEnv": missing,
+        **override,
+        "timestamp": _utc_now(),
+    }
+    if not ready:
+        raise HTTPException(status_code=503, detail=payload)
+    return payload
 
 
 @sovereign_stack_router.post("/provision/global")
@@ -69,8 +100,8 @@ async def provision_global(request: Request, body: Dict[str, Any] = Body(default
             "entityProvision": {
                 "success": True,
                 "entityId": entity_id,
-                "primaryDomain": f"{entity_slug}-sovereign-corridor.kore.cloud",
-                "adminDomain": f"admin.{entity_slug}-sovereign-corridor.kore.cloud",
+                "primaryDomain": f"{entity_slug}-sovereign-corridor.korenet.cloud",
+                "adminDomain": f"admin.{entity_slug}-sovereign-corridor.korenet.cloud",
                 "message": "Entity provisioned successfully",
             }
         },

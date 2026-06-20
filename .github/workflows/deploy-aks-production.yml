@@ -300,7 +300,7 @@ jobs:
           spec:
             acme:
               server: https://acme-v02.api.letsencrypt.org/directory
-              email: admin@korecollective.com
+              email: admin@korenet.cloud
               privateKeySecretRef:
                 name: akv-issuer-account-key
               solvers:
@@ -505,7 +505,7 @@ jobs:
           echo "=== GT Code ServiceAccounts in production ==="
           kubectl get serviceaccounts -n gt-codes -l korenet.cloud/gt-level=level-0 \
             -l korenet.cloud/deploy-to-production=true \
-            -o custom-columns="NAME:.metadata.name,GT-CODES:.metadata.annotations['korenet.cloud/gt-codes'],NETWORKS:.metadata.annotations['korenet.cloud/network-access']"
+            -o custom-columns="NAME:.metadata.name,GT-CODES:.metadata.annotations['korenet.cloud/gt-codes'],NETWORKS:.metadata.annotations['korenet.io/network-access']"
 
           echo ""
           echo "=== GT Code ClusterRoleBindings ==="
