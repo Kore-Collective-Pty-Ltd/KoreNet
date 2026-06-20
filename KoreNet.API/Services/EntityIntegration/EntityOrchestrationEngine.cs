@@ -224,7 +224,7 @@ namespace KoreNet.API.Services.EntityIntegration
                 {
                     StepName = "directory_registration",
                     Status = "completed",
-                    Details = $"Registered in entities.kore.cloud directory: {provisionResult.PrimaryDomain}",
+                    Details = $"Registered in entities.korenet.cloud directory: {provisionResult.PrimaryDomain}",
                     ExecutedAt = DateTime.UtcNow
                 });
 

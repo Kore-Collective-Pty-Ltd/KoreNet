@@ -30,6 +30,8 @@ from .models import (
     BridgeQuote,
     BridgeReceipt,
     BridgeRequest,
+    BridgeTransferRecord,
+    BridgeTransferStatus,
     ChainTx,
     LedgerEntry,
     OracleAttestation,

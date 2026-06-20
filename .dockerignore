@@ -11,6 +11,8 @@ _publish
 global_sovereign_binder_output
 whitepapers
 deployments
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/**
 sovereign_evidence
 payroll_payslips
 .tmp
@@ -34,6 +36,12 @@ agent-transcripts
 !korenet_infrastructure/**
 !korenet_mtls_config.py
 !scripts/pay_pack_v7_7_7_locked_template.py
+!Scripts/
+!Scripts/**
+!execute_global_vault_sync_and_pairing_release.py
+!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+!kore_lick_key_shim.py
+!generate_superadmin_jwt_token.py
 !tests/
 !tests/**
 _*.txt
@@ -59,7 +67,9 @@ infra/
 k8s/
 Infrastructure/
 deploy/
-Tools/
+Tools/*
+!Tools/runbook-executor/
+!Tools/runbook-executor/**
 tests/
 **/TestResults/
 **/*.nupkg
