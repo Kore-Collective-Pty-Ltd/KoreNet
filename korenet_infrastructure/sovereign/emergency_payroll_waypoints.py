@@ -432,21 +432,44 @@ class EmergencyPayrollWaypointRunner:
 
     def _api_iban_amd(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
         iban_payload = dict(payload.get("iban_amd_payload") or {})
+        bid = str(payload.get("beneficiary_id") or "")
+        signers = iban_payload.get("signers") or ["Bryan Maiden CEO", "Zaheer Sheikh CFO"]
         transfer_body = {
-            "beneficiaryIban": iban_payload.get("beneficiaryIban") or iban_payload.get("beneficiaryAccount"),
-            "beneficiaryName": iban_payload.get("beneficiaryName"),
-            "amount": iban_payload.get("amount"),
-            "currency": iban_payload.get("currency", "AMD"),
-            "bic": iban_payload.get("beneficiaryBic"),
-            "reference": iban_payload.get("recipientReference") or iban_payload.get("ownReference"),
-            "senderAccountNumber": iban_payload.get("senderAccountNumber"),
+            "FromVaultId": (
+                self._env.get("PnrEmergencyPayroll:PrimaryVaultId")
+                or self._env.get("PAYROLL_PRIMARY_VAULT_ID")
+                or "FNB_ZAR_NOMFC_PRIMARY"
+            ),
+            "BeneficiaryIban": iban_payload.get("beneficiaryIban") or iban_payload.get("beneficiaryAccount"),
+            "BeneficiaryBic": iban_payload.get("beneficiaryBic") or iban_payload.get("bic") or "",
+            "BeneficiaryName": iban_payload.get("beneficiaryName") or bid,
+            "Amount": float(iban_payload.get("amount") or 0),
+            "Currency": str(iban_payload.get("currency") or "EUR").upper(),
+            "Reference": (
+                iban_payload.get("recipientReference")
+                or iban_payload.get("ownReference")
+                or f"PAYROLL-IBAN-AMD-{bid}"
+            ),
+            "Signers": signers,
+            "ApprovedExecution": bool(iban_payload.get("approvedExecution", True)),
+            "GenerateMt103": bool(iban_payload.get("generateMt103", True)),
+            "GeneratePain001": False,
+            "UrgentPayment": False,
+            "FlashSettle": False,
             "deliveryChannel": "IBAN_AMD",
-            "generateMt103": iban_payload.get("generateMt103", True),
-            "approvedExecution": iban_payload.get("approvedExecution", True),
-            "signers": ["Bryan Maiden CEO", "Zaheer Sheikh CFO"],
+            "senderAccountNumber": iban_payload.get("senderAccountNumber"),
         }
         ok, data, detail = self._http_post("/api/Transfer/iban-transfer", transfer_body)
         if ok:
+            bank_ack = str(
+                data.get("bankAck")
+                or data.get("BankAck")
+                or data.get("transactionId")
+                or data.get("TransferId")
+                or ""
+            )
+            if bank_ack and "bankAck" not in data:
+                data = {**data, "bankAck": bank_ack}
             return True, data, detail
         if self._env_bool("PAYROLL_DRY_RUN"):
             bid = payload.get("beneficiary_id", "EMP")
