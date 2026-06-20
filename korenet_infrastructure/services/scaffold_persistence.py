@@ -200,6 +200,37 @@ class ScaffoldStore:
 
         return KoreNetPGDatabase(database=DB_CRM)
 
+    def _mirror_redis(self):
+        from korenet_infrastructure.services.scaffold_redis_cache import ScaffoldRedisMirror
+
+        return ScaffoldRedisMirror.shared()
+
+    def _mirror_redis_upsert(self, item_id: str, payload: Dict[str, Any]) -> None:
+        try:
+            self._mirror_redis().set_record(self.service_name, item_id, payload)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror upsert skipped: %s", exc)
+
+    def _mirror_redis_get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        try:
+            return self._mirror_redis().get_record(self.service_name, item_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror get skipped: %s", exc)
+            return None
+
+    def _mirror_redis_delete(self, item_id: str) -> None:
+        try:
+            self._mirror_redis().delete_record(self.service_name, item_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror delete skipped: %s", exc)
+
+    def _mirror_redis_list_all(self) -> List[Dict[str, Any]]:
+        try:
+            return self._mirror_redis().list_records(self.service_name)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Scaffold Redis mirror list skipped: %s", exc)
+            return []
+
     def upsert(self, item_id: str, payload: Dict[str, Any], tenant_id: str = "") -> None:
         db = self._db()
         _require_persistent_backend(db)
@@ -217,10 +248,15 @@ class ScaffoldStore:
                     """,
                     (self.service_name, item_id, json.dumps(payload), tenant_id),
                 )
-            return
-        self._file_upsert(item_id, payload)
+        else:
+            self._file_upsert(item_id, payload)
+        self._mirror_redis_upsert(item_id, payload)
 
     def get(self, item_id: str) -> Optional[Dict[str, Any]]:
+        mirrored = self._mirror_redis_get(item_id)
+        if mirrored is not None:
+            return mirrored
+
         db = self._db()
         _require_persistent_backend(db)
         if db.is_pg:
@@ -237,8 +273,13 @@ class ScaffoldStore:
                 if not row:
                     return None
                 payload = row[0]
-                return payload if isinstance(payload, dict) else json.loads(payload)
-        return self._file_get(item_id)
+                resolved = payload if isinstance(payload, dict) else json.loads(payload)
+        else:
+            resolved = self._file_get(item_id)
+
+        if resolved is not None:
+            self._mirror_redis_upsert(item_id, resolved)
+        return resolved
 
     def list_all(self) -> List[Dict[str, Any]]:
         db = self._db()
@@ -248,7 +289,7 @@ class ScaffoldStore:
                 cur = conn.cursor()
                 cur.execute(
                     """
-                    SELECT payload FROM scaffold_service_records
+                    SELECT item_id, payload FROM scaffold_service_records
                     WHERE service_name = %s ORDER BY created_at DESC
                     """,
                     (self.service_name,),
@@ -256,10 +297,22 @@ class ScaffoldStore:
                 rows = cur.fetchall()
                 out: List[Dict[str, Any]] = []
                 for row in rows:
-                    payload = row[0]
-                    out.append(payload if isinstance(payload, dict) else json.loads(payload))
-                return out
-        return self._file_list_all()
+                    item_id = row[0]
+                    payload = row[1]
+                    resolved = payload if isinstance(payload, dict) else json.loads(payload)
+                    out.append(resolved)
+                    self._mirror_redis_upsert(str(item_id), resolved)
+        else:
+            out = self._file_list_all()
+            for path in sorted(_file_service_dir(self.service_name).glob("*.json")):
+                if path.name == "audit.jsonl":
+                    continue
+                item_id = path.stem
+                payload = self._file_get(item_id)
+                if payload is not None:
+                    self._mirror_redis_upsert(item_id, payload)
+
+        return out
 
     def delete(self, item_id: str) -> bool:
         db = self._db()
@@ -274,8 +327,11 @@ class ScaffoldStore:
                     """,
                     (self.service_name, item_id),
                 )
-                return cur.rowcount > 0
-        return self._file_delete(item_id)
+                deleted = cur.rowcount > 0
+        else:
+            deleted = self._file_delete(item_id)
+        self._mirror_redis_delete(item_id)
+        return deleted
 
     def append_audit(self, action: str, item_id: str, payload: Optional[Dict[str, Any]] = None) -> None:
         entry = {

@@ -54,6 +54,8 @@ class Tenant:
     pfx_passphrase: str
     issued: str
     expires: str
+    country_code: str
+    country_name: str
     pack_zip: str  # path relative to packs dir
     pack_bytes: int
     sentinel_tier: str
@@ -166,6 +168,42 @@ def _parse_pack(meta_dir: Path) -> Tenant:
     yaml_scope = _yaml_str(cfg, "oauth2", "scope")
     yaml_sentinel = _yaml_str(cfg, "security", "sentinel_tier")
     yaml_sigs = _yaml_str(cfg, "security", "signatories_required")
+    yaml_country = _yaml_str(cfg, "tenant", "country")
+    yaml_country_name = _yaml_str(cfg, "tenant", "country_name")
+
+    try:
+        import sys
+        from pathlib import Path as _Path
+
+        _root = _Path(__file__).resolve().parents[2]
+        if str(_root) not in sys.path:
+            sys.path.insert(0, str(_root))
+        from korenet_infrastructure.sovereign.pack_country_registry import (
+            country_label,
+            pack_zip_relpath,
+            resolve_country_iso,
+            resolve_pack_path,
+        )
+
+        country_code = (
+            yaml_country.upper()
+            if yaml_country and len(yaml_country) == 2
+            else resolve_country_iso(
+                slug=meta_dir.name,
+                cfg_text=cfg,
+                jurisdiction=yaml_jurisdiction,
+            )
+        )
+        country_name = yaml_country_name or country_label(country_code)
+        pack_zip_name = pack_zip_relpath(meta_dir.name, country_code)
+        pack_zip_path = resolve_pack_path(
+            meta_dir.parent.parent / "packs", meta_dir.name, country_code
+        )
+    except Exception:
+        country_code = yaml_country.upper() if yaml_country else "ZA"
+        country_name = yaml_country_name or country_code
+        pack_zip_name = f"{meta_dir.name}-welcome-pack-v7.7.12.zip"
+        pack_zip_path = meta_dir.parent.parent / "packs" / pack_zip_name
 
     tenant_id = yaml_tenant_id or payload.get("tenant") or meta_dir.name
     display = yaml_name or payload.get("tenant_name") or tenant_id.upper()
@@ -201,11 +239,8 @@ def _parse_pack(meta_dir: Path) -> Tenant:
     )
     roles_source = payload.get("roles") or _yaml_list(cfg, "oauth2", "roles")
 
-    # Pack ZIP lives at packs/<tenant>-welcome-pack-v7.7.12.zip in the deployed
-    # image; size is read from disk at startup so the /packs page reflects
-    # exactly what /packs/<tid>/download will serve.
-    pack_zip_name = f"{meta_dir.name}-welcome-pack-v7.7.12.zip"
-    pack_zip_path = meta_dir.parent.parent / "packs" / pack_zip_name
+    # Pack ZIP lives at packs/<country>/<tenant>-welcome-pack-v7.7.12.zip;
+    # flat legacy layout is still resolved as a fallback.
     pack_bytes = pack_zip_path.stat().st_size if pack_zip_path.exists() else 0
 
     return Tenant(
@@ -240,6 +275,8 @@ def _parse_pack(meta_dir: Path) -> Tenant:
         pfx_passphrase=pfx_pass,
         issued=issued,
         expires=expires,
+        country_code=country_code,
+        country_name=country_name,
         pack_zip=pack_zip_name,
         pack_bytes=pack_bytes,
         sentinel_tier=sentinel_tier,
