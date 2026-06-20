@@ -17,7 +17,7 @@
     "resourceGroup": "korenetprod",
     "logAnalyticsWorkspace": "workspace-korenetprodzNC4",
     "appInsights": "korenet-acquisition-bond-insights",
-    "serviceBusNamespace": "korenet-bond-servicebus",
+    "serviceBusNamespace": "korenet-servicebus",
     "apiEndpoint": "https://api.korenet.cloud",
     "sentinelEndpoint": "https://sentinel.korenet.cloud",
     "korsGoLiveEndpoint": "https://kors-golive.korenet.cloud"
@@ -61,7 +61,7 @@
           "type": "metric-grid",
           "dataSource": {
             "type": "azure-monitor",
-            "resourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-bond-servicebus",
+            "resourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus",
             "metrics": ["ActiveMessages", "DeadLetteredMessages", "IncomingMessages", "OutgoingMessages"],
             "aggregation": "Total",
             "timeGrain": "PT1M",
@@ -126,7 +126,7 @@
             "type": "servicebus-consumer",
             "topic": "quest-decision-log",
             "subscription": "audit-consumer",
-            "namespace": "korenet-bond-servicebus",
+            "namespace": "korenet-servicebus",
             "maxMessages": 50
           },
           "requiredRoles": ["SOVEREIGN", "AUDIT"]

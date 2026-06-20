@@ -105,6 +105,14 @@ INVESTEC_NOSTRO_ID = "INVESTEC-NOSTRO-MARJORIE-20B"
 DEFAULT_M1_BURN_AMOUNT_WEI = 7_000_000_000_000_000_000
 DEAD_ADDRESS = "0x000000000000000000000000000000000000dEaD"
 
+DEFAULT_SOVEREIGN_PROFILE = (
+    "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi "
+    "apex sovereign quantum global audit"
+)
+DEFAULT_SOVEREIGN_PROTOCOLS = (
+    "omega777,godmode,eternal,supreme_satoshi,genesis,lick,seal"
+)
+
 # ── ERC-20 transfer selector ─────────────────────────────────────────────────
 # keccak256("transfer(address,uint256)")[:4] = 0xa9059cbb
 ERC20_TRANSFER_SELECTOR = "a9059cbb"
@@ -148,6 +156,15 @@ class Block07SovereignGenesisOrchestrator:
         self._m1_burn_amount: int = int(
             self._env.get("BLOCK07_M1_BURN_AMOUNT", str(DEFAULT_M1_BURN_AMOUNT_WEI))
         )
+        self._sovereign_profile = (
+            self._env.get("SOVEREIGN_PROFILE", "").strip() or DEFAULT_SOVEREIGN_PROFILE
+        )
+        raw_protocols = self._env.get("SOVEREIGN_PROTOCOLS", "").strip()
+        self._sovereign_protocols = [
+            p.strip()
+            for p in (raw_protocols or DEFAULT_SOVEREIGN_PROTOCOLS).split(",")
+            if p.strip()
+        ]
 
     # ── JSON-RPC helpers ─────────────────────────────────────────────────────
 
@@ -238,6 +255,8 @@ class Block07SovereignGenesisOrchestrator:
             "attestation_type": "SARB_SOVEREIGN_BLOCK07_GENESIS",
             "timestamp_utc": utcnow(),
             "uetr_namespace": SARB_UETR_NAMESPACE,
+            "sovereign_profile": self._sovereign_profile,
+            "sovereign_protocols": self._sovereign_protocols,
         }
         calldata = self._build_attestation_calldata(attestation)
         # SARB attestation sent to deployer address (self-attestation sovereign tx)
@@ -275,6 +294,8 @@ class Block07SovereignGenesisOrchestrator:
             "attestation_type": "INVESTEC_NOSTRO_BLOCK07_GENESIS",
             "settlement_rail": "SAMOS_RTGS",
             "timestamp_utc": utcnow(),
+            "sovereign_profile": self._sovereign_profile,
+            "sovereign_protocols": self._sovereign_protocols,
         }
         calldata = self._build_attestation_calldata(attestation)
         tx_hash = self._sign_and_send(
@@ -394,6 +415,8 @@ class Block07SovereignGenesisOrchestrator:
             "anchor_block": current_block,
             "started_at": started,
             "finished_at": utcnow(),
+            "sovereignProfile": self._sovereign_profile,
+            "sovereignProtocols": self._sovereign_protocols,
             "sarb_attestation": sarb,
             "investec_attestation": investec,
             "m1_burn": m1_burn,

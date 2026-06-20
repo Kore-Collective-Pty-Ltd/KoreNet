@@ -1,0 +1,17 @@
+{
+  "status": "ATTESTED",
+  "policyVersion": "1.0.0",
+  "runbookId": "sovereign-cutover-v1",
+  "phase": "phase1-quorum",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-17T16:17:00Z",
+  "quorum": {
+    "ceo": true,
+    "cfo": true
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: sovereign-cutover-v1",
+  "signedBy": "Bryan Maiden",
+  "executionStatus": "SEALED_AWAITING_PHASE2",
+  "lickSignatureHex": "2d926cf8c187918aac866ec5ffe1d2766c8e670ff95788f9eaa1c0397ce964d9",
+  "evidencePackPath": "/workspace/evidence/sovereign-cutover-v1/cutover-seal-v1-7fbbcbd8c032.json"
+}

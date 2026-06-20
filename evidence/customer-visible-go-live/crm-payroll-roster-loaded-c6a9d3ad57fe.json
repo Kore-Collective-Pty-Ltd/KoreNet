@@ -1,0 +1,14 @@
+{
+  "canonical_sha256": "c6a9d3ad57fe3fcabee7a8c3702a4b69f58b00dd651c59f973634c9c271e31b8",
+  "evidence": {
+    "meta": {
+      "execution_count": 249,
+      "payable_count": 249,
+      "source": "crm.korenet.cloud",
+      "status_filter": "ACTIVE",
+      "total_in_crm": 249
+    },
+    "path": "crm.korenet.cloud/api/payroll"
+  },
+  "lick_signature_hex": "95321fe759c0b307345bcfb2521435066430f9e07071b1defcc6fdd6d1a1fb69"
+}

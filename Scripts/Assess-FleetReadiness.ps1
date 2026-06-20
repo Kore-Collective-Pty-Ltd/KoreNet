@@ -29,7 +29,7 @@ param(
     [string]$CorrelationId = "FLEET-READINESS-$(Get-Date -Format 'yyyyMMdd-HHmmss')",
     [switch]$ExecuteDryRun,
     [switch]$SkipDryRun,
-    [string]$ServiceBusNamespace = 'korenet-bond-servicebus',
+    [string]$ServiceBusNamespace = 'korenet-servicebus',
     [string]$ResourceGroup = 'korenetprod',
     [string]$TeamsAppId = 'ec240c51-f030-4c33-8691-55d7a9dffb0b',
     [string]$TenantId = 'c44685be-fd01-4433-a3b6-c46d3e11b82c'

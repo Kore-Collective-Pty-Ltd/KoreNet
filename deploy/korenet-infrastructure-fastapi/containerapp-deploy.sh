@@ -59,16 +59,51 @@ _resolve_boot_secrets() {
   fi
 }
 
+_resolve_life_bridge_env() {
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=life-bridge-production-env.sh
+  source "${SCRIPT_DIR}/life-bridge-production-env.sh"
+  LIFE_BRIDGE_ENV=("${LB_STATIC_ENV[@]}")
+  LB_CA_SECRETS=(
+    "admin-password=${CA_ADMIN_PASSWORD}"
+    "jwt-secret=${CA_JWT_SECRET}"
+    "signing-key=${CA_SIGNING_KEY}"
+  )
+  if [[ -n "${LB_ALCHEMY_KEY:-}" ]]; then
+    LB_CA_SECRETS+=("alchemy-api-key=${LB_ALCHEMY_KEY}")
+    LIFE_BRIDGE_ENV+=("ALCHEMY_API_KEY=secretref:alchemy-api-key")
+  fi
+  if [[ -n "${LB_SUBMITTER_KEY:-}" ]]; then
+    LB_CA_SECRETS+=("kore-relayer-submitter-key=${LB_SUBMITTER_KEY}")
+    LIFE_BRIDGE_ENV+=("KORE_RELAYER_SUBMITTER_KEY=secretref:kore-relayer-submitter-key")
+  fi
+  if [[ -n "${LB_ORACLE_SIGNERS:-}" ]]; then
+    LB_CA_SECRETS+=("life-bridge-oracle-signers=${LB_ORACLE_SIGNERS}")
+    LIFE_BRIDGE_ENV+=("LIFE_BRIDGE_ORACLE_SIGNERS=secretref:life-bridge-oracle-signers")
+  fi
+  if [[ -n "${LB_LICK_KEY:-}" ]]; then
+    LB_CA_SECRETS+=("lick-hmac-key=${LB_LICK_KEY}")
+    LIFE_BRIDGE_ENV+=("KORE_LICK_HMAC_KEY=secretref:lick-hmac-key")
+  fi
+  if [[ -n "${LB_VALE_API_KEY:-}" ]]; then
+    LB_CA_SECRETS+=("vale-api-key=${LB_VALE_API_KEY}")
+    LIFE_BRIDGE_ENV+=("VALE_API_KEY=secretref:vale-api-key")
+  fi
+  if [[ -n "${LB_VALE_API_SECRET:-}" ]]; then
+    LB_CA_SECRETS+=("vale-api-secret=${LB_VALE_API_SECRET}")
+    LIFE_BRIDGE_ENV+=("VALE_API_SECRET=secretref:vale-api-secret")
+  fi
+}
+
 _apply_containerapp_secrets() {
+  _resolve_life_bridge_env
   az containerapp secret set \
     -g "${RESOURCE_GROUP}" \
     -n "${CONTAINER_APP_NAME}" \
     --secrets \
-      "admin-password=${CA_ADMIN_PASSWORD}" \
-      "jwt-secret=${CA_JWT_SECRET}" \
-      "signing-key=${CA_SIGNING_KEY}" \
+      "${LB_CA_SECRETS[@]}" \
     >/dev/null
-  echo "Container App secrets synced"
+  echo "Container App secrets synced (boot + Life Bridge corridor)"
 }
 
 COMMON_ENV=(
@@ -86,6 +121,8 @@ COMMON_ENV=(
 )
 
 _resolve_boot_secrets
+_resolve_life_bridge_env
+MERGED_ENV=("${COMMON_ENV[@]}" "${LIFE_BRIDGE_ENV[@]}")
 
 if az containerapp show -g "${RESOURCE_GROUP}" -n "${CONTAINER_APP_NAME}" >/dev/null 2>&1; then
   echo "Updating Container App ${CONTAINER_APP_NAME} -> ${IMAGE_REF}"
@@ -94,7 +131,7 @@ if az containerapp show -g "${RESOURCE_GROUP}" -n "${CONTAINER_APP_NAME}" >/dev/
     -g "${RESOURCE_GROUP}" \
     -n "${CONTAINER_APP_NAME}" \
     --image "${IMAGE_REF}" \
-    --set-env-vars "${COMMON_ENV[@]}"
+    --set-env-vars "${MERGED_ENV[@]}"
 else
   echo "Creating Container App ${CONTAINER_APP_NAME} -> ${IMAGE_REF}"
   az containerapp create \
@@ -112,10 +149,8 @@ else
     --memory 2.0Gi \
     --system-assigned \
     --secrets \
-      "admin-password=${CA_ADMIN_PASSWORD}" \
-      "jwt-secret=${CA_JWT_SECRET}" \
-      "signing-key=${CA_SIGNING_KEY}" \
-    --env-vars "${COMMON_ENV[@]}"
+      "${LB_CA_SECRETS[@]}" \
+    --env-vars "${MERGED_ENV[@]}"
   PRINCIPAL_ID="$(az containerapp show -g "${RESOURCE_GROUP}" -n "${CONTAINER_APP_NAME}" \
     --query identity.principalId -o tsv)"
   if [ -n "${PRINCIPAL_ID}" ]; then

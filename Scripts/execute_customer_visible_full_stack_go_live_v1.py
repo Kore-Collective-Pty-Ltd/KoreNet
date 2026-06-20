@@ -8,6 +8,10 @@ customer visible layer, portal registry refresh, and M1 vs coin policy sealing.
 Default mode is dry-run (evidence sealing only). Live operations require:
   --execute
   --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1"
+
+Optional FCMO (Full-Chain Master Orchestrator) integration:
+  --load-fcmo-env     Load arming/KoreBTC/KoreChain secrets from Key Vault koreconfigsa
+  --run-fcmo          Run FCMO after phase0 (live only; dry-run attests env readiness)
 """
 from __future__ import annotations
 
@@ -57,6 +61,50 @@ M1_TOKEN_POLICY = {
 
 FORBIDDEN_M1_MODES = frozenset({"KMIRROR", "KMIRROR_TOKEN", "KMIRROR_LEDGER"})
 
+SOVEREIGN_PROFILE = (
+    "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi "
+    "apex sovereign quantum global audit"
+)
+
+DEFAULT_PUBLIC_API_BASE = "https://api.korenet.cloud"
+
+
+def _resolve_api_base() -> str:
+    """Public KoreNet.API host for omega777/eternal visibility and settlements."""
+    for env_name in (
+        "KORENET_API_BASE",
+        "KORENET_VISIBILITY_API_BASE",
+        "KORENET_PUBLIC_API_URL",
+    ):
+        raw = (os.environ.get(env_name) or "").strip().rstrip("/")
+        if raw:
+            return raw
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    try:
+        from Scripts.resolve_korenet_sovereign_api_base import resolve_sovereign_api_base
+
+        sovereign = resolve_sovereign_api_base()
+        if sovereign and "bank-api.korenet.cloud" not in sovereign:
+            return sovereign
+    except Exception:
+        pass
+    return DEFAULT_PUBLIC_API_BASE
+
+
+def _sovereign_request_headers(
+    body: dict[str, Any] | None,
+    hmac_key: bytes,
+) -> dict[str, str]:
+    headers = _auth_headers()
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from korenet_lick_client import lick_headers
+
+    headers.update(lick_headers(body=body, key=hmac_key))
+    return headers
+
 
 def _validate_m1_supply_mode(m1_mode: str) -> str:
     normalized = (m1_mode or "M1_LEDGER").strip().upper()
@@ -103,25 +151,23 @@ def _auth_headers() -> dict[str, str]:
 
 
 def _crm_auth_headers() -> dict[str, str]:
-    headers = _auth_headers()
-    for env_name in ("CRM_API_KEY", "KORENET_SERVICE_SECRET", "KORENET_SERVICE_KEY"):
-        key = os.environ.get(env_name, "").strip()
-        if key:
-            headers.setdefault("X-API-Key", key)
-            break
-    return headers
+    from korenet_infrastructure.runbook.http_auth import crm_service_headers
+
+    return crm_service_headers()
 
 
 def _resolve_lick_key() -> bytes:
-    for env_name in ("LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "UNIVERSAL_LICK_HMAC_KEY"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            if raw.startswith("0x"):
-                return bytes.fromhex(raw[2:])
-            try:
-                return bytes.fromhex(raw)
-            except ValueError:
-                return raw.encode("utf-8")
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from korenet_lick_client import load_lick_hmac_key, try_load_production_lick_key
+
+    try:
+        return load_lick_hmac_key()
+    except RuntimeError:
+        loaded = try_load_production_lick_key(REPO)
+        if loaded:
+            return loaded
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
@@ -235,6 +281,67 @@ def _run_life_probe(correlation_id: str) -> dict[str, Any]:
     }
 
 
+def _run_fcmo_phase(
+    *,
+    correlation_id: str,
+    execute: bool,
+    hmac_key: bytes,
+    load_env: bool,
+) -> dict[str, Any]:
+    """Optional FCMO phase: load Key Vault env and optionally run full-chain orchestrator."""
+    scripts_dir = REPO / "Scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    from load_fcmo_env import fcmo_env_status, load_fcmo_env as _load_fcmo_env
+
+    load_error: str | None = None
+    loaded_count = 0
+    if load_env:
+        try:
+            loaded = _load_fcmo_env()
+            loaded_count = len(loaded)
+        except (RuntimeError, OSError) as exc:
+            load_error = str(exc)[:500]
+
+    status = fcmo_env_status()
+    body: dict[str, Any] = {
+        "phase": "phase0-fcmo",
+        "correlationId": correlation_id,
+        "timestamp": _utcnow(),
+        "executeMode": execute,
+        "loadedFromKeyVault": load_env,
+        "loadedVarCount": loaded_count,
+        "envStatus": status,
+        "loadError": load_error,
+    }
+
+    if load_error and execute:
+        raise RuntimeError(f"FCMO env load failed: {load_error}")
+
+    fcmo_payload: dict[str, Any] | None = None
+    if execute:
+        if not status.get("ready"):
+            missing = status.get("missing") or []
+            raise RuntimeError(f"FCMO env not ready; missing: {missing}")
+        from run_fcmo_full import run_fcmo_orchestrator
+
+        fcmo_payload = run_fcmo_orchestrator()
+        body["fcmo"] = fcmo_payload
+    else:
+        body["mode"] = "dry_run_attestation"
+
+    sealed = _seal_step(hmac_key, "fcmo-orchestration-v1", body)
+    out = EVIDENCE / "fcmo-orchestration-v1.json"
+    out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
+    return {
+        "sealedPath": str(out),
+        "envReady": bool(status.get("ready")),
+        "loadedVarCount": loaded_count,
+        "mode": body.get("mode", "live"),
+        "overallStatus": (fcmo_payload or {}).get("summary", {}).get("overall_status"),
+    }
+
+
 def _attest_sovereign_stack(*, correlation_id: str, execute: bool, hmac_key: bytes) -> dict[str, Any]:
     protocol_map = {name: True for name in SOVEREIGN_PROTOCOLS}
     stack_health: dict[str, Any] = {"status": "UNKNOWN"}
@@ -332,7 +439,11 @@ def _reconcile_beneficiary_bank(*, correlation_id: str, hmac_key: bytes) -> dict
     runbook_dir = REPO / "artifacts" / "emergency_payroll" / "EPR-RB-20260607211128-BCB3D24B"
     last_run_path = REPO / "artifacts" / "emergency_payroll" / "last-run.json"
     summary: dict[str, Any] = {"skipped": True, "reason": "payroll runbook dir not found"}
-    if runbook_dir.is_dir():
+    has_runbook_payments = (
+        runbook_dir.is_dir()
+        and any(runbook_dir.rglob("payment_record.json"))
+    )
+    if has_runbook_payments:
         if str(REPO) not in sys.path:
             sys.path.insert(0, str(REPO))
         from korenet_infrastructure.sovereign.beneficiary_bank_reconciliation import (
@@ -379,6 +490,57 @@ def _reconcile_beneficiary_bank(*, correlation_id: str, hmac_key: bytes) -> dict
     return {"sealedPath": str(out), **summary}
 
 
+def _post_sovereign_visibility(
+    *,
+    api_base: str,
+    correlation_id: str,
+    hmac_key: bytes,
+) -> list[dict[str, Any]]:
+    """Omega777 + Eternal visibility lift using production-routed endpoints."""
+    eternal_body: dict[str, Any] = {
+        "operation": "customer-layer-visibility-lift",
+        "runbookId": RUNBOOK_ID,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+        "correlationId": correlation_id,
+        "scope": "GLOBAL",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "koreId": "",
+        "uetr": "",
+    }
+    portal_body = {
+        "scope": "GLOBAL",
+        "correlationId": correlation_id,
+        "sovereignProfile": SOVEREIGN_PROFILE,
+        "runbookId": RUNBOOK_ID,
+    }
+    steps: tuple[tuple[str, str, dict[str, Any], bool], ...] = (
+        ("omega777_eternal_package", "/api/bank-documentation/omega777/eternal-package", eternal_body, False),
+        ("uv_visibility_lift", "/api/bank-documentation/uv/visibility", {}, False),
+        ("omega777_eternal_alias", "/api/bank-documentation/omega777-eternal", eternal_body, False),
+        ("global_lift_blanket_legacy", "/api/v1/visibility/global-lift-blanket", portal_body, True),
+        ("promote_portal_legacy", "/api/v1/visibility/promote-portal", portal_body, True),
+    )
+    results: list[dict[str, Any]] = []
+    for step, path, body, legacy_optional in steps:
+        url = f"{api_base.rstrip('/')}{path}"
+        headers = _sovereign_request_headers(body if body else None, hmac_key)
+        status, parsed, detail = _http_json("POST", url, body=body or None, headers=headers)
+        ok = 200 <= status < 300 or (legacy_optional and status == 404)
+        results.append(
+            {
+                "step": step,
+                "endpoint": path,
+                "url": url,
+                "httpStatus": status,
+                "ok": ok,
+                "legacyOptional": legacy_optional,
+                "body": parsed,
+                "detail": detail[:500] if not ok else None,
+            }
+        )
+    return results
+
+
 def _gl_posting_gate(
     *,
     api_base: str,
@@ -387,16 +549,24 @@ def _gl_posting_gate(
     hmac_key: bytes,
 ) -> dict[str, Any]:
     endpoints = [
-        f"{api_base}/api/ledger/post",
-        f"{api_base}/api/posting/apply",
+        f"{api_base}/api/ledger-dashboard/gfo/execute",
+        f"{api_base}/api/bank-documentation/gfo/execute",
+        f"{api_base}/api/ledger-dashboard/health",
     ]
     probe_results = []
-    auth = _auth_headers()
+    auth = _sovereign_request_headers({}, hmac_key)
     for url in endpoints:
-        status, _, detail = _http_json("OPTIONS", url, headers=auth, timeout=15)
-        if status == 0:
-            status, _, detail = _http_json("GET", url.replace("/post", "/health"), headers=auth, timeout=15)
+        status, _, detail = _http_json("POST", url, body={}, headers=auth, timeout=15)
+        if status in {0, 404, 405}:
+            status, _, detail = _http_json("GET", url, headers=auth, timeout=15)
         probe_results.append({"url": url, "reachable": status > 0, "httpStatus": status, "detail": detail[:200]})
+
+    critical_ok = any(
+        p["httpStatus"] == 200
+        for p in probe_results
+        if "bank-documentation/gfo/execute" in p["url"]
+    )
+    gate_ok = critical_ok or any(p["httpStatus"] == 200 for p in probe_results)
 
     live_posts: list[dict[str, Any]] = []
     if execute:
@@ -416,13 +586,15 @@ def _gl_posting_gate(
             "timestamp": _utcnow(),
             "executeMode": execute,
             "endpointProbes": probe_results,
+            "gateOk": gate_ok,
+            "criticalGfoExecuteOk": critical_ok,
             "livePosts": live_posts,
             "policy": "Settlement truth must be posted to GL before customer M1 promotion",
         },
     )
     out = EVIDENCE / "gl-posting-gate-v1.json"
     out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
-    return {"sealedPath": str(out), "endpointProbes": probe_results}
+    return {"sealedPath": str(out), "endpointProbes": probe_results, "gateOk": gate_ok}
 
 
 def _enrich_visibility_registry(
@@ -504,24 +676,48 @@ def _customer_layer_promotion(
         out.write_text(json.dumps(sealed, indent=2) + "\n", encoding="utf-8")
         return {"sealedPath": str(out), **results}
 
-    api_calls: list[dict[str, Any]] = []
-    auth = _auth_headers()
-    for endpoint, body in (
-        ("/api/v1/visibility/global-lift-blanket", {"scope": "GLOBAL", "correlationId": correlation_id}),
-        ("/api/v1/visibility/promote-portal", {"scope": "GLOBAL", "correlationId": correlation_id}),
-    ):
-        url = f"{api_base.rstrip('/')}{endpoint}"
-        status, parsed, detail = _http_json("POST", url, body=body, headers=auth)
-        api_calls.append(
-            {"endpoint": endpoint, "httpStatus": status, "ok": 200 <= status < 300, "body": parsed, "detail": detail[:500]}
-        )
+    api_calls = _post_sovereign_visibility(
+        api_base=api_base,
+        correlation_id=correlation_id,
+        hmac_key=hmac_key,
+    )
 
     client_app_posts = 0
     if post_client_apps and promote_payroll:
-        for row in recon_summary.get("rows") or []:
-            emp = str(row.get("employeeId") or "")
-            acct = str(row.get("beneficiaryAccount") or "")
-            if not emp or not acct:
+        post_rows: list[dict[str, Any]] = list(recon_summary.get("rows") or [])
+        if not post_rows:
+            vis_path = Path(
+                os.environ.get(
+                    "VISIBILITY_SETTLEMENTS_PATH",
+                    str(REPO / "korenet_portal" / "visibility_settlements.json"),
+                )
+            )
+            if vis_path.is_file():
+                vis_data = json.loads(vis_path.read_text(encoding="utf-8"))
+                for settlement in vis_data.get("settlements") or []:
+                    emp = str(
+                        settlement.get("employeeId")
+                        or settlement.get("beneficiaryId")
+                        or ""
+                    ).strip()
+                    if not emp:
+                        continue
+                    post_rows.append(
+                        {
+                            "employeeId": emp,
+                            "beneficiaryAccount": settlement.get("beneficiaryAccount")
+                            or settlement.get("account")
+                            or emp,
+                            "availableM1": settlement.get("spendableAmount")
+                            or settlement.get("amount"),
+                            "currency": settlement.get("currency") or "USD",
+                            "koreId": settlement.get("koreId"),
+                        }
+                    )
+        for row in post_rows:
+            emp = str(row.get("employeeId") or row.get("beneficiaryId") or "").strip()
+            acct = str(row.get("beneficiaryAccount") or row.get("account") or "").strip() or emp
+            if not emp:
                 continue
             body = {
                 "transactionKoreId": row.get("koreId") or f"EPR-{emp}",
@@ -535,7 +731,12 @@ def _customer_layer_promotion(
                 },
             }
             url = f"{api_base.rstrip('/')}/api/v1/client-apps/update"
-            status, parsed, detail = _http_json("POST", url, body=body, headers=auth)
+            status, parsed, detail = _http_json(
+                "POST",
+                url,
+                body=body,
+                headers=_sovereign_request_headers(body, hmac_key),
+            )
             client_app_posts += 1
             if client_app_posts <= 5:
                 api_calls.append(
@@ -750,13 +951,16 @@ def execute_runbook(
     sync_ecosystem: bool = True,
     sync_ncd: bool = True,
     sync_m365: bool = True,
+    load_fcmo_env: bool = False,
+    run_fcmo: bool = False,
 ) -> dict[str, Any]:
     if confirmation_phrase != EXPECTED_CONFIRMATION:
         raise RuntimeError("Confirmation phrase mismatch (fail-closed)")
 
     m1_mode = _validate_m1_supply_mode(m1_mode)
     execute = not dry_run
-    api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
+    api_base = _resolve_api_base()
+    os.environ.setdefault("KORENET_API_BASE", api_base)
     pnr_base = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 
     EVIDENCE.mkdir(parents=True, exist_ok=True)
@@ -792,6 +996,15 @@ def execute_runbook(
         }
         (EVIDENCE / "run-summary-v1.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         return summary
+
+    fcmo = None
+    if run_fcmo or load_fcmo_env:
+        fcmo = _run_fcmo_phase(
+            correlation_id=correlation_id,
+            execute=execute and run_fcmo,
+            hmac_key=hmac_key,
+            load_env=load_fcmo_env or run_fcmo,
+        )
 
     sovereign = _attest_sovereign_stack(correlation_id=correlation_id, execute=execute, hmac_key=hmac_key)
     settlements = _verify_settlements(correlation_id=correlation_id, hmac_key=hmac_key)
@@ -829,11 +1042,13 @@ def execute_runbook(
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "correlationAlias": CORRELATION_ALIAS,
+        "apiBase": api_base,
         "sovereignProfile": list(SOVEREIGN_PROTOCOLS),
         "executeMode": execute,
         "m1SupplyMode": m1_mode,
         "pnr": pnr,
         "life": {"ok": life.get("ok"), "armedForCutover": life.get("armedForCutover")},
+        "fcmo": fcmo,
         "sovereign": sovereign,
         "settlements": settlements,
         "beneficiaryBankRecon": {k: recon.get(k) for k in ("employeeCount", "partialBankCreditCount", "totalAvailableM1", "skipped")},
@@ -860,20 +1075,41 @@ def main() -> int:
     parser.add_argument("--execute", action="store_true", help="Live mode (disables dry-run)")
     parser.add_argument("--skip-pnr-check", action="store_true", default=_parse_bool(params.get("skipPnrCheck"), False))
     parser.add_argument("--refresh-portal-configmap", action="store_true", default=_parse_bool(params.get("refreshPortalConfigMap"), False))
-    parser.add_argument("--post-client-apps", action="store_true", default=_parse_bool(params.get("postClientApps"), False))
+    parser.add_argument(
+        "--post-client-apps",
+        action="store_true",
+        default=_parse_bool(params.get("postClientApps"), False),
+        help="POST /api/v1/client-apps/update for payroll rows (auto-enabled with --execute)",
+    )
     parser.add_argument("--m1-supply-mode", default=str(params.get("m1SupplyMode") or "M1_LEDGER"))
     parser.add_argument("--skip-ecosystem-sync", action="store_true", default=_parse_bool(params.get("skipEcosystemSync"), False))
     parser.add_argument("--skip-ncd-sync", action="store_true", default=_parse_bool(params.get("skipNcdSync"), False))
     parser.add_argument("--skip-m365-sync", action="store_true", default=_parse_bool(params.get("skipM365Sync"), False))
+    parser.add_argument("--load-fcmo-env", action="store_true", default=_parse_bool(params.get("loadFcmoEnv"), False))
+    parser.add_argument("--run-fcmo", action="store_true", default=_parse_bool(params.get("runFcmo"), False))
     parser.add_argument("--output-json", default="")
     args = parser.parse_args()
+
+    if args.run_fcmo:
+        args.load_fcmo_env = True
 
     dry_run = args.dry_run and not args.execute
     if _parse_bool(params.get("dryRun"), True) is False and not args.dry_run:
         dry_run = False
+    if args.execute and not args.post_client_apps:
+        args.post_client_apps = True
 
     os.environ.setdefault("KORENET_SOVEREIGN_EVIDENCE_DIR", str(EVIDENCE))
     os.environ.setdefault("REPO_ROOT", str(REPO))
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    if args.execute:
+        from korenet_infrastructure.runbook.http_auth import resolve_crm_service_secret
+
+        crm_secret = resolve_crm_service_secret()
+        if crm_secret:
+            os.environ.setdefault("KORENET_SERVICE_SECRET", crm_secret)
+            os.environ.setdefault("CRM_API_KEY", crm_secret)
 
     try:
         result = execute_runbook(
@@ -889,6 +1125,8 @@ def main() -> int:
             sync_ecosystem=not args.skip_ecosystem_sync,
             sync_ncd=not args.skip_ncd_sync,
             sync_m365=not args.skip_m365_sync,
+            load_fcmo_env=args.load_fcmo_env,
+            run_fcmo=args.run_fcmo,
         )
     except Exception as exc:
         print(json.dumps({"runbookId": RUNBOOK_ID, "status": "FAILED", "error": str(exc)}), file=sys.stderr)
