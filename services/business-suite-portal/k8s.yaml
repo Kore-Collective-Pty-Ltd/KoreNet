@@ -31,7 +31,8 @@ spec:
       labels:
         app: business-suite-portal
         version: "7.7.7"
-        azure.workload.identity/use: "true"
+      # Do NOT set azure.workload.identity/use — the WI webhook injects
+      # AZURE_CLIENT_ID from the unsubstituted SA annotation and breaks M365 OAuth.
     spec:
       serviceAccountName: business-suite-portal-sa
       securityContext:
@@ -51,6 +52,26 @@ spec:
         env:
         - name: KORENET_API_BASE
           value: "http://korenet-api:8000"
+        - name: HOME
+          value: "/home/appuser"
+        - name: AUTH_BYPASS_PATHS
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud"
+        - name: AUTH_ALLOWED_M365_DOMAINS
+          value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+        - name: AUTH_ALLOW_ALL_M365_USERS
+          value: "false"
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -93,8 +114,12 @@ spec:
         volumeMounts:
         - name: tmp-volume
           mountPath: /tmp
+        - name: home-volume
+          mountPath: /home/appuser
       volumes:
       - name: tmp-volume
+        emptyDir: {}
+      - name: home-volume
         emptyDir: {}
 ---
 apiVersion: v1
@@ -123,8 +148,12 @@ metadata:
     app: business-suite-portal
   annotations:
     kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    korenet.io/tls-source: godaddy-wildcard-fullchain
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
@@ -132,10 +161,11 @@ metadata:
       add_header X-Content-Type-Options "nosniff" always;
       add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - suite.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
   - host: suite.korenet.cloud
     http:

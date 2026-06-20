@@ -64,6 +64,29 @@ def health():
     return jsonify({"status": "healthy", "service": "admin-portal"})
 
 
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra federation health (Admin mesh)."""
+    import sys
+
+    from flask import request as _req
+
+    _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
+    if _shared not in sys.path:
+        sys.path.insert(0, _shared)
+    from portal_integration_mesh import build_integration_status  # noqa: E402
+
+    no_recurse = _req.args.get("no_recurse") == "1"
+    return jsonify(
+        build_integration_status(
+            "admin",
+            service_name="Admin Portal · admin.korenet.cloud",
+            public_url=os.environ.get("ADMIN_PORTAL_PUBLIC_URL", "https://admin.korenet.cloud"),
+            no_recurse=no_recurse,
+        )
+    )
+
+
 @app.route("/config.json")
 def runtime_config():
     return send_from_directory(STATIC_ROOT, "config.json")
