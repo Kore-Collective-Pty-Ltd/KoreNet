@@ -39,7 +39,7 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:full-20260607"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor:customer-visible-go-live-20260615"
           imagePullPolicy: Always
 
           ports:
@@ -56,13 +56,35 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: JWT_BEARER
+                  key: SENTINEL_BEARER
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+              value: "/tmp/evidence/customer-visible-go-live"
+            - name: LIFE_ALLOW_AMBER
+              value: "1"
+            - name: PYTHONPATH
+              value: "/app"
+            - name: PAYROLL_PARALLEL_TIER
+              value: "PARALLEL_250"
+            - name: PAYROLL_PARALLEL_CONCURRENCY
+              value: "250"
+            - name: PAYROLL_EXPECTED_EMPLOYEE_COUNT
+              value: "250"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -97,10 +119,33 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: evidence
+              mountPath: /app/evidence
+            - name: python-stub
+              mountPath: /app/korenet_infrastructure/sovereign/__init__.py
+              subPath: sovereign__init__.py
+            - name: python-stub
+              mountPath: /app/korenet_infrastructure/sovereign/standard_bank_kip_onboarding.py
+              subPath: standard_bank_kip_onboarding.py
+            - name: python-stub
+              mountPath: /app/korenet_infrastructure/sovereign/sovereign_stack_override.py
+              subPath: sovereign_stack_override.py
+            - name: python-stub
+              mountPath: /app/korenet_infrastructure/runbook/__init__.py
+              subPath: runbook__init__.py
+            - name: python-stub
+              mountPath: /app/korenet_infrastructure/runbook/http_auth.py
+              subPath: http_auth.py
 
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: evidence
+          emptyDir: {}
+        - name: python-stub
+          configMap:
+            name: runbook-executor-python-stub
+            defaultMode: 0444
 
       topologySpreadConstraints:
         - maxSkew: 1

@@ -1,14 +1,16 @@
 name: Production AKS Deployment with Monitoring & Security
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'Infrastructure/helm/**'
-      - 'Infrastructure/k8s/gt-codes-level0.yaml'
-      - '.github/workflows/deploy-aks-production.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'src/**'
+#      - 'Infrastructure/helm/**'
+#      - 'Infrastructure/k8s/gt-codes-level0.yaml'
+#      - '.github/workflows/deploy-aks-production.yml'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -55,7 +57,7 @@ env:
 jobs:
   pre-deployment-security:
     name: Security & Compliance Checks
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       security-passed: ${{ steps.security-check.outputs.passed }}
       compliance-score: ${{ steps.compliance-check.outputs.score }}
@@ -110,7 +112,7 @@ jobs:
 
   build-and-push:
     name: Build & Push Container Images
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: pre-deployment-security
     if: needs['pre-deployment-security'].outputs.security-passed == 'true'
     strategy:
@@ -197,7 +199,7 @@ jobs:
 
   deploy-infrastructure:
     name: Deploy Infrastructure & Prerequisites
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [pre-deployment-security, build-and-push]
     environment: production
     steps:
@@ -298,7 +300,7 @@ jobs:
           spec:
             acme:
               server: https://acme-v02.api.letsencrypt.org/directory
-              email: admin@korecollective.com
+              email: admin@korenet.cloud
               privateKeySecretRef:
                 name: akv-issuer-account-key
               solvers:
@@ -322,7 +324,7 @@ jobs:
 
   deploy-application:
     name: Deploy KoreNet Application
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-infrastructure]
     environment: production
     steps:
@@ -441,7 +443,7 @@ jobs:
 
   deploy-gt-codes:
     name: Issue Level 0 GT Codes (Global/Financial/Telco Networks)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-application]
     environment: production
     steps:
@@ -503,7 +505,7 @@ jobs:
           echo "=== GT Code ServiceAccounts in production ==="
           kubectl get serviceaccounts -n gt-codes -l korenet.cloud/gt-level=level-0 \
             -l korenet.cloud/deploy-to-production=true \
-            -o custom-columns="NAME:.metadata.name,GT-CODES:.metadata.annotations['korenet.cloud/gt-codes'],NETWORKS:.metadata.annotations['korenet.cloud/network-access']"
+            -o custom-columns="NAME:.metadata.name,GT-CODES:.metadata.annotations['korenet.cloud/gt-codes'],NETWORKS:.metadata.annotations['korenet.io/network-access']"
 
           echo ""
           echo "=== GT Code ClusterRoleBindings ==="
@@ -521,7 +523,7 @@ jobs:
 
   post-deployment-tests:
     name: Post-Deployment Testing
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-application, deploy-gt-codes]
     steps:
       - name: Checkout
@@ -630,7 +632,7 @@ jobs:
 
   monitoring-setup:
     name: Configure Monitoring & Alerting
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [deploy-application]
     if: github.event.inputs.enable_monitoring == 'true' || github.event.inputs.enable_monitoring == ''
     steps:
@@ -741,7 +743,7 @@ jobs:
 
   deployment-summary:
     name: Deployment Summary
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [pre-deployment-security, deploy-application, post-deployment-tests, monitoring-setup]
     if: always()
     steps:

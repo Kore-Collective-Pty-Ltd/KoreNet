@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Filters;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
@@ -284,8 +285,9 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+        [SkipProductionOperationalGuard]
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        public IActionResult Health() => LiveHealthResponses.Health(this, "PaymentDocumentation");
     }
 }

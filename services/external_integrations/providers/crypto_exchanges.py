@@ -237,6 +237,39 @@ class CryptoExchangeManager:
             "status": "processing",
         }
 
+    @staticmethod
+    def _unsupported_exchange_rates(
+        exchange_id: str, pairs: List[str]
+    ) -> Dict[str, Any]:
+        """Fail-closed rates for an exchange with no live ticker integration.
+
+        Never emits fake zero prices; marks each pair unavailable so a 0 can never
+        be mistaken for a real rate. Callers should use the canonical KoreOracle
+        price feed for unsupported venues.
+        """
+        ts = datetime.now(timezone.utc).isoformat()
+        return {
+            pair: {
+                "available": False,
+                "error": "unsupported_exchange",
+                "exchange": exchange_id,
+                "detail": (
+                    f"No live ticker integration for '{exchange_id}'. "
+                    "Use the KoreOracle price feed."
+                ),
+                "timestamp": ts,
+            }
+            for pair in pairs
+        }
+
+    @staticmethod
+    def _has_live_rate(rates: Dict[str, Any]) -> bool:
+        """True only if at least one pair carries a real (non-placeholder) rate."""
+        return any(
+            isinstance(r, dict) and "last" in r and r.get("available", True)
+            for r in rates.values()
+        )
+
     async def get_exchange_rates(
         self, exchange_id: str, pairs: List[str]
     ) -> Dict[str, Any]:
@@ -282,11 +315,17 @@ class CryptoExchangeManager:
                                 rates[pair] = {
                                     "bid": float(data.get("bidPrice", 0)),
                                     "ask": float(data.get("askPrice", 0)),
-                                    "last": (float(data.get("bidPrice", 0)) + float(data.get("askPrice", 0))) / 2,
+                                    "last": (
+                                        float(data.get("bidPrice", 0))
+                                        + float(data.get("askPrice", 0))
+                                    )
+                                    / 2,
                                     "timestamp": datetime.now(timezone.utc).isoformat(),
                                 }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Binance rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Binance rate for {pair}: {e}"
+                        )
 
             elif exchange_id == "okx":
                 for pair in pairs:
@@ -325,7 +364,9 @@ class CryptoExchangeManager:
                                     "timestamp": datetime.now(timezone.utc).isoformat(),
                                 }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Coinbase rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Coinbase rate for {pair}: {e}"
+                        )
 
             elif exchange_id == "kraken":
                 for pair in pairs:
@@ -343,24 +384,23 @@ class CryptoExchangeManager:
                                         "bid": float(ticker_data.get("b", [0])[0]),
                                         "ask": float(ticker_data.get("a", [0])[0]),
                                         "last": float(ticker_data.get("c", [0])[0]),
-                                        "volume": float(ticker_data.get("v", [0, 0])[1]),
-                                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                                        "volume": float(
+                                            ticker_data.get("v", [0, 0])[1]
+                                        ),
+                                        "timestamp": datetime.now(
+                                            timezone.utc
+                                        ).isoformat(),
                                     }
                     except Exception as e:
-                        self.logger.warning(f"Failed to get Kraken rate for {pair}: {e}")
+                        self.logger.warning(
+                            f"Failed to get Kraken rate for {pair}: {e}"
+                        )
 
             else:
-                for pair in pairs:
-                    rates[pair] = {
-                        "bid": 0,
-                        "ask": 0,
-                        "last": 0,
-                        "error": f"Exchange {exchange_id} rate fetching not implemented",
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    }
+                rates.update(self._unsupported_exchange_rates(exchange_id, pairs))
 
             return {
-                "success": True,
+                "success": self._has_live_rate(rates),
                 "exchange": exchange_id,
                 "rates": rates,
                 "timestamp": datetime.now(timezone.utc).isoformat(),

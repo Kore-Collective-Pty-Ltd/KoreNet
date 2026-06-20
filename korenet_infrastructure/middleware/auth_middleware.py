@@ -63,13 +63,82 @@ PUBLIC_PREFIXES = (
     "/api/v1/open-banking",
     "/api/VaultPairing",
     "/api/v1/sovereign/stack",
+    "/api/v1/sovereign/ecosystem",
+    "/api/v1/vault-ecosystem",
+    "/api/v1/sa-topology",
+    "/api/v1/certification",
+    "/api/payments/v1",
+    "/api/bank-documentation",
+    "/api/bankconnector",
     "/api/v1/admin/treasury",
+    "/api/treasury/journal",
+    "/api/v1/treasury",
+    "/api/v1/bofa",
     "/api/BankRegistration",
 )
 
 
 # Maximum clock skew for LICK timestamp validation (5 minutes)
 _LICK_MAX_SKEW_SECONDS = 300
+
+_OPS_PERMISSIONS = [
+    "payment:create",
+    "payment:read",
+    "settlement:execute",
+    "settlement:read",
+    "onboard:create",
+    "onboard:read",
+    "topology:manage",
+    "swift:read",
+    "swift:rma:write",
+    "swift:rma:read",
+    "monitor:read",
+    "alert:acknowledge",
+    "alert:resolve",
+    "audit:read",
+    "audit:export",
+    "user:manage",
+    "sentinel.admin",
+]
+
+
+def _resolve_sentinel_bearer() -> str:
+    """Resolve SENTINEL_BEARER from env (matches PnrSentinelAuthAttribute)."""
+    for env_name in ("SENTINEL_BEARER", "SENTINEL-BEARER"):
+        value = (os.environ.get(env_name) or "").strip()
+        if not value:
+            continue
+        if value.startswith("${") or value.startswith("#{"):
+            continue
+        if value.lower() == "placeholder":
+            continue
+        return value
+    return ""
+
+
+def _sentinel_bearer_auth(bearer: str, api_key: str) -> Optional[Dict[str, Any]]:
+    expected = _resolve_sentinel_bearer()
+    if not expected:
+        return None
+    token = (bearer or "").strip()
+    if token and hmac.compare_digest(expected, token):
+        return {
+            "user_id": "pnr-ops",
+            "username": "pnr-ops",
+            "role": "admin",
+            "permissions": list(_OPS_PERMISSIONS),
+            "auth_method": "sentinel_bearer",
+        }
+    key = (api_key or "").strip()
+    if key and hmac.compare_digest(expected, key):
+        return {
+            "user_id": "pnr-ops",
+            "username": "pnr-ops",
+            "role": "admin",
+            "permissions": list(_OPS_PERMISSIONS),
+            "auth_method": "sentinel_bearer",
+        }
+    return None
 
 
 def _get_lick_key_bytes() -> bytes:
@@ -175,8 +244,17 @@ class AuthMiddleware:
         """
         from ..services.auth import AuthenticationError
 
-        # Check for API key first
         api_key = request.headers.get("X-API-Key", "")
+        bearer_token = credentials.credentials if credentials else ""
+        sentinel_auth = _sentinel_bearer_auth(bearer_token, api_key)
+        if sentinel_auth:
+            logger.info(
+                "SENTINEL_BEARER auth accepted: path=%s",
+                request.url.path,
+            )
+            return sentinel_auth
+
+        # Check for API key first
         if api_key:
             try:
                 user = self._auth.authenticate_api_key(api_key)

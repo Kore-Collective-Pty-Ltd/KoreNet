@@ -3,6 +3,7 @@ Tenant Data Residency - Round 15 Feature 2.
 Per-tenant data residency enforcement with region-specific storage.
 """
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone

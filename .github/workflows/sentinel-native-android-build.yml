@@ -1,16 +1,18 @@
 name: Sentinel Native Android Build
 
 on:
-  push:
-    branches: [ main, develop ]
-    paths:
-      - 'Sentinel/Mobile/**'
-      - '.github/workflows/sentinel-native-android-build.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'Sentinel/Mobile/**'
-      - '.github/workflows/sentinel-native-android-build.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [ main, develop ]
+#    paths:
+#      - 'Sentinel/Mobile/**'
+#      - '.github/workflows/sentinel-native-android-build.yml'
+#  pull_request:
+#    branches: [ main ]
+#    paths:
+#      - 'Sentinel/Mobile/**'
+#      - '.github/workflows/sentinel-native-android-build.yml'
   workflow_dispatch:
 
 env:
@@ -20,7 +22,7 @@ env:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
     - name: Checkout code

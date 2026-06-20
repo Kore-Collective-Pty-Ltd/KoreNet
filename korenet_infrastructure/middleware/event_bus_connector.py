@@ -6,7 +6,7 @@ koreconfigsa via env vars (set by fcmo_env.sh).
 
 Required env vars (from koreconfigsa):
   SERVICE_BUS_CONNECTION_STRING   — Azure Service Bus namespace connection string
-  SERVICE_BUS_NAMESPACE           — FQDN  e.g. korenet-sovereign-bus.servicebus.windows.net
+  SERVICE_BUS_NAMESPACE           — FQDN  e.g. korenet-servicebus.servicebus.windows.net
   TEAMS_WEBHOOK_<CHANNEL>        — one per Teams channel (see TeamsGraphIntegration)
 
 Topic → Teams channel routing:
@@ -120,6 +120,32 @@ TOPIC_CHANNEL_MAP: Dict[str, str] = {
     "payment-trace-events": "korenet-paymentmirror",
     "escalation-events": "bank-escalations",
     "bank-escalation-events": "bank-escalations",
+    # Institution mesh, vault tiers, sovereign meshes
+    "institution-bpm-events": "Institution BPM",
+    "royal-vault-events": "Kore Nation",
+    "corporate-vault-events": "Treasury Hub",
+    "sovereign-vault-events": "Kingdom Sovereign",
+    "royal.treasury.settled": "Kore Nation",
+    "sovereign.operation.executed": "Kingdom Sovereign",
+    "global-infinity-mesh-events": "Infinity Mesh",
+    "infinity-vortex-events": "Infinity Vortex",
+    "global-mesh-events": "GlobalMesh",
+    "quantum-satellite-mesh-events": "Quantum Satellite Mesh",
+    "grpc-events": "gRPC Transport",
+    "korenet-infrastructure-events": "Sovereign Dashboard",
+    "ull-events": "Sovereign Dashboard",
+    "omega777-mesh-events": "Infinity Mesh",
+    "quest-decision-log": "Quest Discovery",
+    "korenet-github-events": "github-events",
+    "korenet-graph-events": "graph-events",
+    "sentinel-events": "heartbeat-monitor",
+    "sovereign.block07.complete": "sovereign-genesis",
+    "korenet-block07-events": "sovereign-genesis",
+    "sovereign.genesis.complete": "sovereign-genesis",
+    "sovereign.goLive.armed": "sovereign-genesis",
+    "sovereign.goLive.sealed": "sovereign-genesis",
+    "institution.sarb.inbound": "Central Bank Operations",
+    "institution.sarb.outbound": "Central Bank Operations",
 }
 
 # Severity-level colour map for Adaptive Cards
@@ -134,13 +160,21 @@ _SEVERITY_COLOUR: Dict[str, str] = {
 
 def _resolve_conn_str() -> str:
     """Read Azure Service Bus connection string from env (koreconfigsa)."""
-    conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING", "")
-    if not conn:
-        logger.error(
-            "SERVICE_BUS_CONNECTION_STRING not set — "
-            "ensure fcmo_env.sh has been sourced and koreconfigsa secrets are loaded"
-        )
-    return conn
+    for key in (
+        "SERVICE_BUS_CONNECTION_STRING",
+        "AZURE_SERVICE_BUS_CONNECTION_STRING",
+        "SERVICEBUS_CONNECTION_STRING",
+    ):
+        conn = os.environ.get(key, "").strip()
+        if conn:
+            if key != "SERVICE_BUS_CONNECTION_STRING":
+                os.environ.setdefault("SERVICE_BUS_CONNECTION_STRING", conn)
+            return conn
+    logger.error(
+        "SERVICE_BUS_CONNECTION_STRING not set — "
+        "ensure fcmo_env.sh has been sourced and koreconfigsa secrets are loaded"
+    )
+    return ""
 
 
 class EventBusConnector:

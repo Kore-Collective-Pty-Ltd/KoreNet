@@ -91,3 +91,12 @@ def test_journal_log_records_entry():
     body = resp.json()
     assert body["logStatus"] == "LOGGED"
     assert body["mode"] == "api_2xx"
+
+
+def test_treasury_journal_entry_alias_posts():
+    client = _client()
+    resp = client.post("/api/treasury/journal/entry", json=PAYLOAD)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["status"] == "POSTED"
+    assert body["mode"] == "api_2xx"

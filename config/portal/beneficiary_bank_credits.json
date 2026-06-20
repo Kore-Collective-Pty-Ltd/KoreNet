@@ -1,6 +1,8 @@
 {
-  "source": "operator-reported-beneficiary-bank-ledger",
+  "version": "1.0.0",
   "generatedAt": "2026-06-14T00:00:00Z",
+  "source": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
+  "notes": "Operator-reported partial beneficiary bank credits keyed by employeeId. When empty, reconciliation assumes full bank credit equals KoreNet settled amount.",
   "credits": [
     {
       "employeeId": "EMP-669320",

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-0C386D4C",
+  "bankSide": "sender",
+  "uetr": "2d7835eb-b8dc-47ff-b2e8-6ab493e3eb30",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-951812",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL30REVO4716904118",
+  "beneficiaryAccountNumber": "NL30REVO4716904118",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "50043.00",
+  "currency": "EUR",
+  "beneficiaryName": "Frans M.J. van Rijn",
+  "transactionRef": "EFT-EMP-951812-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:48Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-0C386D4C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "65301ae252767e39a0814d2b5178dcbd291b047c478937724ec570926e91082b",
+    "lickVersion": "V6"
+  }
+}

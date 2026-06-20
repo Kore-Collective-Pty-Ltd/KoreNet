@@ -94,8 +94,8 @@ spec:
             }
 
             from azure.servicebus.management import ServiceBusAdministrationClient
-            bond_conn = os.environ["BOND_SERVICEBUS_CONNECTION_STRING"]
-            sb = ServiceBusAdministrationClient.from_connection_string(bond_conn)
+            sb_conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING") or os.environ.get("BOND_SERVICEBUS_CONNECTION_STRING")
+            sb = ServiceBusAdministrationClient.from_connection_string(sb_conn)
 
             t_created=0; t_skip=0; s_created=0; s_skip=0
             for t in TOPICS:
@@ -149,11 +149,18 @@ spec:
             python3 /tmp/provision.py
             echo "Wireup complete"
         env:
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: mcp-bus-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+              optional: true
         - name: BOND_SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: mcp-bus-secrets
               key: BOND_SERVICEBUS_CONNECTION_STRING
+              optional: true
         - name: EVENTHUB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
