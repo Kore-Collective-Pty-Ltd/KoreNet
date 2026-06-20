@@ -1,0 +1,488 @@
+{
+  "runId": "NEP-202606-F8A85C2F",
+  "correlationId": "nepack-statutory-d19c",
+  "period": "2026-06",
+  "generatedAtUtc": "2026-06-18T13:51:07Z",
+  "employeeCount": 3,
+  "okCount": 3,
+  "outputRoot": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F",
+  "packs": [
+    {
+      "beneficiaryId": "EMP-294392",
+      "fullName": "Tressia Ann Harman",
+      "amount": 30000.0,
+      "currency": "USD",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-294392_Tressia_Ann_Harman",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-294392_Tressia_Ann_Harman.zip",
+      "pdfFiles": [
+        "Employment_Contract_Tressia_Ann_Harman.pdf",
+        "Payslip_Tressia_Ann_Harman.pdf",
+        "EMP201_Declaration_Tressia_Ann_Harman.pdf",
+        "Proof_of_Submission_SARS_Tressia_Ann_Harman.pdf",
+        "Proof_of_Submission_Labour_Tressia_Ann_Harman.pdf",
+        "Finality_Certificate_Tressia_Ann_Harman.pdf",
+        "Proof_of_Credit_Line_Issued_Tressia_Ann_Harman.pdf",
+        "Credit_Line_Bank_Confirmation_Tressia_Ann_Harman.pdf",
+        "Pay_Pack_Tressia_Ann_Harman.pdf"
+      ],
+      "prn": "PRN-202606-7922A344",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-A1448DFB1F99",
+      "creditLineId": "CL-EMP-294392-F8A85C2F"
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "fullName": "Swinny Maudi Mogale",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-826071_Swinny_Maudi_Mogale",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-826071_Swinny_Maudi_Mogale.zip",
+      "pdfFiles": [
+        "Employment_Contract_Swinny_Maudi_Mogale.pdf",
+        "Payslip_Swinny_Maudi_Mogale.pdf",
+        "EMP201_Declaration_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Submission_SARS_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Submission_Labour_Swinny_Maudi_Mogale.pdf",
+        "Finality_Certificate_Swinny_Maudi_Mogale.pdf",
+        "Proof_of_Credit_Line_Issued_Swinny_Maudi_Mogale.pdf",
+        "Credit_Line_Bank_Confirmation_Swinny_Maudi_Mogale.pdf",
+        "Pay_Pack_Swinny_Maudi_Mogale.pdf"
+      ],
+      "prn": "PRN-202606-0E352FE8",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-09C9EB7A2CF8",
+      "creditLineId": "CL-EMP-826071-F8A85C2F"
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "fullName": "Brittny Anderson",
+      "amount": 30000.0,
+      "currency": "USD",
+      "ok": true,
+      "error": "",
+      "folder": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-929401_Brittny_Anderson",
+      "zipPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/EMP-929401_Brittny_Anderson.zip",
+      "pdfFiles": [
+        "Employment_Contract_Brittny_Anderson.pdf",
+        "Payslip_Brittny_Anderson.pdf",
+        "EMP201_Declaration_Brittny_Anderson.pdf",
+        "Proof_of_Submission_SARS_Brittny_Anderson.pdf",
+        "Proof_of_Submission_Labour_Brittny_Anderson.pdf",
+        "Finality_Certificate_Brittny_Anderson.pdf",
+        "Proof_of_Credit_Line_Issued_Brittny_Anderson.pdf",
+        "Credit_Line_Bank_Confirmation_Brittny_Anderson.pdf",
+        "Pay_Pack_Brittny_Anderson.pdf"
+      ],
+      "prn": "PRN-202606-AF14CED4",
+      "finalitySettled": true,
+      "certificateId": "FIN-CERT-919F4BFC3016",
+      "creditLineId": "CL-EMP-929401-F8A85C2F"
+    }
+  ],
+  "finalitySettlement": {
+    "ok": true,
+    "settledCount": 3,
+    "total": 3,
+    "runId": "NEP-202606-F8A85C2F",
+    "correlationId": "nepack-statutory-d19c",
+    "results": [
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-294392",
+          "fullName": "Tressia Ann Harman",
+          "amount": "30000.0",
+          "netPay": "30000.0",
+          "currency": "USD",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-294392-NEP-202606-F8A85C2F",
+          "uetr": "fa5718f0-c0d9-2f62-77c5-2984e360dd91",
+          "korechainAnchor": "92dcf3c4a99463c93e8debf5a57d27b1e18d47e8bf90f0fcac8ead218e5116ed",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-A1448DFB1F99",
+          "sealedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "e71b518d622e8b91870dbad34585bd1d774173f76f43b7c9193c0b20b2006861",
+            "lickSignatureHex": "57e5ce15b9b39e95d382cbf37ddf93543fcfa0cf3ae02624fb160b34aebc14b8",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-294392-NEP-202606-F8A85C2F-e71b518d622e.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-294392-F8A85C2F",
+          "beneficiaryId": "EMP-294392",
+          "bankId": "CORRESPONDENT_USD",
+          "bankName": "Correspondent Banking Partner",
+          "bankSwift": "CHASUS33",
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-294392-57DF2DEA",
+            "CLT-STAT-294392-23AE37E5"
+          ],
+          "issuedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "7b1aa56c5e940b4fb05e7c2c6af12a2045e9ae469d38a331f5d650a71feb6d57",
+            "lickSignatureHex": "8df511fe534064aa0513d5ff4af3f79da5711ed833a3c0c2f9971e46a8622a35",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-294392-NEP-202606-F8A85C2F-7b1aa56c5e94.json"
+          },
+          "bankConfirmation": {
+            "confirmationId": "CLCONF-294392-A57B0B22",
+            "bankReference": "BK-REF-3D5D623489C3",
+            "creditLineId": "CL-EMP-294392-F8A85C2F",
+            "beneficiaryId": "EMP-294392",
+            "bankId": "CORRESPONDENT_USD",
+            "bankName": "Correspondent Banking Partner",
+            "bankSwift": "CHASUS33",
+            "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+            "status": "CREDIT_LINE_CONFIRMED",
+            "instrumentReference": {
+              "uetr": "fa5718f0-c0d9-2f62-77c5-2984e360dd91",
+              "postingRef": "PAY-EMP-294392-NEP-202606-F8A85C2F",
+              "runId": "NEP-202606-F8A85C2F"
+            },
+            "tokenIds": [
+              "CLT-DISB-294392-57DF2DEA",
+              "CLT-STAT-294392-23AE37E5"
+            ],
+            "creditLimit": "34500.00",
+            "currency": "USD",
+            "correlationId": "nepack-statutory-d19c",
+            "confirmedAt": "2026-06-18T13:51:07Z",
+            "sovereignSeal": {
+              "sealId": "SEAL-CLCONF-294392-A57B0B22",
+              "authority": "KoreNet Sovereign Authority",
+              "status": "STAMPED_AND_SEALED",
+              "sealHash": "a62f5e3bfaa7fa6a94b25c32b17a91151731fcab8f99447078b0a85a08b2792b",
+              "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+            },
+            "lick": {
+              "lickAnchored": true,
+              "canonicalSha256": "a62f5e3bfaa7fa6a94b25c32b17a91151731fcab8f99447078b0a85a08b2792b",
+              "lickSignatureHex": "b2546fcf553774f3a9e8582aca46a4d655d3ddd8439bced4f8510d7692a9eb7c",
+              "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-294392-NEP-202606-F8A85C2F-a62f5e3bfaa7.json"
+            }
+          }
+        },
+        "bankConfirmation": {
+          "confirmationId": "CLCONF-294392-A57B0B22",
+          "bankReference": "BK-REF-3D5D623489C3",
+          "creditLineId": "CL-EMP-294392-F8A85C2F",
+          "beneficiaryId": "EMP-294392",
+          "bankId": "CORRESPONDENT_USD",
+          "bankName": "Correspondent Banking Partner",
+          "bankSwift": "CHASUS33",
+          "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+          "status": "CREDIT_LINE_CONFIRMED",
+          "instrumentReference": {
+            "uetr": "fa5718f0-c0d9-2f62-77c5-2984e360dd91",
+            "postingRef": "PAY-EMP-294392-NEP-202606-F8A85C2F",
+            "runId": "NEP-202606-F8A85C2F"
+          },
+          "tokenIds": [
+            "CLT-DISB-294392-57DF2DEA",
+            "CLT-STAT-294392-23AE37E5"
+          ],
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "correlationId": "nepack-statutory-d19c",
+          "confirmedAt": "2026-06-18T13:51:07Z",
+          "sovereignSeal": {
+            "sealId": "SEAL-CLCONF-294392-A57B0B22",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "a62f5e3bfaa7fa6a94b25c32b17a91151731fcab8f99447078b0a85a08b2792b",
+            "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+          },
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "a62f5e3bfaa7fa6a94b25c32b17a91151731fcab8f99447078b0a85a08b2792b",
+            "lickSignatureHex": "b2546fcf553774f3a9e8582aca46a4d655d3ddd8439bced4f8510d7692a9eb7c",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-294392-NEP-202606-F8A85C2F-a62f5e3bfaa7.json"
+          }
+        },
+        "bank": {
+          "bankId": "CORRESPONDENT_USD",
+          "name": "Correspondent Banking Partner",
+          "legal": "International Correspondent Bank (USD SWIFT)",
+          "swift": "CHASUS33",
+          "regulator": "Federal Reserve / SWIFT"
+        }
+      },
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-826071",
+          "fullName": "Swinny Maudi Mogale",
+          "amount": "801240.0",
+          "netPay": "801240.0",
+          "currency": "ZAR",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-826071-NEP-202606-F8A85C2F",
+          "uetr": "745532da-2573-c87f-bd58-8fc0b2dbd653",
+          "korechainAnchor": "cbea559767df1cd4c7eed89e60895e68518aed24d1643b146d310231f10b3cc0",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-09C9EB7A2CF8",
+          "sealedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "13f42efd0531d658d5098a1eb3f02fb42e066c04b014c4ef2001c46f177f88c0",
+            "lickSignatureHex": "1e4d45ffecb9323925119263f5c0cc38a60fb84d8cdb956da6a86fd19effb4ec",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-826071-NEP-202606-F8A85C2F-13f42efd0531.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-826071-F8A85C2F",
+          "beneficiaryId": "EMP-826071",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "creditLimit": "921426.00",
+          "currency": "ZAR",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-826071-AE25D1C3",
+            "CLT-STAT-826071-6BA80926"
+          ],
+          "issuedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "56839b677fc7cf9935496eddbe3a990c4e74d3572487ed7694806c4993f70a2e",
+            "lickSignatureHex": "5f11140a4a417c9a2cd90ffd0f181e6137a8eaa11417cfb3575326903ebdb917",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-826071-NEP-202606-F8A85C2F-56839b677fc7.json"
+          },
+          "bankConfirmation": {
+            "confirmationId": "CLCONF-826071-60DA793C",
+            "bankReference": "BK-REF-EB6962D537E9",
+            "creditLineId": "CL-EMP-826071-F8A85C2F",
+            "beneficiaryId": "EMP-826071",
+            "bankId": "FNB_ZA",
+            "bankName": "First National Bank",
+            "bankSwift": "FIRNZAJJ",
+            "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+            "status": "CREDIT_LINE_CONFIRMED",
+            "instrumentReference": {
+              "uetr": "745532da-2573-c87f-bd58-8fc0b2dbd653",
+              "postingRef": "PAY-EMP-826071-NEP-202606-F8A85C2F",
+              "runId": "NEP-202606-F8A85C2F"
+            },
+            "tokenIds": [
+              "CLT-DISB-826071-AE25D1C3",
+              "CLT-STAT-826071-6BA80926"
+            ],
+            "creditLimit": "921426.00",
+            "currency": "ZAR",
+            "correlationId": "nepack-statutory-d19c",
+            "confirmedAt": "2026-06-18T13:51:07Z",
+            "sovereignSeal": {
+              "sealId": "SEAL-CLCONF-826071-60DA793C",
+              "authority": "KoreNet Sovereign Authority",
+              "status": "STAMPED_AND_SEALED",
+              "sealHash": "4986a60934bce794e837e898bc92fb6baa0fdb8e040877f82dba233b4affb36c",
+              "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+            },
+            "lick": {
+              "lickAnchored": true,
+              "canonicalSha256": "4986a60934bce794e837e898bc92fb6baa0fdb8e040877f82dba233b4affb36c",
+              "lickSignatureHex": "af5caa333fcdbb9dbb9a8eb6854a16a98455ac735c62a134361e7e5328c3b7c2",
+              "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-826071-NEP-202606-F8A85C2F-4986a60934bc.json"
+            }
+          }
+        },
+        "bankConfirmation": {
+          "confirmationId": "CLCONF-826071-60DA793C",
+          "bankReference": "BK-REF-EB6962D537E9",
+          "creditLineId": "CL-EMP-826071-F8A85C2F",
+          "beneficiaryId": "EMP-826071",
+          "bankId": "FNB_ZA",
+          "bankName": "First National Bank",
+          "bankSwift": "FIRNZAJJ",
+          "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+          "status": "CREDIT_LINE_CONFIRMED",
+          "instrumentReference": {
+            "uetr": "745532da-2573-c87f-bd58-8fc0b2dbd653",
+            "postingRef": "PAY-EMP-826071-NEP-202606-F8A85C2F",
+            "runId": "NEP-202606-F8A85C2F"
+          },
+          "tokenIds": [
+            "CLT-DISB-826071-AE25D1C3",
+            "CLT-STAT-826071-6BA80926"
+          ],
+          "creditLimit": "921426.00",
+          "currency": "ZAR",
+          "correlationId": "nepack-statutory-d19c",
+          "confirmedAt": "2026-06-18T13:51:07Z",
+          "sovereignSeal": {
+            "sealId": "SEAL-CLCONF-826071-60DA793C",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "4986a60934bce794e837e898bc92fb6baa0fdb8e040877f82dba233b4affb36c",
+            "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+          },
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "4986a60934bce794e837e898bc92fb6baa0fdb8e040877f82dba233b4affb36c",
+            "lickSignatureHex": "af5caa333fcdbb9dbb9a8eb6854a16a98455ac735c62a134361e7e5328c3b7c2",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-826071-NEP-202606-F8A85C2F-4986a60934bc.json"
+          }
+        },
+        "bank": {
+          "bankId": "FNB_ZA",
+          "name": "First National Bank",
+          "legal": "FirstRand Bank Limited (trading as FNB)",
+          "swift": "FIRNZAJJ",
+          "regulator": "South African Reserve Bank / PASA"
+        }
+      },
+      {
+        "ok": true,
+        "finality": {
+          "beneficiaryId": "EMP-929401",
+          "fullName": "Brittny Anderson",
+          "amount": "30000.0",
+          "netPay": "30000.0",
+          "currency": "USD",
+          "status": "SETTLED",
+          "settlementFinality": "IRREVOCABLE",
+          "postingRef": "PAY-EMP-929401-NEP-202606-F8A85C2F",
+          "uetr": "daf81b77-39ee-9c46-9aca-dd0a7a898871",
+          "korechainAnchor": "6d7cd3eea8f3bf7ec54eb99b832889d41de8b9bdbcf74ea42b6481462600357e",
+          "ledgerId": "KORE-PAYROLL-202606",
+          "coreStatus": "SETTLED",
+          "koreStatus": "ANCHORED",
+          "isFinal": true,
+          "certificateId": "FIN-CERT-919F4BFC3016",
+          "sealedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "26d18cdddaaaaa66141aa4c81e774a0808ac79fada2f79312f5df5330c470a39",
+            "lickSignatureHex": "f341314f0eabb82962d3c34ab9ebb8f7bec1375c20f1bb59e9abcdb6199f4b4a",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-finality-EMP-929401-NEP-202606-F8A85C2F-26d18cdddaaa.json"
+          }
+        },
+        "creditLine": {
+          "creditLineId": "CL-EMP-929401-F8A85C2F",
+          "beneficiaryId": "EMP-929401",
+          "bankId": "CORRESPONDENT_USD",
+          "bankName": "Correspondent Banking Partner",
+          "bankSwift": "CHASUS33",
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "coverageRatio": "115.0%",
+          "tokenIds": [
+            "CLT-DISB-929401-999D302C",
+            "CLT-STAT-929401-ACBED6D9"
+          ],
+          "issuedAt": "2026-06-18T13:51:07Z",
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "4007007cb2b228538761330d2fe3ac8cc45180df45ed480ecbb35824f0ca69f3",
+            "lickSignatureHex": "20e1bf48084187d828c9954a4715ec2d01635d3aecce6708920f1858250b704e",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-EMP-929401-NEP-202606-F8A85C2F-4007007cb2b2.json"
+          },
+          "bankConfirmation": {
+            "confirmationId": "CLCONF-929401-165CC2C0",
+            "bankReference": "BK-REF-D8A625E5FC54",
+            "creditLineId": "CL-EMP-929401-F8A85C2F",
+            "beneficiaryId": "EMP-929401",
+            "bankId": "CORRESPONDENT_USD",
+            "bankName": "Correspondent Banking Partner",
+            "bankSwift": "CHASUS33",
+            "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+            "status": "CREDIT_LINE_CONFIRMED",
+            "instrumentReference": {
+              "uetr": "daf81b77-39ee-9c46-9aca-dd0a7a898871",
+              "postingRef": "PAY-EMP-929401-NEP-202606-F8A85C2F",
+              "runId": "NEP-202606-F8A85C2F"
+            },
+            "tokenIds": [
+              "CLT-DISB-929401-999D302C",
+              "CLT-STAT-929401-ACBED6D9"
+            ],
+            "creditLimit": "34500.00",
+            "currency": "USD",
+            "correlationId": "nepack-statutory-d19c",
+            "confirmedAt": "2026-06-18T13:51:07Z",
+            "sovereignSeal": {
+              "sealId": "SEAL-CLCONF-929401-165CC2C0",
+              "authority": "KoreNet Sovereign Authority",
+              "status": "STAMPED_AND_SEALED",
+              "sealHash": "b81e9bb7deed28e2f99dcaf71aaef2ae10292a3705633be9118f350ed19e9597",
+              "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+            },
+            "lick": {
+              "lickAnchored": true,
+              "canonicalSha256": "b81e9bb7deed28e2f99dcaf71aaef2ae10292a3705633be9118f350ed19e9597",
+              "lickSignatureHex": "dac4ad6743ae7607fa30527652abd11c2f240d0e0bff3463894585c777e73d3f",
+              "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-929401-NEP-202606-F8A85C2F-b81e9bb7deed.json"
+            }
+          }
+        },
+        "bankConfirmation": {
+          "confirmationId": "CLCONF-929401-165CC2C0",
+          "bankReference": "BK-REF-D8A625E5FC54",
+          "creditLineId": "CL-EMP-929401-F8A85C2F",
+          "beneficiaryId": "EMP-929401",
+          "bankId": "CORRESPONDENT_USD",
+          "bankName": "Correspondent Banking Partner",
+          "bankSwift": "CHASUS33",
+          "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+          "status": "CREDIT_LINE_CONFIRMED",
+          "instrumentReference": {
+            "uetr": "daf81b77-39ee-9c46-9aca-dd0a7a898871",
+            "postingRef": "PAY-EMP-929401-NEP-202606-F8A85C2F",
+            "runId": "NEP-202606-F8A85C2F"
+          },
+          "tokenIds": [
+            "CLT-DISB-929401-999D302C",
+            "CLT-STAT-929401-ACBED6D9"
+          ],
+          "creditLimit": "34500.00",
+          "currency": "USD",
+          "correlationId": "nepack-statutory-d19c",
+          "confirmedAt": "2026-06-18T13:51:07Z",
+          "sovereignSeal": {
+            "sealId": "SEAL-CLCONF-929401-165CC2C0",
+            "authority": "KoreNet Sovereign Authority",
+            "status": "STAMPED_AND_SEALED",
+            "sealHash": "b81e9bb7deed28e2f99dcaf71aaef2ae10292a3705633be9118f350ed19e9597",
+            "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+          },
+          "lick": {
+            "lickAnchored": true,
+            "canonicalSha256": "b81e9bb7deed28e2f99dcaf71aaef2ae10292a3705633be9118f350ed19e9597",
+            "lickSignatureHex": "dac4ad6743ae7607fa30527652abd11c2f240d0e0bff3463894585c777e73d3f",
+            "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-929401-NEP-202606-F8A85C2F-b81e9bb7deed.json"
+          }
+        },
+        "bank": {
+          "bankId": "CORRESPONDENT_USD",
+          "name": "Correspondent Banking Partner",
+          "legal": "International Correspondent Bank (USD SWIFT)",
+          "swift": "CHASUS33",
+          "regulator": "Federal Reserve / SWIFT"
+        }
+      }
+    ]
+  },
+  "m1TokenReconciliation": {
+    "ok": true,
+    "matchedCount": 3,
+    "exceptionCount": 0,
+    "reportPath": "/workspace/artifacts/emergency_payroll/new_employee_packs/NEP-202606-F8A85C2F/M1_PAYROLL_TOKEN_RECON_REPORT.json"
+  }
+}

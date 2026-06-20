@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-BEBEA6EE",
+  "bankSide": "sender",
+  "uetr": "5071a98c-c9d9-48cb-855a-b5c3f04154de",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-854309",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63045019866",
+  "beneficiaryAccountNumber": "63045019866",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "819880.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Peter Nienaber",
+  "transactionRef": "EFT-EMP-854309-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:24Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-BEBEA6EE",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "ccc72d37b9978709e7036d7f28ae8bd0745f6b41a75625cb66ab253ffedb8901",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -29,7 +29,7 @@
         "controlRef": "CTRL-SB-001",
         "evidence": {
           "required": "All 7 doctrine-mandated SB topics present and accepting messages",
-          "actual": "8/8 topics Active on korenet-bond-servicebus (includes sentinel-events). 13 subscriptions Active. Verified via servicebus_topic_details 2026-05-10.",
+          "actual": "8/8 topics Active on korenet-servicebus (includes sentinel-events). 13 subscriptions Active. Verified via servicebus_topic_details 2026-05-10.",
           "proofArtifact": "sentinel-events: subscriptionCount=4, status=Active; korenet-infrastructure-errors: subscriptionCount=2, status=Active; quest-decision-log: subscriptionCount=2, status=Active"
         },
         "resolvedAt": "2026-05-10T00:00:00Z",

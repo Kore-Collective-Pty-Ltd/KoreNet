@@ -18,7 +18,7 @@ namespace Fabric.Data.Services
 
         public PayLockXClient(ILogger<PayLockXClient> logger = null, IAuditTrail auditTrail = null)
         {
-            _paylockxEndpoint = Environment.GetEnvironmentVariable("PAYLOCKX_GRPC_ENDPOINT") ?? "https://paylockx-grpc.kore-collective.com";
+            _paylockxEndpoint = Environment.GetEnvironmentVariable("PAYLOCKX_GRPC_ENDPOINT") ?? "https://paylockx-grpc.korenet.cloud";
             _logger = logger;
             _auditTrail = auditTrail;
         }
