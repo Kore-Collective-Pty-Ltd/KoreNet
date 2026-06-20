@@ -32,7 +32,6 @@ apiGateway:
     enabled: true
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: korenet-issuer
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -42,7 +41,7 @@ apiGateway:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: wildcardcloudcert-fullchain
         hosts:
           - api.korenet.cloud
   resources:
