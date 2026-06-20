@@ -1,12 +1,14 @@
 name: Deploy CRM Portal
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "services/crm-portal/**"
-      - "services/shared/**"
-      - ".github/workflows/deploy-crm-portal.yml"
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches: [main]
+#    paths:
+#      - "services/crm-portal/**"
+#      - "services/shared/**"
+#      - ".github/workflows/deploy-crm-portal.yml"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +25,7 @@ env:
 jobs:
   build-push-deploy:
     name: Build, push, and deploy CRM Portal
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - name: Checkout repository

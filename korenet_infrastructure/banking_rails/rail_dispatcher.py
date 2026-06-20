@@ -366,6 +366,27 @@ class RailDispatcher:
         )
         return results
 
+    def recommend_rail(self, request: PaymentRequest):
+        """Policy-recommend the rail for a payment via the canonical routing matrix.
+
+        Derives source/destination countries from the BICs and applies the
+        sovereign rail-routing policy (ZA PayShap/RTC/SAMOS; US ACH/Fedwire;
+        CA ACSS/Lynx; EU SEPA/TARGET2; UK FPS/TARGET2; else SWIFT MX).
+        """
+        from .rail_routing import recommend_rail_for_request
+
+        return recommend_rail_for_request(request)
+
+    def group_payments_by_rail(self, requests):
+        """Group a batch of payment requests by their policy-selected rail.
+
+        Returns ``{BankingRailType: [request, ...]}``; unroutable requests fall
+        under the ``None`` key for fail-closed handling by the caller.
+        """
+        from .rail_routing import group_requests_by_rail
+
+        return group_requests_by_rail(requests)
+
     def dispatch_payment(
         self,
         request: PaymentRequest,
@@ -408,6 +429,33 @@ class RailDispatcher:
 
         sender_connector = self._connectors[sender_bic]
 
+        if sender_bic.startswith("CITI") and request.uetr and request.kore_id:
+            try:
+                from korenet_infrastructure.banking_rails.citidirect_uetr_registry import (
+                    anchor_uetr_for_credentials_gap,
+                    citibank_credentials_configured,
+                    register_dispatch_anchor,
+                )
+
+                if sender_connector.connected and citibank_credentials_configured():
+                    register_dispatch_anchor(
+                        canonical=request.uetr,
+                        transaction_id=request.kore_id,
+                        kore_id=request.kore_id,
+                        channel=getattr(sender_connector, "_channel", "CITIDIRECT_BE"),
+                        state="PENDING_DISPATCH",
+                        credentials_ready=True,
+                    )
+                else:
+                    anchor_uetr_for_credentials_gap(
+                        canonical=request.uetr,
+                        transaction_id=request.kore_id,
+                        kore_id=request.kore_id,
+                        channel=getattr(sender_connector, "_channel", "CITIDIRECT_BE"),
+                    )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Citibank UETR pre-anchor in dispatcher failed: %s", exc)
+
         if not sender_connector.connected:
             return PaymentResponse(
                 kore_id=request.kore_id,
@@ -443,10 +491,25 @@ class RailDispatcher:
                 request = copy.copy(request)
                 request.beneficiary_branch = normalized_branch
 
-        # Apply rail override if specified (copy to avoid mutating caller's object)
-        if rail_override:
+        # Resolve the rail: explicit override > canonical policy (when the caller
+        # left the default and the source is non-SA) > existing rail_type (ZA
+        # default is left for the SA connector to refine). Fail-soft.
+        from .rail_routing import (
+            country_from_bic,
+            requires_node_desk_crossing,
+            resolve_dispatch_rail,
+        )
+
+        resolved_rail = resolve_dispatch_rail(request, rail_override)
+        if resolved_rail != request.rail_type:
             request = copy.copy(request)
-            request.rail_type = rail_override
+            request.rail_type = resolved_rail
+            if not rail_override:
+                logger.info(
+                    "Auto-routed payment %s to %s by policy",
+                    request.kore_id,
+                    resolved_rail.value,
+                )
 
         # Initiate payment
         response = sender_connector.initiate_payment(request)
@@ -463,6 +526,10 @@ class RailDispatcher:
             "rail_type": response.rail_type.value,
             "rail_payment_id": response.rail_payment_id,
             "status": response.status.value,
+            # PASA rails are crossed at the PASA node desk when SA domestic.
+            "node_desk_crossing": requires_node_desk_crossing(
+                response.rail_type, country_from_bic(request.sender_bic)
+            ),
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
         }
         self._dispatch_history.append(dispatch_record)

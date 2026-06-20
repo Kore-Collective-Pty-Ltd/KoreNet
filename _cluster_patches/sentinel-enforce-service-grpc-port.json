@@ -13,5 +13,10 @@
     "op": "replace",
     "path": "/spec/ports/1/targetPort",
     "value": 50051
+  },
+  {
+    "op": "replace",
+    "path": "/spec/ports/1/name",
+    "value": "grpc"
   }
 ]

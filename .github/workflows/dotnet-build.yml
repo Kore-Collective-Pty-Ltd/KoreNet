@@ -1,32 +1,35 @@
 name: dotnet-build
 
 on:
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - '.github/workflows/dotnet-build.yml'
-      - 'services/crm-portal/**'
-      - '!kip_pack/**'
-      - '!.github/workflows/python-kip-pack.yml'
-  push:
-    branches: [ "main" ]
-    paths:
-      - '**/*.sln'
-      - '**/*.csproj'
-      - '**/*.cs'
-      - 'Common.Fabric/**'
-      - 'KoreNet.API/**'
-      - 'Kore*.Module/**'
-      - '.github/workflows/dotnet-build.yml'
-      - 'services/crm-portal/**'
-      - '!kip_pack/**'
-      - '!.github/workflows/python-kip-pack.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  pull_request:
+#    branches: [ "main" ]
+#    paths:
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - 'Common.Fabric/**'
+#      - 'KoreNet.API/**'
+#      - 'Kore*.Module/**'
+#      - '.github/workflows/dotnet-build.yml'
+#      - 'services/crm-portal/**'
+#      - '!kip_pack/**'
+#      - '!.github/workflows/python-kip-pack.yml'
+#  push:
+#    branches: [ "main" ]
+#    paths:
+#      - '**/*.sln'
+#      - '**/*.csproj'
+#      - '**/*.cs'
+#      - 'Common.Fabric/**'
+#      - 'KoreNet.API/**'
+#      - 'Kore*.Module/**'
+#      - '.github/workflows/dotnet-build.yml'
+#      - 'services/crm-portal/**'
+#      - '!kip_pack/**'
+#      - '!.github/workflows/python-kip-pack.yml'
+  workflow_dispatch:
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -35,7 +38,7 @@ env:
 
 jobs:
   conflict-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +76,7 @@ jobs:
 
   build:
     needs: conflict-check
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -160,7 +163,7 @@ jobs:
             "${WEBHOOK}" || true
 
   fail-gate-enforcement:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

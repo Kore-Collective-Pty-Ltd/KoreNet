@@ -1,13 +1,15 @@
 name: Deploy KoreID Deals Portal — deals.korenet.cloud
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'koreid-portal/**'
-      - 'k8s/manifests/koreid-deals/**'
-      - '.github/workflows/deploy-koreid-deals.yml'
+  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
+  # hosted runners. Run manually via workflow_dispatch until billing is restored.
+#  push:
+#    branches:
+#      - main
+#    paths:
+#      - 'koreid-portal/**'
+#      - 'k8s/manifests/koreid-deals/**'
+#      - '.github/workflows/deploy-koreid-deals.yml'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -29,7 +31,7 @@ env:
 jobs:
   build-and-push:
     name: Build & Push Docker Image
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       image_tag: ${{ steps.meta.outputs.tags }}
       short_sha: ${{ steps.meta.outputs.version }}
@@ -78,7 +80,7 @@ jobs:
 
   deploy:
     name: Deploy to AKS — deals.korenet.cloud
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build-and-push
     environment: production
     steps:

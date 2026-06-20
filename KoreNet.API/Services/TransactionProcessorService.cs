@@ -380,30 +380,49 @@ namespace KoreNet.API.Services
             
             // Check via deduplication service
             var deduplicationEndpoint = _configuration.GetValue<string>("DEDUPLICATION_SERVICE_ENDPOINT");
-            if (!string.IsNullOrEmpty(deduplicationEndpoint))
+            if (string.IsNullOrEmpty(deduplicationEndpoint))
             {
-                try
-                {
-                    using var client = new HttpClient();
-                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
-                    var response = await client.GetAsync($"{deduplicationEndpoint}/v1/check/{transactionId}");
-                    if (response.IsSuccessStatusCode)
-                    {
-                        var result = await response.Content.ReadFromJsonAsync<DuplicateCheckResponse>();
-                        return result?.IsDuplicate ?? false;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to check duplicate via service, assuming not duplicate");
-                }
+                // FAIL-CLOSED: without a reliable dedup backend we cannot prove this is NOT a
+                // double-posting; refuse to process rather than assume not-duplicate.
+                _logger.LogError(
+                    "DEDUPLICATION_SERVICE_ENDPOINT not configured; cannot verify transaction {TransactionId} is not a duplicate (fail-closed)",
+                    transactionId);
+                throw new InvalidOperationException(
+                    "DEDUPLICATION_SERVICE_ENDPOINT is not configured; duplicate detection is unavailable. Refusing to process to avoid double-posting.");
             }
-            
-            // Fallback: cannot enumerate Redis keys; conservatively assume not duplicate.
-            // The deduplication service endpoint (DEDUPLICATION_SERVICE_ENDPOINT) should be
-            // configured in production to provide reliable duplicate detection.
-            _logger.LogWarning("Deduplication service not configured for transaction {TransactionId}; assuming not duplicate", transactionId);
-            return false;
+
+            try
+            {
+                using var client = new HttpClient();
+                client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+                var response = await client.GetAsync($"{deduplicationEndpoint}/v1/check/{transactionId}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError(
+                        "Deduplication service returned HTTP {StatusCode} for transaction {TransactionId} (fail-closed)",
+                        (int)response.StatusCode, transactionId);
+                    throw new InvalidOperationException(
+                        $"Deduplication service returned HTTP {(int)response.StatusCode}; cannot verify duplicate status. Refusing to process.");
+                }
+
+                var result = await response.Content.ReadFromJsonAsync<DuplicateCheckResponse>();
+                if (result == null)
+                {
+                    _logger.LogError(
+                        "Deduplication service returned an unparseable body for transaction {TransactionId} (fail-closed)",
+                        transactionId);
+                    throw new InvalidOperationException(
+                        "Deduplication service returned an unparseable response; cannot verify duplicate status. Refusing to process.");
+                }
+
+                return result.IsDuplicate;
+            }
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                _logger.LogError(ex, "Failed to check duplicate via service for transaction {TransactionId} (fail-closed)", transactionId);
+                throw new InvalidOperationException(
+                    $"Deduplication check failed: {ex.Message}. Refusing to process to avoid double-posting.", ex);
+            }
         }
         
         private class DuplicateCheckResponse
@@ -425,33 +444,44 @@ namespace KoreNet.API.Services
             
             // Call validation service for comprehensive checks
             var validationEndpoint = _configuration.GetValue<string>("VALIDATION_SERVICE_ENDPOINT");
-            if (!string.IsNullOrEmpty(validationEndpoint))
+            if (string.IsNullOrEmpty(validationEndpoint))
             {
-                try
-                {
-                    using var client = new HttpClient();
-                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
-                    var payload = new
-                    {
-                        transactionId = transaction.Id,
-                        amount = transaction.Amount,
-                        currency = transaction.Currency,
-                        bankAccount = transaction.BankAccount
-                    };
-                    var response = await client.PostAsJsonAsync($"{validationEndpoint}/v1/validate", payload);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        var result = await response.Content.ReadFromJsonAsync<ValidationResponse>();
-                        return result?.IsValid ?? true;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to validate via service, using basic validation");
-                }
+                // FAIL-CLOSED: comprehensive validation/authorization is required on the money path.
+                _logger.LogError(
+                    "VALIDATION_SERVICE_ENDPOINT not configured; cannot authorize transaction {TransactionId} (fail-closed)",
+                    transaction.Id);
+                return false;
             }
-            
-            return true;
+
+            try
+            {
+                using var client = new HttpClient();
+                client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+                var payload = new
+                {
+                    transactionId = transaction.Id,
+                    amount = transaction.Amount,
+                    currency = transaction.Currency,
+                    bankAccount = transaction.BankAccount
+                };
+                var response = await client.PostAsJsonAsync($"{validationEndpoint}/v1/validate", payload);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError(
+                        "Validation service returned HTTP {StatusCode} for transaction {TransactionId} (fail-closed)",
+                        (int)response.StatusCode, transaction.Id);
+                    return false;
+                }
+
+                var result = await response.Content.ReadFromJsonAsync<ValidationResponse>();
+                // FAIL-CLOSED: an unparseable / null body is NOT a pass.
+                return result?.IsValid ?? false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate transaction {TransactionId} via service (fail-closed)", transaction.Id);
+                return false;
+            }
         }
         
         private class ValidationResponse
@@ -463,22 +493,18 @@ namespace KoreNet.API.Services
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
         {
             
-            if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account))
+            if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account)
+                && !string.IsNullOrWhiteSpace(account))
             {
                 transaction.BankAccount = account;
                 return true;
             }
 
-            // Default mapping
-            transaction.BankAccount = transaction.Currency switch
-            {
-                "USD" => "Citibank_Account_001",
-                "EUR" => "DeutscheBank_Account_001",
-                "GBP" => "Barclays_Account_001",
-                _ => $"Default_{transaction.Currency}_Account"
-            };
-
-            return true;
+            // FAIL-CLOSED: never fall back to a hardcoded dev/test destination account.
+            _logger.LogError(
+                "No bank account mapping provided for currency {Currency} on transaction {TransactionId}; refusing hardcoded default (fail-closed)",
+                transaction.Currency, transaction.Id);
+            return false;
         }
 
         private async Task SubmitToBankAsync(TransactionItem transaction, double? delaySeconds)
@@ -607,17 +633,20 @@ namespace KoreNet.API.Services
         private async Task<bool> ConfirmWithBankAsync(TransactionItem transaction)
         {
             var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", false);
-            
-            if (enableRealSubmission)
+
+            if (!enableRealSubmission)
             {
-                // Real bank confirmation via API polling or webhook
-                var confirmationResult = await PollBankConfirmationAsync(transaction);
-                return confirmationResult;
+                // FAIL-CLOSED: do not trust a local BankAck flag as confirmation. A real confirmation
+                // requires a successful bank status poll, which itself requires real submission enabled.
+                _logger.LogError(
+                    "ENABLE_REAL_BANK_SUBMISSION is not enabled; refusing to confirm transaction {TransactionId} on a local ack flag (fail-closed)",
+                    transaction.Id);
+                return false;
             }
-            else
-            {
-                return transaction.BankAck == true;
-            }
+
+            // Real bank confirmation via API polling or webhook
+            var confirmationResult = await PollBankConfirmationAsync(transaction);
+            return confirmationResult;
         }
 
         private async Task<BankSubmissionResult> SubmitToCitibankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
@@ -846,20 +875,18 @@ namespace KoreNet.API.Services
 
         private async Task<BankSubmissionResult> SubmitToGenericBankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // For banks without direct API integration, use SWIFT/ISO20022 messaging
+            // For banks without direct API integration we would use SWIFT/ISO20022 messaging,
+            // but no real SWIFT network connector is wired here.
             var swiftMessage = GenerateSwiftMT103(transaction);
-            
-            // Submit via SWIFT network or banking gateway
-            _logger.LogInformation("Submitting SWIFT MT103 for {TransactionId}: {SwiftMessage}", 
+            _logger.LogError(
+                "No real bank connector configured for {TransactionId}; generic SWIFT MT103 submission is not wired to the SWIFT network. Failing closed. Message: {SwiftMessage}",
                 transaction.Id, swiftMessage);
-            
-            // PendingIntegration: Real SWIFT submission requires actual SWIFT network integration
-            
+
+            // FAIL-CLOSED: never report success without a confirmed downstream send.
             return new BankSubmissionResult
             {
-                Success = true,
-                Reference = $"SWIFT{DateTime.UtcNow:yyyyMMddHHmmss}",
-                TransactionId = $"MT103-{transaction.Id}"
+                Success = false,
+                ErrorMessage = "No real bank connector configured; generic SWIFT MT103 submission is not wired to a confirmed SWIFT network connector. Refusing to fabricate a submission acknowledgment."
             };
         }
 
@@ -923,11 +950,12 @@ namespace KoreNet.API.Services
             var bankApiBase = _configuration[$"BANK_STATUS_API_{bankProvider.ToUpperInvariant()}"];
             if (string.IsNullOrWhiteSpace(bankApiBase))
             {
-                _logger.LogWarning(
-                    "BANK_STATUS_API_{BankProvider} not configured — cannot poll status for {TransactionId}",
+                _logger.LogError(
+                    "BANK_STATUS_API_{BankProvider} not configured — cannot confirm status for {TransactionId} (fail-closed)",
                     bankProvider.ToUpperInvariant(), transaction.Id);
-                // Fail-open only when the config key is absent; real deployments must configure it.
-                return "PENDING";
+                // FAIL-CLOSED: without a status API we cannot confirm settlement. Return a
+                // non-confirming status so the transaction is never treated as CONFIRMED/SETTLED.
+                return "CONFIG_MISSING";
             }
 
             try

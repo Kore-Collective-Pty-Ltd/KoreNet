@@ -1,5 +1,6 @@
 """VelocityCheckerR339 - Production-grade service."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 import uuid
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ class VelocityCheckerR339:
     """Transaction velocity checking engine"""
 
     def __init__(self) -> None:
-        self._items: Dict[str, VelocityCheckerR339Item] = {}
+        self._items = ScaffoldPersistedDict('payment_velocity_checker_r339', VelocityCheckerR339Item, id_field='item_id')
         self._initialized_at = datetime.now(timezone.utc).isoformat()
         self._operation_count = 0
 

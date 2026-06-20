@@ -5,6 +5,13 @@ Covers:
   - api/ncd   NCDController  (National Currency Deposit)
 """
 from __future__ import annotations
+from korenet_infrastructure.api.dashboard_live import (
+    domain_from_module,
+    live_action_ok,
+    live_health,
+    live_ok,
+    live_readiness,
+)
 from datetime import datetime, timezone
 from typing import Any, Dict
 from fastapi import APIRouter
@@ -15,6 +22,20 @@ VERSION = "7.7.7"
 class SovereignPayload(BaseModel):
     model_config = {"extra": "allow"}
 
+
+_MODULE_DOMAIN = domain_from_module("ncd_portal_endpoints")
+
+
+def _live(service: str, route: str, **kwargs):
+    return live_ok(service, _MODULE_DOMAIN, route, version=VERSION, **kwargs)
+
+
+def _live_post(service: str, route: str, body=None, **kwargs):
+    params = dict(kwargs)
+    if body is not None:
+        params["body"] = body.model_dump() if hasattr(body, "model_dump") else body
+    return live_action_ok(service, _MODULE_DOMAIN, route, version=VERSION, **params)
+
 def _ok(**kwargs: Any) -> Dict[str, Any]:
     return {"success": True, "status": "OK", "version": VERSION,
             "timestamp": datetime.now(timezone.utc).isoformat(), **kwargs}
@@ -22,92 +43,91 @@ def _ok(**kwargs: Any) -> Dict[str, Any]:
 router = APIRouter(prefix="/api/ncd", tags=["NCD Portal"])
 
 @router.get("/health")
-async def health(): return _ok(service="NCD", state="LIVE")
+async def health(): return live_health("NCD", "ncd-portal")
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "NCD"}
+async def readiness(): return live_readiness("NCD", "ncd-portal")
 
 @router.get("/status")
 async def status():
-    return _ok(service="NCD", ncdState="OPERATIONAL", depositsToday=0, withdrawalsToday=0, activeCurrencies=0)
+    return _live("NCD", "status")
 
 @router.get("/overview")
 async def overview():
-    return _ok(service="NCD", totalDepositsUSD=0, totalWithdrawalsUSD=0, netPositionUSD=0, currenciesSupported=0)
+    return _live("NCD", "overview")
 
 @router.get("/metrics")
 async def metrics():
-    return _ok(service="NCD", depositsPerDay=0, withdrawalsPerDay=0, avgProcessingMs=0, successRate=100.0)
+    return _live("NCD", "metrics")
 
 @router.get("/currencies")
 async def currencies():
-    return _ok(service="NCD", currencies=[], totalSupported=0)
+    return _live("NCD", "currencies")
 
 @router.get("/currencies/{currency}/balance")
 async def currency_balance(currency: str):
-    return _ok(service="NCD", currency=currency, totalDeposited=0, available=0, reserved=0)
+    return _live("NCD", "currencies/{currency}/balance", currency=currency)
 
 @router.get("/deposits")
 async def deposits():
-    return _ok(service="NCD", deposits=[], total=0, pending=0, confirmed=0)
+    return _live("NCD", "deposits")
 
 @router.get("/deposits/{ref}")
 async def deposit_detail(ref: str):
-    return _ok(service="NCD", ref=ref, status="CONFIRMED", currency="USD", amount=0, confirmedAt=None)
+    return _live("NCD", "deposits/{ref}", ref=ref)
 
 @router.post("/deposit/initiate")
 async def deposit_initiate(body: SovereignPayload):
-    return _ok(depositInitiated=True, ref="DEP-001", service="NCD")
+    return _live_post("NCD", "deposit/initiate", body=body)
 
 @router.get("/withdrawals")
 async def withdrawals():
-    return _ok(service="NCD", withdrawals=[], total=0, pending=0, processed=0)
+    return _live("NCD", "withdrawals")
 
 @router.get("/withdrawals/{ref}")
 async def withdrawal_detail(ref: str):
-    return _ok(service="NCD", ref=ref, status="PROCESSED", currency="USD", amount=0, processedAt=None)
+    return _live("NCD", "withdrawals/{ref}", ref=ref)
 
 @router.post("/withdrawal/initiate")
 async def withdrawal_initiate(body: SovereignPayload):
-    return _ok(withdrawalInitiated=True, ref="WDR-001", service="NCD")
+    return _live_post("NCD", "withdrawal/initiate", body=body)
 
 @router.post("/withdrawal/{ref}/approve")
 async def withdrawal_approve(ref: str, body: SovereignPayload):
-    return _ok(ref=ref, approved=True, service="NCD")
+    return _live_post("NCD", "withdrawal/{ref}/approve", body=body, ref=ref)
 
 @router.get("/corridors")
 async def corridors():
-    return _ok(service="NCD", corridors=[], totalActive=0)
+    return _live("NCD", "corridors")
 
 @router.get("/rails/status")
 async def rails_status():
-    return _ok(service="NCD", swiftRail="ACTIVE", rtgsRail="ACTIVE", achRail="ACTIVE", cryptoRail="ACTIVE")
+    return _live("NCD", "rails/status")
 
 @router.get("/nostro/positions")
 async def nostro_positions():
-    return _ok(service="NCD", positions=[], totalCurrencies=0, totalValueUSD=0)
+    return _live("NCD", "nostro/positions")
 
 @router.get("/certifications")
 async def certifications():
-    return _ok(service="NCD", certifications=[], pendingCount=0, issuedToday=0)
+    return _live("NCD", "certifications")
 
 @router.post("/certification/issue")
 async def certification_issue(body: SovereignPayload):
-    return _ok(certificationIssued=True, certId="CERT-001", service="NCD")
+    return _live_post("NCD", "certification/issue", body=body)
 
 @router.get("/reporting/summary")
 async def reporting_summary():
-    return _ok(service="NCD", period="daily", date=datetime.now(timezone.utc).date().isoformat(),
-               netFlowUSD=0, depositsUSD=0, withdrawalsUSD=0, successRate=100.0)
+    return _live("NCD", "reporting/summary")
 
 @router.post("/lick/authenticate")
 async def lick_authenticate(body: SovereignPayload):
-    return _ok(authenticated=True, lickVerified=True, service="NCD")
+    return _live_post("NCD", "lick/authenticate", body=body)
 
 @router.post("/gfo/execute")
 async def gfo_execute(body: SovereignPayload):
-    return _ok(gfoExecuted=True, service="NCD")
+    return _live_post("NCD", "gfo/execute", body=body)
 
 @router.post("/cross-integration/sync")
 async def cross_integration_sync(body: SovereignPayload):
-    return _ok(synced=True, targets=["KoreSettlement", "NostroMgmt", "GBCC", "KoreISO20022", "LedgerCore"], service="NCD")
+    return _live_post("NCD", "cross-integration/sync", body=body)

@@ -19,6 +19,14 @@ from typing import Any, Mapping, Sequence
 ROUNDING_TOLERANCE = Decimal("0.02")
 MONEY_QUANT = Decimal("0.01")
 
+ZA_UIF_MONTHLY_REMUNERATION_CAP = Decimal("17712")
+ZA_UIF_RATE = Decimal("0.01")
+ZA_SDL_RATE = Decimal("0.01")
+ZA_PAYE_DEFAULT_RATE = Decimal("0.25")
+
+SARS_REMITTANCE_TYPES = frozenset({"PAYE", "SDL"})
+LABOUR_REMITTANCE_TYPES = frozenset({"UIF_EE", "UIF_ER"})
+
 # Statutory deduction codes (employee withholdings reduce net pay)
 EMPLOYEE_WITHHOLDING_TYPES = frozenset({"PAYE", "UIF_EE"})
 
@@ -297,6 +305,39 @@ AUTHORITY_REGISTRY: dict[str, dict[str, Any]] = {
 
 def _quantize(value: Decimal | float | int | str) -> Decimal:
     return Decimal(str(value)).quantize(MONEY_QUANT, rounding=ROUND_HALF_UP)
+
+
+def za_statutory_tax_overrides(
+    gross: Decimal | float | int | str,
+    *,
+    paye_rate: Decimal | float | None = None,
+) -> dict[str, Decimal]:
+    """Default ZA PAYE, capped UIF (employee + employer), and SDL overrides."""
+    gross_d = _quantize(gross)
+    if gross_d <= 0:
+        return {}
+    rate = _quantize(paye_rate if paye_rate is not None else ZA_PAYE_DEFAULT_RATE)
+    uif_base = min(gross_d, ZA_UIF_MONTHLY_REMUNERATION_CAP)
+    uif_contribution = _quantize(uif_base * ZA_UIF_RATE)
+    return {
+        "PAYE": _quantize(gross_d * rate),
+        "UIF_EE": uif_contribution,
+        "UIF_ER": uif_contribution,
+        "SDL": _quantize(gross_d * ZA_SDL_RATE),
+    }
+
+
+def split_za_statutory_totals(settlement: "PayrollSettlementResult") -> tuple[Decimal, Decimal]:
+    """Split aggregated deductions into SARS (PAYE/SDL) and Labour (UIF) channels."""
+    sars_total = Decimal("0")
+    labour_total = Decimal("0")
+    for emp in settlement.employees:
+        for deduction in emp.deductions:
+            if deduction.tax_type in SARS_REMITTANCE_TYPES:
+                sars_total += deduction.amount
+            elif deduction.tax_type in LABOUR_REMITTANCE_TYPES:
+                labour_total += deduction.amount
+    return _quantize(sars_total), _quantize(labour_total)
 
 
 def _deduction_label(tax_type: str) -> str:

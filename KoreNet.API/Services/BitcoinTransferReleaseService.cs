@@ -111,7 +111,7 @@ namespace KoreNet.API.Services
             result.PreReleaseChecks.ComplianceStatus = await ExecuteComplianceChecksAsync(result);
 
             var vaultBalance = await GetVaultBalanceFromDatabaseAsync(result.FromVaultId);
-            result.PreReleaseChecks.SufficientBalance = vaultBalance >= result.AmountBTC;
+            result.PreReleaseChecks.SufficientBalance = vaultBalance.HasValue && vaultBalance.Value >= result.AmountBTC;
 
             await _auditTrail.LogAsync("BitcoinPreReleaseChecksCompleted", new
             {
@@ -602,11 +602,17 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrEmpty(vaultId))
             {
-                _logger.LogWarning("CheckVaultStatus: No vault ID provided, defaulting to ACTIVE");
-                return "ACTIVE";
+                _logger.LogError("CheckVaultStatus: No vault ID provided; failing closed (SUSPENDED)");
+                return "SUSPENDED";
             }
 
             var balance = await GetVaultBalanceFromDatabaseAsync(vaultId);
+
+            if (balance == null)
+            {
+                _logger.LogError("CheckVaultStatus: Could not determine balance for vault {VaultId}; failing closed (SUSPENDED)", vaultId);
+                return "SUSPENDED";
+            }
 
             if (balance < 0)
             {
@@ -614,7 +620,7 @@ namespace KoreNet.API.Services
                 return "SUSPENDED";
             }
 
-            _logger.LogInformation("CheckVaultStatus: Vault {VaultId} is ACTIVE, balance={Balance} BTC", vaultId, balance);
+            _logger.LogInformation("CheckVaultStatus: Vault {VaultId} is ACTIVE, balance={Balance} BTC", vaultId, balance.Value);
             return "ACTIVE";
         }
 
@@ -667,7 +673,7 @@ namespace KoreNet.API.Services
                 result.TransferId, result.TransactionHash);
         }
 
-        private async Task<double> GetVaultBalanceFromDatabaseAsync(string vaultId)
+        private async Task<double?> GetVaultBalanceFromDatabaseAsync(string vaultId)
         {
             var connectionString = _configuration.GetConnectionString("FabricDb") 
                 ?? _configuration["ConnectionStrings:FabricDb"]
@@ -677,7 +683,7 @@ namespace KoreNet.API.Services
             if (string.IsNullOrEmpty(connectionString))
             {
                 _logger.LogError("PostgreSQL connection string not configured for vault balance check");
-                return 0.0;
+                return null;
             }
 
             try
@@ -698,13 +704,13 @@ namespace KoreNet.API.Services
                     return balance;
                 }
                 
-                _logger.LogWarning("Vault not found in database: {VaultId}", vaultId);
-                return 0.0;
+                _logger.LogError("Vault not found in database: {VaultId}; treating balance as undetermined (fail closed)", vaultId);
+                return null;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve vault balance from database for {VaultId}", vaultId);
-                return 0.0;
+                return null;
             }
         }
     }

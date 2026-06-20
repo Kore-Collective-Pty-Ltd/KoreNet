@@ -140,40 +140,56 @@ const errorHandler = (err, req, res, next) => {
 
 let safeService, tokenService, splitService, walletService;
 
+const hasValidPrivateKey = (privateKey) => /^0x[0-9a-fA-F]{64}$/.test(privateKey || '');
+
+const createBlockchainService = (serviceName, ServiceType, options) => {
+    if (!hasValidPrivateKey(options.privateKey)) {
+        logger.warn(`${serviceName} not initialized: PRIVATE_KEY is missing or invalid; service will run in degraded read-only mode`);
+        return null;
+    }
+
+    try {
+        return new ServiceType(options);
+    } catch (error) {
+        logger.error(`${serviceName} initialization failed; service will run in degraded mode`, {
+            error: error.message,
+            stack: error.stack
+        });
+        return null;
+    }
+};
+
 const initializeServices = async () => {
     try {
         logger.info('Initializing blockchain services...');
-        
-        // Initialize Safe Service
-        safeService = new SafeService({
+        const commonOptions = {
             network: process.env.NETWORK || 'mainnet',
-            safeAddress: process.env.GNOSIS_SAFE_ADDRESS,
             privateKey: process.env.PRIVATE_KEY,
             rpcUrl: process.env.RPC_URL
+        };
+        
+        // Initialize Safe Service
+        safeService = createBlockchainService('SafeService', SafeService, {
+            ...commonOptions,
+            safeAddress: process.env.GNOSIS_SAFE_ADDRESS,
         });
         
         // Initialize Token Service
-        tokenService = new TokenService({
-            network: process.env.NETWORK || 'mainnet',
+        tokenService = createBlockchainService('TokenService', TokenService, {
+            ...commonOptions,
             tokenAddress: process.env.KORE_STABLE_ADDRESS,
-            privateKey: process.env.PRIVATE_KEY,
-            rpcUrl: process.env.RPC_URL
         });
         
         // Initialize Split Service
-        splitService = new SplitService({
-            network: process.env.NETWORK || 'mainnet',
+        splitService = createBlockchainService('SplitService', SplitService, {
+            ...commonOptions,
             splitAddress: process.env.SPLIT_FORWARDER_ADDRESS,
-            privateKey: process.env.PRIVATE_KEY,
-            rpcUrl: process.env.RPC_URL
         });
         
         // Initialize Wallet Service
-        walletService = new WalletService({
-            network: process.env.NETWORK || 'mainnet',
+        walletService = createBlockchainService('WalletService', WalletService, {
+            ...commonOptions,
             walletAddress: process.env.MASTER_WALLET_ADDRESS,
-            privateKey: process.env.PRIVATE_KEY,
-            rpcUrl: process.env.RPC_URL
         });
         
         // Store config for route access
@@ -187,7 +203,12 @@ const initializeServices = async () => {
             rpcUrl: process.env.RPC_URL
         };
         
-        logger.info('✅ All blockchain services initialized successfully');
+        logger.info('✅ Blockchain server initialization complete', {
+            safeConfigured: Boolean(safeService),
+            tokenConfigured: Boolean(tokenService),
+            splitConfigured: Boolean(splitService),
+            walletConfigured: Boolean(walletService)
+        });
         
     } catch (error) {
         logger.error('❌ Failed to initialize services:', error);
@@ -302,7 +323,6 @@ process.on('uncaughtException', (error) => {
 
 process.on('unhandledRejection', (reason, promise) => {
     logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
-    process.exit(1);
 });
 
 // Start the server

@@ -5,7 +5,6 @@ metadata:
   name: {{ include "m1tokendeployment.fullname" . }}
   namespace: {{ .Values.global.namespace | default "default" }}
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
