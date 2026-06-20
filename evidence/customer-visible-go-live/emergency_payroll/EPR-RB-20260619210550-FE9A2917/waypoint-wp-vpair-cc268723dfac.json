@@ -1,0 +1,37 @@
+{
+  "canonical_sha256": "cc268723dfaca4a75ec668c9e0948062ad25597e0a26d29df5733192f85ecffc",
+  "evidence": {
+    "agent": "VaultOrchestrator.Agent",
+    "api_response": {
+      "checks": [
+        "hub_to_corridor.from matches FNB hub",
+        "hub_to_corridor.to matches Standard Bank corridor",
+        "direction HUB_TO_CORRIDOR defined",
+        "pairing_chain FNB -> STANDBANK -> EMPLOYEE_ACCOUNT",
+        "hub FNB_ZAR_NOMFC_PRIMARY ACTIVE",
+        "corridor STANDBANK_ZAR_CORRIDOR provisioned"
+      ],
+      "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+      "mode": "SOVEREIGN_LOCAL_RESOLVED",
+      "pairing_chain": [
+        "FNB_ZAR_NOMFC_PRIMARY",
+        "STANDBANK_ZAR_CORRIDOR",
+        "EMPLOYEE_ACCOUNT"
+      ],
+      "primary_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+      "runbook_id": "EPR-RB-20260619210550-FE9A2917"
+    },
+    "api_step": "vault-pairing-verify",
+    "channel": "vault-channel",
+    "payload": {
+      "corridor_vault_id": "STANDBANK_ZAR_CORRIDOR",
+      "primary_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+      "runbook_id": "EPR-RB-20260619210550-FE9A2917"
+    },
+    "phase": "VAULT_PAIRING",
+    "success": true,
+    "timestamp": "2026-06-19T21:08:12.477643+00:00",
+    "waypoint_id": "WP-VPAIR"
+  },
+  "lick_signature_hex": "459ea702d570c224ffcc3f49461b639be1e7a38e0490fa16ef0172e9ad053cbe"
+}
