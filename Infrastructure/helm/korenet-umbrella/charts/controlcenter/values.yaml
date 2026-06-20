@@ -79,10 +79,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: admin.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
@@ -95,7 +91,6 @@ ingress:
     - assets.korenet.cloud
     - entitires.korenet.cloud
     - entities.korenet.cloud
-    - admin.korenet.cloud
   backend:
     service:
       name: '{{ include "controlcenter.fullname" . }}'

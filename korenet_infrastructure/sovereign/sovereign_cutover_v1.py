@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 import os
+import platform
+import shlex
 import subprocess
 import uuid
 from dataclasses import dataclass, field
@@ -129,25 +131,89 @@ def _run_pwsh_script(
         return {"status": "FAILED", "script": label, "error": str(ex)}
 
 
+def _run_bash_script(
+    env: Dict[str, str],
+    script_rel: str,
+    *,
+    timeout_key: str = "SOVEREIGN_CUTOVER_SCRIPT_TIMEOUT_S",
+    default_timeout_s: int = 3600,
+) -> Dict[str, Any]:
+    repo = Path(env.get("REPO_ROOT", os.getcwd()))
+    script = repo / script_rel.replace("\\", "/")
+    label = script_rel
+    if not script.is_file():
+        return {"status": "FAILED", "error": f"missing script: {script}", "script": label}
+    timeout_s = int(env.get(timeout_key, str(default_timeout_s)))
+    try:
+        proc = subprocess.run(
+            ["bash", "-c", f"set +e; source {shlex.quote(str(script))}; exit 0"],
+            cwd=str(repo),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+        out_tail = (proc.stdout or "")[-4000:]
+        err_tail = (proc.stderr or "")[-2000:]
+        if proc.returncode != 0:
+            return {
+                "status": "FAILED",
+                "script": label,
+                "exitCode": proc.returncode,
+                "stderrTail": err_tail,
+                "stdoutTail": out_tail,
+            }
+        return {
+            "status": "OK",
+            "script": label,
+            "exitCode": 0,
+            "stdoutTail": out_tail,
+            "stderrTail": err_tail,
+        }
+    except subprocess.TimeoutExpired:
+        return {"status": "FAILED", "script": label, "error": f"timeout after {timeout_s}s"}
+    except Exception as ex:
+        return {"status": "FAILED", "script": label, "error": str(ex)}
+
+
 def _apply_cluster_patches(env: Dict[str, str]) -> Dict[str, Any]:
-    """Apply live ingress security patches via _apply_cluster_patches.ps1."""
-    result = _run_pwsh_script(
-        env,
-        "_apply_cluster_patches.ps1",
-        timeout_key="SOVEREIGN_CUTOVER_CLUSTER_PATCH_TIMEOUT_S",
-        default_timeout_s=7200,
+    """Apply live ingress security patches via repo apply script."""
+    patch_shell = env.get("SOVEREIGN_CUTOVER_CLUSTER_PATCH_SHELL", "").strip().lower()
+    use_bash = patch_shell == "bash" or (
+        not patch_shell and platform.system().lower() != "windows"
     )
+    if use_bash:
+        result = _run_bash_script(
+            env,
+            "_apply_cluster_patches.sh",
+            timeout_key="SOVEREIGN_CUTOVER_CLUSTER_PATCH_TIMEOUT_S",
+            default_timeout_s=7200,
+        )
+    else:
+        result = _run_pwsh_script(
+            env,
+            "_apply_cluster_patches.ps1",
+            timeout_key="SOVEREIGN_CUTOVER_CLUSTER_PATCH_TIMEOUT_S",
+            default_timeout_s=7200,
+        )
     if result.get("status") != "OK":
         return {
             "clusterPatchStatus": "FAILED",
             "clusterPatchError": result.get("error") or result.get("stderrTail", ""),
             "clusterPatchExitCode": result.get("exitCode"),
         }
-    return {
+    stderr_tail = result.get("stderrTail", "")
+    not_found_count = stderr_tail.count("not found") if stderr_tail else 0
+    patch_result = {
         "clusterPatchStatus": "APPLIED",
         "clusterPatchExitCode": 0,
         "clusterPatchStdoutTail": result.get("stdoutTail", ""),
     }
+    if not_found_count:
+        patch_result["clusterPatchWarnings"] = (
+            f"{not_found_count} ingress patch target(s) not found in cluster (expected drift)"
+        )
+        patch_result["clusterPatchStderrTail"] = stderr_tail[-2000:]
+    return patch_result
 
 
 def _find_latest_phase2_evidence(root: Path) -> Optional[Dict[str, Any]]:

@@ -39,10 +39,15 @@ spec:
               value: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
             - name: ETH_RPC_URL
               value: "https://ethereum-rpc.publicnode.com"
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: hot-wallet-transfer-runtime
+                  key: jwt-secret
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
+                  name: hot-wallet-transfer-runtime
                   key: jwt-secret
             - name: INFURA_API_KEY
               valueFrom:
@@ -54,6 +59,15 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
+            - name: KORENET_HOT_WALLET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hot-wallet-transfer-runtime
+                  key: KORENET_HOT_WALLET_KEY
+            - name: SWAP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hot-wallet-transfer-runtime
                   key: ETHEREUM_PRIVATE_KEY
             - name: ETHEREUM_PRIVATE_KEY
               valueFrom:

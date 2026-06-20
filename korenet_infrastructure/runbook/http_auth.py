@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+import subprocess
 import time
 from typing import Optional
 
@@ -80,6 +81,66 @@ def resolve_bearer_token(explicit: Optional[str] = None) -> str | None:
         return mint_service_jwt()
     except RuntimeError:
         return None
+
+
+def _decode_k8s_secret_value(raw_b64: str) -> str:
+    return base64.b64decode(raw_b64.strip()).decode("utf-8")
+
+
+def load_crm_service_secret_from_k8s(
+    *,
+    secret_name: str = "korenet-secrets",
+    namespace: str | None = None,
+) -> str | None:
+    """Load live CRM service key from cluster (Key Vault CRM-API-KEY may be stale)."""
+    ns = (namespace or os.getenv("KORENET_K8S_NAMESPACE") or "default").strip()
+    for key in ("KORENET_SERVICE_SECRET", "CRM_API_KEY"):
+        try:
+            proc = subprocess.run(
+                [
+                    "kubectl",
+                    "get",
+                    "secret",
+                    secret_name,
+                    "-n",
+                    ns,
+                    "-o",
+                    f"jsonpath={{.data.{key}}}",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                return _decode_k8s_secret_value(proc.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            continue
+    return None
+
+
+def resolve_crm_service_secret() -> str | None:
+    for env_name in (
+        "KORENET_SERVICE_SECRET",
+        "CRM_API_KEY",
+        "KORENET_SERVICE_KEY",
+        "CRM_SERVICE_SECRET",
+    ):
+        raw = (os.getenv(env_name) or "").strip()
+        if raw:
+            return raw
+    return load_crm_service_secret_from_k8s()
+
+
+def crm_service_headers() -> dict[str, str]:
+    """CRM portal auth — service key only (no Bearer; SENTINEL JWT is rejected)."""
+    secret = resolve_crm_service_secret()
+    if not secret:
+        return {}
+    return {
+        "X-KoreNet-Service-Key": secret,
+        "X-API-Key": secret,
+    }
 
 
 def auth_headers(explicit: Optional[str] = None) -> dict[str, str]:
