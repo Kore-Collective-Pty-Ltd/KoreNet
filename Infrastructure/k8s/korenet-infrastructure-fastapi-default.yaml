@@ -222,9 +222,9 @@ spec:
           httpGet:
             path: /api/v1/health
             port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 10
-          failureThreshold: 36
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          failureThreshold: 60
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true
