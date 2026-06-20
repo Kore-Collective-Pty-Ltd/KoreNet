@@ -32,12 +32,12 @@ public partial class GBCCOpsDashboardController
         {
             foreach (var path in StatutoryExecutionEvidencePaths())
             {
-                if (!File.Exists(path))
+                if (!System.IO.File.Exists(path))
                     continue;
 
                 try
                 {
-                    using var doc = JsonDocument.Parse(File.ReadAllText(path));
+                    using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(path));
                     var root = doc.RootElement;
                     if (!string.Equals(root.GetProperty("status").GetString(), "EXECUTED_LIVE_DISPATCH", StringComparison.OrdinalIgnoreCase))
                         continue;

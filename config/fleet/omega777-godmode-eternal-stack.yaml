@@ -40,6 +40,10 @@ probeEndpoints:
   sovereignStack:
     host: api.korenet.cloud
     path: /api/v1/sovereign/stack/health
+  gbccOps:
+    host: api.korenet.cloud
+    path: /api/gbcc/ops/health
+    fleetKey: gbcc-ops
   koreOracle:
     host: koreoracle.korenet.cloud
     path: /health
@@ -64,8 +68,21 @@ requiredEnv:
     - LIFE_BRIDGE_INTEGRATION_MODE
     - LIFE_BRIDGE_URL
     - LIFE_BRIDGE_ORACLE_SIGNERS
+    - ALCHEMY_API_KEY
+    - KORE_RELAYER_SUBMITTER_KEY
+    - EXCHANGE_LIQUIDITY_URL
+    - KORE_LICK_HMAC_KEY
 
 recommendedEnv:
+  lifeBridgeProduction:
+    LIFE_BRIDGE_INTEGRATION_MODE: live
+    LIFE_BRIDGE_URL: https://api.korenet.cloud/api/v1/LifeBridge
+    LIFE_BRIDGE_VALE_EXCHANGE: "true"
+    PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+    EXCHANGE_LIQUIDITY_URL: https://exchangeliquidity.korenet.cloud
+    KORESAFE_KORECHAIN_SOURCE_ADDRESS: "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25"
+    KORECHAIN_ESCROW_VAULT: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
+    KORECHAIN_LOCK_MINT_BRIDGE: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
   omega777:
     LIFE_BRIDGE_INTEGRATION_MODE: live
     LIFE_BRIDGE_URL: https://api.korenet.cloud/api/v1/LifeBridge
