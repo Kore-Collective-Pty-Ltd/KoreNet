@@ -58,6 +58,34 @@ spec:
               value: "0"
             - name: OMEGA_CIRCULATING_SUPPLY
               value: "15000000"
+            - name: SOVEREIGN_STACK_MODE
+              value: "ETERNAL_GODMODE"
+            - name: OMEGA777_ENABLED
+              value: "true"
+            - name: OMEGA_ULTRA_ENABLED
+              value: "true"
+            - name: SUPREME_SATOSHI_ENABLED
+              value: "true"
+            - name: ETERNAL_LIFE_ENABLED
+              value: "true"
+            - name: LIFE_BRIDGE_INTEGRATION_MODE
+              value: "live"
+            - name: LIFE_BRIDGE_URL
+              value: "https://api.korenet.cloud/api/v1/LifeBridge"
+            - name: KORENET_API_BASE
+              value: "https://api.korenet.cloud"
+            - name: PNR_PREFLIGHT_URL
+              value: "https://pnr.korenet.cloud"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
           resources:
             requests:
               cpu: 500m

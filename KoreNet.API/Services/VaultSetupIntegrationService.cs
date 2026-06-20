@@ -164,7 +164,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Triggering bank-side action {Action} for {BankName}", action, bankName);
 
                 using var httpClient = new HttpClient();
-                httpClient.BaseAddress = new Uri("https://api.korenow.global/v1/");
+                httpClient.BaseAddress = new Uri("https://api.korenet.cloud/v1/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
                 
                 var requestPayload = new

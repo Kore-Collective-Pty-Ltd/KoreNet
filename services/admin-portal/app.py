@@ -739,6 +739,27 @@ def api_compliance_alerts():
     return jsonify({"alerts": [], "active": 2, "cleared_today": 5})
 
 
+@app.route("/api/apex/integration-status")
+def api_apex_integration_status():
+    """Cross-portal Omega Ultra federation health (Admin mesh)."""
+    import sys as _sys
+
+    _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
+    if _shared not in _sys.path:
+        _sys.path.insert(0, _shared)
+    from portal_integration_mesh import build_integration_status  # noqa: E402
+
+    no_recurse = request.args.get("no_recurse") == "1"
+    return jsonify(
+        build_integration_status(
+            "admin",
+            service_name="Admin Portal · admin.korenet.cloud",
+            public_url=os.environ.get("ADMIN_PORTAL_PUBLIC_URL", "https://admin.korenet.cloud"),
+            no_recurse=no_recurse,
+        )
+    )
+
+
 @app.route("/health")
 def health():
     return jsonify({"status": "healthy", "service": "admin-portal"})
