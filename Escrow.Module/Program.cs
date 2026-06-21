@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Escrow.Module.Data;
 using Escrow.Module.Services;
+using Common.Fabric;
 using Common.Fabric.Audit;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
@@ -10,6 +11,11 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 var builder = WebApplication.CreateBuilder(args);
+
+// Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out)
+// so it participates in the control-plane event bus and never reaches other modules
+// directly — inter-module comms go via Fabric/mesh only.
+builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add services
 builder.Services.AddControllers();
@@ -138,6 +144,9 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+// Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 // Ensure the escrow schema exists on startup (mirrors the GSSC module pattern).
@@ -158,5 +167,17 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
 app.MapGrpcService<EscrowGrpcService>();
+
+// Liveness: process is up.
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Escrow", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
+// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
+app.MapGet("/health/ready", async (EscrowDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "Escrow", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "Escrow", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 
 app.Run();

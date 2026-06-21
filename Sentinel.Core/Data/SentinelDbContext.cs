@@ -24,7 +24,7 @@ public class SentinelDbContext : DbContext
     public DbSet<AlertExecution> AlertExecutions { get; set; }
     public DbSet<TriggerExecution> TriggerExecutions { get; set; }
     public DbSet<WatchlistEntity> WatchlistEntities { get; set; }
-    public DbSet<SuspiciousActivity> SuspiciousActivities { get; set; }
+    public DbSet<Services.SuspiciousActivity> SuspiciousActivities { get; set; }
     public DbSet<RemediationExecution> RemediationExecutions { get; set; }
     public DbSet<EmergencyPaymentRequest> EmergencyPaymentRequests { get; set; }
     public DbSet<ProductionTraceRecord> ProductionTraceRecords { get; set; }

@@ -1,0 +1,27 @@
+Warning: Ignoring extra certs from `c:\Code\KoreNetFinal\KoreNet\.certs\superadmin-quantum-mtls\korenet-superadmin-quantum-root-ca.pem`, load failed: error:80000002:system library::No such file or directory
+[invokeRunbook] endpoint https://mcp-runbook-executor.korenet.cloud/mcp failed after retry.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "Error",
+    "message": "Streamable HTTP error: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Session not found\"},\"id\":null}",
+    "code": 404
+  },
+  "innerExceptionChain": []
+}
+Trying fallback endpoint.
+[invokeRunbook] failed.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "TypeError",
+    "message": "fetch failed"
+  },
+  "innerExceptionChain": [
+    {
+      "name": "AggregateError",
+      "message": "",
+      "code": "ECONNREFUSED"
+    }
+  ]
+}

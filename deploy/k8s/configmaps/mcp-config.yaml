@@ -31,6 +31,8 @@ data:
 
   # Enable MCP StreamableHTTP transport on /mcp (same port as HEALTH_PORT)
   MCP_HTTP_ENABLED: "true"
+  # Stateless MCP avoids in-memory session loss when pods restart or ingress/load balancers route follow-up requests to another replica.
+  MCP_HTTP_STATELESS: "true"
 
   # Sovereign tier activation (world expert enterprise military primeval grandmaster omega ultra apex quantum global audit)
   WORLD_MODE: "true"
