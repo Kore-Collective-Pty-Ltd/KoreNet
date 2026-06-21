@@ -1,9 +1,11 @@
 using ALIE.Module.Hubs;
 using ALIE.Module.Services;
+using ALIE.Module.Data;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +31,19 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddSignalR()
     .AddMessagePackProtocol();
+
+// ALIE persistence (PostgreSQL via EF Core) — durable replacement for the former
+// in-memory ConcurrentDictionary stores (signals, strategies, decisions, actions,
+// reports, subscriptions). A DbContext *factory* is used so the singleton-scoped
+// intelligence services (telemetry/strategy/intervention) can create short-lived
+// contexts without a captive-dependency lifetime mismatch.
+var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
+    ?? Environment.GetEnvironmentVariable("ALIE_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_alie;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+builder.Services.AddDbContextFactory<AlieDbContext>(options =>
+    options.UseNpgsql(alieConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
 
 builder.Services.AddSingleton<ILiquidityTelemetryService, LiquidityTelemetryService>();
 builder.Services.AddScoped<IPredictiveLiquidityService, PredictiveLiquidityService>();
@@ -69,6 +84,14 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
+
+// Ensure the alie schema exists on startup (mirrors the GSSC/Escrow/FX module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AlieDbContext>>();
+    await using var db = await dbFactory.CreateDbContextAsync();
+    await db.Database.EnsureCreatedAsync();
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();
