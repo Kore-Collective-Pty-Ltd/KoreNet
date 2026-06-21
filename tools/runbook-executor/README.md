@@ -7,16 +7,16 @@ Gated, audited execution API for KoreNet state-changing operations.
 **Every state-changing operation in KoreNet MUST go through this executor.**
 
 1. Agent proposes a runbook with `runbookId` and parameters.
-2. Agent presents the required confirmation phrase to the human operator.
-3. Human types the exact phrase:
+1. Agent presents the required confirmation phrase to the human operator.
+1. Human types the exact phrase:
 
   ```text
    CONFIRM RUNBOOK EXECUTION: <runbookId>
    ```
 
-4. Executor validates the phrase (constant-time comparison).
-5. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
-6. On mismatch: emits rejection audit event → returns security error.
+1. Executor validates the phrase (constant-time comparison).
+1. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
+1. On mismatch: emits rejection audit event → returns security error.
 
 **No exceptions. No workarounds.**
 
