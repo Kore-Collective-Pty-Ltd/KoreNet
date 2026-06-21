@@ -1,10 +1,22 @@
 # Stage a minimal ACR build context for mcp/runbook-executor (avoids 5GB+ monorepo upload).
+# Each invocation stages into a UNIQUE directory so concurrent/overlapping deploys cannot
+# truncate each other's context (the prior shared dir was wiped+recopied under in-flight builds,
+# producing intermittent "COPY failed: ... file does not exist" errors).
 param(
-    [string]$StageRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) ".acr/runbook-executor-context")
+    [string]$StageRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) (".acr/runbook-executor-context-" + [guid]::NewGuid().ToString('N').Substring(0,8)))
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+
+# Best-effort sweep of stale context dirs from earlier runs (older than 1 hour).
+# LastWriteTime guards against deleting a directory an in-flight build is still packing.
+$AcrDir = Join-Path $RepoRoot ".acr"
+if (Test-Path $AcrDir) {
+    Get-ChildItem -Path $AcrDir -Directory -Filter "runbook-executor-context*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-1) } |
+        ForEach-Object { Remove-Item -Path $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+}
 
 function Copy-RepoPath {
     param(
@@ -41,6 +53,7 @@ Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
 $scriptFiles = @(
     "Scripts/sovereign_cutover_v1_runbook.py",
     "Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py",
+    "Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py",
     "Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
     "Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
     "Scripts/execute_emergency_payroll_dispatch.py",
@@ -58,6 +71,7 @@ foreach ($rel in $scriptFiles) {
 }
 
 Copy-RepoPath "execute_global_vault_sync_and_pairing_release.py"
+Copy-RepoPath "execute_fnb_treasury_observability_onboarding.py"
 Copy-RepoPath "execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py"
 Copy-RepoPath "kore_lick_key_shim.py"
 Copy-RepoPath "generate_superadmin_jwt_token.py"

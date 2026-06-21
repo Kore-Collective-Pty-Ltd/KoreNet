@@ -41,25 +41,13 @@ _resolve_oracle_signers() {
     printf '%s' "${raw}"
     return 0
   fi
-  local lick=""
-  lick="$(_first_non_empty \
-    "${KORE_LICK_HMAC_KEY:-}" \
-    "$(_k8s_secret UNIVERSAL_LICK_HMAC_KEY)" \
-    "$(_k8s_secret KORE_LICK_HMAC_KEY)" \
-    "$(_kv_secret UNIVERSAL-LICK-HMAC-KEY)" \
-    || true)"
-  if [[ -z "${lick}" ]]; then
-    return 1
-  fi
-  python3 - <<PY
-import json, os
-key = os.environ["LICK"]
-print(json.dumps({
-    "sovereign-oracle-1": key,
-    "sovereign-oracle-2": key,
-    "sovereign-oracle-3": key,
-}, separators=(",", ":")))
-PY
+  # Fail-closed: a real M-of-N federation requires three DISTINCT, independently
+  # custodied oracle signer keys supplied via LIFE-BRIDGE-ORACLE-SIGNERS. The
+  # previous LICK-derived fallback set all three signers to the same key, which
+  # collapsed the quorum to 1-of-1 and defeated the bridge's signature security.
+  # If distinct signers are not provisioned, return non-zero so the caller runs
+  # the bridge fail-closed rather than with a forged quorum.
+  return 1
 }
 
 LB_ALCHEMY_KEY=""
@@ -75,13 +63,14 @@ if command -v kubectl >/dev/null 2>&1; then
     "$(_k8s_secret ALCHEMY_API_KEY)" \
     "$(_k8s_secret ALCHEMY-API-KEY)" \
     || true)"
+  # Fail-closed: the relayer submitter key MUST be the dedicated
+  # KORE-RELAYER-SUBMITTER-KEY. Do NOT fall back to deployer / generic Ethereum
+  # keys (KORECHAIN_DEPLOYER_KEY / ETHEREUM_PRIVATE_KEY / KORESAFE alpha) — those
+  # risk signing mainnet bridge txns with a shared or dev-grade key.
   LB_SUBMITTER_KEY="$(_first_non_empty \
     "${KORE_RELAYER_SUBMITTER_KEY:-}" \
     "$(_k8s_secret KORE_RELAYER_SUBMITTER_KEY)" \
     "$(_k8s_secret KORE-RELAYER-SUBMITTER-KEY)" \
-    "$(_k8s_secret KORESAFE_PRODUCTION_ALPHA_PRIVATE_KEY)" \
-    "$(_k8s_secret KORECHAIN_DEPLOYER_KEY)" \
-    "$(_k8s_secret ETHEREUM_PRIVATE_KEY)" \
     || true)"
   LB_VALE_API_KEY="$(_first_non_empty \
     "${VALE_API_KEY:-}" \
@@ -104,11 +93,8 @@ if [[ -z "${LB_ALCHEMY_KEY}" ]]; then
   LB_ALCHEMY_KEY="$(_kv_secret ALCHEMY-API-KEY || true)"
 fi
 if [[ -z "${LB_SUBMITTER_KEY}" ]]; then
-  LB_SUBMITTER_KEY="$(_first_non_empty \
-    "$(_kv_secret KORE-RELAYER-SUBMITTER-KEY)" \
-    "$(_kv_secret KORESAFE-PRODUCTION-ALPHA-PRIVATE-KEY)" \
-    "$(_kv_secret KORECHAIN-DEPLOYER-KEY)" \
-    || true)"
+  # Pinned to the dedicated relayer submitter secret only (no deployer fallback).
+  LB_SUBMITTER_KEY="$(_kv_secret KORE-RELAYER-SUBMITTER-KEY || true)"
 fi
 if [[ -z "${LB_LICK_KEY}" ]]; then
   LB_LICK_KEY="$(_kv_secret UNIVERSAL-LICK-HMAC-KEY || true)"
