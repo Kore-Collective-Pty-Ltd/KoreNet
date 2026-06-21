@@ -237,23 +237,11 @@ spec:
             {{- $fnbClientIdKey = .Values.fnbBankCredentials.fallbackClientIdKey }}
             {{- $fnbClientSecretKey = .Values.fnbBankCredentials.fallbackClientSecretKey }}
             {{- end }}
-            - name: FnbApi__ClientId
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $fnbCredSecret }}
-                  key: {{ $fnbClientIdKey }}
-                  optional: {{ .Values.fnbBankCredentials.optional }}
             - name: FNB_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: {{ $fnbCredSecret }}
                   key: {{ $fnbClientIdKey }}
-                  optional: {{ .Values.fnbBankCredentials.optional }}
-            - name: FnbApi__ClientSecret
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $fnbCredSecret }}
-                  key: {{ $fnbClientSecretKey }}
                   optional: {{ .Values.fnbBankCredentials.optional }}
             - name: FNB_CLIENT_SECRET
               valueFrom:

@@ -312,22 +312,6 @@ env:
   # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING â€” the same
   # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: REDIS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
@@ -554,8 +538,6 @@ env:
     value: 'true'
   - name: FnbApi__Iso20022Live
     value: 'true'
-  - name: FnbApi__BaseUrl
-    value: https://api.fnb.co.za
   - name: FnbApi__ConnectBaseUrl
     value: https://api.fnbconnect.co.za
   - name: FnbApi__IntegrationBaseUrl
@@ -604,8 +586,6 @@ env:
     value: 'true'
   - name: StandardBankApi__Iso20022Live
     value: 'true'
-  - name: StandardBankApi__BaseUrl
-    value: https://api.standardbank.co.za/open-banking/v3.1
   - name: StandardBankApi__AuthUrl
     value: https://identity.standardbank.co.za/oauth2/token
   - name: StandardBankApi__EdgeBaseUrl
