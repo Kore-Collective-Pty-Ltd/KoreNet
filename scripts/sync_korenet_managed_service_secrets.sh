@@ -34,10 +34,12 @@
 set -euo pipefail
 
 KEYVAULT="${AZURE_KEYVAULT:-koreconfigsa}"
-NAMESPACES="${NAMESPACES:-korenet}"
+NAMESPACES="${NAMESPACES:-default korenet}"
 DRY_RUN="${DRY_RUN:-0}"
 REDIS_HOST="${REDIS_HOST:-korenet-redis.redis.cache.windows.net}"
 REDIS_PORT="${REDIS_PORT:-6380}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MERGE_SCRIPT="${REPO_ROOT}/Scripts/deploy/merge-korenet-secret.sh"
 
 log()   { echo "[$(date -u +%FT%TZ)] $*"; }
 fail()  { echo "ERROR: $*" >&2; exit 1; }
@@ -48,6 +50,7 @@ require() {
 
 require az
 require kubectl
+[ -x "${MERGE_SCRIPT}" ] || fail "Missing merge helper: ${MERGE_SCRIPT}"
 
 log "Pulling managed-service secrets from Azure Key Vault: ${KEYVAULT}"
 
@@ -62,6 +65,25 @@ KV_SERVICEBUS="$(fetch ServiceBus-ConnectionString)"
 KV_POSTGRES="$(fetch FabricDb-ConnectionString)"
 KV_JWT="$(fetch SUPERADMIN-JWT-TOKEN)"
 KV_LICK_HMAC="$(fetch UNIVERSAL-LICK-HMAC-KEY)"
+KV_STORAGE="$(fetch Storage-ConnectionString)"
+[ -z "${KV_STORAGE}" ] && KV_STORAGE="$(fetch storage-connection-string)"
+[ -z "${KV_STORAGE}" ] && KV_STORAGE="$(fetch STORAGE-CONNECTION-STRING)"
+KV_ENCRYPTION="$(fetch Encryption-Key)"
+[ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch ENCRYPTION-KEY)"
+[ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch encryption-key)"
+
+[ -z "${KV_ENCRYPTION}" ] && KV_ENCRYPTION="$(fetch encryption-key)"
+
+declare -a OPTIONAL_KV_PAIRS=(
+    "OVEX-JWT-TOKEN:OVEX_JWT_TOKEN"
+    "KRAKEN-API-KEY:KRAKEN_API_KEY"
+    "KRAKEN-API-SECRET:KRAKEN_API_SECRET"
+    "INFURA-API-KEY:INFURA_API_KEY"
+    "ETHEREUM-PRIVATE-KEY:ETHEREUM_PRIVATE_KEY"
+    "azure-tenant-id:azure-tenant-id"
+    "azure-client-id:azure-client-id"
+    "azure-client-secret:azure-client-secret"
+)
 
 # Required: refuse to write placeholders into production.
 for var in KV_REDIS_CONN KV_REDIS_PW KV_SERVICEBUS KV_POSTGRES; do
@@ -116,28 +138,71 @@ for ns in $NAMESPACES; do
         fi
     done
 
-    manifest="$(kubectl create secret generic korenet-secrets \
-        --from-literal=DATABASE_CONNECTION_STRING="${KV_POSTGRES}" \
-        --from-literal=postgres-connection-string="${KV_POSTGRES}" \
-        --from-literal=POSTGRES_PASSWORD="${KV_POSTGRES_PW}" \
-        --from-literal=REDIS_PASSWORD="${KV_REDIS_PW}" \
-        --from-literal=redis-connection-string="${KV_REDIS_CONN}" \
-        --from-literal=ConnectionStrings__ServiceBus="${KV_SERVICEBUS}" \
-        --from-literal=servicebus-connection-string="${KV_SERVICEBUS}" \
-        ${KV_JWT:+--from-literal=JWT_SECRET_KEY="${KV_JWT}" --from-literal=jwt-secret="${KV_JWT}"} \
-        ${KV_LICK_HMAC:+--from-literal=UNIVERSAL_LICK_HMAC_KEY="${KV_LICK_HMAC}"} \
-        -n "${ns}" \
-        --dry-run=client -o yaml)"
+    MERGE_ARGS=(
+        "DATABASE_CONNECTION_STRING=${KV_POSTGRES}"
+        "database-connection-string=${KV_POSTGRES}"
+        "KORENET_PG_CONNECTION_STRING=${KV_POSTGRES}"
+        "postgres-connection-string=${KV_POSTGRES}"
+        "POSTGRES_PASSWORD=${KV_POSTGRES_PW}"
+        "REDIS_PASSWORD=${KV_REDIS_PW}"
+        "REDIS_CONNECTION_STRING=${KV_REDIS_CONN}"
+        "redis-connection-string=${KV_REDIS_CONN}"
+        "KORENET_REDIS_URL=${KV_REDIS_CONN}"
+        "ConnectionStrings__ServiceBus=${KV_SERVICEBUS}"
+        "SERVICE_BUS_CONNECTION_STRING=${KV_SERVICEBUS}"
+        "servicebus-connection-string=${KV_SERVICEBUS}"
+        "azure-servicebus-connection-string=${KV_SERVICEBUS}"
+    )
+    if [ -n "${KV_JWT}" ]; then
+        MERGE_ARGS+=(
+            "JWT_SECRET_KEY=${KV_JWT}"
+            "jwt-secret=${KV_JWT}"
+            "JWT__SecretKey=${KV_JWT}"
+            "jwt-secret-key=${KV_JWT}"
+        )
+    fi
+    if [ -n "${KV_LICK_HMAC}" ]; then
+        MERGE_ARGS+=(
+            "UNIVERSAL_LICK_HMAC_KEY=${KV_LICK_HMAC}"
+            "KORE_LICK_HMAC_KEY=${KV_LICK_HMAC}"
+            "LICK_HMAC_KEY=${KV_LICK_HMAC}"
+        )
+    fi
+    if [ -n "${KV_STORAGE}" ]; then
+        MERGE_ARGS+=(
+            "storage-connection-string=${KV_STORAGE}"
+            "Azure__Storage__ConnectionString=${KV_STORAGE}"
+        )
+    fi
+    if [ -n "${KV_ENCRYPTION}" ]; then
+        MERGE_ARGS+=(
+            "encryption-key=${KV_ENCRYPTION}"
+            "ENCRYPTION_KEY=${KV_ENCRYPTION}"
+        )
+    fi
+    for pair in "${OPTIONAL_KV_PAIRS[@]}"; do
+        kv_name="${pair%%:*}"
+        k8s_key="${pair#*:}"
+        kv_value="$(fetch "${kv_name}")"
+        if [ -n "${kv_value}" ]; then
+            MERGE_ARGS+=("${k8s_key}=${kv_value}")
+        fi
+    done
 
     if [ "${DRY_RUN}" = "1" ]; then
-        log "DRY_RUN=1, would apply:"
-        printf '%s\n' "${manifest}" | sed 's/^/    /'
+        log "DRY_RUN=1, would merge ${#MERGE_ARGS[@]} keys into ${ns}/korenet-secrets (preserving existing keys):"
+        printf '    %s\n' "${MERGE_ARGS[@]}"
     else
-        printf '%s\n' "${manifest}" | kubectl apply -f -
-        log "  patched korenet-secrets in namespace ${ns}"
+        REPLICATE_ARGS=()
+        if [ "${ns}" != "default" ] && kubectl get secret korenet-secrets -n default >/dev/null 2>&1; then
+            REPLICATE_ARGS=(--replicate-from default)
+        fi
+        "${MERGE_SCRIPT}" "${ns}" "${REPLICATE_ARGS[@]}" "${MERGE_ARGS[@]}"
+        log "  merged korenet-secrets in namespace ${ns} (${#MERGE_ARGS[@]} keys updated, existing keys preserved)"
     fi
 done
 
 log "Sync complete. Restart KoreNet pods that cache the secret at startup:"
-log "  kubectl -n korenet rollout restart deployment/korenet-api"
-log "  kubectl -n korenet rollout restart deployment/common-fabric"
+log "  kubectl -n default rollout restart deployment/korenet-api"
+log "  kubectl -n default rollout restart deployment/common-fabric"
+log "  kubectl -n default rollout restart deployment/korenet-infrastructure-fastapi"
