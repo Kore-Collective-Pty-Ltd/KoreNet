@@ -566,10 +566,11 @@ env:
     value: https://payshap.bankservafrica.com/api
   - name: PayShap__BankservAfricaUrl
     value: https://payshap.bankservafrica.com/api
-  - name: PAYSHAP_API_BASE_URL
-    value: https://payshap.bankservafrica.com/api
-  - name: PayShap__ApiBaseUrl
-    value: https://payshap.bankservafrica.com/api
+  # PAYSHAP_API_BASE_URL / PayShap__ApiBaseUrl are injected by the deployment
+  # template from the PayShap Key Vault CSI secret (secret-provider-payshap.yaml)
+  # when payshapBankCredentials.useKeyVaultCsi + baseUrlKey are set. Defining
+  # them here as literals as well produced a duplicate-env entry that blocked
+  # ArgoCD sync, so the literal copies are removed (secret-backed value wins).
   - name: BankConnector__BaseUrl
     value: https://payshap.bankservafrica.com/api
   - name: PASA_SYNTHETIC_ENABLED
