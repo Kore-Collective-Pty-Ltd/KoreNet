@@ -6,7 +6,7 @@ metadata:
   labels:
     app: global-sync
     version: "77.7.7"
-    korenet.io/service: global-sync
+    korenet.cloud/service: global-sync
 spec:
   replicas: 1
   selector:

@@ -1,7 +1,12 @@
 using Grpc.Health.V1;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
+using Common.Fabric.Clients;
+using Common.Fabric.Logging;
+using FX.Module.Data;
+using FX.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -41,6 +46,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 
+builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+
+// FX persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
+    ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fx;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+builder.Services.AddDbContext<FXDbContext>(options =>
+    options.UseNpgsql(fxConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
+
+// FX service routes its money-movement (conversion execution) through Fabric — module isolation.
+builder.Services.AddScoped<IFXService, FXService>();
+builder.Services.AddScoped<IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
+        ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
+    return new FabricGrpcClient(grpcEndpoint);
+});
+
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -56,6 +83,13 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// Ensure the fx schema exists on startup (mirrors the GSSC/Escrow module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<FXDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 // Swagger enabled in all environments for API documentation
 app.UseSwagger();

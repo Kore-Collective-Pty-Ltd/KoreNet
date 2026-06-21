@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Emperor Satoshi (agentId: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2). Set agentId='a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2' and senderAgentId='a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-vault-errors. Domain topics (receive events on): settlement.state.changed, bitcoin.block.confirmed. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Emperor Satoshi (agentId: 5b8ec159-1e06-438a-92e2-66209e22f83e). Set agentId='5b8ec159-1e06-438a-92e2-66209e22f83e' and senderAgentId='5b8ec159-1e06-438a-92e2-66209e22f83e' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-vault-errors. Domain topics (receive events on): settlement.state.changed, bitcoin.block.confirmed. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

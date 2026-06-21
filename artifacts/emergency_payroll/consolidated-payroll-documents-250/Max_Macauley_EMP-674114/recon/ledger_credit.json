@@ -1,0 +1,11 @@
+{
+  "ledgerId": "KORE-PAYROLL-202606",
+  "postingRef": "PAY-EMP-674114-CPR-202606",
+  "korechainAnchor": "825f2e937443502291d51b2946c8f1398acaabc28da6a7c54a459aeee2191221",
+  "uetr": "f75dc7cb-9a04-85ed-5ca5-506c5ca42710",
+  "debitAccount": "PAYROLL-TREASURY",
+  "creditAccount": "BENEFICIARY-EMP-674114",
+  "amount": 20269.86,
+  "currency": "GBP",
+  "status": "BALANCED"
+}

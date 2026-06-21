@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-925835",
+  "fullName": "Mkhululi N Mtakatya",
+  "folder": "Mkhululi_N_Mtakatya_EMP-925835",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-13DD71CCE42B",
+  "grossAmount": 821395.0,
+  "netPay": 616046.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-925835-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708453.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-925835-6CEEB649",
+    "bankReference": "BK-REF-9EEEDCEE3723",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-925835-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-925835-49046E77",
+      "CLT-STAT-925835-2541D05B"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-925835-49046E77"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-925835-2541D05B"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-925835-CPR-202606",
+    "korechainAnchor": "3a93416dd11778ab796c23713f9e715b33ae8a1871500f34157a40620eb43eba",
+    "uetr": "47e28ea5-fbe7-1bd5-3cef-775c882273e6",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-925835",
+    "amount": 616046.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-925835",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 821395.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-13DD71CCE42B"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-92BBA4DDB03D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "47e28ea5-fbe7-1bd5-3cef-775c882273e6"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-925835",
+    "fullName": "Mkhululi N Mtakatya",
+    "currency": "ZAR",
+    "grossAmount": 821395.0,
+    "netPay": 616046.25,
+    "settledAmount": 616046.25,
+    "availableM1": 616046.25,
+    "expectedM1": 616046.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 616046.25,
+      "beneficiaryBankCredit": 616046.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 616046.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-925835",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-925835-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-925835-49046E77",
+      "CLT-STAT-925835-2541D05B"
+    ],
+    "bankReference": "BK-REF-9EEEDCEE3723",
+    "bankConfirmationId": "CLCONF-925835-6CEEB649",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-92BBA4DDB03D",
+    "uetr": "47e28ea5-fbe7-1bd5-3cef-775c882273e6",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

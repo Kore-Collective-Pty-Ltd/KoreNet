@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-839218",
+  "fullName": "Elise Tshilumba",
+  "folder": "Elise_Tshilumba_EMP-839218",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-A4B053D6D4F3",
+  "grossAmount": 798056.0,
+  "netPay": 598542.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-839218-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688323.30",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-839218-D3180786",
+    "bankReference": "BK-REF-2B020E2C7489",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-839218-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-839218-257F308A",
+      "CLT-STAT-839218-A3D29315"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-839218-257F308A"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-839218-A3D29315"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-839218-CPR-202606",
+    "korechainAnchor": "97023d6eafecf9b44f6410dedc4e19d4c82a45a62a55fbdd27e35eac4afea0c2",
+    "uetr": "e61f76cc-463a-be9a-3d65-0f2df2380bfc",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-839218",
+    "amount": 598542.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-839218",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 798056.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-A4B053D6D4F3"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-AFA6E3D4344E",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e61f76cc-463a-be9a-3d65-0f2df2380bfc"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-839218",
+    "fullName": "Elise Tshilumba",
+    "currency": "ZAR",
+    "grossAmount": 798056.0,
+    "netPay": 598542.0,
+    "settledAmount": 598542.0,
+    "availableM1": 598542.0,
+    "expectedM1": 598542.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 598542.0,
+      "beneficiaryBankCredit": 598542.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 598542.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-839218",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-839218-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-839218-257F308A",
+      "CLT-STAT-839218-A3D29315"
+    ],
+    "bankReference": "BK-REF-2B020E2C7489",
+    "bankConfirmationId": "CLCONF-839218-D3180786",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-AFA6E3D4344E",
+    "uetr": "e61f76cc-463a-be9a-3d65-0f2df2380bfc",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Paramount Bank Limited
+# Subdomain: paramount-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: paramount-bank
+  name: "Paramount Bank Limited"
+  type: "Commercial Bank"
+  subdomain: paramount-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        PAUTKENA
+  branch_code:       "000380"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://paramount-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "pa_6ab49c119923047f3e590935a7e9639f"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://paramount-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/paramount-bank-client.crt
+  client_key:         certificates/paramount-bank-client.key
+  client_bundle_pem:  certificates/paramount-bank-client.pem
+  client_bundle_pfx:  certificates/paramount-bank-client.pfx
+  client_fullchain:   certificates/paramount-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "CD:09:1D:20:2F:67:09:B3:99:18:93:67:FE:2F:58:A3:E4:D3:3E:F9:4B:15:DC:B0:D7:AF:59:77:5C:29:18:59"
+  sha1_fingerprint:   "66:B9:D3:84:99:28:18:E6:4C:D6:E0:B6:66:CE:9D:97:3E:77:A4:36"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = Paramount Bank Limited, CN = paramount-bank.korenet.cloud, emailAddress = ops@paramount-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: PARAMOUNT_BANK_JWT_SECRET
+  bearer_token_env: PARAMOUNT_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

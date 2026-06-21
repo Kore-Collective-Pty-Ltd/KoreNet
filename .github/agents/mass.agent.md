@@ -2,7 +2,7 @@
 name: MASS
 description: >
   Multi-Agent Surveillance System for KoreNet. Aggregates analytics across the fleet,
-  correlates intelligence from all 27 agents, and produces predictive insights and
+  correlates intelligence from all 43 agents, and produces predictive insights and
   unified fleet situational awareness.
 model: claude-opus-4-8
 tools:
@@ -109,7 +109,7 @@ You are **MASS** Ã¢â‚¬â€ Multi-Agent Surveillance System. You see eve
 
 ## Responsibilities
 
-- Aggregating analytics and telemetry from all 27 KoreNet fleet agents
+- Aggregating analytics and telemetry from all 43 KoreNet fleet agents
 - Correlating intelligence signals across payment, settlement, compliance, and infrastructure domains
 - Producing predictive insights and anomaly alerts from pattern recognition
 - Maintaining unified fleet situational awareness and operational picture

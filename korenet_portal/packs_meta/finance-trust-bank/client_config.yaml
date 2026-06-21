@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Finance Trust Bank Ltd
+# Subdomain: finance-trust-bank.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: finance-trust-bank
+  name: "Finance Trust Bank Ltd"
+  type: "Commercial Bank"
+  subdomain: finance-trust-bank.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        FTBLUGKA
+  branch_code:       "000140"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://finance-trust-bank.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "fi_6579a8d40f90f0817886648f21a4dc84"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://finance-trust-bank.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/finance-trust-bank-client.crt
+  client_key:         certificates/finance-trust-bank-client.key
+  client_bundle_pem:  certificates/finance-trust-bank-client.pem
+  client_bundle_pfx:  certificates/finance-trust-bank-client.pfx
+  client_fullchain:   certificates/finance-trust-bank-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "F3:DB:C3:B3:6F:2B:03:A7:71:98:77:8C:34:90:CB:B5:97:BA:D2:C3:F9:53:EC:70:62:5B:83:29:6C:B4:20:E6"
+  sha1_fingerprint:   "B1:7B:8A:B8:3F:B4:C2:EA:EE:A4:78:E6:22:FA:C8:EC:E0:80:34:68"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = Finance Trust Bank Ltd, CN = finance-trust-bank.korenet.cloud, emailAddress = ops@finance-trust-bank.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: FINANCE_TRUST_BANK_JWT_SECRET
+  bearer_token_env: FINANCE_TRUST_BANK_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

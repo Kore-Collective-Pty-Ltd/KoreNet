@@ -1,0 +1,13 @@
+{
+  "m1Token": "M1-EMP-010-USD",
+  "creditLineTokens": [
+    "CLT-DISB-MP-010-3A67DDA9",
+    "CLT-STAT-MP-010-C3C94C5D"
+  ],
+  "disbursementTokens": [
+    "CLT-DISB-MP-010-3A67DDA9"
+  ],
+  "statutoryTokens": [
+    "CLT-STAT-MP-010-C3C94C5D"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-842947",
+  "fullName": "Dr Gloria Neo Coangae",
+  "folder": "Dr_Gloria_Neo_Coangae_EMP-842947",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-2FBD2424FE4A",
+  "grossAmount": 771900.0,
+  "netPay": 578925.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-842947-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "665763.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-842947-ECB21CA8",
+    "bankReference": "BK-REF-CC4C9DC66541",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-842947-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-842947-F24757EA",
+      "CLT-STAT-842947-81717BE8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-842947-F24757EA"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-842947-81717BE8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-842947-CPR-202606",
+    "korechainAnchor": "6ba68c028250583e9f6180864fba8d5253f8f6985c47ecc859ca1d868234092a",
+    "uetr": "7c9cd63d-7d98-a53b-23cb-349fc87b33ba",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-842947",
+    "amount": 578925.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-842947",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 771900.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-2FBD2424FE4A"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1704B970F829",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7c9cd63d-7d98-a53b-23cb-349fc87b33ba"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-842947",
+    "fullName": "Dr Gloria Neo Coangae",
+    "currency": "ZAR",
+    "grossAmount": 771900.0,
+    "netPay": 578925.0,
+    "settledAmount": 578925.0,
+    "availableM1": 578925.0,
+    "expectedM1": 578925.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 578925.0,
+      "beneficiaryBankCredit": 578925.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 578925.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-842947",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-842947-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-842947-F24757EA",
+      "CLT-STAT-842947-81717BE8"
+    ],
+    "bankReference": "BK-REF-CC4C9DC66541",
+    "bankConfirmationId": "CLCONF-842947-ECB21CA8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1704B970F829",
+    "uetr": "7c9cd63d-7d98-a53b-23cb-349fc87b33ba",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}
