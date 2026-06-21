@@ -14,7 +14,11 @@
 #   2. Build + push the image:
 #        az acr build -r korenetsacr -t ml-feedback-loop:7.7.7 \
 #            -f korenet_infrastructure/ml_feedback/Dockerfile .
-#   3. Federate the service account below for Workload Identity (azure.workload.identity/client-id).
+#   3. Auth: Workload Identity federation via the dedicated UAMI
+#      'ml-feedback-loop-identity' (clientId 6fd65b24-ed86-488f-ba24-fd7c01520fbd),
+#      federated to serviceAccount korenet:ml-feedback-loop. The UAMI holds
+#      Azure Service Bus Data Receiver/Sender + Cognitive Services User. The
+#      azure-identity webhook injects AZURE_CLIENT_ID/TENANT_ID/FEDERATED_TOKEN_FILE.
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -26,8 +30,7 @@ metadata:
     app.kubernetes.io/component: ml-ops
     azure.workload.identity/use: "true"
   annotations:
-    # Populated by the Workload Identity federation step (UAMI client id).
-    azure.workload.identity/client-id: "REPLACE_WITH_UAMI_CLIENT_ID"
+    azure.workload.identity/client-id: "6fd65b24-ed86-488f-ba24-fd7c01520fbd"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -57,8 +60,8 @@ data:
      "maximums":{"hallucination_rate":0.05},
      "required_metrics":["groundedness","relevance","coherence"],
      "min_record_count":30}
-  # ONELAKE_FILESYSTEM must be set to the Fabric workspace id hosting the dataset.
-  ONELAKE_FILESYSTEM: "REPLACE_WITH_FABRIC_WORKSPACE_ID"
+  # ONELAKE_FILESYSTEM is the Fabric workspace 'efs2025' hosting the dataset.
+  ONELAKE_FILESYSTEM: "7e95cf27-0904-4433-a8a7-97993d9b1c00"
 ---
 apiVersion: batch/v1
 kind: CronJob

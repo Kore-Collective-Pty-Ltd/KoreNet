@@ -59,7 +59,7 @@ public class SupersonicService : ISupersonicService, IDisposable
         });
         await Task.WhenAll(tasks);
         await _auditTrail.LogAsync("Supersonic.BatchDeployed", new { batchId, request.ContractType, chainCount = SupportedChains.Length, successCount = chainDeployments.Count });
-        return new SupersonicResult(true, batchId, "AllDeployed", null, null, DateTime.UtcNow, null, chainDeployments);
+        return new SupersonicResult(true, batchId, "AllDeployed", null, null, DateTime.UtcNow, null, new Dictionary<string, string>(chainDeployments));
     }
 
     public async Task<SupersonicResult> GetDeploymentStatusAsync(string deploymentId, CancellationToken ct = default)

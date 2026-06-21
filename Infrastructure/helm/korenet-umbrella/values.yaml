@@ -487,7 +487,11 @@ onofframp:
 ucc:
   enabled: true
 ull:
-  enabled: true
+  # Disabled in the umbrella: the running ull workload is owned by its own
+  # standalone release (selector app.kubernetes.io/instance=ull) and the ULL
+  # API is managed by the kip-ull ArgoCD app. The umbrella copy never applied
+  # (immutable selector conflict) and only kept the app OutOfSync.
+  enabled: false
   replicaCount: 1
   fullnameOverride: ull
   image:
@@ -1433,7 +1437,11 @@ ual:
 
 # UMA - Universal Money Address Protocol for Lightning Network payments
 uma:
-  enabled: true
+  # Disabled in the umbrella: the running uma workload is owned by its own
+  # standalone release (selector app.kubernetes.io/instance=uma). The umbrella
+  # copy never applied (immutable selector conflict) and only kept the app
+  # OutOfSync.
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/uma

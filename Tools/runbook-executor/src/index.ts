@@ -3048,6 +3048,26 @@ function isInitializeRequestBody(body: unknown): boolean {
   return (body as { method?: unknown }).method === 'initialize';
 }
 
+function mcpHttpStatelessEnabled(): boolean {
+  const raw = process.env['MCP_HTTP_STATELESS'];
+  return raw === undefined || raw.toLowerCase() !== 'false';
+}
+
+async function handleStatelessMcpHttpRequest(req: Request, res: Response): Promise<void> {
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } finally {
+    await transport.close().catch(() => undefined);
+  }
+}
+
 async function handleMcpHttpRequest(
   sessions: Map<string, StatefulMcpSession>,
   req: Request,
@@ -3058,7 +3078,7 @@ async function handleMcpHttpRequest(
 
   if (sessionId) {
     session = sessions.get(sessionId);
-    if (!session) {
+    if (!session && !(req.method === 'POST' && isInitializeRequestBody(req.body))) {
       res.status(404).json({
         jsonrpc: '2.0',
         error: { code: -32001, message: 'Session not found' },
@@ -3066,7 +3086,13 @@ async function handleMcpHttpRequest(
       });
       return;
     }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+
+    if (!session) {
+      log(sessionId, 'MEDIUM', 'MCP HTTP session restart requested with stale session id; creating replacement session');
+    }
+  }
+
+  if (!session && req.method === 'POST' && isInitializeRequestBody(req.body)) {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
@@ -3150,6 +3176,7 @@ app.get('/readyz', (_req, res) => {
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
+  const MCP_HTTP_STATELESS = mcpHttpStatelessEnabled();
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
@@ -3157,7 +3184,11 @@ async function main(): Promise<void> {
     app.all('/mcp', async (req, res, next) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        await handleMcpHttpRequest(sessions, req, res);
+        if (MCP_HTTP_STATELESS) {
+          await handleStatelessMcpHttpRequest(req, res);
+        } else {
+          await handleMcpHttpRequest(sessions, req, res);
+        }
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
         log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -3171,7 +3202,11 @@ async function main(): Promise<void> {
   }
 
   app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+    log(
+      'startup',
+      'LOW',
+      `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp; ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'} sessions)` : ''}`
+    );
   });
 
   log('startup', 'LOW', 'runbook-executor started');
