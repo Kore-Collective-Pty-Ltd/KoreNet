@@ -33,14 +33,14 @@ public class TokenLaunchController : ControllerBase
     }
 
     [HttpPost("mint")]
-    public async Task<IActionResult> MintTokensAsync(string? tokenAddress = null, string? amount = null, string? recipientAddress = null, string? chain = null, string? lickSignature = null)
+    public async Task<IActionResult> MintTokensAsync(string? tokenAddress = null, decimal amount = 0, string? recipientAddress = null, string? chain = null, string? lickSignature = null)
     {
         var result = await _service.MintTokensAsync(tokenAddress, amount, recipientAddress, chain, lickSignature);
         return Ok(result);
     }
 
     [HttpPost("burn")]
-    public async Task<IActionResult> BurnTokensAsync(string? tokenAddress = null, string? amount = null, string? chain = null, string? lickSignature = null)
+    public async Task<IActionResult> BurnTokensAsync(string? tokenAddress = null, decimal amount = 0, string? chain = null, string? lickSignature = null)
     {
         var result = await _service.BurnTokensAsync(tokenAddress, amount, chain, lickSignature);
         return Ok(result);

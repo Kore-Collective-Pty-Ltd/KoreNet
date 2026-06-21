@@ -1,6 +1,8 @@
-using System.Collections.Concurrent;
+using System.Text.Json;
+using ALIE.Module.Data;
 using ALIE.Module.Models;
 using Common.Fabric.Audit;
+using Microsoft.EntityFrameworkCore;
 
 namespace ALIE.Module.Services;
 
@@ -9,16 +11,18 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
     private readonly ILogger<LiquidityStrategyService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IPredictiveLiquidityService _predictive;
-    private readonly ConcurrentDictionary<string, LiquidityStrategy> _strategies = new();
+    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
 
     public LiquidityStrategyService(
         ILogger<LiquidityStrategyService> logger,
         IAuditTrail auditTrail,
-        IPredictiveLiquidityService predictive)
+        IPredictiveLiquidityService predictive,
+        IDbContextFactory<AlieDbContext> dbFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _predictive = predictive;
+        _dbFactory = dbFactory;
     }
 
     public async Task<LiquidityStrategy> CreateStrategyAsync(
@@ -34,7 +38,9 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
             IsSandboxed = true
         };
 
-        _strategies[created.StrategyId] = created;
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        db.Strategies.Add(ToEntity(created));
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.StrategyCreated", new
         {
@@ -53,8 +59,10 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
 
     public async Task<LiquidityStrategy> ActivateStrategyAsync(string strategyId, CancellationToken ct = default)
     {
-        if (!_strategies.TryGetValue(strategyId, out var strategy))
-            throw new InvalidOperationException($"Strategy {strategyId} not found");
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var entity = await db.Strategies.FirstOrDefaultAsync(s => s.StrategyId == strategyId, ct)
+            ?? throw new InvalidOperationException($"Strategy {strategyId} not found");
+        var strategy = FromEntity(entity);
 
         if (strategy.TestResults.Count == 0)
             throw new InvalidOperationException($"Strategy {strategyId} must be tested before activation");
@@ -69,7 +77,8 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
             ActivatedAt = DateTime.UtcNow
         };
 
-        _strategies[strategyId] = activated;
+        UpdateEntity(entity, activated);
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.StrategyActivated", new
         {
@@ -85,11 +94,13 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
 
     public async Task<LiquidityStrategy> DeactivateStrategyAsync(string strategyId, CancellationToken ct = default)
     {
-        if (!_strategies.TryGetValue(strategyId, out var strategy))
-            throw new InvalidOperationException($"Strategy {strategyId} not found");
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var entity = await db.Strategies.FirstOrDefaultAsync(s => s.StrategyId == strategyId, ct)
+            ?? throw new InvalidOperationException($"Strategy {strategyId} not found");
 
-        var deactivated = strategy with { IsActive = false };
-        _strategies[strategyId] = deactivated;
+        var deactivated = FromEntity(entity) with { IsActive = false };
+        UpdateEntity(entity, deactivated);
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.StrategyDeactivated", new
         {
@@ -102,20 +113,23 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
         return deactivated;
     }
 
-    public Task<IReadOnlyList<LiquidityStrategy>> GetActiveStrategiesAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<LiquidityStrategy>> GetActiveStrategiesAsync(CancellationToken ct = default)
     {
-        IReadOnlyList<LiquidityStrategy> result = _strategies.Values
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var rows = await db.Strategies.AsNoTracking()
             .Where(s => s.IsActive)
             .OrderBy(s => s.Name)
-            .ToList();
-        return Task.FromResult(result);
+            .ToListAsync(ct);
+        return rows.Select(FromEntity).ToList();
     }
 
     public async Task<IReadOnlyList<StrategyTestResult>> TestStrategyAsync(
         string strategyId, Dictionary<string, decimal> scenarioParams, CancellationToken ct = default)
     {
-        if (!_strategies.TryGetValue(strategyId, out var strategy))
-            throw new InvalidOperationException($"Strategy {strategyId} not found");
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var entity = await db.Strategies.FirstOrDefaultAsync(s => s.StrategyId == strategyId, ct)
+            ?? throw new InvalidOperationException($"Strategy {strategyId} not found");
+        var strategy = FromEntity(entity);
 
         var testResults = new List<StrategyTestResult>();
 
@@ -149,7 +163,8 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
         {
             TestResults = strategy.TestResults.Concat(testResults).ToList()
         };
-        _strategies[strategyId] = updatedStrategy;
+        UpdateEntity(entity, updatedStrategy);
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.StrategyTested", new
         {
@@ -165,9 +180,33 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
         return testResults;
     }
 
-    public Task<LiquidityStrategy?> GetStrategyByIdAsync(string strategyId, CancellationToken ct = default)
+    public async Task<LiquidityStrategy?> GetStrategyByIdAsync(string strategyId, CancellationToken ct = default)
     {
-        _strategies.TryGetValue(strategyId, out var strategy);
-        return Task.FromResult(strategy);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var entity = await db.Strategies.AsNoTracking().FirstOrDefaultAsync(s => s.StrategyId == strategyId, ct);
+        return entity is null ? null : FromEntity(entity);
     }
+
+    private static LiquidityStrategyEntity ToEntity(LiquidityStrategy strategy) => new()
+    {
+        StrategyId = strategy.StrategyId,
+        Name = strategy.Name,
+        Type = strategy.Type,
+        IsActive = strategy.IsActive,
+        CreatedAt = strategy.CreatedAt,
+        Document = JsonSerializer.Serialize(strategy, AlieDbContext.DocumentJson)
+    };
+
+    private static void UpdateEntity(LiquidityStrategyEntity entity, LiquidityStrategy strategy)
+    {
+        entity.Name = strategy.Name;
+        entity.Type = strategy.Type;
+        entity.IsActive = strategy.IsActive;
+        entity.Document = JsonSerializer.Serialize(strategy, AlieDbContext.DocumentJson);
+    }
+
+    private static LiquidityStrategy FromEntity(LiquidityStrategyEntity entity)
+        => JsonSerializer.Deserialize<LiquidityStrategy>(entity.Document, AlieDbContext.DocumentJson)
+           ?? new LiquidityStrategy { StrategyId = entity.StrategyId, Name = entity.Name };
 }
+

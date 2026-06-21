@@ -56,6 +56,7 @@ mt199_trace_bozeman_pnc_*/
 *.pdb
 *.pdf
 *.pem
+!.certs/godaddy/korenet-cloud-godaddy-fullchain.pem
 *.pfx
 *.pyc
 *.pyd
