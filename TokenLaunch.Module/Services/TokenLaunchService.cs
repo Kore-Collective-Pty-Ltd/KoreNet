@@ -115,7 +115,7 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
         });
         await Task.WhenAll(tasks);
         await _auditTrail.LogAsync("Token.MultiChainDeploy", new { opId, request.Name, request.Symbol, chainCount = request.Chains.Count });
-        return new TokenResult(true, opId, null, null, string.Join(",", request.Chains), DateTime.UtcNow, null, chainAddresses);
+        return new TokenResult(true, opId, null, null, string.Join(",", request.Chains), DateTime.UtcNow, null, new Dictionary<string, string>(chainAddresses));
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);

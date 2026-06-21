@@ -130,6 +130,32 @@ type SovereignCutoverParams = {
   genesisBlockHash?: string;
 };
 
+type RunbookDispatchResult = {
+  status: string;
+  exitCode: number | null;
+  stdoutTail: string;
+  stderrTail: string;
+};
+
+class RunbookDispatchError extends Error {
+  readonly runbookId: string;
+  readonly script: RunbookDispatchResult;
+  readonly guidance: string;
+
+  constructor(runbookId: string, dispatched: RunbookDispatchResult, guidance: string) {
+    const detail = primaryScriptDetail(dispatched);
+    super(
+      `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode ?? 'null'}). ` +
+        `Detail: ${detail}. ${guidance}`,
+      { cause: dispatched }
+    );
+    this.name = 'RunbookDispatchError';
+    this.runbookId = runbookId;
+    this.script = dispatched;
+    this.guidance = guidance;
+  }
+}
+
 function lookupGodmodeRunbook(runbookId: string): GodmodeExecutableRunbook | undefined {
   return GODMODE_EXECUTABLE_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
 }
@@ -1846,11 +1872,18 @@ function errorMessage(error: unknown): string {
 }
 
 function errorWithInnerException(error: unknown): Record<string, unknown> {
-  return {
+  const visible: Record<string, unknown> = {
     name: error instanceof Error ? error.name : typeof error,
     message: errorMessage(error),
     innerExceptionChain: buildErrorChain(error),
   };
+
+  if (error instanceof RunbookDispatchError) {
+    visible['scriptDiagnostics'] = error.script;
+    visible['guidance'] = error.guidance;
+  }
+
+  return visible;
 }
 
 function buildVisibleRunbookError(
@@ -1859,7 +1892,7 @@ function buildVisibleRunbookError(
   severity: Severity,
   error: unknown
 ): Record<string, unknown> {
-  return {
+  const visible: Record<string, unknown> = {
     status: 'FAILED',
     runbookId,
     correlationId,
@@ -1867,6 +1900,12 @@ function buildVisibleRunbookError(
     message: errorMessage(error),
     error: errorWithInnerException(error),
   };
+
+  if (error instanceof RunbookDispatchError) {
+    visible['scriptDiagnostics'] = error.script;
+  }
+
+  return visible;
 }
 
 function primaryScriptDetail(dispatched: {
@@ -1893,6 +1932,14 @@ function buildRunbookExecutionMessage(
 
   return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}). ` +
     `Detail: ${primaryScriptDetail(dispatched)}`;
+}
+
+function throwRunbookDispatchError(
+  runbookId: string,
+  dispatched: RunbookDispatchResult,
+  guidance: string
+): never {
+  throw new RunbookDispatchError(runbookId, dispatched, guidance);
 }
 
 function buildErrorChain(error: unknown): string[] {
@@ -2513,10 +2560,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
-        );
+        throwRunbookDispatchError(FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID, dispatched, 'Review script evidence artifacts.');
       }
     } else if (runbookId === FNB_4ONE7MOVEMENT_LOCAL_BOOK_TRANSFER_RUNBOOK_ID) {
       const dispatched = dispatchFnb4one7MovementLocalBookTransferRunbook(
@@ -2542,10 +2586,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${FNB_4ONE7MOVEMENT_LOCAL_BOOK_TRANSFER_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
-        );
+        throwRunbookDispatchError(FNB_4ONE7MOVEMENT_LOCAL_BOOK_TRANSFER_RUNBOOK_ID, dispatched, 'Review script evidence artifacts.');
       }
     } else if (runbookId === FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
       const dispatched = dispatchFnbOperationalTreasuryH2HIntracompanyLiquidityRunbook(
@@ -2574,9 +2615,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID} failed ` +
-            `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`
+        throwRunbookDispatchError(
+          FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID,
+          dispatched,
+          'Review script evidence artifacts.'
         );
       }
     } else if (runbookId === STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID) {
@@ -2606,9 +2648,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID} failed ` +
-            `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`
+        throwRunbookDispatchError(
+          STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID,
+          dispatched,
+          'Review script evidence artifacts.'
         );
       }
     } else if (runbookId === INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID) {
@@ -2630,10 +2673,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review dispatcher stderr/stdout for artifact and guardrail details.`
-        );
+        throwRunbookDispatchError(INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID, dispatched, 'Review ingress dispatcher artifacts and guardrail details.');
       }
     } else if (runbookId === API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchApiDeploymentRolloutRunbook(
@@ -2659,10 +2699,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review kubectl output in stdout/stderr tails.`
-        );
+        throwRunbookDispatchError(API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID, dispatched, 'Review kubectl rollout state.');
       }
     } else if (runbookId === CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchCryptoHostServiceImageRepairRunbook(
@@ -2688,10 +2725,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review kubectl output in stdout/stderr tails.`
-        );
+        throwRunbookDispatchError(CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID, dispatched, 'Review kubectl rollout state.');
       }
       } else if (runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID) {
         const dispatched = dispatchPnrGoLiveRouteRepairRunbook(
@@ -2717,10 +2751,7 @@ function createMcpServer(): McpServer {
             status: dispatched.status,
             script: dispatched,
           });
-          throw new Error(
-            `[RUNBOOK] ${PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-              `Review kubectl verification output in stdout/stderr tails.`
-          );
+          throwRunbookDispatchError(PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID, dispatched, 'Review kubectl verification state.');
         }
       } else if (runbookId === PNR_GOLIVE_ARM_RUNBOOK_ID) {
         const dispatched = dispatchPnrGoLiveArmRunbook(
@@ -2746,10 +2777,7 @@ function createMcpServer(): McpServer {
             status: dispatched.status,
             script: dispatched,
           });
-          throw new Error(
-            `[RUNBOOK] ${PNR_GOLIVE_ARM_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-              `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
-          );
+          throwRunbookDispatchError(PNR_GOLIVE_ARM_RUNBOOK_ID, dispatched, 'Review PNR arming verification state.');
         }
     } else if (runbookId === RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchRunbookExecutorRolloutRunbook(
@@ -2775,10 +2803,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review kubectl output in stdout/stderr tails.`
-        );
+        throwRunbookDispatchError(RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID, dispatched, 'Review kubectl rollout state.');
       }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
@@ -2804,10 +2829,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
-        );
+        throwRunbookDispatchError(runbookId, dispatched, 'Review script evidence artifacts.');
       }
     } else if (
       runbookId === PAYROLL_STATUTORY_REMITTANCE_SARS_LABOUR_RUNBOOK_ID ||
@@ -2836,10 +2858,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed ` +
-            `(exit ${dispatched.exitCode}). Review SARS/Labour statutory remittance stdout/stderr and evidence artifacts.`
-        );
+        throwRunbookDispatchError(runbookId, dispatched, 'Review SARS/Labour statutory remittance evidence artifacts.');
       }
     } else if (
       runbookId === PAYROLL_QUORUM_LIVE_DISBURSEMENT_RUNBOOK_ID ||
@@ -2868,10 +2887,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed ` +
-            `(exit ${dispatched.exitCode}). Review payroll quorum live disbursement stdout/stderr and evidence artifacts.`
-        );
+        throwRunbookDispatchError(runbookId, dispatched, 'Review payroll quorum live disbursement evidence artifacts.');
       }
     } else if (isIngressWaveRunbookId(runbookId)) {
       const dispatched = dispatchIngressWaveRunbook(
@@ -2897,10 +2913,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and ingress execution evidence artifacts.`
-        );
+        throwRunbookDispatchError(runbookId, dispatched, 'Review ingress execution evidence artifacts.');
       }
     } else if (lookupGodmodeRunbook(runbookId)) {
       const dispatched = dispatchGodmodeOrchestrator(runbookId, corrId, parameters);
@@ -2921,10 +2934,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review script stderr/stdout and evidence artifacts.`
-        );
+        throwRunbookDispatchError(runbookId, dispatched, 'Review script evidence artifacts.');
       }
     } else if (runbookId === STRIPE_CARD_ISSUING_RUNBOOK_ID) {
       const dispatched = dispatchStripeCardIssuingRunbook(
@@ -2950,10 +2960,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${STRIPE_CARD_ISSUING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Verify STRIPE_ISSUING_SECRET_KEY env var is set from Key Vault koreconfigsa/STRIPE-SECRET-KEY ` +
-            `and that PNR is Armed. Review script stderr for details.`
+        throwRunbookDispatchError(
+          STRIPE_CARD_ISSUING_RUNBOOK_ID,
+          dispatched,
+          'Verify STRIPE_ISSUING_SECRET_KEY env var is set from Key Vault koreconfigsa/STRIPE-SECRET-KEY and that PNR is Armed.'
         );
       }
     } else if (runbookId === KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID) {
@@ -2987,10 +2997,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Verify PNR Armed, KoreBridge/Omega777 reachability, and swap_target (ETH|WBTC). ` +
-            `Review script stderr for details.`
+        throwRunbookDispatchError(
+          KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID,
+          dispatched,
+          'Verify PNR Armed, KoreBridge/Omega777 reachability, and swap_target (ETH|WBTC).'
         );
       }
     } else if (runbookId === SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID) {
@@ -3020,9 +3030,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review evidence under evidence/sovereign-liquidity and script stderr.`
+        throwRunbookDispatchError(
+          SOVEREIGN_LIQUIDITY_PRODUCTION_DEPLOY_RUNBOOK_ID,
+          dispatched,
+          'Review evidence under evidence/sovereign-liquidity.'
         );
       }
     } else if (runbookId === CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID) {
@@ -3052,10 +3063,10 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
-        throw new Error(
-          `[RUNBOOK] ${CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Verify PNR Armed, LIFE ladder, and M1_LEDGER policy (KMIRROR forbidden). ` +
-            `Review evidence under evidence/customer-visible-go-live and script stderr.`
+        throwRunbookDispatchError(
+          CUSTOMER_VISIBLE_FULL_STACK_GO_LIVE_RUNBOOK_ID,
+          dispatched,
+          'Verify PNR Armed, LIFE ladder, and M1_LEDGER policy (KMIRROR forbidden); review evidence under evidence/customer-visible-go-live.'
         );
       }
     } else {
@@ -3099,6 +3110,8 @@ function createMcpServer(): McpServer {
         reason: 'DISPATCH_ERROR',
         message: failureMessage,
         innerExceptionChain: buildErrorChain(err),
+        visibleError,
+        scriptDiagnostics: visibleError['scriptDiagnostics'],
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish runbook failure audit event: ${errorMessage(pubErr)}`);
       });
@@ -3129,6 +3142,26 @@ function isInitializeRequestBody(body: unknown): boolean {
   return (body as { method?: unknown }).method === 'initialize';
 }
 
+function mcpHttpStatelessEnabled(): boolean {
+  const raw = process.env['MCP_HTTP_STATELESS'];
+  return raw === undefined || raw.toLowerCase() !== 'false';
+}
+
+async function handleStatelessMcpHttpRequest(req: Request, res: Response): Promise<void> {
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } finally {
+    await transport.close().catch(() => undefined);
+  }
+}
+
 async function handleMcpHttpRequest(
   sessions: Map<string, StatefulMcpSession>,
   req: Request,
@@ -3139,7 +3172,7 @@ async function handleMcpHttpRequest(
 
   if (sessionId) {
     session = sessions.get(sessionId);
-    if (!session) {
+    if (!session && !(req.method === 'POST' && isInitializeRequestBody(req.body))) {
       res.status(404).json({
         jsonrpc: '2.0',
         error: { code: -32001, message: 'Session not found' },
@@ -3147,7 +3180,13 @@ async function handleMcpHttpRequest(
       });
       return;
     }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+
+    if (!session) {
+      log(sessionId, 'MEDIUM', 'MCP HTTP session restart requested with stale session id; creating replacement session');
+    }
+  }
+
+  if (!session && req.method === 'POST' && isInitializeRequestBody(req.body)) {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
@@ -3231,6 +3270,7 @@ app.get('/readyz', (_req, res) => {
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
+  const MCP_HTTP_STATELESS = mcpHttpStatelessEnabled();
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
@@ -3238,7 +3278,11 @@ async function main(): Promise<void> {
     app.all('/mcp', async (req, res, next) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        await handleMcpHttpRequest(sessions, req, res);
+        if (MCP_HTTP_STATELESS) {
+          await handleStatelessMcpHttpRequest(req, res);
+        } else {
+          await handleMcpHttpRequest(sessions, req, res);
+        }
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
         log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -3252,7 +3296,11 @@ async function main(): Promise<void> {
   }
 
   app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+    log(
+      'startup',
+      'LOW',
+      `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp; ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'} sessions)` : ''}`
+    );
   });
 
   log('startup', 'LOW', 'runbook-executor started');

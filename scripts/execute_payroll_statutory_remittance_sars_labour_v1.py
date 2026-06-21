@@ -31,7 +31,10 @@ from korenet_infrastructure.sovereign.payroll_compliance_settlement import (  # 
 )
 from korenet_infrastructure.sovereign.payroll_finality_credit import _try_lick_seal  # noqa: E402
 
-RUNBOOK_ID = "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
+RUNBOOK_ID = os.getenv(
+    "KORENET_RUNBOOK_ID",
+    "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+)
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 ARTIFACTS = REPO / "artifacts" / "emergency_payroll" / "statutory_remittance"
 EVIDENCE = REPO / "evidence" / "payroll-statutory-remittance"

@@ -108,12 +108,13 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new {
-    status = "ready",
-    module = "BlockchainMonitor",
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
+app.MapGet("/health/ready", async (BlockchainMonitor.Module.Data.BlockchainMonitorDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "BlockchainMonitor", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "BlockchainMonitor", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
     module = "BlockchainMonitor",

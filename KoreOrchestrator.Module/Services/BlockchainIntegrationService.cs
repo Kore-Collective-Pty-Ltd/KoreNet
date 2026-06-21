@@ -24,8 +24,8 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         _networkEndpoints = new Dictionary<string, object>
         {
-            ["ethereum"] = _configuration["Blockchain:Ethereum:RpcUrl"] ?? "https://eth-mainnet.g.alchemy.com/v2/",
-            ["polygon"] = _configuration["Blockchain:Polygon:RpcUrl"] ?? "https://polygon-mainnet.g.alchemy.com/v2/",
+            ["ethereum"] = _configuration["Blockchain:Ethereum:RpcUrl"] ?? Environment.GetEnvironmentVariable("ETHEREUM_RPC_URL") ?? throw new InvalidOperationException("Ethereum RPC endpoint not configured. Set Blockchain:Ethereum:RpcUrl or ETHEREUM_RPC_URL. Refusing keyless Alchemy placeholder (non-functional for real Web3 calls)."),
+            ["polygon"] = _configuration["Blockchain:Polygon:RpcUrl"] ?? Environment.GetEnvironmentVariable("POLYGON_RPC_URL") ?? throw new InvalidOperationException("Polygon RPC endpoint not configured. Set Blockchain:Polygon:RpcUrl or POLYGON_RPC_URL. Refusing keyless Alchemy placeholder (non-functional for real Web3 calls)."),
             ["bsc"] = _configuration["Blockchain:BSC:RpcUrl"] ?? "https://bsc-dataseed.binance.org/",
             ["avalanche"] = _configuration["Blockchain:Avalanche:RpcUrl"] ?? "https://api.avax.network/ext/bc/C/rpc",
             ["arbitrum"] = _configuration["Blockchain:Arbitrum:RpcUrl"] ?? "https://arb1.arbitrum.io/rpc"
