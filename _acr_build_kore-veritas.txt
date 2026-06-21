@@ -7,18 +7,3 @@ WARNING: Excluding '.pytest_cache/.gitignore' based on default ignore rules
 WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules
 WARNING: Excluding 'BitcoinService.Module/.gitignore' based on default ignore rules
 WARNING: Excluding 'CryptoHostService.Module/.gitignore' based on default ignore rules
-WARNING: Excluding 'Documentation/citi-onboarding/.gitignore' based on default ignore rules
-WARNING: Excluding 'frontend/.gitignore' based on default ignore rules
-WARNING: Excluding 'infra/agent-registry/.gitignore' based on default ignore rules
-WARNING: Excluding 'Infrastructure/banks/terraform/.gitignore' based on default ignore rules
-WARNING: Excluding 'Infrastructure/config/.gitignore' based on default ignore rules
-WARNING: Excluding 'Infrastructure/helm/KoreNet-umbrella/.gitignore' based on default ignore rules
-WARNING: Excluding 'Infrastructure/korechain-anchoring/.gitignore' based on default ignore rules
-WARNING: Excluding 'Infrastructure/terraform/.gitignore' based on default ignore rules
-WARNING: Excluding 'korenet_portal/.gitignore' based on default ignore rules
-WARNING: Excluding 'PaymentReconciliation.Module/.gitignore' based on default ignore rules
-WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
-WARNING: Excluding 'Sentinel/Mobile/.gitignore' based on default ignore rules
-WARNING: Excluding 'tests/mocks/citiconnect/.gitignore' based on default ignore rules
-WARNING: Excluding 'universal_lick/.gitignore' based on default ignore rules
-WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_309b1a7b678a46f7a84fb5fb65e78a4d.tar.gz'...
