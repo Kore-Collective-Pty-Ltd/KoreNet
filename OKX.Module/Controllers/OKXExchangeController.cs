@@ -61,7 +61,7 @@ public class OKXExchangeController : ControllerBase
     }
 
     [HttpGet("orderbook/{tradingPair}")]
-    public async Task<IActionResult> GetOrderBookAsync([FromRoute] string tradingPair, string? depth = null)
+    public async Task<IActionResult> GetOrderBookAsync([FromRoute] string tradingPair, int depth = 50)
     {
         var result = await _service.GetOrderBookAsync(tradingPair, depth);
         return Ok(result);
@@ -82,14 +82,14 @@ public class OKXExchangeController : ControllerBase
     }
 
     [HttpGet("deposits")]
-    public async Task<IActionResult> GetDepositsAsync(string? currency = null, string? limit = null)
+    public async Task<IActionResult> GetDepositsAsync(string? currency = null, int limit = 100)
     {
         var result = await _service.GetDepositsAsync(currency, limit);
         return Ok(result);
     }
 
     [HttpPost("transfer")]
-    public async Task<IActionResult> TransferBetweenAccountsAsync(string? currency = null, string? amount = null, string? fromAccount = null, string? toAccount = null)
+    public async Task<IActionResult> TransferBetweenAccountsAsync(string? currency = null, decimal amount = 0, string? fromAccount = null, string? toAccount = null)
     {
         var result = await _service.TransferBetweenAccountsAsync(currency, amount, fromAccount, toAccount);
         return Ok(result);

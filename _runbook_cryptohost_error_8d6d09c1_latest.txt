@@ -1,0 +1,33 @@
+[invokeRunbook] endpoint https://mcp-runbook-executor.korenet.cloud/mcp failed after retry.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "RunbookToolError",
+    "message": "[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.",
+    "code": "RUNBOOK_TOOL_ERROR",
+    "body": "{\"status\":\"FAILED\",\"runbookId\":\"RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612\",\"correlationId\":\"8d6d09c1-f8a4-4d49-9c02-37e8ea756b94\",\"severity\":\"HIGH\",\"message\":\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\",\"error\":{\"name\":\"Error\",\"message\":\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\",\"innerExceptionChain\":[\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\"]}}"
+  },
+  "innerExceptionChain": [
+    {
+      "name": "object",
+      "message": "[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.",
+      "body": "{\"status\":\"FAILED\",\"runbookId\":\"RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612\",\"correlationId\":\"8d6d09c1-f8a4-4d49-9c02-37e8ea756b94\",\"severity\":\"HIGH\",\"message\":\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\",\"error\":{\"name\":\"Error\",\"message\":\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\",\"innerExceptionChain\":[\"[RUNBOOK] RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612 failed (exit 2). Review kubectl output in stdout/stderr tails.\"]}}"
+    }
+  ]
+}
+Trying fallback endpoint.
+[invokeRunbook] failed.
+{
+  "status": "ERROR",
+  "error": {
+    "name": "TypeError",
+    "message": "fetch failed"
+  },
+  "innerExceptionChain": [
+    {
+      "name": "AggregateError",
+      "message": "",
+      "code": "ECONNREFUSED"
+    }
+  ]
+}
