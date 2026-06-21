@@ -47,7 +47,7 @@ public class NFTController : ControllerBase
     }
 
     [HttpGet("owner/{ownerAddress}")]
-    public async Task<IActionResult> GetNFTsByOwnerAsync([FromRoute] string ownerAddress, string? chain = null, string? limit = null)
+    public async Task<IActionResult> GetNFTsByOwnerAsync([FromRoute] string ownerAddress, string? chain = null, int limit = 100)
     {
         var result = await _service.GetNFTsByOwnerAsync(ownerAddress, chain, limit);
         return Ok(result);

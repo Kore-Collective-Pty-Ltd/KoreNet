@@ -207,6 +207,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
             }
 
             var teamId = caseDto.TeamsTeamId ?? _options.Graph.TeamId;
+            var success = true;
             var channelId = caseDto.TeamsChannelId ?? (success
                 ? _options.ChannelRouting.OpsChannelId
                 : _options.ChannelRouting.ErrorsChannelId);
