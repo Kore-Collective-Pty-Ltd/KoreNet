@@ -76,3 +76,14 @@ tests/
 .github/
 logs/
 *.log
+
+# --- Build-context slimming (appended): exclude compiled output, artifacts, docs.
+# Dockerfiles build from source (dotnet restore/build/publish), so these are not
+# needed in the build context and were making az acr build uploads ~10GB.
+artifacts/
+docs/
+**/bin/
+**/obj/
+**/.vs/
+**/node_modules/
+**/TestResults/
