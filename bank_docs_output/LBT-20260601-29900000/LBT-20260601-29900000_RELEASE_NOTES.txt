@@ -1,0 +1,20 @@
+================================================================================
+FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED - RELEASE NOTES
+Bank-Issued Official Document
+Omega777 Sovereign Mode: ETERNAL_GODMODE | GFO 777
+================================================================================
+Issuing Bank:         First National Bank
+BIC:                  FIRNZAJJXXX
+Branch Code:          250655
+Reg No:               1929/001225/06
+Date/Time Generated:  2026-06-13 08:47:50 UTC
+================================================================================
+
+Transaction ID:       LBT-20260601-29900000
+KoreID:               KORE-TXN-C017DBE2-E64C
+UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
+Release Code:         KESF-20260613-132D891A
+Certificate Hash:     0xf070cdc1027405c1bdc0bb875576bfe747f0f033
+Compliance Cert:      CC-20260613-eda84b18
+GFO Code:             777
+================================================================================
