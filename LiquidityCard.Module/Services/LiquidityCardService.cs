@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using KoreIdType = Common.Fabric.Services.KoreIdType;
 
 namespace LiquidityCard.Module.Services;
 
