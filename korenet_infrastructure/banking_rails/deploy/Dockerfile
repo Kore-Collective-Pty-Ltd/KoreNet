@@ -28,8 +28,9 @@ RUN pip install --no-cache-dir \
         "requests>=2.31,<3"
 
 # The puller needs the banking_rails package and its in-repo imports
-# (middleware/event bus, etc.), so copy the whole korenet_infrastructure tree.
-COPY korenet_infrastructure /app/korenet_infrastructure
+# (middleware/event bus, etc.). Built with the korenet_infrastructure folder as
+# the build context, so the context root IS the package contents.
+COPY . /app/korenet_infrastructure
 
 USER korenet
 
