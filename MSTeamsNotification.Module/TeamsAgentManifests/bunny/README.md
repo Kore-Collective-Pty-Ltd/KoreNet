@@ -1,9 +1,9 @@
 ﻿# Bunny  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 80.0.5
 **Bot ID / App ID**: `7432b262-e0b0-4e5e-9116-f932e20dbb62`
 **Folder**: `bunny`
-**Generated**: 20260607_101253
+**Generated**: 20260621_210846
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-
+- GT training certificate: `GT-L0-BUNNY-20260616-E9C43C5D` (catalog-published package attestation)
 
 ## EventBus Topics
 

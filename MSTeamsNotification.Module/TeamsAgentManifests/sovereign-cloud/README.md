@@ -1,9 +1,9 @@
 ﻿# Sovereign Cloud  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 80.0.5
 **Bot ID / App ID**: `f57bb68d-3c80-47d4-8bf8-67f41acdb7fa`
 **Folder**: `sovereign-cloud`
-**Generated**: 20260607_101253
+**Generated**: 20260621_210846
 
 ## Endpoints
 

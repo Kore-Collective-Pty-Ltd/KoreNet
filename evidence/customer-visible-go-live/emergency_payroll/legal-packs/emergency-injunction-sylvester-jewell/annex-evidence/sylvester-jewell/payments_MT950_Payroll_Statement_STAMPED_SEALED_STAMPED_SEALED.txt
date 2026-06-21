@@ -1,0 +1,37 @@
+==============================================================================
+MT950 STATEMENT MESSAGE — PAYROLL T+0 (STAMPED & SEALED, RECEIVING BANK) - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : MT950-PAY-FCCD8355
+Message Type  : MT950
+Bank Side     : receiver
+KoreID        : EPR-RB-20260619004730-3DB4C69A
+UETR          : f9ca35bb-668f-419b-8b67-92eb4474b356
+To Account    : 62232481979
+Issued By     : First National Bank
+Bank Stamp    : FIRSTRAND BANK LIMITED (trading as FNB) - AUTHORIZED
+Connector     : FNB-SA-ZA
+Status        : STATEMENT_ISSUED_PAYROLL
+Issued At     : 2026-06-19T00:49:06.4586847Z
+Entry Dir     : CREDIT
+------------------------------------------------------------------------------
+SWIFT FIN (MT950):
+:20:MT950-PAY-F9CA35BB-RECEIVER
+:25:62232481979
+:28C:00001/001
+:60F:CZAR0,00
+:61:20260619C823240,00NTRFNONREF//EPR-EPR-RB-20260619004730-3DB4C69A-EMP-451950
+:86:/PURP/SOV-SALARY
+/EMPR/KORE COLLECTIVE (PTY) LTD
+/PERIOD/2026-06
+/EMP/EMP-451950
+/BNFNM/SYLVESTER C JEWELL
+/T0SETTL/CONFIRMED
+/SOVSTACK/ACTIVE
+:62F:CZAR823240,00
+
+Statement No  : STM950-PAY-20260619-RECEIVER
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-492C37152042
+API Seal      : SEAL-20260619004906-A619F695
+==============================================================================

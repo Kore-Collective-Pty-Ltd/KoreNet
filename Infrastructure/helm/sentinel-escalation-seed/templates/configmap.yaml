@@ -13,7 +13,7 @@ metadata:
     # manual apply) that recreates sentinel-escalation-config with prefixed
     # keys (sentinel--*, krpt--*) plus items: mapping WILL regress the fix
     # applied in PR #4518. See ../README.md for the full post-mortem.
-    korenet.io/post-mortem: "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
+    korenet.cloud/post-mortem: "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
 data:
   sentinel.core.yaml: |
 {{ $.Files.Get "files/sentinel.core.yaml" | replace "bryan@korenet.cloud" ($.Values.krpt.regulatoryApprover | default "bryan@korenet.cloud") | indent 4 }}
