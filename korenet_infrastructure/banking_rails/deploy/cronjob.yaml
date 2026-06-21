@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 #   1. Build + push image:
-#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.7 \
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.8 \
 #            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
@@ -81,7 +81,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.7
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.8
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
