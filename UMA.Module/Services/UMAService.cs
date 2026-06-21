@@ -285,7 +285,9 @@ public class UMAService : IUMAService
 
     public Task<ExecutePaymentResult> ExecutePaymentAsync(ExecutePaymentInput request, CancellationToken ct = default)
     {
-        return Task.FromResult(new ExecutePaymentResult(true, null, null, null, 0, 0, null, 0, null));
+        throw new InvalidOperationException(
+            "UMA payment execution requires real Fabric.Data gRPC + Lightning Network integration. " +
+            "No simulated payment results allowed in production.");
     }
 
     public Task<GetPaymentStatusResult> GetPaymentStatusAsync(string paymentId, string? paymentHash, CancellationToken ct = default)
@@ -302,7 +304,9 @@ public class UMAService : IUMAService
 
     public Task<SubmitTravelRuleResult> SubmitTravelRuleDataAsync(SubmitTravelRuleInput request, CancellationToken ct = default)
     {
-        return Task.FromResult(new SubmitTravelRuleResult(true, null, null, null));
+        throw new InvalidOperationException(
+            "UMA travel-rule submission requires real VASP compliance network integration. " +
+            "No simulated compliance results allowed in production.");
     }
 
     public Task<GetTravelRuleStatusResult> GetTravelRuleStatusAsync(string paymentId, string? complianceId, CancellationToken ct = default)
@@ -396,7 +400,9 @@ public class UMAService : IUMAService
 
     public Task<GetExchangeRateResult> GetExchangeRateAsync(string fromCurrency, string toCurrency, long amount, CancellationToken ct = default)
     {
-        return Task.FromResult(new GetExchangeRateResult(true, null, null, 0, 0, 0, 0, null));
+        throw new InvalidOperationException(
+            "UMA exchange-rate lookup requires real KoreOracle price-feed integration. " +
+            "No simulated FX rates allowed in production.");
     }
 
     public Task<CreateInvoiceResult> CreateInvoiceAsync(CreateInvoiceInput request, CancellationToken ct = default)
@@ -425,7 +431,9 @@ public class UMAService : IUMAService
 
     public Task<RegisterTransactionResult> RegisterTransactionWithComplianceAsync(RegisterTransactionInput request, CancellationToken ct = default)
     {
-        return Task.FromResult(new RegisterTransactionResult(true, null, null, null));
+        throw new InvalidOperationException(
+            "UMA transaction compliance registration requires real VASP compliance network integration. " +
+            "No simulated compliance results allowed in production.");
     }
 
     public Task<GetComplianceReportResult> GetComplianceReportAsync(string? transactionId, string? paymentId, CancellationToken ct = default)
