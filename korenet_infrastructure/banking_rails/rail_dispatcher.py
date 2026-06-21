@@ -519,7 +519,11 @@ class RailDispatcher:
         def _pull(bic: str, account: str, label: str):
             connector = self._connectors.get(bic)
             if connector is None:
-                return bic, label, None, "unknown-bic"
+                # No connector wired for this BIC -> retrieval unavailable. Treat
+                # as an explicit skip (same class as not-implemented), not an
+                # error, so large registries (e.g. CRM accounts at banks without
+                # a connector) don't flood the error channel.
+                return bic, label, None, "no-connector"
             try:
                 stmt = connector.fetch_statement(account, since=since, until=until)
                 return bic, label, stmt, None
@@ -537,11 +541,11 @@ class RailDispatcher:
                 ]
                 for fut in as_completed(futures):
                     bic, label, stmt, status = fut.result()
-                    if status == "not-implemented":
+                    if status in ("not-implemented", "no-connector"):
                         skipped.append(label)
                         logger.warning(
-                            "ledger pull skipped (no retrieval): label=%s bic=%s",
-                            label, bic,
+                            "ledger pull skipped (%s): label=%s bic=%s",
+                            status, label, bic,
                         )
                     elif status is not None:
                         errors[label] = status
