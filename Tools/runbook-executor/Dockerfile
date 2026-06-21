@@ -19,6 +19,7 @@ RUN apt-get update \
     ca-certificates \
     python3 \
     python3-requests \
+    python-is-python3 \
     wget \
   && rm -rf /var/lib/apt/lists/*
 
