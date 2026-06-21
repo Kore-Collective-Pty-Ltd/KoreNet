@@ -5,6 +5,7 @@ using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using UFG.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services

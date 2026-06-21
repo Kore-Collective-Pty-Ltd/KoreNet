@@ -59,7 +59,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
             if (result.Success && result.ContractAddress != null) chainContracts[chain] = result.ContractAddress;
         });
         await Task.WhenAll(tasks);
-        return new SCDeployResult(true, batchId, null, "AllDeployed", null, null, DateTime.UtcNow, null, chainContracts);
+        return new SCDeployResult(true, batchId, null, "AllDeployed", null, null, DateTime.UtcNow, null, new Dictionary<string, string>(chainContracts));
     }
 
     public async Task<SCDeployResult> VerifyContractAsync(string contractAddress, string chain, CancellationToken ct = default)

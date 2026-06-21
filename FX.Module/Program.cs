@@ -2,6 +2,7 @@ using Grpc.Health.V1;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
+using Common.Fabric;
 using Common.Fabric.Auth;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
@@ -49,6 +50,9 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
+// Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out).
+builder.Services.AddCommonFabric(builder.Configuration);
+
 // FX persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
     ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
@@ -82,6 +86,9 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+// Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 // Ensure the fx schema exists on startup (mirrors the GSSC/Escrow module pattern).
@@ -111,12 +118,13 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "FX", 
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
+app.MapGet("/health/ready", async (FX.Module.Data.FXDbContext db) =>
+{
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "FX", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "FX", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "FX", 
