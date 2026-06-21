@@ -1,0 +1,117 @@
+# KoreNet Bank Ledger / Settlement Puller  -  Kubernetes deployment
+#
+# Apply:  kubectl apply -f korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+#
+# Prerequisites:
+#   1. Build + push image:
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.9 \
+#            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
+#   2. Auth: Workload Identity via a dedicated UAMI federated to
+#        system:serviceaccount:korenet:bank-ledger-puller, holding
+#        Azure Service Bus Data Sender on the korenet-servicebus namespace
+#        (the puller only PUBLISHES ledger/settlement events).
+#        Set the SA annotation azure.workload.identity/client-id below.
+#   3. Config: BANK_LEDGER_ACCOUNTS — JSON map of connector BIC -> account number
+#        to pull each cycle. Banks not listed (or without fetch_statement wired)
+#        are skipped fail-closed.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "537dad0a-a3d6-4c3e-a46b-17bde42cb2e4"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-ledger-puller-config
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+data:
+  BANK_LEDGER_WINDOW_HOURS: "24"
+  # Legacy flat map of connector BIC -> account (still honoured).
+  BANK_LEDGER_ACCOUNTS: "{}"
+  # Account registry overrides: JSON {label: {account, bic?, credential_secret?, ...}}.
+  # Fills real account numbers / BICs onto the built-in registry (account_registry.py).
+  # Built-in labels awaiting values: maiden-fnb-bw, kore-collective-capitec-business,
+  # capiteous-capitec, kore-chain-ptyltd, dixon-attorneys, ambient-morrison-connect.
+  # Example (fill with real accounts; API creds live in Key Vault, not here):
+  #   {"maiden-fnb-bw":{"account":"<fnb-bw-account>"},
+  #    "kore-collective-capitec-business":{"account":"<capitec-biz-account>"},
+  #    "kore-chain-ptyltd":{"bic":"FIRNZAJJ","account":"<account>"}}
+  BANK_LEDGER_REGISTRY: "{}"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    korenet.io/owner: admiral-togo
+spec:
+  # Hourly ledger/settlement pull across all banks.
+  schedule: "30 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: bank-ledger-puller
+            app.kubernetes.io/component: settlement-ingestion
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: bank-ledger-puller
+          restartPolicy: OnFailure
+          imagePullSecrets:
+          - name: acr-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: bank-ledger-puller
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.9
+            imagePullPolicy: Always
+            envFrom:
+            - configMapRef:
+                name: bank-ledger-puller-config
+            env:
+            - name: FEEDBACK_SERVICEBUS_NAMESPACE
+              value: "korenet-servicebus.servicebus.windows.net"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "256Mi"
+              limits:
+                cpu: "500m"
+                memory: "1Gi"
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: tmp
+            emptyDir: {}
