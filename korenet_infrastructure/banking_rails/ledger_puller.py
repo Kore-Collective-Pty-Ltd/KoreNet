@@ -50,6 +50,7 @@ def run_pull_cycle() -> dict:
     until = datetime.now(timezone.utc)
     since = until - timedelta(hours=window_hours)
 
+    from .account_registry import load_registry, pull_entries
     from .rail_dispatcher import RailDispatcher
 
     dispatcher = RailDispatcher()
@@ -63,16 +64,30 @@ def run_pull_cycle() -> dict:
                 "dispatcher initialize failed: %s", exc
             )
 
-    results, skipped, errors = dispatcher.pull_and_ingest_all(
+    # Account registry — multiple labelled accounts per bank. Built-ins plus any
+    # BANK_LEDGER_REGISTRY config overrides (real account numbers / BICs).
+    registry = load_registry()
+    entries, registry_skipped = pull_entries(registry)
+
+    reg_results, reg_skipped_labels, reg_errors = dispatcher.pull_and_ingest_accounts(
+        entries, since=since.isoformat(), until=until.isoformat()
+    )
+
+    # Legacy flat BANK_LEDGER_ACCOUNTS map (BIC -> account), still honoured.
+    legacy_results, legacy_skipped, legacy_errors = dispatcher.pull_and_ingest_all(
         accounts, since=since.isoformat(), until=until.isoformat()
     )
 
+    results = list(reg_results) + list(legacy_results)
     return {
-        "banksConfigured": len(accounts),
+        "registryAccounts": len(registry),
+        "registryPullable": len(entries),
+        "registryUnfilled": [s["label"] for s in registry_skipped],
+        "legacyBanksConfigured": len(accounts),
         "ingested": sum(1 for r in results if r.ok),
         "ingestFailed": sum(1 for r in results if not r.ok),
-        "skippedNoRetrieval": skipped,
-        "pullErrors": errors,
+        "skippedNoRetrieval": list(reg_skipped_labels) + list(legacy_skipped),
+        "pullErrors": {**reg_errors, **legacy_errors},
         "windowHours": window_hours,
     }
 
