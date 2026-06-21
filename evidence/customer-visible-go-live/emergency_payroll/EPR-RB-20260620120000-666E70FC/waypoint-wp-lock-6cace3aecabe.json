@@ -1,0 +1,49 @@
+{
+  "canonical_sha256": "6cace3aecabe38ab2c951c5e9dcc44bc2698e2e1c8208ddfbc91c65cecdf2080",
+  "evidence": {
+    "agent": "PayLockX.Agent",
+    "api_response": {},
+    "api_step": "",
+    "channel": "vault-channel",
+    "payload": {
+      "lock_ids": [
+        "VLCK-6C8F628B02D1",
+        "VLCK-9522165EDACF",
+        "VLCK-42A573E0A3F7",
+        "VLCK-2DF3ED2AFC18",
+        "VLCK-435644CEECFA",
+        "VLCK-83C4E8CB9A73",
+        "VLCK-ACDC208E1CED",
+        "VLCK-B0FA7A171B6E",
+        "VLCK-80CAC30FCA46",
+        "VLCK-E2F6E40CB3BC",
+        "VLCK-6074BD043682",
+        "VLCK-F9A454A1B79E",
+        "VLCK-596010B1A27E",
+        "VLCK-94A5A93DF124",
+        "VLCK-70F3716E11A2",
+        "VLCK-3775D3472BFB",
+        "VLCK-A54D87DBFC73",
+        "VLCK-538E9B169DF9",
+        "VLCK-B3F46AE2A89E",
+        "VLCK-FCFFBE5EE015",
+        "VLCK-F59D2B8D6CC6",
+        "VLCK-49E398F2D09C",
+        "VLCK-28EAE6AB94B8",
+        "VLCK-A3C3469986F1",
+        "VLCK-1CA9FD0163B0",
+        "VLCK-3BE6BBCC0DD4",
+        "VLCK-7A5D430F190F",
+        "VLCK-0CF07AE61A1E",
+        "VLCK-F114122E9816"
+      ],
+      "total_locked_zar": 0,
+      "vault": "FNB_ZAR_NOMFC_PRIMARY"
+    },
+    "phase": "LOCK",
+    "success": true,
+    "timestamp": "2026-06-20T12:02:08.171201+00:00",
+    "waypoint_id": "WP-LOCK"
+  },
+  "lick_signature_hex": "a65bd9cbaa8b2e2f536eb6110ae39ddda79419d0de2b9aa680c86ddf3647b7da"
+}

@@ -290,10 +290,10 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                     request.Metadata,
                     ct);
 
-                var targetChains = new List<string> { request.SourceChain, request.DestinationChain };
+                var broadcastTargetChains = new List<string> { request.SourceChain, request.DestinationChain };
                 try
                 {
-                    await _anchoringService.BroadcastToExplorersAsync(request.KoreId, transactionHash, targetChains, ct);
+                    await _anchoringService.BroadcastToExplorersAsync(request.KoreId, transactionHash, broadcastTargetChains, ct);
                 }
                 catch (Exception broadcastEx)
                 {

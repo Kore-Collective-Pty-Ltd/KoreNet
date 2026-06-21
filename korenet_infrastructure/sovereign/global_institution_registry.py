@@ -96,6 +96,66 @@ CURATED: dict[str, dict] = {
         "vault_id": "REVOGB21_CORRIDOR",
         "institution_type": "EMEA Fintech",
     },
+    "barclays": {
+        "country": "GB",
+        "city": "London",
+        "jurisdiction": "FCA",
+        "currency": "GBP",
+    },
+    "hsbc-uk": {
+        "country": "GB",
+        "city": "London",
+        "jurisdiction": "FCA",
+        "currency": "GBP",
+    },
+    "lloyds": {
+        "country": "GB",
+        "city": "London",
+        "jurisdiction": "FCA",
+        "currency": "GBP",
+    },
+    "deutsche-bank": {
+        "country": "DE",
+        "city": "Frankfurt",
+        "jurisdiction": "GLOBAL",
+        "currency": "EUR",
+    },
+    "abn-amro": {
+        "country": "NL",
+        "city": "Amsterdam",
+        "jurisdiction": "DNB",
+        "currency": "EUR",
+    },
+    "rabobank": {
+        "country": "NL",
+        "city": "Utrecht",
+        "jurisdiction": "DNB",
+        "currency": "EUR",
+    },
+    "ing": {
+        "country": "NL",
+        "city": "Amsterdam",
+        "jurisdiction": "DNB",
+        "currency": "EUR",
+    },
+    "ubs": {
+        "country": "CH",
+        "city": "Zurich",
+        "jurisdiction": "GLOBAL",
+        "currency": "CHF",
+    },
+    "bnp-paribas": {
+        "country": "FR",
+        "city": "Paris",
+        "jurisdiction": "GLOBAL",
+        "currency": "EUR",
+    },
+    "wise": {
+        "country": "GB",
+        "city": "London",
+        "jurisdiction": "FCA",
+        "currency": "GBP",
+    },
 }
 
 

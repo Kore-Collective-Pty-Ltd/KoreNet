@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-335703",
+  "fullName": "Francois Kotze",
+  "folder": "Francois_Kotze_EMP-335703",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 801999.0,
+  "netPay": 601499.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-335703-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-335703-76C5D427",
+    "bankReference": "BK-REF-37298D5C5EF1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-335703-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-335703-5C17C526",
+      "CLT-STAT-335703-5F5058B1"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-335703-5C17C526"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-335703-5F5058B1"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-335703-CPR-202606",
+    "korechainAnchor": "6cee49ed0cac561a8931a6c5c39ff199cb205248127f2d7e6e7d8e650b9042a1",
+    "uetr": "63b0c5fd-8873-d979-8dd3-aa06bc9a1235",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-335703",
+    "amount": 601499.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-335703",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-8B5C39AA059F",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "63b0c5fd-8873-d979-8dd3-aa06bc9a1235"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-335703",
+    "fullName": "Francois Kotze",
+    "currency": "ZAR",
+    "grossAmount": 801999.0,
+    "netPay": 601499.25,
+    "settledAmount": 601499.25,
+    "availableM1": 601499.25,
+    "expectedM1": 601499.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601499.25,
+      "beneficiaryBankCredit": 601499.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 601499.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-335703",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-335703-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-335703-5C17C526",
+      "CLT-STAT-335703-5F5058B1"
+    ],
+    "bankReference": "BK-REF-37298D5C5EF1",
+    "bankConfirmationId": "CLCONF-335703-76C5D427",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-8B5C39AA059F",
+    "uetr": "63b0c5fd-8873-d979-8dd3-aa06bc9a1235",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-170543",
+  "fullName": "Evelyn Nompumelelo Kunene",
+  "folder": "Evelyn_Nompumelelo_Kunene_EMP-170543",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 800590.0,
+  "netPay": 600442.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-170543-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690508.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-170543-4680A1ED",
+    "bankReference": "BK-REF-E18910460851",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-170543-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-170543-711801B8",
+      "CLT-STAT-170543-253B4457"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-170543-711801B8"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-170543-253B4457"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-170543-CPR-202606",
+    "korechainAnchor": "a855bd30fdf01dcc7da29670e9bd96ce9b220017292ba80b2040dcf9e1da6518",
+    "uetr": "0aa55396-6286-8044-1cdb-e5df30d8c63a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-170543",
+    "amount": 600442.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-170543",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 800590.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-8B4BB229D1D0",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "0aa55396-6286-8044-1cdb-e5df30d8c63a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-170543",
+    "fullName": "Evelyn Nompumelelo Kunene",
+    "currency": "ZAR",
+    "grossAmount": 800590.0,
+    "netPay": 600442.5,
+    "settledAmount": 600442.5,
+    "availableM1": 600442.5,
+    "expectedM1": 600442.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 600442.5,
+      "beneficiaryBankCredit": 600442.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 600442.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-170543",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-170543-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-170543-711801B8",
+      "CLT-STAT-170543-253B4457"
+    ],
+    "bankReference": "BK-REF-E18910460851",
+    "bankConfirmationId": "CLCONF-170543-4680A1ED",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-8B4BB229D1D0",
+    "uetr": "0aa55396-6286-8044-1cdb-e5df30d8c63a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

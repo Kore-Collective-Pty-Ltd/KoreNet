@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Cairo Bank Uganda
+# Subdomain: cairo-bank-uganda.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: cairo-bank-uganda
+  name: "Cairo Bank Uganda"
+  type: "Commercial Bank"
+  subdomain: cairo-bank-uganda.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        CAIEUGKA
+  branch_code:       "000060"
+  jurisdiction:      BOU
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: UGX
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://cairo-bank-uganda.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "ca_bab2312fea987b8bf78e6bba1797223f"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://cairo-bank-uganda.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/cairo-bank-uganda-client.crt
+  client_key:         certificates/cairo-bank-uganda-client.key
+  client_bundle_pem:  certificates/cairo-bank-uganda-client.pem
+  client_bundle_pfx:  certificates/cairo-bank-uganda-client.pfx
+  client_fullchain:   certificates/cairo-bank-uganda-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "04:FF:F3:C7:FF:25:7D:6C:C5:5E:66:E7:32:47:4A:68:97:B3:31:6E:0E:4C:05:61:D6:0D:9D:02:3E:85:28:24"
+  sha1_fingerprint:   "E2:4E:8C:7A:F4:21:7F:B4:84:7C:20:8C:63:01:80:08:85:80:6F:4D"
+  subject_dn:         "UG, ST = Kampala, L = Kampala, O = KoreNet Rails, OU = Cairo Bank Uganda, CN = cairo-bank-uganda.korenet.cloud, emailAddress = ops@cairo-bank-uganda.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: CAIRO_BANK_UGANDA_JWT_SECRET
+  bearer_token_env: CAIRO_BANK_UGANDA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

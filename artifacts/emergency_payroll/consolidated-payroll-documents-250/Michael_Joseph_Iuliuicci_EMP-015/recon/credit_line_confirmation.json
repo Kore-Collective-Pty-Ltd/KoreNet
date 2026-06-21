@@ -1,0 +1,11 @@
+{
+  "creditLineId": "CL-EMP-015-R-202606",
+  "bankName": "Morgan Stanley Bank, N.A.",
+  "bankSwift": "MSNYUS33",
+  "creditLimit": "67762.07",
+  "coverageRatio": "115.0%",
+  "issuedAt": "2026-06-20T13:17:12Z",
+  "bankConfirmationId": "CLCONF-MP-015-B22DF843",
+  "bankReference": "BK-REF-06A2C978330A",
+  "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-945150",
+  "fullName": "Neville S Peterson",
+  "folder": "Neville_S_Peterson_EMP-945150",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-F4C6A9E6E287",
+  "grossAmount": 813430.0,
+  "netPay": 610072.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-945150-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "701583.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-945150-9C2DCA9C",
+    "bankReference": "BK-REF-D5B434538D0E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-945150-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-945150-90A594BE",
+      "CLT-STAT-945150-6039C97D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-945150-90A594BE"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-945150-6039C97D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-945150-CPR-202606",
+    "korechainAnchor": "f69f8e07c963268610b21a9a34b7c15a96b4a3b97d8a36ade2489de05b4477a5",
+    "uetr": "f5021a38-be15-5b1b-91c8-64f25fb6eedd",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-945150",
+    "amount": 610072.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-945150",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 813430.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-F4C6A9E6E287"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-DE2D95C28322",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "f5021a38-be15-5b1b-91c8-64f25fb6eedd"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-945150",
+    "fullName": "Neville S Peterson",
+    "currency": "ZAR",
+    "grossAmount": 813430.0,
+    "netPay": 610072.5,
+    "settledAmount": 610072.5,
+    "availableM1": 610072.5,
+    "expectedM1": 610072.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 610072.5,
+      "beneficiaryBankCredit": 610072.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 610072.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-945150",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-945150-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-945150-90A594BE",
+      "CLT-STAT-945150-6039C97D"
+    ],
+    "bankReference": "BK-REF-D5B434538D0E",
+    "bankConfirmationId": "CLCONF-945150-9C2DCA9C",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-DE2D95C28322",
+    "uetr": "f5021a38-be15-5b1b-91c8-64f25fb6eedd",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

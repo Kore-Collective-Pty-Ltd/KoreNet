@@ -1,4 +1,4 @@
-// Bicep template for $225M KoreChain.io + KoreConex Acquisition Surety Bond Infrastructure
+// Bicep template for $225M korechain.cloud + KoreConex Acquisition Surety Bond Infrastructure
 // Deploys to services.korenet.cloud under KoreGovernance
 
 @description('Location for all resources')
