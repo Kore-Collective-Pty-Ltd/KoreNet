@@ -421,7 +421,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -1463,7 +1463,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -14397,7 +14397,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -14440,7 +14440,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -124939,7 +124939,7 @@ spec:
       spec:
         accessModes:
           - "ReadWriteOnce"
-        storageClassName: "managed-premium"
+        storageClassName: "managed-csi-premium"
         resources:
           requests:
             storage: "16384Gi"
@@ -125151,7 +125151,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -125173,7 +125173,7 @@ spec:
         app.kubernetes.io/instance: korenet-akskoreneet
         azure.workload.identity/use: "true"
       annotations:
-        checksum/genesis: 3782a0ace3ec03b7afb70643583f6563dd6032b33a9185b39559bb22511fd6cd
+        checksum/genesis: bfc1b3fe9d3b9bfb2bfddb838a73a2e5eec6f3181e7ab8bb4771a9d26262a5db
     spec:
       serviceAccountName: korechain-besu
       securityContext:
@@ -125358,7 +125358,7 @@ spec:
           helm.sh/chart: korechain-besu-7.7.7
           app.kubernetes.io/name: korechain-besu
           app.kubernetes.io/instance: korenet-akskoreneet
-          app.kubernetes.io/version: "7.7.7"
+          app.kubernetes.io/version: "25.5.0"
           app.kubernetes.io/managed-by: Helm
           app.kubernetes.io/component: evm-execution
           korenet.io/chain: korechain
@@ -134985,7 +134985,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -143033,7 +143033,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain
@@ -144481,7 +144481,7 @@ metadata:
     helm.sh/chart: korechain-besu-7.7.7
     app.kubernetes.io/name: korechain-besu
     app.kubernetes.io/instance: korenet-akskoreneet
-    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/version: "25.5.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: evm-execution
     korenet.io/chain: korechain

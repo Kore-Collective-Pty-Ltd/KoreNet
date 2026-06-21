@@ -1,0 +1,353 @@
+"""Bank ledger & settlement event ingestion — all banks, globally, in parallel.
+
+Every bank connector in the fleet (``RailDispatcher._connectors``) can ingest a
+normalised bank statement (camt.053 / MT950 equivalent) and emit the canonical
+settlement-observability events onto the ``banking-rail-events`` topic:
+
+    * ``StatementIngested``      — one per statement
+    * ``BankCreditObserved``     — one per credit entry
+    * ``BankDebitObserved``      — one per debit entry
+
+These feed the existing reconciliation pipeline (ReconciliationMatched /
+ReconciliationMismatch). Ingestion is **observability only** — it never mutates
+ledger or settlement state.
+
+Doctrine enforced here:
+    * Exact decimal arithmetic (``Decimal`` + ``ROUND_HALF_UP``) — never float.
+    * FAIL CLOSED on a statement balance mismatch — never auto-correct money.
+    * Fail-gated publish — a publish failure is logged + surfaced, never silently
+      swallowed (mirrors the connectors' ``event_bus_singleton`` FAIL-GATE pattern).
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any, Callable, Mapping, Sequence
+
+logger = logging.getLogger("korenet.banking_rails.ledger_ingestion")
+
+BANKING_RAIL_EVENTS_TOPIC = "banking-rail-events"
+
+# Two-decimal money quantum (minor units). Instruments requiring more precision
+# must raise rather than silently truncate.
+_CENTS = Decimal("0.01")
+
+
+def _utcnow_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _money(value: Any) -> Decimal:
+    """Coerce to an exact 2dp Decimal, raising on anything lossy.
+
+    Accepts str / int / Decimal. Rejects float to avoid IEEE-754 drift entering
+    the ledger ingestion path.
+    """
+    if isinstance(value, float):
+        raise TypeError("monetary values must not be float; pass str/Decimal")
+    try:
+        dec = Decimal(str(value))
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError(f"invalid monetary value: {value!r}") from exc
+    quantised = dec.quantize(_CENTS, rounding=ROUND_HALF_UP)
+    if quantised != dec:
+        raise ValueError(
+            f"monetary value {value!r} exceeds 2dp precision; refusing to truncate"
+        )
+    return quantised
+
+
+@dataclass(frozen=True, slots=True)
+class LedgerEntry:
+    """A single statement line (one credit or debit booking)."""
+
+    entry_ref: str
+    side: str  # "CREDIT" or "DEBIT"
+    amount: Decimal
+    currency: str
+    value_date: str
+    counterparty: str = ""
+    remittance: str = ""
+    uetr: str | None = None
+
+    def __post_init__(self) -> None:
+        side = self.side.upper()
+        if side not in ("CREDIT", "DEBIT"):
+            raise ValueError(f"entry side must be CREDIT or DEBIT, got {self.side!r}")
+        object.__setattr__(self, "side", side)
+        object.__setattr__(self, "amount", _money(self.amount))
+        if self.amount <= Decimal("0"):
+            raise ValueError(f"entry amount must be positive: {self.amount}")
+        if len(self.currency) != 3:
+            raise ValueError(f"currency must be ISO-4217 alpha-3: {self.currency!r}")
+        object.__setattr__(self, "currency", self.currency.upper())
+
+    @property
+    def is_credit(self) -> bool:
+        return self.side == "CREDIT"
+
+
+@dataclass(frozen=True, slots=True)
+class BankStatement:
+    """A normalised bank statement for one account over one period."""
+
+    statement_id: str
+    account: str
+    currency: str
+    opening_balance: Decimal
+    closing_balance: Decimal
+    entries: Sequence[LedgerEntry]
+    as_of: str = field(default_factory=_utcnow_iso)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "opening_balance", _money(self.opening_balance))
+        object.__setattr__(self, "closing_balance", _money(self.closing_balance))
+        object.__setattr__(self, "currency", self.currency.upper())
+        object.__setattr__(self, "entries", tuple(self.entries))
+
+    def credit_total(self) -> Decimal:
+        return sum((e.amount for e in self.entries if e.is_credit), Decimal("0.00"))
+
+    def debit_total(self) -> Decimal:
+        return sum((e.amount for e in self.entries if not e.is_credit), Decimal("0.00"))
+
+    def expected_closing(self) -> Decimal:
+        return (self.opening_balance + self.credit_total() - self.debit_total()).quantize(
+            _CENTS, rounding=ROUND_HALF_UP
+        )
+
+    def is_balanced(self) -> bool:
+        """Exact balance check: opening + credits - debits == closing."""
+        return self.expected_closing() == self.closing_balance
+
+
+@dataclass(frozen=True, slots=True)
+class IngestionResult:
+    bank_name: str
+    bic: str
+    statement_id: str
+    entries_ingested: int
+    credits: int
+    debits: int
+    balanced: bool
+    correlation_id: str
+    error: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None
+
+
+# A publish callable: (topic, payload) -> None. Defaults to the EventBus singleton.
+PublishFn = Callable[[str, Mapping[str, Any]], None]
+
+
+def _default_publish(topic: str, payload: Mapping[str, Any]) -> None:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as eb
+
+    eb(topic, dict(payload))
+
+
+class BankLedgerIngestor:
+    """Ingests a :class:`BankStatement` for a given bank and emits events.
+
+    The connector is used only for its identity (``bank_name`` / ``bic``); no
+    payment or state-changing method is invoked.
+    """
+
+    def __init__(self, publish: PublishFn | None = None) -> None:
+        self._publish = publish or _default_publish
+
+    def ingest(
+        self,
+        *,
+        bank_name: str,
+        bic: str,
+        statement: BankStatement,
+        correlation_id: str | None = None,
+    ) -> IngestionResult:
+        correlation_id = correlation_id or str(uuid.uuid4())
+
+        # FAIL CLOSED on a balance mismatch — never ingest an unbalanced ledger.
+        if not statement.is_balanced():
+            error = (
+                f"statement {statement.statement_id} unbalanced: expected closing "
+                f"{statement.expected_closing()} != stated {statement.closing_balance}"
+            )
+            logger.error("FAIL-CLOSED [ledger-ingest] %s | bic=%s", error, bic)
+            self._safe_publish(
+                BANKING_RAIL_EVENTS_TOPIC,
+                {
+                    "eventType": "ReconciliationMismatch",
+                    "bic": bic,
+                    "bankName": bank_name,
+                    "statementId": statement.statement_id,
+                    "reason": "STATEMENT_UNBALANCED",
+                    "expectedClosing": str(statement.expected_closing()),
+                    "statedClosing": str(statement.closing_balance),
+                    "correlationId": correlation_id,
+                    "severity": "HIGH",
+                    "source": "bank-ledger-ingestion",
+                    "timestamp": _utcnow_iso(),
+                },
+            )
+            return IngestionResult(
+                bank_name=bank_name,
+                bic=bic,
+                statement_id=statement.statement_id,
+                entries_ingested=0,
+                credits=0,
+                debits=0,
+                balanced=False,
+                correlation_id=correlation_id,
+                error=error,
+            )
+
+        credits = debits = 0
+        for entry in statement.entries:
+            event_type = "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
+            if entry.is_credit:
+                credits += 1
+            else:
+                debits += 1
+            self._safe_publish(
+                BANKING_RAIL_EVENTS_TOPIC,
+                {
+                    "eventType": event_type,
+                    "bic": bic,
+                    "bankName": bank_name,
+                    "statementId": statement.statement_id,
+                    "account": statement.account,
+                    "entryRef": entry.entry_ref,
+                    "amount": str(entry.amount),
+                    "currency": entry.currency,
+                    "valueDate": entry.value_date,
+                    "counterparty": entry.counterparty,
+                    "uetr": entry.uetr,
+                    "correlationId": correlation_id,
+                    "severity": "LOW",
+                    "source": "bank-ledger-ingestion",
+                    "timestamp": _utcnow_iso(),
+                },
+            )
+
+        # Statement-level summary event last (after entries are observed).
+        self._safe_publish(
+            BANKING_RAIL_EVENTS_TOPIC,
+            {
+                "eventType": "StatementIngested",
+                "bic": bic,
+                "bankName": bank_name,
+                "statementId": statement.statement_id,
+                "account": statement.account,
+                "currency": statement.currency,
+                "openingBalance": str(statement.opening_balance),
+                "closingBalance": str(statement.closing_balance),
+                "creditTotal": str(statement.credit_total()),
+                "debitTotal": str(statement.debit_total()),
+                "entryCount": len(statement.entries),
+                "correlationId": correlation_id,
+                "severity": "LOW",
+                "source": "bank-ledger-ingestion",
+                "timestamp": _utcnow_iso(),
+            },
+        )
+
+        logger.info(
+            "ledger ingested | bank=%s bic=%s statement=%s entries=%d (C%d/D%d) corr=%s",
+            bank_name, bic, statement.statement_id, len(statement.entries),
+            credits, debits, correlation_id,
+        )
+        return IngestionResult(
+            bank_name=bank_name,
+            bic=bic,
+            statement_id=statement.statement_id,
+            entries_ingested=len(statement.entries),
+            credits=credits,
+            debits=debits,
+            balanced=True,
+            correlation_id=correlation_id,
+        )
+
+    def _safe_publish(self, topic: str, payload: Mapping[str, Any]) -> None:
+        """Publish, surfacing failures (fail-gated) — never silently swallow."""
+        try:
+            self._publish(topic, payload)
+        except Exception as exc:  # noqa: BLE001 - bus transport failure
+            logger.error(
+                "FAIL-GATE [ledger-ingest] publish dropped topic=%s eventType=%s: %s",
+                topic, payload.get("eventType"), exc,
+            )
+
+
+def ingest_ledgers_parallel(
+    connectors: Mapping[str, Any],
+    statements_by_bic: Mapping[str, BankStatement],
+    *,
+    ingestor: BankLedgerIngestor | None = None,
+    max_workers: int = 16,
+    correlation_id: str | None = None,
+) -> list[IngestionResult]:
+    """Ingest statements for many banks **in parallel**.
+
+    Parameters
+    ----------
+    connectors:
+        BIC -> connector (provides ``bank_name`` / ``bic`` identity). Typically
+        ``RailDispatcher._connectors``.
+    statements_by_bic:
+        BIC -> :class:`BankStatement` to ingest for that bank.
+    """
+    ingestor = ingestor or BankLedgerIngestor()
+    batch_corr = correlation_id or str(uuid.uuid4())
+    results: list[IngestionResult] = []
+
+    def _one(bic: str, statement: BankStatement) -> IngestionResult:
+        connector = connectors.get(bic)
+        bank_name = getattr(connector, "bank_name", bic) if connector else bic
+        resolved_bic = getattr(connector, "bic", bic) if connector else bic
+        try:
+            return ingestor.ingest(
+                bank_name=bank_name,
+                bic=resolved_bic,
+                statement=statement,
+                correlation_id=f"{batch_corr}:{bic}",
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate one bank's failure
+            logger.error("ledger ingest failed for bic=%s: %s", bic, exc)
+            return IngestionResult(
+                bank_name=bank_name,
+                bic=resolved_bic,
+                statement_id=getattr(statement, "statement_id", "?"),
+                entries_ingested=0,
+                credits=0,
+                debits=0,
+                balanced=False,
+                correlation_id=f"{batch_corr}:{bic}",
+                error=str(exc),
+            )
+
+    if not statements_by_bic:
+        return results
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = {
+            pool.submit(_one, bic, stmt): bic
+            for bic, stmt in statements_by_bic.items()
+        }
+        for fut in as_completed(futures):
+            results.append(fut.result())
+
+    logger.info(
+        "parallel ledger ingestion complete | banks=%d ok=%d failed=%d corr=%s",
+        len(results),
+        sum(1 for r in results if r.ok),
+        sum(1 for r in results if not r.ok),
+        batch_corr,
+    )
+    return results

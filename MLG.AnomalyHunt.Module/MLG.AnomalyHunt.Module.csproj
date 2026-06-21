@@ -11,6 +11,7 @@
       <OutputType>Exe</OutputType>
       <StartupObject>MLG.AnomalyHunt.Module.Program</StartupObject>
       <GenerateDocumentationFile>false</GenerateDocumentationFile>
+      <NoWarn>$(NoWarn);xUnit2012;xUnit2013;xUnit2017</NoWarn>
     </PropertyGroup>
 
   <ItemGroup>

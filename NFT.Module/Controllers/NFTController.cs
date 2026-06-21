@@ -61,7 +61,7 @@ public class NFTController : ControllerBase
     }
 
     [HttpPut("{tokenId}/metadata")]
-    public async Task<IActionResult> SetNFTMetadataAsync([FromRoute] string tokenId, string? metadata = null, string? chain = null)
+    public async Task<IActionResult> SetNFTMetadataAsync([FromRoute] string tokenId, [FromBody] Dictionary<string, object> metadata, [FromQuery] string? chain = null)
     {
         var result = await _service.SetNFTMetadataAsync(tokenId, metadata, chain);
         return Ok(result);

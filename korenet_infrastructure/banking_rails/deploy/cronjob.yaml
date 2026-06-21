@@ -1,0 +1,109 @@
+# KoreNet Bank Ledger / Settlement Puller  -  Kubernetes deployment
+#
+# Apply:  kubectl apply -f korenet_infrastructure/banking_rails/deploy/cronjob.yaml
+#
+# Prerequisites:
+#   1. Build + push image:
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.7 \
+#            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
+#   2. Auth: Workload Identity via a dedicated UAMI federated to
+#        system:serviceaccount:korenet:bank-ledger-puller, holding
+#        Azure Service Bus Data Sender on the korenet-servicebus namespace
+#        (the puller only PUBLISHES ledger/settlement events).
+#        Set the SA annotation azure.workload.identity/client-id below.
+#   3. Config: BANK_LEDGER_ACCOUNTS — JSON map of connector BIC -> account number
+#        to pull each cycle. Banks not listed (or without fetch_statement wired)
+#        are skipped fail-closed.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "REPLACE_WITH_PULLER_UAMI_CLIENT_ID"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-ledger-puller-config
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+data:
+  BANK_LEDGER_WINDOW_HOURS: "24"
+  # JSON map of connector BIC -> account to pull. Example (fill with real accounts):
+  #   {"FIRNZAJJXXX":"<fnb-account>","ABSAZAJJXXX":"<absa-account>"}
+  BANK_LEDGER_ACCOUNTS: "{}"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bank-ledger-puller
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bank-ledger-puller
+    app.kubernetes.io/component: settlement-ingestion
+    korenet.io/owner: admiral-togo
+spec:
+  # Hourly ledger/settlement pull across all banks.
+  schedule: "30 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: bank-ledger-puller
+            app.kubernetes.io/component: settlement-ingestion
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: bank-ledger-puller
+          restartPolicy: OnFailure
+          imagePullSecrets:
+          - name: acr-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: bank-ledger-puller
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.7
+            imagePullPolicy: Always
+            envFrom:
+            - configMapRef:
+                name: bank-ledger-puller-config
+            env:
+            - name: FEEDBACK_SERVICEBUS_NAMESPACE
+              value: "korenet-servicebus.servicebus.windows.net"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "256Mi"
+              limits:
+                cpu: "500m"
+                memory: "1Gi"
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: tmp
+            emptyDir: {}
