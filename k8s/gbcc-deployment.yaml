@@ -8,7 +8,7 @@ metadata:
     component: gbcc-authority-control-plane
     version: "7.7.7"
   annotations:
-    korenet.cloud/component: "Global Bank Connection Coordinator"
+    korenet.io/component: "Global Bank Connection Coordinator"
 spec:
   replicas: 2
   selector:

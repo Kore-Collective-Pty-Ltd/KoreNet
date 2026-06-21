@@ -1,0 +1,62 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Sofibanque Sa
+# Subdomain: sofibanque.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: sofibanque
+  name: "Sofibanque Sa"
+  type: "Commercial Bank"
+  subdomain: sofibanque.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        SFBXCDKI
+  branch_code:       "000120"
+  jurisdiction:      BCC
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: CDF
+  country:           CD
+  country_name:      "Democratic Republic of the Congo"
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://sofibanque.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "so_5f0d8a188590aac1d60e1800f67cd056"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://sofibanque.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/sofibanque-client.crt
+  client_key:         certificates/sofibanque-client.key
+  client_bundle_pem:  certificates/sofibanque-client.pem
+  client_bundle_pfx:  certificates/sofibanque-client.pfx
+  client_fullchain:   certificates/sofibanque-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "58:8D:B6:EF:BB:72:BF:6C:47:8D:D0:3F:5F:83:92:0B:C6:DF:1D:AF:87:3E:AA:D2:4A:B0:8E:DC:AA:08:23:16"
+  sha1_fingerprint:   "83:94:D0:F1:AB:A0:18:5D:42:91:A1:D2:A5:AA:16:B0:3D:15:46:07"
+  subject_dn:         "CD, ST = Kinshasa, L = Kinshasa, O = KoreNet Rails, OU = Sofibanque Sa, CN = sofibanque.korenet.cloud, emailAddress = ops@sofibanque.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: SOFIBANQUE_JWT_SECRET
+  bearer_token_env: SOFIBANQUE_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

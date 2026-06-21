@@ -1,0 +1,9 @@
+rendered objects with duplicate env: 6
+most common duplicated keys: [('LICK_HMAC_KEY', 2), ('JWT_SECRET_KEY', 2), ('KORENET_JWT_SECRET', 2), ('KORENET_API_URL', 1), ('BANKING_INTERNAL_TOKEN', 1), ('BANKING_AUTHORIZED_EMAILS', 1), ('BANKING_WHITELISTED_IPS', 1), ('BANKING_PUBLIC_API_URL', 1), ('BANKING_MODULE_URL', 1), ('KORENET_SERVICE_SECRET', 1), ('KORENET_SERVICE_KEY', 1), ('JWT__SecretKey', 1)]
+--- affected ---
+  korenet-umbrella-banking / banking -> {'KORENET_API_URL': 2, 'LICK_HMAC_KEY': 2, 'JWT_SECRET_KEY': 2, 'KORENET_JWT_SECRET': 2, 'BANKING_INTERNAL_TOKEN': 2, 'BANKING_AUTHORIZED_EMAILS': 2, 'BANKING_WHITELISTED_IPS': 2, 'BANKING_PUBLIC_API_URL': 2, 'BANKING_MODULE_URL': 2, 'KORENET_SERVICE_SECRET': 2, 'KORENET_SERVICE_KEY': 2}
+  korenet-umbrella-customer-portal / customer-portal -> {'JWT_SECRET_KEY': 2, 'LICK_HMAC_KEY': 2, 'JWT__SecretKey': 2}
+  korenet-umbrella-korenet-api / korenet-api -> {'ConnectionStrings__Redis': 2, 'Redis__ConnectionString': 2, 'REDIS_CONNECTION_STRING': 2, 'FnbApi__BaseUrl': 2, 'StandardBankApi__BaseUrl': 2, 'FnbApi__ClientId': 2, 'FnbApi__ClientSecret': 2}
+  korenet-umbrella-korevault-master / korevault-master -> {'ConnectionStrings__FabricDb': 2, 'HMAC_KEY': 2}
+  korenet-umbrella-superadmin-dashboard / superadmin-dashboard -> {'KORENET_JWT_SECRET': 2, 'AUTH_SESSION_SECRET': 2}
+  korenet-umbrella-wise / wise -> {'AZURE_TENANT_ID': 2, 'AZURE_CLIENT_ID': 2, 'AZURE_CLIENT_SECRET': 2}
