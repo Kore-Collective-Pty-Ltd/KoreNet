@@ -30,6 +30,7 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
 
 // Add OpenTelemetry
