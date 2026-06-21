@@ -42,6 +42,8 @@ const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
+const FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID =
+  'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_4ONE7MOVEMENT_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
@@ -275,6 +277,45 @@ function dispatchGlobalVaultSyncPairingRunbook(
       ...process.env,
       REPO_ROOT,
       TMPDIR: runbookWorkingDirectory,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchFnbCapitecPayshap500ZarT0Runbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_fnb_capitec_payshap_500zar_t0_runbook.py'
+  );
+
+  const args = [scriptPath, '--correlation-id', correlationId, '--confirmation-phrase', confirmationPhrase];
+  if (parameters['execute'] === true || parameters['dryRun'] === false) {
+    args.push('--execute');
+  }
+
+  const proc = spawnSync('python', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
@@ -1555,6 +1596,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID,
+    title: 'FNB Treasury → Capitec PayShap ZAR 500 (T+0 Instant)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FNB_CAPITEC_PAYSHAP_500ZAR_T0_20260616',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
     runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
     title: 'FNB Local Book Transfer ENLOPROX 29.9M T+0 Immediate',
     registered: true,
@@ -2453,6 +2505,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KORENET_GO_LIVE_PROD_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review KORS validate/execute output and evidence under korenet_go_live_prod_001/.`
+        );
+      }
+    } else if (runbookId === FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID) {
+      const dispatched = dispatchFnbCapitecPayshap500ZarT0Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-payment-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FNB_CAPITEC_PAYSHAP_500ZAR_T0_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review PayShap submission output and evidence under fnb_capitec_payshap_500zar_t0/.`
         );
       }
     } else if (runbookId === FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID) {
