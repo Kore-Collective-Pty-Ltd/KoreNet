@@ -79,11 +79,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: ConnectionStrings__ServiceBus
-            - name: JWT__SecretKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: jwt-secret
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
