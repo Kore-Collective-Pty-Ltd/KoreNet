@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-717931",
+  "fullName": "Evette Nareen De Beer",
+  "folder": "Evette_Nareen_De_Beer_EMP-717931",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-7CFF4FE43642",
+  "grossAmount": 444300.0,
+  "netPay": 333225.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-717931-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "383208.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-717931-FCB9B8CD",
+    "bankReference": "BK-REF-05A3EB5EE8DF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-717931-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-717931-35C5A2C0",
+      "CLT-STAT-717931-A903BD07"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-717931-35C5A2C0"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-717931-A903BD07"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-717931-CPR-202606",
+    "korechainAnchor": "f9ab5c5a695fa79a7b5ef8d68414e8e91040c03e88f1adde07603dbabc48fcc4",
+    "uetr": "b7463792-b27d-a20d-5cc2-2f9c4fa342b9",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-717931",
+    "amount": 333225.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-717931",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 444300.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-7CFF4FE43642"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-7138C0E2321A",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "b7463792-b27d-a20d-5cc2-2f9c4fa342b9"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-717931",
+    "fullName": "Evette Nareen De Beer",
+    "currency": "ZAR",
+    "grossAmount": 444300.0,
+    "netPay": 333225.0,
+    "settledAmount": 333225.0,
+    "availableM1": 333225.0,
+    "expectedM1": 333225.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 333225.0,
+      "beneficiaryBankCredit": 333225.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 333225.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-717931",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-717931-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-717931-35C5A2C0",
+      "CLT-STAT-717931-A903BD07"
+    ],
+    "bankReference": "BK-REF-05A3EB5EE8DF",
+    "bankConfirmationId": "CLCONF-717931-FCB9B8CD",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-7138C0E2321A",
+    "uetr": "b7463792-b27d-a20d-5cc2-2f9c4fa342b9",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

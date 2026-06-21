@@ -822,6 +822,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 

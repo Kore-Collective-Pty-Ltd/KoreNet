@@ -111,12 +111,41 @@ def _subject_country_iso(cfg_text: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def _registry_country_for_slug(slug: str) -> Optional[str]:
+    try:
+        from korenet_infrastructure.sovereign import global_institution_registry as gir
+        from korenet_infrastructure.sovereign.sa_bank_registry import SA_BANKS
+
+        for getter in (
+            gir.global_institutions,
+            gir.uganda_institutions,
+            gir.namibia_institutions,
+            gir.botswana_institutions,
+            gir.kenya_institutions,
+            gir.drc_institutions,
+        ):
+            for inst in getter():
+                if inst.slug == slug:
+                    return inst.country.upper()
+        for bank in SA_BANKS:
+            if bank.slug == slug:
+                return "ZA"
+        if slug == "sarb":
+            return "ZA"
+    except Exception:
+        return None
+    return None
+
+
 def resolve_country_iso(
     *,
     slug: str,
     cfg_text: str = "",
     jurisdiction: Optional[str] = None,
 ) -> str:
+    registry = _registry_country_for_slug(slug)
+    if registry:
+        return registry
     explicit = _yaml_str(cfg_text, "tenant", "country")
     if explicit and len(explicit) == 2:
         return explicit.upper()
@@ -137,7 +166,12 @@ def resolve_pack_path(packs_dir: Path, slug: str, country_iso: str) -> Path:
     if grouped.is_file():
         return grouped
     flat = packs_dir / pack_zip_name(slug)
-    return flat if flat.is_file() else grouped
+    if flat.is_file():
+        return flat
+    for path in packs_dir.glob(f"*/{pack_zip_name(slug)}"):
+        if path.is_file():
+            return path
+    return grouped
 
 
 def group_tenants_by_country(tenants: dict) -> list[tuple[str, list[tuple[str, object]]]]:
@@ -148,4 +182,7 @@ def group_tenants_by_country(tenants: dict) -> list[tuple[str, list[tuple[str, o
         )
         buckets.setdefault(label, []).append((tid, tenant))
     ordered_labels = sorted(buckets.keys(), key=str.casefold)
-    return [(label, sorted(items, key=lambda x: x[1].display.casefold())) for label in ordered_labels]
+    return [
+        (label, sorted(buckets[label], key=lambda x: x[1].display.casefold()))
+        for label in ordered_labels
+    ]

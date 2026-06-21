@@ -1,4 +1,6 @@
+using BlockchainMonitor.Module.Data;
 using BlockchainMonitor.Module.Services;
+using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
 using Common.Fabric;
 using Common.Fabric.Auth;
@@ -34,8 +36,17 @@ builder.Services.AddSwaggerGen(c =>
 // HttpClientFactory required by BlockchainMonitorService RPC calls
 builder.Services.AddHttpClient("blockchain-monitor");
 
-// Add module services
-builder.Services.AddSingleton<IBlockchainMonitorService, BlockchainMonitorService>();
+// BlockchainMonitor persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainMonitorDb")
+    ?? Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_blockchainmonitor;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
+    options.UseNpgsql(bcmConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
+
+// Add module services (scoped: consumes the scoped DbContext; only the gRPC service depends on it).
+builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -67,6 +78,13 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
+
+// Ensure the blockchainmonitor schema exists on startup (mirrors the GSSC/Escrow module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BlockchainMonitorDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 // Configure HTTP pipeline
 // Swagger enabled in all environments for API documentation

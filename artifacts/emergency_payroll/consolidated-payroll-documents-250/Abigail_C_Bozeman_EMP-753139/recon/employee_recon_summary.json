@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-753139",
+  "fullName": "Abigail C Bozeman",
+  "folder": "Abigail_C_Bozeman_EMP-753139",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-B91ADAC09F29",
+  "grossAmount": 65500.0,
+  "netPay": 51090.0,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-753139-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "58753.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-753139-9EB3159C",
+    "bankReference": "BK-REF-52A00A07BF36",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-753139-USD",
+    "creditLineTokens": [
+      "CLT-DISB-753139-FECF09F9",
+      "CLT-STAT-753139-7F599842"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-753139-FECF09F9"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-753139-7F599842"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-753139-CPR-202606",
+    "korechainAnchor": "9d376c448bb4bbc8b2f4a95ce30f51097373c46f383297ee8d3d4a812dfd43f3",
+    "uetr": "faaf8a97-18d0-1adc-ea19-f48b6c28f5a8",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-753139",
+    "amount": 51090.0,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-753139",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 65500.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-B91ADAC09F29"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-B95F646EB98B",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "faaf8a97-18d0-1adc-ea19-f48b6c28f5a8"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-753139",
+    "fullName": "Abigail C Bozeman",
+    "currency": "USD",
+    "grossAmount": 65500.0,
+    "netPay": 51090.0,
+    "settledAmount": 51090.0,
+    "availableM1": 51090.0,
+    "expectedM1": 51090.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 51090.0,
+      "beneficiaryBankCredit": 51090.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 51090.0,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-753139",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-753139-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-753139-FECF09F9",
+      "CLT-STAT-753139-7F599842"
+    ],
+    "bankReference": "BK-REF-52A00A07BF36",
+    "bankConfirmationId": "CLCONF-753139-9EB3159C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-B95F646EB98B",
+    "uetr": "faaf8a97-18d0-1adc-ea19-f48b6c28f5a8",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

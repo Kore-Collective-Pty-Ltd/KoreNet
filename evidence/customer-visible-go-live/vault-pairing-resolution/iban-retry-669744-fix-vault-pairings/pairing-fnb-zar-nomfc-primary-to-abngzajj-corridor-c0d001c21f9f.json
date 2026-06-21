@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "c0d001c21f9f5c0d9b9271f3bab3118b304354b30fa1757911e436548848df68",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: FNB_ZAR_NOMFC_PRIMARY",
+      "to vault present: ABNGZAJJ_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "FNB_ZAR_NOMFC_PRIMARY",
+    "local_ok": true,
+    "pairing_id": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "source": "emergency.hubToCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-20T11:57:43Z",
+    "to_vault_id": "ABNGZAJJ_CORRIDOR"
+  },
+  "lick_signature_hex": "e91cdccf089bc10dda1319956995e6bd3bd0a09e2903c749d190fbc5c3ae2156"
+}

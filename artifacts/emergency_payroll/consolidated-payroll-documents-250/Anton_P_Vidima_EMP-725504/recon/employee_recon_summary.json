@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-725504",
+  "fullName": "Anton P Vidima",
+  "folder": "Anton_P_Vidima_EMP-725504",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-1D2A5079644A",
+  "grossAmount": 818437.0,
+  "netPay": 613827.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-725504-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "705901.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-725504-A1C47076",
+    "bankReference": "BK-REF-4649824CC083",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-725504-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-725504-11062A4D",
+      "CLT-STAT-725504-D79296D8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-725504-11062A4D"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-725504-D79296D8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-725504-CPR-202606",
+    "korechainAnchor": "d5613e58d62ca950a639e5191cc2d3f6ac0d22488a6ece3e0631c6f4aec4c455",
+    "uetr": "74ef8d2e-007f-c6be-0334-425942c6ddd4",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-725504",
+    "amount": 613827.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-725504",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 818437.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-1D2A5079644A"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-BFCC4C22ADE6",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "74ef8d2e-007f-c6be-0334-425942c6ddd4"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-725504",
+    "fullName": "Anton P Vidima",
+    "currency": "ZAR",
+    "grossAmount": 818437.0,
+    "netPay": 613827.75,
+    "settledAmount": 613827.75,
+    "availableM1": 613827.75,
+    "expectedM1": 613827.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 613827.75,
+      "beneficiaryBankCredit": 613827.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 613827.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-725504",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-725504-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-725504-11062A4D",
+      "CLT-STAT-725504-D79296D8"
+    ],
+    "bankReference": "BK-REF-4649824CC083",
+    "bankConfirmationId": "CLCONF-725504-A1C47076",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-BFCC4C22ADE6",
+    "uetr": "74ef8d2e-007f-c6be-0334-425942c6ddd4",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

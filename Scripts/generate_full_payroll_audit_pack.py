@@ -33,6 +33,7 @@ CORRELATION_ID = f"PAYROLL-AUDIT-{datetime.now(timezone.utc).strftime('%Y%m%d')}
 DEFAULT_MANIFEST = REPO / "artifacts" / "employment-contracts" / "sa-labour-submission" / "submission-manifest.json"
 DEFAULT_CONTRACTS = REPO / "artifacts" / "employment-contracts" / "sa-labour-submission" / "contracts"
 DEFAULT_LAST_RUN = REPO / "artifacts" / "emergency_payroll" / "last-run.json"
+DEFAULT_ROSTER_NEW = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
 LOCKED_TEMPLATE = Path(
     r"c:\Users\BryanMaiden\OneDrive - Urban Hub\CI\Payslip_Template.docx"
 )
@@ -121,6 +122,14 @@ def _load_crm_roster_rows() -> List[Dict[str, Any]]:
     return list(roster.get("all_employees") or roster.get("employees") or [])
 
 
+def _load_imported_roster_rows(roster_new_path: Path | None = None) -> List[Dict[str, Any]]:
+    path = roster_new_path or DEFAULT_ROSTER_NEW
+    if not path.is_file():
+        return []
+    data = _load_json(path)
+    return list(data.get("employees") or data.get("all_employees") or [])
+
+
 def load_universe(
     manifest_path: Path,
     last_run_path: Path,
@@ -178,6 +187,29 @@ def load_universe(
             if not eid:
                 continue
             roster.append(_emp_from_manifest_row(row, pay_index.get(eid, {})))
+
+    if source in ("crm", "merge"):
+        imported = _load_imported_roster_rows()
+        preflight["importedRosterEmployees"] = len(imported)
+        seen_ids = {str(emp.get("beneficiaryId") or "") for emp in roster}
+        imported_added: list[str] = []
+        for row in imported:
+            eid = str(row.get("beneficiaryId") or row.get("employeeId") or "")
+            if not eid or eid in seen_ids:
+                continue
+            seen_ids.add(eid)
+            pay = pay_index.get(eid, {})
+            roster.append(_emp_from_crm_row(row, pay))
+            imported_added.append(eid)
+            if eid not in contract_index:
+                contract_index[eid] = {
+                    "employeeId": eid,
+                    "fullName": row.get("destinationAccountHolder") or row.get("name") or eid,
+                    "pdf": "",
+                    "contractId": f"EMP-CONTRACT-{eid}-PENDING",
+                    "contractPending": True,
+                }
+        preflight["importedRosterAdded"] = imported_added
 
     preflight["rosterCount"] = len(roster)
     return roster, contract_index, last_run, preflight
@@ -605,6 +637,16 @@ def main() -> int:
     parser.add_argument("--period", default=datetime.now(timezone.utc).strftime("%Y-%m"))
     parser.add_argument("--limit", type=int, default=0, help="Limit employees (0 = all)")
     parser.add_argument(
+        "--employee-ids",
+        default="",
+        help="Comma-separated employee IDs to process (default: all in roster)",
+    )
+    parser.add_argument(
+        "--merge-existing-manifest",
+        action="store_true",
+        help="Merge generated employees into an existing payroll_audit_pack_manifest.json in --output-dir",
+    )
+    parser.add_argument(
         "--roster-source",
         choices=("merge", "crm", "manifest"),
         default=os.environ.get("PAYROLL_AUDIT_ROSTER_SOURCE", "merge"),
@@ -631,6 +673,11 @@ def main() -> int:
         roster_source=args.roster_source,
     )
     print(json.dumps({"preflight": preflight}, indent=2))
+    if args.employee_ids.strip():
+        wanted = {eid.strip() for eid in args.employee_ids.split(",") if eid.strip()}
+        roster = [emp for emp in roster if emp.get("beneficiaryId") in wanted]
+        if not roster:
+            raise SystemExit(f"No roster rows matched --employee-ids: {sorted(wanted)}")
     if args.limit > 0:
         roster = roster[: args.limit]
 
@@ -756,26 +803,39 @@ def main() -> int:
 
     generate_root_summaries(ctx, roster, list(folder_map.values()))
 
+    existing_manifest_path = out_dir / "payroll_audit_pack_manifest.json"
+    existing_manifest: Dict[str, Any] = {}
+    if args.merge_existing_manifest and existing_manifest_path.is_file():
+        existing_manifest = _load_json(existing_manifest_path)
+
+    merged_employees = list(existing_manifest.get("employees") or [])
+    merged_by_id = {str(row.get("employeeId") or ""): row for row in merged_employees if row.get("employeeId")}
+    for row in per_employee_manifest:
+        merged_by_id[str(row.get("employeeId") or "")] = row
+    merged_employees = sorted(merged_by_id.values(), key=lambda row: str(row.get("employeeId") or ""))
+
     manifest = {
-        "runbookId": RUNBOOK_ID,
-        "correlationId": CORRELATION_ID,
-        "period": args.period,
+        "runbookId": existing_manifest.get("runbookId") or RUNBOOK_ID,
+        "correlationId": existing_manifest.get("correlationId") or CORRELATION_ID,
+        "period": existing_manifest.get("period") or args.period,
         "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
         "letterheadTemplate": str(template),
-        "employeeCount": len(roster),
-        "preflight": preflight,
+        "employeeCount": len(merged_employees),
+        "preflight": {**(existing_manifest.get("preflight") or {}), **preflight, "rosterCount": len(merged_employees)},
         "outputDir": str(out_dir),
-        "emp201Prn": emp201_prn,
-        "submissions": {
+        "emp201Prn": existing_manifest.get("emp201Prn") or emp201_prn,
+        "submissions": existing_manifest.get("submissions")
+        or {
             "sars": {"status": "PACK_PREPARED", "receipt": f"SARS_EMP201_Submission_Receipt_{ctx.period}.pdf"},
             "labour": {"status": "PACK_PREPARED", "receipt": f"Department_of_Labour_Submission_Receipt_{ctx.period}.pdf"},
         },
-        "orchestrator": {
+        "orchestrator": existing_manifest.get("orchestrator")
+        or {
             "vaultPairing": ["FNB_ZAR_NOMFC_PRIMARY", "STANDARD_BANK_ZAR_CORRIDOR"],
             "bankIntegrationSignoff": "PENDING_OPERATOR",
             "resumeCommand": f"python Scripts/generate_full_payroll_audit_pack.py --period {args.period}",
         },
-        "employees": per_employee_manifest,
+        "employees": merged_employees,
     }
     manifest_path = out_dir / "payroll_audit_pack_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -802,9 +862,10 @@ def main() -> int:
             {
                 "outputDir": str(out_dir),
                 "zip": str(zip_path),
-                "employeeCount": len(roster),
-                "correlationId": CORRELATION_ID,
-                "runbookId": RUNBOOK_ID,
+                "employeeCount": len(merged_employees),
+                "processedThisRun": len(roster),
+                "correlationId": manifest["correlationId"],
+                "runbookId": manifest["runbookId"],
             },
             indent=2,
         )
