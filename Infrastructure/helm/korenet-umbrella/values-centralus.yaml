@@ -31,7 +31,7 @@ bitcoin-node:
     tag: "25.0"
   persistence:
     enabled: true
-    size: "16384Gi"
+    size: "16Ti"
     storageClass: "managed-premium"
     accessMode: ReadWriteOnce
   resources:
