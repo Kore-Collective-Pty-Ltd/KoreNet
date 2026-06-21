@@ -2,63 +2,12 @@ namespace SignalR.Integration.Module.Services;
 
 public interface ISignalRIntegrationService
 {
-    // Health
     Task<HealthCheckResult> GetHealthAsync();
-    
-    // Hub Management
-    Task<HubInfo> GetHubInfoAsync(string hubName);
-    Task<IEnumerable<HubInfo>> ListHubsAsync();
-    Task<HubStats> GetHubStatsAsync(string hubName);
-    
-    // Connection Management
-    Task<ConnectionResult> ConnectAsync(ConnectRequest request);
-    Task<bool> DisconnectAsync(string connectionId);
-    Task<ConnectionInfo> GetConnectionInfoAsync(string connectionId);
-    Task<IEnumerable<ConnectionInfo>> GetConnectionsAsync(ConnectionQueryRequest query);
-    Task<int> GetConnectionCountAsync(string? hubName = null, string? groupName = null);
-    
-    // Group Management
-    Task<bool> AddToGroupAsync(string connectionId, string groupName);
-    Task<bool> RemoveFromGroupAsync(string connectionId, string groupName);
-    Task<IEnumerable<string>> GetGroupsForConnectionAsync(string connectionId);
-    Task<IEnumerable<string>> GetConnectionsInGroupAsync(string groupName);
-    Task<GroupInfo> GetGroupInfoAsync(string groupName);
-    Task<IEnumerable<GroupInfo>> ListGroupsAsync(string? hubName = null);
-    
-    // Messaging - Send
-    Task<SendResult> SendToConnectionAsync(string connectionId, string method, object[] args);
-    Task<SendResult> SendToGroupAsync(string groupName, string method, object[] args);
-    Task<SendResult> SendToAllAsync(string hubName, string method, object[] args);
-    Task<SendResult> SendToUserAsync(string userId, string method, object[] args);
-    Task<SendResult> SendToUsersAsync(IEnumerable<string> userIds, string method, object[] args);
-    Task<SendResult> SendToGroupExceptAsync(string groupName, IEnumerable<string> excludedConnectionIds, string method, object[] args);
-    
-    // Messaging - Broadcast
-    Task<BroadcastResult> BroadcastAsync(BroadcastRequest request);
-    Task<BroadcastResult> BroadcastToHubAsync(string hubName, BroadcastRequest request);
-    
-    // User Management
-    Task<bool> MapUserToConnectionAsync(string userId, string connectionId);
-    Task<bool> UnmapUserFromConnectionAsync(string userId, string connectionId);
-    Task<IEnumerable<string>> GetConnectionsForUserAsync(string userId);
-    Task<UserPresence> GetUserPresenceAsync(string userId);
-    Task<IEnumerable<UserPresence>> GetUsersPresenceAsync(IEnumerable<string> userIds);
-    
-    // Streaming
-    Task<StreamResult> StartStreamAsync(StartStreamRequest request);
-    Task<bool> StopStreamAsync(string streamId);
-    Task<StreamInfo> GetStreamInfoAsync(string streamId);
-    Task<bool> SendStreamItemAsync(string streamId, object item);
-    
-    // Events & Callbacks
-    Task<bool> RegisterEventHandlerAsync(EventHandlerRegistration registration);
-    Task<bool> UnregisterEventHandlerAsync(string handlerId);
-    Task<IEnumerable<EventHandlerInfo>> ListEventHandlersAsync();
-    
-    // Metrics & Monitoring
-    Task<SignalRMetrics> GetMetricsAsync(MetricsRequest request);
-    Task<IEnumerable<MessageLog>> GetMessageLogsAsync(MessageLogQuery query);
+    Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
 }
+
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);
 
 // Hub Types
 public record HubInfo(string HubName, string Endpoint, int ConnectionCount, int GroupCount, bool IsActive, DateTime CreatedAt);

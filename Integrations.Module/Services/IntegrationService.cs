@@ -61,7 +61,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get integration {IntegrationId} via API", integrationId);
         }
         
-        return new IntegrationConfig(integrationId, "", "", "", true, DateTime.UtcNow);
+        return new IntegrationConfig(integrationId, "", "", "", "", true, new Dictionary<string, string>(), DateTime.UtcNow, null, "ACTIVE");
     }
 
     public async Task<bool> CreateIntegrationAsync(IntegrationCreateRequest request)
@@ -155,7 +155,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get integration status {IntegrationId} via API", integrationId);
         }
         
-        return new IntegrationStatus(integrationId, "ACTIVE", DateTime.UtcNow, 0, 0, 0);
+        return new IntegrationStatus(integrationId, "ACTIVE", true, DateTime.UtcNow, 0, 0, null, new Dictionary<string, object>());
     }
 
     public async Task<bool> EnableIntegrationAsync(string integrationId)
@@ -214,7 +214,7 @@ public class IntegrationService : IIntegrationService
         }
         
         var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new SyncResult(true, syncId, integrationId, 0, 0, DateTime.UtcNow, null);
+        return new SyncResult(integrationId, true, 0, 0, TimeSpan.Zero, null);
     }
 
     public async Task<IEnumerable<IntegrationLog>> GetIntegrationLogsAsync(string integrationId, DateTime from, DateTime to)
@@ -258,7 +258,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get webhook config {IntegrationId} via API", integrationId);
         }
         
-        return new WebhookConfig(integrationId, "", "", true, new List<string>());
+        return new WebhookConfig(integrationId, "", "", Array.Empty<string>(), true, 3, TimeSpan.FromSeconds(30));
     }
 
     public async Task<bool> UpdateWebhookConfigAsync(string integrationId, WebhookConfig config)

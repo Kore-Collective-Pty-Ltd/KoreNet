@@ -387,6 +387,197 @@ class RailDispatcher:
 
         return group_requests_by_rail(requests)
 
+    def ingest_all_ledgers(
+        self,
+        statements_by_bic,
+        *,
+        max_workers: int = 16,
+        correlation_id: Optional[str] = None,
+    ):
+        """Ingest bank ledger/settlement statements for **all banks in parallel**.
+
+        Each entry of ``statements_by_bic`` maps a connector BIC to a
+        :class:`~korenet_infrastructure.banking_rails.bank_ledger_ingestion.BankStatement`.
+        Every bank is ingested concurrently; per-bank failures are isolated and
+        returned as failed :class:`IngestionResult` rows (never raised globally).
+
+        Ingestion is **observability only** — it emits ``StatementIngested`` /
+        ``BankCreditObserved`` / ``BankDebitObserved`` (and ``ReconciliationMismatch``
+        on an unbalanced statement) onto ``banking-rail-events``; it never mutates
+        ledger or settlement state and never moves money.
+        """
+        from .bank_ledger_ingestion import ingest_ledgers_parallel
+
+        return ingest_ledgers_parallel(
+            self._connectors,
+            statements_by_bic,
+            max_workers=max_workers,
+            correlation_id=correlation_id,
+        )
+
+    def pull_and_ingest_all(
+        self,
+        accounts_by_bic,
+        *,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_workers: int = 16,
+        correlation_id: Optional[str] = None,
+    ):
+        """Pull statements from every configured bank and ingest them in parallel.
+
+        ``accounts_by_bic`` maps a connector BIC to the account number to pull.
+        Each connector's :meth:`fetch_statement` is invoked concurrently; banks
+        without statement retrieval implemented raise ``NotImplementedError`` and
+        are **skipped explicitly** (logged), never silently no-op'd. Retrieval
+        failures are isolated per bank. The successfully-pulled statements are
+        then ingested via :meth:`ingest_all_ledgers`.
+
+        Returns ``(ingestion_results, skipped, errors)`` where ``skipped`` is the
+        list of BICs without retrieval wired and ``errors`` maps BIC -> message.
+        """
+        import uuid as _uuid
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        batch_corr = correlation_id or str(_uuid.uuid4())
+        statements_by_bic = {}
+        skipped: list[str] = []
+        errors: dict[str, str] = {}
+
+        def _pull(bic: str, account: str):
+            connector = self._connectors.get(bic)
+            if connector is None:
+                return bic, None, "unknown-bic"
+            try:
+                stmt = connector.fetch_statement(account, since=since, until=until)
+                return bic, stmt, None
+            except NotImplementedError:
+                return bic, None, "not-implemented"
+            except Exception as exc:  # noqa: BLE001 - isolate one bank's retrieval
+                return bic, None, f"error:{exc}"
+
+        if accounts_by_bic:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [
+                    pool.submit(_pull, bic, account)
+                    for bic, account in accounts_by_bic.items()
+                ]
+                for fut in as_completed(futures):
+                    bic, stmt, status = fut.result()
+                    if status == "not-implemented":
+                        skipped.append(bic)
+                        logger.warning(
+                            "ledger pull skipped (no retrieval): bic=%s", bic
+                        )
+                    elif status is not None:
+                        errors[bic] = status
+                        logger.error("ledger pull failed: bic=%s %s", bic, status)
+                    elif stmt is not None:
+                        statements_by_bic[bic] = stmt
+
+        results = self.ingest_all_ledgers(
+            statements_by_bic, max_workers=max_workers, correlation_id=batch_corr
+        )
+        logger.info(
+            "pull+ingest cycle | pulled=%d skipped=%d errors=%d corr=%s",
+            len(statements_by_bic), len(skipped), len(errors), batch_corr,
+        )
+        return results, skipped, errors
+
+    def pull_and_ingest_accounts(
+        self,
+        entries,
+        *,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_workers: int = 16,
+        correlation_id: Optional[str] = None,
+    ):
+        """Pull + ingest a list of labelled ``(bic, account, label)`` entries.
+
+        Unlike :meth:`pull_and_ingest_all` (one account per BIC), this accepts
+        **multiple accounts at the same BIC** (e.g. several Capitec accounts),
+        keyed by a unique ``label``. Each connector's :meth:`fetch_statement` is
+        invoked concurrently per account; banks without retrieval wired raise
+        ``NotImplementedError`` and are **skipped explicitly** (logged), never
+        silently no-op'd. Retrieval failures are isolated per account.
+
+        Returns ``(ingestion_results, skipped, errors)`` where ``skipped`` is the
+        list of labels without retrieval wired and ``errors`` maps label ->
+        message.
+        """
+        import uuid as _uuid
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        from .bank_ledger_ingestion import BankLedgerIngestor
+
+        batch_corr = correlation_id or str(_uuid.uuid4())
+        pulled: list[tuple[str, str, Any]] = []  # (bic, label, statement)
+        skipped: list[str] = []
+        errors: dict[str, str] = {}
+
+        def _pull(bic: str, account: str, label: str):
+            connector = self._connectors.get(bic)
+            if connector is None:
+                return bic, label, None, "unknown-bic"
+            try:
+                stmt = connector.fetch_statement(account, since=since, until=until)
+                return bic, label, stmt, None
+            except NotImplementedError:
+                return bic, label, None, "not-implemented"
+            except Exception as exc:  # noqa: BLE001 - isolate one account's retrieval
+                return bic, label, None, f"error:{exc}"
+
+        entries = list(entries or [])
+        if entries:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [
+                    pool.submit(_pull, bic, account, label)
+                    for (bic, account, label) in entries
+                ]
+                for fut in as_completed(futures):
+                    bic, label, stmt, status = fut.result()
+                    if status == "not-implemented":
+                        skipped.append(label)
+                        logger.warning(
+                            "ledger pull skipped (no retrieval): label=%s bic=%s",
+                            label, bic,
+                        )
+                    elif status is not None:
+                        errors[label] = status
+                        logger.error(
+                            "ledger pull failed: label=%s bic=%s %s", label, bic, status
+                        )
+                    elif stmt is not None:
+                        pulled.append((bic, label, stmt))
+
+        # Ingest each pulled statement (supports repeated BICs) with its connector
+        # identity. Per-account failures are isolated into the results list.
+        ingestor = BankLedgerIngestor()
+        results = []
+        for bic, label, stmt in pulled:
+            connector = self._connectors.get(bic)
+            bank_name = getattr(connector, "bank_name", bic) if connector else bic
+            resolved_bic = getattr(connector, "bic", bic) if connector else bic
+            try:
+                results.append(
+                    ingestor.ingest(
+                        bank_name=bank_name,
+                        bic=resolved_bic,
+                        statement=stmt,
+                        correlation_id=f"{batch_corr}:{label}",
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001 - isolate one account's ingest
+                logger.error("ledger ingest failed: label=%s %s", label, exc)
+                errors[label] = f"ingest-error:{exc}"
+
+        logger.info(
+            "pull+ingest accounts cycle | pulled=%d skipped=%d errors=%d corr=%s",
+            len(pulled), len(skipped), len(errors), batch_corr,
+        )
+        return results, skipped, errors
+
     def dispatch_payment(
         self,
         request: PaymentRequest,

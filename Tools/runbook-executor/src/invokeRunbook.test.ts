@@ -43,4 +43,49 @@ describe('throwIfRunbookToolError', () => {
       })
     ).not.toThrow();
   });
+
+  it('preserves server-side script diagnostics for failed dispatches', () => {
+    const serverPayload = {
+      status: 'FAILED',
+      runbookId: 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03',
+      correlationId: 'corr-rollout-1',
+      severity: 'HIGH',
+      message: '[RUNBOOK] RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03 failed (exit 2). Detail: Missing required parameter: image. Review kubectl rollout state.',
+      scriptDiagnostics: {
+        status: 'FAILED',
+        exitCode: 2,
+        stdoutTail: '',
+        stderrTail: 'Missing required parameter: image',
+      },
+      error: {
+        name: 'RunbookDispatchError',
+        message: '[RUNBOOK] RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03 failed (exit 2). Detail: Missing required parameter: image. Review kubectl rollout state.',
+        innerExceptionChain: ['Missing required parameter: image'],
+        scriptDiagnostics: {
+          status: 'FAILED',
+          exitCode: 2,
+          stdoutTail: '',
+          stderrTail: 'Missing required parameter: image',
+        },
+        guidance: 'Review kubectl rollout state.',
+      },
+    };
+
+    let thrown: unknown;
+    try {
+      throwIfRunbookToolError({
+        isError: true,
+        content: [{ type: 'text', text: JSON.stringify(serverPayload) }],
+      });
+    } catch (error: unknown) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(Error);
+    const report = JSON.parse(formatErrorReport(thrown));
+    expect(report.error.message).toContain('Missing required parameter: image');
+    expect(report.error.body).toContain('scriptDiagnostics');
+    expect(report.error.body).toContain('stderrTail');
+    expect(report.error.body).toContain('Missing required parameter: image');
+  });
 });

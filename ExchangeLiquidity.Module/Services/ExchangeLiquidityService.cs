@@ -235,8 +235,6 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
         }
     }
 
-    }
-
     public async Task<OrderResult> PlaceKrakenOrderAsync(
         PlaceKrakenOrderRequest request, CancellationToken ct = default)
     {
