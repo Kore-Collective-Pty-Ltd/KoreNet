@@ -10,13 +10,17 @@ COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
 # Stage 2: Runtime
-FROM node:20-alpine AS runtime
+FROM node:20-bookworm-slim AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor â€” Gated State-Change API"
 
-RUN apk add --no-cache python3 py3-requests
-
-RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    python3 \
+    python3-requests \
+    wget \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
@@ -52,7 +56,7 @@ COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execut
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
 COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
 
-USER mcpuser
+USER node
 
 EXPOSE 8080
 

@@ -96,7 +96,7 @@ public class PaymentRoutingService : IPaymentRoutingService
         });
     }
 
-    private async Task<bool> ValidateSignatures(List<QuantumSignature>? signatures)
+    private async Task<bool> ValidateSignatures(List<Sentinel.Core.Models.QuantumSignature>? signatures)
     {
         if (signatures == null || signatures.Count < 2)
             return false;
@@ -136,7 +136,9 @@ public class PaymentRoutingService : IPaymentRoutingService
             Amount = request.Amount,
             Currency = request.Currency,
             PaymentType = "quantum_transfer",
-            Signatures = request.Signatures ?? new List<QuantumSignature>()
+            Signatures = (request.Signatures ?? new List<Sentinel.Core.Models.QuantumSignature>())
+                .Select(s => new QuantumSignature { Signer = s.Signer, Signature = s.Signature, QuantumProof = s.QuantumProof, BiometricHash = s.BiometricHash, Timestamp = s.Timestamp })
+                .ToList()
         };
         
         var result = await _barclaysService.ProcessQuantumPayment(quantumRequest);
