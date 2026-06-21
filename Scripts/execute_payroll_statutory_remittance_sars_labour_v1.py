@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -39,6 +40,11 @@ BRAND = {
     "paye_ref": "7777777777",
     "uif_ref": "7777777/8",
 }
+DEFAULT_AUDIT_MANIFEST = (
+    REPO / "artifacts" / "payroll-audit-pack" / "20260618_payrun_202606_full" / "payroll_audit_pack_manifest.json"
+)
+DEFAULT_ROSTER_NEW = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+EMP_ID_RE = re.compile(r"(EMP-\d+)$")
 
 
 def _utcnow() -> str:
@@ -64,7 +70,7 @@ def _load_pack_index(path: Path | None) -> dict:
 
 
 def _load_imported_roster() -> list[dict]:
-    roster = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
+    roster = DEFAULT_ROSTER_NEW
     if roster.is_file():
         data = json.loads(roster.read_text(encoding="utf-8"))
         rows = data.get("employees") or data.get("all_employees") or []
@@ -76,11 +82,184 @@ def _load_imported_roster() -> list[dict]:
         last = data.get("lastImport") or {}
         if last.get("employees"):
             return last["employees"]
-    roster = REPO / "artifacts" / "emergency_payroll" / "roster-new-employees.json"
     if roster.is_file():
         data = json.loads(roster.read_text(encoding="utf-8"))
         return data.get("employees") or data.get("all_employees") or []
     return []
+
+
+def _rb_score(runbook: str) -> int:
+    if not runbook or "EPR-RB-" not in runbook:
+        return 0
+    stamp = runbook.replace("EPR-RB-", "")[:14]
+    try:
+        return int(stamp[:8]) * 1_000_000 + int(stamp[8:14])
+    except ValueError:
+        return 0
+
+
+def _rank_payment_entry(entry: dict | None) -> tuple[int, int]:
+    if not entry:
+        return (-1, -1)
+    status = str(entry.get("status") or "").upper()
+    settled_rank = 2 if status == "SETTLED" else (1 if status else 0)
+    return (settled_rank, _rb_score(str(entry.get("runbook") or "")))
+
+
+def _load_fleet_payment_index(roster_ids: set[str]) -> dict[str, dict]:
+    index: dict[str, dict] = {}
+
+    def merge(eid: str, entry: dict) -> None:
+        prev = index.get(eid)
+        if _rank_payment_entry(entry) >= _rank_payment_entry(prev):
+            index[eid] = entry
+
+    last_path = REPO / "artifacts" / "emergency_payroll" / "last-run.json"
+    if last_path.is_file():
+        last = json.loads(last_path.read_text(encoding="utf-8"))
+        for row in last.get("4_employee_payment_summary") or []:
+            eid = row["beneficiary_id"]
+            merge(
+                eid,
+                {
+                    "status": row.get("status"),
+                    "amount": row.get("amount"),
+                    "currency": row.get("currency"),
+                    "rail": row.get("rail"),
+                    "runbook": last.get("6_runbook_id"),
+                    "source": "artifacts/emergency_payroll/last-run.json",
+                },
+            )
+
+    ep_root = REPO / "evidence" / "customer-visible-go-live" / "emergency_payroll"
+    for fname in ("evidence_pack.json", "orchestration_summary.json"):
+        for path in ep_root.glob(f"**/EPR-RB-*/{fname}"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            rb = data.get("runbook_id") or data.get("runbookId") or path.parent.name
+            for row in data.get("employee_payments") or []:
+                eid = row.get("beneficiary_id") or row.get("beneficiaryId")
+                if not eid:
+                    continue
+                merge(
+                    eid,
+                    {
+                        "status": row.get("status"),
+                        "amount": row.get("amount"),
+                        "currency": row.get("currency"),
+                        "rail": row.get("rail"),
+                        "runbook": str(rb),
+                        "source": str(path.relative_to(REPO)),
+                    },
+                )
+
+    for path in REPO.rglob("payment_record.json"):
+        rel = str(path)
+        if "consolidated-payroll-documents-250" in rel or "comprehensive-recon-250" in rel:
+            continue
+        match = EMP_ID_RE.search(path.parent.name)
+        if not match:
+            continue
+        eid = match.group(1)
+        if eid not in roster_ids:
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        merge(
+            eid,
+            {
+                "status": data.get("status"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "rail": data.get("rail"),
+                "runbook": data.get("runbookId"),
+                "source": str(path.relative_to(REPO)),
+            },
+        )
+    return index
+
+
+def _load_fleet_250_roster(
+    *,
+    audit_manifest_path: Path | None = None,
+    roster_new_path: Path | None = None,
+) -> tuple[list[dict], dict]:
+    """Load all 250 fleet employees with settled payment amounts for statutory aggregation."""
+    audit_path = audit_manifest_path or DEFAULT_AUDIT_MANIFEST
+    roster_new = roster_new_path or DEFAULT_ROSTER_NEW
+    roster_meta: dict[str, dict[str, str]] = {}
+    manifest: dict = {}
+
+    if audit_path.is_file():
+        manifest = json.loads(audit_path.read_text(encoding="utf-8"))
+        for row in manifest.get("employees") or []:
+            eid = str(row.get("employeeId") or "").strip()
+            if not eid:
+                continue
+            roster_meta[eid] = {
+                "fullName": str(row.get("fullName") or eid),
+                "folder": str(row.get("folder") or eid),
+            }
+
+    if roster_new.is_file():
+        data = json.loads(roster_new.read_text(encoding="utf-8"))
+        for row in data.get("employees") or data.get("all_employees") or []:
+            eid = str(row.get("beneficiaryId") or row.get("employeeId") or "").strip()
+            if not eid or eid in roster_meta:
+                continue
+            name = str(row.get("destinationAccountHolder") or row.get("name") or eid)
+            roster_meta[eid] = {"fullName": name, "folder": eid}
+
+    payments = _load_fleet_payment_index(set(roster_meta.keys()))
+    employees: list[dict] = []
+    missing_amount: list[str] = []
+    for eid, meta in sorted(roster_meta.items()):
+        pay = payments.get(eid) or {}
+        amount = pay.get("amount")
+        if amount is None:
+            missing_amount.append(eid)
+            continue
+        employees.append(
+            {
+                "beneficiaryId": eid,
+                "destinationAccountHolder": meta["fullName"],
+                "amount": amount,
+                "currency": pay.get("currency") or "ZAR",
+            }
+        )
+
+    meta = {
+        "rosterCount": len(roster_meta),
+        "loadedCount": len(employees),
+        "missingAmountCount": len(missing_amount),
+        "missingAmountIds": missing_amount,
+        "emp201Prn": manifest.get("emp201Prn"),
+        "auditManifestPath": str(audit_path.relative_to(REPO)) if audit_path.is_file() else "",
+    }
+    return employees, meta
+
+
+def _resolve_employees(
+    *,
+    fleet_250: bool,
+    pack_index: dict,
+    audit_manifest_path: Path | None = None,
+) -> tuple[list[dict], dict]:
+    if fleet_250:
+        employees, fleet_meta = _load_fleet_250_roster(audit_manifest_path=audit_manifest_path)
+        if employees:
+            return employees, {"rosterSource": "fleet_250", **fleet_meta}
+
+    employees = _load_imported_roster()
+    if not employees and pack_index.get("packs"):
+        employees = [
+            {
+                "beneficiaryId": p.get("beneficiaryId"),
+                "destinationAccountHolder": p.get("fullName"),
+                "amount": 801240 if str(p.get("beneficiaryId")) == "EMP-826071" else 30000,
+                "currency": "ZAR" if str(p.get("beneficiaryId")) == "EMP-826071" else "USD",
+            }
+            for p in pack_index.get("packs") or []
+        ]
+    return employees, {"rosterSource": "imported_roster", "loadedCount": len(employees)}
 
 
 def aggregate_statutory_remittance(
@@ -89,6 +268,7 @@ def aggregate_statutory_remittance(
     period: str,
     run_id: str,
     correlation_id: str,
+    emp201_prn: str | None = None,
 ) -> dict:
     """Aggregate SARS + Labour statutory remittances for ZA payroll employees."""
     paying = resolve_paying_account(
@@ -120,7 +300,7 @@ def aggregate_statutory_remittance(
     if not lines:
         return {"ok": True, "skipped": True, "reason": "No ZAR employees for SARS/Labour remittance"}
 
-    prn = os.getenv("EMP201_PRN") or _prn_for_period(period, lines[0].employee_id)
+    prn = emp201_prn or os.getenv("EMP201_PRN") or _prn_for_period(period, lines[0].employee_id)
     settlement = build_payroll_settlement(
         lines,
         paying,
@@ -160,40 +340,60 @@ def execute_statutory_remittance(
     confirmation_phrase: str,
     period: str,
     pack_index_path: Path | None = None,
+    audit_manifest_path: Path | None = None,
+    fleet_250: bool = False,
+    dry_run: bool = False,
 ) -> dict:
+    pack_index = _load_pack_index(pack_index_path)
+    employees, roster_meta = _resolve_employees(
+        fleet_250=fleet_250,
+        pack_index=pack_index,
+        audit_manifest_path=audit_manifest_path,
+    )
+    run_id = str(
+        pack_index.get("runId")
+        or (f"FLEET-250-{period.replace('-', '')}" if fleet_250 else f"STAT-{period.replace('-', '')}")
+    )
+    emp201_prn = os.getenv("EMP201_PRN") or roster_meta.get("emp201Prn")
+    aggregate = aggregate_statutory_remittance(
+        employees,
+        period=period,
+        run_id=run_id,
+        correlation_id=correlation_id,
+        emp201_prn=emp201_prn,
+    )
+
+    if dry_run:
+        return {
+            "ok": True,
+            "status": "DRY_RUN",
+            "runbookId": RUNBOOK_ID,
+            "correlationId": correlation_id,
+            "period": period,
+            "fleet250": fleet_250,
+            "rosterMeta": roster_meta,
+            "aggregate": aggregate,
+            "requiredConfirmationPhrase": CONFIRMATION,
+            "requiredEnvForLive": [
+                "EMP201_PRN (live SARS eFiling PRN — manifest default: PRN-202606-20260618)",
+                "PAYROLL_STATUTORY_LIVE_RAIL=true (for EFT dispatch)",
+            ],
+        }
+
     if confirmation_phrase.strip() != CONFIRMATION:
         return {
             "ok": False,
             "status": "BLOCKED_CONFIRMATION",
             "requiredPhrase": CONFIRMATION,
+            "aggregatePreview": aggregate,
+            "rosterMeta": roster_meta,
         }
 
     from pnr_preflight_check import check_pnr_preflight  # noqa: WPS433
 
     pnr = check_pnr_preflight()
     if not pnr.get("allowed"):
-        return {"ok": False, "status": "BLOCKED_PNR", "pnr": pnr}
-
-    pack_index = _load_pack_index(pack_index_path)
-    employees = _load_imported_roster()
-    if not employees and pack_index.get("packs"):
-        employees = [
-            {
-                "beneficiaryId": p.get("beneficiaryId"),
-                "destinationAccountHolder": p.get("fullName"),
-                "amount": 801240 if str(p.get("beneficiaryId")) == "EMP-826071" else 30000,
-                "currency": "ZAR" if str(p.get("beneficiaryId")) == "EMP-826071" else "USD",
-            }
-            for p in pack_index.get("packs") or []
-        ]
-
-    run_id = str(pack_index.get("runId") or f"STAT-{period.replace('-', '')}")
-    aggregate = aggregate_statutory_remittance(
-        employees,
-        period=period,
-        run_id=run_id,
-        correlation_id=correlation_id,
-    )
+        return {"ok": False, "status": "BLOCKED_PNR", "pnr": pnr, "aggregatePreview": aggregate}
 
     live_rail = bool(os.getenv("PAYROLL_STATUTORY_LIVE_RAIL", "").lower() in ("1", "true", "yes"))
     dispatch = {
@@ -219,6 +419,8 @@ def execute_statutory_remittance(
         "confirmationPhrase": CONFIRMATION,
         "executedAt": _utcnow(),
         "period": period,
+        "fleet250": fleet_250,
+        "rosterMeta": roster_meta,
         "linkedPackRunId": pack_index.get("runId"),
         "pnrPreflight": pnr,
         "aggregate": aggregate,
@@ -250,14 +452,34 @@ def main() -> int:
         "--confirmation-phrase",
         default=os.getenv("KORENET_CONFIRMATION_PHRASE", ""),
     )
+    parser.add_argument(
+        "--fleet-250",
+        action="store_true",
+        default=os.getenv("PAYROLL_STATUTORY_FLEET_250", "").lower() in ("1", "true", "yes"),
+        help="Aggregate statutory remittance for full 250-employee fleet (ZAR employees only)",
+    )
+    parser.add_argument(
+        "--audit-manifest",
+        default="",
+        help="Override payroll audit pack manifest path for --fleet-250",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Compute aggregate totals only; no PNR check, confirmation, or evidence sealing",
+    )
     args = parser.parse_args()
 
     pack_path = Path(args.pack_index) if args.pack_index else None
+    audit_path = Path(args.audit_manifest) if args.audit_manifest else None
     report = execute_statutory_remittance(
         correlation_id=args.correlation_id,
         confirmation_phrase=args.confirmation_phrase,
         period=args.period,
         pack_index_path=pack_path,
+        audit_manifest_path=audit_path,
+        fleet_250=args.fleet_250,
+        dry_run=args.dry_run,
     )
     print(json.dumps(report, indent=2))
     if report.get("status") == "BLOCKED_CONFIRMATION":

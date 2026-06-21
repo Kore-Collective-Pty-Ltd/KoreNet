@@ -15,7 +15,7 @@ metadata:
   namespace: korenet
   labels:
     app.kubernetes.io/name: auth-bridge
-    korenet.cloud/component: oauth-bridge
+    korenet.io/component: oauth-bridge
     korenet.cloud/tenant: vector-zulu
 spec:
   ports:
@@ -31,7 +31,7 @@ metadata:
   namespace: korenet
   labels:
     app.kubernetes.io/name: auth-bridge
-    korenet.cloud/component: oauth-bridge
+    korenet.io/component: oauth-bridge
 subsets:
   - addresses:
       # Populated by Sync-VectorZuluAuthBridge.ps1 from default/korenet-auth pod IP

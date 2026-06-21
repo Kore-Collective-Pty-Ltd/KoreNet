@@ -572,7 +572,7 @@ def main() -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     built = 0
     for spec, _ in specs:
-        if build_one(spec.slug, OUTPUT_DIR):
+        if build_one(spec.slug, OUTPUT_DIR, country_iso=spec.country):
             built += 1
     print(f"Built {built}/{len(specs)} ZIP packs -> {OUTPUT_DIR}")
     return 0 if built == len(specs) else 1

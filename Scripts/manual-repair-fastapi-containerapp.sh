@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repair FastAPI Container App 504 — sync secrets/env and optional AKS ExternalName bridge.
+# Repair FastAPI Container App 504 ï¿½ sync secrets/env and optional AKS ExternalName bridge.
 # Manual-only path (GHA deploy disabled). Uses service principal from env or AKS korenet-secrets.
 set -euo pipefail
 
@@ -118,7 +118,7 @@ if [[ "${SYNC_BRIDGE}" == "true" ]] && command -v kubectl >/dev/null 2>&1; then
 fi
 
 log "Repair complete. Probe api.korenet.cloud routes:"
-for path in /api/onboard/health /api/open-banking/health /api/v1/sovereign/ecosystem/health; do
+for path in /api/onboard/health /api/open-banking/health /api/v1/ecosystem/health; do
   code="$(curl -s -o /dev/null -w '%{http_code}' -H "X-KoreNet-Sovereign-Override: 1" \
     "https://api.korenet.cloud${path}" || true)"
   log "${path} -> HTTP ${code}"

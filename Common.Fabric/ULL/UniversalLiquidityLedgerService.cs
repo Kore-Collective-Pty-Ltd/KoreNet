@@ -479,18 +479,18 @@ namespace Common.Fabric.ULL
                 using var httpClient = new System.Net.Http.HttpClient();
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/liquidity/institution-snapshots?timestamp={timestamp:O}", ct);
-                
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Institution liquidity snapshots gathered successfully");
-                }
-                
-                return new List<InstitutionLiquiditySnapshot>(); // Production: empty list return
+
+                response.EnsureSuccessStatusCode();
+                var snapshots = await response.Content.ReadFromJsonAsync<List<InstitutionLiquiditySnapshot>>(cancellationToken: ct);
+                _logger.LogInformation(
+                    "Institution liquidity snapshots gathered successfully ({Count})",
+                    snapshots?.Count ?? 0);
+                return snapshots ?? new List<InstitutionLiquiditySnapshot>();
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to gather institution liquidity snapshots - using fail-safe");
-                return new List<InstitutionLiquiditySnapshot>(); // Production: empty list return
+                return new List<InstitutionLiquiditySnapshot>(); // fail-safe: empty on error
             }
         }
 

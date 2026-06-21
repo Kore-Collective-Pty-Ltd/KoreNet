@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Standard Bank Namibia Limited
+# Subdomain: standard-bank-namibia.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: standard-bank-namibia
+  name: "Standard Bank Namibia Limited"
+  type: "Commercial Bank"
+  subdomain: standard-bank-namibia.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        SBNMNANX
+  branch_code:       "000090"
+  jurisdiction:      BON
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: NAD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://standard-bank-namibia.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "st_4120104dfd326e30cdbe302634b243ef"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://standard-bank-namibia.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/standard-bank-namibia-client.crt
+  client_key:         certificates/standard-bank-namibia-client.key
+  client_bundle_pem:  certificates/standard-bank-namibia-client.pem
+  client_bundle_pfx:  certificates/standard-bank-namibia-client.pfx
+  client_fullchain:   certificates/standard-bank-namibia-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "0A:2F:C2:09:B1:E1:DD:43:F1:BC:A0:02:D8:CF:70:CE:29:B0:19:08:DB:AA:A7:97:E5:AB:B8:66:D2:16:85:DF"
+  sha1_fingerprint:   "EB:65:60:B1:99:CB:B3:3E:E8:22:2F:01:AF:F2:C3:4F:29:44:9C:79"
+  subject_dn:         "NA, ST = Windhoek, L = Windhoek, O = KoreNet Rails, OU = Standard Bank Namibia Limited, CN = standard-bank-namibia.korenet.cloud, emailAddress = ops@standard-bank-namibia.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: STANDARD_BANK_NAMIBIA_JWT_SECRET
+  bearer_token_env: STANDARD_BANK_NAMIBIA_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

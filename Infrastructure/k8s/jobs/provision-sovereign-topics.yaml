@@ -5,7 +5,7 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/component: topic-provisioner
-    korenet.cloud/tier: sovereign
+    korenet.io/tier: sovereign
     version: "7.7.7"
 spec:
   ttlSecondsAfterFinished: 3600

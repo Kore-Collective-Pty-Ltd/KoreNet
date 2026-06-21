@@ -18,7 +18,7 @@ builder.Services.AddSovereignEnvelope();
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddControlPlaneEvents();
 builder.Services.AddFleetToolsClient(builder.Configuration);
-builder.Services.AddBlock07Services();
+builder.Services.AddBlock07Services(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -31,6 +31,14 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 app.UseSovereignEnvelope();
+
+// Ensure the block07 schema exists on startup (mirrors the GSSC/Escrow module pattern).
+using (var scope = app.Services.CreateScope())
+{
+    var dbFactory = scope.ServiceProvider.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<Block07.Module.Data.Block07DbContext>>();
+    await using var db = await dbFactory.CreateDbContextAsync();
+    await db.Database.EnsureCreatedAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {

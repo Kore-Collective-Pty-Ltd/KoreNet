@@ -148,7 +148,7 @@ resource "azurerm_kubernetes_cluster" "node_aks" {
 
     node_labels = {
       "korenet.cloud/role"            = "region-node"
-      "korenet.cloud/tier"            = var.region_config.tier
+      "korenet.io/tier"            = var.region_config.tier
       "korenet.cloud/geo-group"       = var.region_config.geo_group
       "korenet.cloud/compliance-zone" = var.region_config.compliance_zone
       "korenet.cloud/jurisdiction"    = var.region_config.jurisdiction
