@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-217511",
+  "fullName": "Nomfefe Zintle Mokoena",
+  "folder": "Nomfefe_Zintle_Mokoena_EMP-217511",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 821025.12,
+  "netPay": 615768.84,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-217511-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708134.17",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-217511-0E67C7BB",
+    "bankReference": "BK-REF-0D17517C0299",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-217511-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-217511-041C2E20",
+      "CLT-STAT-217511-8C8BCA47"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-217511-041C2E20"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-217511-8C8BCA47"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-217511-CPR-202606",
+    "korechainAnchor": "eaa6ed2cb0a645ff8cca3a8267ce4f9156e30ceeb612e4b92ebdf6ed130de179",
+    "uetr": "7fa0ce1c-4231-a547-d2df-6fb0b22f2116",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-217511",
+    "amount": 615768.84,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-217511",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 821025.12,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-D7DB69F2F343",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7fa0ce1c-4231-a547-d2df-6fb0b22f2116"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-217511",
+    "fullName": "Nomfefe Zintle Mokoena",
+    "currency": "ZAR",
+    "grossAmount": 821025.12,
+    "netPay": 615768.84,
+    "settledAmount": 615768.84,
+    "availableM1": 615768.84,
+    "expectedM1": 615768.84,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 615768.84,
+      "beneficiaryBankCredit": 615768.84,
+      "outstandingBalance": 0.0,
+      "availableM1": 615768.84,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-217511",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-217511-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-217511-041C2E20",
+      "CLT-STAT-217511-8C8BCA47"
+    ],
+    "bankReference": "BK-REF-0D17517C0299",
+    "bankConfirmationId": "CLCONF-217511-0E67C7BB",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-D7DB69F2F343",
+    "uetr": "7fa0ce1c-4231-a547-d2df-6fb0b22f2116",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-374197",
+  "fullName": "Moeketsi Valashiya",
+  "folder": "Moeketsi_Valashiya_EMP-374197",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 825725.0,
+  "netPay": 619293.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-374197-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-374197-9F71F9B7",
+    "bankReference": "BK-REF-753F32AADA11",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-374197-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-374197-D0E2A8FC",
+      "CLT-STAT-374197-EAC09419"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-374197-D0E2A8FC"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-374197-EAC09419"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-374197-CPR-202606",
+    "korechainAnchor": "4fd0ddbf0c03a42f5d1e0e1a04d5958c672ce7762af0332bff89a67ca0b7072a",
+    "uetr": "f6db2ab2-dfc0-0dfc-5333-5b248365fdd4",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-374197",
+    "amount": 619293.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-374197",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 825725.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-61A5A6855E3F",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "f6db2ab2-dfc0-0dfc-5333-5b248365fdd4"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-374197",
+    "fullName": "Moeketsi Valashiya",
+    "currency": "ZAR",
+    "grossAmount": 825725.0,
+    "netPay": 619293.75,
+    "settledAmount": 619293.75,
+    "availableM1": 619293.75,
+    "expectedM1": 619293.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 619293.75,
+      "beneficiaryBankCredit": 619293.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 619293.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-374197",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-374197-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-374197-D0E2A8FC",
+      "CLT-STAT-374197-EAC09419"
+    ],
+    "bankReference": "BK-REF-753F32AADA11",
+    "bankConfirmationId": "CLCONF-374197-9F71F9B7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-61A5A6855E3F",
+    "uetr": "f6db2ab2-dfc0-0dfc-5333-5b248365fdd4",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -2931,7 +2931,7 @@
                     "app.kubernetes.io/part-of": "korenet",
                     "app.kubernetes.io/version": "7.7.7",
                     "genesis.korenet.cloud/mode": "sovereign",
-                    "genesis.korenet.cloud/version": "7.7.7",
+                    "genesis.korenet.io/version": "7.7.7",
                     "helm.sh/chart": "jpm-genesis-7.7.7"
                 },
                 "name": "korenet-jpm-genesis",
@@ -3623,8 +3623,8 @@
                     "app.kubernetes.io/name": "superadmin-dashboard",
                     "app.kubernetes.io/version": "7.7.7",
                     "helm.sh/chart": "superadmin-dashboard-7.7.7",
-                    "korenet.cloud/component": "superadmin-dashboard",
-                    "korenet.cloud/tier": "omega-ultra-sovereign"
+                    "korenet.io/component": "superadmin-dashboard",
+                    "korenet.io/tier": "omega-ultra-sovereign"
                 },
                 "name": "korenet-superadmin-dashboard",
                 "namespace": "default",

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-557505",
+  "fullName": "Willem Jan Scheele",
+  "folder": "Willem_Jan_Scheele_EMP-557505",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-5F0E9EFAC9B8",
+  "grossAmount": 52765.0,
+  "netPay": 41156.7,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-557505-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "47330.20",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-557505-DE1B95FE",
+    "bankReference": "BK-REF-7ACCF0C27E81",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-557505-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-557505-9B53BCE7",
+      "CLT-STAT-557505-5B2D8AF3"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-557505-9B53BCE7"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-557505-5B2D8AF3"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-557505-CPR-202606",
+    "korechainAnchor": "44bd0b526005ab050e2f29d64d565a0ef9366ea5cb3f06dbc572db705b4534b2",
+    "uetr": "2b3eb045-e8bd-a112-3b91-c560f7517a4c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-557505",
+    "amount": 41156.7,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-557505",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 52765.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-5F0E9EFAC9B8"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-49FD9AAEF94D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "2b3eb045-e8bd-a112-3b91-c560f7517a4c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-557505",
+    "fullName": "Willem Jan Scheele",
+    "currency": "EUR",
+    "grossAmount": 52765.0,
+    "netPay": 41156.7,
+    "settledAmount": 41156.7,
+    "availableM1": 41156.7,
+    "expectedM1": 41156.7,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 41156.7,
+      "beneficiaryBankCredit": 41156.7,
+      "outstandingBalance": 0.0,
+      "availableM1": 41156.7,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-557505",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-557505-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-557505-9B53BCE7",
+      "CLT-STAT-557505-5B2D8AF3"
+    ],
+    "bankReference": "BK-REF-7ACCF0C27E81",
+    "bankConfirmationId": "CLCONF-557505-DE1B95FE",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-49FD9AAEF94D",
+    "uetr": "2b3eb045-e8bd-a112-3b91-c560f7517a4c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

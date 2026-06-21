@@ -4,7 +4,7 @@ metadata:
   name: kore-gateway
   labels:
     korenet.io/layer: eternal-gateway
-    korenet.io/managed-by: argo
+    korenet.cloud/managed-by: argo
 ---
 apiVersion: apps/v1
 kind: Deployment

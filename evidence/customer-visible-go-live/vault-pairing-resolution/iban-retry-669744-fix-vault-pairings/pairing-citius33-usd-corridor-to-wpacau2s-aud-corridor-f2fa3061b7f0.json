@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "f2fa3061b7f05a083e25dfe264268dfda541a2d6a399a59b4628ceff8ff928c0",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: WPACAU2S_AUD_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-WPACAU2S",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-20T11:57:46Z",
+    "to_vault_id": "WPACAU2S_AUD_CORRIDOR"
+  },
+  "lick_signature_hex": "7961da05f04e74859106f3d227d55db4b8461e6f80b9b3d698daf94bab4670c4"
+}

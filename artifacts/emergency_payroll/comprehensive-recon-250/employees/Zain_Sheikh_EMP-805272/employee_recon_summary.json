@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-805272",
+  "fullName": "Zain Sheikh",
+  "folder": "Zain_Sheikh_EMP-805272",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-9A2FC25D454D",
+  "grossAmount": 41350.0,
+  "netPay": 32253.0,
+  "currency": "GBP",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-805272-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "37090.95",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-805272-991B1036",
+    "bankReference": "BK-REF-2A7DDE26C417",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-805272-GBP",
+    "creditLineTokens": [
+      "CLT-DISB-805272-D62BC947",
+      "CLT-STAT-805272-D5819663"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-805272-D62BC947"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-805272-D5819663"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-805272-CPR-202606",
+    "korechainAnchor": "7d64bc6d4e02fc5b73e4d2e17df87c4706b3584f76b4ad2c29fe7bc75ac6fcab",
+    "uetr": "a8f8cd29-2896-147f-a56d-cec2544bdd69",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-805272",
+    "amount": 32253.0,
+    "currency": "GBP",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-805272",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 41350.0,
+    "currency": "GBP",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-9A2FC25D454D"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-0FFE44FC265B",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "a8f8cd29-2896-147f-a56d-cec2544bdd69"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-805272",
+    "fullName": "Zain Sheikh",
+    "currency": "GBP",
+    "grossAmount": 41350.0,
+    "netPay": 32253.0,
+    "settledAmount": 32253.0,
+    "availableM1": 32253.0,
+    "expectedM1": 32253.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 32253.0,
+      "beneficiaryBankCredit": 32253.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 32253.0,
+      "m1ReducedBy": 0.0,
+      "currency": "GBP",
+      "employeeId": "EMP-805272",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-805272-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-805272-D62BC947",
+      "CLT-STAT-805272-D5819663"
+    ],
+    "bankReference": "BK-REF-2A7DDE26C417",
+    "bankConfirmationId": "CLCONF-805272-991B1036",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-0FFE44FC265B",
+    "uetr": "a8f8cd29-2896-147f-a56d-cec2544bdd69",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

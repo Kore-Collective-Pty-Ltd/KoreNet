@@ -13,6 +13,7 @@ SOVEREIGN_API = os.environ.get("SOVEREIGN_API_URL", "https://api.korenet.cloud")
 # Routes that exist on the public API (primary + fallbacks).
 _PROBE_ROUTES: Dict[str, tuple[str, ...]] = {
     "gbcc": (
+        "/api/gbcc/ops/health",
         "/api/v1/gbcc/health",
         "/api/bank-documentation/health",
         "/health",
