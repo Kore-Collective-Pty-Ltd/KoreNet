@@ -19,25 +19,33 @@ if (-not $Tag) {
 $Image = "${Registry}.azurecr.io/mcp/runbook-executor:${Tag}"
 $StageRoot = & (Join-Path $PSScriptRoot "stage-runbook-executor-context.ps1")
 
-if (-not $SkipBuild) {
-    Write-Host "Staging context: $StageRoot"
-    Write-Host "ACR build -> $Image"
-    az acr build `
-        --registry $Registry `
-        --image "mcp/runbook-executor:$Tag" `
-        --file Tools/runbook-executor/Dockerfile `
-        $StageRoot
-    if ($LASTEXITCODE -ne 0) {
-        throw "ACR build failed for $Image"
+try {
+    if (-not $SkipBuild) {
+        Write-Host "Staging context: $StageRoot"
+        Write-Host "ACR build -> $Image"
+        az acr build `
+            --registry $Registry `
+            --image "mcp/runbook-executor:$Tag" `
+            --file Tools/runbook-executor/Dockerfile `
+            $StageRoot
+        if ($LASTEXITCODE -ne 0) {
+            throw "ACR build failed for $Image"
+        }
+    }
+
+    if (-not $SkipRollout) {
+        Write-Host "Rolling $Namespace/$Deployment to $Image"
+        kubectl set image "deployment/$Deployment" `
+            "mcp-runbook-executor=$Image" `
+            -n $Namespace
+        kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=300s
+    }
+
+    Write-Host "Done: $Image"
+}
+finally {
+    # Remove this run's unique staged context so it can't be reused or accumulate.
+    if ($StageRoot -and (Test-Path $StageRoot)) {
+        Remove-Item -Path $StageRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
-
-if (-not $SkipRollout) {
-    Write-Host "Rolling $Namespace/$Deployment to $Image"
-    kubectl set image "deployment/$Deployment" `
-        "mcp-runbook-executor=$Image" `
-        -n $Namespace
-    kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=300s
-}
-
-Write-Host "Done: $Image"
