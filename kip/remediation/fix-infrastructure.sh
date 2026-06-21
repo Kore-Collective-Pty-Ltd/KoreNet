@@ -178,14 +178,14 @@ metadata:
   name: $NAMESPACE
   labels:
     name: $NAMESPACE
-    kip.korenet.cloud/component: system
+    kip.korenet.io/component: system
     istio-injection: enabled
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
   annotations:
     kip.korenet.cloud/created-by: infrastructure-recovery
-    kip.korenet.cloud/version: "1.0.0"
+    kip.korenet.io/version: "1.0.0"
 ---
 apiVersion: v1
 kind: ResourceQuota
@@ -228,7 +228,7 @@ verify_namespace_configuration() {
     log "Verifying namespace configuration..."
 
     # Check required labels
-    local required_labels=("kip.korenet.cloud/component" "istio-injection")
+    local required_labels=("kip.korenet.io/component" "istio-injection")
     for label in "${required_labels[@]}"; do
         if ! kubectl get namespace "$NAMESPACE" -o jsonpath="{.metadata.labels.$label}" &> /dev/null; then
             warning "Missing label $label on namespace $NAMESPACE"

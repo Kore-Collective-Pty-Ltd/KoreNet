@@ -1,9 +1,9 @@
 ﻿# KoreNet Prime  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 80.0.5
 **Bot ID / App ID**: `6479bf13-bfc5-4524-ac92-229400f56156`
 **Folder**: `copilot-prime`
-**Generated**: 20260607_194309
+**Generated**: 20260621_210846
 
 ## Endpoints
 

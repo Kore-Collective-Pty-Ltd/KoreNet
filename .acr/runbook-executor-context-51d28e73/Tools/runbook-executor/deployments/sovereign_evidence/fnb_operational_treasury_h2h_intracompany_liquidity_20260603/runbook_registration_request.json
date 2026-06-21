@@ -1,0 +1,31 @@
+{
+  "requestedAt": "2026-06-03T00:00:00Z",
+  "requestSource": "copilot-chat",
+  "runbook": {
+    "runbookId": "RB-FNB-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603",
+    "title": "FNB Operational Treasury H2H Intra-company Liquidity 6.06B",
+    "bank": "First National Bank",
+    "rail": "H2H",
+    "source": {
+      "entity": "FNB Treasury",
+      "accountAlias": "FNB_OPERATIONAL_TREASURY_ACCOUNT",
+      "accountType": "Cheque"
+    },
+    "settlement": {
+      "valueDate": "2026-06-03",
+      "currency": "ZAR",
+      "feeBearer": "OUR",
+      "senderPaysFees": true,
+      "accountType": "Cheque",
+      "purpose": "Intra-company liquidity"
+    },
+    "interpretationNote": "The request text was interpreted as one R2,000,000 payment, four additional R5,000,000 payments, R1,000,000,000 to ZELDAPRO, R5,000,000,000 to DIXON ATTORNEYS, six additional R5,000,000 beneficiary payments (E JOUBERT, LP MAJALI, ELISE TSHILUMBA, JM WILKEN, AJC WILKEN, and ANDREA RAHME), R4,000,000 to CARUS INVESTMENTS, and R4,000,000 to BFJ CONSULTING (PTY) LTD, totaling R6,060,000,000.",
+    "notes": [
+      "All payments route via H2H from the FNB operational treasury account.",
+      "Full beneficiary account numbers are intentionally redacted in repository artifacts and must be supplied at execution time.",
+      "Beneficiary accounts are verified at execution time using SHA-256 hashes captured in the runbook plan.",
+      "All transfers are configured as FNB cheque-account H2H payments with sender-pays fees and value date 2026-06-03 (today).",
+      "DIXON ATTORNEYS account binding is now hash-locked to the supplied account number."
+    ]
+  }
+}
