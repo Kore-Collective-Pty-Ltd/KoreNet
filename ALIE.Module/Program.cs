@@ -111,13 +111,14 @@ app.MapGet("/health", () => Results.Ok(new
     state = "omega-celestial-sovereign",
     engine = "Autonomous Liquidity Intelligence Engine"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new
+app.MapGet("/health/ready", async (IDbContextFactory<AlieDbContext> dbFactory) =>
 {
-    status = "ready",
-    module = "ALIE",
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
+    await using var db = await dbFactory.CreateDbContextAsync();
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "ALIE", version = "7.7.7", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "ALIE", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+});
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
