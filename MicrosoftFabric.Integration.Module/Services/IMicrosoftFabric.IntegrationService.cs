@@ -2,67 +2,12 @@ namespace MicrosoftFabric.Integration.Module.Services;
 
 public interface IMicrosoftFabricIntegrationService
 {
-    // Health
     Task<HealthCheckResult> GetHealthAsync();
-    
-    // Workspace Management
-    Task<WorkspaceResult> CreateWorkspaceAsync(CreateWorkspaceRequest request);
-    Task<WorkspaceInfo> GetWorkspaceAsync(string workspaceId);
-    Task<IEnumerable<WorkspaceInfo>> ListWorkspacesAsync();
-    Task<bool> UpdateWorkspaceAsync(string workspaceId, WorkspaceUpdate update);
-    Task<bool> DeleteWorkspaceAsync(string workspaceId);
-    
-    // Lakehouse Operations
-    Task<LakehouseResult> CreateLakehouseAsync(CreateLakehouseRequest request);
-    Task<LakehouseInfo> GetLakehouseAsync(string workspaceId, string lakehouseId);
-    Task<IEnumerable<LakehouseInfo>> ListLakehousesAsync(string workspaceId);
-    Task<bool> DeleteLakehouseAsync(string workspaceId, string lakehouseId);
-    Task<TableInfo> GetTableAsync(string workspaceId, string lakehouseId, string tableName);
-    Task<IEnumerable<TableInfo>> ListTablesAsync(string workspaceId, string lakehouseId);
-    
-    // Data Pipeline Operations
-    Task<PipelineResult> CreatePipelineAsync(CreatePipelineRequest request);
-    Task<PipelineInfo> GetPipelineAsync(string workspaceId, string pipelineId);
-    Task<IEnumerable<PipelineInfo>> ListPipelinesAsync(string workspaceId);
-    Task<PipelineRunResult> RunPipelineAsync(string workspaceId, string pipelineId, Dictionary<string, object>? parameters = null);
-    Task<PipelineRunStatus> GetPipelineRunStatusAsync(string workspaceId, string pipelineId, string runId);
-    Task<bool> CancelPipelineRunAsync(string workspaceId, string pipelineId, string runId);
-    
-    // Notebook Operations
-    Task<NotebookResult> CreateNotebookAsync(CreateNotebookRequest request);
-    Task<NotebookInfo> GetNotebookAsync(string workspaceId, string notebookId);
-    Task<IEnumerable<NotebookInfo>> ListNotebooksAsync(string workspaceId);
-    Task<NotebookRunResult> RunNotebookAsync(string workspaceId, string notebookId, Dictionary<string, object>? parameters = null);
-    Task<NotebookRunStatus> GetNotebookRunStatusAsync(string workspaceId, string notebookId, string runId);
-    
-    // Dataflow Gen2 Operations
-    Task<DataflowResult> CreateDataflowAsync(CreateDataflowRequest request);
-    Task<DataflowInfo> GetDataflowAsync(string workspaceId, string dataflowId);
-    Task<IEnumerable<DataflowInfo>> ListDataflowsAsync(string workspaceId);
-    Task<DataflowRefreshResult> RefreshDataflowAsync(string workspaceId, string dataflowId);
-    Task<DataflowRefreshStatus> GetDataflowRefreshStatusAsync(string workspaceId, string dataflowId, string refreshId);
-    
-    // Semantic Model Operations
-    Task<SemanticModelResult> CreateSemanticModelAsync(CreateSemanticModelRequest request);
-    Task<SemanticModelInfo> GetSemanticModelAsync(string workspaceId, string modelId);
-    Task<IEnumerable<SemanticModelInfo>> ListSemanticModelsAsync(string workspaceId);
-    Task<bool> RefreshSemanticModelAsync(string workspaceId, string modelId);
-    
-    // Report Operations
-    Task<ReportResult> CreateReportAsync(CreateReportRequest request);
-    Task<ReportInfo> GetReportAsync(string workspaceId, string reportId);
-    Task<IEnumerable<ReportInfo>> ListReportsAsync(string workspaceId);
-    Task<EmbedToken> GetReportEmbedTokenAsync(string workspaceId, string reportId);
-    
-    // SQL Endpoint Operations
-    Task<SQLEndpointInfo> GetSQLEndpointAsync(string workspaceId, string lakehouseId);
-    Task<QueryResult> ExecuteQueryAsync(string workspaceId, string lakehouseId, string query);
-    
-    // Capacity Management
-    Task<CapacityInfo> GetCapacityAsync(string capacityId);
-    Task<IEnumerable<CapacityInfo>> ListCapacitiesAsync();
-    Task<bool> AssignWorkspaceToCapacityAsync(string workspaceId, string capacityId);
+    Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
 }
+
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);
 
 // Workspace Types
 public record CreateWorkspaceRequest(string Name, string? Description = null, string? CapacityId = null);
