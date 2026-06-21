@@ -94,7 +94,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
                 };
             }
 
-            var complianceResult = new ComplianceCheckResult
+            var complianceResult = new KoreS2SIBAN.Module.Models.ComplianceCheckResult
             {
                 Passed = validationResult.SanctionsCleared,
                 SanctionsScreeningPassed = validationResult.SanctionsCleared,
