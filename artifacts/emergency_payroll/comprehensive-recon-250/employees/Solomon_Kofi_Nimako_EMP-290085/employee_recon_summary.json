@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-290085",
+  "fullName": "Solomon Kofi Nimako",
+  "folder": "Solomon_Kofi_Nimako_EMP-290085",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 801999.0,
+  "netPay": 601499.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-290085-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-290085-5F028677",
+    "bankReference": "BK-REF-7C5A70AFF951",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-290085-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-290085-E0006B61",
+      "CLT-STAT-290085-255DA42C"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-290085-E0006B61"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-290085-255DA42C"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-290085-CPR-202606",
+    "korechainAnchor": "ed7b059f5b0ce9a00871f46e50a845634495a1e27893413bce0e4d2f9d628738",
+    "uetr": "229e363d-589b-d068-a5d5-486294985acf",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-290085",
+    "amount": 601499.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-290085",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-4AD6276C81BF",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "229e363d-589b-d068-a5d5-486294985acf"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-290085",
+    "fullName": "Solomon Kofi Nimako",
+    "currency": "ZAR",
+    "grossAmount": 801999.0,
+    "netPay": 601499.25,
+    "settledAmount": 601499.25,
+    "availableM1": 601499.25,
+    "expectedM1": 601499.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601499.25,
+      "beneficiaryBankCredit": 601499.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 601499.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-290085",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-290085-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-290085-E0006B61",
+      "CLT-STAT-290085-255DA42C"
+    ],
+    "bankReference": "BK-REF-7C5A70AFF951",
+    "bankConfirmationId": "CLCONF-290085-5F028677",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-4AD6276C81BF",
+    "uetr": "229e363d-589b-d068-a5d5-486294985acf",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

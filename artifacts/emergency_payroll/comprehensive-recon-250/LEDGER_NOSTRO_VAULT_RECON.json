@@ -1,0 +1,63 @@
+{
+  "ledgerAggregate": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "totalPostings": 250,
+    "balancedPostings": 250,
+    "status": "BALANCED"
+  },
+  "nostroPositions": [
+    {
+      "nostroId": "NOSTRO-FNB-ZAR-PRIMARY",
+      "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "account": "62792142095",
+      "bic": "FIRNZAJJ",
+      "currency": "ZAR",
+      "role": "payroll_debit_nostro"
+    },
+    {
+      "nostroId": "NOSTRO-STD-ZAR-001",
+      "vaultId": "STANDBANK_ZAR_CORRIDOR",
+      "account": "421058796",
+      "bic": "SBZAZAJJ",
+      "currency": "ZAR",
+      "role": "corridor_liquidity_nostro"
+    }
+  ],
+  "vaultChain": [
+    {
+      "vaultId": "FNB_ZAR_NOMFC_PRIMARY",
+      "role": "payroll_origin",
+      "bank": "First National Bank",
+      "bic": "FIRNZAJJ",
+      "account": "62792142095",
+      "entity": "The 4one7 Movement NPO"
+    },
+    {
+      "vaultId": "STANDBANK_ZAR_CORRIDOR",
+      "role": "payroll_execution_corridor",
+      "bank": "Standard Bank",
+      "bic": "SBZAZAJJ",
+      "account": "421058796",
+      "nostroRef": "NOSTRO-STD-ZAR-001"
+    },
+    {
+      "vaultId": "EMPLOYEE_ACCOUNT",
+      "role": "beneficiary_credit_destination",
+      "bank": "Beneficiary Bank"
+    }
+  ],
+  "totalsByCurrency": {
+    "ZAR": 112574780.94,
+    "GBP": 586670.76,
+    "USD": 3697359.449999999,
+    "EUR": 583308.18,
+    "CAD": 273463.07
+  },
+  "availableM1ByCurrency": {
+    "ZAR": 112574780.94,
+    "GBP": 586670.76,
+    "USD": 3697152.679999999,
+    "EUR": 583308.18,
+    "CAD": 273463.07
+  }
+}

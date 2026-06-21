@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-638081",
+  "fullName": "Asindile E Sipungu",
+  "folder": "Asindile_E_Sipungu_EMP-638081",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-0754AFE54FF2",
+  "grossAmount": 837533.0,
+  "netPay": 628149.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-638081-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "722372.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-638081-65DC7076",
+    "bankReference": "BK-REF-1571D4EA4463",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-638081-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-638081-4C09BF76",
+      "CLT-STAT-638081-3184A967"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-638081-4C09BF76"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-638081-3184A967"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-638081-CPR-202606",
+    "korechainAnchor": "ce0d08541ee712666c90cd6ef70f4dfe427d9b7e799c13ef497f7a8c913b713e",
+    "uetr": "e5aeeb62-4a5f-bb0c-b976-a44cfed5bdf9",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-638081",
+    "amount": 628149.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-638081",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 837533.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-0754AFE54FF2"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-F10B73A82DCD",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e5aeeb62-4a5f-bb0c-b976-a44cfed5bdf9"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-638081",
+    "fullName": "Asindile E Sipungu",
+    "currency": "ZAR",
+    "grossAmount": 837533.0,
+    "netPay": 628149.75,
+    "settledAmount": 628149.75,
+    "availableM1": 628149.75,
+    "expectedM1": 628149.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 628149.75,
+      "beneficiaryBankCredit": 628149.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 628149.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-638081",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-638081-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-638081-4C09BF76",
+      "CLT-STAT-638081-3184A967"
+    ],
+    "bankReference": "BK-REF-1571D4EA4463",
+    "bankConfirmationId": "CLCONF-638081-65DC7076",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-F10B73A82DCD",
+    "uetr": "e5aeeb62-4a5f-bb0c-b976-a44cfed5bdf9",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-523696",
+  "fullName": "Ashley Stringer",
+  "folder": "Ashley_Stringer_EMP-523696",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-B72ED91871BB",
+  "grossAmount": 723570.0,
+  "netPay": 542677.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-523696-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "624079.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-523696-CC47F8C1",
+    "bankReference": "BK-REF-6F1E48A7D66E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-523696-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-523696-54E90D62",
+      "CLT-STAT-523696-A3F2F2D9"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-523696-54E90D62"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-523696-A3F2F2D9"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-523696-CPR-202606",
+    "korechainAnchor": "f98b5bd1919f8c860a53f106a8c001e87e1f31be3612d82afe68c9dd98afb957",
+    "uetr": "b23febcb-f180-f8b7-fda1-05ea14d28f42",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-523696",
+    "amount": 542677.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-523696",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 723570.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-B72ED91871BB"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-976893EFE3A6",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "b23febcb-f180-f8b7-fda1-05ea14d28f42"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-523696",
+    "fullName": "Ashley Stringer",
+    "currency": "ZAR",
+    "grossAmount": 723570.0,
+    "netPay": 542677.5,
+    "settledAmount": 542677.5,
+    "availableM1": 542677.5,
+    "expectedM1": 542677.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 542677.5,
+      "beneficiaryBankCredit": 542677.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 542677.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-523696",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-523696-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-523696-54E90D62",
+      "CLT-STAT-523696-A3F2F2D9"
+    ],
+    "bankReference": "BK-REF-6F1E48A7D66E",
+    "bankConfirmationId": "CLCONF-523696-CC47F8C1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-976893EFE3A6",
+    "uetr": "b23febcb-f180-f8b7-fda1-05ea14d28f42",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

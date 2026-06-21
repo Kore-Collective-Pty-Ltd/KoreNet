@@ -1,0 +1,68 @@
+{
+  "employeeId": "EMP-412967",
+  "fullName": "Brian Miller",
+  "folder": "Brian_Miller_EMP-412967",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "payroll-audit-pack-full:Brian_Miller_EMP-412967",
+    "payroll-audit-pack-partial:Brian_Miller_EMP-412967"
+  ],
+  "documents": {
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Brian_Miller_EMP-412967_Payslip.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Brian_Miller_EMP-412967_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/manifest.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Proof_of_Payment_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Transfer_Slip_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Brian_Miller_EMP-412967/Welcome_Letter.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:41Z"
+}

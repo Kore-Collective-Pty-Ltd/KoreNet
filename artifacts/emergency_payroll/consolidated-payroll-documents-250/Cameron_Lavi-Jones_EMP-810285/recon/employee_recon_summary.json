@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-810285",
+  "fullName": "Cameron Lavi-Jones",
+  "folder": "Cameron_Lavi-Jones_EMP-810285",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-A5474343C2B1",
+  "grossAmount": 49670.0,
+  "netPay": 38742.6,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-810285-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44553.99",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-810285-1BE590EC",
+    "bankReference": "BK-REF-1CD597D6067A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-810285-USD",
+    "creditLineTokens": [
+      "CLT-DISB-810285-E897738A",
+      "CLT-STAT-810285-751DE14F"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-810285-E897738A"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-810285-751DE14F"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-810285-CPR-202606",
+    "korechainAnchor": "53fc2ef5ea8292f656062bcb0485e4c73eefb550c6ec798ad885269e3996e52e",
+    "uetr": "da2faf34-5bc0-f43d-cf34-066918d7b3e4",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-810285",
+    "amount": 38742.6,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-810285",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49670.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-A5474343C2B1"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C78E64088DE0",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "da2faf34-5bc0-f43d-cf34-066918d7b3e4"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-810285",
+    "fullName": "Cameron Lavi-Jones",
+    "currency": "USD",
+    "grossAmount": 49670.0,
+    "netPay": 38742.6,
+    "settledAmount": 38742.6,
+    "availableM1": 38742.6,
+    "expectedM1": 38742.6,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38742.6,
+      "beneficiaryBankCredit": 38742.6,
+      "outstandingBalance": 0.0,
+      "availableM1": 38742.6,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-810285",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-810285-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-810285-E897738A",
+      "CLT-STAT-810285-751DE14F"
+    ],
+    "bankReference": "BK-REF-1CD597D6067A",
+    "bankConfirmationId": "CLCONF-810285-1BE590EC",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C78E64088DE0",
+    "uetr": "da2faf34-5bc0-f43d-cf34-066918d7b3e4",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

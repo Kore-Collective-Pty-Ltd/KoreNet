@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-790746",
+  "fullName": "Max Dino Salazar",
+  "folder": "Max_Dino_Salazar_EMP-790746",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-DDDC640208D0",
+  "grossAmount": 86501.0,
+  "netPay": 67470.78,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-790746-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "77591.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-790746-62D2B790",
+    "bankReference": "BK-REF-5144F7C364A6",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-790746-USD",
+    "creditLineTokens": [
+      "CLT-DISB-790746-602812E5",
+      "CLT-STAT-790746-F5A95FD8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-790746-602812E5"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-790746-F5A95FD8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-790746-CPR-202606",
+    "korechainAnchor": "127c5e97cfc0bf7d8f2384fa283af20208d23f673b0d36b48c52881d34482c05",
+    "uetr": "40e7ecde-dc9a-9ec0-2ddd-164bc2936544",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-790746",
+    "amount": 67470.78,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-790746",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 86501.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-DDDC640208D0"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1C61725109B6",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "40e7ecde-dc9a-9ec0-2ddd-164bc2936544"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-790746",
+    "fullName": "Max Dino Salazar",
+    "currency": "USD",
+    "grossAmount": 86501.0,
+    "netPay": 67470.78,
+    "settledAmount": 67470.78,
+    "availableM1": 67470.78,
+    "expectedM1": 67470.78,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 67470.78,
+      "beneficiaryBankCredit": 67470.78,
+      "outstandingBalance": 0.0,
+      "availableM1": 67470.78,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-790746",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-790746-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-790746-602812E5",
+      "CLT-STAT-790746-F5A95FD8"
+    ],
+    "bankReference": "BK-REF-5144F7C364A6",
+    "bankConfirmationId": "CLCONF-790746-62D2B790",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1C61725109B6",
+    "uetr": "40e7ecde-dc9a-9ec0-2ddd-164bc2936544",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

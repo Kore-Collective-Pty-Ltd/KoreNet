@@ -21,12 +21,18 @@ namespace KoreNet.API.Controllers
         private readonly IEventPublisher _eventPublisher;
         private readonly IConfiguration _config;
         private readonly ILogger<KoreNetToolsController> _logger;
+        private readonly KoreNet.API.Services.Settlement.ISettlementQueryService _settlement;
 
-        public KoreNetToolsController(IEventPublisher eventPublisher, IConfiguration config, ILogger<KoreNetToolsController> logger)
+        public KoreNetToolsController(
+            IEventPublisher eventPublisher,
+            IConfiguration config,
+            ILogger<KoreNetToolsController> logger,
+            KoreNet.API.Services.Settlement.ISettlementQueryService settlement)
         {
             _eventPublisher = eventPublisher;
             _config         = config;
             _logger         = logger;
+            _settlement     = settlement;
         }
 
         // -------------------------------------------------------------------------
@@ -46,31 +52,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = BuildConnection();
-                var sql = """
-                    SELECT corridor, currency, SUM(amount) AS total_amount, COUNT(*) AS tx_count,
-                           MIN(created_at) AS window_open, MAX(created_at) AS window_close,
-                           settlement_status AS status
-                    FROM settlement_transactions
-                    WHERE created_at >= @from AND created_at <= @to
-                          AND (@corridor IS NULL OR corridor = @corridor)
-                    GROUP BY corridor, currency, settlement_status
-                    ORDER BY total_amount DESC
-                    """;
-
-                var (from, to) = ParseWindow(window);
-                var rows = await conn.QueryAsync(sql, new { from, to, corridor = (object?)corridor ?? DBNull.Value }, commandTimeout: 30);
-
-                return Ok(new
-                {
-                    correlationId,
-                    window,
-                    corridor,
-                    windowFrom  = from,
-                    windowTo    = to,
-                    totals      = rows,
-                    timestamp   = DateTime.UtcNow
-                });
+                var data = await _settlement.GetTotalsAsync(window, corridor, ct);
+                return Ok(new { correlationId, window, corridor, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -90,35 +73,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = BuildConnection();
-                var sql = """
-                    SELECT id, corridor, amount, currency, reference, created_at,
-                           EXTRACT(EPOCH FROM (NOW() - created_at)) / 3600 AS age_hours
-                    FROM settlement_transactions
-                    WHERE settlement_status = 'pending'
-                    ORDER BY created_at ASC
-                    LIMIT 500
-                    """;
-
-                var rows = (await conn.QueryAsync(sql, commandTimeout: 30)).AsList();
-
-                var aging = new
-                {
-                    under1h  = rows.Count(r => (double)r.age_hours < 1),
-                    h1To4    = rows.Count(r => (double)r.age_hours >= 1  && (double)r.age_hours < 4),
-                    h4To24   = rows.Count(r => (double)r.age_hours >= 4  && (double)r.age_hours < 24),
-                    over24h  = rows.Count(r => (double)r.age_hours >= 24),
-                };
-
-                return Ok(new
-                {
-                    correlationId,
-                    pendingCount = rows.Count,
-                    agingBuckets = aging,
-                    oldest       = rows.FirstOrDefault(),
-                    queue        = rows,
-                    timestamp    = DateTime.UtcNow
-                });
+                var data = await _settlement.GetPendingAsync(null, ct);
+                return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -138,24 +94,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = BuildConnection();
-                var sql = """
-                    SELECT recon_status, COUNT(*) AS count, SUM(amount) AS total_amount, currency
-                    FROM settlement_transactions
-                    WHERE created_at >= NOW() - INTERVAL '24 hours'
-                    GROUP BY recon_status, currency
-                    ORDER BY recon_status
-                    """;
-
-                var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
-                return Ok(new
-                {
-                    correlationId,
-                    windowHours = 24,
-                    recon       = rows,
-                    timestamp   = DateTime.UtcNow
-                });
+                var data = await _settlement.GetReconciliationAsync(null, ct);
+                return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -175,23 +115,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = BuildConnection();
-                var sql = """
-                    SELECT exception_type, COUNT(*) AS count, MIN(created_at) AS oldest_at, MAX(created_at) AS newest_at
-                    FROM settlement_exceptions
-                    WHERE resolved_at IS NULL
-                    GROUP BY exception_type
-                    ORDER BY count DESC
-                    """;
-
-                var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
-                return Ok(new
-                {
-                    correlationId,
-                    openExceptions = rows,
-                    timestamp      = DateTime.UtcNow
-                });
+                var data = await _settlement.GetExceptionsAsync(null, ct);
+                return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -211,30 +136,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = BuildConnection();
-                var sql = """
-                    SELECT corridor,
-                           COUNT(*) FILTER (WHERE settlement_status = 'completed') AS completed,
-                           COUNT(*) FILTER (WHERE settlement_status = 'pending')   AS pending,
-                           COUNT(*) FILTER (WHERE sla_breached = true)             AS sla_breached,
-                           COUNT(*)                                                AS total,
-                           AVG(EXTRACT(EPOCH FROM (completed_at - created_at))/60) AS avg_settlement_mins
-                    FROM settlement_transactions
-                    WHERE created_at >= NOW() - INTERVAL '24 hours'
-                    GROUP BY corridor
-                    ORDER BY sla_breached DESC
-                    """;
-
-                var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
-                return Ok(new
-                {
-                    correlationId,
-                    windowHours = 24,
-                    slaTarget   = "T+2 hours",
-                    corridors   = rows,
-                    timestamp   = DateTime.UtcNow
-                });
+                var data = await _settlement.GetSlaAsync(null, ct);
+                return Ok(new { correlationId, slaTarget = "T+0", data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {

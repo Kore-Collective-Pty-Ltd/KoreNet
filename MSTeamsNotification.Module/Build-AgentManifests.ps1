@@ -5,7 +5,7 @@
     Generated: 2026-05-05
 
 .DESCRIPTION
-    Patches all 30 agent manifests with:
+    Patches all 43 agent manifests with:
     - copilotAgents section (Copilot compatibility)
     - Enhanced Graph API + RSC permissions
     - ApiPlugin action referencing KoreNet standard tool contracts
@@ -29,7 +29,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Agent = "",           # Build single agent by folder name; empty = all 30
+    [string]$Agent = "",           # Build single agent by folder name; empty = all 43
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
     [string]$NewVersion = "80.0.5"
 )
@@ -70,7 +70,6 @@ $Fleet = @($fleetPayload.agents | ForEach-Object {
         AccessTier         = $_.AccessTier
     }
 })
-$StubManifestFolders = @($fleetPayload.stubFolders)
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
 function Write-Step([string]$msg) { Write-Host "`n>> $msg" -ForegroundColor Cyan }
@@ -277,7 +276,7 @@ function Clear-RaiBlockedWording([string]$text) {
     return $text
 }
 
-function Sanitize-ManifestRaiFields {
+function Clear-ManifestRaiFields {
     param($Manifest)
     if ($Manifest.PSObject.Properties.Name -contains 'staticTabs' -and $Manifest.staticTabs) {
         foreach ($tab in @($Manifest.staticTabs)) {
@@ -375,7 +374,7 @@ You are Tokoloshe, a KoreNet fleet agent with a playful South African storytelli
 
 $Script:RaiCompactInstructionAgents = @('the-scribe')
 
-function Normalize-DeclarativeAgentDocument {
+function Update-DeclarativeAgentDocument {
     param(
         [object]$Da,
         [object]$Entry
@@ -430,7 +429,7 @@ function Get-FleetDomainTopics([object]$entry) {
     return @("korenet-infrastructure-events")
 }
 
-function Ensure-AgentManifestScaffold([object]$entry) {
+function Initialize-AgentManifestScaffold([object]$entry) {
     $folder   = $entry.Folder
     $agentDir = Join-Path $ManifestDir $folder
     if (-not (Test-Path $agentDir)) { New-Item -ItemType Directory -Path $agentDir | Out-Null }
@@ -1009,7 +1008,7 @@ foreach ($entry in $TargetFleet) {
     Write-Host "`n── $($entry.Short) ($folder)" -ForegroundColor Magenta
 
     try {
-        Ensure-AgentManifestScaffold $entry
+        Initialize-AgentManifestScaffold $entry
 
         # ── 1. Validate source files ─────────────────────────────────────────
         if (-not (Test-Path $manifestF)) {
@@ -1122,7 +1121,7 @@ foreach ($entry in $TargetFleet) {
             if ($override.short) { $manifest.description.short = $override.short }
             if ($override.full) { $manifest.description.full = $override.full }
         }
-        Sanitize-ManifestRaiFields -Manifest $manifest
+        Clear-ManifestRaiFields -Manifest $manifest
         $manifestSanitized = Clear-RaiBlockedWording(($manifest | ConvertTo-Json -Depth 30))
         $manifest = $manifestSanitized | ConvertFrom-Json
 
@@ -1136,7 +1135,7 @@ foreach ($entry in $TargetFleet) {
         # ── 3. Patch declarative-agent-manifest.json ─────────────────────────
         if (Test-Path $daManifestF) {
             $da = Get-SafeJson $daManifestF
-            Normalize-DeclarativeAgentDocument -Da $da -Entry $entry
+            Update-DeclarativeAgentDocument -Da $da -Entry $entry
 
             # 3a. Ensure actions array exists; strip any invalid action types (OpenUrl etc.)
             # DA v1.6 schema only allows actions with {id, file} pointing to API plugin manifests
@@ -1304,6 +1303,7 @@ Fleet operations:
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))
             $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
             $openApiRaw = $openApiRaw -replace 'List all 42 KoreNet', "List all $($Fleet.Count) KoreNet"
+            $openApiRaw = $openApiRaw -replace 'all 42 KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
             [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
 
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions

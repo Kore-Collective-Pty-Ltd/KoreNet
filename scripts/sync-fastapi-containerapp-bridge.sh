@@ -7,6 +7,20 @@ FQDN="${1:?Container App FQDN required (e.g. app.region.azurecontainerapps.io)}"
 NAMESPACE="${NAMESPACE:-default}"
 SERVICE_NAME="${SERVICE_NAME:-korenet-infrastructure-fastapi}"
 
+# Resolve a working Python interpreter. On Windows hosts `python3`/`python`
+# may resolve to the Microsoft Store execution-alias shim, which prints an
+# install hint and exits non-zero (producing empty stdin -> "no objects
+# passed to apply"). Validate the candidate actually executes before use.
+PYTHON=""
+for _candidate in "${PYTHON_BIN:-}" python3 python py; do
+  [[ -z "${_candidate}" ]] && continue
+  if command -v "${_candidate}" >/dev/null 2>&1 \
+     && "${_candidate}" -c 'import sys; sys.exit(0)' >/dev/null 2>&1; then
+    PYTHON="${_candidate}"
+    break
+  fi
+done
+
 BRIDGE_FILE="$(mktemp)"
 cat > "${BRIDGE_FILE}" <<EOF
 apiVersion: v1
@@ -40,7 +54,12 @@ echo "ExternalName bridge applied: ${SERVICE_NAME}.${NAMESPACE} -> ${FQDN}:443"
 
 patch_ingress() {
   local ing="$1"
-  kubectl get ingress "${ing}" -n "${NAMESPACE}" -o json | FQDN="${FQDN}" python3 -c "
+  if [[ -z "${PYTHON}" ]]; then
+    echo "WARN: no working Python interpreter found; skipping ingress patch for ${ing}" >&2
+    return 0
+  fi
+  local patched
+  patched="$(kubectl get ingress "${ing}" -n "${NAMESPACE}" -o json | FQDN="${FQDN}" "${PYTHON}" -c "
 import json, os, sys
 doc = json.load(sys.stdin)
 fqdn = os.environ['FQDN']
@@ -67,9 +86,13 @@ if has_fastapi_backend:
         changed = True
 if changed:
     json.dump(doc, sys.stdout)
-else:
-    sys.exit(2)
-" | kubectl apply -f - && echo "Patched ingress ${ing} FastAPI backend to HTTPS :443" || true
+")"
+  if [[ -n "${patched}" ]]; then
+    printf '%s' "${patched}" | kubectl apply -f - >/dev/null \
+      && echo "Patched ingress ${ing} FastAPI backend to HTTPS :443"
+  else
+    echo "Ingress ${ing} already HTTPS :443 (no change)"
+  fi
 }
 
 for ing in \
