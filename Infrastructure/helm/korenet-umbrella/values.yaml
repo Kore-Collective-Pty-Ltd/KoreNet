@@ -3262,7 +3262,7 @@ kore-praetor:
     imagePullSecrets:
       - name: korenetsacr-secret
   image:
-    registry: korenetsaacr.azurecr.io
+    registry: korenetsacr.azurecr.io
     pullPolicy: Always
     tag: "7.7.7"
   serviceAccount:
@@ -3302,7 +3302,7 @@ kore-aegis:
     imagePullSecrets:
       - name: korenetsacr-secret
   image:
-    registry: korenetsaacr.azurecr.io
+    registry: korenetsacr.azurecr.io
     pullPolicy: Always
     tag: "7.7.7"
   serviceAccount:
@@ -3342,7 +3342,7 @@ kore-diplomat:
     imagePullSecrets:
       - name: korenetsacr-secret
   image:
-    registry: korenetsaacr.azurecr.io
+    registry: korenetsacr.azurecr.io
     pullPolicy: Always
     tag: "7.7.7"
   serviceAccount:
@@ -3382,7 +3382,7 @@ kore-veritas:
     imagePullSecrets:
       - name: korenetsacr-secret
   image:
-    registry: korenetsaacr.azurecr.io
+    registry: korenetsacr.azurecr.io
     pullPolicy: Always
     tag: "7.7.7"
   serviceAccount:

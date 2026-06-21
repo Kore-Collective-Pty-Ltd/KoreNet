@@ -36,6 +36,7 @@ builder.Services.AddSwaggerGen(c =>
         Title = "Inspector Gadget Intelligence API",
         Version = "7.7.7",
         Description = "Intelligence Investigator & Forensics Specialist - SS7 Exploitation, Cellular Geolocation, OSINT Profiling, Multi-Blockchain Tracking"
+    });
 
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -44,8 +45,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddCors(options =>

@@ -27,6 +27,7 @@ from .models import (
     PromotionDecision,
 )
 from .promotion import PromotionGate, PromotionThresholds
+from .producer import TraceContext, agent_trace, emit_agent_trace
 
 __all__ = [
     "FeedbackLoopSettings",
@@ -41,4 +42,7 @@ __all__ = [
     "curate_records",
     "write_jsonl",
     "write_parquet",
+    "emit_agent_trace",
+    "agent_trace",
+    "TraceContext",
 ]
