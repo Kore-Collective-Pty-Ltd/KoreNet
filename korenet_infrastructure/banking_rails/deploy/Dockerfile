@@ -20,10 +20,14 @@ RUN groupadd --system --gid 10001 korenet \
 WORKDIR /app
 
 # Runtime deps: Service Bus publish (event bus), HTTP for connector retrieval,
-# Workload Identity.
+# Workload Identity. fastapi is required because the shared
+# korenet_infrastructure.middleware package __init__ imports auth_middleware,
+# which has a top-level fastapi import; without it the event bus publish chain
+# fails to import and events are fail-gated off.
 RUN pip install --no-cache-dir \
         "azure-identity>=1.16,<2" \
         "azure-servicebus>=7.12,<8" \
+        "fastapi>=0.110,<1" \
         "httpx>=0.27,<0.29" \
         "requests>=2.31,<3"
 
