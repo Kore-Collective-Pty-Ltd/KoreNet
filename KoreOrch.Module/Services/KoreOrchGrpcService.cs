@@ -87,7 +87,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
             throw new RpcException(new Status(StatusCode.InvalidArgument, "PostId is required."));
         try
         {
-            var result = await _service.RevokeAsync(request.PostId, request.Reason, request.OperatorId);
+            var result = await _service.RevokeAsync(request.PostId, request.Reason, request.Operator);
             return new RevokeResponse { PostId = result.PostId, Status = result.Status };
         }
         catch (RpcException) { throw; }
@@ -126,14 +126,14 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         try
         {
             var convertResult = await _service.ConvertAsync(request.ValuationId);
-            var auditResult = await _service.AuditAsync(convertResult.LiquidityToken, request.Profile ?? "default");
+            var auditResult = await _service.AuditAsync(convertResult.LiquidityToken, request.ComplianceProfile ?? "default");
             var postResult = await _service.PostAsync(convertResult.LiquidityToken, auditResult.AuditId, request.Flows.ToArray(), request.Release);
             return new ExecuteFullPipelineResponse
             {
                 LiquidityToken = convertResult.LiquidityToken,
                 AuditId = auditResult.AuditId,
                 PostId = postResult.PostId,
-                Status = postResult.Status
+                FinalStatus = postResult.Status
             };
         }
         catch (RpcException) { throw; }
