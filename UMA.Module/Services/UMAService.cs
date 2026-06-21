@@ -285,7 +285,7 @@ public class UMAService : IUMAService
 
     public Task<ExecutePaymentResult> ExecutePaymentAsync(ExecutePaymentInput request, CancellationToken ct = default)
     {
-        return new ExecutePaymentResult { Success = true };
+        return Task.FromResult(new ExecutePaymentResult(true, null, null, null, 0, 0, null, 0, null));
     }
 
     public Task<GetPaymentStatusResult> GetPaymentStatusAsync(string paymentId, string? paymentHash, CancellationToken ct = default)
@@ -302,7 +302,7 @@ public class UMAService : IUMAService
 
     public Task<SubmitTravelRuleResult> SubmitTravelRuleDataAsync(SubmitTravelRuleInput request, CancellationToken ct = default)
     {
-        return new SubmitTravelRuleResult { Success = true };
+        return Task.FromResult(new SubmitTravelRuleResult(true, null, null, null));
     }
 
     public Task<GetTravelRuleStatusResult> GetTravelRuleStatusAsync(string paymentId, string? complianceId, CancellationToken ct = default)
@@ -358,7 +358,7 @@ public class UMAService : IUMAService
                 );
             }
 
-            return new VerifySignatureResult { Success = true };
+            return new VerifySignatureResult(true, true, null, null);
         }
         catch (Exception ex)
         {
@@ -396,7 +396,7 @@ public class UMAService : IUMAService
 
     public Task<GetExchangeRateResult> GetExchangeRateAsync(string fromCurrency, string toCurrency, long amount, CancellationToken ct = default)
     {
-        return new GetExchangeRateResult { Success = true };
+        return Task.FromResult(new GetExchangeRateResult(true, null, null, 0, 0, 0, 0, null));
     }
 
     public Task<CreateInvoiceResult> CreateInvoiceAsync(CreateInvoiceInput request, CancellationToken ct = default)
@@ -425,7 +425,7 @@ public class UMAService : IUMAService
 
     public Task<RegisterTransactionResult> RegisterTransactionWithComplianceAsync(RegisterTransactionInput request, CancellationToken ct = default)
     {
-        return new RegisterTransactionResult { Success = true };
+        return Task.FromResult(new RegisterTransactionResult(true, null, null, null));
     }
 
     public Task<GetComplianceReportResult> GetComplianceReportAsync(string? transactionId, string? paymentId, CancellationToken ct = default)
