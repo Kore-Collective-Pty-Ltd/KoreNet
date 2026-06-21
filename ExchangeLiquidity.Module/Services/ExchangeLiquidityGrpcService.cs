@@ -42,8 +42,8 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
         }
     }
 
-    public override async Task<PlaceKrakenOrderResponse> PlaceKrakenOrder(
-        PlaceKrakenOrderRequest request, ServerCallContext context)
+    public override async Task<Protos.PlaceKrakenOrderResponse> PlaceKrakenOrder(
+        Protos.PlaceKrakenOrderRequest request, ServerCallContext context)
     {
         try
         {
