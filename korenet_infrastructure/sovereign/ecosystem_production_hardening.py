@@ -80,6 +80,8 @@ EVENTBUS_TOPICS = [
     "korenet-clearing-events",
     "korenet-registry-events",
     "korenet-accreditation-events",
+    "korenet-ai-feedback",
+    "korenet-ai-feedback-verdicts",
 ]
 
 

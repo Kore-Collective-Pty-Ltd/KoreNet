@@ -120,12 +120,12 @@ if (!string.IsNullOrEmpty(connectionString))
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AccountsOrchestratorDbContext>();
         await dbContext.Database.MigrateAsync();
-        var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
         startupLogger.LogInformation("AccountsOrchestrator database migrations applied successfully");
     }
     catch (Exception ex)
     {
-        var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+        var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
         startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
         
         // Fallback: try to create the database if migrations fail
