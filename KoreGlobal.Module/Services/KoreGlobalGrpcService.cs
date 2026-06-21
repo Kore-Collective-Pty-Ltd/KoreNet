@@ -20,7 +20,7 @@ public sealed class KoreGlobalGrpcService : KoreGlobalServiceBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public override async Task<RouteResponse> Route(RouteRequest request, ServerCallContext context)
+    public override async Task<RouteResponse> Route(Protos.RouteRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -43,7 +43,7 @@ public sealed class KoreGlobalGrpcService : KoreGlobalServiceBase
         }
     }
 
-    public override async Task<BroadcastResponse> Broadcast(BroadcastRequest request, ServerCallContext context)
+    public override async Task<BroadcastResponse> Broadcast(Protos.BroadcastRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -74,7 +74,7 @@ public sealed class KoreGlobalGrpcService : KoreGlobalServiceBase
             var routes = await _service.GetRoutesAsync();
             var response = new GetRoutesResponse();
             foreach (var r in routes)
-                response.Routes.Add(new RouteInfo { RouteId = r.RouteId, Destination = r.Destination, Status = r.Status });
+                response.Routes.Add(new Protos.RouteInfo { RouteId = r.RouteId, Type = r.Type, Destination = r.Destination, Enabled = r.Enabled });
             return response;
         }
         catch (RpcException) { throw; }

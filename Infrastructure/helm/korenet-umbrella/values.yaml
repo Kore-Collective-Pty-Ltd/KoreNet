@@ -3259,7 +3259,7 @@ kore-praetor:
     tag: "7.7.7"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3299,7 +3299,7 @@ kore-aegis:
     tag: "7.7.7"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3339,7 +3339,7 @@ kore-diplomat:
     tag: "7.7.7"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
@@ -3379,7 +3379,7 @@ kore-veritas:
     tag: "7.7.7"
   serviceAccount:
     create: false
-    name: "Korenet-deploy"
+    name: "korenet-deploy"
   replicaCount: 1
   service:
     type: ClusterIP
