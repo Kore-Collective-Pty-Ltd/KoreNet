@@ -249,8 +249,6 @@ env:
         key: storage-connection-string
   # banking-portal (OMEGA_FULL) — sovereign stack + M365 OAuth runtime config.
   # KORENET_API_URL must include port 8080; the cluster Service exposes 8080 only.
-  - name: KORENET_API_URL
-    value: http://korenet-api.default.svc.cluster.local:8080
   - name: OPERATING_MODE
     value: OMEGA_FULL
   - name: AUTH_REQUIRE_M365_DOMAIN
@@ -264,27 +262,12 @@ env:
   # banking-portal startup-fail-closed required env vars (services/banking-portal/app.py
   # _validate_startup_config refuses to boot without these). Mapped to existing
   # cluster secrets in `default` namespace.
-  - name: LICK_HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORE_LICK_HMAC_KEY
   # JWT_SECRET_KEY is consumed by services/banking-portal/app.py startup
   # validation + LICK envelope signing. KORENET_JWT_SECRET is consumed by
   # services/banking-portal/korenet_auth.py (`jwt_secret = os.environ.get(
   # "KORENET_JWT_SECRET", "")`) for KoreNet HS256 JWT validation. Both share
   # the same upstream secret value so the same JWT can be issued + validated
   # by both code paths.
-  - name: JWT_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-portal-auth
-        key: KORENET_JWT_SECRET
-  - name: KORENET_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-portal-auth
-        key: KORENET_JWT_SECRET
   # BANKING_INTERNAL_TOKEN is the bearer token the banking-portal uses to
   # authenticate inbound mTLS-less service-to-service traffic from sister
   # portals. Currently sourced from korenet-secrets/KORENET_SERVICE_SECRET
@@ -292,34 +275,11 @@ env:
   # rotation with the service-key rotation, which is acceptable in OMEGA_FULL
   # but should ideally be split into a dedicated key (tracked as a follow-up
   # — see Devin Review on PR #4867 ANALYSIS_0002).
-  - name: BANKING_INTERNAL_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORENET_SERVICE_SECRET
-  - name: BANKING_AUTHORIZED_EMAILS
-    value: "@korenet.cloud,bryan@korenet.cloud"
-  - name: BANKING_WHITELISTED_IPS
-    value: "0.0.0.0/0"
-  - name: BANKING_PUBLIC_API_URL
-    value: "https://bank-api.korenet.cloud"
-  - name: BANKING_MODULE_URL
-    value: "http://banking-module.default.svc.cluster.local"
   # Service-to-service auth bridge for sister portals (crm-portal, ncd-portal,
   # korenet-api). Forwards X-KoreNet-Service-Key + X-KoreNet-Service-Caller so
   # the peer authorises us as a trusted internal caller. Unblocks T5 ticketing
   # + the `crm` section of /api/360. korenet_auth.py reads KORENET_SERVICE_SECRET;
   # integration_registry reads KORENET_SERVICE_KEY — both must be set.
-  - name: KORENET_SERVICE_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORENET_SERVICE_SECRET
-  - name: KORENET_SERVICE_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORENET_SERVICE_SECRET
 livenessProbe: {}
 readinessProbe:
   httpGet:
