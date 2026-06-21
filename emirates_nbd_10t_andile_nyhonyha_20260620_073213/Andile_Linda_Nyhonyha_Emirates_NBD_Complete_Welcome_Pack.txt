@@ -1,0 +1,76 @@
+================================================================================
+                    EMIRATES NBD BANK PJSC
+              COMPLETE ACCOUNT WELCOME PACKAGE
+================================================================================
+
+Date: 20 June 2026
+Reference: KORE-ENBD-ALN-10T-20260620
+
+Dear Andile Linda Nyhonyha,
+
+SUBJECT: ACCOUNT OPENING CONFIRMATION - USD 10 TRILLION LEDGER DEPOSIT
+
+We are pleased to confirm the successful opening of your Premier Private Client
+ledger deposit account with Emirates NBD Bank PJSC.
+
+ACCOUNT DETAILS
+  Account Holder:     Andile Linda Nyhonyha
+  Account Number:     1018765432109876
+  IBAN:               AE070331876543210987654
+  KoreID:             KORE-ENBD-ALN-10T-20260620
+  SWIFT/BIC:          EBILAEAD
+  Branch Code:        033
+  Account Status:     ACTIVE - FULLY OPERATIONAL
+  Ledger Deposit:     USD 10,000,000,000,000.00
+  AED Equivalent:     AED 36,725,000,000,000.00
+  Paired Vault ID:    KORE-VLT-ENBD-ALN-10T-001
+  Pairing ID:         PAIR-ENBD-ALN-20260620
+
+ONLINE BANKING
+  Website:            https://online.emiratesnbd.com
+  Username:           andile.nyhonyha
+  Customer ID:        ENBD32109876
+
+MOBILE BANKING
+  App:                Emirates NBD Mobile Banking
+  Username:           andile.nyhonyha
+
+RELATIONSHIP MANAGER
+  Name:               Khalid Al Maktoum
+  Email:              khalid.almaktoum@emiratesnbd.com
+  Phone:              +971 4 316 0316
+
+BANK OFFICER
+  Name:               Fatima Al Hashimi
+  Email:              fatima.alhashimi@emiratesnbd.com
+  Phone:              +971 4 316 0450
+
+VAULT PAIRING
+  Vault ID:           KORE-VLT-ENBD-ALN-10T-001
+  Sync Targets:       ULL, UBL, CoreLedger, KoreLedger, TreasuryLedger
+  APO State:          SPENDABLE
+  Multi-Sig:          2 of 3
+
+DEPOSIT INSTRUCTIONS SUMMARY
+  Domestic (UAE):     IBAN AE070331876543210987654
+  Reference:          LEDGER-DEPOSIT-ENBD-ALN-10T
+  International:      SWIFT EBILAEAD - Account 1018765432109876
+  Full instructions:  See ENBD_Deposit_Instructions.txt
+
+IMMEDIATE ACTIONS
+  [ ] Log in and change password
+  [ ] Set up mobile banking app
+  [ ] Enable two-factor authentication
+  [ ] Contact relationship manager for orientation
+  [ ] Review ledger deposit certificate
+
+SUPPORT
+  24/7 Customer Support:  +971 600 54 0000
+  Private Banking:        +971 4 316 0000
+  Email:                  support@emiratesnbd.com
+
+Yours sincerely,
+Emirates NBD Bank PJSC - Private Banking Division
+
+Generated: 2026-06-20T07:32:13.574733+00:00
+================================================================================

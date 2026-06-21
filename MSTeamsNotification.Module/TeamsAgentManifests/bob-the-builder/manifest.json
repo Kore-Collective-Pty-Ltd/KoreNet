@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
-  "version": "80.0.4",
+  "version": "80.0.5",
   "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -120,7 +120,7 @@
     },
     {
       "entityId": "platform-operator-portal",
-      "name": "SuperAdmin",
+      "name": "Platform Admin",
       "contentUrl": "https://admin.korenet.cloud/platform-operator",
       "websiteUrl": "https://admin.korenet.cloud/platform-operator",
       "scopes": [
