@@ -2,53 +2,12 @@ namespace KoreAudit.Module.Services;
 
 public interface IKoreAuditService
 {
-    // Health
-    Task<HealthCheckResult> GetHealthAsync();
-    
-    // Token Audit (Original)
     Task<AuditResult> AuditTokenAsync(string token, string complianceProfile, Dictionary<string, string>? meta);
-    
-    // Audit Trail Management
-    Task<AuditEntryResult> CreateAuditEntryAsync(CreateAuditEntryRequest request);
-    Task<AuditEntry> GetAuditEntryAsync(string auditId);
-    Task<IEnumerable<AuditEntry>> QueryAuditTrailAsync(AuditQueryRequest query);
-    Task<AuditTrailExport> ExportAuditTrailAsync(ExportRequest request);
-    
-    // Entity Auditing
-    Task<EntityAuditResult> AuditEntityAsync(EntityAuditRequest request);
-    Task<IEnumerable<EntityAuditEntry>> GetEntityAuditHistoryAsync(string entityId, DateTime? from = null, DateTime? to = null);
-    Task<EntityComplianceStatus> GetEntityComplianceStatusAsync(string entityId);
-    
-    // Transaction Auditing
-    Task<TransactionAuditResult> AuditTransactionAsync(TransactionAuditRequest request);
-    Task<IEnumerable<TransactionAuditEntry>> GetTransactionAuditTrailAsync(string transactionId);
-    Task<TransactionComplianceReport> GenerateTransactionComplianceReportAsync(string transactionId);
-    
-    // Compliance Auditing
-    Task<ComplianceAuditResult> PerformComplianceAuditAsync(ComplianceAuditRequest request);
-    Task<IEnumerable<ComplianceViolation>> GetComplianceViolationsAsync(ComplianceViolationQuery query);
-    Task<bool> ResolveComplianceViolationAsync(string violationId, ResolutionRequest request);
-    
-    // Access Auditing
-    Task<AccessAuditResult> LogAccessEventAsync(AccessEventRequest request);
-    Task<IEnumerable<AccessAuditEntry>> GetAccessAuditLogAsync(AccessAuditQuery query);
-    Task<AccessAnalytics> GetAccessAnalyticsAsync(string entityId, DateTime from, DateTime to);
-    
-    // Change Auditing
-    Task<ChangeAuditResult> LogChangeEventAsync(ChangeEventRequest request);
-    Task<IEnumerable<ChangeAuditEntry>> GetChangeHistoryAsync(string entityId, DateTime? from = null, DateTime? to = null);
-    Task<ChangeComparison> CompareVersionsAsync(string entityId, string version1, string version2);
-    
-    // Reporting
-    Task<AuditReport> GenerateAuditReportAsync(AuditReportRequest request);
-    Task<ComplianceReport> GenerateComplianceReportAsync(ComplianceReportRequest request);
-    Task<IEnumerable<AuditMetrics>> GetAuditMetricsAsync(MetricsRequest request);
-    
-    // Retention & Archival
-    Task<ArchiveResult> ArchiveAuditRecordsAsync(ArchiveRequest request);
-    Task<IEnumerable<ArchivedAuditRecord>> SearchArchivedRecordsAsync(ArchiveSearchRequest request);
-    Task<bool> SetRetentionPolicyAsync(string entityType, RetentionPolicy policy);
+    Task<AuditRecordEntry?> GetAuditEntryAsync(string auditId);
+    Task<bool> VerifySignatureAsync(string auditId, string signature);
 }
+
+public record AuditRecordEntry(string AuditId, string? Entity, string? Payload, string? Status, string? SignedBy, DateTime Timestamp);
 
 // Original Types
 public record AuditResult(string AuditId, string Status, string Signature);
