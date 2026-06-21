@@ -96,7 +96,7 @@ public sealed class KoreGlobalGrpcService : KoreGlobalServiceBase
             var post = await _service.GetPostAsync(request.PostId);
             if (post is null)
                 throw new RpcException(new Status(StatusCode.NotFound, $"Post '{request.PostId}' not found."));
-            return new GetPostResponse { PostId = post.PostId, Status = post.Status, AuditId = post.AuditId ?? string.Empty };
+            return new GetPostResponse { Id = post.PostId, Status = post.Status, TokenId = post.TokenId ?? string.Empty, Route = post.Route ?? string.Empty };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
