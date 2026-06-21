@@ -1,9 +1,165 @@
 WARNING: Packing source code into tar to upload...
-WARNING: Excluding '.copilot/deploy-staging/adminportal/AdminPortal/.gitignore' based on default ignore rules
-WARNING: Excluding '.git' based on default ignore rules
-WARNING: Excluding '.github/modernize/java-upgrade/.gitignore' based on default ignore rules
-WARNING: Excluding '.gitignore' based on default ignore rules
-WARNING: Excluding '.pytest_cache/.gitignore' based on default ignore rules
-WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules
-WARNING: Excluding 'BitcoinService.Module/.gitignore' based on default ignore rules
-WARNING: Excluding 'CryptoHostService.Module/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_cf77211d77c64dbf893536542b453996.tar.gz'...
+WARNING: Sending context (3.661 MiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df37f
+WARNING: Waiting for an agent...
+2026/06/21 21:58:17 Downloading source code...
+
+2026/06/21 21:58:18 Finished downloading source code
+
+2026/06/21 21:58:18 Using acb_vol_8abc6296-10f8-4e63-9fdc-34527a1dc2b2 as the home volume
+2026/06/21 21:58:18 Setting up Docker configuration...
+2026/06/21 21:58:19 Successfully set up Docker configuration
+2026/06/21 21:58:19 Logging in to registry: korenetsacr.azurecr.io
+2026/06/21 21:58:20 Successfully logged into korenetsacr.azurecr.io
+2026/06/21 21:58:20 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/21 21:58:20 Scanning for dependencies...
+2026/06/21 21:58:20 Successfully scanned dependencies
+2026/06/21 21:58:20 Launching container with name: build
+Sending build context to Docker daemon  37.78MB
+
+
+
+Step 1/24 : FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+10.0: Pulling from dotnet/aspnet
+cb259a83ac3d: Pulling fs layer
+995fee283d28: Pulling fs layer
+01a6e70bac15: Pulling fs layer
+e811eee7b15b: Pulling fs layer
+a0489bf764ea: Pulling fs layer
+e46b7fd4cb80: Pulling fs layer
+e811eee7b15b: Waiting
+a0489bf764ea: Waiting
+e46b7fd4cb80: Waiting
+01a6e70bac15: Verifying Checksum
+01a6e70bac15: Download complete
+995fee283d28: Verifying Checksum
+995fee283d28: Download complete
+cb259a83ac3d: Verifying Checksum
+cb259a83ac3d: Download complete
+a0489bf764ea: Verifying Checksum
+a0489bf764ea: Download complete
+e811eee7b15b: Verifying Checksum
+e811eee7b15b: Download complete
+e46b7fd4cb80: Verifying Checksum
+e46b7fd4cb80: Download complete
+cb259a83ac3d: Pull complete
+
+995fee283d28: Pull complete
+01a6e70bac15: Pull complete
+e811eee7b15b: Pull complete
+a0489bf764ea: Pull complete
+e46b7fd4cb80: Pull complete
+
+Digest: sha256:ddcf70ad1ab963a4fcd41fbd722a6b660e404e87567cfbd46fd2809c21b02088
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/aspnet:10.0
+ ---> 4bb9bff6c9b0
+Step 2/24 : WORKDIR /app
+ ---> Running in 2bca8e29fd8d
+Removing intermediate container 2bca8e29fd8d
+ ---> 70d0a8115956
+Step 3/24 : EXPOSE 8080
+ ---> Running in c2906c4aa33d
+Removing intermediate container c2906c4aa33d
+ ---> 17a6ec3513c8
+Step 4/24 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+10.0: Pulling from dotnet/sdk
+cb259a83ac3d: Already exists
+995fee283d28: Already exists
+01a6e70bac15: Already exists
+e811eee7b15b: Already exists
+a0489bf764ea: Already exists
+e46b7fd4cb80: Already exists
+0e9914cbc886: Pulling fs layer
+5f8bd1ac25dc: Pulling fs layer
+afe634a74685: Pulling fs layer
+ff73fa535b6d: Pulling fs layer
+ff73fa535b6d: Waiting
+afe634a74685: Verifying Checksum
+afe634a74685: Download complete
+
+0e9914cbc886: Verifying Checksum
+0e9914cbc886: Download complete
+ff73fa535b6d: Verifying Checksum
+ff73fa535b6d: Download complete
+5f8bd1ac25dc: Verifying Checksum
+5f8bd1ac25dc: Download complete
+0e9914cbc886: Pull complete
+5f8bd1ac25dc: Pull complete
+
+afe634a74685: Pull complete
+ff73fa535b6d: Pull complete
+Digest: sha256:548d93f8a18a1acbe6cc127bc4f47281430d34a9e35c18afa80a8d6741c2adc3
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/sdk:10.0
+ ---> 258855243155
+Step 5/24 : WORKDIR /src
+ ---> Running in 18e4783852ee
+Removing intermediate container 18e4783852ee
+ ---> 251830d98578
+Step 6/24 : COPY ["KoreDiplomat.Module/KoreDiplomat.Module.csproj", "KoreDiplomat.Module/"]
+ ---> 0c9b48b6672b
+Step 7/24 : COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+ ---> 636bedc65fa5
+Step 8/24 : COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+ ---> 31e90b015661
+Step 9/24 : COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+ ---> 807050b60056
+Step 10/24 : COPY ["SovereignEnvelope/SovereignEnvelope.csproj", "SovereignEnvelope/"]
+
+ ---> 190408600c8b
+Step 11/24 : COPY ["ControlPlaneEvents/ControlPlaneEvents.csproj", "ControlPlaneEvents/"]
+ ---> 5e9ecd884957
+Step 12/24 : COPY ["FleetToolsClient/FleetToolsClient.csproj", "FleetToolsClient/"]
+ ---> c14a22b77246
+Step 13/24 : RUN dotnet restore "KoreDiplomat.Module/KoreDiplomat.Module.csproj"
+
+ ---> Running in 5c09f5bab99a
+  Determining projects to restore...
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+
+  Restored /src/KoreNet.Common/KoreNet.Common.csproj (in 2.38 sec).
+
+  Restored /src/SovereignEnvelope/SovereignEnvelope.csproj (in 2.38 sec).
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+  Restored /src/FleetToolsClient/FleetToolsClient.csproj (in 1.28 sec).
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+
+/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+  Restored /src/ControlPlaneEvents/ControlPlaneEvents.csproj (in 5.91 sec).
+  Restored /src/KoreDiplomat.Module/KoreDiplomat.Module.csproj (in 7.37 sec).
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+  Restored /src/Common.Fabric/Common.Fabric.csproj (in 982 ms).
+Removing intermediate container 5c09f5bab99a
+ ---> 6711450b00b1
+Step 14/24 : COPY . .
+
+ ---> bdb3f8af5537
+Step 15/24 : WORKDIR "/src/KoreDiplomat.Module"
+ ---> Running in 9a3cf038351c
+Removing intermediate container 9a3cf038351c
+ ---> c0471293d345
+Step 16/24 : RUN dotnet build "KoreDiplomat.Module.csproj" -c Release -o /app/build
+ ---> Running in 92ce4e68d910
+  Determining projects to restore...
+
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/ControlPlaneEvents/ControlPlaneEvents.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9 [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary. [/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj]
+/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+  All projects are up-to-date for restore.
+/src/KoreDiplomat.Module/KoreDiplomat.Module.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/SovereignEnvelope/SovereignEnvelope.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.
+
+/src/Common.Fabric/Common.Fabric.csproj : warning NU1903: Package 'Microsoft.Kiota.Abstractions' 1.17.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-7j59-v9qr-6fq9
+/src/KoreNet.Common/Extensions/ServiceCollectionExtensions.cs(32,44): warning CS8604: Possible null reference argument for parameter 'configuration' in 'IServiceCollection ErrorEventBusExtensions.AddSovereignErrorEventBus(IServiceCollection services, IConfiguration configuration)'. [/src/KoreNet.Common/KoreNet.Common.csproj]
+
+  SovereignEnvelope -> /app/build/SovereignEnvelope.dll
+/src/FleetToolsClient/FleetToolsClient.csproj : warning NU1510: PackageReference System.Text.Json will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.
+  KoreNet.Common -> /app/build/KoreNet.Common.dll
+  FleetToolsClient -> /app/build/FleetToolsClient.dll
+
+
