@@ -59574,7 +59574,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: aegis
-          image: "korenetsaacr.azurecr.io/kore-aegis:7.7.7"
+          image: "korenetsacr.azurecr.io/kore-aegis:7.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -59633,7 +59633,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: diplomat
-          image: "korenetsaacr.azurecr.io/kore-diplomat:7.7.7"
+          image: "korenetsacr.azurecr.io/kore-diplomat:7.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -62682,7 +62682,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: praetor
-          image: "korenetsaacr.azurecr.io/kore-praetor:7.7.7"
+          image: "korenetsacr.azurecr.io/kore-praetor:7.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -63160,7 +63160,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: veritas
-          image: "korenetsaacr.azurecr.io/kore-veritas:7.7.7"
+          image: "korenetsacr.azurecr.io/kore-veritas:7.7.7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -124942,7 +124942,7 @@ spec:
         storageClassName: "managed-csi-premium"
         resources:
           requests:
-            storage: "16384Gi"
+            storage: "16Ti"
 ---
 # Source: korenet-umbrella/charts/korebtc-node/templates/statefulset.yaml
 apiVersion: apps/v1
