@@ -78,7 +78,7 @@ public class AuditService : IAuditService
             DataAccessEvents: periodEvents.Count(e => e.Action.Contains("Access") || e.Action.Contains("View")),
             ConfigurationChanges: periodEvents.Count(e => e.Action.Contains("Config") || e.Action.Contains("Update")),
             FailedAttempts: periodEvents.Count(e => !e.Success),
-            Violations: Enumerable.Empty<ComplianceViolation>(),
+            Violations: Enumerable.Empty<AuditComplianceViolation>(),
             EventsByCategory: periodEvents.GroupBy(e => e.EntityType).ToDictionary(g => g.Key, g => g.Count())
         ));
     }
@@ -165,7 +165,7 @@ public class AuditService : IAuditService
         return Task.FromResult<IEnumerable<SecurityEvent>>(securityEvents);
     }
 
-    public Task<bool> ExportAuditLogsAsync(ExportRequest request)
+    public Task<bool> ExportAuditLogsAsync(AuditExportRequest request)
     {
         _logger.LogInformation("Exporting audit logs in {Format} format", request.Format);
         return Task.FromResult(true); // Production: sync result wrapped

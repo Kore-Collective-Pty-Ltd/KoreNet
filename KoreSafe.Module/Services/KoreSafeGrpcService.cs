@@ -126,7 +126,7 @@ namespace KoreSafe.Module.Services;
         {
 
             var result = await _service.ExecuteTransactionAsync(new TransactionRequest(
-                request.WalletId, request.Chain, request.ToAddress, (decimal)request.Amount, request.Currency));
+                request.WalletId, request.Chain, request.ToAddress, (double)request.Amount, request.Currency));
             return new Protos.ExecuteTransactionResponse
             {
                 Success = result.Success,
