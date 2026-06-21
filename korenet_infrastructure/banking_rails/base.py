@@ -456,6 +456,30 @@ class BankingRailConnector(ABC):
         Validate beneficiary account details before payment initiation.
         """
 
+    def fetch_statement(
+        self,
+        account: str,
+        *,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+    ) -> Any:
+        """Retrieve a normalised bank statement (camt.053 / MT950 equivalent).
+
+        Returns a
+        :class:`korenet_infrastructure.banking_rails.bank_ledger_ingestion.BankStatement`
+        for the given account over the optional ``[since, until]`` window, ready
+        for ledger/settlement event ingestion via
+        :meth:`RailDispatcher.ingest_all_ledgers`.
+
+        FAIL CLOSED: the base implementation raises ``NotImplementedError`` so a
+        bank without statement retrieval wired is skipped explicitly (surfaced by
+        the puller) rather than silently producing no events. Concrete connectors
+        override this with their bank-specific retrieval (API / SFTP / SWIFT MT950).
+        """
+        raise NotImplementedError(
+            f"{self._bank_name} ({self._bic}) has no statement retrieval implemented"
+        )
+
     def get_supported_rails(self) -> List[BankingRailType]:
         """Return list of rails supported by this connector."""
         return [self._rail_type]
