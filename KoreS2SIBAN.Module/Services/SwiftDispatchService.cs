@@ -174,5 +174,6 @@ public class SwiftDispatchService : ISwiftDispatchService
         
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
+            return Task.FromResult(true);
     }
 }
