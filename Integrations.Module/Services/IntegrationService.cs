@@ -258,7 +258,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get webhook config {IntegrationId} via API", integrationId);
         }
         
-        return new WebhookConfig(integrationId, "", "", true, new List<string>());
+        return new WebhookConfig(integrationId, "", "", Array.Empty<string>(), true, 3, TimeSpan.FromSeconds(30));
     }
 
     public async Task<bool> UpdateWebhookConfigAsync(string integrationId, WebhookConfig config)
