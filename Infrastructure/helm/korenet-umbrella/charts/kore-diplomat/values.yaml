@@ -4,9 +4,9 @@ global:
     - name: korenetsacr-secret
 
 image:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "77.7.39"
 
 serviceAccount:
   create: false
