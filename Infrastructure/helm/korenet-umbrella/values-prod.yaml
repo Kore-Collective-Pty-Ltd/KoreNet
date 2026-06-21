@@ -371,3 +371,26 @@ korechain-besu:
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     clientId: ""
     useVMManagedIdentity: "true"
+  # ── RPC cutover ────────────────────────────────────────────────────────────
+  # The korenet (legacy/empty) besu — genesis 2c1946…, validated only by the
+  # PUBLIC Hardhat key, with NO bridge/treasury — must stop claiming the public
+  # RPC hosts. Removing rpc.korenet.cloud / korechain-rpc.kore / ws.rpc here lets
+  # the korenetprod besu (genesis b55f0d…, which holds the LockMint + kBTC
+  # bridges and treasury) own those hosts. This node stays reachable on an
+  # internal legacy host only.
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+      nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    hosts:
+      - host: korechain-besu-legacy.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+            port: 8545
+    tls:
+      - secretName: wildcardcloudcert-fullchain
+        hosts:
+          - korechain-besu-legacy.korenet.cloud
