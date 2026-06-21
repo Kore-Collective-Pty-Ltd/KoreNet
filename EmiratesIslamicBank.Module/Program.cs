@@ -11,12 +11,13 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "Emirates Islamic Bank Module API",
         Version = "v1",
         Description = "Direct settlement API for Emirates Islamic Bank - NO Universal Settlement support"
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -24,8 +25,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 // Add HTTP client factory
@@ -60,7 +59,6 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 // Log startup message
-var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("Emirates Islamic Bank Module started - Direct Settlement ONLY (Universal Settlement NOT supported)");
+app.Logger.LogInformation("Emirates Islamic Bank Module started - Direct Settlement ONLY (Universal Settlement NOT supported)");
 
 app.Run();

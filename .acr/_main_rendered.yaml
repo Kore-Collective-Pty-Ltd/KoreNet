@@ -59636,7 +59636,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: korenetsacr-secret
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -59695,7 +59695,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: korenetsacr-secret
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -62744,7 +62744,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: korenetsacr-secret
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -63222,7 +63222,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: korenetsacr-secret
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

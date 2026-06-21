@@ -40,7 +40,7 @@ public class OrchestrationService : IOrchestrationService
         }
         
         var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmss}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-        return new WorkflowInstance(workflowId, request.WorkflowType, "RUNNING", DateTime.UtcNow, null, new List<WorkflowStep>());
+        return new WorkflowInstance(workflowId, request.WorkflowType, "RUNNING", DateTime.UtcNow, null, "", "start", new List<WorkflowStep>(), new Dictionary<string, object>(), null);
     }
 
     public async Task<WorkflowInstance> GetWorkflowStatusAsync(string workflowId)
@@ -62,7 +62,7 @@ public class OrchestrationService : IOrchestrationService
             _logger.LogWarning(ex, "Failed to get workflow status {WorkflowId} via API", workflowId);
         }
         
-        return new WorkflowInstance(workflowId, "", "PENDING", DateTime.UtcNow, null, new List<WorkflowStep>());
+        return new WorkflowInstance(workflowId, "", "PENDING", DateTime.UtcNow, null, "", "", new List<WorkflowStep>(), new Dictionary<string, object>(), null);
     }
 
     public async Task<bool> CancelWorkflowAsync(string workflowId, string reason)
@@ -258,7 +258,7 @@ public class OrchestrationService : IOrchestrationService
             _logger.LogWarning(ex, "Failed to get orchestration metrics via API");
         }
         
-        return new OrchestrationMetrics(0, 0, 0, 0, 0, 0);
+        return new OrchestrationMetrics(from, to, 0, 0, 0, 0, 0.0, new Dictionary<string, int>(), new Dictionary<string, double>());
     }
 
     public async Task<IEnumerable<ScheduledWorkflow>> GetScheduledWorkflowsAsync()

@@ -1,6 +1,8 @@
-using System.Collections.Concurrent;
+using System.Text.Json;
+using ALIE.Module.Data;
 using ALIE.Module.Models;
 using Common.Fabric.Audit;
+using Microsoft.EntityFrameworkCore;
 
 namespace ALIE.Module.Services;
 
@@ -11,21 +13,22 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
     private readonly IPredictiveLiquidityService _predictive;
     private readonly IRailIntelligenceService _railIntelligence;
     private readonly IInterventionEngineService _interventionEngine;
-    private readonly ConcurrentDictionary<string, LiquidityReport> _reports = new();
-    private readonly ConcurrentDictionary<string, ReportSubscription> _subscriptions = new();
+    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
 
     public LiquidityReportingService(
         ILogger<LiquidityReportingService> logger,
         IAuditTrail auditTrail,
         IPredictiveLiquidityService predictive,
         IRailIntelligenceService railIntelligence,
-        IInterventionEngineService interventionEngine)
+        IInterventionEngineService interventionEngine,
+        IDbContextFactory<AlieDbContext> dbFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _predictive = predictive;
         _railIntelligence = railIntelligence;
         _interventionEngine = interventionEngine;
+        _dbFactory = dbFactory;
     }
 
     public async Task<LiquidityReport> GenerateReportAsync(
@@ -64,7 +67,15 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
             Narrative = GenerateNarrative(type, systemIndex, railMetrics, activeActions)
         };
 
-        _reports[report.ReportId] = report;
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        db.Reports.Add(new LiquidityReportEntity
+        {
+            ReportId = report.ReportId,
+            Type = report.Type,
+            GeneratedAt = report.GeneratedAt,
+            Document = JsonSerializer.Serialize(report, AlieDbContext.DocumentJson)
+        });
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.ReportGenerated", new
         {
@@ -113,7 +124,16 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
             IsActive = true
         };
 
-        _subscriptions[created.SubscriptionId] = created;
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        db.Subscriptions.Add(new ReportSubscriptionEntity
+        {
+            SubscriptionId = created.SubscriptionId,
+            SubscriberId = created.SubscriberId,
+            IsActive = created.IsActive,
+            CreatedAt = created.CreatedAt,
+            Document = JsonSerializer.Serialize(created, AlieDbContext.DocumentJson)
+        });
+        await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.ReportSubscribed", new
         {
@@ -129,35 +149,50 @@ public sealed class LiquidityReportingService : ILiquidityReportingService
 
     public async Task UnsubscribeAsync(string subscriptionId, CancellationToken ct = default)
     {
-        if (_subscriptions.TryGetValue(subscriptionId, out var sub))
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var entity = await db.Subscriptions.FirstOrDefaultAsync(s => s.SubscriptionId == subscriptionId, ct);
+        if (entity is not null)
         {
-            _subscriptions[subscriptionId] = sub with { IsActive = false };
+            var sub = JsonSerializer.Deserialize<ReportSubscription>(entity.Document, AlieDbContext.DocumentJson)
+                      ?? new ReportSubscription { SubscriptionId = entity.SubscriptionId, SubscriberId = entity.SubscriberId };
+            var deactivated = sub with { IsActive = false };
+            entity.IsActive = false;
+            entity.Document = JsonSerializer.Serialize(deactivated, AlieDbContext.DocumentJson);
+            await db.SaveChangesAsync(ct);
 
             await _auditTrail.LogAsync("ALIE.ReportUnsubscribed", new { subscriptionId });
         }
     }
 
-    public Task<IReadOnlyList<ReportSubscription>> GetSubscriptionsAsync(
+    public async Task<IReadOnlyList<ReportSubscription>> GetSubscriptionsAsync(
         string subscriberId, CancellationToken ct = default)
     {
-        IReadOnlyList<ReportSubscription> result = _subscriptions.Values
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var rows = await db.Subscriptions.AsNoTracking()
             .Where(s => s.SubscriberId == subscriberId && s.IsActive)
+            .ToListAsync(ct);
+        return rows
+            .Select(r => JsonSerializer.Deserialize<ReportSubscription>(r.Document, AlieDbContext.DocumentJson)
+                         ?? new ReportSubscription { SubscriptionId = r.SubscriptionId, SubscriberId = r.SubscriberId })
             .ToList();
-        return Task.FromResult(result);
     }
 
-    public Task<IReadOnlyList<LiquidityReport>> GetReportHistoryAsync(
+    public async Task<IReadOnlyList<LiquidityReport>> GetReportHistoryAsync(
         ReportType? type, int limit = 20, CancellationToken ct = default)
     {
-        var query = _reports.Values.AsEnumerable();
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var query = db.Reports.AsNoTracking().AsQueryable();
         if (type.HasValue)
             query = query.Where(r => r.Type == type.Value);
 
-        IReadOnlyList<LiquidityReport> result = query
+        var rows = await query
             .OrderByDescending(r => r.GeneratedAt)
             .Take(limit)
+            .ToListAsync(ct);
+        return rows
+            .Select(r => JsonSerializer.Deserialize<LiquidityReport>(r.Document, AlieDbContext.DocumentJson)
+                         ?? new LiquidityReport { ReportId = r.ReportId, Type = r.Type })
             .ToList();
-        return Task.FromResult(result);
     }
 
     private static string GenerateNarrative(

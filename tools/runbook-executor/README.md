@@ -7,14 +7,16 @@ Gated, audited execution API for KoreNet state-changing operations.
 **Every state-changing operation in KoreNet MUST go through this executor.**
 
 1. Agent proposes a runbook with `runbookId` and parameters.
-2. Agent presents the required confirmation phrase to the human operator.
-3. Human types the exact phrase:
-   ```
+1. Agent presents the required confirmation phrase to the human operator.
+1. Human types the exact phrase:
+
+  ```text
    CONFIRM RUNBOOK EXECUTION: <runbookId>
    ```
-4. Executor validates the phrase (constant-time comparison).
-5. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
-6. On mismatch: emits rejection audit event → returns security error.
+
+1. Executor validates the phrase (constant-time comparison).
+1. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
+1. On mismatch: emits rejection audit event → returns security error.
 
 **No exceptions. No workarounds.**
 
@@ -35,7 +37,7 @@ runbooks.execute({
 Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 
 | Event | Trigger |
-|---|---|
+| --- | --- |
 | `RUNBOOK_EXECUTION_REJECTED` | Confirmation phrase mismatch |
 | `RUNBOOK_EXECUTION_AUTHORIZED` | Phrase validated, before dispatch |
 | `RUNBOOK_EXECUTION_COMPLETED` | After successful dispatch |
@@ -44,9 +46,11 @@ Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 ## Environment Variables
 
 | Variable | Required | Description |
-|---|---|---|
+| --- | --- | --- |
 | `SERVICE_BUS_NAMESPACE_FQDN` | Yes | e.g. `sb-korenet-prod.servicebus.windows.net` |
 | `HEALTH_PORT` | No | Health HTTP port (default: 8080) |
+| `MCP_HTTP_ENABLED` | No | Set to `true` to expose Streamable HTTP MCP at `/mcp` |
+| `MCP_HTTP_STATELESS` | No | Defaults to `true`; keeps `/mcp` safe across pod restarts and non-sticky ingress/load balancers. Set to `false` only when you require stateful MCP sessions and have sticky routing. |
 
 ## Implementing Runbooks
 
@@ -75,6 +79,14 @@ npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/
 ```
 
 Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.
+
+Production `/mcp` is expected to run in stateless mode (`MCP_HTTP_STATELESS=true`) so the endpoint survives pod restarts and load-balanced follow-up requests without returning `Session not found`. If a client sees a stale stateful session, reconnect/retry with a fresh MCP client before falling back to local endpoints.
+
+For local Windows operator terminals, `NODE_EXTRA_CA_CERTS` should point at the checked-in public GoDaddy fullchain bundle:
+
+```text
+.certs/godaddy/korenet-cloud-godaddy-fullchain.pem
+```
 
 ### Endpoint Resolution Order
 
