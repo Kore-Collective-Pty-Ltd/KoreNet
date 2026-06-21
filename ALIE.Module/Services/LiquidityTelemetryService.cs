@@ -1,9 +1,10 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ALIE.Module.Data;
 using ALIE.Module.Models;
 using Common.Fabric.Audit;
+using Microsoft.EntityFrameworkCore;
 
 namespace ALIE.Module.Services;
 
@@ -11,36 +12,54 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
 {
     private readonly ILogger<LiquidityTelemetryService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private readonly ConcurrentDictionary<string, LiquiditySignal> _signalStore = new();
-    private readonly ConcurrentDictionary<string, HashSet<string>> _assetSignalIndex = new();
-    private readonly ConcurrentDictionary<string, bool> _deduplicationCache = new();
+    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
 
     public LiquidityTelemetryService(
         ILogger<LiquidityTelemetryService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IDbContextFactory<AlieDbContext> dbFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dbFactory = dbFactory;
     }
 
     public async Task IngestSignalAsync(LiquiditySignal signal, CancellationToken ct = default)
     {
-        var deduplicationKey = ComputeDeduplicationKey(signal);
-        if (!_deduplicationCache.TryAdd(deduplicationKey, true))
+        var normalizedSignal = NormalizeSignal(signal);
+        var signedSignal = SignSignal(normalizedSignal);
+
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+
+        // Deduplication is enforced by the unique index on DeduplicationKey.
+        var exists = await db.Signals
+            .AnyAsync(s => s.DeduplicationKey == signedSignal.DeduplicationKey, ct);
+        if (exists)
         {
             _logger.LogDebug("Duplicate signal rejected: {SignalId}", signal.SignalId);
             return;
         }
 
-        var normalizedSignal = NormalizeSignal(signal);
-        var signedSignal = SignSignal(normalizedSignal);
-
-        _signalStore[signedSignal.SignalId] = signedSignal;
-
-        var assetSignals = _assetSignalIndex.GetOrAdd(signedSignal.AssetId, _ => new HashSet<string>());
-        lock (assetSignals)
+        db.Signals.Add(new LiquiditySignalEntity
         {
-            assetSignals.Add(signedSignal.SignalId);
+            SignalId = signedSignal.SignalId,
+            AssetId = signedSignal.AssetId,
+            Type = signedSignal.Type,
+            Source = signedSignal.Source,
+            Timestamp = signedSignal.Timestamp,
+            DeduplicationKey = signedSignal.DeduplicationKey,
+            Document = JsonSerializer.Serialize(signedSignal, AlieDbContext.DocumentJson)
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Lost a race on the unique dedup key — treat as a duplicate, not an error.
+            _logger.LogDebug("Duplicate signal rejected on write: {SignalId}", signedSignal.SignalId);
+            return;
         }
 
         await _auditTrail.LogAsync("ALIE.SignalIngested", new
@@ -66,10 +85,12 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
         }
     }
 
-    public Task<IReadOnlyList<LiquiditySignal>> GetSignalsAsync(
+    public async Task<IReadOnlyList<LiquiditySignal>> GetSignalsAsync(
         string assetId, SignalType? type, DateTime? since, int limit = 100, CancellationToken ct = default)
     {
-        IEnumerable<LiquiditySignal> query = GetSignalsForAsset(assetId);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+
+        var query = db.Signals.AsNoTracking().Where(s => s.AssetId == assetId);
 
         if (type.HasValue)
             query = query.Where(s => s.Type == type.Value);
@@ -77,47 +98,39 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
         if (since.HasValue)
             query = query.Where(s => s.Timestamp >= since.Value);
 
-        IReadOnlyList<LiquiditySignal> result = query
+        var rows = await query
             .OrderByDescending(s => s.Timestamp)
             .Take(limit)
-            .ToList();
+            .ToListAsync(ct);
 
-        return Task.FromResult(result);
+        return rows.Select(Deserialize).ToList();
     }
 
-    public Task<IReadOnlyList<LiquiditySignal>> GetLatestSignalsAsync(string assetId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LiquiditySignal>> GetLatestSignalsAsync(string assetId, CancellationToken ct = default)
     {
-        var signals = GetSignalsForAsset(assetId);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
-        IReadOnlyList<LiquiditySignal> result = signals
+        var rows = await db.Signals.AsNoTracking()
+            .Where(s => s.AssetId == assetId)
+            .ToListAsync(ct);
+
+        return rows
+            .Select(Deserialize)
             .GroupBy(s => s.Type)
             .Select(g => g.OrderByDescending(s => s.Timestamp).First())
             .ToList();
-
-        return Task.FromResult(result);
     }
 
-    public Task<LiquiditySignal?> GetSignalByIdAsync(string signalId, CancellationToken ct = default)
+    public async Task<LiquiditySignal?> GetSignalByIdAsync(string signalId, CancellationToken ct = default)
     {
-        _signalStore.TryGetValue(signalId, out var signal);
-        return Task.FromResult(signal);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        var row = await db.Signals.AsNoTracking().FirstOrDefaultAsync(s => s.SignalId == signalId, ct);
+        return row is null ? null : Deserialize(row);
     }
 
-    private IEnumerable<LiquiditySignal> GetSignalsForAsset(string assetId)
-    {
-        if (!_assetSignalIndex.TryGetValue(assetId, out var signalIds))
-            return Enumerable.Empty<LiquiditySignal>();
-
-        List<string> ids;
-        lock (signalIds)
-        {
-            ids = signalIds.ToList();
-        }
-
-        return ids
-            .Select(id => _signalStore.TryGetValue(id, out var s) ? s : null)
-            .Where(s => s is not null)!;
-    }
+    private static LiquiditySignal Deserialize(LiquiditySignalEntity entity)
+        => JsonSerializer.Deserialize<LiquiditySignal>(entity.Document, AlieDbContext.DocumentJson)
+           ?? new LiquiditySignal { SignalId = entity.SignalId, AssetId = entity.AssetId };
 
     private static LiquiditySignal NormalizeSignal(LiquiditySignal signal)
     {

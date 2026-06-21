@@ -20,7 +20,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public override async Task<OrchConvertResponse> Convert(OrchConvertRequest request, ServerCallContext context)
+    public override async Task<OrchConvertResponse> Convert(Protos.OrchConvertRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -39,7 +39,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         }
     }
 
-    public override async Task<OrchAuditResponse> Audit(OrchAuditRequest request, ServerCallContext context)
+    public override async Task<OrchAuditResponse> Audit(Protos.OrchAuditRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -58,7 +58,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         }
     }
 
-    public override async Task<OrchPostResponse> Post(OrchPostRequest request, ServerCallContext context)
+    public override async Task<OrchPostResponse> Post(Protos.OrchPostRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -79,7 +79,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         }
     }
 
-    public override async Task<RevokeResponse> Revoke(RevokeRequest request, ServerCallContext context)
+    public override async Task<RevokeResponse> Revoke(Protos.RevokeRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -98,7 +98,7 @@ public sealed class KoreOrchGrpcService : KoreOrchServiceBase
         }
     }
 
-    public override async Task<RecursiveMirrorResponse> RecursiveMirror(RecursiveMirrorRequest request, ServerCallContext context)
+    public override async Task<RecursiveMirrorResponse> RecursiveMirror(Protos.RecursiveMirrorRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
