@@ -8,7 +8,7 @@ ENV PYTHONIOENCODING=utf-8
 WORKDIR /app
 
 # Copy requirements first (includes auth deps: PyJWT, cryptography, msal)
-COPY requirements.txt /app/
+COPY services/verification-portal/requirements.txt /app/
 
 # Install dependencies, curl for healthcheck, and create non-root user
 RUN pip install --no-cache-dir -r requirements.txt \
@@ -16,8 +16,10 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser
 
-# Copy application (includes korenet_auth.py)
-COPY --chown=appuser:korenet . /app/
+# Copy application + shared modules (app.py imports live_settlements from ../shared)
+COPY services/verification-portal/ /app/
+COPY services/shared/ /shared/
+RUN chown -R appuser:korenet /app /shared
 
 # Run as non-root
 USER 1000

@@ -80,16 +80,6 @@ env:
     value: https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json
   - name: FABRIC_GRPC_URL
     value: fabric.korenet.cloud:443
-  - name: JWT_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: JWT__SecretKey
-  - name: LICK_HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE
