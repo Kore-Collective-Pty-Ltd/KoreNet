@@ -40,14 +40,14 @@ public class KrakenExchangeController : ControllerBase
     }
 
     [HttpGet("orders/open")]
-    public async Task<IActionResult> GetOpenOrdersAsync(string? tradingPair = null, string? limit = null)
+    public async Task<IActionResult> GetOpenOrdersAsync(string? tradingPair = null, int limit = 100)
     {
         var result = await _service.GetOpenOrdersAsync(tradingPair, limit);
         return Ok(result);
     }
 
     [HttpGet("trades")]
-    public async Task<IActionResult> GetTradeHistoryAsync(string? tradingPair = null, string? from = null, string? to = null, string? limit = null)
+    public async Task<IActionResult> GetTradeHistoryAsync(string? tradingPair = null, DateTime? from = null, DateTime? to = null, int limit = 100)
     {
         var result = await _service.GetTradeHistoryAsync(tradingPair, from, to, limit);
         return Ok(result);

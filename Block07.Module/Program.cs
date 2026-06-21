@@ -3,6 +3,7 @@ using FleetToolsClient;
 using ControlPlaneEvents;
 using SovereignEnvelope;
 using Block07.Module;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,9 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 
+// Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 app.UseSovereignEnvelope();
 
@@ -49,5 +53,15 @@ if (app.Environment.IsDevelopment())
 app.UseRouting();
 app.MapControllers();
 app.MapHealthChecks("/health");
+
+// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
+app.MapGet("/health/ready", async (Microsoft.EntityFrameworkCore.IDbContextFactory<Block07.Module.Data.Block07DbContext> dbFactory) =>
+{
+    await using var db = await dbFactory.CreateDbContextAsync();
+    var dbOk = await db.Database.CanConnectAsync();
+    return dbOk
+        ? Results.Ok(new { status = "ready", module = "Block07", database = "connected" })
+        : Results.Json(new { status = "not-ready", module = "Block07", database = "unreachable" }, statusCode: 503);
+});
 
 app.Run();
