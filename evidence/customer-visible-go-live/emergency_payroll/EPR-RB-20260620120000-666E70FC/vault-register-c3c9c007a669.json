@@ -1,0 +1,202 @@
+{
+  "canonical_sha256": "c3c9c007a669ee9bc96aa57bd555a1e0f9ee6fd03c849f5757cccb744863030d",
+  "evidence": {
+    "pairing_id": "EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001",
+    "topology": "hub_and_corridor",
+    "vaults": [
+      {
+        "account_ref": "62792142095",
+        "currency": "ZAR",
+        "role": "payroll_origin",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FNB_ZAR_NOMFC_PRIMARY"
+      },
+      {
+        "account_ref": "421058796",
+        "currency": "ZAR",
+        "role": "payroll_execution_corridor",
+        "ssi_ref": "KORE-STD-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "STANDBANK_ZAR_CORRIDOR"
+      },
+      {
+        "account_ref": "4110296083",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-ABSA-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "ABSAZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "10958274",
+        "currency": "USD",
+        "role": "international_corridor",
+        "ssi_ref": "KORE-CITI-SETTLEMENT-USD-001",
+        "state": "ACTIVE",
+        "vault_id": "CITIUS33_CORRIDOR"
+      },
+      {
+        "account_ref": "62890547123",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FIRNZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "50023258486",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-INV-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "IVESZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "9401238847",
+        "currency": "USD",
+        "role": "international_corridor",
+        "ssi_ref": "KORE-MS-TREASURY-USD-001",
+        "state": "ACTIVE",
+        "vault_id": "MSNYUS33_CORRIDOR"
+      },
+      {
+        "account_ref": "WISE-SPV-5B-GBP-001",
+        "currency": "GBP",
+        "role": "emea_fintech_corridor",
+        "ssi_ref": "KORE-WISE-SETTLEMENT-GBP-001",
+        "state": "ACTIVE",
+        "vault_id": "TRWIGB22_CORRIDOR"
+      },
+      {
+        "account_ref": "REVO-SPV-5B-GBP-001",
+        "currency": "GBP",
+        "role": "emea_fintech_corridor",
+        "ssi_ref": "KORE-REVO-SETTLEMENT-GBP-001",
+        "state": "ACTIVE",
+        "vault_id": "REVOGB21_CORRIDOR"
+      },
+      {
+        "account_ref": "19870727451",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-NEDBANK-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "NEDSZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "1560706447",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-CAPITEC-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "CABLZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "62890547123",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-FNB-TREASURY-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "FIRNZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-AFRICAN-BANK-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "AFRCZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "6789101001",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-TYMEBANK-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "CBZAZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-DISCOVERY-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "LOYDZA2X_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-BIDVEST-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "BIDVZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-GRINDROD-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "GRIDZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-SASFIN-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "SASFZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-MERCANTILE-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "LISAZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-UBANK-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "UBANZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-EML-MUTUAL-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "EMLMZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-ITHALA-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "ITHLZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-STANLIB-SETTLEMENT-ZAR-001",
+        "state": "PENDING_ONBOARDING",
+        "vault_id": "SLIBZAJJ_CORRIDOR"
+      },
+      {
+        "account_ref": "4105060001",
+        "currency": "ZAR",
+        "role": "settlement_corridor",
+        "ssi_ref": "KORE-ACCESS-SETTLEMENT-ZAR-001",
+        "state": "ACTIVE",
+        "vault_id": "ABNGZAJJ_CORRIDOR"
+      }
+    ]
+  },
+  "lick_signature_hex": "0b2512c775ff458270cfeeefdc00c1f104b8f4f5e4aec7ae57725c9563b1e578"
+}

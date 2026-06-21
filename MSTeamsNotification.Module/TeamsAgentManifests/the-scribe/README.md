@@ -1,9 +1,9 @@
 ﻿# The Scribe  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.9
+**Version**: 80.0.5
 **Bot ID / App ID**: `24168ede-0dcd-4775-8864-6aaecef9ddea`
 **Folder**: `the-scribe`
-**Generated**: 20260607_202840
+**Generated**: 20260621_210846
 
 ## Endpoints
 
@@ -47,7 +47,7 @@
 
 - Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
-
+- GT training certificate: `GT-L0-THE-SCRIBE-20260616-0293841E` (catalog-published package attestation)
 
 ## EventBus Topics
 

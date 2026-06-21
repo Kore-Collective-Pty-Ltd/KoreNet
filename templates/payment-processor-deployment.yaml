@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.cloud/version: "7.7.7"
+    korenet.io/version: "7.7.7"
     korenet.cloud/module-tag: "7.7.7"
 spec:
   {{- if not .Values.autoscaling.enabled }}
@@ -20,13 +20,13 @@ spec:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
-        korenet.cloud/version: "7.7.7"
+        korenet.io/version: "7.7.7"
         korenet.cloud/escrow-mode: {{ .Values.escrow.mode | quote }}
       {{- end }}
       labels:
         {{- include "korenet.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: payment-processor
-        korenet.cloud/version: "7.7.7"
+        korenet.io/version: "7.7.7"
         korenet.cloud/module-tag: "7.7.7"
     spec:
       {{- with .Values.global.imagePullSecrets }}

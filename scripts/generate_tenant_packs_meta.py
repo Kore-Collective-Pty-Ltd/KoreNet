@@ -24,11 +24,15 @@ import base64
 import hashlib
 import json
 import secrets as _secrets
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
 PACKS_META = REPO_ROOT / "korenet_portal" / "packs_meta"
+
+from korenet_infrastructure.sovereign.pack_country_registry import country_label as _country_name
 
 
 @dataclass
@@ -410,6 +414,8 @@ tenant:
   regulatory_tier:   {spec.regulatory_tier}
   weekly_limit:      "{spec.weekly_limit}"
   settlement_currency: {spec.currency}
+  country:           {spec.country}
+  country_name:      "{_country_name(spec.country)}"
 
 endpoints:
   portal: https://korenet.cloud

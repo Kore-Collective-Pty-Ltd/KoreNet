@@ -10,7 +10,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/tier: omega-ultra-sovereign
     version: "7.7.7"
 data:
   # ── Runtime flags ──────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/tier: omega-ultra-sovereign
     version: "7.7.7"
 data:
   # Consumer group convention: <mcp-server-name> (matches deployment name)
@@ -191,7 +191,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/component: mcp-graph
+    korenet.io/component: mcp-graph
     version: "7.7.7"
 data:
   # ── Inbound: Graph → SB (Teams messages/events delivered to SB) ───────────

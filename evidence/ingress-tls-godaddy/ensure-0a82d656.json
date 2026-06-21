@@ -1,0 +1,114 @@
+{
+  "policy": "config\\fleet\\ingress-tls-godaddy.yaml",
+  "canonicalCloudSecret": "wildcardcloudcert-fullchain",
+  "canonicalVipSecret": "wildcardvipcert",
+  "manifestLint": {
+    "ok": true,
+    "issueCount": 0,
+    "issues": [],
+    "truncated": false
+  },
+  "cluster": {
+    "ok": false,
+    "steps": [
+      {
+        "step": "fetch_godaddy_tls",
+        "ok": false,
+        "exitCode": 1,
+        "stderrTail": "<3>WSL (62752 - Relay) ERROR: CreateProcessCommon:640: execvpe(/bin/bash) failed: No such file or directory\n"
+      },
+      {
+        "step": "sync_fullchain_secrets",
+        "ok": false,
+        "exitCode": 1,
+        "stderrTail": "<3>WSL (62755 - Relay) ERROR: CreateProcessCommon:640: execvpe(/bin/bash) failed: No such file or directory\n"
+      },
+      {
+        "step": "strip_cert_manager",
+        "ok": false,
+        "exitCode": 1,
+        "stderrTail": "<3>WSL (62758 - Relay) ERROR: CreateProcessCommon:640: execvpe(/bin/bash) failed: No such file or directory\n"
+      },
+      {
+        "step": "patch_ingress_tls",
+        "ok": false,
+        "exitCode": 1,
+        "stderrTail": "<3>WSL (62761 - Relay) ERROR: CreateProcessCommon:640: execvpe(/bin/bash) failed: No such file or directory\n"
+      }
+    ]
+  },
+  "hostVerify": {
+    "ok": false,
+    "verified": 0,
+    "total": 7,
+    "results": [
+      {
+        "host": "api.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'api.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "crm.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'crm.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "ncd.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'ncd.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "vault.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'vault.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "admin.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'admin.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "payments.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'payments.korenet.cloud'. (_ssl.c:1028)"
+      },
+      {
+        "host": "bank-api.korenet.cloud",
+        "ok": false,
+        "httpsStatus": 0,
+        "httpRedirectsToHttps": false,
+        "issuer": "",
+        "tlsVerified": false,
+        "error": "tls: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'bank-api.korenet.cloud'. (_ssl.c:1028)"
+      }
+    ]
+  },
+  "ok": false,
+  "correlationId": "0a82d656-cc5b-4fe6-9021-290ebbcd957c",
+  "orchestratorId": "ensure-godaddy-wildcard-ingress-tls-v1",
+  "finishedAt": "2026-06-20T08:21:22.228426+00:00"
+}
