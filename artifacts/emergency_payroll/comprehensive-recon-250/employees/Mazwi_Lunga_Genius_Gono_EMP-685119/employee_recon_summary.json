@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-685119",
+  "fullName": "Mazwi Lunga Genius Gono",
+  "folder": "Mazwi_Lunga_Genius_Gono_EMP-685119",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-7CFC9EFF506A",
+  "grossAmount": 801100.0,
+  "netPay": 600825.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-685119-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690948.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-685119-42B28A8B",
+    "bankReference": "BK-REF-41C0908137BF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-685119-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-685119-227EEEC8",
+      "CLT-STAT-685119-EE097AB6"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-685119-227EEEC8"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-685119-EE097AB6"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-685119-CPR-202606",
+    "korechainAnchor": "26f303c740d6afc86a5a986ae4df2181990a92142a8f5d0a2a33998648f0a3c5",
+    "uetr": "928a0de4-829d-05ec-9407-f3b2584ffe68",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-685119",
+    "amount": 600825.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-685119",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801100.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-7CFC9EFF506A"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-39DB5BA63714",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "928a0de4-829d-05ec-9407-f3b2584ffe68"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-685119",
+    "fullName": "Mazwi Lunga Genius Gono",
+    "currency": "ZAR",
+    "grossAmount": 801100.0,
+    "netPay": 600825.0,
+    "settledAmount": 600825.0,
+    "availableM1": 600825.0,
+    "expectedM1": 600825.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 600825.0,
+      "beneficiaryBankCredit": 600825.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 600825.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-685119",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-685119-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-685119-227EEEC8",
+      "CLT-STAT-685119-EE097AB6"
+    ],
+    "bankReference": "BK-REF-41C0908137BF",
+    "bankConfirmationId": "CLCONF-685119-42B28A8B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-39DB5BA63714",
+    "uetr": "928a0de4-829d-05ec-9407-f3b2584ffe68",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

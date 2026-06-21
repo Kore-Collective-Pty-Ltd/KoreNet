@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: HSBC Hong Kong
+# Subdomain: hsbc-hong-kong.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: hsbc-hong-kong
+  name: "HSBC Hong Kong"
+  type: "Commercial Bank"
+  subdomain: hsbc-hong-kong.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        HSBCHKHH
+  branch_code:       "000001"
+  jurisdiction:      HKMA
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: HKD
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://hsbc-hong-kong.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "hs_5a7236e329f4c277a2ce1f0d5af79cc1"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://hsbc-hong-kong.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/hsbc-hong-kong-client.crt
+  client_key:         certificates/hsbc-hong-kong-client.key
+  client_bundle_pem:  certificates/hsbc-hong-kong-client.pem
+  client_bundle_pfx:  certificates/hsbc-hong-kong-client.pfx
+  client_fullchain:   certificates/hsbc-hong-kong-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "31:6B:F8:7B:33:F8:C0:1A:EF:E1:7B:82:64:5A:A0:2A:4C:E9:56:55:9F:92:9A:54:4E:A5:B5:16:73:48:E9:0A"
+  sha1_fingerprint:   "6B:23:6B:6F:A5:44:07:F5:4E:45:5D:A4:E9:7D:11:CC:93:7A:A9:E0"
+  subject_dn:         "HK, ST = Hong Kong, L = Hong Kong, O = KoreNet Rails, OU = HSBC Hong Kong, CN = hsbc-hong-kong.korenet.cloud, emailAddress = ops@hsbc-hong-kong.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: HSBC_HONG_KONG_JWT_SECRET
+  bearer_token_env: HSBC_HONG_KONG_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

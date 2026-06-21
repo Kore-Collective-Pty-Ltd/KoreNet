@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-826071",
+  "fullName": "Swinny Maudi Mogale",
+  "folder": "Swinny_Maudi_Mogale_EMP-826071",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": "CNF-948338E9F9",
+  "grossAmount": 801240.0,
+  "netPay": 600930.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-826071-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691069.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-826071-C287F8EC",
+    "bankReference": "BK-REF-CC30EC0AC3E9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-826071-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-826071-494186E6",
+      "CLT-STAT-826071-A20ED75C"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-826071-494186E6"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-826071-A20ED75C"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-826071-CPR-202606",
+    "korechainAnchor": "d73d03c59599f19d924e667000e941bcf8a3bb3b39c671afbcb54810bf3b731a",
+    "uetr": "b55f3765-4b6b-8a81-3c3c-9a4dc7c2d77c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-826071",
+    "amount": 600930.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-826071",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801240.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "CNF-948338E9F9"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-A4B4ABA67CAE",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "b55f3765-4b6b-8a81-3c3c-9a4dc7c2d77c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-826071",
+    "fullName": "Swinny Maudi Mogale",
+    "currency": "ZAR",
+    "grossAmount": 801240.0,
+    "netPay": 600930.0,
+    "settledAmount": 600930.0,
+    "availableM1": 600930.0,
+    "expectedM1": 600930.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 600930.0,
+      "beneficiaryBankCredit": 600930.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 600930.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-826071",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-826071-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-826071-494186E6",
+      "CLT-STAT-826071-A20ED75C"
+    ],
+    "bankReference": "BK-REF-CC30EC0AC3E9",
+    "bankConfirmationId": "CLCONF-826071-C287F8EC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-A4B4ABA67CAE",
+    "uetr": "b55f3765-4b6b-8a81-3c3c-9a4dc7c2d77c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

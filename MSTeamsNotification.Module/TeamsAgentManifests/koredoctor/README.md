@@ -1,9 +1,9 @@
 ﻿# KoreDoctor  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 80.0.4
+**Version**: 80.0.5
 **Bot ID / App ID**: `e5f6a7b8-c9d0-4123-e456-789abcdef104`
 **Folder**: `koredoctor`
-**Generated**: 20260607_101253
+**Generated**: 20260621_210846
 
 ## Endpoints
 

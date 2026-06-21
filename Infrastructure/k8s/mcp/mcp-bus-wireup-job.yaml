@@ -5,7 +5,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/component: bus-provisioner
-    korenet.cloud/tier: omega-ultra-sovereign
+    korenet.io/tier: omega-ultra-sovereign
     version: "7.7.7"
 spec:
   ttlSecondsAfterFinished: 7200

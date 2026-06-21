@@ -25,6 +25,7 @@ RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
 COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
+COPY Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py ./Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py
 COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 COPY Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
@@ -37,19 +38,11 @@ COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute
 COPY Scripts/probe_life_ladder_phase0.py ./Scripts/probe_life_ladder_phase0.py
 COPY Scripts/execute_ingress_wave_runbook.py ./Scripts/execute_ingress_wave_runbook.py
 COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
+COPY execute_fnb_treasury_observability_onboarding.py ./execute_fnb_treasury_observability_onboarding.py
 COPY Tools/runbook-executor/deployments/sovereign_evidence/ ./deployments/sovereign_evidence/
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/ ./korenet_infrastructure/sovereign/
-COPY korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py ./korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py
-COPY korenet_infrastructure/sovereign/fourone7_standard_bank_h2h_dispatch.py ./korenet_infrastructure/sovereign/fourone7_standard_bank_h2h_dispatch.py
-COPY korenet_infrastructure/sovereign/fourone7_live_swift_dispatch.py ./korenet_infrastructure/sovereign/fourone7_live_swift_dispatch.py
-COPY korenet_infrastructure/sovereign/_evidence.py ./korenet_infrastructure/sovereign/_evidence.py
-COPY korenet_infrastructure/sovereign/emergency_payroll_employee_pack.py ./korenet_infrastructure/sovereign/emergency_payroll_employee_pack.py
-COPY korenet_infrastructure/sovereign/payroll_compliance_settlement.py ./korenet_infrastructure/sovereign/payroll_compliance_settlement.py
-COPY korenet_infrastructure/sovereign/payroll_finality_credit.py ./korenet_infrastructure/sovereign/payroll_finality_credit.py
-COPY korenet_infrastructure/sovereign/beneficiary_bank_reconciliation.py ./korenet_infrastructure/sovereign/beneficiary_bank_reconciliation.py
-COPY korenet_infrastructure/sovereign/life_ladder_probe.py ./korenet_infrastructure/sovereign/life_ladder_probe.py
 COPY korenet_infrastructure/services/__init__.py ./korenet_infrastructure/services/__init__.py
 COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_infrastructure/services/sovereign_stack_orchestrator.py
 COPY config/vaults/ ./config/vaults/

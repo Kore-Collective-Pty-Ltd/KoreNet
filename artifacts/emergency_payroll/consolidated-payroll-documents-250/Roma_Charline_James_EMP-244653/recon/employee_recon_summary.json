@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-244653",
+  "fullName": "Roma Charline James",
+  "folder": "Roma_Charline_James_EMP-244653",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 15000.0,
+  "netPay": 11700.0,
+  "currency": "GBP",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-244653-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "13455.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-244653-C657EE05",
+    "bankReference": "BK-REF-34148B379D96",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-244653-GBP",
+    "creditLineTokens": [
+      "CLT-DISB-244653-00EA795F",
+      "CLT-STAT-244653-281FAB40"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-244653-00EA795F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-244653-281FAB40"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-244653-CPR-202606",
+    "korechainAnchor": "1b49063bf05945857bdc4902ef9fa66eee66147474dd12a768a08daa7eba267d",
+    "uetr": "f1471536-c768-0bac-3e52-9622c9c0bc2d",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-244653",
+    "amount": 11700.0,
+    "currency": "GBP",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-244653",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 15000.0,
+    "currency": "GBP",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-6B3875189BF9",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "f1471536-c768-0bac-3e52-9622c9c0bc2d"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-244653",
+    "fullName": "Roma Charline James",
+    "currency": "GBP",
+    "grossAmount": 15000.0,
+    "netPay": 11700.0,
+    "settledAmount": 11700.0,
+    "availableM1": 11700.0,
+    "expectedM1": 11700.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 11700.0,
+      "beneficiaryBankCredit": 11700.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 11700.0,
+      "m1ReducedBy": 0.0,
+      "currency": "GBP",
+      "employeeId": "EMP-244653",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-244653-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-244653-00EA795F",
+      "CLT-STAT-244653-281FAB40"
+    ],
+    "bankReference": "BK-REF-34148B379D96",
+    "bankConfirmationId": "CLCONF-244653-C657EE05",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-6B3875189BF9",
+    "uetr": "f1471536-c768-0bac-3e52-9622c9c0bc2d",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

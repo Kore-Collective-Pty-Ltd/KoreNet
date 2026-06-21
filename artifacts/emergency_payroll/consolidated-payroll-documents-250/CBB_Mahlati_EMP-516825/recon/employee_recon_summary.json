@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-516825",
+  "fullName": "CBB Mahlati",
+  "folder": "CBB_Mahlati_EMP-516825",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-0E2663AD0D76",
+  "grossAmount": 832400.0,
+  "netPay": 624300.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-516825-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "717945.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-516825-6360CCC5",
+    "bankReference": "BK-REF-2BF134B7EC26",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-516825-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-516825-800EF5C7",
+      "CLT-STAT-516825-06600804"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-516825-800EF5C7"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-516825-06600804"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-516825-CPR-202606",
+    "korechainAnchor": "04cd6e5bef7e37a39f63fcfbc503d875162dea51a82e0c7040f53913ff4f8086",
+    "uetr": "48b5d186-d49a-bacf-46d7-2ea03e4f9c6c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-516825",
+    "amount": 624300.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-516825",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 832400.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-0E2663AD0D76"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-B9E5BE7FEB70",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "48b5d186-d49a-bacf-46d7-2ea03e4f9c6c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-516825",
+    "fullName": "CBB Mahlati",
+    "currency": "ZAR",
+    "grossAmount": 832400.0,
+    "netPay": 624300.0,
+    "settledAmount": 624300.0,
+    "availableM1": 624300.0,
+    "expectedM1": 624300.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 624300.0,
+      "beneficiaryBankCredit": 624300.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 624300.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-516825",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-516825-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-516825-800EF5C7",
+      "CLT-STAT-516825-06600804"
+    ],
+    "bankReference": "BK-REF-2BF134B7EC26",
+    "bankConfirmationId": "CLCONF-516825-6360CCC5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-B9E5BE7FEB70",
+    "uetr": "48b5d186-d49a-bacf-46d7-2ea03e4f9c6c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

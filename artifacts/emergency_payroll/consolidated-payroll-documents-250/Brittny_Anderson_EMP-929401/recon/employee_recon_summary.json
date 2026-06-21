@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-929401",
+  "fullName": "Brittny Anderson",
+  "folder": "Brittny_Anderson_EMP-929401",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-PACS008-39cc2040-d3a4-4f5b-8b0b-cb2308eacbe2",
+  "grossAmount": 30000.0,
+  "netPay": 23400.0,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-929401-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "26910.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-929401-5CBB9800",
+    "bankReference": "BK-REF-57F740C35D5C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-929401-USD",
+    "creditLineTokens": [
+      "CLT-DISB-929401-C498ACBA",
+      "CLT-STAT-929401-ED357921"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-929401-C498ACBA"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-929401-ED357921"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-929401-CPR-202606",
+    "korechainAnchor": "e2c38e3c037f64d4e8b3f9911896c99bc126dfb09ca03021efe844a0b05e8f3a",
+    "uetr": "f782369d-1870-b6f0-847e-4cfc9942898b",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-929401",
+    "amount": 23400.0,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-929401",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 30000.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-PACS008-39cc2040-d3a4-4f5b-8b0b-cb2308eacbe2"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-72764DA653C0",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "f782369d-1870-b6f0-847e-4cfc9942898b"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-929401",
+    "fullName": "Brittny Anderson",
+    "currency": "USD",
+    "grossAmount": 30000.0,
+    "netPay": 23400.0,
+    "settledAmount": 23400.0,
+    "availableM1": 23400.0,
+    "expectedM1": 23400.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 23400.0,
+      "beneficiaryBankCredit": 23400.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 23400.0,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-929401",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-929401-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-929401-C498ACBA",
+      "CLT-STAT-929401-ED357921"
+    ],
+    "bankReference": "BK-REF-57F740C35D5C",
+    "bankConfirmationId": "CLCONF-929401-5CBB9800",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-72764DA653C0",
+    "uetr": "f782369d-1870-b6f0-847e-4cfc9942898b",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

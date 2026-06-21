@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-435922",
+  "fullName": "Christo Sean Visser",
+  "folder": "Christo_Sean_Visser_EMP-435922",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-E3FADAD42770",
+  "grossAmount": 798500.0,
+  "netPay": 598875.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-435922-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688706.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-435922-6F98A292",
+    "bankReference": "BK-REF-69F98F687D75",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-435922-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-435922-C47FEA80",
+      "CLT-STAT-435922-651C82EE"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-435922-C47FEA80"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-435922-651C82EE"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-435922-CPR-202606",
+    "korechainAnchor": "99ad45ceb1cffa0390ecc309761be30e152af034dae70153a11c2ed5598f99ed",
+    "uetr": "3ce3cd78-852c-c1fe-f5ed-8e555c1f9a49",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-435922",
+    "amount": 598875.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-435922",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 798500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-E3FADAD42770"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-1136CB42517E",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "3ce3cd78-852c-c1fe-f5ed-8e555c1f9a49"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-435922",
+    "fullName": "Christo Sean Visser",
+    "currency": "ZAR",
+    "grossAmount": 798500.0,
+    "netPay": 598875.0,
+    "settledAmount": 598875.0,
+    "availableM1": 598875.0,
+    "expectedM1": 598875.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 598875.0,
+      "beneficiaryBankCredit": 598875.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 598875.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-435922",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-435922-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-435922-C47FEA80",
+      "CLT-STAT-435922-651C82EE"
+    ],
+    "bankReference": "BK-REF-69F98F687D75",
+    "bankConfirmationId": "CLCONF-435922-6F98A292",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-1136CB42517E",
+    "uetr": "3ce3cd78-852c-c1fe-f5ed-8e555c1f9a49",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

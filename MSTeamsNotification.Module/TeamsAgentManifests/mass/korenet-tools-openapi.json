@@ -26,7 +26,7 @@
       "get": {
         "operationId": "queryFleet",
         "summary": "List all agents in the KoreNet fleet",
-        "description": "Returns the registry of all 42 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active, who handles which operations, and to find the right agent to collaborate with or delegate to.",
+        "description": "Returns the registry of all 43 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active, who handles which operations, and to find the right agent to collaborate with or delegate to.",
         "parameters": [
           {
             "name": "status",
@@ -470,11 +470,11 @@
         }
       }
     },
-    "/api/v1/agents/posture/lick-platform-operator": {
+    "/api/v1/agents/posture/lick-superadmin": {
       "get": {
-        "operationId": "getLickSuperadminAccess",
+        "operationId": "getLickPlatformAccess",
         "summary": "Verify LICK platform-operator signing posture",
-        "description": "Returns Grandmaster Omega Ultra LICK platform-operator posture including approved-grandmaster variant, HMAC verification state, and required headers.",
+        "description": "Returns KoreNet production capability tier LICK platform-operator posture including approved-platform-tier variant, HMAC verification state, and required headers.",
         "responses": {
           "200": {
             "description": "LICK platform-operator posture.",
@@ -522,11 +522,11 @@
         }
       }
     },
-    "/api/v1/agents/posture/jwt-platform-operator": {
+    "/api/v1/agents/posture/jwt-superadmin": {
       "get": {
-        "operationId": "getJwtSuperadminAccess",
+        "operationId": "getJwtPlatformAccess",
         "summary": "Verify JWT platform-operator bearer posture",
-        "description": "Returns production KoreNet API JWT platform-operator claim posture for Grandmaster Omega Ultra agents.",
+        "description": "Returns production KoreNet API JWT platform-operator claim posture for KoreNet production capability tier agents.",
         "responses": {
           "200": {
             "description": "JWT platform-operator posture.",
@@ -545,7 +545,7 @@
       "get": {
         "operationId": "getDevinAccess",
         "summary": "Verify Devin engineering automation access posture",
-        "description": "Checks DEVIN_API_KEY configuration and Devin API reachability for Grandmaster Omega Ultra engineering automation.",
+        "description": "Checks DEVIN_API_KEY configuration and Devin API reachability for KoreNet production capability tier engineering automation.",
         "responses": {
           "200": {
             "description": "Devin access posture.",

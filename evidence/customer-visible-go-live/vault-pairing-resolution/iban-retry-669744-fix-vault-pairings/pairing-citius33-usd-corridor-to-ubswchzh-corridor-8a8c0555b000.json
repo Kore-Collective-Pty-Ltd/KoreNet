@@ -1,0 +1,21 @@
+{
+  "canonical_sha256": "8a8c0555b000d7ff06388192216bcfdcb7c8ac5523df083449e0bf056acf2557",
+  "evidence": {
+    "api_detail": "{\"detail\":\"Not Found\"}",
+    "api_ok": false,
+    "checks": [
+      "from vault present: CITIUS33_USD_CORRIDOR",
+      "to vault present: UBSWCHZH_CORRIDOR"
+    ],
+    "direction": "HUB_TO_CORRIDOR",
+    "failures": [],
+    "from_vault_id": "CITIUS33_USD_CORRIDOR",
+    "local_ok": true,
+    "pairing_id": "PAIR-UBSWCHZH",
+    "source": "activated.primaryCorridors",
+    "status": "RESOLVED_LOCAL",
+    "timestamp_utc": "2026-06-20T11:57:44Z",
+    "to_vault_id": "UBSWCHZH_CORRIDOR"
+  },
+  "lick_signature_hex": "0256467b0da37554eb6b62df7a69b3dad62f2f313abb28c315f52abf57623a9a"
+}

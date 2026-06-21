@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-161767",
+  "fullName": "Willem Adriaan Bezuidenhout",
+  "folder": "Willem_Adriaan_Bezuidenhout_EMP-161767",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 801999.0,
+  "netPay": 601499.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-161767-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-161767-E815EC7C",
+    "bankReference": "BK-REF-08CC5FE11AFE",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-161767-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-161767-625E3E94",
+      "CLT-STAT-161767-06B146CB"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-161767-625E3E94"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-161767-06B146CB"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-161767-CPR-202606",
+    "korechainAnchor": "4847a84b4c323a7e01a3c9511974222eb97704e76b012641049421eceac61b37",
+    "uetr": "7df893d5-7c43-4deb-8ee4-f679fe8c2bae",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-161767",
+    "amount": 601499.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-161767",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-2033A5B75D21",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7df893d5-7c43-4deb-8ee4-f679fe8c2bae"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-161767",
+    "fullName": "Willem Adriaan Bezuidenhout",
+    "currency": "ZAR",
+    "grossAmount": 801999.0,
+    "netPay": 601499.25,
+    "settledAmount": 601499.25,
+    "availableM1": 601499.25,
+    "expectedM1": 601499.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601499.25,
+      "beneficiaryBankCredit": 601499.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 601499.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-161767",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-161767-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-161767-625E3E94",
+      "CLT-STAT-161767-06B146CB"
+    ],
+    "bankReference": "BK-REF-08CC5FE11AFE",
+    "bankConfirmationId": "CLCONF-161767-E815EC7C",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-2033A5B75D21",
+    "uetr": "7df893d5-7c43-4deb-8ee4-f679fe8c2bae",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}
