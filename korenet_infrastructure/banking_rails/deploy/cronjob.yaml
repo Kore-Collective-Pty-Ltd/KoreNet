@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 #   1. Build + push image:
-#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.8 \
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.9 \
 #            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
@@ -37,9 +37,17 @@ metadata:
     app.kubernetes.io/component: settlement-ingestion
 data:
   BANK_LEDGER_WINDOW_HOURS: "24"
-  # JSON map of connector BIC -> account to pull. Example (fill with real accounts):
-  #   {"FIRNZAJJXXX":"<fnb-account>","ABSAZAJJXXX":"<absa-account>"}
+  # Legacy flat map of connector BIC -> account (still honoured).
   BANK_LEDGER_ACCOUNTS: "{}"
+  # Account registry overrides: JSON {label: {account, bic?, credential_secret?, ...}}.
+  # Fills real account numbers / BICs onto the built-in registry (account_registry.py).
+  # Built-in labels awaiting values: maiden-fnb-bw, kore-collective-capitec-business,
+  # capiteous-capitec, kore-chain-ptyltd, dixon-attorneys, ambient-morrison-connect.
+  # Example (fill with real accounts; API creds live in Key Vault, not here):
+  #   {"maiden-fnb-bw":{"account":"<fnb-bw-account>"},
+  #    "kore-collective-capitec-business":{"account":"<capitec-biz-account>"},
+  #    "kore-chain-ptyltd":{"bic":"FIRNZAJJ","account":"<account>"}}
+  BANK_LEDGER_REGISTRY: "{}"
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -81,7 +89,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.8
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.9
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
