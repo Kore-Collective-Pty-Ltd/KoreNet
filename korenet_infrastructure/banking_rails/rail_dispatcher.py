@@ -484,6 +484,64 @@ class RailDispatcher:
         )
         return results, skipped, errors
 
+    def ensure_statement_connectors(self) -> list:
+        """Register statement-capable connectors **without connecting**.
+
+        ``initialize`` connects every connector via OAuth, and one bank's auth
+        failure aborts the whole cascade — leaving no connectors for read-only
+        statement pulling. Registration is independent of connection: each
+        connector authenticates on demand inside ``fetch_statement``. This
+        registers the connectors that implement ``fetch_statement`` so the
+        ledger puller can reach them regardless of the OAuth cascade.
+        """
+        registered: list = []
+        specs = []
+        try:
+            from .fnb_connector import FNB_BIC, FNBConnector
+            specs.append((FNB_BIC, FNBConnector))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("FNB connector unavailable for statement pull: %s", exc)
+        try:
+            from .capitec_connector import CAPITEC_BIC, CapitecConnector
+            specs.append((CAPITEC_BIC, CapitecConnector))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Capitec connector unavailable for statement pull: %s", exc)
+        for bic, cls in specs:
+            if self._resolve_connector(bic) is not None:
+                registered.append(bic)
+                continue
+            try:
+                self._connectors[bic] = cls()
+                registered.append(bic)
+            except Exception as exc:  # noqa: BLE001 - one connector must not block others
+                logger.warning("failed to register %s statement connector: %s", bic, exc)
+        return registered
+
+    def _resolve_connector(self, bic: str):
+        """Look up a connector by BIC, tolerating 8- vs 11-char BIC forms.
+
+        Registry/CRM BICs are often the 8-char institution form (``FIRNZAJJ``)
+        while connectors are registered under the 11-char form with a branch
+        suffix (``FIRNZAJJXXX``). Match on the 8-char institution root so both
+        forms resolve to the same connector.
+        """
+        if not bic:
+            return None
+        connector = self._connectors.get(bic)
+        if connector is not None:
+            return connector
+        root = bic[:8].upper()
+        # Exact 8-char and common 11-char (root + XXX) forms first.
+        for candidate in (root, f"{root}XXX"):
+            connector = self._connectors.get(candidate)
+            if connector is not None:
+                return connector
+        # Fall back to any registered connector sharing the 8-char root.
+        for key, conn in self._connectors.items():
+            if key[:8].upper() == root:
+                return conn
+        return None
+
     def pull_and_ingest_accounts(
         self,
         entries,
@@ -517,7 +575,7 @@ class RailDispatcher:
         errors: dict[str, str] = {}
 
         def _pull(bic: str, account: str, label: str):
-            connector = self._connectors.get(bic)
+            connector = self._resolve_connector(bic)
             if connector is None:
                 # No connector wired for this BIC -> retrieval unavailable. Treat
                 # as an explicit skip (same class as not-implemented), not an
@@ -560,7 +618,7 @@ class RailDispatcher:
         ingestor = BankLedgerIngestor()
         results = []
         for bic, label, stmt in pulled:
-            connector = self._connectors.get(bic)
+            connector = self._resolve_connector(bic)
             bank_name = getattr(connector, "bank_name", bic) if connector else bic
             resolved_bic = getattr(connector, "bic", bic) if connector else bic
             try:
