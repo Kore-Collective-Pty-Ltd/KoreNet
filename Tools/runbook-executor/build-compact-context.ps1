@@ -9,9 +9,10 @@ $ErrorActionPreference = "Stop"
 if (Test-Path $Ctx) { Remove-Item $Ctx -Recurse -Force }
 New-Item -ItemType Directory -Path $Ctx | Out-Null
 
-# Directory trees (exclude build artifacts)
+# Directory trees (exclude build artifacts / python caches)
 robocopy "$Src\Tools\runbook-executor" "$Ctx\Tools\runbook-executor" /E /XD node_modules dist /NFL /NDL /NJH /NJS /NP | Out-Null
-robocopy "$Src\korenet_infrastructure\sovereign" "$Ctx\korenet_infrastructure\sovereign" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy "$Src\Scripts" "$Ctx\Scripts" /E /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy "$Src\korenet_infrastructure" "$Ctx\korenet_infrastructure" /E /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
 robocopy "$Src\config\vaults" "$Ctx\config\vaults" /E /NFL /NDL /NJH /NJS /NP | Out-Null
 
 # Individual files referenced by COPY
@@ -39,6 +40,7 @@ $files = @(
   "config\runbooks\rb-customer-visible-full-stack-go-live-v1.yaml",
   "korenet_portal\visibility_settlements.json",
   "execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py",
+  "generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py",
   "kore_lick_key_shim.py",
   "generate_superadmin_jwt_token.py"
 )
