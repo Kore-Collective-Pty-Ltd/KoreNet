@@ -7,7 +7,7 @@ autoscaling:
 ingress:
   enabled: true
   className: nginx
-  annotations:
+  annotations: null
   hosts:
   - host: koretreasury.korenet.cloud
     paths:
