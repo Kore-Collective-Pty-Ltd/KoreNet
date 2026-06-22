@@ -7,7 +7,7 @@ env:
 ingress:
   enabled: true
   className: nginx
-  annotations:
+  annotations: null
   hosts:
   - host: compliance.korenet.cloud
     paths:
