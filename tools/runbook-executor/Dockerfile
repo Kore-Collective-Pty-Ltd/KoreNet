@@ -18,10 +18,15 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     ca-certificates \
     python3 \
+    python3-pip \
     python3-requests \
     python-is-python3 \
     wget \
   && rm -rf /var/lib/apt/lists/*
+
+# Python deps required by sovereign orchestration runbook scripts (reportlab, qrcode, azure sdks, etc.)
+COPY Scripts/requirements-orchestration.txt /tmp/requirements-orchestration.txt
+RUN pip3 install --no-cache-dir --break-system-packages --progress-bar off --quiet -r /tmp/requirements-orchestration.txt
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
