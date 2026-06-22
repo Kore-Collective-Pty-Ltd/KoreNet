@@ -59,8 +59,25 @@ COPY config/vaults/ ./config/vaults/
 COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
 COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+COPY generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py ./generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
 COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
+
+# Bundle the full Scripts/ and korenet_infrastructure/ trees so every registered
+# runbook script (godmode orchestrator, ULL dispatch, force-liquidity-lift,
+# sovereign-liquidity deploy, etc.) and its deep dependency tree is present.
+COPY Scripts/ ./Scripts/
+COPY korenet_infrastructure/ ./korenet_infrastructure/
+
+# mTLS bootstrap: auto-imported at python startup when /app/_pysite is on
+# PYTHONPATH; presents the SuperAdmin Universal client cert for zero-trust mTLS.
+COPY Tools/runbook-executor/sitecustomize.py /app/_pysite/sitecustomize.py
+
+# Runbook scripts seal evidence under /app/deployments/sovereign_evidence (and
+# other /app subpaths). Those dirs are root-owned from the COPYs above, so the
+# non-root `node` user cannot create the per-execution evidence subdirs. Make
+# /app writable by node so every gated runbook can persist its evidence.
+RUN chown -R node:node /app
 
 USER node
 
