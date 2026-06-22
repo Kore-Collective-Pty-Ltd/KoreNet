@@ -2719,6 +2719,63 @@ def write_payment_folder(
         evidence_pack_dir=evidence_pack_dir,
     )
 
+    # ── Employment contract (BCEA, dual LICK attestation) as PDF ───────────────
+    employment_contract_file: Optional[str] = None
+    if _env_bool(env, "PAYROLL_EMPLOYMENT_CONTRACTS", True):
+        try:
+            from korenet_infrastructure.sovereign.employment_contract_generator import (
+                build_contract_evidence,
+                contract_pdf_filename,
+                generate_contract_pdf,
+            )
+
+            full_name = str(emp.get("destinationAccountHolder") or bid)
+            prof = profile or {}
+            contract_employee = {
+                "employee_id": bid,
+                "full_name": full_name,
+                "position": str(prof.get("position") or emp.get("position") or "Employee"),
+                "department": str(prof.get("department") or emp.get("department") or "KoreNet Operations"),
+                "email": prof.get("email") or emp.get("email"),
+                "physical_address": prof.get("physical_address")
+                or prof.get("physicalAddress")
+                or "As per employee records",
+                "start_date": prof.get("start_date")
+                or prof.get("startDate")
+                or prof.get("hire_date")
+                or "01/01/2024",
+                "status": str(pay.get("status") or prof.get("status") or "ACTIVE"),
+                "currency": emp.get("currency"),
+                "amount": emp.get("amount"),
+            }
+            contract_date = _utc_now()
+            contract_lick_key = _resolve_payroll_lick_key(env)
+            if isinstance(contract_lick_key, str):
+                contract_lick_key = contract_lick_key.encode("utf-8")
+            contract_correlation = (env.get("CORRELATION_ID") or result.runbook_id).strip()
+            contract_evidence, _contract_sigs = build_contract_evidence(
+                contract_employee,
+                correlation_id=contract_correlation,
+                runbook_id=result.runbook_id,
+                contract_date=contract_date,
+                lick_key=contract_lick_key,
+            )
+            contract_fname = contract_pdf_filename(full_name, bid)
+            contract_path = folder / contract_fname
+            generate_contract_pdf(contract_path, contract_evidence)
+            if contract_path.is_file():
+                employment_contract_file = contract_fname
+                evidence_docs["employmentContract"] = contract_fname
+                (folder / "employment_contract_evidence.json").write_text(
+                    json.dumps(contract_evidence, indent=2), encoding="utf-8"
+                )
+        except Exception as exc:
+            if _payroll_strict_no_fallbacks(env):
+                raise RuntimeError(
+                    f"employment_contract_pdf_missing_for_{bid}: {exc}"
+                ) from exc
+            logger.warning("Employment contract PDF failed for %s: %s", bid, exc)
+
     full_pay_pack_file = f"Full_Pay_Pack_{PAYPACK_VERSION}.pdf"
     full_pay_pack_path = folder / full_pay_pack_file
     generate_full_pay_pack_pdf(
@@ -2761,6 +2818,8 @@ def write_payment_folder(
         "employeeEvidence": evidence_docs,
 
         "payslip": payslip_file if payslip_path.is_file() else None,
+
+        "employmentContract": employment_contract_file,
 
         "fullPayPackPdf": full_pay_pack_file if full_pay_pack_path.is_file() else None,
 
