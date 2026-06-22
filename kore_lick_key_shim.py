@@ -58,12 +58,20 @@ _credential_lock = threading.Lock()
 
 
 def _on_azure_host() -> bool:
-    """True when running on Azure (AKS/VM) where IMDS managed identity is valid."""
+    """True when running on Azure (AKS/VM) where IMDS managed identity or
+    Workload Identity is valid. Workload Identity pods do NOT set the IMDS
+    markers (MSI_ENDPOINT etc.) — they inject AZURE_FEDERATED_TOKEN_FILE plus
+    AZURE_CLIENT_ID/AZURE_TENANT_ID — so detect that case too, otherwise the
+    credential is built with workload identity excluded and Key Vault auth
+    fail-closes on every WI pod.
+    """
     return bool(
         os.environ.get("MSI_ENDPOINT")
         or os.environ.get("IDENTITY_ENDPOINT")
         or os.environ.get("AZURE_POD_IDENTITY_AUTHORITY_HOST")
         or os.environ.get("AKS_CLUSTER_NAME")
+        or os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        or (os.environ.get("AZURE_CLIENT_ID") and os.environ.get("AZURE_TENANT_ID"))
     )
 
 

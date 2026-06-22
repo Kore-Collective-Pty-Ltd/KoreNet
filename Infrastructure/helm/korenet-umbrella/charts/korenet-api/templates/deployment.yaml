@@ -150,6 +150,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
             - name: ConnectionStrings__GenesisDb
               valueFrom:
                 secretKeyRef:
