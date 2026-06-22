@@ -95,6 +95,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: KORE_LICK_HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
           - name: AzureServiceBus__ConnectionString
             valueFrom:
               secretKeyRef:
