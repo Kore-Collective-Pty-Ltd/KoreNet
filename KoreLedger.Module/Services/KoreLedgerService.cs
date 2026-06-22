@@ -45,8 +45,22 @@ public class KoreLedgerService : IKoreLedgerService
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Processing ledger request {Operation}", request.Operation);
+
+        // Forward the operation to the real Fabric.Data ledger backend. Fail-closed on backend error
+        // (EnsureSuccessStatusCode) - never fabricate success.
+        var client = GetFabricClient();
+        var payload = new { operation = request.Operation, parameters = request.Parameters };
+        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/process", payload, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
         await _auditTrail.LogAsync("KoreLedger.Process", new { request.Operation, timestamp = DateTime.UtcNow });
-        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object> { ["timestamp"] = DateTime.UtcNow });
+        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object>
+        {
+            ["operation"] = request.Operation,
+            ["response"] = body,
+            ["timestamp"] = DateTime.UtcNow
+        });
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
