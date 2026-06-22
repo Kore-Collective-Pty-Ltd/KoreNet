@@ -4136,6 +4136,20 @@ async function renderRegistries(){
      <table class="grid"><thead><tr><th>Code</th><th>Label</th><th>Mailbox</th><th>Team</th></tr></thead><tbody>${deskRows}</tbody></table>
    </div>
    <div class="card" style="padding:12px;margin-bottom:14px">
+     <div style="font-weight:600;margin-bottom:4px">Identifier registries <span style="font-size:11px;color:var(--muted)">· read-only lookup</span></div>
+     <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Look up KoreIDs, SKRs and securities (ISIN/CUSIP) against the platform's authoritative services. This view is read-only — it never issues, mints or alters identifiers.</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,#2a2a2a);padding-bottom:8px;margin-bottom:10px">
+       <button class="topbar-btn" id="reg-tab-isin" onclick="regTab('isin')"><i class="fa-solid fa-building-columns"></i> Securities / ISIN</button>
+       <button class="topbar-btn" id="reg-tab-koreid" onclick="regTab('koreid')"><i class="fa-solid fa-fingerprint"></i> KoreID</button>
+       <button class="topbar-btn" id="reg-tab-skr" onclick="regTab('skr')"><i class="fa-solid fa-vault"></i> SKR</button>
+     </div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+       <input id="reg-q" placeholder="Search by identifier / reference…" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')regRun()"/>
+       <button class="topbar-btn" onclick="regRun()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+     </div>
+     <div id="reg-results" style="font-size:12px;color:var(--muted)">Select a registry and search.</div>
+   </div>
+   <div class="card" style="padding:12px;margin-bottom:14px">
      <div style="font-weight:600;margin-bottom:8px">Configuration knobs (read-only)</div>
      <table class="grid"><tbody>
        <tr><td style="width:200px">EventBus topic</td><td>${escAttr(k.eventbus_topic||'')}</td></tr>
@@ -4144,7 +4158,7 @@ async function renderRegistries(){
        <tr><td>Mail sender</td><td>${escAttr(k.mail_sender||'')}</td></tr>
        <tr><td>Graph identity</td><td>${k.graph_configured?'configured':'not configured'}</td></tr>
      </tbody></table>
-     <div style="font-size:11px;color:var(--muted);margin-top:6px">Override via env: CRM_OPS_DESK_EMAIL, CRM_TREASURY_OPS_DESK_EMAIL, CRM_SUPPORT_DESK_EMAIL, CRM_DEV_DESK_EMAIL, CRM_GBCC_DESK_EMAIL, CRM_CASE_EVENTBUS_TOPIC, CRM_CASE_EMAIL_NOTIFY, CRM_CASE_TEAMS_WEBHOOK, MAIL_SENDER_UPN.</div>
+     <div style="font-size:11px;color:var(--muted);margin-top:6px">Override via env: CRM_OPS_DESK_EMAIL, CRM_TREASURY_OPS_DESK_EMAIL, CRM_SUPPORT_DESK_EMAIL, CRM_DEV_DESK_EMAIL, CRM_GBCC_DESK_EMAIL, CRM_CASE_EVENTBUS_TOPIC, CRM_CASE_EMAIL_NOTIFY, CRM_CASE_TEAMS_WEBHOOK, MAIL_SENDER_UPN, KOREID_PORTAL_URL, SKR_ISSUANCE_URL.</div>
    </div>
    <div class="card" style="padding:12px">
      <div style="font-weight:600;margin-bottom:8px">Advanced features · Remediation · Urgent intervention</div>
@@ -4157,6 +4171,7 @@ async function renderRegistries(){
      </div>
      <textarea id="ui-desc" placeholder="Details, identifiers, evidence references…" style="width:100%;margin-top:8px;height:60px"></textarea>
    </div>`;
+  regTab('isin');
 }
 async function urgentIntervention(){
   const subject=(document.getElementById('ui-subject').value||'').trim();
@@ -4166,6 +4181,71 @@ async function urgentIntervention(){
     description:document.getElementById('ui-desc').value||undefined, source:'REGISTRY_ADVANCED'};
   try{ const r=await api('/incidents',{method:'POST',body:JSON.stringify(body)});
     toast('Intervention raised '+(r.reference||''),'success'); }catch(e){}
+}
+
+// ── Identifier registries (read-only lookups) ──
+let _regKind='isin';
+function regTab(kind){
+  _regKind=kind;
+  ['isin','koreid','skr'].forEach(t=>{
+    const b=document.getElementById('reg-tab-'+t);
+    if(b) b.style.opacity = (t===kind)?'1':'0.55';
+  });
+  const q=document.getElementById('reg-q');
+  if(q) q.placeholder = kind==='isin' ? 'Search by ISIN / CUSIP / name / instrument id…'
+    : kind==='koreid' ? 'KoreID (KID-TXN-…), UETR or TRN…'
+    : 'SKR reference…';
+  const r=document.getElementById('reg-results');
+  if(r) r.innerHTML='Enter a search term and press Search.';
+}
+function regCell(v){ return '<td>'+escAttr(v==null?'':String(v))+'</td>'; }
+function regTable(cols, rows){
+  if(!rows.length) return '<div style="color:var(--muted)">No records.</div>';
+  const head='<tr>'+cols.map(c=>'<th>'+escAttr(c.label)+'</th>').join('')+'</tr>';
+  const body=rows.map(row=>'<tr>'+cols.map(c=>regCell(row[c.key])).join('')+'</tr>').join('');
+  return '<table class="grid"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+}
+function regNotice(msg){ return '<div style="color:var(--muted);padding:6px 0">'+escAttr(msg)+'</div>'; }
+async function regRun(){
+  const q=(document.getElementById('reg-q').value||'').trim();
+  const out=document.getElementById('reg-results');
+  if(!out) return;
+  out.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Searching…';
+  if(_regKind==='isin'){
+    const d=await deskFetch('/instruments?include_archived=false&page_size=50'+(q?('&q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('Securities registry unreachable — no records shown.'); return; }
+    const rows=(d.instruments||d.data||[]).map(r=>({
+      instrument_id:r.instrument_id, name:r.name, type:r.instrument_type,
+      isin:r.isin||r.euroclear_isin||r.clearstream_isin||'', cusip:r.cusip||'',
+      currency:r.currency, maturity:formatDateInput(r.maturity_date)||'', status:r.status }));
+    out.innerHTML=regTable([
+      {key:'instrument_id',label:'Instrument ID'},{key:'name',label:'Name'},{key:'type',label:'Type'},
+      {key:'isin',label:'ISIN'},{key:'cusip',label:'CUSIP'},{key:'currency',label:'Ccy'},
+      {key:'maturity',label:'Maturity'},{key:'status',label:'Status'}], rows)
+      + '<div style="font-size:11px;color:var(--muted);margin-top:6px">Read-only. Showing '+rows.length+' record(s). Issuance & visibility changes run only through governed instrument workflows.</div>';
+  } else if(_regKind==='koreid'){
+    const d=await deskFetch('/registries/koreid'+(q?('?q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('KoreID service unreachable — no records shown.'); return; }
+    const rows=(d.results||[]).map(r=>({
+      koreId:r.koreId||r.kore_id||r.id||'', uetr:r.uetr||'', trn:r.trn||r.transactionRef||'',
+      amount:r.amount!=null?(String(r.amount)+' '+(r.currency||'')):'', status:r.status||'',
+      rail:r.rail||r.corridor||'' }));
+    out.innerHTML = rows.length
+      ? regTable([{key:'koreId',label:'KoreID'},{key:'uetr',label:'UETR'},{key:'trn',label:'TRN'},
+          {key:'amount',label:'Amount'},{key:'status',label:'Status'},{key:'rail',label:'Rail'}], rows)
+      : regNotice(d.note||'No KoreID record found.');
+  } else {
+    const d=await deskFetch('/registries/skr'+(q?('?q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('SKR service unreachable — no records shown.'); return; }
+    const rows=(d.results||[]).map(r=>({
+      reference:r.reference||r.skr_reference||r.id||'', holder:r.holder||r.holder_name||'',
+      status:r.status||'', issued:formatDateInput(r.issued_at||r.issue_date)||'',
+      expires:formatDateInput(r.expires_at||r.expiry_date)||'' }));
+    out.innerHTML = rows.length
+      ? regTable([{key:'reference',label:'SKR Reference'},{key:'holder',label:'Holder'},
+          {key:'status',label:'Status'},{key:'issued',label:'Issued'},{key:'expires',label:'Expires'}], rows)
+      : regNotice(d.note||'No SKR records returned.');
+  }
 }
 
 function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }function parseDateValue(d) {

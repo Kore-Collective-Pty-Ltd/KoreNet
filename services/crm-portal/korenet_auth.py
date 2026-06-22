@@ -950,9 +950,25 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
 
 def _base_url(req) -> str:
-    """Return scheme://host without trailing slash."""
-    scheme = req.headers.get("X-Forwarded-Proto", req.scheme)
-    host = req.headers.get("X-Forwarded-Host", req.host)
+    """Return scheme://host without trailing slash.
+
+    The host is normalized to defend against the AADSTS50011 redirect-URI
+    mismatch: a trailing-dot FQDN (e.g. ``crm.korenet.cloud.``) or a
+    comma-separated ``X-Forwarded-Host`` chain would otherwise flow verbatim
+    into the OAuth redirect_uri and fail Entra's exact-match against the app
+    registration.
+    """
+    scheme = req.headers.get("X-Forwarded-Proto", req.scheme) or req.scheme or "https"
+    scheme = scheme.split(",")[0].strip().lower()
+    host = req.headers.get("X-Forwarded-Host", req.host) or req.host or ""
+    # X-Forwarded-Host may carry the full proxy chain — keep only the first hop.
+    host = host.split(",")[0].strip()
+    # Strip the FQDN trailing dot which breaks the Entra redirect-URI match.
+    host = host.rstrip(".").strip()
+    # Optional canonical-host pin (defence-in-depth against unexpected Host headers).
+    canonical = (os.environ.get("CRM_OAUTH_CANONICAL_HOST", "") or "").strip().rstrip(".")
+    if canonical:
+        host = canonical
     return f"{scheme}://{host}"
 
 
