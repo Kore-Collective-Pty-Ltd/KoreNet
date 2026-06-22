@@ -4020,16 +4020,32 @@ async function loadM365Pane(tab) {
 // ═══════════════════════ HELPERS ═══════════════════════
 function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
 // ═══════════════════════ SERVICE DESK — CASES & INCIDENTS ═══════════════════════
+async function deskFetch(path, timeoutMs=60000){
+  const ctrl=new AbortController(); const tid=setTimeout(()=>ctrl.abort('timeout'),timeoutMs);
+  try{
+    const res=await fetch('/api'+path,{headers:{'Content-Type':'application/json'},signal:ctrl.signal});
+    clearTimeout(tid);
+    if(!res.ok) return null;
+    return await res.json();
+  }catch(_){ clearTimeout(tid); return null; }
+}
+function deskWarming(){
+  return `<div class="card" style="padding:24px;text-align:center;max-width:480px;margin:40px auto">
+    <i class="fa-solid fa-hourglass-half" style="font-size:22px;color:var(--accent)"></i>
+    <div style="font-weight:600;margin-top:10px">Service desk is warming up</div>
+    <div style="font-size:12px;color:var(--muted);margin:6px 0 14px">The desk data store is initialising on this node. This clears after the first request.</div>
+    <button class="topbar-btn" onclick="refreshPage()"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+  </div>`;
+}
 async function renderCases() {
   const c = document.getElementById('content');
   const [summary, list, cfg] = await Promise.all([
-    api('/desks/summary').catch(()=>({desks:{}})),
-    api('/cases?limit=50').catch(()=>({cases:[]})),
-    api('/cases/config').catch(()=>({desks:[]}))
+    deskFetch('/desks/summary'), deskFetch('/cases?limit=50'), deskFetch('/cases/config')
   ]);
-  const desks = cfg.desks || [];
+  if (!summary && !list && !cfg) { c.innerHTML = deskWarming(); return; }
+  const desks = (cfg && cfg.desks) || [];
   const deskOpts = desks.map(d=>`<option value="${escAttr(d.code)}">${escAttr(d.label)}</option>`).join('');
-  const sum = summary.desks || {};
+  const sum = (summary && summary.desks) || {};
   const cards = Object.keys(sum).map(k=>{
     const s = sum[k];
     return `<div class="card" style="padding:12px;min-width:180px">
@@ -4040,7 +4056,7 @@ async function renderCases() {
         <span style="color:#f87171">Overdue <b>${s.overdue||0}</b></span><span>Total <b>${s.total||0}</b></span>
       </div></div>`;
   }).join('');
-  const rows = (list.cases||[]).map(caseRow).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px">No cases yet</td></tr>`;
+  const rows = ((list && list.cases)||[]).map(caseRow).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px">No cases yet</td></tr>`;
   c.innerHTML = `
     <h2 style="margin:0 0 12px">Service Desk — Cases &amp; Incidents</h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${cards}</div>
@@ -4108,7 +4124,8 @@ async function caseClose(id){
 // ═══════════════════════ REGISTRIES / ADVANCED ═══════════════════════
 async function renderRegistries(){
   const c=document.getElementById('content');
-  const cfg=await api('/cases/config').catch(()=>({desks:[],config:{}}));
+  const cfg=await deskFetch('/cases/config');
+  if(!cfg){ c.innerHTML = deskWarming(); return; }
   const desks=cfg.desks||[]; const k=cfg.config||{};
   const deskRows=desks.map(d=>`<tr><td>${escAttr(d.code)}</td><td>${escAttr(d.label)}</td><td>${escAttr(d.email)}</td><td>${escAttr(d.team||'')}</td></tr>`).join('');
   const deskOpts=desks.map(d=>`<option value="${escAttr(d.code)}">${escAttr(d.label)}</option>`).join('');
