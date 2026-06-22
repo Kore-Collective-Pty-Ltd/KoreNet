@@ -64,6 +64,17 @@ def run_pull_cycle() -> dict:
                 "dispatcher initialize failed: %s", exc
             )
 
+    # Registration is independent of connection: ensure statement-capable
+    # connectors are present even if the OAuth cascade in initialize() aborted.
+    statement_connectors = []
+    if hasattr(dispatcher, "ensure_statement_connectors"):
+        try:
+            statement_connectors = dispatcher.ensure_statement_connectors()
+        except Exception as exc:  # noqa: BLE001
+            logging.getLogger("korenet.banking_rails").error(
+                "ensure_statement_connectors failed: %s", exc
+            )
+
     # Account registry — multiple labelled accounts per bank. Built-ins plus any
     # BANK_LEDGER_REGISTRY config overrides (real account numbers / BICs).
     registry = load_registry()
@@ -83,6 +94,7 @@ def run_pull_cycle() -> dict:
         "registryAccounts": len(registry),
         "registryPullable": len(entries),
         "registryUnfilled": [s["label"] for s in registry_skipped],
+        "statementConnectors": list(statement_connectors),
         "legacyBanksConfigured": len(accounts),
         "ingested": sum(1 for r in results if r.ok),
         "ingestFailed": sum(1 for r in results if not r.ok),
