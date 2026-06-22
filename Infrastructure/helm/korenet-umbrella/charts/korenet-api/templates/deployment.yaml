@@ -203,36 +203,43 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
+                  optional: true
             - name: ConnectionStrings__Redis
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
+                  optional: true
             - name: Redis__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
+                  optional: true
             - name: KRAKEN_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KRAKEN_API_KEY
+                  optional: true
             - name: KRAKEN_API_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
+                  optional: true
             - name: Kraken__ApiKey
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KRAKEN_API_KEY
+                  optional: true
             - name: Kraken__ApiSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
+                  optional: true
             {{- if .Values.fnbBankCredentials.enabled }}
             {{- $fnbCredSecret := .Values.fnbBankCredentials.secretName }}
             {{- $fnbClientIdKey := "FnbApi__ClientId" }}
