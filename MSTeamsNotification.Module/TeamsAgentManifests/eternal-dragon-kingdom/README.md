@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `15d501a1-c147-40b5-b071-a9b8fb22d198`
 **Folder**: `eternal-treasury-kingdom`
-**Generated**: 20260621_210846
+**Generated**: 20260622_051052
 
 ## Endpoints
 
