@@ -237,16 +237,19 @@ env:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: SENTINEL_API_KEY
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-SHARED-KEY
+        optional: true
   - name: SentinelServices__Bearer
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: Fleet__ExpectedAgentCount
     value: '43'
   - name: Fleet__HeartbeatStaleSeconds
@@ -701,7 +704,7 @@ secretRefs:
 # FNB Open Banking OAuth — synced from Azure Key Vault (koreconfigsa / sovereign stack)
 fnbBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-fnb-credentials
@@ -714,7 +717,7 @@ fnbBankCredentials:
   fallbackClientSecretKey: bank-fnb-client-secret
 standardBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-standardbank-credentials
@@ -729,7 +732,7 @@ standardBankCredentials:
   fallbackApiKeyKey: bank-standardbank-api-key
 citibankBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-citibank-credentials
@@ -750,7 +753,7 @@ citibankBankCredentials:
   fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
 payshapBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-payshap-credentials
