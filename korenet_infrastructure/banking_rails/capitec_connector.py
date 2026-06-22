@@ -73,6 +73,53 @@ class CapitecConnector(SARailConnector):
             credentials = {**credentials, "api_base_url": CAPITEC_API_BASE}
         return super().connect(credentials)
 
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised bank statement from the Capitec Business API.
+
+        FAIL CLOSED: requires ``CAPITEC_CLIENT_ID`` / ``CAPITEC_CLIENT_SECRET``
+        (sourced from Key Vault). Without them the account is skipped explicitly
+        (raises ``NotImplementedError``). A non-OK HTTP response raises so the
+        puller records it as a pull error.
+        """
+        import os
+        from urllib.parse import urlencode
+
+        from .bank_ledger_ingestion import statement_from_api
+
+        client_id = os.environ.get("CAPITEC_CLIENT_ID", "")
+        client_secret = os.environ.get("CAPITEC_CLIENT_SECRET", "")
+        if not client_id or not client_secret:
+            raise NotImplementedError(
+                "Capitec statement retrieval requires CAPITEC_CLIENT_ID/CAPITEC_CLIENT_SECRET"
+            )
+        if not self._connected:
+            self.connect(
+                {
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "api_base_url": CAPITEC_API_BASE,
+                    "token_url": os.environ.get(
+                        "CAPITEC_TOKEN_URL",
+                        "https://api.capitecbank.co.za/oauth/token",
+                    ),
+                }
+            )
+        self._ensure_token_valid()
+        params = {}
+        if since:
+            params["fromDate"] = since
+        if until:
+            params["toDate"] = until
+        query = f"?{urlencode(params)}" if params else ""
+        url = f"{self._api_base_url}/accounts/{account}/statement{query}"
+        result = self._http_get(url, token=self._oauth_token or "")
+        if not result.get("ok"):
+            raise ConnectionError(
+                f"Capitec statement fetch failed for {account}: "
+                f"HTTP {result.get('status_code')} — {result.get('body')}"
+            )
+        return statement_from_api(account, result.get("body"), default_currency="ZAR")
+
     def validate_beneficiary(
         self, account: str, branch: str, account_type: str
     ) -> Dict[str, Any]:
