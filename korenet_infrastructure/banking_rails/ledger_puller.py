@@ -31,6 +31,47 @@ def _configure_logging() -> None:
     root.addHandler(handler)
 
 
+def _hydrate_secret_files(directory: str | None = None) -> list[str]:
+    """Load bank API credentials from a CSI-mounted secrets directory into env.
+
+    The Secret Store CSI driver mounts each Key Vault secret as a file named by
+    its ``objectAlias`` (set to the exact env var name, e.g. ``FNB_CLIENT_ID``).
+    CSI-synced k8s Secrets are ephemeral for CronJob pods, so we read the mounted
+    files directly. Existing env vars take precedence (never overwritten).
+
+    Returns the list of env var names hydrated (for the run summary). Never
+    raises — a missing mount dir simply yields nothing (fail-closed: connectors
+    then skip for missing creds).
+    """
+    directory = directory or os.environ.get("BANK_SECRETS_DIR", "/mnt/bank-secrets")
+    # Placeholder values used to pre-create Key Vault secrets so the CSI mount
+    # succeeds before real credentials are supplied. Treated as "unset" so the
+    # connectors fail-closed (skip) until a real value replaces the placeholder.
+    sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+    hydrated: list[str] = []
+    try:
+        if not os.path.isdir(directory):
+            return hydrated
+        for name in os.listdir(directory):
+            path = os.path.join(directory, name)
+            if not os.path.isfile(path):
+                continue
+            env_name = name.strip()  # CSI file name == objectAlias == env var name
+            if not env_name or (env_name in os.environ and os.environ[env_name]):
+                continue
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    value = fh.read().strip()
+            except OSError:
+                continue
+            if value and value not in sentinels:
+                os.environ[env_name] = value
+                hydrated.append(env_name)
+    except OSError:
+        return hydrated
+    return hydrated
+
+
 def _load_accounts() -> dict[str, str]:
     raw = os.environ.get("BANK_LEDGER_ACCOUNTS", "").strip()
     if not raw:
@@ -45,6 +86,7 @@ def _load_accounts() -> dict[str, str]:
 
 
 def run_pull_cycle() -> dict:
+    hydrated_secrets = _hydrate_secret_files()
     accounts = _load_accounts()
     window_hours = int(os.environ.get("BANK_LEDGER_WINDOW_HOURS", "24") or "24")
     until = datetime.now(timezone.utc)
@@ -95,6 +137,7 @@ def run_pull_cycle() -> dict:
         "registryPullable": len(entries),
         "registryUnfilled": [s["label"] for s in registry_skipped],
         "statementConnectors": list(statement_connectors),
+        "credentialsHydrated": list(hydrated_secrets),
         "legacyBanksConfigured": len(accounts),
         "ingested": sum(1 for r in results if r.ok),
         "ingestFailed": sum(1 for r in results if not r.ok),
