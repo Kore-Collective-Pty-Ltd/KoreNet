@@ -2989,6 +2989,24 @@ def api_desks_summary():
     return jsonify({"desks": summary})
 
 
+@app.route("/api/cases/config", methods=["GET"])
+def api_cases_config():
+    """Read-only view of desk registry + case-management config knobs (no secrets)."""
+    return jsonify({
+        "desks": [{"code": k, **v} for k, v in CASE_DESKS.items()],
+        "config": {
+            "eventbus_topic": os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events"),
+            "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
+            in ("1", "true", "yes", "on"),
+            "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
+            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
+            "statuses": list(_CASE_STATUSES),
+            "priorities": list(_CASE_PRIORITIES),
+        },
+    })
+
+
 @app.route("/api/cases", methods=["GET"])
 def api_cases_list():
     return _cases_list()
