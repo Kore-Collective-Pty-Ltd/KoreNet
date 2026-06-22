@@ -49,3 +49,17 @@ spec:
           - secretRef: { name: korenet-servicebus-secret, optional: true }
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
