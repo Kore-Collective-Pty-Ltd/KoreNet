@@ -41,6 +41,10 @@ spec:
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: postgres-connection-string } }
           - name: AzureServiceBus__ConnectionString
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: azure-servicebus-connection-string } }
+          - name: ConnectionStrings__FabricDb
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
         envFrom:
           - configMapRef: { name: korenet-topology-hydration }
           - configMapRef: { name: korenet-uv-hydration }
