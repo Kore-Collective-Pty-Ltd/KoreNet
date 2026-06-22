@@ -39,7 +39,9 @@ agent-transcripts
 !Scripts/
 !Scripts/**
 !execute_global_vault_sync_and_pairing_release.py
+!execute_fnb_treasury_observability_onboarding.py
 !execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+!generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
 !kore_lick_key_shim.py
 !generate_superadmin_jwt_token.py
 !tests/
