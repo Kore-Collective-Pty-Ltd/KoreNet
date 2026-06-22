@@ -682,6 +682,13 @@ builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestr
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
 builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>();
+// Native core-banking institutional catalog: serves connector gateway requests
+// (account discovery / ledger state / transactions / health) from KoreNet's own
+// CoreLedger + Vault data when an external upstream core (FLEXCUBE/HOGAN/FINACLE/
+// TEMENOS/SAP/MAMBU/FIS/FISERV) is not wired. Without this registration the
+// ConnectorObApiGatewayService institutional fallback returns 502 BadGateway and
+// every core-banking connector health check fails the KORS go-live gate.
+builder.Services.AddScoped<CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog, KoreNet.API.Services.ConnectorInstitutionalCatalog>();
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
