@@ -3007,6 +3007,18 @@ def api_cases_config():
     })
 
 
+@app.route("/api/registries/koreid", methods=["GET"])
+def api_registry_koreid():
+    """Read-only KoreID registry lookup (KID-TXN / UETR / TRN)."""
+    return jsonify(_registry_koreid_lookup((request.args.get("q") or "").strip()))
+
+
+@app.route("/api/registries/skr", methods=["GET"])
+def api_registry_skr():
+    """Read-only SKR registry lookup (safe-keeping receipts)."""
+    return jsonify(_registry_skr_lookup((request.args.get("q") or "").strip()))
+
+
 @app.route("/api/cases", methods=["GET"])
 def api_cases_list():
     return _cases_list()
@@ -17604,6 +17616,10 @@ _NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
 _NCD_PORTAL_PUBLIC_URL = os.environ.get(
     "NCD_PORTAL_PUBLIC_URL", "http://ncd-portal:8080"
 )
+# Read-only identifier-registry sources (KoreID + SKR). Internal cluster DNS.
+# These are looked up read-only; CRM never issues/mints identifiers here.
+_KOREID_PORTAL_URL = os.environ.get("KOREID_PORTAL_URL", "http://koreid-deals")
+_SKR_ISSUANCE_URL = os.environ.get("SKR_ISSUANCE_URL", "http://skr-issuance")
 _NCD_SERVICE_KEY = _env_first(
     "KORENET_SERVICE_SECRET",
     "KORENET_SERVICE_KEY",
@@ -17887,6 +17903,96 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     except Exception:
         pass
     return {}
+
+
+# ── Read-only identifier registries (KoreID / SKR) ─────────────────────────────
+# These proxy READ-ONLY lookups to the platform's authoritative services. They
+# NEVER mint/issue identifiers and NEVER fabricate records: if the upstream
+# service is unreachable, the caller is told so and an empty result is returned.
+from urllib.parse import quote as _urlquote  # noqa: E402
+
+
+def _registry_probe_get(base: str, paths: list, params: Optional[dict], timeout: int = 6) -> dict:
+    """Try candidate read-only GET paths on an internal service.
+
+    Returns {connected: reachable-at-all, ok: 2xx-with-json, data, status}.
+    """
+    result = {"connected": False, "ok": False, "data": None, "status": None}
+    if not base:
+        return result
+    for path in paths:
+        try:
+            resp = requests.get(
+                f"{base}{path}", headers=_crm_ncd_headers(), params=params, timeout=timeout
+            )
+            result["connected"] = True
+            result["status"] = resp.status_code
+            if resp.ok:
+                try:
+                    result["data"] = resp.json()
+                except Exception:
+                    result["data"] = None
+                result["ok"] = True
+                return result
+        except Exception as exc:
+            log.info("registry probe %s%s unreachable: %s", base, path, exc)
+            continue
+    return result
+
+
+def _registry_koreid_lookup(q: str) -> dict:
+    out = {
+        "registry": "KoreID", "source": _KOREID_PORTAL_URL, "query": q,
+        "connected": False, "results": [], "note": "",
+    }
+    if not q:
+        out["note"] = "Enter a KoreID, UETR or TRN to look up."
+        return out
+    probe = _registry_probe_get(
+        _KOREID_PORTAL_URL,
+        ["/api/lookup", f"/api/lookup/{_urlquote(q)}"],
+        {"q": q, "id": q},
+    )
+    out["connected"] = probe["connected"]
+    data = probe["data"]
+    if isinstance(data, dict):
+        rec = data.get("result") or data.get("transaction") or data
+        if isinstance(rec, dict) and rec:
+            out["results"] = [rec]
+    elif isinstance(data, list):
+        out["results"] = [r for r in data if isinstance(r, dict)]
+    if not out["connected"]:
+        out["note"] = "KoreID service not reachable from CRM — no records shown (nothing fabricated)."
+    elif not out["results"]:
+        out["note"] = "No KoreID record found for that identifier."
+    return out
+
+
+def _registry_skr_lookup(q: str) -> dict:
+    out = {
+        "registry": "SKR", "source": _SKR_ISSUANCE_URL, "query": q,
+        "connected": False, "results": [], "note": "",
+    }
+    paths = ["/api/skr", "/api/receipts"]
+    if q:
+        paths.append(f"/api/skr/{_urlquote(q)}")
+    probe = _registry_probe_get(_SKR_ISSUANCE_URL, paths, ({"q": q} if q else None))
+    out["connected"] = probe["connected"]
+    data = probe["data"]
+    items: list = []
+    if isinstance(data, dict):
+        items = (
+            data.get("results") or data.get("receipts") or data.get("items")
+            or ([data] if data else [])
+        )
+    elif isinstance(data, list):
+        items = data
+    out["results"] = [r for r in items if isinstance(r, dict)]
+    if not out["connected"]:
+        out["note"] = "SKR issuance service not reachable from CRM — no records shown (nothing fabricated)."
+    elif not out["results"]:
+        out["note"] = "No SKR records returned." + ("" if q else " Provide a reference to narrow the search.")
+    return out
 
 
 def _crm_ncd_registry_fallback_path() -> str:
