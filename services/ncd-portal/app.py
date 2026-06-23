@@ -2233,8 +2233,43 @@ os.makedirs(_PACKS_DIR, exist_ok=True)
 os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
+def _pg_registry_enabled() -> bool:
+    """True when the shared Postgres dashboard DB is the registry source of truth.
+
+    Enabled whenever ``KORENET_PG_CONNECTION_STRING`` is configured, unless
+    explicitly disabled with ``KORENET_NCD_PG_REGISTRY=0``. When enabled, every
+    NCD pod reads/writes the single shared Postgres DB instead of its per-pod
+    PVC ``ncd_registry.json``.
+    """
+    if os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() == "0":
+        return False
+    return bool(os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip())
+
+
 def _load_registry() -> list:
-    """Load registry from file; return empty list if absent or corrupt."""
+    """Load the instrument registry.
+
+    Postgres (shared dashboard DB) is authoritative when configured; otherwise
+    the legacy PVC file is used. On a Postgres read failure we RAISE rather than
+    return an empty list — an empty list would look like total data loss and, on
+    a subsequent ``_save_registry``, would prune every instrument.
+    """
+    if _pg_registry_enabled():
+        try:
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            return ncd_dashboard_store.load_registry()
+        except Exception as exc:
+            logging.error(
+                json.dumps(
+                    {
+                        "event": "registry_load_failed_pg",
+                        "severity": "HIGH",
+                        "error": str(exc),
+                    }
+                )
+            )
+            raise RuntimeError(f"Registry load from Postgres failed: {exc}") from exc
     try:
         if os.path.exists(_REGISTRY_FILE):
             with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
@@ -2309,8 +2344,22 @@ def _persist_instrument_identifiers(instrument: dict) -> None:
 
 def _save_registry(instruments: list) -> None:
     try:
-        with open(_REGISTRY_FILE, "w") as _f:
-            json.dump(instruments, _f, indent=2, default=str)
+        if _pg_registry_enabled():
+            # Postgres (shared dashboard DB) is authoritative. Persist there
+            # first so all pods see the write immediately, then keep a
+            # best-effort local file snapshot (never read as source of truth
+            # when PG is enabled) so a node can still inspect last-known state.
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            ncd_dashboard_store.save_registry(instruments)
+            try:
+                with open(_REGISTRY_FILE, "w") as _f:
+                    json.dump(instruments, _f, indent=2, default=str)
+            except Exception:  # snapshot only — failure here is non-fatal
+                pass
+        else:
+            with open(_REGISTRY_FILE, "w") as _f:
+                json.dump(instruments, _f, indent=2, default=str)
         for _inst in instruments:
             if isinstance(_inst, dict) and _inst.get("ncd_id"):
                 _persist_instrument_identifiers(_inst)
