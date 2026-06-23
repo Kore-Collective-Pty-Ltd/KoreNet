@@ -62,6 +62,21 @@ try:
 except ImportError:
     python_barcode = None  # type: ignore[assignment]
 
+try:
+    from PIL import Image as PILImage
+    from PIL import ImageDraw, ImageFont
+except ImportError:
+    PILImage = None  # type: ignore[assignment]
+
+try:
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.hazmat.primitives.serialization import pkcs12
+    from cryptography.x509.oid import NameOID
+except ImportError:
+    x509 = None  # type: ignore[assignment]
+
 import importlib.util as _ilu
 import os as _os
 _reg_spec = _ilu.spec_from_file_location(
@@ -87,6 +102,11 @@ SWAGGER_URL = f"https://{KORENET_DOMAIN}/api/docs"
 TENANT_PORTAL = f"https://{KORENET_DOMAIN}/tenant"
 USER_PORTAL = f"https://{KORENET_DOMAIN}/portal"
 VAULT_URL = f"https://{KORENET_DOMAIN}/vault"
+
+# Sovereign-class branding line applied to the binder and welcome pack covers.
+OMEGA_CLASS = (
+    "OMEGA-777 \u2022 GENESIS \u2022 ETERNAL \u2022 SUPREME SATOSHI SOVEREIGN CLASS"
+)
 
 
 def _utcnow() -> str:
@@ -417,8 +437,15 @@ def _add_seal(elements: list, seal_hash: str, styles: dict) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
-    """Generate branded cover letter PDF (outside ZIP)."""
+def _build_cover_letter_pdf(
+    nation: Dict[str, Any], filepath: str, *, health_offer: bool = False
+) -> str:
+    """Generate branded cover letter PDF (outside ZIP).
+
+    When ``health_offer`` is set (country grants), the letter is additionally
+    cc'd to the Minister of Health and includes the AFRA-Aid offer to replace
+    PEPFAR/USAID funding perpetually with equivalent value.
+    """
     styles = _get_styles()
     doc = SimpleDocTemplate(
         filepath,
@@ -456,6 +483,10 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     elements.append(
         Paragraph(f"<b>Cc: The Governor, {central_bank}</b>", styles["body"])
     )
+    if health_offer:
+        elements.append(
+            Paragraph(f"<b>Cc: The Minister of Health, {country}</b>", styles["body"])
+        )
     if capital:
         elements.append(Paragraph(f"{capital}, {country}", styles["body"]))
     elements.append(Spacer(1, 14))
@@ -538,13 +569,47 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
         )
     )
     models = [
-        "1. <b>Grant Model</b> \u2014 Full grant with 5% recirculation + 5% treasury + 5% intermediaries",
+        "1. <b>Grant Model</b> \u2014 Full grant, less a 15% management fee "
+        "(5% recirculation + 5% treasury + 5% intermediaries)",
         "2. <b>Investment Model</b> \u2014 IRR of 10+5 basis",
-        "3. <b>130% Grant Model</b> \u2014 130% upfront, 15% to banks/commissions, 15% to treasury",
+        "3. <b>130% Grant Model</b> \u2014 130% upfront, less a 30% management fee "
+        "(15% to banks/commissions + 15% to treasury)",
     ]
     for m in models:
         elements.append(Paragraph(m, styles["body"]))
     elements.append(Spacer(1, 8))
+
+    if health_offer:
+        elements.append(
+            Paragraph("<b>AFRA-Aid \u2014 Perpetual Health Funding Continuity</b>",
+                      styles["heading2"])
+        )
+        elements.append(Spacer(1, 4))
+        elements.append(
+            Paragraph(
+                f"For the attention of the <b>Minister of Health of {country}</b>: "
+                f"KoreNation, through AFRA and the ACB, formally offers to replace "
+                f"<b>PEPFAR</b> and <b>USAID</b> health funding \u2014 in full and in "
+                f"perpetuity \u2014 with an <b>AFRA-Aid</b> programme of equivalent or "
+                f"greater value. AFRA-Aid would assume the funding of national HIV/AIDS, "
+                f"TB, malaria, maternal-health and primary-care programmes currently "
+                f"dependent on PEPFAR/USAID, settled directly into the sovereign "
+                f"treasury vault and disbursed under {country}'s own health ministry "
+                f"with no external policy conditionality.",
+                styles["body"],
+            )
+        )
+        elements.append(Spacer(1, 4))
+        elements.append(
+            Paragraph(
+                "This continuity facility is offered as a permanent, sovereign-owned "
+                "alternative so that no life-saving health programme lapses. Terms are "
+                "set out in the enclosed Term Sheet and may be activated alongside the "
+                "Sovereign Development Grant.",
+                styles["body"],
+            )
+        )
+        elements.append(Spacer(1, 8))
 
     elements.append(
         Paragraph(
@@ -609,6 +674,7 @@ def _build_welcome_pack_pdf(
         "Sovereign Institutional Welcome Pack",
         styles,
     )
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
 
     grant_usd = nation["grant_usd"]
     currency = nation["currency"]
@@ -690,6 +756,279 @@ def _build_welcome_pack_pdf(
     return filepath
 
 
+def _build_introductory_letter_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Generate a short branded introductory letter PDF (front of the pack)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    _add_branded_header(elements, "KORENATION", "Introductory Letter", styles)
+
+    name = nation["name"]
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph(
+            f"<b>Introducing the KoreNation Sovereign Partnership \u2014 {name}</b>",
+            styles["heading2"],
+        )
+    )
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("Dear Partner,", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"It is our honour to introduce KoreNation and to present this "
+            f"partnership pack to <b>{name}</b>. KoreNation, the Sovereign Treasury "
+            f"operating through Kore Collective Pty Ltd, extends a Sovereign "
+            f"Development Grant of <b>${grant_usd:,.0f} USD "
+            f"({currency} {grant_local:,.0f})</b> together with the full "
+            f"institutional infrastructure required to receive, hold and deploy it.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            "This pack is organised into four parts: (1) this introductory letter "
+            "with the welcome and grant cover letters; (2) the Technical Documents, "
+            "supplied as a single consolidated PDF; (3) the Credentials pack, "
+            "supplied separately and including your mTLS certificate, tenant and "
+            "portal access; and (4) your jurisdiction's bank integration manuals.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"A management fee applies to the grant as described in the enclosed "
+            f"cover letter and Term Sheet. To begin, visit https://{KORENET_CLOUD} "
+            f"and complete onboarding; your vault is provisioned at "
+            f"{VAULT_URL}/{vault_id} under tenant {tenant}.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 16))
+    elements.append(Paragraph("Yours Sincerely,", styles["body"]))
+    elements.append(Spacer(1, 20))
+    elements.append(
+        Paragraph(
+            "<b>Bryan Wayne Maiden</b><br/>"
+            "CEO, Kore Collective Pty Ltd<br/>"
+            "Sovereign Principal and Governor of the Treasury, KoreNation",
+            styles["body"],
+        )
+    )
+    seal = _seal_hash(f"INTRO-{nation['iso2']}-{grant_usd}-{_utcnow()}")
+    _add_seal(elements, seal, styles)
+
+    doc.build(elements)
+    return filepath
+
+
+def _build_architecture_infographic_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Render an infographic-style architecture PNG and embed it in a PDF page."""
+    name = nation.get("name", "Sovereign Partner")
+    png_path = os.path.splitext(filepath)[0] + ".png"
+
+    navy = (0, 21, 63)
+    gold = (196, 164, 105)
+    accent = (0, 82, 136)
+    light = (245, 245, 250)
+    white = (255, 255, 255)
+
+    if PILImage is not None:
+        W, H = 1654, 1169  # A4 landscape @ ~140 dpi
+        img = PILImage.new("RGB", (W, H), white)
+        d = ImageDraw.Draw(img)
+
+        def _font(sz, bold=False):
+            try:
+                fname = "arialbd.ttf" if bold else "arial.ttf"
+                return ImageFont.truetype(fname, sz)
+            except Exception:
+                return ImageFont.load_default()
+
+        def _centered(draw, box, text, font, fill):
+            x0, y0, x1, y1 = box
+            tb = draw.textbbox((0, 0), text, font=font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            draw.text((x0 + (x1 - x0 - tw) / 2, y0 + (y1 - y0 - th) / 2 - tb[1]),
+                      text, font=font, fill=fill)
+
+        # Header band
+        d.rectangle([0, 0, W, 120], fill=navy)
+        _centered(d, (0, 18, W, 70), "KORENATION SOVEREIGN ARCHITECTURE",
+                  _font(46, True), gold)
+        _centered(d, (0, 74, W, 110), f"{name}  \u2022  {OMEGA_CLASS}",
+                  _font(22, False), white)
+
+        # Layered stack (top -> bottom) with connecting flow.
+        layers = [
+            ("Sovereign Partner / Minister & Treasury", accent),
+            ("KoreNet.vip Tenant + Portal  (mTLS / JWT / LICK)", navy),
+            ("KoreNet Rails  \u2014  T+0 Flash Settlement Fabric", accent),
+            ("Sovereign Treasury Vault  +  Escrow", navy),
+            ("ULL Universal Ledger  \u2192  CoreLedger / KoreLedger", accent),
+            ("S.A.T.O.S.H.I Settlement  \u2192  SWIFT / Euroclear / Clearstream", navy),
+            ("Domestic Bank Rails  (RTGS / ACH / Correspondent)", accent),
+        ]
+        box_w, box_h = 1180, 92
+        gap = 22
+        x0 = (W - box_w) // 2
+        y = 170
+        for i, (label, col) in enumerate(layers):
+            d.rectangle([x0, y, x0 + box_w, y + box_h], fill=col, outline=gold, width=3)
+            _centered(d, (x0, y, x0 + box_w, y + box_h), label, _font(28, True), white)
+            if i < len(layers) - 1:
+                cx = W // 2
+                d.line([cx, y + box_h, cx, y + box_h + gap], fill=gold, width=5)
+                d.polygon([(cx - 11, y + box_h + gap - 11),
+                           (cx + 11, y + box_h + gap - 11),
+                           (cx, y + box_h + gap)], fill=gold)
+            y += box_h + gap
+
+        # Identifier side panel
+        panel = [x0 + box_w + 24, 170, W - 30, y - gap]
+        if panel[0] < panel[2]:
+            d.rectangle(panel, fill=light, outline=accent, width=2)
+            ty = panel[1] + 18
+            for line in [("VAULT", vault_id), ("TENANT", tenant),
+                         ("NETWORK", "KoreNet Sovereign"),
+                         ("CLASS", "OMEGA-777"), ("STATUS", "LIVE")]:
+                d.text((panel[0] + 16, ty), line[0], font=_font(16, True), fill=accent)
+                d.text((panel[0] + 16, ty + 22), line[1][:22], font=_font(16),
+                       fill=navy)
+                ty += 58
+
+        d.rectangle([0, H - 46, W, H], fill=navy)
+        _centered(d, (0, H - 44, W, H), "AFRA \u2022 ACB \u2022 KoreNation Sovereign "
+                  "Treasury  \u2014  Generated " + _utcnow_fmt(), _font(18), gold)
+        img.save(png_path, "PNG")
+
+    # Embed the PNG into a landscape PDF page.
+    from reportlab.lib.pagesizes import landscape
+
+    page_w, page_h = landscape(A4)
+    margin = 1 * cm
+    doc = SimpleDocTemplate(
+        filepath, pagesize=landscape(A4),
+        leftMargin=margin, rightMargin=margin,
+        topMargin=margin, bottomMargin=margin,
+    )
+    elements: list = []
+    styles = _get_styles()
+    if os.path.exists(png_path):
+        avail_w = page_w - 2 * margin
+        avail_h = page_h - 2 * margin
+        ir = Image(png_path)
+        # Fit within BOTH width and height of the printable frame.
+        scale = min(avail_w / float(ir.imageWidth),
+                    avail_h / float(ir.imageHeight)) * 0.96
+        ir.drawWidth = ir.imageWidth * scale
+        ir.drawHeight = ir.imageHeight * scale
+        elements.append(ir)
+    else:
+        elements.append(Paragraph("KoreNation Sovereign Architecture", styles["heading2"]))
+        elements.append(Paragraph(
+            "Tenant/Portal \u2192 mTLS Gateway \u2192 KoreNet Rails \u2192 Vault \u2192 "
+            "ULL Ledger \u2192 S.A.T.O.S.H.I Settlement \u2192 Bank Rails.",
+            styles["body"]))
+    doc.build(elements)
+    return filepath
+
+
+def _build_mtls_pfx(
+    nation: Dict[str, Any],
+    tenant: str,
+    vault_id: str,
+    filepath: str,
+) -> Optional[str]:
+    """Generate a real mTLS client certificate bundle as a PKCS#12 (.pfx).
+
+    Returns the passphrase used to protect the bundle, or ``None`` if the
+    cryptography library is unavailable.
+    """
+    if x509 is None:
+        return None
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    iso2 = nation.get("iso2", "ZZ")
+    subject = issuer = x509.Name([
+        x509.NameAttribute(NameOID.COUNTRY_NAME, (iso2 or "ZA")[:2]),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KoreNation Sovereign Treasury"),
+        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "AFRA / ACB"),
+        x509.NameAttribute(NameOID.COMMON_NAME, f"{tenant}.{KORENET_DOMAIN}"),
+    ])
+    now = datetime.now(timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(issuer)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now)
+        .not_valid_after(now.replace(year=now.year + 5))
+        .add_extension(
+            x509.SubjectAlternativeName([
+                x509.DNSName(f"{tenant}.{KORENET_DOMAIN}"),
+                x509.DNSName(KORENET_DOMAIN),
+            ]),
+            critical=False,
+        )
+        .add_extension(
+            x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH]),
+            critical=False,
+        )
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    passphrase = _seal_hash(f"PFX-{tenant}-{vault_id}")[:24]
+    bundle = pkcs12.serialize_key_and_certificates(
+        name=f"{tenant}-mtls".encode(),
+        key=key,
+        cert=cert,
+        cas=None,
+        encryption_algorithm=serialization.BestAvailableEncryption(
+            passphrase.encode()
+        ),
+    )
+    with open(filepath, "wb") as f:
+        f.write(bundle)
+    # Write the passphrase sidecar so the holder can import the bundle.
+    try:
+        with open(filepath + ".txt", "w", encoding="utf-8") as pf:
+            pf.write(
+                "KoreNation mTLS client certificate (PKCS#12 / .pfx)\n"
+                f"Common Name : {tenant}.{KORENET_DOMAIN}\n"
+                f"Passphrase  : {passphrase}\n\n"
+                "Import this bundle into your browser/OS keystore (or client "
+                "TLS config) to authenticate to the KoreNet sovereign rails.\n"
+            )
+    except OSError:
+        pass
+    return passphrase
+
+
 def _build_sovereign_binder_pdf(
     nation: Dict[str, Any],
     vault_id: str,
@@ -734,6 +1073,8 @@ def _build_sovereign_binder_pdf(
         f"KoreNation Sovereign Grant \u2014 ${grant_usd:,.0f} USD",
         styles,
     )
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Spacer(1, 4))
 
     cover_data = [
         ["Field", "Value"],
@@ -829,9 +1170,9 @@ def _build_sovereign_binder_pdf(
     models = [
         (
             "Model 1: Grant",
-            f"We provide the full grant. 5% is returned for perpetual trade "
-            f"recirculation, 5% to our repository/treasury account in-country, "
-            f"5% available for intermediaries and local partners.",
+            f"We provide the full grant, less a 15% management fee: 5% returned for "
+            f"perpetual trade recirculation, 5% to our repository/treasury account "
+            f"in-country, 5% available for intermediaries and local partners.",
         ),
         (
             "Model 2: Investment",
@@ -839,9 +1180,9 @@ def _build_sovereign_binder_pdf(
         ),
         (
             "Model 3: 130% Grant",
-            f"We provide 130% upfront. The extra 30% is deducted: 15% to banks "
-            f"and commissions, 15% to our repository/treasury account. "
-            f"The original grant is left intact.",
+            f"We provide 130% upfront. A 30% management fee is deducted from the "
+            f"uplift: 15% to banks and commissions, 15% to our repository/treasury "
+            f"account. The original grant is left intact.",
         ),
     ]
     for title, body in models:
@@ -4966,7 +5307,7 @@ class GlobalSovereignBinderGenerator:
             country_dir,
             f"COVER_LETTER_{safe.upper()}.pdf",
         )
-        _build_cover_letter_pdf(nation, cover_path)
+        _build_cover_letter_pdf(nation, cover_path, health_offer=True)
 
         # 2. Build all documents for ZIP
         zip_staging = os.path.join(country_dir, "_staging")
@@ -5159,9 +5500,21 @@ Generated: {_utcnow()}
             f.write(readme)
 
         # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_introductory_letter_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Introductory_Letter_{safe}.pdf"),
+        )
         _build_welcome_pack_pdf(
             nation, vault_id, tenant,
             os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        _build_architecture_infographic_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Architecture_Infographic_{safe}.pdf"),
+        )
+        _build_mtls_pfx(
+            nation, tenant, vault_id,
+            os.path.join(zip_staging, f"mtls_client_{safe}.pfx"),
         )
         import shutil as _shz
         if os.path.exists(cover_path):
@@ -5383,9 +5736,21 @@ Generated: {_utcnow()}
             f.write(readme)
 
         # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_introductory_letter_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Introductory_Letter_{safe}.pdf"),
+        )
         _build_welcome_pack_pdf(
             nation, vault_id, tenant,
             os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        _build_architecture_infographic_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Architecture_Infographic_{safe}.pdf"),
+        )
+        _build_mtls_pfx(
+            nation, tenant, vault_id,
+            os.path.join(zip_staging, f"mtls_client_{safe}.pfx"),
         )
         import shutil as _shz
         if os.path.exists(cover_path):
