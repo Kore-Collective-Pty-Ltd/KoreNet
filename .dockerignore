@@ -89,3 +89,8 @@ docs/
 **/.vs/
 **/node_modules/
 **/TestResults/
+
+# Rendered/scratch + evidence dirs (not needed for .NET module image builds).
+.acr/
+evidence/
+**/__pycache__/
