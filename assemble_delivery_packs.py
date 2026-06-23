@@ -46,6 +46,11 @@ try:
 except ImportError:  # pragma: no cover - yaml is a hard dependency here
     yaml = None
 
+try:
+    import pypdf
+except ImportError:  # pragma: no cover - pypdf is required for the combined doc
+    pypdf = None
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(ROOT, "global_sovereign_binder_output")
 BANK_MANUALS_DIR = os.path.join(ROOT, "docs", "standard_bank", "bank_manuals")
@@ -160,29 +165,146 @@ def _extract_credentials(zip_path: str, dest: str) -> bool:
     return False
 
 
+# Credential documents (kept OUT of the technical document and placed in a
+# separate Credentials pack, including the mTLS certificate).
+_CRED_MARKERS = ("05_mtls", "06_credentials")
+# Letter documents (presented individually, not merged into the technical PDF).
+_LETTER_MARKERS = ("00_introductory", "00_welcome", "00_grant")
+_LETTER_RENAME = {
+    "00_introductory": "00_Introductory_Letter",
+    "00_welcome": "01_Welcome_Letter",
+    "00_grant": "02_Grant_Cover_Letter",
+}
+
+
+def _zip_pdf_order_key(name: str):
+    low = os.path.basename(name).lower()
+    if low.startswith("00_introductory"):
+        return (0, low)
+    if low.startswith("00_welcome"):
+        return (1, low)
+    if low.startswith("00_grant"):
+        return (2, low)
+    return (3, low)
+
+
+def combine_from_zip(zip_path: str, dp: str, base: str) -> dict:
+    """From a welcome-pack ZIP build, inside ``dp``:
+
+      - the letters extracted individually (``00_Introductory_Letter.pdf``,
+        ``01_Welcome_Letter.pdf``, ``02_Grant_Cover_Letter.pdf``)
+      - ``03_Technical_Documents_<base>.pdf`` : the technical documents merged
+        into a single consolidated PDF (EXCLUDING letters and credentials)
+      - ``Credentials_Pack/`` : separate pack with the mTLS cert, credentials &
+        portal access doc, merged ``Credentials_<base>.pdf``, ``credentials.json``
+        and the vault QR code.
+    """
+    import io
+
+    result = {"technical": None, "credentials_pack": None,
+              "technical_pages": 0, "letters": 0}
+    if not (zip_path and os.path.exists(zip_path)):
+        return result
+
+    def _is(markers, name):
+        low = os.path.basename(name).lower()
+        return any(m in low for m in markers)
+
+    with zipfile.ZipFile(zip_path) as zf:
+        names = [n for n in zf.namelist() if n.lower().endswith(".pdf")]
+        names.sort(key=_zip_pdf_order_key)
+
+        # Letters — written out individually with clean names.
+        letters = 0
+        for n in names:
+            low = os.path.basename(n).lower()
+            for marker, clean in _LETTER_RENAME.items():
+                if low.startswith(marker):
+                    with open(os.path.join(dp, f"{clean}.pdf"), "wb") as f:
+                        f.write(zf.read(n))
+                    letters += 1
+                    break
+        result["letters"] = letters
+
+        # Technical documents — merged single consolidated PDF.
+        tech_pdfs = [
+            n for n in names
+            if not _is(_LETTER_MARKERS, n) and not _is(_CRED_MARKERS, n)
+        ]
+        writer = pypdf.PdfWriter()
+        for n in tech_pdfs:
+            try:
+                writer.append(io.BytesIO(zf.read(n)))
+            except Exception:
+                continue
+        tech_path = os.path.join(dp, f"03_Technical_Documents_{base}.pdf")
+        with open(tech_path, "wb") as f:
+            writer.write(f)
+        result["technical_pages"] = len(writer.pages)
+        writer.close()
+        result["technical"] = tech_path
+
+        # Separate Credentials pack (includes the cert).
+        cred_pdfs = [n for n in names if _is(_CRED_MARKERS, n)]
+        cred_dir = os.path.join(dp, "Credentials_Pack")
+        os.makedirs(cred_dir, exist_ok=True)
+        cwriter = pypdf.PdfWriter()
+        for n in cred_pdfs:
+            data = zf.read(n)
+            with open(os.path.join(cred_dir, os.path.basename(n)), "wb") as f:
+                f.write(data)
+            try:
+                cwriter.append(io.BytesIO(data))
+            except Exception:
+                continue
+        if cred_pdfs:
+            with open(os.path.join(cred_dir, f"Credentials_{base}.pdf"), "wb") as f:
+                cwriter.write(f)
+        cwriter.close()
+        for extra in ("credentials.json", "vault_qr_code.png"):
+            for n in zf.namelist():
+                if os.path.basename(n) == extra:
+                    with open(os.path.join(cred_dir, extra), "wb") as f:
+                        f.write(zf.read(n))
+                    break
+        # mTLS client bundle(s) — PKCS#12 .pfx belongs with the credentials.
+        for n in zf.namelist():
+            if n.lower().endswith(".pfx") or n.lower().endswith(".pfx.txt"):
+                with open(os.path.join(cred_dir, os.path.basename(n)), "wb") as f:
+                    f.write(zf.read(n))
+        result["credentials_pack"] = cred_dir
+
+    # Drop any stale combined document from the previous layout.
+    stale = os.path.join(dp, f"00_Complete_Document_{base}.pdf")
+    if os.path.exists(stale):
+        try:
+            os.remove(stale)
+        except OSError:
+            pass
+
+    return result
+
+
 def _assemble(entity_dir: str, result: dict, manuals: list) -> dict:
     dp = os.path.join(entity_dir, "Delivery_Pack")
     os.makedirs(dp, exist_ok=True)
     assembled = {"dir": dp, "zip": False, "cover_letter": False,
-                 "binder": False, "credentials": False, "manuals": 0}
+                 "binder": False, "credentials": False, "manuals": 0,
+                 "technical": False, "credentials_pack": False}
 
     zip_path = result.get("welcome_pack_zip")
     if zip_path and os.path.exists(zip_path):
         shutil.copy2(zip_path, os.path.join(dp, os.path.basename(zip_path)))
         assembled["zip"] = True
-        assembled["credentials"] = _extract_credentials(
-            zip_path, os.path.join(dp, "credentials.json")
-        )
-
-    cover = result.get("cover_letter")
-    if cover and os.path.exists(cover):
-        shutil.copy2(cover, os.path.join(dp, "00_Grant_Cover_Letter.pdf"))
-        assembled["cover_letter"] = True
-
-    binder = result.get("binder_copy")
-    if binder and os.path.exists(binder):
-        shutil.copy2(binder, os.path.join(dp, "01_Sovereign_Binder.pdf"))
-        assembled["binder"] = True
+        base = os.path.splitext(os.path.basename(zip_path))[0].replace(
+            "KoreNation_Welcome_Pack_", "").replace(
+            "KoreNation_Institutional_Pack_", "")
+        combo = combine_from_zip(zip_path, dp, base)
+        assembled["technical"] = bool(combo.get("technical"))
+        assembled["credentials_pack"] = bool(combo.get("credentials_pack"))
+        # credentials live ONLY in the separate Credentials_Pack
+        assembled["credentials"] = assembled["credentials_pack"]
+        assembled["cover_letter"] = combo.get("letters", 0) > 0
 
     if manuals:
         md = os.path.join(dp, "bank_manuals")
@@ -204,7 +326,32 @@ def main() -> int:
                     help="cap the number of entities processed (0 = no cap)")
     ap.add_argument("--regenerate", action="store_true",
                     help="rebuild even if Delivery_Pack already exists")
+    ap.add_argument("--combine-existing", action="store_true",
+                    help="only (re)build the combined document + Credentials_Pack "
+                         "for Delivery_Pack folders that already have a welcome "
+                         "pack ZIP (no pack regeneration)")
     args = ap.parse_args()
+
+    if args.combine_existing:
+        if pypdf is None:
+            ap.error("pypdf is required for --combine-existing")
+        done = 0
+        for zip_path in glob.glob(
+            os.path.join(OUTPUT_DIR, "**", "Delivery_Pack", "*.zip"), recursive=True
+        ):
+            dp = os.path.dirname(zip_path)
+            base = os.path.splitext(os.path.basename(zip_path))[0].replace(
+                "KoreNation_Welcome_Pack_", "").replace(
+                "KoreNation_Institutional_Pack_", "")
+            try:
+                combo = combine_from_zip(zip_path, dp, base)
+                done += 1
+                if done % 25 == 0:
+                    print(f"  [{done}] combined documents built...")
+            except Exception as e:
+                print(f"  ! {base}: ERROR {e}")
+        print(f"Combined document + Credentials_Pack built for {done} entities.")
+        return 0
 
     only = {s.strip().lower() for s in args.only.split(",") if s.strip()}
     if not args.scope and not only:
