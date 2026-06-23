@@ -585,6 +585,111 @@ def _build_cover_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     return filepath
 
 
+def _build_welcome_pack_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Generate a branded Welcome Pack letter PDF (included inside the ZIP)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+
+    _add_branded_header(
+        elements,
+        "KORENATION",
+        "Sovereign Institutional Welcome Pack",
+        styles,
+    )
+
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+    name = nation["name"]
+
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph(f"<b>Welcome to KoreNation \u2014 {name}</b>", styles["heading2"])
+    )
+    elements.append(Spacer(1, 6))
+    elements.append(
+        Paragraph(
+            f"It is our privilege to welcome <b>{name}</b> to the KoreNation sovereign "
+            f"financial network. This Welcome Pack accompanies your <b>Sovereign "
+            f"Development Grant</b> of <b>${grant_usd:,.0f} USD "
+            f"({currency} {grant_local:,.0f})</b> and contains everything required to "
+            f"activate and operate your sovereign treasury vault.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>What is in this pack</b>", styles["heading2"]))
+    contents = [
+        "Grant Cover Letter \u2014 formal grant offer and terms summary",
+        "Sovereign / Institutional Binder \u2014 full onboarding binder",
+        "PACS.008 Funds Confirmation, Vault Certificate and Surety Bond",
+        "mTLS Certificate, Credentials & Portal Access, and credentials.json",
+        "Swagger / API Guide, Portal Guide and Vault Deposit Process",
+        "Nostro Reconciliation, Operations Runbooks and Term Sheet",
+        "Charter, Manifesto, Founding Statement and Introduction Pack",
+        "Vault QR code for immediate vault access",
+    ]
+    for c in contents:
+        elements.append(Paragraph(f"\u2022 {c}", styles["body"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Quick Start</b>", styles["heading2"]))
+    steps = [
+        f"1. Visit https://{KORENET_CLOUD} to complete onboarding.",
+        "2. Install your mTLS certificate (see credentials.json).",
+        f"3. Log in at https://{KORENET_DOMAIN}/login/{tenant}.",
+        f"4. Access your vault at {VAULT_URL}/{vault_id}.",
+    ]
+    for s in steps:
+        elements.append(Paragraph(s, styles["body"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Your Portals & Identifiers</b>", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            f"Vault Portal: {VAULT_URL}/{vault_id}<br/>"
+            f"Tenant Portal: {TENANT_PORTAL}/{tenant}<br/>"
+            f"API Documentation: {SWAGGER_URL}<br/>"
+            f"Tenant ID: {tenant}<br/>"
+            f"Vault ID: {vault_id}",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("<b>Support</b>", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
+            "Email: bryan@korecollective.co.za<br/>"
+            "Web: www.korecollective.co.za<br/>"
+            "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+            styles["small"],
+        )
+    )
+
+    seal = _seal_hash(f"WELCOME-{nation['iso2']}-{grant_usd}-{_utcnow()}")
+    _add_seal(elements, seal, styles)
+
+    doc.build(elements)
+    return filepath
+
+
 def _build_sovereign_binder_pdf(
     nation: Dict[str, Any],
     vault_id: str,
@@ -5053,6 +5158,18 @@ Generated: {_utcnow()}
         with open(os.path.join(zip_staging, "README.md"), "w") as f:
             f.write(readme)
 
+        # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_welcome_pack_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        import shutil as _shz
+        if os.path.exists(cover_path):
+            _shz.copy2(
+                cover_path,
+                os.path.join(zip_staging, f"00_Grant_Cover_Letter_{safe}.pdf"),
+            )
+
         # Copy binder to country_dir so it's accessible outside the ZIP
         binder_copy_path = os.path.join(
             country_dir, f"01_Sovereign_Binder_{safe}.pdf"
@@ -5264,6 +5381,18 @@ Generated: {_utcnow()}
 """
         with open(os.path.join(zip_staging, "README.md"), "w") as f:
             f.write(readme)
+
+        # Welcome Pack letter + grant cover letter (included inside the ZIP)
+        _build_welcome_pack_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"00_Welcome_Pack_{safe}.pdf"),
+        )
+        import shutil as _shz
+        if os.path.exists(cover_path):
+            _shz.copy2(
+                cover_path,
+                os.path.join(zip_staging, f"00_Grant_Cover_Letter_{safe}.pdf"),
+            )
 
         # Create ZIP
         zip_name = f"KoreNation_Institutional_Pack_{safe}.zip"
