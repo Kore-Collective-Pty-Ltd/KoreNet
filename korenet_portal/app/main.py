@@ -226,6 +226,13 @@ from app.vector_zulu import routes as _vz_routes  # noqa: E402
 
 app.include_router(_vz_routes.init(templates))
 
+# Doc Vault — multi-audience document centre (public / regulator / bank / staff)
+# with one canonical taxonomy and server-side, audience-trimmed access. Mounted
+# at /docs. PyYAML is already a portal dependency (taxonomy parsing).
+from app.docvault import routes as _docvault_routes  # noqa: E402
+
+app.include_router(_docvault_routes.init(templates))
+
 
 def current_tenant(request: Request) -> Optional[Tenant]:
     """Return the tenant the current viewer is acting as.
