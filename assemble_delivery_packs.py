@@ -111,8 +111,17 @@ def _manuals_by_country(banks: list) -> tuple:
     # (covers provisioning-template manuals with no committed bank profile).
     name_hint = {"uganda": "UG", "kenya": "KE", "tanzania": "TZ",
                  "nigeria": "NG", "ghana": "GH"}
+    # Explicit overrides for provisioning-template banks that have no
+    # config/banks profile (matched by a substring in the manual filename).
+    filename_overrides = {
+        "nederlandsche": "NL",      # De Nederlandsche Bank (Dutch central bank)
+        "rand_merchant": "ZA", "rmb": "ZA",  # Rand Merchant Bank
+        "bidvest": "ZA",            # Bidvest Bank
+        "access_bank_sa": "ZA",     # Access Bank SA
+    }
     for mp in sorted(glob.glob(os.path.join(BANK_MANUALS_DIR, "*.pdf"))):
-        mtoks = _norm_tokens(os.path.basename(mp))
+        fname = os.path.basename(mp)
+        mtoks = _norm_tokens(fname)
         best, best_score = None, 0
         for b in banks:
             score = len(mtoks & _norm_tokens(b["name"]))
@@ -123,7 +132,12 @@ def _manuals_by_country(banks: list) -> tuple:
             country = best["country"]
         # A country word in the filename overrides (e.g. "..._Uganda_...").
         for word, iso in name_hint.items():
-            if word in os.path.basename(mp).lower():
+            if word in fname.lower():
+                country = iso
+                break
+        # Explicit per-bank overrides take highest priority.
+        for sub, iso in filename_overrides.items():
+            if sub in fname.lower():
                 country = iso
                 break
         if country:
