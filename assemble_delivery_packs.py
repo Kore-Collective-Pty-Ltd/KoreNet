@@ -339,6 +339,86 @@ def _assemble(entity_dir: str, result: dict, manuals: list) -> dict:
     return assembled
 
 
+def _link_dir(target: str, link: str) -> bool:
+    """Create/refresh a directory junction (Windows) or symlink ``link`` ->
+    ``target`` without copying. Idempotent; never deletes ``target``."""
+    import subprocess
+    try:
+        if os.path.islink(link):
+            os.unlink(link)
+        elif os.path.isdir(link):
+            # Existing junction or real dir placeholder — remove the link only.
+            subprocess.run(["cmd", "/c", "rmdir", link],
+                           capture_output=True, text=True)
+    except OSError:
+        pass
+    try:
+        if os.name == "nt":
+            r = subprocess.run(["cmd", "/c", "mklink", "/J", link, target],
+                               capture_output=True, text=True)
+            return r.returncode == 0
+        os.symlink(target, link)
+        return True
+    except Exception:
+        return False
+
+
+def _collect_packs() -> int:
+    """Build clean top-level Country_Packs/ and Bank_Packs/ collection folders
+    (directory junctions) over the generated Delivery_Pack tree."""
+    country_root = os.path.join(OUTPUT_DIR, "Country_Packs")
+    bank_root = os.path.join(OUTPUT_DIR, "Bank_Packs")
+    os.makedirs(country_root, exist_ok=True)
+    os.makedirs(bank_root, exist_ok=True)
+
+    binder = _load_binder()
+    gen = binder.GlobalSovereignBinderGenerator(output_dir=OUTPUT_DIR)
+
+    # iso2 -> (display name, Delivery_Pack path) for every country.
+    iso_dp: dict = {}
+    n_country = 0
+    for region, nats in binder.get_nations_by_region().items():
+        for n in nats:
+            dp = os.path.join(OUTPUT_DIR, gen._safe_name(region),
+                              gen._safe_name(n["name"]), "Delivery_Pack")
+            if not os.path.isdir(dp):
+                continue
+            if _link_dir(dp, os.path.join(country_root, gen._safe_name(n["name"]))):
+                n_country += 1
+            iso_dp[(n.get("iso2") or "").upper()] = (n["name"], dp)
+
+    # Institutions also get a country-style pack link.
+    n_inst = 0
+    for inst in binder.KEY_INSTITUTIONS:
+        dp = os.path.join(OUTPUT_DIR, "Key_Institutions",
+                          gen._safe_name(inst["name"]), "Delivery_Pack")
+        if os.path.isdir(dp) and _link_dir(
+                dp, os.path.join(country_root, gen._safe_name(inst["name"]))):
+            n_inst += 1
+
+    # Bank packs: one folder per bank manual, containing the manual plus a
+    # junction to the host country's full Delivery_Pack.
+    banks = _load_bank_configs()
+    manuals_map, _ = _manuals_by_country(banks)
+    n_bank = 0
+    for iso2, manuals in manuals_map.items():
+        host = iso_dp.get(iso2)
+        for mp in manuals:
+            label = re.sub(r"_Integration_Ops_Technicians_Manual$", "",
+                           os.path.splitext(os.path.basename(mp))[0])
+            bdir = os.path.join(bank_root, label)
+            os.makedirs(bdir, exist_ok=True)
+            shutil.copy2(mp, os.path.join(bdir, os.path.basename(mp)))
+            if host:
+                _link_dir(host[1], os.path.join(bdir, "Sovereign_Country_Pack"))
+            n_bank += 1
+
+    print(f"Country_Packs : {country_root}  ({n_country} countries + "
+          f"{n_inst} institutions)")
+    print(f"Bank_Packs    : {bank_root}  ({n_bank} banks)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scope", choices=["manual-countries", "countries",
@@ -353,7 +433,14 @@ def main() -> int:
                     help="only (re)build the combined document + Credentials_Pack "
                          "for Delivery_Pack folders that already have a welcome "
                          "pack ZIP (no pack regeneration)")
+    ap.add_argument("--collect", action="store_true",
+                    help="build clean top-level Country_Packs/ and Bank_Packs/ "
+                         "folders (directory junctions, no copying) pointing at "
+                         "the generated Delivery_Pack folders")
     args = ap.parse_args()
+
+    if args.collect:
+        return _collect_packs()
 
     if args.combine_existing:
         if pypdf is None:
