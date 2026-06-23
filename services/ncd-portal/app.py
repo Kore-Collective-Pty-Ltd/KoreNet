@@ -2258,7 +2258,39 @@ def _load_registry() -> list:
         try:
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
-            return ncd_dashboard_store.load_registry()
+            docs = ncd_dashboard_store.load_registry()
+            # One-time safe cutover: if Postgres is empty but the legacy PVC
+            # file still holds instruments, seed PG from the file so enabling
+            # the shared DB can never present as data loss, regardless of
+            # whether the explicit migration was run first. Idempotent: once PG
+            # has rows this branch never fires again.
+            if not docs and os.path.exists(_REGISTRY_FILE):
+                try:
+                    with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
+                        file_docs = json.load(_f)
+                    if isinstance(file_docs, list) and file_docs:
+                        ncd_dashboard_store.save_registry(file_docs)
+                        logging.info(
+                            json.dumps(
+                                {
+                                    "event": "registry_pg_autoseed",
+                                    "severity": "INFO",
+                                    "count": len(file_docs),
+                                }
+                            )
+                        )
+                        return file_docs
+                except Exception as seed_exc:  # seeding is best-effort
+                    logging.error(
+                        json.dumps(
+                            {
+                                "event": "registry_pg_autoseed_failed",
+                                "severity": "MEDIUM",
+                                "error": str(seed_exc),
+                            }
+                        )
+                    )
+            return docs
         except Exception as exc:
             logging.error(
                 json.dumps(

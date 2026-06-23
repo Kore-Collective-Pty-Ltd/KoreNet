@@ -106,6 +106,17 @@ spec:
               value: "/data"
             - name: NCD_GLOBAL_REGISTRY_PATH
               value: "/data/global_isin_registry.json"
+            # --- Shared dashboard Postgres (single DB for NCD + CRM pods) ---
+            # KORENET_PG_CONNECTION_STRING is injected via the korenet-secrets
+            # envFrom above. KORENET_DASHBOARD_DB overrides the connection
+            # string's database so NCD writes the SAME Postgres DB that CRM
+            # already uses (korenet_crm). On first load the registry auto-seeds
+            # from the legacy /data file, so the cutover cannot present as data
+            # loss. Set KORENET_NCD_PG_REGISTRY=0 to fall back to the PVC file.
+            - name: KORENET_DASHBOARD_DB
+              value: "korenet_crm"
+            - name: KORENET_NCD_PG_REGISTRY
+              value: "1"
             - name: NCD_REPO_ROOT
               value: "/app/repo"
             - name: KORENET_API_URL
