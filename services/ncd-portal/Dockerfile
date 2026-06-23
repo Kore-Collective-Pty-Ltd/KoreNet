@@ -36,6 +36,7 @@ COPY services/shared/ /shared/
 COPY korenet_infrastructure/__init__.py korenet_infrastructure/uetr.py /app/korenet_infrastructure/
 COPY korenet_infrastructure/persistence/identifier_schema.py \
      korenet_infrastructure/persistence/sync_ledger_schema.py \
+     korenet_infrastructure/persistence/ncd_dashboard_store.py \
      /app/korenet_infrastructure/persistence/
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
