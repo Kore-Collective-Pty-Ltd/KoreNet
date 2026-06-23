@@ -168,24 +168,28 @@ def _extract_credentials(zip_path: str, dest: str) -> bool:
 # Credential documents (kept OUT of the technical document and placed in a
 # separate Credentials pack, including the mTLS certificate).
 _CRED_MARKERS = ("05_mtls", "06_credentials")
-# Letter documents (presented individually, not merged into the technical PDF).
-_LETTER_MARKERS = ("00_introductory", "00_welcome", "00_grant")
+# Letter / front-matter documents (presented individually, not merged into the
+# technical PDF).
+_LETTER_MARKERS = ("00_introductory", "00_certificate", "00_welcome",
+                   "00_grant", "00_afra", "00_infinity")
 _LETTER_RENAME = {
     "00_introductory": "00_Introductory_Letter",
-    "00_welcome": "01_Welcome_Letter",
-    "00_grant": "02_Grant_Cover_Letter",
+    "00_certificate": "01_Certificate_of_Sovereign_Grant",
+    "00_welcome": "02_Welcome_Letter",
+    "00_grant": "03_Grant_Cover_Letter",
+    "00_afra": "04_AFRA_Aid_Letter",
+    "00_infinity": "05_Infinity_Foundation_Letter",
 }
 
 
 def _zip_pdf_order_key(name: str):
     low = os.path.basename(name).lower()
-    if low.startswith("00_introductory"):
-        return (0, low)
-    if low.startswith("00_welcome"):
-        return (1, low)
-    if low.startswith("00_grant"):
-        return (2, low)
-    return (3, low)
+    order = ["00_introductory", "00_certificate", "00_welcome",
+             "00_grant", "00_afra", "00_infinity"]
+    for i, m in enumerate(order):
+        if low.startswith(m):
+            return (i, low)
+    return (len(order), low)
 
 
 def combine_from_zip(zip_path: str, dp: str, base: str) -> dict:
@@ -205,6 +209,25 @@ def combine_from_zip(zip_path: str, dp: str, base: str) -> dict:
               "technical_pages": 0, "letters": 0}
     if not (zip_path and os.path.exists(zip_path)):
         return result
+
+    # Remove prior generated artifacts so renames across layout versions never
+    # leave stale duplicates (all top-level PDFs here are regenerated below;
+    # bank_manuals/ and the .zip are preserved).
+    for f in glob.glob(os.path.join(dp, "*.pdf")):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+    for f in (os.path.join(dp, "credentials.json"),
+              os.path.join(dp, "00_Complete_Document_" + base + ".pdf")):
+        if os.path.exists(f):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+    _old_cred = os.path.join(dp, "Credentials_Pack")
+    if os.path.isdir(_old_cred):
+        shutil.rmtree(_old_cred, ignore_errors=True)
 
     def _is(markers, name):
         low = os.path.basename(name).lower()
@@ -237,7 +260,7 @@ def combine_from_zip(zip_path: str, dp: str, base: str) -> dict:
                 writer.append(io.BytesIO(zf.read(n)))
             except Exception:
                 continue
-        tech_path = os.path.join(dp, f"03_Technical_Documents_{base}.pdf")
+        tech_path = os.path.join(dp, f"06_Technical_Documents_{base}.pdf")
         with open(tech_path, "wb") as f:
             writer.write(f)
         result["technical_pages"] = len(writer.pages)
