@@ -261,3 +261,6 @@ _acr_runbook_staging/**/*.json
 # Dev-volatile scaffold persistence (file-backed when PG unset)
 data/scaffold/
 
+
+# Exported delivery artifacts (large binaries)
+artifacts/
