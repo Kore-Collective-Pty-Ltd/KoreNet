@@ -24,6 +24,15 @@ RUN apt-get update \
     wget \
   && rm -rf /var/lib/apt/lists/*
 
+# kubectl: required by gated runbook scripts (PNR arm/route-repair) and the LIFE
+# ladder probe's Identity rung (verifies bond secret, fleet WI service-account
+# labels, and ZeroTrust deployment env via the Kubernetes API). Without it those
+# checks silently return empty and report false-negative RED rungs.
+RUN KVER="$(wget -qO- https://dl.k8s.io/release/stable.txt)" \
+  && wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/${KVER}/bin/linux/amd64/kubectl" \
+  && chmod +x /usr/local/bin/kubectl \
+  && kubectl version --client=true --output=yaml >/dev/null 2>&1 || true
+
 # Python deps required by sovereign orchestration runbook scripts (reportlab, qrcode, azure sdks, etc.)
 COPY Scripts/requirements-orchestration.txt /tmp/requirements-orchestration.txt
 RUN pip3 install --no-cache-dir --break-system-packages --progress-bar off --quiet -r /tmp/requirements-orchestration.txt
@@ -58,6 +67,11 @@ COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_i
 COPY config/vaults/ ./config/vaults/
 COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
 COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
+# LIFE ladder Finality rung reads REPO_ROOT/config/portal/visibility_settlements.json.
+COPY config/portal/visibility_settlements.json ./config/portal/visibility_settlements.json
+# LIFE ladder Evidence rung resolves Teams agent manifests under
+# /app/MSTeamsNotification.Module/TeamsAgentManifests (>=20 dirs with manifest.json).
+COPY MSTeamsNotification.Module/TeamsAgentManifests/ ./MSTeamsNotification.Module/TeamsAgentManifests/
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
 COPY generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py ./generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
