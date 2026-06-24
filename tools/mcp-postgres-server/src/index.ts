@@ -324,9 +324,25 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => {
+// Deep readiness: confirm config AND a live `SELECT 1`. A positive result is
+// cached for READYZ_CACHE_MS to avoid flapping on transient blips; failures are
+// never cached (fail-closed).
+const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
+let readyzCache: { ts: number } | undefined;
+app.get('/readyz', async (_req, res) => {
   if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'PostgreSQL connection not configured' });
-  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+  if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) {
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
+  }
+  try {
+    const p = await getPool();
+    await p.query('SELECT 1');
+    readyzCache = { ts: Date.now() };
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+  } catch (err: unknown) {
+    readyzCache = undefined;
+    return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) });
+  }
 });
 
 async function main(): Promise<void> {
