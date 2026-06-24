@@ -38,6 +38,7 @@ psycopg2-binary==2.9.9    # PostgreSQL (psycopg2 legacy driver)
 cryptography>=46.0.7
 eth-account>=0.13.7
 eth-keys>=0.7.0
+web3>=7.6.0
 fonttools>=4.43.0
 pillow>=12.2.0
 pycryptodome>=3.19.1
