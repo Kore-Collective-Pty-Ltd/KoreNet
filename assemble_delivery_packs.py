@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import argparse
 import glob
-import io
 import importlib.util
 import json
 import os
@@ -373,7 +372,7 @@ def _link_dir(target: str, link: str) -> bool:
         return False
 
 
-def _bank_for_manual(mp, banks):
+def _bank_for_manual(mp: str, banks: list):
     """Best-match a manual file to a committed bank profile by token overlap."""
     mtoks = _norm_tokens(os.path.basename(mp))
     best, best_score = None, 0
@@ -384,9 +383,9 @@ def _bank_for_manual(mp, banks):
     return best if best and best_score >= 1 else None
 
 
-def _build_bank_extras(bank, bdir, binder, iso2):
-    """Per-bank credentials (mTLS .pfx + credentials.json), welcome pack and
-    overview PDFs into the bank pack folder."""
+def _build_bank_extras(bank: dict, bdir: str, binder, iso2: str) -> None:
+    """Generate per-bank credentials (mTLS .pfx + credentials.json), a welcome
+    pack PDF and an overview PDF into the bank pack folder."""
     import json as _json
 
     name = bank.get("name", "Partner Bank")
@@ -405,21 +404,22 @@ def _build_bank_extras(bank, bdir, binder, iso2):
         "jurisdiction": bank.get("country", iso2),
         "tenant_id": tenant,
         "vault_id": vault_id,
-        "vault_portal": "%s/%s" % (binder.VAULT_URL, vault_id),
-        "tenant_portal": "%s/%s" % (binder.TENANT_PORTAL, tenant),
+        "vault_portal": f"{binder.VAULT_URL}/{vault_id}",
+        "tenant_portal": f"{binder.TENANT_PORTAL}/{tenant}",
         "api_docs": binder.SWAGGER_URL,
         "mtls_pfx": "mtls_client.pfx",
         "mtls_pfx_passphrase": pfx_pw,
-        "lick_signature": binder._lick_sig("BANK-%s-%s" % (name, vault_id))
+        "lick_signature": binder._lick_sig(f"BANK-{name}-{vault_id}")
         if os.environ.get("KORE_LICK_HMAC_KEY") else "",
         "issued": binder._utcnow(),
     }
-    with io.open(os.path.join(cred_dir, "credentials.json"), "w",
-                 encoding="utf-8") as f:
+    with open(os.path.join(cred_dir, "credentials.json"), "w",
+              encoding="utf-8") as f:
         _json.dump(creds, f, indent=2)
 
     binder._build_bank_welcome_pdf(
-        bank, tenant, vault_id, os.path.join(bdir, "Bank_Welcome_Pack.pdf"))
+        bank, tenant, vault_id,
+        os.path.join(bdir, "Bank_Welcome_Pack.pdf"))
     binder._build_bank_overview_pdf(
         bank, os.path.join(bdir, "Bank_Overview.pdf"))
 
@@ -473,6 +473,13 @@ def _collect_packs() -> int:
             shutil.copy2(mp, os.path.join(bdir, os.path.basename(mp)))
             if host:
                 _link_dir(host[1], os.path.join(bdir, "Sovereign_Country_Pack"))
+                # Place the sovereign welcome pack + Infinity Foundation letter
+                # directly inside the bank pack (not just via the junction).
+                for src_name in ("02_Welcome_Letter.pdf",
+                                 "05_Infinity_Foundation_Letter.pdf"):
+                    src = os.path.join(host[1], src_name)
+                    if os.path.exists(src):
+                        shutil.copy2(src, os.path.join(bdir, src_name))
             bank = _bank_for_manual(mp, banks) or {
                 "name": label.replace("_", " "), "country": iso2}
             try:
