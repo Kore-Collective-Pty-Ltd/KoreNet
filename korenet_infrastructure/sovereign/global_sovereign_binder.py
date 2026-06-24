@@ -1221,8 +1221,8 @@ def _afra_aid_infographic_png(country: str, path: str) -> bool:
     _ig_ctext(d, (0, 300, W, 340), "PROGRAMMES ASSUMED IN FULL",
               _ig_font(26, True), _IG_NAVY)
     progs = ["HIV / AIDS", "TUBERCULOSIS", "MALARIA", "MATERNAL\nHEALTH",
-             "PRIMARY CARE"]
-    tw, gx = 270, 16
+             "PRIMARY CARE", "NHI / UNIVERSAL"]
+    tw, gx = 222, 14
     sx = (W - (len(progs) * tw + (len(progs) - 1) * gx)) // 2
     ty = 360
     for i, p in enumerate(progs):
@@ -1360,7 +1360,8 @@ def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     elements.append(Spacer(1, 12))
     elements.append(
         Paragraph("<b>RE: AFRA-Aid \u2014 Perpetual Replacement of PEPFAR &amp; "
-                  "USAID Health Funding</b>", styles["heading2"]))
+                  "USAID Health Funding &amp; National Health Insurance (NHI) "
+                  "Support</b>", styles["heading2"]))
     elements.append(Spacer(1, 6))
     elements.append(Paragraph("Honourable Minister,", styles["body"]))
     elements.append(Spacer(1, 4))
@@ -1382,6 +1383,14 @@ def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
             f"vault and disbursed under your Ministry's own authority with no external "
             f"policy conditionality. The facility is permanent and sovereign-owned, so "
             f"that no life-saving health programme lapses.",
+            styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"AFRA-Aid will further underwrite {country}'s <b>National Health "
+            f"Insurance (NHI)</b> and universal health coverage, providing "
+            f"sustainable, sovereign financing for comprehensive care for all "
+            f"citizens — alongside the replacement of PEPFAR/USAID funding.",
             styles["body"]))
     elements.append(Spacer(1, 4))
     elements.append(
