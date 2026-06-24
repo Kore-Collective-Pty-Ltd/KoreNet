@@ -15,6 +15,8 @@ import { logger, type Severity } from "./logger";
 
 export type ErrorTopic = "korenet-vault-errors" | "korenet-infrastructure-errors";
 
+export type AuditTopic = "korenet-audit-trail" | "korenet-agent-tasks";
+
 interface ErrorEventInput {
   correlationId: string;
   severity: Severity;
@@ -22,6 +24,14 @@ interface ErrorEventInput {
   code: string;
   message: string;
   category: string;
+  context?: Record<string, unknown>;
+}
+
+interface AuditEventInput {
+  correlationId: string;
+  topic: AuditTopic;
+  action: string;
+  subject: string;
   context?: Record<string, unknown>;
 }
 
@@ -39,6 +49,25 @@ function getClient(): ServiceBusClient | null {
   return client;
 }
 
+async function sendToTopic(topic: string, body: unknown, correlationId: string): Promise<void> {
+  const bus = getClient();
+  if (!bus) {
+    logger.warn("EventBus not configured; event logged locally only", {
+      correlationId,
+      severity: "LOW",
+      topic,
+      eventPayload: body,
+    });
+    return;
+  }
+  const sender = bus.createSender(topic);
+  try {
+    await sender.sendMessages({ body, contentType: "application/json", correlationId });
+  } finally {
+    await sender.close();
+  }
+}
+
 export async function publishErrorEvent(input: ErrorEventInput): Promise<void> {
   const payload = {
     correlationId: input.correlationId,
@@ -50,19 +79,8 @@ export async function publishErrorEvent(input: ErrorEventInput): Promise<void> {
     context: input.context ?? {},
   };
 
-  const bus = getClient();
-  if (!bus) {
-    logger.warn("EventBus not configured; error event logged locally only", {
-      correlationId: input.correlationId,
-      severity: input.severity,
-      eventPayload: payload,
-    });
-    return;
-  }
-
-  const sender = bus.createSender(input.topic);
   try {
-    await sender.sendMessages({ body: payload, contentType: "application/json" });
+    await sendToTopic(input.topic, payload, input.correlationId);
   } catch (busError) {
     // Never let a bus failure mask the original error — surface it explicitly.
     logger.error("Failed to publish error event to EventBus", {
@@ -71,7 +89,35 @@ export async function publishErrorEvent(input: ErrorEventInput): Promise<void> {
       topic: input.topic,
       busError: busError instanceof Error ? busError.message : String(busError),
     });
-  } finally {
-    await sender.close();
+  }
+}
+
+/**
+ * Publish an audit-trail event for ecosystem traceability. Token issuance is
+ * recorded on both `korenet-audit-trail` (immutable record) and
+ * `korenet-agent-tasks` (orchestration visibility). Best-effort; failures are
+ * logged but never block token issuance.
+ */
+export async function publishAuditEvent(input: AuditEventInput): Promise<void> {
+  const payload = {
+    correlationId: input.correlationId,
+    topic: input.topic,
+    source: "jwt-issuance-service",
+    timestamp: new Date().toISOString(),
+    action: input.action,
+    subject: input.subject,
+    authority: "Bryan",
+    context: input.context ?? {},
+  };
+
+  try {
+    await sendToTopic(input.topic, payload, input.correlationId);
+  } catch (busError) {
+    logger.warn("Failed to publish audit event to EventBus", {
+      correlationId: input.correlationId,
+      severity: "MEDIUM",
+      topic: input.topic,
+      busError: busError instanceof Error ? busError.message : String(busError),
+    });
   }
 }
