@@ -29,9 +29,14 @@ COPY --from=deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
-COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+# Portal ecosystem omega777 shared libs imported by
+# korenet_infrastructure/services/portal_ecosystem_orchestrator.py via the
+# <root>/services/shared sys.path entry (portal_ecosystem_orchestrator.py,
+# portal_sovereign_profile.py). Without these the API import chain raises
+# ModuleNotFoundError at create_app() and the pod crash-loops.
+COPY services/shared/ /app/services/shared/
 COPY assets/ /app/assets/
-COPY tests/ /app/tests/
 COPY pyproject.toml /app/pyproject.toml
 
 # Create non-root user
