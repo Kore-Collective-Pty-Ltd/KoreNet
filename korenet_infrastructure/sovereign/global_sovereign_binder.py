@@ -1029,6 +1029,120 @@ def _build_mtls_pfx(
     return passphrase
 
 
+def _build_bank_overview_pdf(bank: Dict[str, Any], filepath: str) -> str:
+    """Branded KoreNet integration overview for a specific bank (data-driven)."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=1.8 * cm, leftMargin=1.8 * cm,
+        topMargin=1.6 * cm, bottomMargin=1.6 * cm,
+    )
+    elements: list = []
+    name = bank.get("name", "Partner Bank")
+    _add_branded_header(elements, "KORENET BANK OVERVIEW", name, styles)
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph(
+        f"This overview summarises the KoreNet sovereign-rail integration posture for "
+        f"<b>{name}</b>. It accompanies the bank's technical integration manual, "
+        f"welcome pack and credentials, and the host country's sovereign grant pack.",
+        styles["body"]))
+    elements.append(Spacer(1, 10))
+
+    ccy = bank.get("currencies") or []
+    fw = bank.get("frameworks") or []
+    _add_table(elements, [
+        ["Field", "Value"],
+        ["Bank", name],
+        ["SWIFT / BIC", bank.get("swift", "\u2014")],
+        ["Jurisdiction", bank.get("country", "\u2014")],
+        ["Regulator", bank.get("regulator", "\u2014")],
+        ["Region", bank.get("region", "\u2014")],
+        ["Base Currency", bank.get("base_currency", "\u2014")],
+        ["Supported Currencies",
+         ", ".join(ccy[:12]) + ("\u2026" if len(ccy) > 12 else "") or "\u2014"],
+        ["Ledger Model", bank.get("ledger_model", "NOSTRO/VOSTRO")],
+        ["Reconciliation", bank.get("reconciliation", "T+1")],
+        ["Compliance",
+         ", ".join(fw[:8]) + ("\u2026" if len(fw) > 8 else "") or "\u2014"],
+        ["KoreNet Rails", "T+0 Flash Settlement \u2022 ULL Anchored"],
+        ["Status", "INTEGRATION-READY"],
+    ], col_widths=[150, 350])
+    elements.append(Spacer(1, 10))
+
+    elements.append(Paragraph("<b>Integration Surface</b>", styles["heading2"]))
+    for line in [
+        "mTLS-secured API access to the KoreNet sovereign rails (see Credentials).",
+        "Real-time settlement via ULL with CoreLedger / KoreLedger sync targets.",
+        "ISO 20022 (PACS.008 / PACS.009 / CAMT) messaging and nostro reconciliation.",
+        "Tenant + vault provisioning with LICK-signed audit trail.",
+    ]:
+        elements.append(Paragraph(f"\u2022 {line}", styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph(
+        "Refer to the bank's Integration, Operations &amp; Technicians Manual for the "
+        "full endpoint catalogue, GL posting guidance and operational runbooks.",
+        styles["small"]))
+    _add_seal(elements, _seal_hash(f"BANKOV-{name}-{_utcnow()}"), styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_bank_welcome_pdf(
+    bank: Dict[str, Any], tenant: str, vault_id: str, filepath: str
+) -> str:
+    """Branded welcome pack letter for a specific bank onboarding to KoreNet."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    elements: list = []
+    name = bank.get("name", "Partner Bank")
+    _add_branded_header(elements, "KORENET", "Bank Partner Welcome Pack", styles)
+    elements.append(Paragraph(OMEGA_CLASS, styles["subtitle"]))
+    elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph(f"<b>Welcome to KoreNet \u2014 {name}</b>",
+                              styles["heading2"]))
+    elements.append(Spacer(1, 6))
+    elements.append(Paragraph("Dear Partner,", styles["body"]))
+    elements.append(Spacer(1, 4))
+    elements.append(Paragraph(
+        f"It is our privilege to welcome <b>{name}</b> as an integrated settlement "
+        f"partner on the KoreNet sovereign rails. This welcome pack accompanies your "
+        f"integration manual, bank overview and credentials, and enables {name} to "
+        f"honour KoreNation sovereign payments, bonds and drawdowns in-country.",
+        styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Your KoreNet Identifiers</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        f"Tenant ID: {tenant}<br/>Vault ID: {vault_id}<br/>"
+        f"Vault Portal: {VAULT_URL}/{vault_id}<br/>"
+        f"Tenant Portal: {TENANT_PORTAL}/{tenant}<br/>"
+        f"API Documentation: {SWAGGER_URL}", styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Quick Start</b>", styles["heading2"]))
+    for s in [
+        f"1. Visit https://{KORENET_CLOUD} to begin onboarding.",
+        "2. Install your mTLS client certificate (see the Credentials pack / .pfx).",
+        f"3. Log in at https://{KORENET_DOMAIN}/login/{tenant}.",
+        "4. Review the Bank Overview and Integration Manual for endpoints and runbooks.",
+    ]:
+        elements.append(Paragraph(s, styles["body"]))
+    elements.append(Spacer(1, 8))
+    elements.append(Paragraph("<b>Support</b>", styles["heading2"]))
+    elements.append(Paragraph(
+        "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
+        "Email: bryan@korecollective.co.za<br/>"
+        "Web: www.korecollective.co.za", styles["small"]))
+    _add_seal(elements, _seal_hash(f"BANKWEL-{name}-{vault_id}-{_utcnow()}"), styles)
+    doc.build(elements)
+    return filepath
+
+
 def _grant_amount_desc(nation: Dict[str, Any]) -> str:
     grant_usd = nation["grant_usd"]
     currency = nation["currency"]
