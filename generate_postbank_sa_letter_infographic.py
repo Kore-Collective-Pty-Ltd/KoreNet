@@ -158,6 +158,61 @@ def infographic_peoples_bank(path):
     img.save(path, "PNG")
 
 
+def infographic_rollout(path):
+    W, H = 1500, 1080
+    img = PIL.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 96], fill=NAVY)
+    _ctext(d, (0, 14, W, 60), "PEOPLE'S BANK \u2014 PHASED ROLLOUT", _font(38, True),
+           GOLD)
+    _ctext(d, (0, 60, W, 92), "From liquidity stabilisation to national-scale "
+           "financial inclusion", _font(20), WHITE)
+    phases = [
+        ("PHASE 1", "Months 0\u20133", "STABILISE", "ACCENT",
+         "Facility activation, liquidity stabilisation, partnership agreement"),
+        ("PHASE 2", "Months 3\u20139", "INTEGRATE", "ACCENT",
+         "Licence integration, KoreOne Black card issuance, payroll go-live"),
+        ("PHASE 3", "Months 9\u201318", "EXPAND", "ACCENT",
+         "Digital + branch network, financial-inclusion onboarding at scale"),
+        ("PHASE 4", "Months 18\u201336", "OPERATE", "GREEN",
+         "Full People's Bank operation, national reach, sustained inclusion"),
+    ]
+    cw, gx = 320, 30
+    sx = (W - (4 * cw + 3 * gx)) // 2
+    y0, ch = 180, 640
+    for i, (ph, when, tag, _c, desc) in enumerate(phases):
+        bx = sx + i * (cw + gx)
+        head = (120, 92, 30) if i == 3 else ACCENT
+        d.rectangle([bx, y0, bx + cw, y0 + ch], fill=LIGHT, outline=head, width=3)
+        d.rectangle([bx, y0, bx + cw, y0 + 70], fill=head)
+        _ctext(d, (bx, y0, bx + cw, y0 + 70), ph, _font(30, True), GOLD_L)
+        _ctext(d, (bx, y0 + 86, bx + cw, y0 + 126), when, _font(22, True), NAVY)
+        _ctext(d, (bx, y0 + 150, bx + cw, y0 + 210), tag, _font(30, True),
+               GREEN if i == 3 else ACCENT)
+        words, line, ty = desc.split(), "", y0 + 250
+        for w in words:
+            test = (line + " " + w).strip()
+            if d.textbbox((0, 0), test, font=_font(19))[2] > cw - 48:
+                d.text((bx + 24, ty), line, font=_font(19), fill=(40, 40, 40))
+                ty += 28
+                line = w
+            else:
+                line = test
+        if line:
+            d.text((bx + 24, ty), line, font=_font(19), fill=(40, 40, 40))
+        if i < 3:
+            d.polygon([(bx + cw + 4, y0 + ch // 2 - 14),
+                       (bx + cw + 4, y0 + ch // 2 + 14),
+                       (bx + cw + gx - 4, y0 + ch // 2)], fill=GOLD)
+    _ctext(d, (0, y0 + ch + 24, W, y0 + ch + 70),
+           "R260bn FACILITY \u2022 36-MONTH ROLLOUT \u2022 NATIONAL FINANCIAL "
+           "INCLUSION", _font(24, True), GREEN)
+    d.rectangle([0, H - 56, W, H], fill=NAVY)
+    _ctext(d, (0, H - 54, W, H), "People's Bank Rollout \u2014 " + B.OMEGA_CLASS,
+           _font(18), GOLD)
+    img.save(path, "PNG")
+
+
 def _embed(elements, png, max_w):
     ir = Image(png)
     scale = max_w / float(ir.imageWidth)
@@ -178,9 +233,11 @@ def build(filepath):
     tmp = tempfile.mkdtemp()
     p_cap = os.path.join(tmp, "cap.png")
     p_pb = os.path.join(tmp, "pb.png")
+    p_ro = os.path.join(tmp, "ro.png")
     if PIL is not None:
         infographic_capital_flow(p_cap)
         infographic_peoples_bank(p_pb)
+        infographic_rollout(p_ro)
 
     e.append(Spacer(1, 24))
     e.append(HRFlowable(width="100%", thickness=4, color=GOLDC))
@@ -203,6 +260,12 @@ def build(filepath):
     e.append(Spacer(1, 8))
     if os.path.exists(p_pb):
         _embed(e, p_pb, avail)
+    e.append(PageBreak())
+
+    e.append(Paragraph("People's Bank \u2014 Phased Rollout", styles["heading2"]))
+    e.append(Spacer(1, 8))
+    if os.path.exists(p_ro):
+        _embed(e, p_ro, avail)
     e.append(PageBreak())
 
     B._add_branded_header(e, "KORENATION",

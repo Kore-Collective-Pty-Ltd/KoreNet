@@ -210,6 +210,84 @@ def infographic_build_phases(path):
     img.save(path, "PNG")
 
 
+def infographic_floor_plan(path):
+    W, H = 1500, 1080
+    img = PIL.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 96], fill=NAVY)
+    _ctext(d, (0, 14, W, 60), "SITE FLOOR PLAN & CAPACITY DASHBOARD",
+           _font(38, True), GOLD)
+    _ctext(d, (0, 60, W, 92), "KoreNation Sovereign Data Centre \u2014 Uganda "
+           "\u2022 Kampala", _font(20), WHITE)
+
+    # ---- Floor plan (top half) ----
+    fp = [60, 130, 940, 600]
+    d.rectangle(fp, fill=(250, 250, 252), outline=NAVY, width=4)
+    _ctext(d, (fp[0], fp[1] + 6, fp[2], fp[1] + 38),
+           "DATA HALL \u2014 TOP VIEW", _font(22, True), NAVY)
+    # rack rows
+    hall_labels = [("COMPUTE", ACCENT), ("GPU / AI", (120, 92, 30)),
+                   ("STORAGE", GREEN)]
+    ry = fp[1] + 60
+    for lab, col in hall_labels:
+        d.text((fp[0] + 16, ry + 18), lab, font=_font(16, True), fill=col)
+        rx = fp[0] + 170
+        for _ in range(16):
+            d.rectangle([rx, ry, rx + 36, ry + 64], fill=col, outline=WHITE, width=2)
+            rx += 44
+        ry += 96
+    # facility rooms (right column)
+    rooms = [("POWER N+1", (150, 60, 40)), ("COOLING / CRAC", ACCENT),
+             ("NOC", NAVY2), ("SECURITY / MANTRAP", (60, 60, 60))]
+    rx0 = fp[2] + 0
+    # rooms along bottom strip
+    sy = fp[3] - 0
+    bx = fp[0] + 16
+    bw = (fp[2] - fp[0] - 32 - 3 * 12) // 4
+    for i, (lab, col) in enumerate(rooms):
+        x = fp[0] + 16 + i * (bw + 12)
+        d.rectangle([x, fp[3] - 70, x + bw, fp[3] - 12], fill=col,
+                    outline=GOLD, width=2)
+        _ctext(d, (x, fp[3] - 70, x + bw, fp[3] - 12), lab, _font(15, True), WHITE)
+
+    # ---- legend / key facts (right) ----
+    kx = 980
+    d.rectangle([kx, 130, W - 40, 600], fill=LIGHT, outline=ACCENT, width=3)
+    d.rectangle([kx, 130, W - 40, 180], fill=NAVY)
+    _ctext(d, (kx, 130, W - 40, 180), "SITE KEY FACTS", _font(24, True), GOLD)
+    facts = [("Tier", "III+"), ("Power", "50 MW (N+1)"),
+             ("Footprint", "~12,000 m\u00b2"), ("Racks", "2,000+"),
+             ("Cooling", "Green / free-cooling"), ("Security", "Zero-trust mantrap"),
+             ("Connectivity", "Diverse regional fibre")]
+    fy = 200
+    for lab, val in facts:
+        d.text((kx + 24, fy), lab, font=_font(18, True), fill=ACCENT)
+        d.text((kx + 24, fy + 26), val, font=_font(22, True), fill=NAVY)
+        fy += 56
+
+    # ---- capacity dashboard (bottom) ----
+    _ctext(d, (0, 630, W, 672), "CAPACITY DASHBOARD", _font(28, True), NAVY)
+    bars = [("POWER", 0.86, "43 / 50 MW"),
+            ("COMPUTE (AI)", 0.72, "720 PFLOPS"),
+            ("STORAGE", 0.64, "128 PB usable"),
+            ("NETWORK", 0.78, "12.8 Tbps"),
+            ("UTILISATION", 0.69, "69% live")]
+    bx0, bw2 = 320, 980
+    by = 700
+    for lab, frac, val in bars:
+        d.text((60, by - 2), lab, font=_font(20, True), fill=NAVY)
+        d.rectangle([bx0, by, bx0 + bw2, by + 34], fill=(225, 228, 235),
+                    outline=ACCENT, width=2)
+        d.rectangle([bx0, by, bx0 + int(bw2 * frac), by + 34], fill=GREEN)
+        d.text((bx0 + bw2 + 16, by + 4), val, font=_font(20, True), fill=NAVY)
+        by += 58
+
+    d.rectangle([0, H - 56, W, H], fill=NAVY)
+    _ctext(d, (0, H - 54, W, H), "KoreNation Sovereign Data Centre \u2014 Uganda "
+           "\u2022 " + B.OMEGA_CLASS, _font(18), GOLD)
+    img.save(path, "PNG")
+
+
 def _embed(elements, png, max_w):
     ir = Image(png)
     scale = max_w / float(ir.imageWidth)
@@ -231,10 +309,12 @@ def build(filepath):
     p_arch = os.path.join(tmp, "arch.png")
     p_dc = os.path.join(tmp, "dc.png")
     p_ph = os.path.join(tmp, "ph.png")
+    p_fp = os.path.join(tmp, "fp.png")
     if PIL is not None:
         infographic_architecture(p_arch)
         infographic_data_centre(p_dc)
         infographic_build_phases(p_ph)
+        infographic_floor_plan(p_fp)
 
     # Cover
     e.append(Spacer(1, 24))
@@ -265,6 +345,13 @@ def build(filepath):
     e.append(Spacer(1, 8))
     if os.path.exists(p_ph):
         _embed(e, p_ph, avail)
+    e.append(PageBreak())
+
+    # Floor plan + capacity dashboard page
+    e.append(Paragraph("Site Floor Plan &amp; Capacity Dashboard", styles["heading2"]))
+    e.append(Spacer(1, 8))
+    if os.path.exists(p_fp):
+        _embed(e, p_fp, avail)
     e.append(PageBreak())
 
     # Proposal letter
