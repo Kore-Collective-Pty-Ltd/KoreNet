@@ -291,8 +291,16 @@ env:
     value: http://uv.korenet.svc:80
   - name: SENTINEL_ENDPOINT
     value: http://sentinel.korenet.svc:80
+  # Sentinel.Core reads Environment.GetEnvironmentVariable("SNIFF_SNIFF_ENDPOINT")
+  # (DependencyInjectionExtensions.cs) — NOT SNIFFSNIFF_ENDPOINT. The misnamed var
+  # below was never read, so the SniffSniffDetector BackgroundService fell back to
+  # the cert-mismatched default https://watchdog.korenet.cloud/sniff and crashed
+  # the host (CrashLoopBackOff). Provide the correctly-named var pointing at the
+  # real in-cluster sniffsniff service. (SOV-FIX-SENTINEL-SNIFF-20260625)
+  - name: SNIFF_SNIFF_ENDPOINT
+    value: http://korenet-akskoreneet-sniffsniff.korenet.svc:80
   - name: SNIFFSNIFF_ENDPOINT
-    value: http://sniffsniff.korenet.svc:80
+    value: http://korenet-akskoreneet-sniffsniff.korenet.svc:80
   - name: HUMMINGBIRD_ENDPOINT
     value: http://hummingbird.korenet.svc:80
   - name: KOREROUTER_ENDPOINT
