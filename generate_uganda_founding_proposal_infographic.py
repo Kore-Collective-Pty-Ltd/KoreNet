@@ -145,6 +145,71 @@ def infographic_data_centre(path):
     img.save(path, "PNG")
 
 
+def infographic_build_phases(path):
+    W, H = 1500, 1080
+    img = PIL.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 96], fill=NAVY)
+    _ctext(d, (0, 14, W, 60), "PHASED BUILD \u2014 CAPACITY, INVESTMENT & JOBS",
+           _font(36, True), GOLD)
+    _ctext(d, (0, 60, W, 92), "KoreNation Sovereign Data Centre \u2014 Uganda "
+           "\u2022 USD 1.2bn \u2022 50 MW \u2022 1,800+ jobs", _font(20), WHITE)
+
+    phases = [
+        ("PHASE 1", "Months 0\u20136", "5 MW \u2022 500 racks", "USD 300M", "400 jobs",
+         "Foundation, power, core network"),
+        ("PHASE 2", "Months 6\u201312", "+10 MW \u2022 GPU/AI", "USD 350M", "800 jobs",
+         "GPU/AI compute fabric, storage"),
+        ("PHASE 3", "Months 12\u201324", "+15 MW \u2022 Interconnect", "USD 350M",
+         "1,200 jobs", "Regional interconnect, ULL rails"),
+        ("PHASE 4", "Months 24\u201336", "+20 MW \u2022 Tier-III+", "USD 200M",
+         "1,800 jobs", "Full N+1 redundancy, expansion"),
+    ]
+    cw, gx = 320, 30
+    sx = (W - (4 * cw + 3 * gx)) // 2
+    y0 = 170
+    ch = 620
+    for i, (ph, when, cap, inv, jobs, desc) in enumerate(phases):
+        bx = sx + i * (cw + gx)
+        head = (120, 92, 30) if i == 3 else ACCENT
+        d.rectangle([bx, y0, bx + cw, y0 + ch], fill=LIGHT, outline=head, width=3)
+        d.rectangle([bx, y0, bx + cw, y0 + 70], fill=head)
+        _ctext(d, (bx, y0, bx + cw, y0 + 70), ph, _font(30, True), GOLD_L)
+        _ctext(d, (bx, y0 + 86, bx + cw, y0 + 126), when, _font(22, True), NAVY)
+        rows = [("CAPACITY", cap), ("INVESTMENT", inv), ("JOBS", jobs)]
+        ry = y0 + 160
+        for lab, val in rows:
+            d.text((bx + 24, ry), lab, font=_font(17, True), fill=ACCENT)
+            d.text((bx + 24, ry + 26), val, font=_font(24, True), fill=NAVY)
+            ry += 92
+        d.line([bx + 20, ry, bx + cw - 20, ry], fill=GOLD, width=2)
+        # wrap desc
+        words = desc.split()
+        line, ty = "", ry + 16
+        for w in words:
+            test = (line + " " + w).strip()
+            if d.textbbox((0, 0), test, font=_font(18))[2] > cw - 48:
+                d.text((bx + 24, ty), line, font=_font(18), fill=(40, 40, 40))
+                ty += 26
+                line = w
+            else:
+                line = test
+        if line:
+            d.text((bx + 24, ty), line, font=_font(18), fill=(40, 40, 40))
+        if i < 3:
+            d.polygon([(bx + cw + 4, y0 + ch // 2 - 14),
+                       (bx + cw + 4, y0 + ch // 2 + 14),
+                       (bx + cw + gx - 4, y0 + ch // 2)], fill=GOLD)
+
+    _ctext(d, (0, y0 + ch + 24, W, y0 + ch + 70),
+           "CUMULATIVE: 50 MW \u2022 USD 1.2 BILLION \u2022 1,800+ DIRECT JOBS "
+           "\u2022 36 MONTHS", _font(26, True), GREEN)
+    d.rectangle([0, H - 56, W, H], fill=NAVY)
+    _ctext(d, (0, H - 54, W, H), "KoreNation Sovereign Data Centre \u2014 Uganda "
+           "\u2022 " + B.OMEGA_CLASS, _font(18), GOLD)
+    img.save(path, "PNG")
+
+
 def _embed(elements, png, max_w):
     ir = Image(png)
     scale = max_w / float(ir.imageWidth)
@@ -165,9 +230,11 @@ def build(filepath):
     tmp = tempfile.mkdtemp()
     p_arch = os.path.join(tmp, "arch.png")
     p_dc = os.path.join(tmp, "dc.png")
+    p_ph = os.path.join(tmp, "ph.png")
     if PIL is not None:
         infographic_architecture(p_arch)
         infographic_data_centre(p_dc)
+        infographic_build_phases(p_ph)
 
     # Cover
     e.append(Spacer(1, 24))
@@ -190,6 +257,14 @@ def build(filepath):
     e.append(Spacer(1, 8))
     if os.path.exists(p_dc):
         _embed(e, p_dc, avail)
+    e.append(PageBreak())
+
+    # Phased build page
+    e.append(Paragraph("Phased Build \u2014 Capacity, Investment &amp; Jobs",
+                       styles["heading2"]))
+    e.append(Spacer(1, 8))
+    if os.path.exists(p_ph):
+        _embed(e, p_ph, avail)
     e.append(PageBreak())
 
     # Proposal letter
@@ -239,6 +314,9 @@ def build(filepath):
         ["Monetary Authority", "Bank of Uganda \u2014 founding partner"],
         ["Sovereign Data Centre", "Tier-III+ facility, Kampala (sovereign-owned)"],
         ["Capabilities", "GPU/AI compute, storage, ULL rails, mTLS gateway"],
+        ["Investment", "USD 1.2 billion, phased over 36 months"],
+        ["Capacity", "50 MW build-out across four phases"],
+        ["Employment", "1,800+ direct jobs (plus indirect)"],
         ["Data Residency", "In-country, encrypted, Uganda-controlled"],
         ["Regional Role", "East Africa hub \u2022 cross-border settlement"],
         ["Status", "OFFERED \u2014 AWAITING ACCEPTANCE"],
