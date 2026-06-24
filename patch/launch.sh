@@ -31,8 +31,11 @@ if [ "${LOCAL_CLUSTER}" -eq 1 ]; then
 else
   IMAGE="${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}"
   echo "Remote cluster detected -> building + pushing to ACR: ${IMAGE}"
+  # Pipe through `cat` so az's log stream writes to a plain pipe rather than a
+  # (pseudo-)tty. On Windows/Git-Bash this avoids colorama's Win32 console
+  # conversion crashing on non-cp1252 build-log characters (UnicodeEncodeError).
   az acr build -r "${ACR_NAME}" -t "${IMAGE_NAME}:${IMAGE_TAG}" \
-    -f korenet/docker/Dockerfile korenet/
+    -f korenet/docker/Dockerfile korenet/ 2>&1 | cat
 fi
 
 # Deploy, then pin the resolved image so AKS pulls from ACR (and local pulls
