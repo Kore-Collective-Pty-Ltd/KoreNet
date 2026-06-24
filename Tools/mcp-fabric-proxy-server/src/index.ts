@@ -29,12 +29,81 @@ const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 const REQUEST_TIMEOUT_MS = parseInt(process.env['FABRIC_TIMEOUT_MS'] ?? '15000', 10);
+const KORENET_API_HEALTH_PATH = process.env['KORENET_API_HEALTH_PATH'] ?? '/health';
+const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
+
+// PNR preflight (fail-closed write gate, mirrors mcp-koreoracle-server). The
+// fabric-proxy is the fleet's write/execute front door, so every state-changing
+// tool must refuse to serve when GO-LIVE is not Armed or the kill-switch is
+// armed. Fail-CLOSED: unset PNR_PREFLIGHT_URL without an explicit opt-out crashes
+// the pod at startup rather than silently letting writes through ungated.
+const PNR_PREFLIGHT_URL = process.env['PNR_PREFLIGHT_URL'];
+const PNR_PREFLIGHT_DISABLED = process.env['PNR_PREFLIGHT_DISABLED'] === 'true';
+const PNR_PREFLIGHT_TOKEN = process.env['PNR_PREFLIGHT_TOKEN'];
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
+}
+
+if (!PNR_PREFLIGHT_URL && !PNR_PREFLIGHT_DISABLED) {
+  log('startup', 'CRITICAL', 'PNR_PREFLIGHT_URL is unset and PNR_PREFLIGHT_DISABLED is not "true" (fail-closed)');
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// PNR preflight — fail-closed if kill-switch armed, not Armed, or unreachable
+// ---------------------------------------------------------------------------
+interface PnrStatus {
+  state?: string | number;
+  State?: string | number;
+  killSwitchArmed?: boolean;
+  KillSwitchArmed?: boolean;
+}
+
+function pnrStateIsArmed(state: PnrStatus['state']): boolean {
+  if (typeof state === 'number') return state === 1;
+  if (typeof state === 'string') return state.toLowerCase() === 'armed' || state === '1';
+  return false;
+}
+
+function pickStateField(body: PnrStatus): PnrStatus['state'] | undefined {
+  return body.state ?? body.State;
+}
+
+function pickKillSwitchArmedField(body: PnrStatus): boolean | undefined {
+  if (typeof body.killSwitchArmed === 'boolean') return body.killSwitchArmed;
+  if (typeof body.KillSwitchArmed === 'boolean') return body.KillSwitchArmed;
+  return undefined;
+}
+
+async function pnrPreflight(correlationId: string): Promise<void> {
+  if (PNR_PREFLIGHT_DISABLED) return;
+  try {
+    const headers: Record<string, string> = { 'x-correlation-id': correlationId, Accept: 'application/json' };
+    if (PNR_PREFLIGHT_TOKEN) headers['Authorization'] = `Bearer ${PNR_PREFLIGHT_TOKEN}`;
+    const r = await fetch(`${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`, { method: 'GET', headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (!r.ok) throw new Error(`PNR preflight HTTP ${r.status}`);
+    const raw: unknown = await r.json();
+    if (raw === null || typeof raw !== 'object') throw new Error('PNR_PREFLIGHT_MALFORMED_RESPONSE: not a JSON object');
+    const body = raw as PnrStatus;
+    const stateField = pickStateField(body);
+    const killSwitchField = pickKillSwitchArmedField(body);
+    if (stateField === undefined || (typeof stateField !== 'string' && typeof stateField !== 'number')) {
+      throw new Error(`PNR_PREFLIGHT_MALFORMED_RESPONSE: missing or invalid state (state=${String(stateField)})`);
+    }
+    if (typeof killSwitchField !== 'boolean') {
+      throw new Error(`PNR_PREFLIGHT_MALFORMED_RESPONSE: missing or invalid killSwitchArmed (killSwitchArmed=${String(killSwitchField)})`);
+    }
+    if (killSwitchField === true) throw new Error('PNR kill-switch armed — refusing to serve');
+    if (!pnrStateIsArmed(stateField)) throw new Error(`PNR not Armed (state=${String(stateField)})`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    log(correlationId, 'CRITICAL', `PNR preflight failed (fail-closed): ${msg}`);
+    throw new Error(`PNR preflight failed: ${msg}`);
+  }
 }
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
@@ -129,6 +198,7 @@ function createMcpServer(): McpServer {
     async ({ operation, entityId, payload, agentId, correlationId }: { operation: string; entityId: string; payload: Record<string, unknown>; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('fabric.execute', corrId, async () => {
+        await pnrPreflight(corrId);
         const ts = new Date().toISOString();
         const res = await apiRequest('POST', '/internal/fabric/execute', { operation, entityId, payload, correlationId: corrId, agentId, timestamp: ts }, corrId);
         return { correlationId: corrId, timestamp: ts, operation, fabricResponse: res.body, httpStatus: res.status };
@@ -144,6 +214,7 @@ function createMcpServer(): McpServer {
     async ({ routeId, deliveryNote, correlationId }: { routeId: string; deliveryNote?: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('fabric.confirmRoute', corrId, async () => {
+        await pnrPreflight(corrId);
         const ts = new Date().toISOString();
         const res = await apiRequest('POST', '/internal/fleet/route/confirm', { routeId, deliveryNote: deliveryNote ?? null, correlationId: corrId, timestamp: ts }, corrId);
         return { correlationId: corrId, timestamp: ts, routeId, fabricResponse: res.body, httpStatus: res.status };
@@ -159,6 +230,7 @@ function createMcpServer(): McpServer {
     async ({ sql, parameters, agentId, correlationId }: { sql: string; parameters: unknown[]; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('fabric.postgresExecute', corrId, async () => {
+        await pnrPreflight(corrId);
         const trimmed = sql.trim();
         if (trimmed.toUpperCase().startsWith('SELECT')) {
           throw new Error('postgresExecute is write-only; use the postgres MCP or fabric.query for reads');
@@ -226,9 +298,26 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, policy: 'fabric-first-writes', fabricConfigured: Boolean(KORENET_API_BASE_URL), timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => {
-  if (!KORENET_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set' });
-  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+// Deep readiness: confirm config AND live reachability of the Fabric API. A
+// positive result is cached for READYZ_CACHE_MS so a transient backend blip does
+// not flap the pod ready/not-ready; failures are never cached (fail-closed).
+let readyzCache: { ts: number } | undefined;
+app.get('/readyz', async (_req, res) => {
+  const correlationId = uuidv4();
+  if (!KORENET_API_BASE_URL) {
+    return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set', correlationId });
+  }
+  if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) {
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, correlationId, cached: true });
+  }
+  try {
+    await apiRequest('GET', KORENET_API_HEALTH_PATH, undefined, correlationId);
+    readyzCache = { ts: Date.now() };
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, correlationId });
+  } catch (err: unknown) {
+    readyzCache = undefined;
+    return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err), correlationId });
+  }
 });
 
 async function main(): Promise<void> {
