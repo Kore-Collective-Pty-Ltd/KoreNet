@@ -28,8 +28,10 @@ RUN apt-get update \
 # ladder probe's Identity rung (verifies bond secret, fleet WI service-account
 # labels, and ZeroTrust deployment env via the Kubernetes API). Without it those
 # checks silently return empty and report false-negative RED rungs.
-RUN KVER="$(wget -qO- https://dl.k8s.io/release/stable.txt)" \
-  && wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/${KVER}/bin/linux/amd64/kubectl" \
+# Pinned to the cluster server minor (AKS v1.32.x) — a kubectl >1 minor ahead of
+# the API server fails discovery ("could not find the requested resource").
+ARG KUBECTL_VERSION=v1.32.6
+RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl \
   && kubectl version --client=true --output=yaml >/dev/null 2>&1 || true
 
