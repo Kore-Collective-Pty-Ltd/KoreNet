@@ -207,6 +207,37 @@ READ  : postgres.listSchemas    (schema enumeration)
 READ  : postgres.listTables     (table enumeration within a schema)
 READ  : postgres.describeTable  (column and index metadata)
 
+# Redis MCP — direct RESP reads + Fabric-gated writes for sovereign cache.
+# Reads bypass Fabric for latency; all writes/mutations route through the
+# Fabric gateway API to preserve audit trail and consistency guarantees.
+READ  : redis.get               (direct RESP read — key value retrieval)
+READ  : redis.exists            (direct RESP read — key existence check)
+READ  : redis.ttl               (direct RESP read — TTL inspection)
+WRITE : redis.set               (Fabric-gated write — key/value store with optional TTL)
+WRITE : redis.publish           (Fabric-gated write — pub/sub channel publish)
+
+# Fabric Proxy MCP — mandatory write/mutation gateway.
+# All database writes, state changes, and route confirmations MUST go through
+# Fabric to maintain the sovereign audit ledger and consistency guarantees.
+READ  : fabric.query            (read from transaction-store via Fabric)
+WRITE : fabric.execute          (generic Fabric execution — mutations, commands)
+WRITE : fabric.confirmRoute     (route confirmation — settlement/payment path lock)
+WRITE : fabric.postgresExecute  (write-only SQL via Fabric — no SELECT permitted)
+
+# Devin MCP — bridge to Devin API for autonomous engineering sessions.
+# Creates, monitors, and communicates with child Devin sessions. Gated to
+# apex agents and infrastructure automation workflows.
+WRITE : devin.createSession     (create autonomous engineering session)
+READ  : devin.getSession        (read session status + metadata)
+WRITE : devin.postMessage       (send instruction/message to active session)
+
+# Foundry Toolkit MCP — Azure AI Foundry / Azure OpenAI control surface.
+# Supports "openai" (resource-scoped) and "project" (AI Foundry project) modes.
+# Used for model invocation, fleet eval status, and deployment listing.
+READ  : foundry.listModels      (list deployments or project models)
+WRITE : foundry.invoke          (chat-completion invocation of a deployment)
+READ  : foundry.evalStatus      (continuous-eval / agent status — fleet intelligence)
+
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)
 READ  : github.listIssues               (App-installation token; only authorized agents)
