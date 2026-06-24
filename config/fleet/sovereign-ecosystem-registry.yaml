@@ -37,6 +37,19 @@ domains:
   sovereign:
     fleetServices: [omega777, korebridge, koreoracle]
     internalPaths: [/api/v1/sovereign/stack/health, /api/bank-documentation/sovereign-stack/health]
+  mcp:
+    inventoryRef: config/fleet/service-inventory.option3.yaml
+    watchdogRef: infra/mcp-watchdog/mcp-servers.json
+    fleetServices: [postgres, redis, fabric-proxy, devin, foundry-toolkit, koreoracle, ull, control-plane, runbook-executor, eventbus, graph, github, korenet, atomic-settlement, escrow-smart-contracts, payments, settlement]
+    externalHosts:
+      - mcp-postgres.korenet.cloud
+      - mcp-redis.korenet.cloud
+      - mcp-fabric-proxy.korenet.cloud
+      - mcp-devin.korenet.cloud
+      - mcp-foundry-toolkit.korenet.cloud
+    internalPaths: [/readyz, /healthz]
+    writeGate: PNR_PREFLIGHT
+    failClosed: true
   portals:
     fleetServices: [one, cards, vaults, banking, superadmin, admin, ncd, crm, academy, suite, omniview]
     inventoryRef: config/fleet/portal-ecosystem-registry.yaml
@@ -138,6 +151,7 @@ crossIntegrationTargets:
   - KoreOracle
   - MasterVault
   - ULL
+  - MCPFleet
   - Omega777
   - OmegaUltra
   - Sentinel
