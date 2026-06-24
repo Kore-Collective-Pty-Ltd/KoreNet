@@ -22,6 +22,8 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import https from 'node:https';
+import fs from 'node:fs';
 
 
 type StatefulMcpSession = {
@@ -66,27 +68,91 @@ if (!KORENET_API_BASE_URL) {
 const credential = new DefaultAzureCredential();
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
 
-async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) {
-    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  }
+// Optional static KoreNet RBAC JWT. The settlement/reconciliation/SLA routes are
+// guarded by KoreNet RBAC (COMPLIANCE_READ), which the Entra workload-identity
+// token does not carry. When KORENET_API_JWT is provided (mounted from Key Vault
+// by the operator), it is used as the bearer token instead of the workload token.
+const KORENET_API_JWT = process.env['KORENET_API_JWT'];
 
-  const url = `${KORENET_API_BASE_URL}${path}`;
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${tokenResponse.token}`,
-      'x-correlation-id': correlationId,
-      Accept: 'application/json',
-    },
+// ---------------------------------------------------------------------------
+// mTLS client certificate (the KoreNet API ingress requires a client cert).
+// Cert/key are mounted from the superadmin-universal-mtls secret; paths come
+// from KORENET_CLIENT_CERT_FILE / KORENET_CLIENT_KEY_FILE (optional CA via
+// KORENET_CA_FILE). When unset, calls proceed without a client cert.
+// ---------------------------------------------------------------------------
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'];
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'];
+const CA_FILE = process.env['KORENET_CA_FILE'];
+
+let mtlsAgent: https.Agent | undefined;
+if (CLIENT_CERT_FILE && CLIENT_KEY_FILE) {
+  try {
+    mtlsAgent = new https.Agent({
+      cert: fs.readFileSync(CLIENT_CERT_FILE),
+      key: fs.readFileSync(CLIENT_KEY_FILE),
+      ...(CA_FILE ? { ca: fs.readFileSync(CA_FILE) } : {}),
+    });
+    log('startup', 'LOW', 'mTLS client certificate loaded for outbound KoreNet API calls', {
+      certFile: CLIENT_CERT_FILE,
+    });
+  } catch (err) {
+    log('startup', 'CRITICAL', `Failed to load mTLS client certificate: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+function korenetRequest(
+  path: string,
+  correlationId: string,
+  token: string
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const url = new URL(`${KORENET_API_BASE_URL}${path}`);
+    const req = https.request(
+      {
+        hostname: url.hostname,
+        port: url.port ? Number(url.port) : 443,
+        path: `${url.pathname}${url.search}`,
+        method: 'GET',
+        agent: mtlsAgent,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-correlation-id': correlationId,
+          Accept: 'application/json',
+        },
+      },
+      (res) => {
+        let data = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          data += chunk;
+        });
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: data }));
+      }
+    );
+    req.on('error', reject);
+    req.end();
   });
+}
 
-  if (!response.ok) {
-    throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
+async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
+  let token: string;
+  if (KORENET_API_JWT && KORENET_API_JWT.trim().length > 0) {
+    token = KORENET_API_JWT.trim();
+  } else {
+    const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+    if (!tokenResponse?.token) {
+      throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+    }
+    token = tokenResponse.token;
   }
 
-  return response.json() as Promise<T>;
+  const response = await korenetRequest(path, correlationId, token);
+
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
+  }
+
+  return JSON.parse(response.body) as T;
 }
 
 // ---------------------------------------------------------------------------
@@ -144,7 +210,7 @@ function createMcpServer(): McpServer {
       try {
         const params = new URLSearchParams({ window });
         if (corridor) params.set('corridor', corridor);
-        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/totals?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/reconciliation/dashboard?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getSettlementTotals', { window, corridor });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -171,7 +237,7 @@ function createMcpServer(): McpServer {
       const correlationId = uuidv4();
       try {
         const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
-        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/pending?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/payment-settlement-timer/dashboard?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getPendingSettlements', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -192,7 +258,7 @@ function createMcpServer(): McpServer {
     async ({ window }: { window: string }) => {
       const correlationId = uuidv4();
       try {
-        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/reconciliation?window=${encodeURIComponent(window)}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/reconciliation/dashboard?window=${encodeURIComponent(window)}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getReconciliationSummary', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -216,7 +282,7 @@ function createMcpServer(): McpServer {
       try {
         const params = new URLSearchParams({ window });
         if (type) params.set('type', type);
-        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/exceptions?${params}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/payment-exception-handler/dashboard?${params}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getExceptionSummary', { window, type });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
@@ -237,7 +303,7 @@ function createMcpServer(): McpServer {
     async ({ window }: { window: string }) => {
       const correlationId = uuidv4();
       try {
-        const data = await korenetGet<unknown>(`/api/v1/korenet/settlement/sla?window=${encodeURIComponent(window)}`, correlationId);
+        const data = await korenetGet<unknown>(`/api/v1/sla/dashboard?window=${encodeURIComponent(window)}`, correlationId);
         log(correlationId, 'LOW', 'korenet.getSlaStatus', { window });
         return { content: [{ type: 'text', text: JSON.stringify(data) }] };
       } catch (err: unknown) {
