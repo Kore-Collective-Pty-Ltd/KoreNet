@@ -48,6 +48,26 @@ probeEndpoints:
     host: koreoracle.korenet.cloud
     path: /health
     fleetKey: koreoracle
+  mcpPostgres:
+    host: mcp-postgres.korenet.cloud
+    path: /readyz
+    fleetKey: postgres
+  mcpRedis:
+    host: mcp-redis.korenet.cloud
+    path: /readyz
+    fleetKey: redis
+  mcpFabricProxy:
+    host: mcp-fabric-proxy.korenet.cloud
+    path: /readyz
+    fleetKey: fabric-proxy
+  mcpDevin:
+    host: mcp-devin.korenet.cloud
+    path: /readyz
+    fleetKey: devin
+  mcpFoundryToolkit:
+    host: mcp-foundry-toolkit.korenet.cloud
+    path: /readyz
+    fleetKey: foundry-toolkit
 
 requiredEnv:
   all:
