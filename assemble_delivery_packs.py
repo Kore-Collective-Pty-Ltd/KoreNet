@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import io
 import importlib.util
 import json
 import os
@@ -98,11 +99,20 @@ def _load_bank_configs() -> list:
         name = cfg.get("bankName") or cfg.get("name")
         juris = cfg.get("jurisdiction") or {}
         country = (juris.get("country") or cfg.get("country") or "").upper()
+        ledger = cfg.get("ledgerModel") or {}
         if name and country:
-            banks.append(
-                {"name": name, "country": country,
-                 "slug": os.path.splitext(os.path.basename(fp))[0]}
-            )
+            banks.append({
+                "name": name, "country": country,
+                "slug": os.path.splitext(os.path.basename(fp))[0],
+                "swift": cfg.get("swiftCode") or cfg.get("swift") or "",
+                "regulator": juris.get("regulator", ""),
+                "region": juris.get("region", ""),
+                "base_currency": ledger.get("baseCurrency", ""),
+                "currencies": ledger.get("supportedCurrencies") or [],
+                "ledger_model": ledger.get("type", ""),
+                "reconciliation": ledger.get("reconciliationMode", ""),
+                "frameworks": juris.get("complianceFrameworks") or [],
+            })
     return banks
 
 
@@ -363,6 +373,57 @@ def _link_dir(target: str, link: str) -> bool:
         return False
 
 
+def _bank_for_manual(mp, banks):
+    """Best-match a manual file to a committed bank profile by token overlap."""
+    mtoks = _norm_tokens(os.path.basename(mp))
+    best, best_score = None, 0
+    for b in banks:
+        score = len(mtoks & _norm_tokens(b["name"]))
+        if score > best_score:
+            best_score, best = score, b
+    return best if best and best_score >= 1 else None
+
+
+def _build_bank_extras(bank, bdir, binder, iso2):
+    """Per-bank credentials (mTLS .pfx + credentials.json), welcome pack and
+    overview PDFs into the bank pack folder."""
+    import json as _json
+
+    name = bank.get("name", "Partner Bank")
+    tenant = binder._tenant_id(iso2 or "XX")
+    vault_id = binder._vault_id()
+    pseudo_nation = {"name": name, "iso2": (iso2 or "ZZ")}
+
+    cred_dir = os.path.join(bdir, "Bank_Credentials")
+    os.makedirs(cred_dir, exist_ok=True)
+    pfx_pw = binder._build_mtls_pfx(
+        pseudo_nation, tenant, vault_id,
+        os.path.join(cred_dir, "mtls_client.pfx"))
+    creds = {
+        "bank": name,
+        "swift": bank.get("swift", ""),
+        "jurisdiction": bank.get("country", iso2),
+        "tenant_id": tenant,
+        "vault_id": vault_id,
+        "vault_portal": "%s/%s" % (binder.VAULT_URL, vault_id),
+        "tenant_portal": "%s/%s" % (binder.TENANT_PORTAL, tenant),
+        "api_docs": binder.SWAGGER_URL,
+        "mtls_pfx": "mtls_client.pfx",
+        "mtls_pfx_passphrase": pfx_pw,
+        "lick_signature": binder._lick_sig("BANK-%s-%s" % (name, vault_id))
+        if os.environ.get("KORE_LICK_HMAC_KEY") else "",
+        "issued": binder._utcnow(),
+    }
+    with io.open(os.path.join(cred_dir, "credentials.json"), "w",
+                 encoding="utf-8") as f:
+        _json.dump(creds, f, indent=2)
+
+    binder._build_bank_welcome_pdf(
+        bank, tenant, vault_id, os.path.join(bdir, "Bank_Welcome_Pack.pdf"))
+    binder._build_bank_overview_pdf(
+        bank, os.path.join(bdir, "Bank_Overview.pdf"))
+
+
 def _collect_packs() -> int:
     """Build clean top-level Country_Packs/ and Bank_Packs/ collection folders
     (directory junctions) over the generated Delivery_Pack tree."""
@@ -396,8 +457,9 @@ def _collect_packs() -> int:
                 dp, os.path.join(country_root, gen._safe_name(inst["name"]))):
             n_inst += 1
 
-    # Bank packs: one folder per bank manual, containing the manual plus a
-    # junction to the host country's full Delivery_Pack.
+    # Bank packs: one folder per bank manual, containing the manual, a junction
+    # to the host country's full Delivery_Pack, plus per-bank credentials, a
+    # welcome pack and an overview.
     banks = _load_bank_configs()
     manuals_map, _ = _manuals_by_country(banks)
     n_bank = 0
@@ -411,6 +473,12 @@ def _collect_packs() -> int:
             shutil.copy2(mp, os.path.join(bdir, os.path.basename(mp)))
             if host:
                 _link_dir(host[1], os.path.join(bdir, "Sovereign_Country_Pack"))
+            bank = _bank_for_manual(mp, banks) or {
+                "name": label.replace("_", " "), "country": iso2}
+            try:
+                _build_bank_extras(bank, bdir, binder, iso2)
+            except Exception as e:
+                print(f"  ! bank extras {label}: {e}")
             n_bank += 1
 
     print(f"Country_Packs : {country_root}  ({n_country} countries + "
