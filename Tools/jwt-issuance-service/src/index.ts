@@ -20,8 +20,8 @@ import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
 import { logger } from "./logger";
 import { isRole, ROLE_PERMISSIONS } from "./roles";
-import { issueToken } from "./jwt";
-import { publishErrorEvent } from "./eventbus";
+import { issueToken, getJwks } from "./jwt";
+import { publishErrorEvent, publishAuditEvent } from "./eventbus";
 
 const app = express();
 app.use(express.json({ limit: "16kb" }));
@@ -50,6 +50,41 @@ const TokenRequestSchema = z.object({
 
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({ status: "ok", service: "jwt-issuance-service" });
+});
+
+// Liveness — process is up and the event loop is responsive.
+app.get("/healthz", (_req: Request, res: Response) => {
+  res.status(200).json({ status: "alive", service: "jwt-issuance-service" });
+});
+
+// Readiness — signing key is loadable; if not, we must NOT receive traffic.
+app.get("/readyz", async (_req: Request, res: Response) => {
+  try {
+    await getJwks();
+    res.status(200).json({ status: "ready" });
+  } catch (err) {
+    res.status(503).json({
+      status: "not_ready",
+      reason: err instanceof Error ? err.message : "key_unavailable",
+    });
+  }
+});
+
+// Public JWKS — ecosystem consumers verify RS256 tokens against this.
+app.get("/.well-known/jwks.json", async (req: Request, res: Response) => {
+  const correlationId = (req as Request & { correlationId: string }).correlationId;
+  try {
+    const jwks = await getJwks();
+    res.set("Cache-Control", "public, max-age=300");
+    res.status(200).json(jwks);
+  } catch (err) {
+    logger.error("JWKS unavailable", {
+      correlationId,
+      severity: "HIGH",
+      error: err instanceof Error ? err.message : String(err),
+    });
+    res.status(503).json({ error: "jwks_unavailable", correlationId });
+  }
 });
 
 app.post("/auth/token", async (req: Request, res: Response) => {
@@ -94,6 +129,22 @@ app.post("/auth/token", async (req: Request, res: Response) => {
       role,
       jti: issued.jti,
       expiresAt: issued.expiresAt,
+    });
+
+    // Cross-integration: record on the ecosystem audit trail + task bus.
+    await publishAuditEvent({
+      correlationId,
+      topic: "korenet-audit-trail",
+      action: "jwt.issued",
+      subject,
+      context: { role, jti: issued.jti, expiresAt: issued.expiresAt, permissions: issued.claims.permissions },
+    });
+    await publishAuditEvent({
+      correlationId,
+      topic: "korenet-agent-tasks",
+      action: "jwt.issued",
+      subject,
+      context: { role, jti: issued.jti },
     });
 
     return res.status(201).json({
