@@ -1155,6 +1155,184 @@ def _grant_amount_desc(nation: Dict[str, Any]) -> str:
     return f"${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})"
 
 
+# ---------------------------------------------------------------------------
+# Letter infographics (AFRA-Aid, NOMFC Infinity Foundation)
+# ---------------------------------------------------------------------------
+_IG_NAVY = (0, 21, 63)
+_IG_NAVY2 = (15, 37, 98)
+_IG_GOLD = (196, 164, 105)
+_IG_GOLD_L = (245, 215, 110)
+_IG_ACCENT = (0, 82, 136)
+_IG_GREEN = (16, 94, 56)
+_IG_RED = (150, 50, 45)
+_IG_LIGHT = (245, 245, 250)
+_IG_WHITE = (255, 255, 255)
+
+
+def _ig_font(sz, bold=False):
+    if ImageFont is None:
+        return None
+    try:
+        return ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", sz)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def _ig_ctext(d, box, text, font, fill):
+    x0, y0, x1, y1 = box
+    tb = d.textbbox((0, 0), text, font=font)
+    d.text((x0 + (x1 - x0 - (tb[2] - tb[0])) / 2,
+            y0 + (y1 - y0 - (tb[3] - tb[1])) / 2 - tb[1]),
+           text, font=font, fill=fill)
+
+
+def _ig_box(d, xy, fill, text, font, tcol=_IG_WHITE, outline=_IG_GOLD, ow=3):
+    d.rectangle(xy, fill=fill, outline=outline, width=ow)
+    _ig_ctext(d, xy, text, font, tcol)
+
+
+def _ig_arrow(d, x, y0, y1, col=_IG_GOLD, w=6):
+    d.line([x, y0, x, y1], fill=col, width=w)
+    d.polygon([(x - 12, y1 - 12), (x + 12, y1 - 12), (x, y1)], fill=col)
+
+
+def _afra_aid_infographic_png(country: str, path: str) -> bool:
+    if PILImage is None:
+        return False
+    W, H = 1500, 820
+    img = PILImage.new("RGB", (W, H), _IG_WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 90], fill=_IG_NAVY)
+    _ig_ctext(d, (0, 10, W, 54), "AFRA-AID \u2014 PERPETUAL HEALTH FUNDING "
+              "CONTINUITY", _ig_font(32, True), _IG_GOLD)
+    _ig_ctext(d, (0, 54, W, 86), f"Replacing PEPFAR & USAID \u2014 {country}",
+              _ig_font(20), _IG_WHITE)
+    _ig_box(d, [80, 140, 560, 270], _IG_RED, "PEPFAR + USAID",
+            _ig_font(30, True), outline=(90, 30, 28))
+    _ig_ctext(d, (80, 228, 560, 264), "Withdrawing / conditional",
+              _ig_font(18), _IG_GOLD_L)
+    d.line([560, 205, 700, 205], fill=_IG_GOLD, width=8)
+    d.polygon([(700, 190), (700, 220), (732, 205)], fill=_IG_GOLD)
+    _ig_box(d, [740, 140, 1420, 270], _IG_GREEN, "AFRA-AID",
+            _ig_font(34, True), outline=_IG_GOLD, ow=5)
+    _ig_ctext(d, (740, 228, 1420, 264),
+              "Equivalent or greater \u2022 PERPETUAL \u2022 sovereign-owned",
+              _ig_font(18), _IG_GOLD_L)
+    _ig_ctext(d, (0, 300, W, 340), "PROGRAMMES ASSUMED IN FULL",
+              _ig_font(26, True), _IG_NAVY)
+    progs = ["HIV / AIDS", "TUBERCULOSIS", "MALARIA", "MATERNAL\nHEALTH",
+             "PRIMARY CARE"]
+    tw, gx = 270, 16
+    sx = (W - (len(progs) * tw + (len(progs) - 1) * gx)) // 2
+    ty = 360
+    for i, p in enumerate(progs):
+        x = sx + i * (tw + gx)
+        d.rectangle([x, ty, x + tw, ty + 110], fill=_IG_LIGHT,
+                    outline=_IG_ACCENT, width=3)
+        d.rectangle([x, ty, x + tw, ty + 12], fill=_IG_GOLD)
+        _ig_ctext(d, (x, ty + 12, x + tw, ty + 110), p.replace("\n", " "),
+                  _ig_font(22, True), _IG_NAVY)
+    fy = 510
+    _ig_box(d, [120, fy, 560, fy + 100], _IG_NAVY,
+            "SOVEREIGN TREASURY VAULT", _ig_font(20, True))
+    d.line([560, fy + 50, 640, fy + 50], fill=_IG_GOLD, width=6)
+    d.polygon([(640, fy + 38), (640, fy + 62), (672, fy + 50)], fill=_IG_GOLD)
+    _ig_box(d, [680, fy, 1120, fy + 100], _IG_ACCENT, "MINISTRY OF HEALTH",
+            _ig_font(22, True))
+    _ig_ctext(d, (680, fy + 60, 1120, fy + 94),
+              "No external policy conditionality", _ig_font(16), _IG_GOLD_L)
+    d.line([1120, fy + 50, 1160, fy + 50], fill=_IG_GOLD, width=6)
+    d.polygon([(1160, fy + 38), (1160, fy + 62), (1192, fy + 50)], fill=_IG_GOLD)
+    _ig_box(d, [1200, fy, 1420, fy + 100], _IG_GREEN, "CARE\nCONTINUES",
+            _ig_font(20, True))
+    _ig_ctext(d, (0, 650, W, 700), "NO LIFE-SAVING PROGRAMME LAPSES \u2014 "
+              "PERMANENT, SOVEREIGN-OWNED FUNDING", _ig_font(22, True), _IG_GREEN)
+    d.rectangle([0, H - 50, W, H], fill=_IG_NAVY)
+    _ig_ctext(d, (0, H - 48, W, H), "AFRA \u2022 ACB \u2022 KoreNation Sovereign "
+              "Treasury \u2014 " + OMEGA_CLASS, _ig_font(15), _IG_GOLD)
+    img.save(path, "PNG")
+    return True
+
+
+def _infinity_infographic_png(country: str, path: str) -> bool:
+    if PILImage is None:
+        return False
+    W, H = 1500, 900
+    img = PILImage.new("RGB", (W, H), _IG_WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 90], fill=_IG_NAVY)
+    _ig_ctext(d, (0, 10, W, 54), "NOMFC INFINITY FOUNDATION \u2014 GUARANTEE & "
+              "DRAWDOWN", _ig_font(30, True), _IG_GOLD)
+    _ig_ctext(d, (0, 54, W, 86), f"USD 2 Trillion Facility \u2014 {country}",
+              _ig_font(20), _IG_WHITE)
+    cx = W // 2
+    _ig_box(d, [cx - 430, 130, cx + 430, 250], (120, 92, 30),
+            "USD 2 000 000 000 000  \u2014  INFINITY FOUNDATION ACCOUNT",
+            _ig_font(26, True), _IG_GOLD_L, outline=_IG_GOLD, ow=5)
+    _ig_arrow(d, cx, 250, 310)
+    _ig_box(d, [cx - 460, 330, cx + 460, 430], _IG_NAVY,
+            "SOVEREIGN GUARANTEE \u2022 BANK-DEFAULT BACKSTOP",
+            _ig_font(24, True))
+    _ig_ctext(d, (cx - 460, 392, cx + 460, 426),
+              "Banks honour & call our payments and bonds with certainty",
+              _ig_font(16), _IG_GOLD_L)
+    _ig_arrow(d, cx, 430, 490)
+    _ig_ctext(d, (0, 500, W, 540),
+              "DRAWDOWN AHEAD OF EACH PAYMENT", _ig_font(24, True), _IG_NAVY)
+    draws = [("CENTRAL BANK", "7.5%"), ("SETTLING BANK", "7.5%"),
+             ("LOCAL PARTNER &\nINTERMEDIARIES", "5%"),
+             ("KORE COLLECTIVE", "10%")]
+    bw, gx = 320, 24
+    sx = (W - (len(draws) * bw + (len(draws) - 1) * gx)) // 2
+    by = 555
+    for i, (lab, pct) in enumerate(draws):
+        x = sx + i * (bw + gx)
+        d.rectangle([x, by, x + bw, by + 150], fill=_IG_LIGHT,
+                    outline=_IG_ACCENT, width=3)
+        d.rectangle([x, by, x + bw, by + 12], fill=_IG_GOLD)
+        _ig_ctext(d, (x, by + 18, x + bw, by + 90), pct, _ig_font(46, True),
+                  _IG_NAVY)
+        _ig_ctext(d, (x, by + 96, x + bw, by + 144), lab.replace("\n", " "),
+                  _ig_font(18, True), _IG_ACCENT)
+    _ig_box(d, [220, 740, 760, 830], _IG_GREEN,
+            "PAYMENT HONOURED \u2014 100% GUARANTEED", _ig_font(22, True))
+    _ig_box(d, [780, 740, 1280, 830], _IG_NAVY2,
+            "FACILITY CONTINUOUSLY TOPPED UP (USD 2T)", _ig_font(20, True))
+    d.rectangle([0, H - 50, W, H], fill=_IG_NAVY)
+    _ig_ctext(d, (0, H - 48, W, H), "Courtesy: Kingdom of the Philippine Islands "
+              "\u2014 Julius Divinagracia \u2022 #NOMFC the 4one7 Movement NPO",
+              _ig_font(15), _IG_GOLD)
+    img.save(path, "PNG")
+    return True
+
+
+def _ig_embed(elements: list, png_fn, country: str):
+    """Build an infographic PNG and embed it; returns the temp dir to clean."""
+    import tempfile
+    if PILImage is None:
+        return None
+    tmpd = tempfile.mkdtemp()
+    png = os.path.join(tmpd, "ig.png")
+    try:
+        if png_fn(country, png) and os.path.exists(png):
+            ir = Image(png)
+            w = A4[0] - 4 * cm
+            ir.drawWidth = w
+            ir.drawHeight = w * (ir.imageHeight / float(ir.imageWidth))
+            elements.append(ir)
+            elements.append(Spacer(1, 10))
+    except Exception:
+        pass
+    return tmpd
+
+
+def _ig_cleanup(tmpd):
+    if not tmpd:
+        return
+    import shutil
+    shutil.rmtree(tmpd, ignore_errors=True)
+
+
 def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     """Standalone AFRA-Aid letter to the Minister of Health offering to replace
     PEPFAR/USAID funding in perpetuity with equivalent AFRA-Aid value."""
@@ -1171,6 +1349,7 @@ def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
         elements, "AFRA-AID",
         "African Finance Regulatory Authority \u2022 African Central Bank",
         styles)
+    _ig_tmp = _ig_embed(elements, _afra_aid_infographic_png, country)
     elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
     elements.append(Spacer(1, 8))
     elements.append(
@@ -1225,6 +1404,7 @@ def _build_afra_aid_letter_pdf(nation: Dict[str, Any], filepath: str) -> str:
     seal = _seal_hash(f"AFRAAID-{nation['iso2']}-{_utcnow()}")
     _add_seal(elements, seal, styles)
     doc.build(elements)
+    _ig_cleanup(_ig_tmp)
     return filepath
 
 
@@ -1340,6 +1520,7 @@ def _build_infinity_foundation_letter_pdf(
         elements, "NOMFC INFINITY FOUNDATION",
         "Kingdom of the Philippine Islands \u2022 #NOMFC \u2022 the 4one7 Movement NPO",
         styles)
+    _ig_tmp = _ig_embed(elements, _infinity_infographic_png, name)
     elements.append(Paragraph(_utcnow_fmt(), styles["right"]))
     elements.append(Spacer(1, 8))
     elements.append(Paragraph(
@@ -1396,6 +1577,7 @@ def _build_infinity_foundation_letter_pdf(
         f'<font size="7" color="#424242">LICK: {lick}</font>', styles["small"]))
     _add_seal(elements, seal, styles)
     doc.build(elements)
+    _ig_cleanup(_ig_tmp)
     return filepath
 
 
