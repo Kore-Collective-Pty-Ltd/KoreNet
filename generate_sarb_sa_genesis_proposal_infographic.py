@@ -32,6 +32,7 @@ NAVY2 = (15, 37, 98)
 GOLD = (196, 164, 105)
 GOLD_L = (245, 215, 110)
 ACCENT = (0, 82, 136)
+GREEN = (16, 94, 56)
 LIGHT = (245, 245, 250)
 WHITE = (255, 255, 255)
 
@@ -157,6 +158,61 @@ def infographic_genesis_chain(path):
     img.save(path, "PNG")
 
 
+def infographic_genesis_phases(path):
+    W, H = 1500, 1080
+    img = PIL.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 96], fill=NAVY)
+    _ctext(d, (0, 14, W, 60), "GENESIS ACTIVATION \u2014 PHASED ONBOARDING",
+           _font(38, True), GOLD)
+    _ctext(d, (0, 60, W, 92), "From acceptance to full sovereign integration",
+           _font(20), WHITE)
+    phases = [
+        ("PHASE 1", "Acceptance", "ACCEPT",
+         "Acceptance in principle by SARB & the Republic of South Africa"),
+        ("PHASE 2", "Genesis Ceremony", "INSCRIBE",
+         "Immutable inscription of SARB & RSA in Genesis Block 07"),
+        ("PHASE 3", "Governance", "ONBOARD",
+         "Founding council seats, governance & prudential alignment"),
+        ("PHASE 4", "Integration", "ACTIVATE",
+         "Sovereign settlement rails live, full regulatory interoperability"),
+    ]
+    cw, gx = 320, 30
+    sx = (W - (4 * cw + 3 * gx)) // 2
+    y0, ch = 180, 640
+    for i, (ph, when, tag, desc) in enumerate(phases):
+        bx = sx + i * (cw + gx)
+        head = (120, 92, 30) if i == 3 else ACCENT
+        d.rectangle([bx, y0, bx + cw, y0 + ch], fill=LIGHT, outline=head, width=3)
+        d.rectangle([bx, y0, bx + cw, y0 + 70], fill=head)
+        _ctext(d, (bx, y0, bx + cw, y0 + 70), ph, _font(30, True), GOLD_L)
+        _ctext(d, (bx, y0 + 86, bx + cw, y0 + 126), when, _font(22, True), NAVY)
+        _ctext(d, (bx, y0 + 150, bx + cw, y0 + 210), tag, _font(30, True),
+               GREEN if i == 3 else ACCENT)
+        words, line, ty = desc.split(), "", y0 + 250
+        for w in words:
+            test = (line + " " + w).strip()
+            if d.textbbox((0, 0), test, font=_font(19))[2] > cw - 48:
+                d.text((bx + 24, ty), line, font=_font(19), fill=(40, 40, 40))
+                ty += 28
+                line = w
+            else:
+                line = test
+        if line:
+            d.text((bx + 24, ty), line, font=_font(19), fill=(40, 40, 40))
+        if i < 3:
+            d.polygon([(bx + cw + 4, y0 + ch // 2 - 14),
+                       (bx + cw + 4, y0 + ch // 2 + 14),
+                       (bx + cw + gx - 4, y0 + ch // 2)], fill=GOLD)
+    _ctext(d, (0, y0 + ch + 24, W, y0 + ch + 70),
+           "FOUNDING PARTNERS \u2022 IMMUTABLE \u2022 PERPETUAL \u2014 GENESIS BLOCK 07",
+           _font(24, True), GREEN)
+    d.rectangle([0, H - 56, W, H], fill=NAVY)
+    _ctext(d, (0, H - 54, W, H), "Genesis Activation \u2014 " + B.OMEGA_CLASS,
+           _font(18), GOLD)
+    img.save(path, "PNG")
+
+
 def _embed(elements, png, max_w):
     ir = Image(png)
     scale = max_w / float(ir.imageWidth)
@@ -178,9 +234,11 @@ def build(filepath):
     tmp = tempfile.mkdtemp()
     p_arch = os.path.join(tmp, "arch.png")
     p_chain = os.path.join(tmp, "chain.png")
+    p_ph = os.path.join(tmp, "ph.png")
     if PIL is not None:
         infographic_architecture(p_arch)
         infographic_genesis_chain(p_chain)
+        infographic_genesis_phases(p_ph)
     genesis_hash = B._seal_hash("KORENATION-GENESIS-BLOCK-07-ZA")[:48].upper()
 
     # Cover
@@ -209,6 +267,14 @@ def build(filepath):
     e.append(Spacer(1, 8))
     if os.path.exists(p_chain):
         _embed(e, p_chain, avail)
+    e.append(PageBreak())
+
+    # Genesis activation phases page
+    e.append(Paragraph("Genesis Activation \u2014 Phased Onboarding",
+                       styles["heading2"]))
+    e.append(Spacer(1, 8))
+    if os.path.exists(p_ph):
+        _embed(e, p_ph, avail)
     e.append(PageBreak())
 
     # Proposal letter
