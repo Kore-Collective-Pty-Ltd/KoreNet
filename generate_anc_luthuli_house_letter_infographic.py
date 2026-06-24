@@ -87,6 +87,9 @@ def infographic_settlement_flow(path):
     _box(d, [cx - 380, 760, cx + 380, 880], GREEN,
          "LUTHULI HOUSE \u2014 UNENCUMBERED", _font(30, True), GOLD_L,
          outline=GOLD, ow=5)
+    _box(d, [cx - 430, 910, cx + 430, 1000], (120, 92, 30),
+         "PLUS ELECTION FUNDING \u2014 R161 MILLION / MONTH", _font(26, True),
+         GOLD_L, outline=GOLD, ow=4)
     d.rectangle([0, H - 56, W, H], fill=NAVY)
     _ctext(d, (0, H - 54, W, H), "Kore Collective Pty Ltd \u2022 AFRA \u2022 ACB \u2014 "
            + B.OMEGA_CLASS, _font(18), GOLD)
@@ -217,6 +220,10 @@ def build(filepath):
         "verified outstanding balance \u2014 in full \u2014 directly to the relevant "
         "creditor(s), so that Luthuli House is unencumbered (see flow and process "
         "diagrams).",
+        "In addition, KoreNation offers ongoing <b>election funding of R161 million "
+        "per month</b> (R1.932 billion per annum) to support the movement's "
+        "democratic and electoral activities, disbursed transparently under agreed "
+        "governance and full compliance with applicable political-funding law.",
     ]:
         e.append(Paragraph(p, styles["body"]))
         e.append(Spacer(1, 4))
@@ -228,6 +235,7 @@ def build(filepath):
         ["Settlement", "Outstanding obligations settled IN FULL"],
         ["Method", "Direct settlement to the verified creditor(s)"],
         ["Amount", "The full verified outstanding balance"],
+        ["Election Funding", "R161,000,000 per month (R1.932bn p.a.)"],
         ["Conditions", "Acknowledgement and creditor settlement details"],
         ["Status", "OFFERED \u2014 AWAITING ACCEPTANCE"],
     ], col_widths=[160, 340])
