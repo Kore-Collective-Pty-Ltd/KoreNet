@@ -9,7 +9,8 @@
  * by construction because `jose` requires a key for SignJWT.
  */
 
-import { SignJWT, importPKCS8, type KeyLike } from "jose";
+import { SignJWT, importPKCS8, importSPKI, exportJWK, type KeyLike, type JWK } from "jose";
+import { createPublicKey } from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import { type Role, permissionsForRole } from "./roles";
 
@@ -100,4 +101,43 @@ export async function issueToken(input: IssueTokenInput): Promise<IssuedToken> {
     expiresAt: new Date(expSeconds * 1000).toISOString(),
     claims,
   };
+}
+
+let cachedJwks: { keys: JWK[] } | null = null;
+
+/**
+ * Public JWKS for ecosystem-wide token verification.
+ *
+ * Derived from the configured private key (or an explicit public key via
+ * JWT_PUBLIC_KEY_PEM). Consumers fetch this at `${JWT_ISSUER}/.well-known/jwks.json`
+ * and verify RS256 signatures without ever holding the private key.
+ */
+export async function getJwks(): Promise<{ keys: JWK[] }> {
+  if (cachedJwks) {
+    return cachedJwks;
+  }
+  const keyId = process.env.JWT_KEY_ID ?? "korenet-jwt-rs256";
+
+  let publicKeyLike: KeyLike;
+  const publicPem = process.env.JWT_PUBLIC_KEY_PEM;
+  if (publicPem && publicPem.trim().length > 0) {
+    publicKeyLike = await importSPKI(publicPem, ALG);
+  } else {
+    const privatePem = process.env.JWT_PRIVATE_KEY_PEM;
+    if (!privatePem || privatePem.trim().length === 0) {
+      throw new Error("No key material available to build JWKS (set JWT_PUBLIC_KEY_PEM or JWT_PRIVATE_KEY_PEM)");
+    }
+    // Derive the public key from the private key without exposing private material.
+    const spki = createPublicKey({ key: privatePem, format: "pem" })
+      .export({ type: "spki", format: "pem" })
+      .toString();
+    publicKeyLike = await importSPKI(spki, ALG);
+  }
+
+  const jwk = await exportJWK(publicKeyLike);
+  jwk.kid = keyId;
+  jwk.alg = ALG;
+  jwk.use = "sig";
+  cachedJwks = { keys: [jwk] };
+  return cachedJwks;
 }
