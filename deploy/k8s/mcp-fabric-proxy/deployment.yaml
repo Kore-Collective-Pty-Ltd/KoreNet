@@ -40,6 +40,11 @@ spec:
           env:
             - name: MCP_HTTP_ENABLED
               value: "true"
+            - name: PNR_PREFLIGHT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: SENTINEL_BEARER
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
