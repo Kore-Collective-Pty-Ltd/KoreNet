@@ -137,6 +137,98 @@ tree:
       - name: "Branding-Assets"
       - name: "Standard-Forms"
 
+  # ---------------------------------------------------------------------------
+  # 06 — Kore Corpus. The full document/artifact corpus requested for the staff
+  # SharePoint site. ALL of these are audiences:[staff] so every Kore staff
+  # member has access (that is the "everyone has access" intent — everyone on
+  # the Kore side). They are NOT public/regulator/bank by default. Confidential
+  # financial / PII / sovereign folders are tagged sensitivity: restricted and
+  # MUST stay staff-only; surfacing any specific document to an external
+  # audience is a deliberate per-document act (set its `audiences` + `status`),
+  # never a blanket grant.
+  # ---------------------------------------------------------------------------
+  - name: "06-Kore-Corpus"
+    audiences: [staff]
+    sensitivity: internal
+    children:
+      # General document / artifact stores
+      - name: "Documents"
+      - name: "Artifacts"
+      - name: "Reports"
+      - name: "Summaries"
+      - name: "Batch-Generated"
+      - name: "White-Papers"
+      - name: "Manuals"
+      - name: "Training"
+      - name: "Presentations"
+      - name: "Letters"
+      - name: "Proposals"
+      - name: "Bibles"
+      - name: "Atlases"
+      - name: "Blueprints"
+      - name: "Topology"
+      - name: "Runbooks"
+      - name: "Playbooks"
+
+      # Financial / instrument / settlement (confidential)
+      - name: "Instruments"
+        sensitivity: restricted
+      - name: "Transactions"
+        sensitivity: restricted
+      - name: "Traces"
+        sensitivity: restricted
+      - name: "Proof-Packs"
+        sensitivity: restricted
+      - name: "Grants"
+        sensitivity: restricted
+
+      # KYC / accounts / proof of funds (restricted — PII/financial, staff only)
+      - name: "KYCs"
+        sensitivity: restricted
+      - name: "Accounts"
+        sensitivity: restricted
+      - name: "Proof-of-Funds"
+        sensitivity: restricted
+
+      # Sovereign / nation / dominion (restricted)
+      - name: "Sovereign-Documents"
+        sensitivity: restricted
+      - name: "KoreNation"
+        sensitivity: restricted
+      - name: "Kingdoms"
+        sensitivity: restricted
+      - name: "Infinity"
+        sensitivity: restricted
+      - name: "SuperPAC"
+        sensitivity: restricted
+
+      # Reference data
+      - name: "Countries"
+      - name: "Banks-Reference"
+      - name: "Incidents-and-Cases"
+        sensitivity: restricted
+
+      # Kore entities / ecosystem
+      - name: "Kore-Collective"
+      - name: "Kore-Chain"
+      - name: "Kore-Society"
+      - name: "AFRA"
+      - name: "ACB"
+      - name: "IFICH"
+      - name: "CSRB"
+      - name: "NOMFC"
+      - name: "Partners"
+
+      # Engineering / ops configuration (confidential — infra-adjacent)
+      - name: "Configs"
+        sensitivity: restricted
+      - name: "ConfigMaps"
+        sensitivity: restricted
+      - name: "Environments"
+        sensitivity: restricted
+      - name: "Scripts"
+        sensitivity: restricted
+
 # -----------------------------------------------------------------------------
 # Registered banks. Populated by Scripts/scaffold_bank_audience.py.
 # Each entry materialises a copy of 03-Banks/_template with bank_scope = id.
