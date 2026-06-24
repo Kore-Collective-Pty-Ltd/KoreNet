@@ -407,3 +407,160 @@ spec:
                 name: mcp-koreoracle
                 port:
                   number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-postgres
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-postgres
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-postgres.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-postgres.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-postgres
+                port:
+                  number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-redis
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-redis
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-redis.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-redis.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-redis
+                port:
+                  number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-fabric-proxy
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-fabric-proxy
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "fabric-proxy-mcp"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-fabric-proxy.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-fabric-proxy.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-fabric-proxy
+                port:
+                  number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-devin
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-devin
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-devin.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-devin.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-devin
+                port:
+                  number: 8080
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-foundry-toolkit
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-foundry-toolkit
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "foundry-toolkit-mcp"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-foundry-toolkit.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-foundry-toolkit.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-foundry-toolkit
+                port:
+                  number: 8080
