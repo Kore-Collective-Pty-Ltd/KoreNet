@@ -1371,12 +1371,13 @@ def _build_infinity_foundation_letter_pdf(
     elements.append(Paragraph("<b>Drawdown Mechanics</b>", styles["heading2"]))
     elements.append(Paragraph(
         "On each drawdown to honour a payment or bond, and <b>ahead of the payment</b>, "
-        "the following parties each draw down 10% of the payment amount from the "
+        "the following parties draw down their share of the payment amount from the "
         "Infinity Foundation facility:", styles["body"]))
     _add_table(elements, [
         ["Party", "Drawdown (ahead of payment)"],
-        ["Settling Bank", "10%"],
-        ["Central Bank", "10%"],
+        ["Central Bank", "7.5%"],
+        ["Settling Bank", "7.5%"],
+        ["Local Partner & Intermediaries", "5%"],
         ["Kore Collective Pty Ltd", "10%"],
         ["Payment honoured to beneficiary", "100% (guaranteed)"],
         ["Facility replenishment", "Continuous top-up to maintain USD 2T"],
