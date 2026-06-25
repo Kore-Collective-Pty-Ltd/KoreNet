@@ -1,5 +1,4 @@
-﻿using System.Text;
-
+using System.Text;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
@@ -499,470 +498,223 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-
-        [HttpPost("gfo/execute")]
-    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-
         /// <summary>
-
         /// Cross Integration Sync.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("cross-integration/sync")]
-
-        [HttpPost("cross-integration/sync")]
-    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
         /// <summary>
-
         /// Orchestrator Execute.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("orchestrator/execute")]
-
-        [HttpPost("orchestrator/execute")]
-    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
         /// <summary>
-
         /// Validate Address.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("validate-address")]
-
         [AllowAnonymous]
-
         public IActionResult ValidateAddress([FromBody] BlockchainAddressValidationRequest request)
-
         {
-
             if (string.IsNullOrEmpty(request.Address)) return BadRequest(new { success = false, error = "Address is required" });
-
             string network = DetermineNetwork(request.Asset ?? "USDT", request.Address);
-
             bool valid = network != "unknown";
-
             return Ok(new { success = true, address = request.Address, network, valid, asset = request.Asset, timestamp = DateTime.UtcNow.ToString("O") });
-
         }
-
         /// <summary>
-
         /// Bridge Transfer.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("bridge")]
-
         public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request, CancellationToken ct = default)
-
         {
-
             _logger.LogInformation("Bridge transfer: {Amount} {Asset} from {SourceChain} to {TargetChain}", request.Amount, request.Asset, request.SourceChain, request.TargetChain);
-
             if (request.Amount <= 0) return BadRequest(new { success = false, error = "Amount must be positive" });
-
-
-
             var transferRequest = new CCTransferRequest
-
             {
-
                 SourceChain = request.SourceChain,
-
                 TargetChain = request.TargetChain,
-
                 Amount = request.Amount,
-
                 Asset = request.Asset,
-
                 FromAddress = request.FromAddress,
-
                 ToAddress = string.IsNullOrWhiteSpace(request.Destination) ? request.ToAddress : request.Destination,
-
                 CorrelationId = request.CorrelationId,
-
                 Metadata = request.Metadata
-
             };
-
-
-
             var result = await _crossChainOrchestrator.ExecuteTransferAsync(transferRequest, ct);
-
             if (!result.Success)
-
             {
-
                 return BadRequest(new
-
                 {
-
                     success = false,
-
                     bridgeId = result.TransferId,
-
                     error = result.Error,
-
                     status = result.Status,
-
                     timestamp = DateTime.UtcNow.ToString("O")
-
                 });
-
             }
-
-
-
             return Ok(new
-
             {
-
                 success = true,
-
                 bridgeId = result.TransferId,
-
                 transferId = result.TransferId,
-
                 transactionHash = result.TransactionHash,
-
                 anchorHash = result.AnchorHash,
-
                 sourceChain = result.SourceChain ?? request.SourceChain,
-
                 targetChain = result.TargetChain ?? request.TargetChain,
-
                 amount = request.Amount,
-
                 asset = request.Asset,
-
                 status = result.Status,
-
                 details = result.Details,
-
                 initiatedAt = DateTime.UtcNow.ToString("O")
-
             });
-
         }
-
         /// <summary>
-
         /// Atomic Swap.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("atomic-swap")]
-
         public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request, CancellationToken ct = default)
-
         {
-
             _logger.LogInformation("Atomic swap: {GiveAmount} {GiveAsset} -> {ReceiveAsset}", request.GiveAmount, request.GiveAsset, request.ReceiveAsset);
-
-
-
             var swapResult = await _atomicSwapService.ExecuteSwapAsync(new AtomicSwapRequest
-
             {
-
                 GiveAsset = request.GiveAsset,
-
                 GiveAmount = (double)request.GiveAmount,
-
                 ReceiveAsset = request.ReceiveAsset,
-
                 FromAddress = request.FromAddress,
-
                 Network = request.Network,
-
                 CorrelationId = request.CorrelationId
-
             }, ct);
-
-
-
             if (!swapResult.Success)
-
             {
-
                 return BadRequest(new
-
                 {
-
                     success = false,
-
                     swapId = swapResult.SwapId,
-
                     error = swapResult.Error,
-
                     status = swapResult.Status,
-
                     timestamp = DateTime.UtcNow.ToString("O")
-
                 });
-
             }
-
-
-
             return Ok(new
-
             {
-
                 success = true,
-
                 swapId = swapResult.SwapId,
-
                 giveAsset = request.GiveAsset,
-
                 giveAmount = request.GiveAmount,
-
                 receiveAsset = request.ReceiveAsset,
-
                 transactionHash = swapResult.TransactionHash,
-
                 status = swapResult.Status,
-
                 details = swapResult.Details,
-
                 initiatedAt = DateTime.UtcNow.ToString("O")
-
             });
-
         }
-
         /// <summary>
-
         /// Get Validators.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("validators")]
-
         [AllowAnonymous]
-
         public IActionResult GetValidators() => Ok(new { success = true, validators = new object[] { new { network = "Bitcoin", status = "ACTIVE" }, new { network = "Ethereum", status = "ACTIVE" }, new { network = "Tron", status = "ACTIVE" }, new { network = "Polygon", status = "ACTIVE" }, new { network = "BSC", status = "ACTIVE" }, new { network = "Avalanche", status = "ACTIVE" }, new { network = "Arbitrum", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
-
         /// Get Supported Networks.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("networks")]
-
         [AllowAnonymous]
-
         public IActionResult GetSupportedNetworks() => Ok(new { success = true, networks = new object[] { new { name = "Bitcoin", assets = new[] { "BTC" } }, new { name = "Ethereum", assets = new[] { "ETH", "USDT", "USDC" } }, new { name = "Tron", assets = new[] { "TRX", "USDT" } }, new { name = "Polygon", assets = new[] { "MATIC", "USDT", "USDC" } }, new { name = "BSC", assets = new[] { "BNB", "USDT" } }, new { name = "Avalanche", assets = new[] { "AVAX", "USDT" } }, new { name = "Solana", assets = new[] { "SOL", "USDT" } } }, timestamp = DateTime.UtcNow.ToString("O") });
-
         /// <summary>
-
         /// Get Gas Estimates.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("gas-estimates")]
-
         [AllowAnonymous]
-
         public IActionResult GetGasEstimates() => Ok(new { success = true, estimates = new object[] { new { network = "Ethereum", gasPrice = "30 gwei", estimatedFee = "0.005 ETH" }, new { network = "Tron", gasPrice = "420 SUN", estimatedFee = "10 TRX" }, new { network = "Bitcoin", gasPrice = "20 sat/vB", estimatedFee = "0.0001 BTC" }, new { network = "Polygon", gasPrice = "100 gwei", estimatedFee = "0.01 MATIC" } }, timestamp = DateTime.UtcNow.ToString("O") });
-
-
-
 }
-
-
-
     public class BlockchainTransferRequest
-
     {
-
         public string Asset { get; set; }
-
         public double Amount { get; set; }
-
         public string Destination { get; set; }
-
         public string Purpose { get; set; }
-
         public bool AutoApprove { get; set; }
-
         public string Priority { get; set; }
-
         public string BlockchainMode { get; set; }
-
         public string Network { get; set; }
-
     }
-
-
-
     public class DirectUsdtTransferRequest
-
     {
-
         public double Amount { get; set; }
-
         public string ToAddress { get; set; }
-
     }
-
-
-
     public class BlockchainAddressValidationRequest
-
     {
-
         public string Address { get; set; } = string.Empty;
-
         public string? Asset { get; set; }
-
     }
-
-
-
     public class BlockchainBridgeRequest
-
     {
-
         public string SourceChain { get; set; } = string.Empty;
-
         public string TargetChain { get; set; } = string.Empty;
-
         public decimal Amount { get; set; }
-
         public string Asset { get; set; } = "USDT";
-
         public string Destination { get; set; } = string.Empty;
-
         public string? ToAddress { get; set; }
-
         public string? FromAddress { get; set; }
-
         public string? CorrelationId { get; set; }
-
         public Dictionary<string, string>? Metadata { get; set; }
-
     }
-
-
-
     public class AtomicSwapControllerRequest
-
     {
-
         public string GiveAsset { get; set; } = string.Empty;
-
         public decimal GiveAmount { get; set; }
-
         public string ReceiveAsset { get; set; } = string.Empty;
-
         public string? FromAddress { get; set; }
-
         public string? Network { get; set; }
-
         public string? CorrelationId { get; set; }
-
     }
-
-
-
 }
-
