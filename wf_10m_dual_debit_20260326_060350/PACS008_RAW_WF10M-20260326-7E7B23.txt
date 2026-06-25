@@ -26,7 +26,7 @@
         <TxId>WF10M-20260326-7E7B23</TxId>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-03-26</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>

@@ -46,18 +46,5 @@ def register_business_suite(app: FastAPI, auth_dependency: Optional[Any] = None)
     for r in routers:
         app.include_router(r, dependencies=dependencies)
 
-    try:
-        from .bpm_seed import ensure_sovereign_bpm_definitions
-
-        seed_result = ensure_sovereign_bpm_definitions()
-        logger.info(
-            "Sovereign BPM definitions ready seeded=%s existing=%s mode=%s",
-            seed_result.get("seeded"),
-            seed_result.get("existing"),
-            seed_result.get("orchestrationMode"),
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Sovereign BPM seed skipped: %s", exc)
-
     logger.info("Business Suite mounted: %d routers", len(routers))
     return len(routers)

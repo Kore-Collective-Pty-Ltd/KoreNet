@@ -17,8 +17,8 @@
       </PmtId>
       <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl><LclInstrm><Cd>INST</Cd></LclInstrm></PmtTpInf>
       <IntrBkSttlmAmt Ccy="EUR">50000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-10</IntrBkSttlmDt>
-      <ChrgBr>SLEV</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr><Nm>Blackstone UK Investments Limited</Nm><PstlAdr><StrtNm>40 Berkeley Square</StrtNm><TwnNm>London</TwnNm><Ctry>GB</Ctry></PstlAdr></Dbtr>
       <DbtrAgt><FinInstnId><BICFI>TRWIBEB1XXX</BICFI></FinInstnId></DbtrAgt>
       <CdtrAgt><FinInstnId><BICFI>ICDRMTMTXXX</BICFI><Nm>Icard AD Malta Branch</Nm></FinInstnId></CdtrAgt>

@@ -16,8 +16,8 @@
         <UETR>a1670fa7-510b-4f44-a6d2-da3b27d5965c</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="EUR">500000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-12-23</IntrBkSttlmDt>
-      <ChrgBr>SHAR</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>KORENETVXXX</BICFI>
