@@ -1,17 +1,17 @@
-name: CI
+﻿name: CI
 
 on:
   # Auto-triggers disabled while the org-level GitHub Actions billing
   # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
   # Re-enable by restoring the original triggers once the spending limit
   # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled.
+  # Actions tab while disabled. Jobs use self-hosted Linux runners to
+  # avoid GitHub-hosted billing limits.
   workflow_dispatch:
-
 jobs:
   register-audit:
     name: Register Audit
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
 
     steps:
       - name: Checkout repository
@@ -33,7 +33,7 @@ jobs:
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
 
     steps:
       - name: Checkout repository
@@ -67,7 +67,7 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     continue-on-error: true
     strategy:
       matrix:
@@ -140,7 +140,7 @@ jobs:
   # â”€â”€â”€ Security scan (Trivy) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   security-scan:
     name: Security Scan (Trivy)
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       security-events: write
@@ -151,7 +151,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.30.0
         with:
           scan-type: fs
           scan-ref: .
@@ -161,16 +161,14 @@ jobs:
           exit-code: 0
 
       - name: Upload Trivy SARIF to GitHub Security
-        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-results.sarif
-          category: trivy-fs
 
   # â”€â”€â”€ Build & push Docker images to ACR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     needs: [register-audit, test]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
@@ -181,7 +179,7 @@ jobs:
       matrix:
         include:
           - service: crm-portal
-            context: .
+            context: services/crm-portal
             dockerfile: services/crm-portal/Dockerfile
             image: crm-portal
           - service: ncd-portal
@@ -1094,7 +1092,7 @@ jobs:
             dockerfile: UniversalBridges.Service/Dockerfile
             image: universal-bridges
           - service: fastapi
-            context: .
+            context: api/fastapi
             dockerfile: api/fastapi/Dockerfile
             image: fastapi
           - service: korechain-api
@@ -1237,9 +1235,9 @@ jobs:
       - name: Azure login (OIDC -- no long-lived secrets)
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Build and push ${{ matrix.service }} to ACR
         run: |
@@ -1260,9 +1258,11 @@ jobs:
   # â”€â”€â”€ Deploy to AKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   deploy:
     name: Deploy to AKS
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     needs: [build-push-images]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
+    # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       id-token: write
       contents: read
@@ -1275,9 +1275,9 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Get AKS credentials
         run: |

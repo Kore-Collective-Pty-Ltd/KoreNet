@@ -21,7 +21,7 @@
         </SvcLvl>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="USD">1000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-31</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>

@@ -11,6 +11,7 @@ from korenet_infrastructure.banking_rails.account_registry import (
     LedgerAccount,
     load_registry,
     pull_entries,
+    slugify,
 )
 
 
@@ -117,3 +118,68 @@ def test_unset_bracket_account_not_pullable():
     )
     assert not a.has_account
     assert not a.is_pullable
+
+
+def test_slugify():
+    assert slugify("Kore Collective (Pty) Ltd") == "kore-collective-pty-ltd"
+    assert slugify("  BW  Maiden  ") == "bw-maiden"
+    assert slugify("") == "account"
+
+
+def test_crm_accounts_merged():
+    crm = [
+        {
+            "holder": "Acme (Pty) Ltd",
+            "bank": "First National Bank",
+            "bic": "FIRNZAJJ",
+            "country": "ZA",
+            "currency": "ZAR",
+            "account": "62123456789",
+        },
+        {
+            "beneficiary": "Beta Trust",
+            "bank_name": "Capitec",
+            "swift_bic": "CABLZAJJ",
+            "currency": "ZAR",
+            "account_number": "4700099887766",
+        },
+    ]
+    env = {"CRM_ACCOUNTS_JSON": json.dumps(crm)}
+    reg = load_registry(env)
+    by_label = {a.label: a for a in reg}
+    # Built-ins still present.
+    assert "maiden-fnb-bw" in by_label
+    # CRM accounts added and pullable.
+    crm_entries = [a for a in reg if a.label.startswith("crm-")]
+    assert len(crm_entries) == 2
+    assert all(a.is_pullable for a in crm_entries)
+    entries, _ = pull_entries(reg)
+    labels = {label for (_b, _a, label) in entries}
+    assert any(l.startswith("crm-acme") for l in labels)
+    assert any(l.startswith("crm-beta-trust") for l in labels)
+
+
+def test_crm_accounts_invalid_json_fails_closed():
+    with pytest.raises(SystemExit):
+        load_registry({"CRM_ACCOUNTS_JSON": "{not-an-array"})
+
+
+def test_crm_accounts_must_be_array():
+    with pytest.raises(SystemExit):
+        load_registry({"CRM_ACCOUNTS_JSON": json.dumps({"a": 1})})
+
+
+def test_crm_iban_fallback_when_no_account_number():
+    crm = [{"beneficiary": "Euro Co", "bic": "DEUTDEFF", "currency": "EUR",
+            "iban": "DE89370400440532013000"}]
+    reg = load_registry({"CRM_ACCOUNTS_JSON": json.dumps(crm)})
+    euro = next(a for a in reg if a.label.startswith("crm-euro-co"))
+    assert euro.account == "DE89370400440532013000"
+    assert euro.is_pullable
+
+
+def test_fnb_builtins_are_south_africa():
+    by_label = {a.label: a for a in BUILTIN_ACCOUNTS}
+    assert by_label["maiden-fnb-bw"].bic == "FIRNZAJJ"
+    assert by_label["maiden-fnb-bw"].country == "ZA"
+    assert by_label["ambient-morrison-connect"].bic == "FIRNZAJJ"

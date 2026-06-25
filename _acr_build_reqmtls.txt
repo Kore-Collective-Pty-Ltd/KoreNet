@@ -1,0 +1,973 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_be28358158014b848c510bff02ea10bf.tar.gz'...
+WARNING: Sending context (5.499 MiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df385
+WARNING: Waiting for an agent...
+2026/06/22 05:08:32 Downloading source code...
+
+2026/06/22 05:08:33 Finished downloading source code
+
+2026/06/22 05:08:33 Using acb_vol_86b47a88-82aa-4b7d-85e8-431923480d29 as the home volume
+2026/06/22 05:08:33 Setting up Docker configuration...
+2026/06/22 05:08:34 Successfully set up Docker configuration
+2026/06/22 05:08:34 Logging in to registry: korenetsacr.azurecr.io
+2026/06/22 05:08:35 Successfully logged into korenetsacr.azurecr.io
+2026/06/22 05:08:35 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/06/22 05:08:35 Scanning for dependencies...
+2026/06/22 05:08:35 Successfully scanned dependencies
+2026/06/22 05:08:35 Launching container with name: build
+
+Sending build context to Docker daemon  42.46MB
+
+
+Step 1/55 : FROM node:20-alpine AS builder
+20-alpine: Pulling from library/node
+
+6a0ac1617861: Pulling fs layer
+4feea04c1543: Pulling fs layer
+b2cbbfe903b0: Pulling fs layer
+fff4e2c1b189: Pulling fs layer
+fff4e2c1b189: Waiting
+b2cbbfe903b0: Verifying Checksum
+b2cbbfe903b0: Download complete
+6a0ac1617861: Verifying Checksum
+6a0ac1617861: Download complete
+6a0ac1617861: Pull complete
+4feea04c1543: Download complete
+fff4e2c1b189: Verifying Checksum
+fff4e2c1b189: Download complete
+
+4feea04c1543: Pull complete
+b2cbbfe903b0: Pull complete
+fff4e2c1b189: Pull complete
+Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+Status: Downloaded newer image for node:20-alpine
+ ---> 11cedc39e663
+Step 2/55 : WORKDIR /app
+ ---> Running in f7b2b6c26f47
+Removing intermediate container f7b2b6c26f47
+ ---> 415006566e9e
+Step 3/55 : ENV NODE_OPTIONS=--max-old-space-size=4096
+ ---> Running in 7ecf2b51b680
+Removing intermediate container 7ecf2b51b680
+ ---> 6e0f7f643892
+Step 4/55 : COPY Tools/runbook-executor/package*.json ./
+
+ ---> 79acf18ad127
+Step 5/55 : RUN npm install --ignore-scripts
+ ---> Running in 2e74b4839610
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+
+npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+
+added 613 packages, and audited 614 packages in 12s
+
+
+130 packages are looking for funding
+  run `npm fund` for details
+
+22 vulnerabilities (1 low, 20 moderate, 1 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+Removing intermediate container 2e74b4839610
+ ---> 1cc41a41c3e9
+Step 6/55 : COPY Tools/runbook-executor/tsconfig.json ./
+
+ ---> 474a34f68eef
+Step 7/55 : COPY Tools/runbook-executor/src/ ./src/
+ ---> c25334b5bf0e
+Step 8/55 : RUN npm run build
+ ---> Running in e8ea660c15fd
+
+> runbook-executor@1.1.0 build
+> tsc
+
+
+Removing intermediate container e8ea660c15fd
+ ---> 4983cd2b89af
+Step 9/55 : FROM node:20-bookworm-slim AS runtime
+
+20-bookworm-slim: Pulling from library/node
+
+ff86ea2e5edc: Pulling fs layer
+e54aec64c365: Pulling fs layer
+804d4d68057c: Pulling fs layer
+64cfb949317c: Pulling fs layer
+3c02fd806613: Pulling fs layer
+64cfb949317c: Waiting
+3c02fd806613: Waiting
+e54aec64c365: Verifying Checksum
+e54aec64c365: Download complete
+ff86ea2e5edc: Verifying Checksum
+ff86ea2e5edc: Download complete
+804d4d68057c: Verifying Checksum
+804d4d68057c: Download complete
+64cfb949317c: Verifying Checksum
+64cfb949317c: Download complete
+
+3c02fd806613: Verifying Checksum
+3c02fd806613: Download complete
+ff86ea2e5edc: Pull complete
+e54aec64c365: Pull complete
+804d4d68057c: Pull complete
+
+64cfb949317c: Pull complete
+3c02fd806613: Pull complete
+Digest: sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0
+Status: Downloaded newer image for node:20-bookworm-slim
+ ---> 9da6b4e352d0
+Step 10/55 : LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
+ ---> Running in c52fcbe3b5b8
+Removing intermediate container c52fcbe3b5b8
+ ---> 0d921406559a
+Step 11/55 : LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
+ ---> Running in 19b04e0d770d
+Removing intermediate container 19b04e0d770d
+ ---> 381b60f1d90c
+Step 12/55 : RUN apt-get update   && apt-get install -y --no-install-recommends     ca-certificates     python3     python3-pip     python3-requests     python-is-python3     wget   && rm -rf /var/lib/apt/lists/*
+ ---> Running in 2f1d1036012f
+Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [48.0 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [312 kB]
+Fetched 9363 kB in 1s (8613 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+
+Reading state information...
+The following additional packages will be installed:
+  libexpat1 libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3
+  libkrb5support0 libncursesw6 libnsl2 libpsl5 libpython3-stdlib
+  libpython3.11-minimal libpython3.11-stdlib libreadline8 libsqlite3-0 libssl3
+  libtirpc-common libtirpc3 media-types openssl python3-certifi
+  python3-chardet python3-charset-normalizer python3-distutils python3-idna
+  python3-lib2to3 python3-minimal python3-pkg-resources python3-setuptools
+  python3-six python3-urllib3 python3-wheel python3.11 python3.11-minimal
+  readline-common
+Suggested packages:
+  krb5-doc krb5-user python3-doc python3-tk python3-venv python3-cryptography
+  python3-openssl python3-socks python-requests-doc python-setuptools-doc
+  python3-brotli python3.11-venv python3.11-doc binutils binfmt-support
+  readline-doc
+Recommended packages:
+  krb5-locales libgpm2 publicsuffix build-essential python3-dev
+The following NEW packages will be installed:
+  ca-certificates libexpat1 libgssapi-krb5-2 libk5crypto3 libkeyutils1
+  libkrb5-3 libkrb5support0 libncursesw6 libnsl2 libpsl5 libpython3-stdlib
+  libpython3.11-minimal libpython3.11-stdlib libreadline8 libsqlite3-0 libssl3
+  libtirpc-common libtirpc3 media-types openssl python-is-python3 python3
+  python3-certifi python3-chardet python3-charset-normalizer python3-distutils
+  python3-idna python3-lib2to3 python3-minimal python3-pip
+  python3-pkg-resources python3-requests python3-setuptools python3-six
+  python3-urllib3 python3-wheel python3.11 python3.11-minimal readline-common
+  wget
+0 upgraded, 40 newly installed, 0 to remove and 12 not upgraded.
+Need to get 14.9 MB of archives.
+After this operation, 54.4 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl3 amd64 3.0.20-1~deb12u2 [2036 kB]
+Get:2 http://deb.debian.org/debian bookworm/main amd64 libpython3.11-minimal amd64 3.11.2-6+deb12u7 [818 kB]
+Get:3 http://deb.debian.org/debian bookworm/main amd64 libexpat1 amd64 2.5.0-1+deb12u2 [99.9 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 python3.11-minimal amd64 3.11.2-6+deb12u7 [2066 kB]
+Get:5 http://deb.debian.org/debian bookworm/main amd64 python3-minimal amd64 3.11.2-1+b1 [26.3 kB]
+Get:6 http://deb.debian.org/debian bookworm/main amd64 media-types all 10.0.0 [26.1 kB]
+Get:7 http://deb.debian.org/debian bookworm/main amd64 libncursesw6 amd64 6.4-4 [134 kB]
+Get:8 http://deb.debian.org/debian-security bookworm-security/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+Get:9 http://deb.debian.org/debian-security bookworm-security/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+Get:10 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+Get:11 http://deb.debian.org/debian-security bookworm-security/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+Get:12 http://deb.debian.org/debian-security bookworm-security/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+Get:13 http://deb.debian.org/debian bookworm/main amd64 libtirpc-common all 1.3.3+ds-1 [14.0 kB]
+Get:14 http://deb.debian.org/debian bookworm/main amd64 libtirpc3 amd64 1.3.3+ds-1 [85.2 kB]
+Get:15 http://deb.debian.org/debian bookworm/main amd64 libnsl2 amd64 1.3.0-2 [39.5 kB]
+Get:16 http://deb.debian.org/debian bookworm/main amd64 readline-common all 8.2-1.3 [69.0 kB]
+Get:17 http://deb.debian.org/debian bookworm/main amd64 libreadline8 amd64 8.2-1.3 [166 kB]
+Get:18 http://deb.debian.org/debian bookworm/main amd64 libsqlite3-0 amd64 3.40.1-2+deb12u2 [839 kB]
+Get:19 http://deb.debian.org/debian bookworm/main amd64 libpython3.11-stdlib amd64 3.11.2-6+deb12u7 [1797 kB]
+Get:20 http://deb.debian.org/debian bookworm/main amd64 python3.11 amd64 3.11.2-6+deb12u7 [574 kB]
+Get:21 http://deb.debian.org/debian bookworm/main amd64 libpython3-stdlib amd64 3.11.2-1+b1 [9312 B]
+Get:22 http://deb.debian.org/debian bookworm/main amd64 python3 amd64 3.11.2-1+b1 [26.3 kB]
+Get:23 http://deb.debian.org/debian-security bookworm-security/main amd64 openssl amd64 3.0.20-1~deb12u2 [1439 kB]
+Get:24 http://deb.debian.org/debian bookworm/main amd64 ca-certificates all 20230311+deb12u1 [155 kB]
+Get:25 http://deb.debian.org/debian bookworm/main amd64 libpsl5 amd64 0.21.2-1 [58.7 kB]
+Get:26 http://deb.debian.org/debian bookworm/main amd64 wget amd64 1.21.3-1+deb12u1 [937 kB]
+Get:27 http://deb.debian.org/debian bookworm/main amd64 python-is-python3 all 3.11.2-1+deb12u1 [3216 B]
+Get:28 http://deb.debian.org/debian bookworm/main amd64 python3-certifi all 2022.9.24-1 [153 kB]
+Get:29 http://deb.debian.org/debian bookworm/main amd64 python3-pkg-resources all 66.1.1-1+deb12u2 [297 kB]
+Get:30 http://deb.debian.org/debian bookworm/main amd64 python3-chardet all 5.1.0+dfsg-2 [110 kB]
+Get:31 http://deb.debian.org/debian bookworm/main amd64 python3-charset-normalizer all 3.0.1-2 [49.3 kB]
+Get:32 http://deb.debian.org/debian bookworm/main amd64 python3-lib2to3 all 3.11.2-3 [76.3 kB]
+Get:33 http://deb.debian.org/debian bookworm/main amd64 python3-distutils all 3.11.2-3 [131 kB]
+Get:34 http://deb.debian.org/debian bookworm/main amd64 python3-idna all 3.3-1+deb12u1 [41.0 kB]
+Get:35 http://deb.debian.org/debian bookworm/main amd64 python3-setuptools all 66.1.1-1+deb12u2 [522 kB]
+Get:36 http://deb.debian.org/debian bookworm/main amd64 python3-wheel all 0.38.4-2 [30.8 kB]
+Get:37 http://deb.debian.org/debian bookworm/main amd64 python3-pip all 23.0.1+dfsg-1 [1325 kB]
+Get:38 http://deb.debian.org/debian bookworm/main amd64 python3-six all 1.16.0-4 [17.5 kB]
+Get:39 http://deb.debian.org/debian bookworm/main amd64 python3-urllib3 all 1.26.12-1+deb12u3 [114 kB]
+Get:40 http://deb.debian.org/debian bookworm/main amd64 python3-requests all 2.28.1+dfsg-1 [67.9 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 14.9 MB in 1s (21.1 MB/s)
+Selecting previously unselected package libssl3:amd64.
+
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 6096 files and directories currently installed.)
+
+Preparing to unpack .../libssl3_3.0.20-1~deb12u2_amd64.deb ...
+
+Unpacking libssl3:amd64 (3.0.20-1~deb12u2) ...
+
+Selecting previously unselected package libpython3.11-minimal:amd64.
+
+Preparing to unpack .../libpython3.11-minimal_3.11.2-6+deb12u7_amd64.deb ...
+
+Unpacking libpython3.11-minimal:amd64 (3.11.2-6+deb12u7) ...
+
+Selecting previously unselected package libexpat1:amd64.
+
+Preparing to unpack .../libexpat1_2.5.0-1+deb12u2_amd64.deb ...
+
+Unpacking libexpat1:amd64 (2.5.0-1+deb12u2) ...
+
+Selecting previously unselected package python3.11-minimal.
+
+Preparing to unpack .../python3.11-minimal_3.11.2-6+deb12u7_amd64.deb ...
+
+Unpacking python3.11-minimal (3.11.2-6+deb12u7) ...
+
+Setting up libssl3:amd64 (3.0.20-1~deb12u2) ...
+
+Setting up libpython3.11-minimal:amd64 (3.11.2-6+deb12u7) ...
+
+Setting up libexpat1:amd64 (2.5.0-1+deb12u2) ...
+
+Setting up python3.11-minimal (3.11.2-6+deb12u7) ...
+
+Selecting previously unselected package python3-minimal.
+
+
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 6424 files and directories currently installed.)
+
+Preparing to unpack .../00-python3-minimal_3.11.2-1+b1_amd64.deb ...
+
+Unpacking python3-minimal (3.11.2-1+b1) ...
+
+Selecting previously unselected package media-types.
+
+Preparing to unpack .../01-media-types_10.0.0_all.deb ...
+
+Unpacking media-types (10.0.0) ...
+
+Selecting previously unselected package libncursesw6:amd64.
+
+Preparing to unpack .../02-libncursesw6_6.4-4_amd64.deb ...
+
+Unpacking libncursesw6:amd64 (6.4-4) ...
+
+Selecting previously unselected package libkrb5support0:amd64.
+
+Preparing to unpack .../03-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+
+Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+
+Selecting previously unselected package libk5crypto3:amd64.
+
+Preparing to unpack .../04-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+
+Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+
+Selecting previously unselected package libkeyutils1:amd64.
+
+Preparing to unpack .../05-libkeyutils1_1.6.3-2_amd64.deb ...
+
+Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+
+Selecting previously unselected package libkrb5-3:amd64.
+
+Preparing to unpack .../06-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+
+Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+
+Selecting previously unselected package libgssapi-krb5-2:amd64.
+
+Preparing to unpack .../07-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+
+Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+
+Selecting previously unselected package libtirpc-common.
+
+Preparing to unpack .../08-libtirpc-common_1.3.3+ds-1_all.deb ...
+
+Unpacking libtirpc-common (1.3.3+ds-1) ...
+
+Selecting previously unselected package libtirpc3:amd64.
+
+Preparing to unpack .../09-libtirpc3_1.3.3+ds-1_amd64.deb ...
+
+Unpacking libtirpc3:amd64 (1.3.3+ds-1) ...
+
+Selecting previously unselected package libnsl2:amd64.
+
+Preparing to unpack .../10-libnsl2_1.3.0-2_amd64.deb ...
+
+Unpacking libnsl2:amd64 (1.3.0-2) ...
+
+Selecting previously unselected package readline-common.
+
+Preparing to unpack .../11-readline-common_8.2-1.3_all.deb ...
+
+Unpacking readline-common (8.2-1.3) ...
+
+Selecting previously unselected package libreadline8:amd64.
+
+Preparing to unpack .../12-libreadline8_8.2-1.3_amd64.deb ...
+
+Unpacking libreadline8:amd64 (8.2-1.3) ...
+
+Selecting previously unselected package libsqlite3-0:amd64.
+
+Preparing to unpack .../13-libsqlite3-0_3.40.1-2+deb12u2_amd64.deb ...
+
+Unpacking libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+
+Selecting previously unselected package libpython3.11-stdlib:amd64.
+
+Preparing to unpack .../14-libpython3.11-stdlib_3.11.2-6+deb12u7_amd64.deb ...
+
+Unpacking libpython3.11-stdlib:amd64 (3.11.2-6+deb12u7) ...
+
+Selecting previously unselected package python3.11.
+
+Preparing to unpack .../15-python3.11_3.11.2-6+deb12u7_amd64.deb ...
+
+Unpacking python3.11 (3.11.2-6+deb12u7) ...
+
+Selecting previously unselected package libpython3-stdlib:amd64.
+
+Preparing to unpack .../16-libpython3-stdlib_3.11.2-1+b1_amd64.deb ...
+
+Unpacking libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+
+Setting up python3-minimal (3.11.2-1+b1) ...
+
+Selecting previously unselected package python3.
+
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 6932 files and directories currently installed.)
+
+Preparing to unpack .../00-python3_3.11.2-1+b1_amd64.deb ...
+
+Unpacking python3 (3.11.2-1+b1) ...
+
+Selecting previously unselected package openssl.
+
+Preparing to unpack .../01-openssl_3.0.20-1~deb12u2_amd64.deb ...
+
+Unpacking openssl (3.0.20-1~deb12u2) ...
+
+Selecting previously unselected package ca-certificates.
+
+Preparing to unpack .../02-ca-certificates_20230311+deb12u1_all.deb ...
+
+Unpacking ca-certificates (20230311+deb12u1) ...
+
+Selecting previously unselected package libpsl5:amd64.
+
+Preparing to unpack .../03-libpsl5_0.21.2-1_amd64.deb ...
+
+Unpacking libpsl5:amd64 (0.21.2-1) ...
+
+Selecting previously unselected package wget.
+
+Preparing to unpack .../04-wget_1.21.3-1+deb12u1_amd64.deb ...
+
+Unpacking wget (1.21.3-1+deb12u1) ...
+
+Selecting previously unselected package python-is-python3.
+
+Preparing to unpack .../05-python-is-python3_3.11.2-1+deb12u1_all.deb ...
+
+Unpacking python-is-python3 (3.11.2-1+deb12u1) ...
+
+Selecting previously unselected package python3-certifi.
+
+Preparing to unpack .../06-python3-certifi_2022.9.24-1_all.deb ...
+
+Unpacking python3-certifi (2022.9.24-1) ...
+
+Selecting previously unselected package python3-pkg-resources.
+
+Preparing to unpack .../07-python3-pkg-resources_66.1.1-1+deb12u2_all.deb ...
+
+Unpacking python3-pkg-resources (66.1.1-1+deb12u2) ...
+
+Selecting previously unselected package python3-chardet.
+
+Preparing to unpack .../08-python3-chardet_5.1.0+dfsg-2_all.deb ...
+
+Unpacking python3-chardet (5.1.0+dfsg-2) ...
+
+Selecting previously unselected package python3-charset-normalizer.
+
+Preparing to unpack .../09-python3-charset-normalizer_3.0.1-2_all.deb ...
+
+Unpacking python3-charset-normalizer (3.0.1-2) ...
+
+Selecting previously unselected package python3-lib2to3.
+
+Preparing to unpack .../10-python3-lib2to3_3.11.2-3_all.deb ...
+
+Unpacking python3-lib2to3 (3.11.2-3) ...
+
+Selecting previously unselected package python3-distutils.
+
+Preparing to unpack .../11-python3-distutils_3.11.2-3_all.deb ...
+
+Unpacking python3-distutils (3.11.2-3) ...
+
+Selecting previously unselected package python3-idna.
+
+Preparing to unpack .../12-python3-idna_3.3-1+deb12u1_all.deb ...
+
+Unpacking python3-idna (3.3-1+deb12u1) ...
+
+Selecting previously unselected package python3-setuptools.
+
+Preparing to unpack .../13-python3-setuptools_66.1.1-1+deb12u2_all.deb ...
+
+Unpacking python3-setuptools (66.1.1-1+deb12u2) ...
+
+Selecting previously unselected package python3-wheel.
+
+Preparing to unpack .../14-python3-wheel_0.38.4-2_all.deb ...
+
+Unpacking python3-wheel (0.38.4-2) ...
+
+Selecting previously unselected package python3-pip.
+
+Preparing to unpack .../15-python3-pip_23.0.1+dfsg-1_all.deb ...
+
+Unpacking python3-pip (23.0.1+dfsg-1) ...
+
+Selecting previously unselected package python3-six.
+
+Preparing to unpack .../16-python3-six_1.16.0-4_all.deb ...
+
+Unpacking python3-six (1.16.0-4) ...
+
+Selecting previously unselected package python3-urllib3.
+
+Preparing to unpack .../17-python3-urllib3_1.26.12-1+deb12u3_all.deb ...
+
+Unpacking python3-urllib3 (1.26.12-1+deb12u3) ...
+
+Selecting previously unselected package python3-requests.
+
+Preparing to unpack .../18-python3-requests_2.28.1+dfsg-1_all.deb ...
+
+Unpacking python3-requests (2.28.1+dfsg-1) ...
+
+Setting up media-types (10.0.0) ...
+
+Setting up libkeyutils1:amd64 (1.6.3-2) ...
+
+Setting up libpsl5:amd64 (0.21.2-1) ...
+
+Setting up wget (1.21.3-1+deb12u1) ...
+
+Setting up libtirpc-common (1.3.3+ds-1) ...
+
+
+Setting up libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+
+Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+
+Setting up libncursesw6:amd64 (6.4-4) ...
+
+Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+
+Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+
+Setting up openssl (3.0.20-1~deb12u2) ...
+
+Setting up readline-common (8.2-1.3) ...
+
+Setting up libreadline8:amd64 (8.2-1.3) ...
+
+Setting up ca-certificates (20230311+deb12u1) ...
+
+debconf: unable to initialize frontend: Dialog
+
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+
+debconf: falling back to frontend: Readline
+
+debconf: unable to initialize frontend: Readline
+
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7.)
+
+debconf: falling back to frontend: Teletype
+
+Updating certificates in /etc/ssl/certs...
+
+142 added, 0 removed; done.
+
+Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+
+Setting up libtirpc3:amd64 (1.3.3+ds-1) ...
+
+Setting up libnsl2:amd64 (1.3.0-2) ...
+
+Setting up libpython3.11-stdlib:amd64 (3.11.2-6+deb12u7) ...
+
+Setting up libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+
+Setting up python3.11 (3.11.2-6+deb12u7) ...
+
+Setting up python3 (3.11.2-1+b1) ...
+
+running python rtupdate hooks for python3.11...
+
+running python post-rtupdate hooks for python3.11...
+
+Setting up python3-six (1.16.0-4) ...
+
+Setting up python3-certifi (2022.9.24-1) ...
+
+Setting up python3-idna (3.3-1+deb12u1) ...
+
+Setting up python3-urllib3 (1.26.12-1+deb12u3) ...
+
+
+Setting up python3-lib2to3 (3.11.2-3) ...
+
+Setting up python-is-python3 (3.11.2-1+deb12u1) ...
+
+Setting up python3-pkg-resources (66.1.1-1+deb12u2) ...
+
+Setting up python3-distutils (3.11.2-3) ...
+
+Setting up python3-setuptools (66.1.1-1+deb12u2) ...
+
+Setting up python3-charset-normalizer (3.0.1-2) ...
+
+Setting up python3-wheel (0.38.4-2) ...
+
+Setting up python3-chardet (5.1.0+dfsg-2) ...
+
+Setting up python3-requests (2.28.1+dfsg-1) ...
+
+Setting up python3-pip (23.0.1+dfsg-1) ...
+
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+
+
+Processing triggers for ca-certificates (20230311+deb12u1) ...
+
+Updating certificates in /etc/ssl/certs...
+
+0 added, 0 removed; done.
+
+Running hooks in /etc/ca-certificates/update.d...
+
+done.
+
+Removing intermediate container 2f1d1036012f
+ ---> b9467b8d264c
+Step 13/55 : COPY Scripts/requirements-orchestration.txt /tmp/requirements-orchestration.txt
+ ---> a2a7d4f6b8ba
+Step 14/55 : RUN pip3 install --no-cache-dir --break-system-packages --progress-bar off --quiet -r /tmp/requirements-orchestration.txt
+
+ ---> Running in 2ebe0635588b
+
+
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+Removing intermediate container 2ebe0635588b
+ ---> b27a5843f6fc
+Step 15/55 : WORKDIR /app
+ ---> Running in 9c03377450df
+Removing intermediate container 9c03377450df
+ ---> 27e00127ddd0
+Step 16/55 : COPY Tools/runbook-executor/package*.json ./
+
+ ---> 05fa33b52e14
+Step 17/55 : RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+ ---> Running in 8853d0a9b150
+npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+
+added 210 packages, and audited 211 packages in 5s
+
+67 packages are looking for funding
+  run `npm fund` for details
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+npm warn using --force Recommended protections disabled.
+Removing intermediate container 8853d0a9b150
+ ---> bdba7d09644a
+Step 18/55 : COPY --from=builder /app/dist ./dist
+
+ ---> 3bfef2ccdd96
+Step 19/55 : COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
+ ---> 70abb39678dd
+Step 20/55 : COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
+ ---> 68b4baf66ff1
+Step 21/55 : COPY Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py ./Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py
+
+ ---> 637c1a59d965
+Step 22/55 : COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+ ---> 7d23a57449e5
+Step 23/55 : COPY Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+ ---> 67f50668263f
+Step 24/55 : COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
+
+ ---> 1bd31428dea4
+Step 25/55 : COPY Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py ./Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py
+ ---> 181c915f434a
+Step 26/55 : COPY Scripts/execute_payroll_quorum_live_disbursement_v1.py ./Scripts/execute_payroll_quorum_live_disbursement_v1.py
+ ---> 6e854039d54d
+Step 27/55 : COPY Scripts/load_pnr_env_from_koreconfigsa.py ./Scripts/load_pnr_env_from_koreconfigsa.py
+
+ ---> d51e775e071c
+Step 28/55 : COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
+ ---> 48d06c37fc74
+Step 29/55 : COPY Scripts/execute_korenet_go_live_prod_001.py ./Scripts/execute_korenet_go_live_prod_001.py
+ ---> e8ce579396a0
+Step 30/55 : COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+
+ ---> b1b5c479bdab
+Step 31/55 : COPY Scripts/probe_life_ladder_phase0.py ./Scripts/probe_life_ladder_phase0.py
+ ---> 1d4adab51402
+Step 32/55 : COPY Scripts/execute_ingress_wave_runbook.py ./Scripts/execute_ingress_wave_runbook.py
+ ---> 4755319ef23d
+Step 33/55 : COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
+
+ ---> 901ff4e89dfa
+Step 34/55 : COPY execute_fnb_treasury_observability_onboarding.py ./execute_fnb_treasury_observability_onboarding.py
+ ---> a9eb1794cda0
+Step 35/55 : COPY Tools/runbook-executor/deployments/sovereign_evidence/ ./deployments/sovereign_evidence/
+ ---> e8f48c9d686c
+Step 36/55 : COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
+
+ ---> af4b250fa2f7
+Step 37/55 : COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
+ ---> 01fcb2173b94
+Step 38/55 : COPY korenet_infrastructure/sovereign/ ./korenet_infrastructure/sovereign/
+ ---> 583f34d5cfa1
+Step 39/55 : COPY korenet_infrastructure/services/__init__.py ./korenet_infrastructure/services/__init__.py
+
+ ---> 679c6ab9ebf6
+Step 40/55 : COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_infrastructure/services/sovereign_stack_orchestrator.py
+ ---> a1e699bf7c76
+Step 41/55 : COPY config/vaults/ ./config/vaults/
+ ---> 9208232d1931
+Step 42/55 : COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
+
+ ---> 3607b377cede
+Step 43/55 : COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
+ ---> 625f565ba033
+Step 44/55 : COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+ ---> d4f8307b7529
+Step 45/55 : COPY generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py ./generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
+
+ ---> b42d7974e8c8
+Step 46/55 : COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
+ ---> 8c59589740de
+Step 47/55 : COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
+ ---> d3241fdc7c33
+Step 48/55 : COPY Scripts/ ./Scripts/
+
+ ---> 2306150ad2e1
+Step 49/55 : COPY korenet_infrastructure/ ./korenet_infrastructure/
+ ---> 7c4d14d6348b
+Step 50/55 : COPY Tools/runbook-executor/sitecustomize.py /app/_pysite/sitecustomize.py
+
+ ---> c58315ee21c5
+Step 51/55 : RUN chown -R node:node /app
+ ---> Running in 7c654219f2ac
+
+
+Removing intermediate container 7c654219f2ac
+ ---> 94e11fb3908b
+Step 52/55 : USER node
+
+ ---> Running in b82f63db77a6
+Removing intermediate container b82f63db77a6
+ ---> eb1aa78a4020
+Step 53/55 : EXPOSE 8080
+ ---> Running in de7fb7ef4506
+Removing intermediate container de7fb7ef4506
+ ---> c31169304e1b
+Step 54/55 : HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3   CMD wget -qO- http://localhost:8080/healthz || exit 1
+ ---> Running in f82a13df8a79
+Removing intermediate container f82a13df8a79
+
+ ---> 910725e27550
+Step 55/55 : CMD ["node", "dist/index.js"]
+ ---> Running in c2a6f5bb9050
+Removing intermediate container c2a6f5bb9050
+ ---> 6b064c258b9b
+Successfully built 6b064c258b9b
+Successfully tagged korenetsacr.azurecr.io/mcp-runbook-executor:sovereign-reqmtls-20260622
+2026/06/22 05:11:12 Successfully executed container: build
+2026/06/22 05:11:12 Executing step ID: push. Timeout(sec): 3600, Working directory: '', Network: ''
+2026/06/22 05:11:12 Pushing image: korenetsacr.azurecr.io/mcp-runbook-executor:sovereign-reqmtls-20260622, attempt 1
+The push refers to repository [korenetsacr.azurecr.io/mcp-runbook-executor]
+d0861cbb1025: Preparing
+232edf21f7cf: Preparing
+cd6e02abfb96: Preparing
+c6b3341a90d4: Preparing
+f4c8d5fda339: Preparing
+56b5eb21e7e8: Preparing
+7d616dffe4b5: Preparing
+a8f9e4c3e561: Preparing
+76735358bdbc: Preparing
+cc1ba4ff3d02: Preparing
+a33ea0c9170c: Preparing
+3f294baee1f5: Preparing
+04e209725b8a: Preparing
+ee42383b8682: Preparing
+3b0c3f90da61: Preparing
+a479b9a8d812: Preparing
+53a21536485c: Preparing
+01e360e9c424: Preparing
+31333ab7da06: Preparing
+e1a7e16c12d4: Preparing
+7045c4d61b54: Preparing
+ba11dfc83f2f: Preparing
+fc5b1702f472: Preparing
+36f0e2d299f6: Preparing
+78f189effb4c: Preparing
+5ce03484f6a5: Preparing
+2a43e417db03: Preparing
+50a7ad34e31a: Preparing
+ec7d4623dbd2: Preparing
+71976215c64f: Preparing
+594bd18cffb4: Preparing
+6bb2649e04e2: Preparing
+4284fe39f16f: Preparing
+9fb0e93b4bbd: Preparing
+ac0bce73a8dd: Preparing
+feb9e6def895: Preparing
+562e735a24b2: Preparing
+99452cceb434: Preparing
+bbba75e3c388: Preparing
+47826c4ae6ac: Preparing
+d592f6b23cfa: Preparing
+f991bccee0f1: Preparing
+631e9f799a80: Preparing
+4337a9b79b84: Preparing
+0da811fd3ed4: Preparing
+56b5eb21e7e8: Waiting
+7d616dffe4b5: Waiting
+a8f9e4c3e561: Waiting
+76735358bdbc: Waiting
+cc1ba4ff3d02: Waiting
+a33ea0c9170c: Waiting
+3f294baee1f5: Waiting
+04e209725b8a: Waiting
+ee42383b8682: Waiting
+3b0c3f90da61: Waiting
+a479b9a8d812: Waiting
+53a21536485c: Waiting
+01e360e9c424: Waiting
+31333ab7da06: Waiting
+e1a7e16c12d4: Waiting
+7045c4d61b54: Waiting
+ba11dfc83f2f: Waiting
+fc5b1702f472: Waiting
+36f0e2d299f6: Waiting
+78f189effb4c: Waiting
+5ce03484f6a5: Waiting
+2a43e417db03: Waiting
+50a7ad34e31a: Waiting
+ec7d4623dbd2: Waiting
+71976215c64f: Waiting
+594bd18cffb4: Waiting
+6bb2649e04e2: Waiting
+4284fe39f16f: Waiting
+9fb0e93b4bbd: Waiting
+ac0bce73a8dd: Waiting
+feb9e6def895: Waiting
+562e735a24b2: Waiting
+99452cceb434: Waiting
+4337a9b79b84: Waiting
+bbba75e3c388: Waiting
+47826c4ae6ac: Waiting
+d592f6b23cfa: Waiting
+f991bccee0f1: Waiting
+0da811fd3ed4: Waiting
+631e9f799a80: Waiting
+f4c8d5fda339: Pushed
+
+232edf21f7cf: Pushed
+56b5eb21e7e8: Pushed
+
+7d616dffe4b5: Pushed
+d0861cbb1025: Pushed
+c6b3341a90d4: Pushed
+cd6e02abfb96: Pushed
+a8f9e4c3e561: Pushed
+cc1ba4ff3d02: Pushed
+76735358bdbc: Pushed
+a33ea0c9170c: Pushed
+3f294baee1f5: Pushed
+04e209725b8a: Pushed
+3b0c3f90da61: Pushed
+a479b9a8d812: Pushed
+53a21536485c: Pushed
+ee42383b8682: Pushed
+01e360e9c424: Pushed
+31333ab7da06: Pushed
+
+e1a7e16c12d4: Pushed
+7045c4d61b54: Pushed
+ba11dfc83f2f: Pushed
+fc5b1702f472: Pushed
+78f189effb4c: Pushed
+36f0e2d299f6: Pushed
+5ce03484f6a5: Pushed
+2a43e417db03: Pushed
+50a7ad34e31a: Pushed
+ec7d4623dbd2: Pushed
+71976215c64f: Pushed
+594bd18cffb4: Pushed
+4284fe39f16f: Pushed
+6bb2649e04e2: Pushed
+9fb0e93b4bbd: Pushed
+feb9e6def895: Pushed
+562e735a24b2: Pushed
+d592f6b23cfa: Layer already exists
+bbba75e3c388: Pushed
+631e9f799a80: Layer already exists
+f991bccee0f1: Layer already exists
+4337a9b79b84: Layer already exists
+47826c4ae6ac: Pushed
+
+ac0bce73a8dd: Pushed
+
+99452cceb434: Pushed
+0da811fd3ed4: Pushed
+sovereign-reqmtls-20260622: digest: sha256:8a0fefea2d4c561cbd33ccb4b82bd33f0f9bc67099378414750e6d3342693906 size: 9713
+2026/06/22 05:11:35 Successfully pushed image: korenetsacr.azurecr.io/mcp-runbook-executor:sovereign-reqmtls-20260622
+2026/06/22 05:11:35 Step ID: build marked as successful (elapsed time in seconds: 157.516830)
+2026/06/22 05:11:35 Populating digests for step ID: build...
+2026/06/22 05:11:37 Successfully populated digests for step ID: build
+2026/06/22 05:11:37 Step ID: push marked as successful (elapsed time in seconds: 23.302929)
+2026/06/22 05:11:37 The following dependencies were found:
+2026/06/22 05:11:37 
+- image:
+    registry: korenetsacr.azurecr.io
+    repository: mcp-runbook-executor
+    tag: sovereign-reqmtls-20260622
+    digest: sha256:8a0fefea2d4c561cbd33ccb4b82bd33f0f9bc67099378414750e6d3342693906
+  runtime-dependency:
+    registry: registry.hub.docker.com
+    repository: library/node
+    tag: 20-bookworm-slim
+    digest: sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0
+  buildtime-dependency:
+  - registry: registry.hub.docker.com
+    repository: library/node
+    tag: 20-alpine
+    digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+  git: {}
+
+
+Run ID: df385 was successful after 3m6s
+

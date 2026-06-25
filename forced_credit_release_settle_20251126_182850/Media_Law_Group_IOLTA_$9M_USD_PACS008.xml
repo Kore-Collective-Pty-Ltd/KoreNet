@@ -16,7 +16,7 @@
         <UETR>dd15c480-39a6-4944-a52e-c9980feff181</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">9000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-11-26</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KoreNet INF-01-SOV Vault Custody</Nm>

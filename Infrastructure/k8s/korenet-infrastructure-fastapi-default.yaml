@@ -48,10 +48,9 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0
-# unless compat health routes require a live upstream (set replicas >= 1).
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: RollingUpdate
     rollingUpdate:
