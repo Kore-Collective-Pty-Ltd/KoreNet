@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-06-22T08:05:57Z",
-  "source": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1-promotion",
-  "count": 251,
+  "generatedAt": "2026-06-25T21:17:19.095921+00:00",
+  "source": "SOVEREIGN-FUND-VISIBILITY-PROMOTION-20260625",
+  "count": 253,
   "payrollEmployeeCount": 232,
   "settlements": [
     {
@@ -10455,7 +10455,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "FDW-20260318-CF19",
-      "settlement_time": "2026-03-18T13:39:00Z"
+      "settlement_time": "2026-03-18T13:39:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 10000000.0,
+      "customerId": "18032602/72815151-67fa-5231-b801-3d286eef325c",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Media Law Group IOLTA/ACCT/18032602/72815151-67fa-5231-b801-3d286eef325c/REMI/USD 10,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 10000000.0,
+        "beneficiary_bank_credit": 10000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 10000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
@@ -10468,7 +10497,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "PAY-20260114-9DE0",
-      "settlement_time": "2026-01-14T11:04:39Z"
+      "settlement_time": "2026-01-14T11:04:39Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 50000000.0,
+      "customerId": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BLACKSTONE UK INVESTMENTS LIMITED/ACCT/14012602/be53e0a2-3ec8-fd45-e232-8a10df600208/REMI/USD 50,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 50000000.0,
+        "beneficiary_bank_credit": 50000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 50000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-04022620/1dda-b248-bd29-472e",
@@ -10480,7 +10538,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "ZAHEER-50K-GBP",
-      "settlement_time": "2026-02-04T00:00:00Z"
+      "settlement_time": "2026-02-04T00:00:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 50000.0,
+      "customerId": "KORE-TXN-04022620/1dda-b248-bd29-472e",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Zaheer Mohammed Sheikh/ACCT/KORE-TXN-04022620/1dda-b248-bd29-472e/REMI/GBP 50,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 50000.0,
+        "beneficiary_bank_credit": 50000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 50000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "GBP",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-20022602/52B1-7542",
@@ -10493,7 +10580,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "GREEXEC-BARC-007",
-      "settlement_time": "2026-02-20T11:18:06Z"
+      "settlement_time": "2026-02-20T11:18:06Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 20000.0,
+      "customerId": "KORE-TXN-20022602/52B1-7542",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Zaheer Sheik/ACCT/KORE-TXN-20022602/52B1-7542/REMI/EUR 20,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 20000.0,
+        "beneficiary_bank_credit": 20000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 20000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "EUR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-20022602/58AB-5E5F",
@@ -10506,7 +10622,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "GREEXEC-CHAS-029",
-      "settlement_time": "2026-02-20T11:19:12Z"
+      "settlement_time": "2026-02-20T11:19:12Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 250000.0,
+      "customerId": "KORE-TXN-20022602/58AB-5E5F",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BLACKSTONE UK INVESTMENTS LIMITED/ACCT/KORE-TXN-20022602/58AB-5E5F/REMI/GBP 250,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 250000.0,
+        "beneficiary_bank_credit": 250000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 250000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "GBP",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-20022602/7E47-D471",
@@ -10519,7 +10664,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "GREEXEC-CHAS-029",
-      "settlement_time": "2026-02-20T11:19:12Z"
+      "settlement_time": "2026-02-20T11:19:12Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 250000.0,
+      "customerId": "KORE-TXN-20022602/7E47-D471",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BLACKSTONE UK INVESTMENTS LIMITED/ACCT/KORE-TXN-20022602/7E47-D471/REMI/GBP 250,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 250000.0,
+        "beneficiary_bank_credit": 250000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 250000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "GBP",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-20022602/A943-4D61",
@@ -10532,7 +10706,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "GREEXEC-CHAS-029",
-      "settlement_time": "2026-02-20T11:19:12Z"
+      "settlement_time": "2026-02-20T11:19:12Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 250000.0,
+      "customerId": "KORE-TXN-20022602/A943-4D61",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BLACKSTONE UK INVESTMENTS LIMITED/ACCT/KORE-TXN-20022602/A943-4D61/REMI/GBP 250,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 250000.0,
+        "beneficiary_bank_credit": 250000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 250000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "GBP",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-20022602/3CE6-66E7",
@@ -10545,7 +10748,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "GREEXEC-CHAS-030",
-      "settlement_time": "2026-02-20T11:19:13Z"
+      "settlement_time": "2026-02-20T11:19:13Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 250000.0,
+      "customerId": "KORE-TXN-20022602/3CE6-66E7",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BLACKSTONE UK INVESTMENTS LIMITED/ACCT/KORE-TXN-20022602/3CE6-66E7/REMI/GBP 250,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 250000.0,
+        "beneficiary_bank_credit": 250000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 250000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "GBP",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORE-TXN-C017DBE2-E64C",
@@ -10558,7 +10790,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "LBT-20260601-29900000",
-      "settlement_time": "2026-06-13T13:21:09Z"
+      "settlement_time": "2026-06-13T13:21:09Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 29900000.0,
+      "customerId": "KORE-TXN-C017DBE2-E64C",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/KORE COLLECTIVE PTY LTD/ACCT/KORE-TXN-C017DBE2-E64C/REMI/ZAR 29,900,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 29900000.0,
+        "beneficiary_bank_credit": 29900000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 29900000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "MX-20260126-8000",
@@ -10571,7 +10832,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "INSTR-CAPITEC-FNB-80K-20260126",
-      "settlement_time": "2026-01-26T00:00:00Z"
+      "settlement_time": "2026-01-26T00:00:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 80000.0,
+      "customerId": "MX-20260126-8000",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BW Maiden/ACCT/MX-20260126-8000/REMI/ZAR 80,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 80000.0,
+        "beneficiary_bank_credit": 80000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 80000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORENET-R4B-BWMAIDEN-FNB",
@@ -10584,7 +10874,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "KORENET-R4B-BWMAIDEN-FNB",
-      "settlement_time": "2026-06-11T02:38:51Z"
+      "settlement_time": "2026-06-11T02:38:51Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 4000000000.0,
+      "customerId": "KORENET-R4B-BWMAIDEN-FNB",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/BW Maiden/ACCT/KORENET-R4B-BWMAIDEN-FNB/REMI/ZAR 4,000,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 4000000000.0,
+        "beneficiary_bank_credit": 4000000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 4000000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORENET-R4B-KORECHAIN-FNB",
@@ -10597,7 +10916,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "KORENET-R4B-KORECHAIN-FNB",
-      "settlement_time": "2026-06-11T02:38:51Z"
+      "settlement_time": "2026-06-11T02:38:51Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 4000000000.0,
+      "customerId": "KORENET-R4B-KORECHAIN-FNB",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Kore Chain Pty Ltd/ACCT/KORENET-R4B-KORECHAIN-FNB/REMI/ZAR 4,000,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 4000000000.0,
+        "beneficiary_bank_credit": 4000000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 4000000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORENET-LARA-BOA-IOLTA",
@@ -10610,7 +10958,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "KORENET-LARA-BOA-IOLTA",
-      "settlement_time": "2026-06-11T00:56:58Z"
+      "settlement_time": "2026-06-11T00:56:58Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 250000.0,
+      "customerId": "KORENET-LARA-BOA-IOLTA",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Media Law Group IOLTA - Laura Ann Lavi, Esq./ACCT/KORENET-LARA-BOA-IOLTA/REMI/USD 250,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 250000.0,
+        "beneficiary_bank_credit": 250000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 250000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORENET-LARA-BOA-3.5M",
@@ -10623,7 +11000,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "KORENET-LARA-BOA-3.5M",
-      "settlement_time": "2026-06-11T00:56:58Z"
+      "settlement_time": "2026-06-11T00:56:58Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 3500000.0,
+      "customerId": "KORENET-LARA-BOA-3.5M",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Media Law Group IOLTA - Laura Ann Lavi, Esq./ACCT/KORENET-LARA-BOA-3.5M/REMI/USD 3,500,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 3500000.0,
+        "beneficiary_bank_credit": 3500000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 3500000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "KORENET-LARA-BOA-5M",
@@ -10636,7 +11042,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "KORENET-LARA-BOA-5M",
-      "settlement_time": "2026-06-11T00:56:58Z"
+      "settlement_time": "2026-06-11T00:56:58Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 5000000.0,
+      "customerId": "KORENET-LARA-BOA-5M",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Media Law Group IOLTA - Laura Ann Lavi, Esq./ACCT/KORENET-LARA-BOA-5M/REMI/USD 5,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 5000000.0,
+        "beneficiary_bank_credit": 5000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 5000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "EPR-RB-20260607211128-BCB3D24B-KORECHAIN",
@@ -10649,7 +11084,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
-      "settlement_time": "2026-06-08T16:15:45Z"
+      "settlement_time": "2026-06-08T16:15:45Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 9530500.0,
+      "customerId": "EPR-RB-20260607211128-BCB3D24B-KORECHAIN",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/KoreChain Payroll Anchor (EPR Batch)/ACCT/EPR-RB-20260607211128-BCB3D24B-KORECHAIN/REMI/ZAR 9,530,500.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 9530500.0,
+        "beneficiary_bank_credit": 9530500.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 9530500.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "UG-STANBIC-20260613-001",
@@ -10665,7 +11129,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "UG-STANBIC-20260613-001",
-      "settlement_time": "2026-06-13T08:00:00Z"
+      "settlement_time": "2026-06-13T08:00:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 850000000.0,
+      "customerId": "UG-STANBIC-20260613-001",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Stanbic Bank Uganda Treasury/ACCT/UG-STANBIC-20260613-001/REMI/UGX 850,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 850000000.0,
+        "beneficiary_bank_credit": 850000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 850000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "UGX",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "UG-ABSA-20260613-002",
@@ -10681,7 +11174,36 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "UG-ABSA-20260613-002",
-      "settlement_time": "2026-06-13T09:15:00Z"
+      "settlement_time": "2026-06-13T09:15:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 420000000.0,
+      "customerId": "UG-ABSA-20260613-002",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/Absa Bank Uganda Limited/ACCT/UG-ABSA-20260613-002/REMI/UGX 420,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 420000000.0,
+        "beneficiary_bank_credit": 420000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 420000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "UGX",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
     },
     {
       "reference": "UG-NCBA-20260613-003",
@@ -10697,7 +11219,192 @@
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "UG-NCBA-20260613-003",
-      "settlement_time": "2026-06-13T10:30:00Z"
+      "settlement_time": "2026-06-13T10:30:00Z",
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 275000000.0,
+      "customerId": "UG-NCBA-20260613-003",
+      "senderPaysFees": true,
+      "life": "korenet",
+      "field86": "/BENM/NCBA Bank Uganda Limited/ACCT/UG-NCBA-20260613-003/REMI/UGX 275,000,000.00 SETTLED SPENDABLE/FEES/OUR",
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 275000000.0,
+        "beneficiary_bank_credit": 275000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 275000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "UGX",
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit"
+      }
+    },
+    {
+      "reference": "SOVEREIGN-TSC-BOFA-5M-20260625",
+      "koreId": "KORE-TSC-5fa9886c",
+      "uetr": "4fda6ad5-b390-4ff9-93f6-83626a4f2b26",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "beneficiary": "Triple Seven Capital",
+      "bank": "Bank of America N.A.",
+      "status": "SPENDABLE",
+      "portalVisibility": "FULLY_VISIBLE",
+      "confirmation_code": "KRPT-8D854C146A624C88",
+      "settlement_time": "2026-06-25T21:17:19Z",
+      "customerId": "KORE-TSC-5fa9886c",
+      "customerEmail": "ops@triplesevencapital.com",
+      "customerAccount": "BOFA-TSC-5D9B3B58",
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 5000000.0,
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "field86": "/BENM/Triple Seven Capital/ACCT/BOFA-TSC-5D9B3B58/REMI/SOVEREIGN TREASURY TRANSFER 5M USD T+0 IRREVOCABLE/KRPT/KRPT-8D854C146A624C88/DATE/20260625/FEES/OUR",
+      "senderPaysFees": true,
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "life": "korenet",
+      "rail": "SOVEREIGN",
+      "settlement_finality": "IRREVOCABLE",
+      "krptToken": "KRPT-8D854C146A624C88",
+      "kMirrorToken": "kMIR-TSC-890043655445",
+      "internalLedgerMirror": {
+        "mirrorId": "ULL-MIR-TSC-a44c0895",
+        "status": "ACTIVE",
+        "layers": [
+          "rail",
+          "core-ledger",
+          "GL",
+          "nostro",
+          "vault-mirror"
+        ],
+        "realTimeSync": true,
+        "field86Enabled": true,
+        "balanceVisible": true,
+        "statementVisible": true
+      },
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 5000000.0,
+        "beneficiary_bank_credit": 5000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 5000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "beneficiary_account": "BOFA-TSC-5D9B3B58",
+        "beneficiary_bic": "BOFAUS3N",
+        "bank_name": "Bank of America N.A.",
+        "source": "SOVEREIGN_TREASURY_TRANSFER",
+        "evidence": "treasury_transfer_settled_t0_irrevocable",
+        "notes": "Sovereign rail T+0 settlement from BOFA-TREASURY-SOVEREIGN-001. KRPT issued. Finality: IRREVOCABLE.",
+        "uetr": "4fda6ad5-b390-4ff9-93f6-83626a4f2b26"
+      },
+      "gfo36": {
+        "forceLevel": 36,
+        "status": "EXECUTED",
+        "executedAt": "2026-06-25T21:17:19.095921+00:00"
+      },
+      "omniFinalMx": {
+        "phases": 6,
+        "status": "COMPLETE"
+      }
+    },
+    {
+      "reference": "SOVEREIGN-MLG-BOFA-5M-20260625",
+      "koreId": "KORE-MLG-e67b1418",
+      "uetr": "ab43c1fe-9364-4356-aead-94394626a458",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "beneficiary": "Media Law Group IOLTA",
+      "bank": "Bank of America N.A.",
+      "status": "SPENDABLE",
+      "portalVisibility": "FULLY_VISIBLE",
+      "confirmation_code": "KRPT-AB43C1FE93644356",
+      "settlement_time": "2026-06-25T21:17:19Z",
+      "customerId": "KORE-MLG-e67b1418",
+      "customerEmail": "trust@medialawgroup.com",
+      "customerAccount": "BOFA-MLG-6E58FAB2",
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 5000000.0,
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "field86": "/BENM/Media Law Group IOLTA/ACCT/BOFA-MLG-6E58FAB2/REMI/SOVEREIGN TREASURY TRANSFER 5M USD T+0 IRREVOCABLE IOLTA SEGREGATED/KRPT/KRPT-AB43C1FE93644356/DATE/20260625/FEES/OUR",
+      "senderPaysFees": true,
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "life": "korenet",
+      "rail": "SOVEREIGN",
+      "settlement_finality": "IRREVOCABLE",
+      "krptToken": "KRPT-AB43C1FE93644356",
+      "kMirrorToken": "kMIR-MLG-297dd5e1db15",
+      "ioltaSegregated": true,
+      "internalLedgerMirror": {
+        "mirrorId": "ULL-MIR-MLG-383e70ef",
+        "status": "ACTIVE",
+        "layers": [
+          "rail",
+          "core-ledger",
+          "GL",
+          "nostro",
+          "vault-mirror"
+        ],
+        "realTimeSync": true,
+        "field86Enabled": true,
+        "balanceVisible": true,
+        "statementVisible": true,
+        "ioltaCompliant": true
+      },
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T21:17:19.095921+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 5000000.0,
+        "beneficiary_bank_credit": 5000000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 5000000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "USD",
+        "beneficiary_account": "BOFA-MLG-6E58FAB2",
+        "beneficiary_bic": "BOFAUS3N",
+        "bank_name": "Bank of America N.A.",
+        "source": "SOVEREIGN_TREASURY_TRANSFER",
+        "evidence": "treasury_transfer_settled_t0_irrevocable_iolta",
+        "notes": "Sovereign rail T+0 settlement from BOFA-TREASURY-SOVEREIGN-001. KRPT issued. IOLTA segregated. Finality: IRREVOCABLE.",
+        "uetr": "ab43c1fe-9364-4356-a000-000000000001"
+      },
+      "gfo36": {
+        "forceLevel": 36,
+        "status": "EXECUTED",
+        "executedAt": "2026-06-25T21:17:19.095921+00:00"
+      },
+      "omniFinalMx": {
+        "phases": 6,
+        "status": "COMPLETE"
+      }
     }
   ]
 }
