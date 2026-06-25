@@ -51,6 +51,23 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            # KoreNet.API Program.cs reads the Service Bus connection via
+            # Configuration.GetConnectionString("ServiceBus") with a fallback to
+            # AZURE_SERVICEBUS_CONNECTION_STRING — it does NOT read the legacy
+            # SERVICEBUS_CONNECTION_STRING var. Without these two the fail-closed
+            # OmegaEngine throws at startup ("Azure Service Bus connection string
+            # is required ... Set ConnectionStrings__ServiceBus or
+            # AZURE_SERVICEBUS_CONNECTION_STRING"). (SOV-FIX-KOREOPS-SB-20260624)
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__ServiceBus
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: AZURE_SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

@@ -68,7 +68,7 @@
           <Nm>Standard Bank of South Africa</Nm>
         </FinInstnId>
       </DbtrAgt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <CdtTrfTxInf>
         <PmtId>
           <InstrId>INSTR-7D884D9125</InstrId>
