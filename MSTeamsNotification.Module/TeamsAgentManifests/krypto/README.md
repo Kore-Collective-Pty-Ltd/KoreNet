@@ -3,7 +3,7 @@
 **Version**: 80.0.5
 **Bot ID / App ID**: `dc26128c-8652-449b-8ae0-c8a96da59f10`
 **Folder**: `krypto`
-**Generated**: 20260621_210846
+**Generated**: 20260622_051100
 
 ## Endpoints
 

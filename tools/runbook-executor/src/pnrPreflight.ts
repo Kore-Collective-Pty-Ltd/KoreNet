@@ -198,10 +198,22 @@ export async function checkPnrPreflight(config: PreflightConfig = loadPreflightC
 
     return evaluatePreflightResponse(body);
   } catch (err: unknown) {
+    const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    // An AbortController timeout surfaces as a generic "This operation was aborted"
+    // message, which tells the operator nothing. Detect the timeout case explicitly
+    // and emit an actionable detail (target URL, timeout, remediation) instead.
+    const isTimeout =
+      controller.signal.aborted ||
+      (err instanceof Error && (err.name === 'AbortError' || /abort/i.test(err.message)));
+    const detail = isTimeout
+      ? `PNR preflight timed out after ${timeoutMs}ms contacting ${url} — no response received. ` +
+        `Gate treated as CLOSED (fail-safe). Verify PNR_PREFLIGHT_URL is reachable from the executor ` +
+        `(e.g. in-cluster http://koreops-pnr.korenet.svc), or raise PNR_PREFLIGHT_TIMEOUT_MS.`
+      : `PNR preflight fetch to ${url} failed: ${err instanceof Error ? err.message : String(err)}`;
     return {
       allowed: false,
       reason: 'PNR_PREFLIGHT_NETWORK_ERROR',
-      detail: `PNR preflight fetch failed: ${err instanceof Error ? err.message : String(err)}`,
+      detail,
     };
   } finally {
     clearTimeout(timeoutHandle);

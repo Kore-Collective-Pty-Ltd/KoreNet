@@ -17,8 +17,8 @@
         <UETR>9964456C-3630-4F54-AE3F-A27648235900</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">100000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-04</IntrBkSttlmDt>
-      <ChrgBr>SHAR</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>XAPOGIGI</BICFI>

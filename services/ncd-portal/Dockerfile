@@ -36,6 +36,7 @@ COPY services/shared/ /shared/
 COPY korenet_infrastructure/__init__.py korenet_infrastructure/uetr.py /app/korenet_infrastructure/
 COPY korenet_infrastructure/persistence/identifier_schema.py \
      korenet_infrastructure/persistence/sync_ledger_schema.py \
+     korenet_infrastructure/persistence/ncd_dashboard_store.py \
      /app/korenet_infrastructure/persistence/
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
@@ -54,4 +55,9 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
     CMD curl -fsS http://localhost:8080/health || exit 1
 
-CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--timeout", "300", "--workers", "1", "app:app"]
+# Threaded worker keeps /health (liveness) responsive while a request is busy
+# with long synchronous NCD pack generation (LibreOffice PDF conversion can take
+# ~60s). A single blocking sync worker starved the liveness probe and caused the
+# pod to be killed/restarted mid-issuance. One process bounds LibreOffice memory;
+# threads provide concurrency for health checks + I/O-bound work.
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8080", "--worker-class", "gthread", "--workers", "1", "--threads", "8", "--timeout", "300", "--graceful-timeout", "30", "app:app"]

@@ -234,8 +234,11 @@ class GlobalVaultSyncAndPairingRelease:
                     return obj.isoformat()
                 raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
 
+            # Canonicalization MUST match the C# verifier (Common.Fabric/Security/LickHmac.cs::Canonicalize),
+            # which compacts whitespace but PRESERVES key insertion order (no sorting) and original casing.
+            # Sorting keys here produces a different signed message than the server computes -> HMAC mismatch -> 401.
             canonical_body = json.dumps(
-                body, separators=(",", ":"), sort_keys=True, default=serialize_datetime
+                body, separators=(",", ":"), default=serialize_datetime
             )
             message = f"{canonical_body}\n{timestamp}"
             signature = hmac.new(
