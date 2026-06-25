@@ -492,9 +492,6 @@ namespace KoreNet.API.Controllers
 
 >>>>>>> origin/main
 
-
-
-
         private async Task<(bool Healthy, Dictionary<string, object> Checks)> CollectOperationalChecksAsync(CancellationToken ct)
         {
             var checks = new Dictionary<string, object>();
