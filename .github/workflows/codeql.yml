@@ -1,0 +1,97 @@
+# For most projects, this workflow file will not need changing; you simply need
+# to commit it to your repository.
+#
+# CodeQL Advanced — trimmed matrix + path-scoped PR triggers to keep GitHub
+# Actions minute burn in check. The heavy matrix still runs weekly via the cron
+# schedule and on every push to main.
+#
+# Matrix rationale:
+#   - ruby dropped: repo has 1 .rb file (`tools/rails_config_eddy.rb`).
+#   - java-kotlin kept schedule-only: 1 .java + 2 .kt files, Sentinel mobile, rarely changed.
+#   - actions / csharp / go / javascript-typescript / python kept on PR.
+
+name: "CodeQL Advanced"
+
+on:
+  # Auto-triggers disabled while the org-level GitHub Actions billing
+  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
+  # Re-enable by restoring the original triggers once the spending limit
+  # is increased. The workflow can still be invoked manually via the
+  # Actions tab while disabled.
+  workflow_dispatch:
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - language: actions
+          build-mode: none
+        - language: csharp
+          build-mode: none
+        - language: go
+          # Go does not support build-mode: none (CodeQL will reject init).
+          # The root go.mod + SentinelCLI/go.mod give autobuild enough to run.
+          build-mode: autobuild
+        - language: javascript-typescript
+          build-mode: none
+        - language: python
+          build-mode: none
+        # java-kotlin + ruby not in this matrix: java-kotlin runs in the weekly
+        # analyze-scheduled-full job below; ruby has only 1 file and is dropped
+        # (retarget on schedule if coverage is needed).
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: ${{ matrix.language }}
+        build-mode: ${{ matrix.build-mode }}
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: "/language:${{matrix.language}}"
+
+  analyze-scheduled-full:
+    # Weekly full-matrix pass — includes java-kotlin which is excluded from
+    # the PR/push matrix above. Triggered by either the cron schedule (when
+    # re-enabled) or by manual `workflow_dispatch` from the Actions tab.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: Analyze (${{ matrix.language }}, weekly)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - language: java-kotlin
+          build-mode: none
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: ${{ matrix.language }}
+        build-mode: ${{ matrix.build-mode }}
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: "/language:${{matrix.language}}"
