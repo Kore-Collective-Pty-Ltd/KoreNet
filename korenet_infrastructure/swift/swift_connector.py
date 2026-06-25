@@ -38,6 +38,11 @@ from ..banking_rails.base import (
     SlipCapture,
 )
 from ..bic import BICVerificationError, verify_bic
+from ..payment.policy_normalizer import (
+    ISO_CHARGE_BEARER,
+    MT_CHARGE_BEARER,
+    field_86,
+)
 from ..uetr import canonical_uetr
 from .swift_gpi_live import (
     is_actionable_gpi_status,
@@ -687,7 +692,12 @@ class SWIFTConnector(BankingRailConnector):
             f":59:/{request.beneficiary_account}",
             f"{request.beneficiary_name}",
             f":70:{request.payment_reference or f'KoreNet-{request.kore_id}'}",
-            f":71A:SHA",
+            f":71A:{MT_CHARGE_BEARER}",
+            field_86(
+                reference=request.kore_id,
+                remittance=request.payment_reference or f"KoreNet {request.kore_id}",
+                value_date=now.strftime("%y%m%d"),
+            ),
             "-}",
         ]
         content = "\n".join(content_lines)
@@ -875,7 +885,9 @@ class SWIFTConnector(BankingRailConnector):
             cover_reference
             or f"COV{now.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
         )
-        vd = (value_date or now.strftime("%Y-%m-%d")).replace("-", "")[2:]
+        # Global policy: value/execution date locked to today (UTC) on every
+        # payment, including the cover leg, regardless of any passed override.
+        vd = now.strftime("%y%m%d")
         amt = f"{amount:,.2f}".replace(",", "").replace(".", ",")
         # Block 3 carries the gpi cover-payment service tag {119:COV} and
         # the {121:UETR} that links the cover to the underlying customer
@@ -1095,7 +1107,7 @@ class SWIFTConnector(BankingRailConnector):
       </PmtId>
       <IntrBkSttlmAmt Ccy="{xml_escape(request.currency)}">{request.amount:.2f}</IntrBkSttlmAmt>
       <IntrBkSttlmDt>{now.strftime('%Y-%m-%d')}</IntrBkSttlmDt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>{ISO_CHARGE_BEARER}</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>{xml_escape(request.sender_bic)}</BICFI>

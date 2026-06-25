@@ -91,6 +91,36 @@ def _load_imported_roster() -> list[dict]:
     return []
 
 
+def _load_crm_roster() -> tuple[list[dict], dict]:
+    """Load the payroll roster directly from the CRM (crm_payroll_employees).
+
+    The authoritative source of employee/salary data is the CRM payroll API
+    (crm.korenet.cloud /api/payroll). Returns the mapped roster lines plus
+    CRM metadata. On any failure returns ([], {"crmError": ...}).
+    """
+    try:
+        from korenet_infrastructure.sovereign.emergency_payroll_crm import (
+            EmergencyPayrollCrmClient,
+            warmup_crm_payroll_auth,
+        )
+    except Exception as exc:  # pragma: no cover - import guarded
+        return [], {"crmError": f"import_failed: {exc}"}
+
+    try:
+        warmup_crm_payroll_auth()
+        client = EmergencyPayrollCrmClient()
+        if not client.is_configured():
+            return [], {"crmError": "crm_not_configured"}
+        result = client.fetch_payroll_roster_from_crm(
+            status=os.getenv("PAYROLL_CRM_STATUS", "ACTIVE"),
+            payable_only=False,
+        )
+        rows = result.get("all_employees") or result.get("employees") or []
+        return rows, dict(result.get("meta") or {})
+    except Exception as exc:
+        return [], {"crmError": str(exc)}
+
+
 def _rb_score(runbook: str) -> int:
     if not runbook or "EPR-RB-" not in runbook:
         return 0
@@ -252,6 +282,13 @@ def _resolve_employees(
             return employees, {"rosterSource": "fleet_250", **fleet_meta}
 
     employees = _load_imported_roster()
+    roster_source = "imported_roster"
+    crm_meta: dict = {}
+    if not employees:
+        crm_rows, crm_meta = _load_crm_roster()
+        if crm_rows:
+            employees = crm_rows
+            roster_source = "crm"
     if not employees and pack_index.get("packs"):
         employees = [
             {
@@ -262,7 +299,11 @@ def _resolve_employees(
             }
             for p in pack_index.get("packs") or []
         ]
-    return employees, {"rosterSource": "imported_roster", "loadedCount": len(employees)}
+        roster_source = "pack_index_synthetic"
+    meta = {"rosterSource": roster_source, "loadedCount": len(employees)}
+    if crm_meta:
+        meta["crm"] = crm_meta
+    return employees, meta
 
 
 def aggregate_statutory_remittance(

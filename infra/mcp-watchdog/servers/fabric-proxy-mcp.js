@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KoreNet Fabric Proxy MCP Server  port 9101
+ * KoreNet Fabric Proxy MCP Server â€” port 9101
  * Mandatory write/execute gate: all mutating operations route through Fabric internal API.
  * Tools: fabric.query, fabric.execute, fabric.confirmRoute, fabric.postgresExecute
  */
@@ -9,10 +9,11 @@ const http = require('http');
 const https = require('https');
 const { randomUUID } = require('crypto');
 
-const PORT = 9091 + 10; // 9101
+const PORT = 9101;
 const SERVER_NAME = 'fabric-proxy-mcp';
-const SERVER_VERSION = '1.0.0';
-const API_BASE = process.env.KORENET_API_URL || 'https://api.korenet.cloud';
+const SERVER_VERSION = '1.1.0';
+const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
+const FABRIC_TIMEOUT_MS = Number(process.env.FABRIC_TIMEOUT_MS || 15000);
 
 const TOOLS = [
   {
@@ -45,39 +46,43 @@ const TOOLS = [
   },
   {
     name: 'fabric.confirmRoute',
-    description: 'Confirm fleet routeToAgent delivery through Fabric transaction store',
+    description: 'Confirm fleet route delivery through Fabric transaction store',
     inputSchema: {
       type: 'object',
       required: ['routeId'],
       properties: {
-        routeId: { type: 'string', description: 'Route ID returned from routeToAgent' },
-        deliveryNote: { type: 'string', description: 'Optional delivery attestation note' },
-        correlationId: { type: 'string', description: 'Correlation ID (generated if omitted)' }
+        routeId: { type: 'string', description: 'Route identifier (ROUTE-{routeId})' },
+        deliveryNote: { type: 'string', description: 'Optional delivery confirmation note' },
+        correlationId: { type: 'string', description: 'Correlation ID' }
       }
     }
   },
   {
     name: 'fabric.postgresExecute',
-    description: 'Execute PostgreSQL write/update/delete via Fabric gateway (INSERT/UPDATE/DELETE/DDL blocked on direct postgres MCP)',
+    description: 'Execute write-only SQL through Fabric gateway (SELECT not allowed)',
     inputSchema: {
       type: 'object',
-      required: ['sql', 'agentId'],
+      required: ['sql'],
       properties: {
-        sql: { type: 'string', description: 'Parameterized SQL statement (writes only)' },
-        parameters: { type: 'array', description: 'Query parameters', items: { type: 'string' } },
-        agentId: { type: 'string', description: 'Calling agent identifier' },
-        correlationId: { type: 'string', description: 'Correlation ID (generated if omitted)' }
+        sql: { type: 'string', description: 'SQL statement (INSERT, UPDATE, DELETE only)' },
+        parameters: { type: 'array', description: 'SQL parameters' },
+        agentId: { type: 'string', description: 'Calling agent ID' },
+        correlationId: { type: 'string', description: 'Correlation ID' }
       }
     }
   }
 ];
 
-function apiRequest(method, path, body) {
+function apiRequest(method, path, body, correlationId) {
   return new Promise((resolve, reject) => {
     const urlObj = new URL(`${API_BASE}${path}`);
     const payload = body ? JSON.stringify(body) : null;
     const mod = urlObj.protocol === 'https:' ? https : http;
-    const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    const headers = { 
+      'Content-Type': 'application/json', 
+      Accept: 'application/json',
+      'x-correlation-id': correlationId
+    };
     if (payload) headers['Content-Length'] = Buffer.byteLength(payload);
 
     const req = mod.request({
@@ -86,7 +91,7 @@ function apiRequest(method, path, body) {
       path: urlObj.pathname,
       method,
       headers,
-      timeout: 15000
+      timeout: FABRIC_TIMEOUT_MS
     }, (res) => {
       let data = '';
       res.on('data', (chunk) => { data += chunk; });
@@ -117,7 +122,7 @@ async function handleToolCall(name, args) {
         uetr,
         source: args.source || 'fabric-proxy-mcp',
         timestamp: ts
-      });
+      }, correlationId);
       return { correlationId, timestamp: ts, uetr, fabricResponse: res.body, httpStatus: res.status };
     }
     case 'fabric.execute': {
@@ -128,7 +133,7 @@ async function handleToolCall(name, args) {
         correlationId,
         agentId: args.agentId || 'unknown',
         timestamp: ts
-      });
+      }, correlationId);
       return { correlationId, timestamp: ts, operation: args.operation, fabricResponse: res.body, httpStatus: res.status };
     }
     case 'fabric.confirmRoute': {
@@ -139,7 +144,7 @@ async function handleToolCall(name, args) {
         deliveryNote: args.deliveryNote || null,
         correlationId,
         timestamp: ts
-      });
+      }, correlationId);
       return { correlationId, timestamp: ts, routeId, fabricResponse: res.body, httpStatus: res.status };
     }
     case 'fabric.postgresExecute': {
@@ -156,7 +161,7 @@ async function handleToolCall(name, args) {
         correlationId,
         agentId: args.agentId || 'unknown',
         timestamp: ts
-      });
+      }, correlationId);
       return { correlationId, timestamp: ts, routedVia: 'fabric-gateway', fabricResponse: res.body, httpStatus: res.status };
     }
     default:
@@ -189,16 +194,26 @@ function mcpDispatch(req) {
 }
 
 const server = http.createServer((req, res) => {
-  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Accept,Mcp-Session-Id' };
+  const cors = { 
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type,Accept,Mcp-Session-Id'
+  };
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'healthy', server: SERVER_NAME, port: PORT, policy: 'fabric-first-writes', timestamp: new Date().toISOString() }));
+    res.end(JSON.stringify({ 
+      status: 'healthy', 
+      server: SERVER_NAME, 
+      port: PORT, 
+      policy: 'fabric-first-writes',
+      timestamp: new Date().toISOString() 
+    }));
     return;
   }
   if (req.url === '/mcp' && req.method === 'POST') {
     let body = '';
-    req.on('data', (d) => { body += d; });
+    req.on('data', d => { body += d; });
     req.on('end', async () => {
       try {
         const msg = JSON.parse(body);
@@ -229,7 +244,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log(JSON.stringify({ level: 'INFO', server: SERVER_NAME, port: PORT, status: 'STARTED', timestamp: new Date().toISOString() }));
 });
-server.on('error', (e) => {
+server.on('error', e => {
   console.error(JSON.stringify({ level: 'ERROR', server: SERVER_NAME, error: e.message, timestamp: new Date().toISOString() }));
   process.exit(1);
 });

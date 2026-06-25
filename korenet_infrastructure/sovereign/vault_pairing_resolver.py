@@ -341,6 +341,7 @@ def verify_emergency_payroll_pairing_local(
 
 
 def _default_api_post(api_base: str, path: str, body: Dict[str, Any], headers: Dict[str, str]) -> Tuple[bool, str]:
+    import ssl
     import urllib.error
     import urllib.request
 
@@ -351,8 +352,20 @@ def _default_api_post(api_base: str, path: str, body: Dict[str, Any], headers: D
         headers={"Content-Type": "application/json", **headers},
         method="POST",
     )
+    # Zero-trust mTLS: present the SuperAdmin Universal client certificate when the
+    # KoreNet ingress enforces auth-tls-verify-client. Cert+key paths come from env
+    # so no key material is baked into the image.
+    ssl_context = None
+    cert_file = os.getenv("KORENET_CLIENT_CERT_FILE") or os.getenv("KORENET_MTLS_CLIENT_CERT_FILE")
+    key_file = os.getenv("KORENET_CLIENT_KEY_FILE") or os.getenv("KORENET_MTLS_CLIENT_KEY_FILE")
+    if cert_file and key_file and os.path.exists(cert_file) and os.path.exists(key_file):
+        ssl_context = ssl.create_default_context()
+        try:
+            ssl_context.load_cert_chain(certfile=cert_file, keyfile=key_file)
+        except Exception as exc:  # noqa: BLE001 - surface cert load failure in detail
+            return False, f"client cert load failed ({cert_file}): {exc}"
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=30, context=ssl_context) as resp:
             raw = resp.read().decode()
             if resp.status < 200 or resp.status >= 300:
                 return False, raw

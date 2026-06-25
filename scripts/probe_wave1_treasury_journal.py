@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe wave-1 BoFA treasury journal routes across public hosts."""
+"""Probe wave-1 BoFA treasury journal routes across public and in-cluster hosts."""
 
 from __future__ import annotations
 
@@ -41,6 +41,7 @@ ORCHESTRATOR_PAYLOAD["transferType"] = "INTERNAL_BANK_JOURNAL"
 class ProbeLeg:
     name: str
     url: str
+    method: str = "POST"
     payload: Optional[Dict[str, Any]] = None
     expect_status: str = "POSTED"
     alt_status: str = "LOGGED"
@@ -50,9 +51,10 @@ LEGS = [
     ProbeLeg(
         name="api-treasury-journal-entry",
         url=os.getenv(
-            "WAVE1_PROBE_API_ENTRY",
-            "https://api.korenet.cloud/api/treasury/journal/entry",
+            "WAVE1_PROBE_API_TREASURY",
+            "https://api.korenet.cloud/api/v1/treasury/journal-entry",
         ),
+        expect_status="POSTED",
     ),
     ProbeLeg(
         name="bankconnector-bofa-journal-entry",
@@ -60,6 +62,7 @@ LEGS = [
             "WAVE1_PROBE_BANKCONNECTOR",
             "https://bankconnector.korenet.cloud/api/v1/bofa/journal-entry",
         ),
+        expect_status="POSTED",
     ),
     ProbeLeg(
         name="orchestrator-transfers-execute",
@@ -68,6 +71,7 @@ LEGS = [
             "https://orchestrator.korenet.cloud/api/v1/transfers/execute",
         ),
         payload=ORCHESTRATOR_PAYLOAD,
+        expect_status="POSTED",
     ),
     ProbeLeg(
         name="api-treasury-journal-log",
@@ -80,6 +84,11 @@ LEGS = [
     ),
 ]
 
+IN_CLUSTER_FALLBACK = os.getenv(
+    "WAVE1_IN_CLUSTER_FASTAPI",
+    "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000",
+)
+
 
 def _headers() -> Dict[str, str]:
     token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN") or ""
@@ -90,9 +99,10 @@ def _headers() -> Dict[str, str]:
 
 
 def _evaluate(body: Dict[str, Any], leg: ProbeLeg) -> bool:
-    if body.get("mode") != "api_2xx":
-        return False
+    mode = body.get("mode")
     status = body.get("status") or body.get("logStatus")
+    if mode != "api_2xx":
+        return False
     if status == leg.expect_status:
         return True
     return status == leg.alt_status
@@ -101,23 +111,52 @@ def _evaluate(body: Dict[str, Any], leg: ProbeLeg) -> bool:
 def run_leg(leg: ProbeLeg, timeout: int = 120) -> Dict[str, Any]:
     payload = leg.payload if leg.payload is not None else PAYLOAD
     try:
-        resp = requests.post(leg.url, json=payload, headers=_headers(), timeout=timeout)
+        resp = requests.request(
+            leg.method,
+            leg.url,
+            json=payload,
+            headers=_headers(),
+            timeout=timeout,
+        )
         try:
             body = resp.json()
         except ValueError:
             body = {"raw": resp.text[:500]}
         ok = resp.status_code == 200 and isinstance(body, dict) and _evaluate(body, leg)
-        return {"leg": leg.name, "url": leg.url, "httpStatus": resp.status_code, "ok": ok, "body": body}
+        return {
+            "leg": leg.name,
+            "url": leg.url,
+            "httpStatus": resp.status_code,
+            "ok": ok,
+            "body": body,
+        }
     except requests.RequestException as exc:
         return {"leg": leg.name, "url": leg.url, "ok": False, "error": str(exc)}
 
 
+def run_in_cluster_health() -> Dict[str, Any]:
+    url = f"{IN_CLUSTER_FALLBACK.rstrip('/')}/api/v1/bofa/journal-entry/health"
+    try:
+        resp = requests.get(url, timeout=30)
+        body = resp.json()
+        ok = resp.status_code == 200 and body.get("mode") == "api_2xx" and body.get("ready") is True
+        return {"leg": "in-cluster-bofa-health", "url": url, "httpStatus": resp.status_code, "ok": ok, "body": body}
+    except requests.RequestException as exc:
+        return {"leg": "in-cluster-bofa-health", "url": url, "ok": False, "error": str(exc)}
+
+
 def main() -> int:
-    results = [run_leg(leg) for leg in LEGS]
+    results: List[Dict[str, Any]] = []
+    if os.getenv("WAVE1_INCLUDE_IN_CLUSTER_HEALTH", "1") == "1":
+        results.append(run_in_cluster_health())
+    for leg in LEGS:
+        results.append(run_leg(leg))
+
     print(json.dumps({"probeJournalId": PROBE_JOURNAL_ID, "results": results}, indent=2))
     passed = sum(1 for r in results if r.get("ok"))
-    print(f"\nWave-1 probe: {passed}/{len(results)} legs passed", file=sys.stderr)
-    return 0 if passed == len(results) else 1
+    total = len(results)
+    print(f"\nWave-1 probe: {passed}/{total} legs passed", file=sys.stderr)
+    return 0 if passed == total else 1
 
 
 if __name__ == "__main__":

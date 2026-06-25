@@ -16,15 +16,20 @@
       "name": "korenet-mcp",
       "description": "KoreNet S.A.T.O.S.H.I settlement observability MCP — settlement totals, pending queues, reconciliation, SLA metrics, exception queues",
       "port": 9091,
-      "healthUrl": "https://mcp-korenet.korenet.cloud/health",
-      "mcpUrl": "https://mcp-korenet.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9091/health",
+      "mcpUrl": "http://127.0.0.1:9091/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "korenet-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/mcp-server@latest", "--port", "9091"],
+      "restartArgs": [
+        "restart",
+        "korenet-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/korenet-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KORENET"
@@ -33,15 +38,20 @@
       "name": "eventbus-mcp",
       "description": "KoreNet EventBus MCP — Azure Service Bus publisher for domain events, error events, and agent collaboration routing",
       "port": 9092,
-      "healthUrl": "https://mcp-eventbus.korenet.cloud/health",
-      "mcpUrl": "https://mcp-eventbus.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9092/health",
+      "mcpUrl": "http://127.0.0.1:9092/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "eventbus-mcp"],
+      "restartArgs": [
+        "restart",
+        "eventbus-mcp"
+      ],
       "fallbackRestartCommand": "node",
-      "fallbackRestartArgs": ["infra/mcp-watchdog/servers/eventbus-mcp.js"],
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/eventbus-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_EVENTBUS"
@@ -50,15 +60,20 @@
       "name": "graph-mcp",
       "description": "KoreNet Microsoft Graph MCP — Teams messages, Adaptive Cards, file attachments via Graph API",
       "port": 9093,
-      "healthUrl": "https://mcp-graph.korenet.cloud/health",
-      "mcpUrl": "https://mcp-graph.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9093/health",
+      "mcpUrl": "http://127.0.0.1:9093/mcp",
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "graph-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/graph-mcp@latest", "--port", "9093"],
+      "restartArgs": [
+        "restart",
+        "graph-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/graph-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_GRAPH"
@@ -67,15 +82,20 @@
       "name": "runbook-mcp",
       "description": "KoreNet Runbook MCP — gated execution of approved state-changing runbooks (confirmation phrase required)",
       "port": 9094,
-      "healthUrl": "https://mcp-runbook-executor.korenet.cloud/health",
-      "mcpUrl": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9094/health",
+      "mcpUrl": "http://127.0.0.1:9094/mcp",
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "runbook-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/runbook-mcp@latest", "--port", "9094"],
+      "restartArgs": [
+        "restart",
+        "runbook-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/runbook-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_RUNBOOK"
@@ -84,15 +104,22 @@
       "name": "payments-mcp",
       "description": "KoreNet Payments MCP — read-only payment status, pending queue, history, and metrics observability",
       "port": 9095,
-      "healthUrl": "https://mcp-payments.korenet.cloud/health",
-      "mcpUrl": "https://mcp-payments.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9095/health",
+      "mcpUrl": "http://127.0.0.1:9095/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "payments-mcp"],
+      "restartArgs": [
+        "restart",
+        "payments-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/payments-mcp@latest", "--port", "9095"],
+      "fallbackRestartArgs": [
+        "@korenet/payments-mcp@latest",
+        "--port",
+        "9095"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-payment-errors",
       "errorCode": "MCP_SERVER_DOWN_PAYMENTS"
@@ -101,15 +128,22 @@
       "name": "settlement-mcp",
       "description": "KoreNet Settlement MCP — read-only settlement totals, pending queues, reconciliation, exceptions, and SLA observability",
       "port": 9096,
-      "healthUrl": "https://mcp-settlement.korenet.cloud/health",
-      "mcpUrl": "https://mcp-settlement.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9096/health",
+      "mcpUrl": "http://127.0.0.1:9096/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "settlement-mcp"],
+      "restartArgs": [
+        "restart",
+        "settlement-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/settlement-mcp@latest", "--port", "9096"],
+      "fallbackRestartArgs": [
+        "@korenet/settlement-mcp@latest",
+        "--port",
+        "9096"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_SETTLEMENT"
@@ -118,15 +152,22 @@
       "name": "ull-mcp",
       "description": "KoreNet ULL MCP — read-only Universal Liquidity Ledger system, liquidity, compliance, and validator observability",
       "port": 9097,
-      "healthUrl": "https://mcp-ull.korenet.cloud/health",
-      "mcpUrl": "https://mcp-ull.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9097/health",
+      "mcpUrl": "http://127.0.0.1:9097/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "ull-mcp"],
+      "restartArgs": [
+        "restart",
+        "ull-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/ull-mcp@latest", "--port", "9097"],
+      "fallbackRestartArgs": [
+        "@korenet/ull-mcp@latest",
+        "--port",
+        "9097"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ULL"
@@ -135,15 +176,22 @@
       "name": "escrow-smart-contracts-mcp",
       "description": "KoreNet Escrow Smart Contracts MCP — read-only escrow settlement, contract status, metrics, and anchoring posture",
       "port": 9098,
-      "healthUrl": "https://mcp-escrow-smart-contracts.korenet.cloud/health",
-      "mcpUrl": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9098/health",
+      "mcpUrl": "http://127.0.0.1:9098/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "escrow-smart-contracts-mcp"],
+      "restartArgs": [
+        "restart",
+        "escrow-smart-contracts-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/escrow-smart-contracts-mcp@latest", "--port", "9098"],
+      "fallbackRestartArgs": [
+        "@korenet/escrow-smart-contracts-mcp@latest",
+        "--port",
+        "9098"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ESCROW_SMART_CONTRACTS"
@@ -152,15 +200,22 @@
       "name": "atomic-settlement-mcp",
       "description": "KoreNet Atomic Settlement MCP — read-only atomic settlement metrics, integrations, and document artifact observability",
       "port": 9099,
-      "healthUrl": "https://mcp-atomic-settlement.korenet.cloud/health",
-      "mcpUrl": "https://mcp-atomic-settlement.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9099/health",
+      "mcpUrl": "http://127.0.0.1:9099/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "atomic-settlement-mcp"],
+      "restartArgs": [
+        "restart",
+        "atomic-settlement-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/atomic-settlement-mcp@latest", "--port", "9099"],
+      "fallbackRestartArgs": [
+        "@korenet/atomic-settlement-mcp@latest",
+        "--port",
+        "9099"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_ATOMIC_SETTLEMENT"
@@ -169,15 +224,22 @@
       "name": "control-plane-mcp",
       "description": "KoreNet Control Plane MCP — read-only watchdog, service inventory, and service health observability",
       "port": 9100,
-      "healthUrl": "https://mcp-control-plane.korenet.cloud/health",
-      "mcpUrl": "https://mcp-control-plane.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9100/health",
+      "mcpUrl": "http://127.0.0.1:9100/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "control-plane-mcp"],
+      "restartArgs": [
+        "restart",
+        "control-plane-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/control-plane-mcp@latest", "--port", "9100"],
+      "fallbackRestartArgs": [
+        "@korenet/control-plane-mcp@latest",
+        "--port",
+        "9100"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_CONTROL_PLANE"
@@ -186,15 +248,20 @@
       "name": "fabric-proxy-mcp",
       "description": "KoreNet Fabric Proxy MCP — mandatory write/execute gate routing all mutations through Fabric internal API",
       "port": 9101,
-      "healthUrl": "https://mcp-fabric-proxy.korenet.cloud/health",
-      "mcpUrl": "https://mcp-fabric-proxy.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9101/health",
+      "mcpUrl": "http://127.0.0.1:9101/mcp",
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "fabric-proxy-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/fabric-proxy-mcp@latest", "--port", "9101"],
+      "restartArgs": [
+        "restart",
+        "fabric-proxy-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/fabric-proxy-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
@@ -203,15 +270,20 @@
       "name": "redis-mcp",
       "description": "KoreNet Redis MCP — 2-way cache read/write with Fabric-gated mutations",
       "port": 9110,
-      "healthUrl": "https://mcp-redis.korenet.cloud/health",
-      "mcpUrl": "https://mcp-redis.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9110/health",
+      "mcpUrl": "http://127.0.0.1:9110/mcp",
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "redis-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/redis-mcp@latest", "--port", "9110"],
+      "restartArgs": [
+        "restart",
+        "redis-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/redis-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_REDIS"
@@ -220,15 +292,20 @@
       "name": "devin-mcp",
       "description": "KoreNet Devin MCP — engineering session bridge for autonomous code tasks",
       "port": 9111,
-      "healthUrl": "https://mcp-devin.korenet.cloud/health",
-      "mcpUrl": "https://mcp-devin.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9111/health",
+      "mcpUrl": "http://127.0.0.1:9111/mcp",
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "devin-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/devin-mcp@latest", "--port", "9111"],
+      "restartArgs": [
+        "restart",
+        "devin-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/devin-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_DEVIN"
@@ -237,15 +314,20 @@
       "name": "foundry-toolkit-mcp",
       "description": "KoreNet Foundry Toolkit MCP — AI model management, agent invocation, and evaluation status via Microsoft Foundry Toolkit",
       "port": 9112,
-      "healthUrl": "https://mcp-foundry-toolkit.korenet.cloud/health",
-      "mcpUrl": "https://mcp-foundry-toolkit.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9112/health",
+      "mcpUrl": "http://127.0.0.1:9112/mcp",
       "transport": "http",
       "severity": "MEDIUM",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "foundry-toolkit-mcp"],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/foundry-toolkit-mcp@latest", "--port", "9112"],
+      "restartArgs": [
+        "restart",
+        "foundry-toolkit-mcp"
+      ],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": [
+        "infra/mcp-watchdog/servers/foundry-mcp.js"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FOUNDRY_TOOLKIT"
@@ -254,15 +336,22 @@
       "name": "postgres-mcp",
       "description": "KoreNet PostgreSQL MCP — read-only schema discovery, query execution, and table inspection for KoreNet persistence layer",
       "port": 9113,
-      "healthUrl": "https://mcp-postgres.korenet.cloud/health",
-      "mcpUrl": "https://mcp-postgres.korenet.cloud/mcp",
+      "healthUrl": "http://127.0.0.1:9113/health",
+      "mcpUrl": "http://127.0.0.1:9113/mcp",
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
       "restartCommand": "docker",
-      "restartArgs": ["restart", "postgres-mcp"],
+      "restartArgs": [
+        "restart",
+        "postgres-mcp"
+      ],
       "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": ["@korenet/postgres-mcp@latest", "--port", "9113"],
+      "fallbackRestartArgs": [
+        "@korenet/postgres-mcp@latest",
+        "--port",
+        "9113"
+      ],
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_POSTGRES"
@@ -300,6 +389,24 @@
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KOREORACLE"
+    },
+    {
+      "name": "auditor-mcp",
+      "description": "KoreNet Auditor MCP — READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth — no static JWT.",
+      "port": 9116,
+      "healthUrl": "https://mcp-auditor.korenet.cloud/health",
+      "mcpUrl": "https://mcp-auditor.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "accessLevel": "READ_ONLY",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "auditor-mcp"],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": ["infra/mcp-watchdog/servers/auditor-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }
   ]
 }

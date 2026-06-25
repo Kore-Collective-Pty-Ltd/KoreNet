@@ -175,13 +175,37 @@ class RailDispatcher:
         self._default_credentials = credentials
         results: Dict[str, Any] = {}
 
+        def _safe_connect(connector: Any, creds: Dict[str, Any], bic: str, bank_name: str) -> bool:
+            """Connect a rail without aborting boot.
+
+            Mirrors the Citibank fail-gate below: a rail whose live OAuth/mTLS is
+            unavailable at boot is marked DISCONNECTED (connect() already sets that
+            status before raising) and skipped, so one bank's outage cannot take
+            down the whole API (settlement/NCD/health/other rails). Payments through
+            a disconnected rail remain FAIL-CLOSED at payment time: with no live
+            token the submit carries an empty bearer, the bank returns 401, and the
+            payment is rejected -- never a synthetic settlement. This does NOT enable
+            sovereign override (which would fake-settle); it only avoids a fatal boot.
+            """
+            try:
+                return connector.connect(creds)
+            except Exception as exc:  # noqa: BLE001 - boot resilience; payment path stays fail-closed
+                logger.critical(
+                    "FAIL-GATE [RailDispatcher]: %s (%s) rail unavailable at boot — %s. "
+                    "Rail marked disconnected; payments through it remain fail-closed.",
+                    bank_name, bic, exc,
+                )
+                return False
+
         # Initialize Standard Bank (sovereign treasury)
         sb_connector = StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
         sb_creds = {**credentials}
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
-        sb_connected = sb_connector.connect(sb_creds)
+        sb_connected = _safe_connect(
+            sb_connector, sb_creds, "SBZAZAJJ", "Standard Bank of South Africa"
+        )
         self._connectors["SBZAZAJJ"] = sb_connector
         results["SBZAZAJJ"] = {
             "bank": "Standard Bank of South Africa",
@@ -192,7 +216,9 @@ class RailDispatcher:
 
         # Initialize Capitec
         capitec_connector = CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        capitec_connected = capitec_connector.connect(credentials)
+        capitec_connected = _safe_connect(
+            capitec_connector, credentials, "CABLZAJJ", "Capitec Bank"
+        )
         self._connectors["CABLZAJJ"] = capitec_connector
         results["CABLZAJJ"] = {
             "bank": "Capitec Bank",
@@ -210,7 +236,7 @@ class RailDispatcher:
                 bic=bic,
                 rail_type=BankingRailType.SAMOS_RTGS,
             )
-            connected = connector.connect(credentials)
+            connected = _safe_connect(connector, credentials, bic, info["name"])
             self._connectors[bic] = connector
             results[bic] = {
                 "bank": info["name"],
@@ -220,7 +246,9 @@ class RailDispatcher:
 
         # Initialize Stanlib
         stanlib_connector = StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        stanlib_connected = stanlib_connector.connect(credentials)
+        stanlib_connected = _safe_connect(
+            stanlib_connector, credentials, "SANLZAJJ", "Stanlib Asset Management"
+        )
         self._connectors["SANLZAJJ"] = stanlib_connector
         results["SANLZAJJ"] = {
             "bank": "Stanlib Asset Management",
@@ -230,7 +258,9 @@ class RailDispatcher:
 
         # Initialize Wells Fargo (US)
         wf_connector = WellsFargoConnector(rail_type=BankingRailType.FEDWIRE)
-        wf_connected = wf_connector.connect(credentials)
+        wf_connected = _safe_connect(
+            wf_connector, credentials, "WFBIUS6SXXX", "Wells Fargo Bank"
+        )
         self._connectors["WFBIUS6SXXX"] = wf_connector
         results["WFBIUS6SXXX"] = {
             "bank": "Wells Fargo Bank",
@@ -240,7 +270,9 @@ class RailDispatcher:
 
         # Initialize Bank of America (US)
         bofa_connector = BofaConnector(rail_type=BankingRailType.FEDWIRE)
-        bofa_connected = bofa_connector.connect(credentials)
+        bofa_connected = _safe_connect(
+            bofa_connector, credentials, "BOFAUS3NXXX", "Bank of America"
+        )
         self._connectors["BOFAUS3NXXX"] = bofa_connector
         results["BOFAUS3NXXX"] = {
             "bank": "Bank of America",
@@ -284,7 +316,9 @@ class RailDispatcher:
                 currency=intl_info["currency"],
                 rail_type=BankingRailType.SWIFT_GPI,
             )
-            intl_connected = intl_connector.connect(credentials)
+            intl_connected = _safe_connect(
+                intl_connector, credentials, intl_bic, intl_info["name"]
+            )
             self._connectors[intl_bic] = intl_connector
             results[intl_bic] = {
                 "bank": intl_info["name"],
@@ -295,7 +329,9 @@ class RailDispatcher:
 
         # Initialize ZIG Rail (Zimbabwe Gold)
         zig_connector = ZIGRailConnector()
-        zig_connected = zig_connector.connect(credentials)
+        zig_connected = _safe_connect(
+            zig_connector, credentials, "RBZWZWHAXXX", "Reserve Bank of Zimbabwe (ZIG)"
+        )
         self._connectors["RBZWZWHAXXX"] = zig_connector
         results["RBZWZWHAXXX"] = {
             "bank": "Reserve Bank of Zimbabwe (ZIG Rail)",
@@ -305,7 +341,9 @@ class RailDispatcher:
 
         # Initialize Euroclear
         euroclear_connector = EuroclearConnector()
-        euroclear_connected = euroclear_connector.connect(credentials)
+        euroclear_connected = _safe_connect(
+            euroclear_connector, credentials, "MGTCBEBEECL", "Euroclear Bank"
+        )
         self._connectors["MGTCBEBEECL"] = euroclear_connector
         results["MGTCBEBEECL"] = {
             "bank": "Euroclear Bank",
@@ -315,7 +353,9 @@ class RailDispatcher:
 
         # Initialize Clearstream
         clearstream_connector = ClearstreamConnector()
-        clearstream_connected = clearstream_connector.connect(credentials)
+        clearstream_connected = _safe_connect(
+            clearstream_connector, credentials, "DAKVDEFFXXX", "Clearstream Banking"
+        )
         self._connectors["DAKVDEFFXXX"] = clearstream_connector
         results["DAKVDEFFXXX"] = {
             "bank": "Clearstream Banking",
@@ -325,7 +365,9 @@ class RailDispatcher:
 
         # Initialize Investec
         investec_connector = InvestecConnector()
-        investec_connected = investec_connector.connect(credentials)
+        investec_connected = _safe_connect(
+            investec_connector, credentials, "IVESZAJJXXX", "Investec Bank"
+        )
         self._connectors["IVESZAJJXXX"] = investec_connector
         results["IVESZAJJXXX"] = {
             "bank": "Investec Bank",
@@ -335,7 +377,9 @@ class RailDispatcher:
 
         # Initialize ABSA
         absa_connector = ABSAConnector()
-        absa_connected = absa_connector.connect(credentials)
+        absa_connected = _safe_connect(
+            absa_connector, credentials, "ABSAZAJJXXX", "ABSA Bank"
+        )
         self._connectors["ABSAZAJJXXX"] = absa_connector
         results["ABSAZAJJXXX"] = {
             "bank": "ABSA Bank",
@@ -345,7 +389,9 @@ class RailDispatcher:
 
         # Initialize FNB
         fnb_connector = FNBConnector()
-        fnb_connected = fnb_connector.connect(credentials)
+        fnb_connected = _safe_connect(
+            fnb_connector, credentials, "FIRNZAJJXXX", "First National Bank (FNB)"
+        )
         self._connectors["FIRNZAJJXXX"] = fnb_connector
         results["FIRNZAJJXXX"] = {
             "bank": "First National Bank (FNB)",
@@ -356,7 +402,14 @@ class RailDispatcher:
         # Initialize shared SWIFT connector
         SWIFTConnectorCls = _get_swift_connector_class()
         self._swift_connector = SWIFTConnectorCls()
-        self._swift_connector.connect(credentials or {})
+        try:
+            self._swift_connector.connect(credentials or {})
+        except Exception as exc:  # noqa: BLE001 - boot resilience
+            logger.critical(
+                "FAIL-GATE [RailDispatcher]: shared SWIFT connector unavailable at boot — %s. "
+                "Marked disconnected; payment dispatch through it remains fail-closed.",
+                exc,
+            )
 
         self._initialized = True
         logger.info(
@@ -484,6 +537,64 @@ class RailDispatcher:
         )
         return results, skipped, errors
 
+    def ensure_statement_connectors(self) -> list:
+        """Register statement-capable connectors **without connecting**.
+
+        ``initialize`` connects every connector via OAuth, and one bank's auth
+        failure aborts the whole cascade — leaving no connectors for read-only
+        statement pulling. Registration is independent of connection: each
+        connector authenticates on demand inside ``fetch_statement``. This
+        registers the connectors that implement ``fetch_statement`` so the
+        ledger puller can reach them regardless of the OAuth cascade.
+        """
+        registered: list = []
+        specs = []
+        try:
+            from .fnb_connector import FNB_BIC, FNBConnector
+            specs.append((FNB_BIC, FNBConnector))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("FNB connector unavailable for statement pull: %s", exc)
+        try:
+            from .capitec_connector import CAPITEC_BIC, CapitecConnector
+            specs.append((CAPITEC_BIC, CapitecConnector))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Capitec connector unavailable for statement pull: %s", exc)
+        for bic, cls in specs:
+            if self._resolve_connector(bic) is not None:
+                registered.append(bic)
+                continue
+            try:
+                self._connectors[bic] = cls()
+                registered.append(bic)
+            except Exception as exc:  # noqa: BLE001 - one connector must not block others
+                logger.warning("failed to register %s statement connector: %s", bic, exc)
+        return registered
+
+    def _resolve_connector(self, bic: str):
+        """Look up a connector by BIC, tolerating 8- vs 11-char BIC forms.
+
+        Registry/CRM BICs are often the 8-char institution form (``FIRNZAJJ``)
+        while connectors are registered under the 11-char form with a branch
+        suffix (``FIRNZAJJXXX``). Match on the 8-char institution root so both
+        forms resolve to the same connector.
+        """
+        if not bic:
+            return None
+        connector = self._connectors.get(bic)
+        if connector is not None:
+            return connector
+        root = bic[:8].upper()
+        # Exact 8-char and common 11-char (root + XXX) forms first.
+        for candidate in (root, f"{root}XXX"):
+            connector = self._connectors.get(candidate)
+            if connector is not None:
+                return connector
+        # Fall back to any registered connector sharing the 8-char root.
+        for key, conn in self._connectors.items():
+            if key[:8].upper() == root:
+                return conn
+        return None
+
     def pull_and_ingest_accounts(
         self,
         entries,
@@ -517,9 +628,13 @@ class RailDispatcher:
         errors: dict[str, str] = {}
 
         def _pull(bic: str, account: str, label: str):
-            connector = self._connectors.get(bic)
+            connector = self._resolve_connector(bic)
             if connector is None:
-                return bic, label, None, "unknown-bic"
+                # No connector wired for this BIC -> retrieval unavailable. Treat
+                # as an explicit skip (same class as not-implemented), not an
+                # error, so large registries (e.g. CRM accounts at banks without
+                # a connector) don't flood the error channel.
+                return bic, label, None, "no-connector"
             try:
                 stmt = connector.fetch_statement(account, since=since, until=until)
                 return bic, label, stmt, None
@@ -537,11 +652,11 @@ class RailDispatcher:
                 ]
                 for fut in as_completed(futures):
                     bic, label, stmt, status = fut.result()
-                    if status == "not-implemented":
+                    if status in ("not-implemented", "no-connector"):
                         skipped.append(label)
                         logger.warning(
-                            "ledger pull skipped (no retrieval): label=%s bic=%s",
-                            label, bic,
+                            "ledger pull skipped (%s): label=%s bic=%s",
+                            status, label, bic,
                         )
                     elif status is not None:
                         errors[label] = status
@@ -556,7 +671,7 @@ class RailDispatcher:
         ingestor = BankLedgerIngestor()
         results = []
         for bic, label, stmt in pulled:
-            connector = self._connectors.get(bic)
+            connector = self._resolve_connector(bic)
             bank_name = getattr(connector, "bank_name", bic) if connector else bic
             resolved_bic = getattr(connector, "bic", bic) if connector else bic
             try:

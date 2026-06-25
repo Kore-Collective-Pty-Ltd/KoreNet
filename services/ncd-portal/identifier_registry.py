@@ -448,6 +448,21 @@ class IdentifierRegistry:
         for isin_key, rec in global_isins.items():
             if exclude_ncd_id and self._global_record_ncd_id(rec) == _clean(exclude_ncd_id):
                 continue
+            # Mirror search(): a global record must also be excluded when it
+            # belongs to the same instrument by its canonical kore_id. Without
+            # this, an instrument whose globally-published ISIN is keyed by
+            # kore_id (with a non-matching/empty ncd_id) collides with ITS OWN
+            # ISIN, so resolve_identifiers regenerates it on every refresh and
+            # the registry ISIN drifts away from the already-issued PDFs.
+            if exclude_kore_id:
+                si0 = rec.get("searchable_identifiers") or {}
+                rec_kid = _clean(
+                    rec.get("instrument_kore_id")
+                    or si0.get("instrument_kore_id")
+                    or ""
+                )
+                if rec_kid == _clean(exclude_kore_id):
+                    continue
             if id_type == "isin" and _clean(isin_key) == val:
                 return False
             si = rec.get("searchable_identifiers") or {}

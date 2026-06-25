@@ -32,6 +32,7 @@ the canonical KORS GoLive authority only — it is never overridden locally.
 """
 
 import argparse
+import base64
 import hashlib
 import hmac
 import json
@@ -204,8 +205,15 @@ def lick_sign(payload: str, timestamp: str) -> Dict[str, Any]:
     key = get_lick_key()
     if not key:
         return {"signed": False, "signature": None, "algo": "HMAC-SHA256"}
+    # Match the C# verifier key derivation (Common.Fabric/Security/LickSigner.cs):
+    # a "base64:"-prefixed operator-injected key is base64-decoded to raw bytes;
+    # otherwise the UTF-8 bytes of the string are used.
+    if key.startswith("base64:"):
+        key_bytes = base64.b64decode(key[7:])
+    else:
+        key_bytes = key.encode("utf-8")
     message = f"{payload}\n{timestamp}"
-    sig = hmac.new(key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).hexdigest()
+    sig = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
     return {"signed": True, "signature": sig, "algo": "HMAC-SHA256"}
 
 
@@ -547,7 +555,10 @@ def route_to_control_service(service: str, url: str, payload: Dict[str, Any]) ->
         return {"delivered": False, "reason": "offline-mode", "url": url}
 
     ts = get_unix_timestamp()
-    sig = lick_sign(content_hash(payload), ts)
+    # Sign the canonical request body itself (compact JSON, key order preserved) so
+    # the signature matches the server's LickHmac.Canonicalize(body) verification.
+    # NOT a content-hash and NOT sorted keys.
+    sig = lick_sign(json.dumps(payload, separators=(",", ":"), default=str), ts)
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": ts,

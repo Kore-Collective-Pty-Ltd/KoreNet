@@ -205,7 +205,7 @@ env:
   - name: KORENET_FASTAPI_UPSTREAM
     value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
   - name: UnifiedApi__FastApiUpstreamEnabled
-    value: 'false'
+    value: 'true'
   - name: Messaging__ServiceBus__ContinueOnMissingEntity
     value: 'true'
   - name: Fleet__GovernanceProbeKey
@@ -237,16 +237,19 @@ env:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: SENTINEL_API_KEY
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-SHARED-KEY
+        optional: true
   - name: SentinelServices__Bearer
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
         key: SENTINEL-BEARER
+        optional: true
   - name: Fleet__ExpectedAgentCount
     value: '43'
   - name: Fleet__HeartbeatStaleSeconds
@@ -326,14 +329,16 @@ env:
     value: AzureServiceBus
   - name: MessageBus__Namespace
     value: korenet-servicebus.servicebus.windows.net
-  - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: korenet-servicebus.servicebus.windows.net
-  - name: AZURE_SERVICEBUS_FQDN
-    value: korenet-servicebus.servicebus.windows.net
-  - name: Fleet__HeartbeatConsumer__ServiceBusNamespaceFqdn
-    value: korenet-servicebus.servicebus.windows.net
-  - name: PnrControlPlane__ErrorConsumer__ServiceBusNamespaceFqdn
-    value: korenet-servicebus.servicebus.windows.net
+  # Service Bus FQDN env vars intentionally removed. ServiceBusClientFactory uses
+  # FQDN + DefaultAzureCredential whenever an FQDN is set, but the pod's configured
+  # AZURE_CLIENT_ID is the AKS KeyVault-CSI managed identity
+  # (azurekeyvaultsecretsprovider-akskoreneet, 71ab2b92-...) which has NO Service Bus
+  # data-plane role and cannot use a client secret (AADSTS7000232). With the FQDN
+  # unset the factory falls back to the valid SAS connection string
+  # (AZURE_SERVICEBUS_CONNECTION_STRING from korenet-secrets), which fixes the
+  # MessagingAdapters health check that was failing the KORS go-live gate.
+  # Restore FQDN only after a dedicated workload-identity MI with the
+  # 'Azure Service Bus Data Owner' role is federated to the korenet-api ServiceAccount.
   - name: MessageBus__Port
     value: '5671'
   - name: PolicyEngine__Enabled
@@ -701,7 +706,7 @@ secretRefs:
 # FNB Open Banking OAuth — synced from Azure Key Vault (koreconfigsa / sovereign stack)
 fnbBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-fnb-credentials
@@ -714,7 +719,7 @@ fnbBankCredentials:
   fallbackClientSecretKey: bank-fnb-client-secret
 standardBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-standardbank-credentials
@@ -729,7 +734,7 @@ standardBankCredentials:
   fallbackApiKeyKey: bank-standardbank-api-key
 citibankBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-citibank-credentials
@@ -750,7 +755,7 @@ citibankBankCredentials:
   fallbackOperatorApprovalKey: CITIBANK_OPERATOR_APPROVAL_SECRET
 payshapBankCredentials:
   enabled: true
-  useKeyVaultCsi: true
+  useKeyVaultCsi: false
   keyVaultName: koreconfigsa
   tenantId: ''
   secretName: korenet-api-payshap-credentials
