@@ -34,6 +34,12 @@ class Beneficiary:
     bic: str = ""
     bank_name: str = ""
     branch_code: str = ""
+    # Extended cross-system fields (additive; aligns CRM/banking/PDF with the
+    # NCD portal's richer schema without altering existing behavior).
+    beneficiary_account_name: str = ""
+    swift_code: str = ""
+    routing_number: str = ""
+    sort_code: str = ""
     beneficiary_type: BeneficiaryType = BeneficiaryType.INDIVIDUAL
     status: BeneficiaryStatus = BeneficiaryStatus.ACTIVE
     country: str = "ZA"
@@ -69,6 +75,14 @@ class Beneficiary:
             "total_paid_zar": round(self.total_paid_zar, 2),
             "created_at": self.created_at,
         }
+        for _k, _v in (
+            ("beneficiary_account_name", self.beneficiary_account_name),
+            ("swift_code", self.swift_code),
+            ("routing_number", self.routing_number),
+            ("sort_code", self.sort_code),
+        ):
+            if _v:
+                d[_k] = _v
         if self.crm_contact_id:
             d["crm_contact_id"] = self.crm_contact_id
         return d

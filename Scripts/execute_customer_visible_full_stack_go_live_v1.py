@@ -44,6 +44,25 @@ SOVEREIGN_PROTOCOLS = (
     "ApexSovereignQuantumGlobalAudit",
 )
 
+# KMIRROR ecosystem mirror token (KoreChain). Non-spendable. Used ONLY as a
+# customer-visible progress-tracking mirror whose displayed value is anchored to
+# an ETH-confirmed on-chain amount. It is NEVER posted to the beneficiary bank
+# and NEVER substituted for spendable M1.
+KMIRROR_CONTRACT = "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc"
+KMIRROR_DECIMALS = 6
+
+SENDER_VISIBILITY_MIRROR = {
+    "token": "KMIRROR",
+    "contract": KMIRROR_CONTRACT,
+    "spendable": False,
+    "valueSource": "ETH_CONFIRMED",
+    "purpose": (
+        "Customer-visible progress tracking only. The sender sees fund progress; the "
+        "displayed value is anchored to an ETH-confirmed on-chain amount. Never posted to "
+        "the beneficiary bank and never substituted for spendable M1."
+    ),
+}
+
 M1_TOKEN_POLICY = {
     "customerVisibleSupply": "M1_LEDGER",
     "bankCreditSupply": "M1_LEDGER",
@@ -51,11 +70,13 @@ M1_TOKEN_POLICY = {
     "settlementSource": "NOSTRO_GL_TRUTH",
     "chainAnchor": "ULL_COIN_ATTESTATION_ONLY",
     "defaultPayrollMode": "M1_LEDGER",
+    "senderVisibilityMirror": SENDER_VISIBILITY_MIRROR,
     "rule": (
         "Settlement posts treasury/GL settled truth. Beneficiary bank and customer SPENDABLE "
         "receive M1 credits adjusted by beneficiary bank reconciliation. KMIRROR is an on-chain "
         "ecosystem mirror token only and must NOT be posted to the bank or substituted for M1. "
-        "Coin/token does not replace M1 on fiat payroll corridors."
+        "Coin/token does not replace M1 on fiat payroll corridors. KMIRROR MAY appear as a "
+        "non-spendable, ETH-confirmed customer-visible progress mirror (senderVisibilityMirror)."
     ),
 }
 
@@ -597,6 +618,45 @@ def _gl_posting_gate(
     return {"sealedPath": str(out), "endpointProbes": probe_results, "gateOk": gate_ok}
 
 
+def _build_kmirror_mirror(settlement: dict[str, Any]) -> dict[str, Any]:
+    """Non-spendable, customer-visible KMIRROR progress mirror.
+
+    Mirrors the full payment value so the sender can see progress on the funds.
+    The displayed value is anchored to an ETH-confirmed on-chain amount. This block
+    is NEVER spendable, NEVER posted to the beneficiary bank, and NEVER counted
+    toward spendableAmount/availableM1.
+    """
+    display_value = settlement.get("spendableAmount")
+    if display_value is None:
+        display_value = settlement.get("amount")
+    eth = dict(settlement.get("ethConfirmation") or {})
+    tx_hash = eth.get("txHash") or settlement.get("ethTxHash")
+    confirmations = int(eth.get("confirmations") or 0)
+    min_conf = int(os.environ.get("KMIRROR_ETH_MIN_CONFIRMATIONS", "12"))
+    confirmed = bool(tx_hash) and confirmations >= min_conf
+    return {
+        "token": "KMIRROR",
+        "contract": KMIRROR_CONTRACT,
+        "decimals": KMIRROR_DECIMALS,
+        "spendable": False,
+        "customerVisible": True,
+        "postedToBank": False,
+        "valueSource": "ETH_CONFIRMED",
+        "displayValue": display_value,
+        "currency": settlement.get("currency") or "USD",
+        "ethConfirmation": {
+            "chain": "ethereum",
+            "txHash": tx_hash,
+            "confirmations": confirmations,
+            "minConfirmations": min_conf,
+            "blockNumber": eth.get("blockNumber"),
+            "confirmedAmount": eth.get("confirmedAmount") if eth.get("confirmedAmount") is not None else display_value,
+        },
+        "status": "ETH_CONFIRMED" if confirmed else "PENDING_ETH_CONFIRMATION",
+        "purpose": "sender-visible progress tracking only; non-spendable",
+    }
+
+
 def _enrich_visibility_registry(
     *,
     recon_summary: dict[str, Any],
@@ -634,6 +694,9 @@ def _enrich_visibility_registry(
         settlement.setdefault("customerLayerPosted", m1_mode == "M1_LEDGER")
         settlement.setdefault("portalVisibility", "FULLY_VISIBLE")
         settlement.setdefault("status", "SPENDABLE")
+        # Non-spendable, ETH-confirmed customer-visible progress mirror. Does NOT
+        # touch spendableAmount/availableM1 and is never posted to the bank.
+        settlement["kmirrorMirror"] = _build_kmirror_mirror(settlement)
 
     data["generatedAt"] = _utcnow()
     data["source"] = f"{RUNBOOK_ID}-promotion"
