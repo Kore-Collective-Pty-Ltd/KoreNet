@@ -281,6 +281,19 @@ class FinalPackPdfTemplate:
         self.originator = originator or {}
         self.beneficiary = beneficiary or {}
         self.transaction = transaction or {}
+        # Defensive field-name normalization (additive, non-destructive): ensure the
+        # canonical keys the renderer reads are populated even when callers supply
+        # alternate synonyms from NCD/CRM/banking sources. Never overwrites an
+        # existing value; only fills a missing/blank canonical key.
+        for _party in (self.originator, self.beneficiary):
+            if not _party.get("account_name"):
+                _party["account_name"] = _party.get("name") or _party.get("account_holder") or _party.get("account_name", "")
+            if not _party.get("account_number"):
+                _party["account_number"] = _party.get("account") or _party.get("account_number", "")
+            if not _party.get("swift_bic"):
+                _party["swift_bic"] = _party.get("bic") or _party.get("swift") or _party.get("swift_code") or _party.get("swift_bic", "")
+            if not _party.get("sort_code"):
+                _party["sort_code"] = _party.get("branch_code") or _party.get("routing_code") or _party.get("routing_number") or _party.get("sort_code", "")
         
         # Generate identifiers if not provided
         self.timestamp = datetime.now(timezone.utc)

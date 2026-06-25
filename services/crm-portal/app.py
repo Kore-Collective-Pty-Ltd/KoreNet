@@ -526,6 +526,8 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
 DO $$ BEGIN
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS swift_code TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS routing_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficiary_account_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS sort_code TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
     ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;

@@ -2243,7 +2243,14 @@ def _build_credential_json(
 # Separate document builders (one PDF per document in ZIP)
 # ---------------------------------------------------------------------------
 
-MTLS_CERT_PASSWORD = "B0zzwell"
+# Sourced from environment / Key Vault (KORE_MTLS_CERT_PASSWORD). The credential
+# must never be hardcoded in source, nor leaked verbatim into generated documents.
+# When the env var is absent a masked placeholder is shown so packs do not embed
+# the secret; the legitimate operator sets KORE_MTLS_CERT_PASSWORD to emit it.
+MTLS_CERT_PASSWORD = os.environ.get("KORE_MTLS_CERT_PASSWORD", "").strip()
+MTLS_CERT_PASSWORD_DISPLAY = (
+    MTLS_CERT_PASSWORD or "<retrieve from KoreNet Key Vault: KORE-MTLS-CERT-PASSWORD>"
+)
 
 
 def _build_pacs008_pdf(
@@ -2698,17 +2705,17 @@ def _build_mtls_certificate_pdf(
         ),
         (
             "Linux — OpenSSL",
-            "openssl pkcs12 -in sovereign_mtls.p12 -out cert.pem -nodes -passin pass:" + MTLS_CERT_PASSWORD,
+            "openssl pkcs12 -in sovereign_mtls.p12 -out cert.pem -nodes -passin pass:" + MTLS_CERT_PASSWORD_DISPLAY,
         ),
         (
             "API / SDK",
             "Configure your HTTP client to present the client certificate. "
-            "Provide cert path and password " + MTLS_CERT_PASSWORD + " in your TLS config.",
+            "Provide cert path and password " + MTLS_CERT_PASSWORD_DISPLAY + " in your TLS config.",
         ),
         (
             "Browser",
             "Settings → Privacy and Security → Certificates → Import → "
-            "Select .p12 → Enter password: " + MTLS_CERT_PASSWORD + ".",
+            "Select .p12 → Enter password: " + MTLS_CERT_PASSWORD_DISPLAY + ".",
         ),
     ]
     for title, body in install:
