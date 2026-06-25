@@ -3,14 +3,12 @@
 name: Security Automation
 
 on:
-  push:
-    branches: [ main ]
-  schedule:
-    - cron: '0 0 * * 0'
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
 jobs:
   security:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v4
       - name: Setup Python
