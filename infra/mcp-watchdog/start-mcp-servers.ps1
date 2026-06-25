@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    Start all 8 KoreNet MCP HTTP servers as background Node.js processes.
+    Start all KoreNet MCP HTTP servers as background Node.js processes.
 .DESCRIPTION
-    Starts korenet-mcp (9091), eventbus-mcp (9092), graph-mcp (9093), runbook-mcp (9094),
-    fabric-proxy-mcp (9101), redis-mcp (9110), devin-mcp (9111), foundry-mcp (9112).
-    No npm install required - uses only Node.js built-in modules.
+    Dynamically reads mcp-servers.json and starts every server whose
+    local .js script exists in the servers/ directory. This keeps the
+    start script in sync with the watchdog config automatically.
     PID file is written to logs/mcp-servers.pids for the watchdog.
 .PARAMETER KillExisting
-    Kill any process already occupying ports 9091-9094 before starting.
+    Kill any process already occupying the server ports before starting.
 .EXAMPLE
     .\start-mcp-servers.ps1 -KillExisting
 #>
@@ -25,22 +25,40 @@ $DotEnvPath = Join-Path $RepoRoot '.env'
 
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
 
-$Servers = @(
-    @{ name='korenet-mcp';       port=9091; script='korenet-mcp.js'       },
-    @{ name='eventbus-mcp';      port=9092; script='eventbus-mcp.js'      },
-    @{ name='graph-mcp';         port=9093; script='graph-mcp.js'         },
-    @{ name='runbook-mcp';       port=9094; script='runbook-mcp.js'       },
-    @{ name='fabric-proxy-mcp';  port=9101; script='fabric-proxy-mcp.js' },
-    @{ name='redis-mcp';         port=9110; script='redis-mcp.js'         },
-    @{ name='devin-mcp';         port=9111; script='devin-mcp.js'         },
-    @{ name='foundry-mcp';       port=9112; script='foundry-mcp.js'       }
-)
-
 function Write-Log {
     param($Level, $Message, $Server='start-mcp-servers')
     $entry = @{ level=$Level; server=$Server; message=$Message; timestamp=(Get-Date -Format 'o') }
     Write-Host ($entry | ConvertTo-Json -Compress)
 }
+
+# Dynamically load server list from mcp-servers.json so the start script
+# stays in sync with the watchdog config. Only servers with a local .js
+# script in servers/ are started; the rest are container-only.
+$McpConfigPath = Join-Path $ScriptDir 'mcp-servers.json'
+if (-not (Test-Path $McpConfigPath)) {
+    Write-Log 'ERROR' "mcp-servers.json not found at $McpConfigPath"
+    exit 1
+}
+$McpConfig = Get-Content -Path $McpConfigPath -Raw | ConvertFrom-Json
+$Servers = @()
+foreach ($entry in $McpConfig.servers) {
+    $scriptFile = "$($entry.name).js"
+    $scriptFullPath = Join-Path $ServersDir $scriptFile
+    if (Test-Path $scriptFullPath) {
+        $Servers += @{
+            name   = $entry.name
+            port   = [int]$entry.port
+            script = $scriptFile
+        }
+    } else {
+        Write-Log 'INFO' "Skipping $($entry.name) — no local script at $scriptFullPath (container-only)"
+    }
+}
+if ($Servers.Count -eq 0) {
+    Write-Log 'ERROR' 'No startable servers found (no .js scripts in servers/ directory)'
+    exit 1
+}
+Write-Log 'INFO' "Loaded $($Servers.Count) servers from mcp-servers.json"
 
 function Load-DotEnv {
     param([string]$Path)
@@ -522,7 +540,7 @@ foreach ($srv in $Servers) {
 }
 
 if ($allHealthy) {
-    Write-Log 'INFO' 'All KoreNet MCP servers started and healthy'
+    Write-Log 'INFO' "All $($Servers.Count) KoreNet MCP servers started and healthy"
 } else {
     Write-Log 'WARN' 'Some servers may not be ready yet - check logs in infra/mcp-watchdog/logs/'
 }
