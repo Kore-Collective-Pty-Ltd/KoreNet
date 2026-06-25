@@ -949,6 +949,19 @@ def health():
     )
 
 
+@app.route("/health/live")
+def health_live():
+    return jsonify(
+        {
+            "status": "Healthy",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "version": "7.7.8",
+            "environment": "Production",
+            "service": "gbcc",
+        }
+    )
+
+
 @app.route("/health/ready")
 def ready():
     return jsonify({"status": "ready", "service": "gbcc-dashboard"})
