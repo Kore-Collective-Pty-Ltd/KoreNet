@@ -1,9 +1,8 @@
 name: KoreNet Infrastructure Health Check
 
 on:
-  schedule:
-    # Run every 6 hours
-    - cron: '0 */6 * * *'
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
   push:
     branches:
@@ -14,7 +13,7 @@ on:
 
 jobs:
   health-check:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     timeout-minutes: 30
     
     steps:
