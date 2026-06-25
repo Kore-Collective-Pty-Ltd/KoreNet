@@ -355,6 +355,58 @@
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_POSTGRES"
+    },
+    {
+      "name": "github-mcp",
+      "description": "KoreNet GitHub MCP — repo reads, PR/issue listing, workflow runs, webhook ingestion, and issue commenting via GitHub App installation token",
+      "port": 9114,
+      "healthUrl": "https://mcp-github.korenet.cloud/health",
+      "mcpUrl": "https://mcp-github.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "github-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/github-mcp@latest", "--port", "9114"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_GITHUB"
+    },
+    {
+      "name": "koreoracle-mcp",
+      "description": "KoreNet KoreOracle MCP (Omega Ultra) — LICK-anchored price feeds, FX rates, market data, blockchain data, and data provenance with MAD-filtered TWAP and PNR preflight gate",
+      "port": 9115,
+      "healthUrl": "https://mcp-koreoracle.korenet.cloud/health",
+      "mcpUrl": "https://mcp-koreoracle.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "CRITICAL",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "koreoracle-mcp"],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": ["@korenet/koreoracle-mcp@latest", "--port", "9115"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_KOREORACLE"
+    },
+    {
+      "name": "auditor-mcp",
+      "description": "KoreNet Auditor MCP — READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth — no static JWT.",
+      "port": 9116,
+      "healthUrl": "https://mcp-auditor.korenet.cloud/health",
+      "mcpUrl": "https://mcp-auditor.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "accessLevel": "READ_ONLY",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "auditor-mcp"],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": ["infra/mcp-watchdog/servers/auditor-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }
   ]
 }

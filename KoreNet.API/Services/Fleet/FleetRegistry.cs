@@ -35,7 +35,6 @@ namespace KoreNet.API.Services.Fleet
             new("03901b0d-dd4e-46d5-bacd-8d825323f448", "captain-balto", "Captain Balto", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"arctic.expedition.dispatched","frontier.treasury.settled"}),
             new("7fe6e5bd-446a-489b-ad75-c446ddbdba99", "captain-benton", "Captain Benton", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("6479bf13-bfc5-4524-ac92-229400f56156", "copilot-prime", "KoreNet Prime", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"code.architecture.reviewed","deployment.pipeline.validated"}),
-            new("5b8ec159-1e06-438a-92e2-66209e22f83e", "emperor-satoshi", "Emperor Satoshi", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","bitcoin.block.confirmed"}),
             new("15d501a1-c147-40b5-b071-a9b8fb22d198", "eternal-dragon-kingdom", "Eternal Dragon Kingdom", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","royal.treasury.settled"}),
             new("1a5f94df-60e2-4bff-83b5-0da9afba2dc7", "frontliners", "Frontliners", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("4e87a6ca-db47-4fbe-ad55-f8633d2c1823", "general-benjii", "General Benjii", new[]{"korenet-settlement-errors","korenet-compliance-errors"}, new[]{"settlement.route.decided"}),
@@ -43,10 +42,7 @@ namespace KoreNet.API.Services.Fleet
             new("84e5a88f-f0a9-418a-91a9-0a989221f761", "hardkore-team", "HardKore Team", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("4f057869-1c5c-4186-b116-658c6576bf17", "hummingbird", "Hummingbird", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("cef5ab42-f3da-429e-b6d4-593c69a9946b", "inspector-gadget", "Inspector Gadget", new[]{"korenet-infrastructure-errors","korenet-compliance-errors"}, new[]{"korenet-infrastructure-events"}),
-            new("c3d4e5f6-a7b8-4901-c234-56789abcde02", "invisible-force", "Invisible Force", new[]{"korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"policy.enforcement.applied"}),
-            new("b2c3d4e5-f6a7-4890-b123-456789abcd01", "invisible-hand", "Invisible Hand", new[]{"korenet-settlement-errors","korenet-payment-errors"}, new[]{"liquidity.snapshot.published","market.stability.event"}),
             new("2d8aff90-9a6d-4392-96d9-64a1a1a90f5e", "king-kong", "King Kong", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"settlement.state.changed","liquidity.reservation.created"}),
-            new("e5f6a7b8-c9d0-4123-e456-789abcdef104", "koredoctor", "KoreDoctor", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("2a711324-b907-4c32-a794-05716a312528", "korehq", "KoreHQ", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("bc9df930-089b-42ac-8eff-587c4005fcc9", "koremesh", "KoreMesh", new[]{"korenet-infrastructure-errors"}, new[]{"liquidity.snapshot.published"}),
             new("22db0c7d-6204-4c83-b06f-c972cc12dbf2", "korenet-fleet", "KoreNet Fleet Intel", new[]{"korenet-infrastructure-errors","korenet-settlement-errors","korenet-payment-errors"}, new[]{"korenet-fleet-events"}),
@@ -56,7 +52,6 @@ namespace KoreNet.API.Services.Fleet
             new("6d201236-5ab5-4ac1-b36c-8f902fbdfe3d", "livinci-codex", "LiVinci Codex", new[]{"korenet-infrastructure-errors"}, new[]{"ml.model.trained","inference.fleet.scaled"}),
             new("2873d0d6-d8d5-4ef6-8ed7-5fadf627659d", "lord-vader", "Lord Vader", new[]{"korenet-payment-errors","korenet-vault-errors"}, new[]{"settlement.route.decided","settlement.state.changed"}),
             new("90719879-0221-4dfa-a94e-77c815b60b17", "mass", "MASS", new[]{"korenet-infrastructure-errors","korenet-payment-errors"}, new[]{"korenet-infrastructure-events"}),
-            new("d4e5f6a7-b8c9-4012-d345-6789abcdef03", "morrison", "Morrison", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("ed9e6eda-e675-4a43-aedb-88c094d2c25b", "quantum-satellite-mesh", "Quantum Satellite Mesh", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("84e75303-7f8d-4f02-8f2d-09617fb86ac5", "sentinel", "Sentinel", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"korenet-infrastructure-events"}),
             new("f974d3d5-87d9-451f-aba8-a8f32d641619", "sniff-sniff", "Sniff Sniff", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
@@ -67,7 +62,6 @@ namespace KoreNet.API.Services.Fleet
             new("7bbd0e8d-0e7f-41e1-9cfa-641900ff8309", "the-oracle", "The Oracle", new[]{"korenet-infrastructure-errors","korenet-payment-errors"}, new[]{"liquidity.snapshot.published"}),
             new("24168ede-0dcd-4775-8864-6aaecef9ddea", "the-scribe", "The Scribe", new[]{"korenet-compliance-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("d8abfd49-8e59-4786-9dc5-326e63a60a85", "the-tart", "The Tart", new[]{"korenet-infrastructure-errors","korenet-payment-errors"}, new[]{"korenet-infrastructure-events"}),
-            new("9b804ef8-2310-428c-b105-bd9e58205019", "tokoloshe", "Tokoloshe", new[]{"korenet-infrastructure-errors","korenet-compliance-errors"}, new[]{"korenet-infrastructure-events"}),
         };
     }
 }

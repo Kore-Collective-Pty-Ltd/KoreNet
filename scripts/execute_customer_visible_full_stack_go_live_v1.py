@@ -279,9 +279,21 @@ def _run_life_probe(correlation_id: str) -> dict[str, Any]:
     script = REPO / "Scripts" / "probe_life_ladder_phase0.py"
     if not script.is_file():
         return {"ok": False, "reason": "probe_life_ladder_phase0.py missing"}
+    run_env = os.environ.copy()
+    run_env.setdefault("REPO_ROOT", str(REPO))
+    run_env.setdefault(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR",
+        str(REPO / "deployments" / "sovereign_evidence"),
+    )
+    try:
+        key = _resolve_lick_key()
+        run_env["LICK_HMAC_KEY"] = "0x" + key.hex()
+    except Exception:
+        pass
     proc = subprocess.run(
         [sys.executable, str(script), "--correlation-id", correlation_id],
         cwd=str(REPO),
+        env=run_env,
         capture_output=True,
         text=True,
         timeout=300,

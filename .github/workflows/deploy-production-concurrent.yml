@@ -64,7 +64,7 @@ jobs:
     strategy:
       matrix:
         module: ${{ fromJSON(needs.discover-modules.outputs.matrix_json) }}
-      max-parallel: 8
+      max-parallel: 50
       fail-fast: false
     steps:
       - name: Checkout repo
@@ -247,7 +247,7 @@ jobs:
           echo "=========================================" >> deployment_summary.txt
           echo "Namespace: $NS" >> deployment_summary.txt
           echo "Image Tag: $IMAGE_TAG" >> deployment_summary.txt
-          echo "Concurrency: 8 parallel deployments" >> deployment_summary.txt
+          echo "Concurrency: 50 parallel deployments" >> deployment_summary.txt
           echo "Total Modules: $(echo '${{ needs.discover-modules.outputs.matrix_json }}' | jq length)" >> deployment_summary.txt
           echo "" >> deployment_summary.txt
           echo "Deployed Modules:" >> deployment_summary.txt

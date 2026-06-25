@@ -1,0 +1,34 @@
+[
+  {
+    "step": "01-pnr-arm",
+    "exitCode": 1
+  },
+  {
+    "step": "02-sovereign-cutover",
+    "exitCode": 0
+  },
+  {
+    "step": "03-sovereign-liquidity",
+    "exitCode": 1
+  },
+  {
+    "step": "04-payroll-promote",
+    "exitCode": 2
+  },
+  {
+    "step": "05-customer-visible-go-live",
+    "exitCode": 2
+  },
+  {
+    "step": "06-crm-sync",
+    "exitCode": 2
+  },
+  {
+    "step": "07-swift-rma",
+    "exitCode": 1
+  },
+  {
+    "step": "08-eth-withdrawal",
+    "exitCode": 1
+  }
+]

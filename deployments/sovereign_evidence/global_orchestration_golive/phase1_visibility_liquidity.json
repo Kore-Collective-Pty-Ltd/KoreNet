@@ -1,0 +1,51 @@
+{
+  "phase": "CUSTOMER_VISIBILITY_LIQUIDITY",
+  "elevations": 6,
+  "principals_elevated": [
+    "Bryan Wayne Maiden",
+    "Emperor Satoshi",
+    "Lara Lavi",
+    "Kore Collective Pty Ltd",
+    "KoreNation",
+    "Eternal Dragon Kingdom"
+  ],
+  "lick_variants": 8,
+  "uv_variants": 8,
+  "dlt_modules": 13,
+  "ledger_types": 12,
+  "liquidity": {
+    "treasury_sources": 5,
+    "sadec_primary": "Standard Bank of South Africa Limited",
+    "sadec_swift": "SBZAZAJJ",
+    "sadec_account": "421058796",
+    "global_rails_active": 28,
+    "liquidity_status": "FULLY_FUNDED",
+    "ull_status": "SYNCED",
+    "ubl_status": "SYNCED",
+    "assessed_at": "2026-06-24T03:08:45.908559+00:00",
+    "seal": "865ffd7ea48942288280d996b006543d38447b0399732c4eedda8a48093bc178"
+  },
+  "status": "COMPLETE",
+  "seal": {
+    "anchorHash": "86900d3b86f504d482a208809847d3c0c18677779b7927900b12b7ad575a45f9",
+    "lickOmega777": "e7e8ef00085c85e3dabe415213beee373c0d01121c2b52ec4d10f6edf5a47533",
+    "lickGodmode": "fd5c26d52b32c6a56c6485ddb8bd820d54f15f31b924a46159f89a6af1d3443e1e08fa61e33c8e8ad857f971a3860b200f9e9d7ec2cda01505745e84af66c58e",
+    "eternalSeal": "ed1b473c5e7553a4639f0c16d72d901e8e2673c54152d99b4b0850605e113df3",
+    "lifeBlockSeal": "9a107f7d40c8745d038fc10a574c9eeff0f58116e59f620cf6a57b05fcda156c",
+    "satoshiSeal": "5b49316e1c847b4a8a94539203a2fec7f870b486f9ba8f414440e3c6a29ecd24540dbc08b19eba0234384464bae448efb968b17859c72fa66719aa100d056401",
+    "dragonKingdomSeal": "a4c0ed3f65a279968eb5a051d740369d049ee884563bd880702e443c779822c5",
+    "fastPassSeal": "ceba3a1f901a186a966de5e8efbacbd0684982b7388bebc7ed1e2987fae23ad7",
+    "genesisSeal": "82ea51fa1ba50c5c870321e190a5dddaa9563c71bd430c43c51268db7127fd1f",
+    "sealVariants": [
+      "OMEGA777",
+      "GODMODE",
+      "ETERNAL",
+      "LIFE",
+      "SATOSHI",
+      "DRAGON_KINGDOM",
+      "FASTPASS",
+      "GENESIS"
+    ],
+    "sealedAt": "2026-06-24T03:08:45.908622+00:00"
+  }
+}
