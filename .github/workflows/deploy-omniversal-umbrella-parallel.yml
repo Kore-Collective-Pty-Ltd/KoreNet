@@ -1,4 +1,4 @@
-name: Deploy Omniversal Umbrella in Parallel (10x)
+name: Deploy Omniversal Umbrella in Parallel (50x)
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ env:
 jobs:
   prepare-deployment:
     name: Prepare Omniversal Deployment
-    runs-on: self-hosted
+    runs-on: ubuntu-latest-8-cores
     outputs:
       deployment-id: ${{ steps.gen-id.outputs.deployment-id }}
       timestamp: ${{ steps.gen-id.outputs.timestamp }}
@@ -76,7 +76,7 @@ jobs:
                       {"title": "Deployment ID", "value": $depId},
                       {"title": "Image Tag", "value": $tag},
                       {"title": "Namespace", "value": $ns},
-                      {"title": "Parallel Instances", "value": "10"}
+                      {"title": "Parallel Instances", "value": "50"}
                     ]}
                   ]
                 }
@@ -86,13 +86,13 @@ jobs:
 
   deploy-omniversal-parallel:
     name: Deploy Instance ${{ matrix.instance }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest-8-cores
     needs: prepare-deployment
     strategy:
-      max-parallel: 10
+      max-parallel: 50
       fail-fast: false
       matrix:
-        instance: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        instance: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50]
     environment: production
     steps:
       - name: Checkout
@@ -403,7 +403,7 @@ jobs:
 
   post-deployment-verification:
     name: Post-Deployment Verification
-    runs-on: self-hosted
+    runs-on: ubuntu-latest-8-cores
     needs: [prepare-deployment, deploy-omniversal-parallel]
     if: always()
     steps:
@@ -462,11 +462,11 @@ jobs:
           echo "Deployment ID: ${DEPLOYMENT_ID}"
           echo "Namespace: ${NS}"
           echo "Image Tag: ${{ github.event.inputs.image_tag || '7777.7.7' }}"
-          echo "Parallel Instances: 10"
+          echo "Parallel Instances: 50"
           echo ""
 
           echo "🔍 Checking all deployed instances..."
-          for i in {1..10}; do
+          for i in {1..50}; do
             echo ""
             echo "Instance ${i}:"
             echo "-------------"
@@ -551,10 +551,10 @@ jobs:
                       {"title": "Timestamp", "value": $ts},
                       {"title": "Namespace", "value": $ns},
                       {"title": "Image Tag", "value": $tag},
-                      {"title": "Parallel Instances", "value": "10"},
+                      {"title": "Parallel Instances", "value": "50"},
                       {"title": "Status", "value": $statusText}
                     ]},
-                    {"type": "TextBlock", "text": "Deployed Modules: All 40+ KoreNet modules across 10 parallel instances", "wrap": true},
+                    {"type": "TextBlock", "text": "Deployed Modules: All 40+ KoreNet modules across 50 parallel instances", "wrap": true},
                     {"type": "ActionSet", "actions": [{"type": "Action.OpenUrl", "title": "View Workflow", "url": $url}]}
                   ]
                 }
