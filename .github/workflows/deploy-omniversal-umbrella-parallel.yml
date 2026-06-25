@@ -36,7 +36,7 @@ env:
 jobs:
   prepare-deployment:
     name: Prepare Omniversal Deployment
-    runs-on: ubuntu-latest-8-cores
+    runs-on: self-hosted
     outputs:
       deployment-id: ${{ steps.gen-id.outputs.deployment-id }}
       timestamp: ${{ steps.gen-id.outputs.timestamp }}
@@ -86,7 +86,7 @@ jobs:
 
   deploy-omniversal-parallel:
     name: Deploy Instance ${{ matrix.instance }}
-    runs-on: ubuntu-latest-8-cores
+    runs-on: self-hosted
     needs: prepare-deployment
     strategy:
       max-parallel: 50
@@ -403,7 +403,7 @@ jobs:
 
   post-deployment-verification:
     name: Post-Deployment Verification
-    runs-on: ubuntu-latest-8-cores
+    runs-on: self-hosted
     needs: [prepare-deployment, deploy-omniversal-parallel]
     if: always()
     steps:

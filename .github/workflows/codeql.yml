@@ -69,7 +69,7 @@ jobs:
     # re-enabled) or by manual `workflow_dispatch` from the Actions tab.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Analyze (${{ matrix.language }}, weekly)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       security-events: write
       packages: read

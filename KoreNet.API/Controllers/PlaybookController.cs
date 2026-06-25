@@ -1,253 +1,253 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using KoreNet.API.Helpers;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using KoreNet.API.Services.CorePlatform;
-using global::Common.Fabric.Services;
-
-namespace KoreNet.API.Controllers
-{
-    [ApiController]
-    [Route("api/playbook")]
-    public class PlaybookController : ControllerBase
-    {
-        private readonly IPlaybookService _playbookService;
-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
-        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-        private readonly ILogger<PlaybookController> _logger;
-
-        public PlaybookController(IPlaybookService playbookService, ILogger<PlaybookController> logger,
-            global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
-        {
-            _lickService = lickService;
-            _visibilityService = visibilityService;
-            _playbookService = playbookService;
-            _logger = logger;
-        }
-        /// <summary>
-        /// List Playbooks.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet]
-        public async Task<IActionResult> ListPlaybooks()
-        {
-            var docs = await _playbookService.ListPlaybooksAsync();
-            return Ok(new { documents = docs, count = docs.Length });
-        }
-        /// <summary>
-        /// Get Playbook.
-        /// </summary>
-        /// <param name="slug">The slug parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("{slug}")]
-        public async Task<IActionResult> GetPlaybook(string slug)
-        {
-            var doc = await _playbookService.GetPlaybookAsync(slug);
-            if (doc.Status == "not_found")
-                return NotFound(new { message = $"Playbook '{slug}' not found" });
-
-            return Ok(doc);
-        }
-        /// <summary>
-        /// Get Version History.
-        /// </summary>
-        /// <param name="slug">The slug parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("{slug}/versions")]
-        public async Task<IActionResult> GetVersionHistory(string slug)
-        {
-            var versions = await _playbookService.GetVersionHistoryAsync(slug);
-            return Ok(new { slug, versions, count = versions.Length });
-        }
-        /// <summary>
-        /// Search.
-        /// </summary>
-        /// <param name="q">The q parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] string q)
-        {
-            if (string.IsNullOrWhiteSpace(q))
-                return BadRequest(new { message = "Query parameter 'q' is required" });
-
-            var results = await _playbookService.SearchAsync(q);
-            return Ok(new { query = q, results, count = results.Length });
-        }
-        /// <summary>
-        /// Sync From System.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("sync")]
-        public async Task<IActionResult> SyncFromSystem()
-        {
-            _logger.LogInformation("Triggering playbook sync from system metadata");
-            var result = await _playbookService.SyncFromSystemAsync();
-            return Ok(result);
-        }
-        /// <summary>
-        /// Get Audit Log.
-        /// </summary>
-        /// <param name="slug">The slug parameter.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("{slug}/audit")]
-        public async Task<IActionResult> GetAuditLog(string slug, [FromQuery] int limit = 50)
-        {
-            var entries = await _playbookService.GetAuditLogAsync(slug, limit);
-            return Ok(new { slug, entries, count = entries.Length });
-        }
-        /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
-        /// <summary>
-        /// Readiness.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-        /// <summary>
-        /// Metrics.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Playbook", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-        /// <summary>
-        /// Lick Authenticate.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-        {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Playbook-sovereign", ct);
-            var keyRotation = await _lickService.RotateLickKeysAsync("Playbook", ct);
-            return Ok(new
-            {
-                authenticated = true,
-                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
-                signature = lickResult.Signature,
-                signerId = lickResult.SignerId,
-                algorithm = lickResult.SignatureAlgorithm,
-                keyRotated = keyRotation.Success,
-                service = "Playbook",
-                timestamp = DateTime.UtcNow
-            });
-        }
-        /// <summary>
-        /// Uv Visibility.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("uv/visibility")]
-        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-        {
-            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
-            return Ok(new
-            {
-                visible = true,
-                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                systemHealth = dashboard.SystemHealth.OverallHealth,
-                activeAlerts = dashboard.ActiveAlerts.Count,
-                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
-                service = "Playbook",
-                timestamp = DateTime.UtcNow
-            });
-        }
-        /// <summary>
-        /// Gfo Execute.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("gfo/execute")]
+﻿using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services.CorePlatform;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/playbook")]
+    public class PlaybookController : ControllerBase
+    {
+        private readonly IPlaybookService _playbookService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<PlaybookController> _logger;
+
+        public PlaybookController(IPlaybookService playbookService, ILogger<PlaybookController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _playbookService = playbookService;
+            _logger = logger;
+        }
+        /// <summary>
+        /// List Playbooks.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet]
+        public async Task<IActionResult> ListPlaybooks()
+        {
+            var docs = await _playbookService.ListPlaybooksAsync();
+            return Ok(new { documents = docs, count = docs.Length });
+        }
+        /// <summary>
+        /// Get Playbook.
+        /// </summary>
+        /// <param name="slug">The slug parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{slug}")]
+        public async Task<IActionResult> GetPlaybook(string slug)
+        {
+            var doc = await _playbookService.GetPlaybookAsync(slug);
+            if (doc.Status == "not_found")
+                return NotFound(new { message = $"Playbook '{slug}' not found" });
+
+            return Ok(doc);
+        }
+        /// <summary>
+        /// Get Version History.
+        /// </summary>
+        /// <param name="slug">The slug parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{slug}/versions")]
+        public async Task<IActionResult> GetVersionHistory(string slug)
+        {
+            var versions = await _playbookService.GetVersionHistoryAsync(slug);
+            return Ok(new { slug, versions, count = versions.Length });
+        }
+        /// <summary>
+        /// Search.
+        /// </summary>
+        /// <param name="q">The q parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("search")]
+        public async Task<IActionResult> Search([FromQuery] string q)
+        {
+            if (string.IsNullOrWhiteSpace(q))
+                return BadRequest(new { message = "Query parameter 'q' is required" });
+
+            var results = await _playbookService.SearchAsync(q);
+            return Ok(new { query = q, results, count = results.Length });
+        }
+        /// <summary>
+        /// Sync From System.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("sync")]
+        public async Task<IActionResult> SyncFromSystem()
+        {
+            _logger.LogInformation("Triggering playbook sync from system metadata");
+            var result = await _playbookService.SyncFromSystemAsync();
+            return Ok(result);
+        }
+        /// <summary>
+        /// Get Audit Log.
+        /// </summary>
+        /// <param name="slug">The slug parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{slug}/audit")]
+        public async Task<IActionResult> GetAuditLog(string slug, [FromQuery] int limit = 50)
+        {
+            var entries = await _playbookService.GetAuditLogAsync(slug, limit);
+            return Ok(new { slug, entries, count = entries.Length });
+        }
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => Ok(new { service = "Playbook", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("lick/authenticate")]
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Playbook-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Playbook", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Playbook",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("uv/visibility")]
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Playbook",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-        /// <summary>
-        /// Cross Integration Sync.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("cross-integration/sync")]
+
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-        /// <summary>
-        /// Orchestrator Execute.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpPost("orchestrator/execute")]
+
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-    }
-}
+
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+    }
+}

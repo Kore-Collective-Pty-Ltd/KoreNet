@@ -26,10 +26,8 @@ concurrency:
 jobs:
   helm-lint:
     name: Helm Lint (PR)
-    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
-    # while the org-level Actions billing block keeps `pull_request` triggers disabled (see `on:` above).
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    runs-on: self-hosted
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,10 +38,8 @@ jobs:
           helm lint Infrastructure/helm/korenet-umbrella/charts/stripehook
 
   build-and-push:
-    # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
-    # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -93,7 +89,7 @@ jobs:
     # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: build-and-push
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     steps:
       - name: Checkout
