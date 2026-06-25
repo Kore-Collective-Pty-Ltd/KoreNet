@@ -1,156 +1,313 @@
-KoreNet Amended SWIFT MT103 Confirmation
-
-AMENDED CONFIRMATION DOCUMENT
-Transaction Reference: KORENET-TX-USD500K-20250813
-Amendment Date: 2025-08-13T16:08:00Z
-Amendment Reason: KoreID inclusion in field 70 per user request
-
-SWIFT MT103 MESSAGE FORMAT
-
-{1:F01KORENETVXXX0000000000}{2:I103WFBIUS6SXXXN}{4:
-:20:KORE-INF01-500KUSD
-:23B:CRED
-:32A:250813USD500000,00
-:50K:/KoreNet INF-01-SOV Vault Custody
-KoreNet Primary Settlement Node
-SOUTH AFRICA
-:52A:KORENETVXXX
-:57A:WFBIUS6S
-:59:/4134972843
-Cottonwood Title Insurance Agency, Inc.
-299 South Main Street
-Salt Lake City, Utah 84111
-UNITED STATES
-:70:DiamondLake Settlement from KoreNet Vault INF01-SOV
-KORE-TXN-A7B2C8F1-D4E9
-:71A:OUR
--}
-
-AMENDED SETTLEMENT DETAILS
-
-Message ID: KORENET-INF01-USD500K-20250813
-Instruction ID: INF01-USD500K-001
-Transaction ID: KORENET-TX-USD500K-20250813
-End-to-End ID: KORENET-PAYMENT-011
-KoreID (Field 70): KORE-TXN-A7B2C8F1-D4E9
-Creation Date/Time: 2025-08-13T14:15:00Z
-Amendment Date/Time: 2025-08-13T16:08:00Z
-
-TRANSACTION SUMMARY
-
-Amount: $500,000.00 USD (Five Hundred Thousand US Dollars)
-Settlement Currency: USD
-Transaction Type: PACS.008.001.08 (FIToFI Customer Credit Transfer)
-Settlement Method: CLRG (Clearing)
-Priority: HIGH
-Settlement Type: REAL
-
-DEBTOR INFORMATION
-
-Institution: KORENETVXXX (KoreNet INF-01-SOV Vault Custody)
-Vault ID: 550e8400-e29b-41d4-a716-446655440000
-Vault Type: KoreNet INF-01-SOV Vault Custody
-Debit Amount: -$500,000.00 USD
-Charge Bearer: OUR (Debtor bears all charges)
-
-CREDITOR INFORMATION
-
-Institution: Wells Fargo Bank
-SWIFT BIC: WFBIUS6S
-Routing Number: 121000248
-Beneficiary: Cottonwood Title Insurance Agency, Inc.
-Account Number: 4134972843
-Address: 299 South Main Street
-         Salt Lake City, Utah 84111
-         United States
-
-MULTI-SIGNATURE VALIDATION
-
-Required Signers (All Approved):
-1. General Benjii - Primary Settlement Authority
-2. BW Maiden - Secondary Settlement Authority
-3. settlement.executor@korenet.vip - Technical Settlement Executor
-
-Validation Status: APPROVED
-Validation Timestamp: 2025-08-13T17:25:00Z
-
-AMENDED REMITTANCE INFORMATION (FIELD 70)
-
-Original: "DiamondLake – Settlement from KoreNet Vault INF01-SOV"
-Amended:  "DiamondLake Settlement from KoreNet Vault INF01-SOV
-          KORE-TXN-A7B2C8F1-D4E9"
-
-PROCESSING STATUS
-
-API Response: 200 OK
-Settlement Status: Successfully Executed
-SWIFT Network: Processing Initiated
-Processing Time: Real-time via PACS webhook
-Execution Timestamp: 2025-08-13T11:47:22 UTC
-Amendment Timestamp: 2025-08-13T16:08:00Z
-
-PACS WEBHOOK EXECUTION
-
-Endpoint: https://api.korenet.cloud/api/pacs/webhook
-Message Type: pacs.008.001.08
-Settlement Amount: 500000.0
-Settlement Currency: USD
-KoreNet Client: settlement-executor/v1.0
-Settlement Type: REAL
-Transaction Priority: HIGH
-
-Response Status: 200
-Response: {"success":true,"message":"PACS webhook received successfully"}
-
-REGULATORY COMPLIANCE
-
-PACS.008.001.08: Compliant
-AML Screening: Passed
-KYC Verification: Completed
-Sanctions Check: Clear
-Risk Assessment: Medium-value international transfer approved
-Audit Trail: Complete with KoreID tracking
-
-DIGITAL SIGNATURE INFORMATION
-
-Canonicalization Method: http://www.w3.org/TR/2001/REC-xml-c14n-20010315
-Signature Method: http://www.w3.org/2000/09/xmldsig#rsa-sha256
-Digest Method: http://www.w3.org/2000/09/xmldsig#sha256
-Transform Algorithm: Enveloped signature
-Security Level: Enhanced Digital Signature
-
-AMENDMENT SUMMARY
-
-Amendment Type: Field 70 KoreID Inclusion
-Original Field 70: "DiamondLake – Settlement from KoreNet Vault INF01-SOV"
-Amended Field 70: "DiamondLake Settlement from KoreNet Vault INF01-SOV
-                   KORE-TXN-A7B2C8F1-D4E9"
-
-KoreID Details:
-- Type: Transaction KoreID
-- Pattern: KORE-TXN-[A-Z0-9]{8}-[A-Z0-9]{4}
-- Generated: KORE-TXN-A7B2C8F1-D4E9
-- Purpose: Enhanced transaction tracking and audit trail
-
-SETTLEMENT CONFIRMATION
-
-✅ Settlement Status: SUCCESSFULLY EXECUTED
-✅ PACS008 Processing: Completed
-✅ Wells Fargo Routing: Confirmed
-✅ Multi-signature Validation: Approved
-✅ KoreID Integration: Applied
-✅ Audit Trail: Complete
-
-This amended confirmation document includes the requested KoreID in field 70
-of the SWIFT MT103 message for enhanced transaction tracking and compliance.
-
-Document Generated: 2025-08-13T16:08:00Z
-KoreNet Settlement Infrastructure v1.0.0
-PACS.008.001.08 Compliant
-
-Classification: Confidential - Banking Documentation
-Distribution: Authorized Personnel Only
-
-KORENET SETTLEMENT NETWORK
-SWIFT BIC: KORENETVXXX
-Institutional Financial Infrastructure
+KoreNet Amended SWIFT MT103 Confirmation
+
+
+
+AMENDED CONFIRMATION DOCUMENT
+
+Transaction Reference: KORENET-TX-USD500K-20250813
+
+Amendment Date: 2025-08-13T16:08:00Z
+
+Amendment Reason: KoreID inclusion in field 70 per user request
+
+
+
+SWIFT MT103 MESSAGE FORMAT
+
+
+
+{1:F01KORENETVXXX0000000000}{2:I103WFBIUS6SXXXN}{4:
+
+:20:KORE-INF01-500KUSD
+
+:23B:CRED
+
+:32A:260625USD500000,00
+
+:50K:/KoreNet INF-01-SOV Vault Custody
+
+KoreNet Primary Settlement Node
+
+SOUTH AFRICA
+
+:52A:KORENETVXXX
+
+:57A:WFBIUS6S
+
+:59:/4134972843
+
+Cottonwood Title Insurance Agency, Inc.
+
+299 South Main Street
+
+Salt Lake City, Utah 84111
+
+UNITED STATES
+
+:70:DiamondLake Settlement from KoreNet Vault INF01-SOV
+
+KORE-TXN-A7B2C8F1-D4E9
+
+:71A:OUR
+
+:86:/KORE/KORE-INF01-500KUSD/VAL/260625/CHGS/OUR/RMT/DIAMONDLAKE SETTLEMENT FROM KORENET VAULT INF01-SOV
+-}
+
+
+
+AMENDED SETTLEMENT DETAILS
+
+
+
+Message ID: KORENET-INF01-USD500K-20250813
+
+Instruction ID: INF01-USD500K-001
+
+Transaction ID: KORENET-TX-USD500K-20250813
+
+End-to-End ID: KORENET-PAYMENT-011
+
+KoreID (Field 70): KORE-TXN-A7B2C8F1-D4E9
+
+Creation Date/Time: 2025-08-13T14:15:00Z
+
+Amendment Date/Time: 2025-08-13T16:08:00Z
+
+
+
+TRANSACTION SUMMARY
+
+
+
+Amount: $500,000.00 USD (Five Hundred Thousand US Dollars)
+
+Settlement Currency: USD
+
+Transaction Type: PACS.008.001.08 (FIToFI Customer Credit Transfer)
+
+Settlement Method: CLRG (Clearing)
+
+Priority: HIGH
+
+Settlement Type: REAL
+
+
+
+DEBTOR INFORMATION
+
+
+
+Institution: KORENETVXXX (KoreNet INF-01-SOV Vault Custody)
+
+Vault ID: 550e8400-e29b-41d4-a716-446655440000
+
+Vault Type: KoreNet INF-01-SOV Vault Custody
+
+Debit Amount: -$500,000.00 USD
+
+Charge Bearer: OUR (Debtor bears all charges)
+
+
+
+CREDITOR INFORMATION
+
+
+
+Institution: Wells Fargo Bank
+
+SWIFT BIC: WFBIUS6S
+
+Routing Number: 121000248
+
+Beneficiary: Cottonwood Title Insurance Agency, Inc.
+
+Account Number: 4134972843
+
+Address: 299 South Main Street
+
+         Salt Lake City, Utah 84111
+
+         United States
+
+
+
+MULTI-SIGNATURE VALIDATION
+
+
+
+Required Signers (All Approved):
+
+1. General Benjii - Primary Settlement Authority
+
+2. BW Maiden - Secondary Settlement Authority
+
+3. settlement.executor@korenet.vip - Technical Settlement Executor
+
+
+
+Validation Status: APPROVED
+
+Validation Timestamp: 2025-08-13T17:25:00Z
+
+
+
+AMENDED REMITTANCE INFORMATION (FIELD 70)
+
+
+
+Original: "DiamondLake – Settlement from KoreNet Vault INF01-SOV"
+
+Amended:  "DiamondLake Settlement from KoreNet Vault INF01-SOV
+
+          KORE-TXN-A7B2C8F1-D4E9"
+
+
+
+PROCESSING STATUS
+
+
+
+API Response: 200 OK
+
+Settlement Status: Successfully Executed
+
+SWIFT Network: Processing Initiated
+
+Processing Time: Real-time via PACS webhook
+
+Execution Timestamp: 2025-08-13T11:47:22 UTC
+
+Amendment Timestamp: 2025-08-13T16:08:00Z
+
+
+
+PACS WEBHOOK EXECUTION
+
+
+
+Endpoint: https://api.korenet.cloud/api/pacs/webhook
+
+Message Type: pacs.008.001.08
+
+Settlement Amount: 500000.0
+
+Settlement Currency: USD
+
+KoreNet Client: settlement-executor/v1.0
+
+Settlement Type: REAL
+
+Transaction Priority: HIGH
+
+
+
+Response Status: 200
+
+Response: {"success":true,"message":"PACS webhook received successfully"}
+
+
+
+REGULATORY COMPLIANCE
+
+
+
+PACS.008.001.08: Compliant
+
+AML Screening: Passed
+
+KYC Verification: Completed
+
+Sanctions Check: Clear
+
+Risk Assessment: Medium-value international transfer approved
+
+Audit Trail: Complete with KoreID tracking
+
+
+
+DIGITAL SIGNATURE INFORMATION
+
+
+
+Canonicalization Method: http://www.w3.org/TR/2001/REC-xml-c14n-20010315
+
+Signature Method: http://www.w3.org/2000/09/xmldsig#rsa-sha256
+
+Digest Method: http://www.w3.org/2000/09/xmldsig#sha256
+
+Transform Algorithm: Enveloped signature
+
+Security Level: Enhanced Digital Signature
+
+
+
+AMENDMENT SUMMARY
+
+
+
+Amendment Type: Field 70 KoreID Inclusion
+
+Original Field 70: "DiamondLake – Settlement from KoreNet Vault INF01-SOV"
+
+Amended Field 70: "DiamondLake Settlement from KoreNet Vault INF01-SOV
+
+                   KORE-TXN-A7B2C8F1-D4E9"
+
+
+
+KoreID Details:
+
+- Type: Transaction KoreID
+
+- Pattern: KORE-TXN-[A-Z0-9]{8}-[A-Z0-9]{4}
+
+- Generated: KORE-TXN-A7B2C8F1-D4E9
+
+- Purpose: Enhanced transaction tracking and audit trail
+
+
+
+SETTLEMENT CONFIRMATION
+
+
+
+✅ Settlement Status: SUCCESSFULLY EXECUTED
+
+✅ PACS008 Processing: Completed
+
+✅ Wells Fargo Routing: Confirmed
+
+✅ Multi-signature Validation: Approved
+
+✅ KoreID Integration: Applied
+
+✅ Audit Trail: Complete
+
+
+
+This amended confirmation document includes the requested KoreID in field 70
+
+of the SWIFT MT103 message for enhanced transaction tracking and compliance.
+
+
+
+Document Generated: 2025-08-13T16:08:00Z
+
+KoreNet Settlement Infrastructure v1.0.0
+
+PACS.008.001.08 Compliant
+
+
+
+Classification: Confidential - Banking Documentation
+
+Distribution: Authorized Personnel Only
+
+
+
+KORENET SETTLEMENT NETWORK
+
+SWIFT BIC: KORENETVXXX
+
+Institutional Financial Infrastructure
+

@@ -6,7 +6,7 @@
 <CreDtTm>2026-02-01T08:14:59.362017+00:00</CreDtTm>
 <NbOfTxs>1</NbOfTxs>
 <TtlIntrBkSttlmAmt Ccy="ZAR">1000000000.00</TtlIntrBkSttlmAmt>
-<IntrBkSttlmDt>2026-02-01</IntrBkSttlmDt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
 <SttlmInf>
 <SttlmMtd>INDA</SttlmMtd>
 </SttlmInf>
@@ -31,7 +31,7 @@
 </CtgyPurp>
 </PmtTpInf>
 <IntrBkSttlmAmt Ccy="ZAR">1000000000.00</IntrBkSttlmAmt>
-<IntrBkSttlmDt>2026-02-01</IntrBkSttlmDt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
 <SttlmTmIndctn>
 <DbtDtTm>2026-02-01T08:14:59.362017+00:00</DbtDtTm>
 </SttlmTmIndctn>

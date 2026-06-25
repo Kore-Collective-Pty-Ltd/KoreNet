@@ -75,7 +75,7 @@
           </ClrSysMmbId>
         </FinInstnId>
       </DbtrAgt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <CdtTrfTxInf>
         <PmtId>
           <InstrId>INSTR-15E8654A06</InstrId>

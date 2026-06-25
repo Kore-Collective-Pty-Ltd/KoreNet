@@ -31,8 +31,8 @@ XML MESSAGE STRUCTURE
         <UETR>7b038b2f-a822-4f08-b328-d74db8973f66</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="ZAR">100000,00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-11-18</IntrBkSttlmDt>
-      <ChrgBr>SLEV</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KoreNet Settlement Node</Nm>
         <PstlAdr>

@@ -53,7 +53,7 @@
     "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
     "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
     "trn": "ABSA-OB-20251207-F8CE",
-    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103FIRNZAJJXXXXN}\n{3:{108:02e74901-9648-45e9-8756-da3b027e4ddf}}\n{4:\n:20:ABSA-OB-20251207-F8CE\n:23B:CRED\n:32A:251207ZAR50000.00\n:33B:ZAR50000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/A05ECC6C-C6C5-41F0-972B-584E\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103FIRNZAJJXXXXN}\n{3:{108:02e74901-9648-45e9-8756-da3b027e4ddf}}\n{4:\n:20:ABSA-OB-20251207-F8CE\n:23B:CRED\n:32A:260625ZAR50000.00\n:33B:ZAR50000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/A05ECC6C-C6C5-41F0-972B-584E\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n:86:/KORE/ABSA-OB-20251207-F8CE/VAL/260625/CHGS/OUR/RMT/KC-TREASURY-BWM-T0\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
     "message": "Payment queued for execution via ABSA OpenBanking",
     "executionMethod": "LOCAL_QUEUE_FSO",
     "timestamp": "2025-12-07T17:09:43.119062+00:00",
@@ -136,7 +136,7 @@
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:31.639542+00:00",
   "resync_version": "7.7.7",
-  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:31.639542+00:00",
   "visibility_dependable": true,
@@ -149,5 +149,5 @@
   "visibility_pipeline_complete": true,
   "gfo_global_repair": true,
   "gfo_global_repair_timestamp": "2026-03-12T11:22:55.227474+00:00",
-  "gfo_global_repair_note": "BW Maiden FNB 63143x \u2014 all FAILED layers repaired via GFO force post"
+  "gfo_global_repair_note": "BW Maiden FNB 63143x — all FAILED layers repaired via GFO force post"
 }

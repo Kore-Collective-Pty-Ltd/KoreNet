@@ -21,6 +21,7 @@ Doctrine enforced here:
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -124,6 +125,129 @@ class BankStatement:
     def is_balanced(self) -> bool:
         """Exact balance check: opening + credits - debits == closing."""
         return self.expected_closing() == self.closing_balance
+
+
+def _money_str(value: Any) -> str:
+    """Render a JSON amount as an exact decimal string (never float repr drift)."""
+    if isinstance(value, float):
+        # JSON numbers parse as float; convert via Decimal(str(...)) which is the
+        # shortest round-trippable representation, then to a plain decimal string.
+        return format(Decimal(str(value)), "f")
+    return str(value).strip()
+
+
+def _pick(d: Mapping[str, Any], *keys: str) -> Any:
+    for k in keys:
+        if k in d and d[k] is not None:
+            return d[k]
+    return None
+
+
+def _extract_balance(body: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
+    """Pull a balance amount from a top-level field or a camt-style balances[]."""
+    val = _pick(body, *keys)
+    if val is not None:
+        if isinstance(val, Mapping):
+            return _pick(val, "amount", "value")
+        return val
+    balances = body.get("balances")
+    if isinstance(balances, list):
+        # Heuristic: OPBD/PRCD == opening, CLBD/CLAV == closing.
+        opening_codes = {"OPBD", "PRCD", "OPENING"}
+        closing_codes = {"CLBD", "CLAV", "CLOSING", "ITBD"}
+        want_opening = any(k.lower().startswith("open") for k in keys)
+        for bal in balances:
+            if not isinstance(bal, Mapping):
+                continue
+            code = str(_pick(bal, "type", "code", "creditLine") or "").upper()
+            amt = _pick(bal, "amount", "value")
+            if isinstance(amt, Mapping):
+                amt = _pick(amt, "amount", "value")
+            if want_opening and code in opening_codes:
+                return amt
+            if not want_opening and code in closing_codes:
+                return amt
+    return None
+
+
+def statement_from_api(
+    account: str,
+    body: Any,
+    *,
+    default_currency: str = "ZAR",
+    statement_id: str | None = None,
+) -> "BankStatement":
+    """Map an Open Banking / camt.053-style statement JSON to a BankStatement.
+
+    Defensive across common field-name variants (FNB Open Banking, Capitec, and
+    generic camt.053). Raises ``ValueError`` on a body that cannot yield the
+    required opening/closing balances or a parseable entry list (fail-closed —
+    a malformed statement is never silently turned into an empty one).
+    """
+    if isinstance(body, (bytes, bytearray)):
+        body = body.decode("utf-8", "replace")
+    if isinstance(body, str):
+        try:
+            body = json.loads(body)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise ValueError(f"statement body is not valid JSON: {exc}") from exc
+    if not isinstance(body, Mapping):
+        raise ValueError("statement body must be a JSON object")
+
+    currency = str(_pick(body, "currency", "ccy") or default_currency).upper()
+    opening = _extract_balance(body, ("openingBalance", "opening_balance", "openingAvailableBalance"))
+    closing = _extract_balance(
+        body, ("closingBalance", "closing_balance", "closingAvailableBalance", "availableBalance", "balance")
+    )
+    if opening is None or closing is None:
+        raise ValueError("statement missing opening/closing balance")
+
+    raw_entries = (
+        _pick(body, "transactions", "entries", "statementEntries", "Ntry", "transaction") or []
+    )
+    if not isinstance(raw_entries, list):
+        raise ValueError("statement entries must be a list")
+
+    entries: list[LedgerEntry] = []
+    for i, t in enumerate(raw_entries):
+        if not isinstance(t, Mapping):
+            continue
+        amount = _pick(t, "amount", "value", "Amt", "amt")
+        if isinstance(amount, Mapping):
+            ccy = _pick(amount, "currency", "ccy")
+            amount = _pick(amount, "amount", "value")
+        else:
+            ccy = _pick(t, "currency", "ccy")
+        if amount is None:
+            continue
+        ind = str(
+            _pick(t, "creditDebitIndicator", "CdtDbtInd", "side", "type", "direction") or ""
+        ).upper()
+        side = "CREDIT" if ind in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else "DEBIT"
+        value_date = str(
+            _pick(t, "valueDate", "value_date", "bookingDate", "ValDt", "date") or ""
+        )
+        entries.append(
+            LedgerEntry(
+                entry_ref=str(_pick(t, "reference", "entryRef", "id", "AcctSvcrRef", "ref") or f"ENTRY-{i}"),
+                side=side,
+                amount=_money_str(amount),
+                currency=str(ccy or currency).upper(),
+                value_date=value_date,
+                counterparty=str(_pick(t, "counterparty", "creditorName", "debtorName", "payee") or ""),
+                remittance=str(_pick(t, "remittance", "description", "narrative", "RmtInf") or ""),
+                uetr=_pick(t, "uetr", "UETR", "endToEndId"),
+            )
+        )
+
+    return BankStatement(
+        statement_id=statement_id or str(_pick(body, "statementId", "id") or f"STMT-{account}-{uuid.uuid4().hex[:8]}"),
+        account=account,
+        currency=currency,
+        opening_balance=_money_str(opening),
+        closing_balance=_money_str(closing),
+        entries=entries,
+    )
 
 
 @dataclass(frozen=True, slots=True)

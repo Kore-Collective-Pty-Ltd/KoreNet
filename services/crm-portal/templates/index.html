@@ -343,6 +343,10 @@ textarea{resize:vertical;min-height:70px}
     <div class="nav-section">Microsoft 365</div>
     <div class="nav-item" data-page="users"><i class="fa-solid fa-user-tie"></i>Users</div>
     <div class="nav-item" data-page="m365"><i class="fa-brands fa-microsoft"></i>M365 Suite</div>
+
+    <div class="nav-section">Service Desk</div>
+    <div class="nav-item" data-page="cases"><i class="fa-solid fa-headset"></i>Cases &amp; Incidents</div>
+    <div class="nav-item" data-page="registries"><i class="fa-solid fa-gears"></i>Registries / Advanced</div>
     <div class="nav-section">Sovereign Stack</div>
     <div class="nav-item" data-page="audit"><i class="fa-solid fa-cubes-stacked"></i>Quantum Audit</div>
     <div class="nav-item" data-page="orchestration"><i class="fa-solid fa-sitemap"></i>KoreNet Sync</div>
@@ -623,6 +627,8 @@ async function renderPage(page) {
       case 'payroll': await renderPayroll(); break;
       case 'users': await renderUsers(); break;
       case 'm365': await renderM365(); break;
+      case 'cases': await renderCases(); break;
+      case 'registries': await renderRegistries(); break;
       case 'audit': await renderAudit(); break;
       case 'orchestration': await renderOrchestration(); break;
     }
@@ -4013,8 +4019,236 @@ async function loadM365Pane(tab) {
 
 // ═══════════════════════ HELPERS ═══════════════════════
 function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
-function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-function parseDateValue(d) {
+// ═══════════════════════ SERVICE DESK — CASES & INCIDENTS ═══════════════════════
+async function deskFetch(path, timeoutMs=60000){
+  const ctrl=new AbortController(); const tid=setTimeout(()=>ctrl.abort('timeout'),timeoutMs);
+  try{
+    const res=await fetch('/api'+path,{headers:{'Content-Type':'application/json'},signal:ctrl.signal});
+    clearTimeout(tid);
+    if(!res.ok) return null;
+    return await res.json();
+  }catch(_){ clearTimeout(tid); return null; }
+}
+function deskWarming(){
+  return `<div class="card" style="padding:24px;text-align:center;max-width:480px;margin:40px auto">
+    <i class="fa-solid fa-hourglass-half" style="font-size:22px;color:var(--accent)"></i>
+    <div style="font-weight:600;margin-top:10px">Service desk is warming up</div>
+    <div style="font-size:12px;color:var(--muted);margin:6px 0 14px">The desk data store is initialising on this node. This clears after the first request.</div>
+    <button class="topbar-btn" onclick="refreshPage()"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+  </div>`;
+}
+async function renderCases() {
+  const c = document.getElementById('content');
+  const [summary, list, cfg] = await Promise.all([
+    deskFetch('/desks/summary'), deskFetch('/cases?limit=50'), deskFetch('/cases/config')
+  ]);
+  if (!summary && !list && !cfg) { c.innerHTML = deskWarming(); return; }
+  const desks = (cfg && cfg.desks) || [];
+  const deskOpts = desks.map(d=>`<option value="${escAttr(d.code)}">${escAttr(d.label)}</option>`).join('');
+  const sum = (summary && summary.desks) || {};
+  const cards = Object.keys(sum).map(k=>{
+    const s = sum[k];
+    return `<div class="card" style="padding:12px;min-width:180px">
+      <div style="font-weight:600;color:var(--accent)">${escAttr(s.label||k)}</div>
+      <div style="font-size:11px;color:var(--muted)">${escAttr(s.email||'')}</div>
+      <div style="margin-top:8px;display:flex;gap:12px;font-size:12px;flex-wrap:wrap">
+        <span>Open <b>${s.open||0}</b></span><span>In&nbsp;prog <b>${s.in_progress||0}</b></span>
+        <span style="color:#f87171">Overdue <b>${s.overdue||0}</b></span><span>Total <b>${s.total||0}</b></span>
+      </div></div>`;
+  }).join('');
+  const rows = ((list && list.cases)||[]).map(caseRow).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px">No cases yet</td></tr>`;
+  c.innerHTML = `
+    <h2 style="margin:0 0 12px">Service Desk — Cases &amp; Incidents</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${cards}</div>
+    <div class="card" style="padding:12px;margin-bottom:14px">
+      <div style="font-weight:600;margin-bottom:8px">New case / incident</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="nc-kind"><option value="CASE">Case</option><option value="INCIDENT">Incident</option></select>
+        <select id="nc-desk"><option value="">Auto-route</option>${deskOpts}</select>
+        <select id="nc-priority"><option>MEDIUM</option><option>LOW</option><option>HIGH</option><option>URGENT</option><option>CRITICAL</option></select>
+        <input id="nc-category" placeholder="Category (e.g. PAYMENT, BUG)" style="width:190px"/>
+        <input id="nc-subject" placeholder="Subject" style="flex:1;min-width:220px"/>
+        <button class="topbar-btn" onclick="caseCreate()"><i class="fa-solid fa-plus"></i> Create</button>
+      </div>
+      <textarea id="nc-desc" placeholder="Description" style="width:100%;margin-top:8px;height:54px"></textarea>
+    </div>
+    <table class="grid"><thead><tr><th>Ref</th><th>Type</th><th>Desk</th><th>Subject</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Actions</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+function caseRow(r){
+  const pc = {CRITICAL:'#ef4444',URGENT:'#f59e0b',HIGH:'#f97316',MEDIUM:'#64748b',LOW:'#94a3b8'}[r.priority]||'#64748b';
+  return `<tr>
+    <td>${escAttr(r.reference||'')}</td><td>${escAttr(r.kind||'')}</td><td>${escAttr(r.desk||'')}</td>
+    <td>${escAttr(r.subject||'')}</td>
+    <td><span style="color:${pc};font-weight:600">${escAttr(r.priority||'')}</span></td>
+    <td>${escAttr(r.status||'')}</td><td>${escAttr(r.assignee_email||'—')}</td>
+    <td style="white-space:nowrap">
+      <a class="link-nav" onclick="caseAssign('${r.id}')">Assign</a> ·
+      <a class="link-nav" onclick="caseStatus('${r.id}')">Status</a> ·
+      <a class="link-nav" onclick="caseEscalate('${r.id}')">Escalate</a> ·
+      <a class="link-nav" onclick="caseClose('${r.id}')">Close</a>
+    </td></tr>`;
+}
+async function caseCreate(){
+  const subject=(document.getElementById('nc-subject').value||'').trim();
+  if(!subject){toast('Subject required','error');return;}
+  const kind=document.getElementById('nc-kind').value;
+  const body={subject, kind,
+    desk:document.getElementById('nc-desk').value||undefined,
+    priority:document.getElementById('nc-priority').value,
+    category:document.getElementById('nc-category').value||undefined,
+    description:document.getElementById('nc-desc').value||undefined};
+  try{ const r=await api(kind==='INCIDENT'?'/incidents':'/cases',{method:'POST',body:JSON.stringify(body)});
+    toast('Created '+(r.reference||''),'success'); refreshPage(); }catch(e){}
+}
+async function caseAssign(id){
+  const a=prompt('Assign to (email) — blank to only change desk:');
+  const d=prompt('Desk (OPS / TREASURY_OPS / SUPPORT / DEV / GBCC) — blank to keep:');
+  if(a===null&&d===null)return;
+  try{ await api('/cases/'+id+'/assign',{method:'POST',body:JSON.stringify({assignee_email:(a||undefined),desk:(d||undefined)})}); toast('Assigned','success'); refreshPage(); }catch(e){}
+}
+async function caseStatus(id){
+  const s=prompt('New status: OPEN, IN_PROGRESS, ON_HOLD, RESOLVED, CLOSED, CANCELLED'); if(!s)return;
+  const note=prompt('Note (optional):')||undefined;
+  try{ await api('/cases/'+id+'/status',{method:'POST',body:JSON.stringify({status:s.toUpperCase(),note})}); toast('Status updated','success'); refreshPage(); }catch(e){}
+}
+async function caseEscalate(id){
+  const note=prompt('Escalation note (optional):')||undefined;
+  try{ await api('/cases/'+id+'/escalate',{method:'POST',body:JSON.stringify({note})}); toast('Escalated','success'); refreshPage(); }catch(e){}
+}
+async function caseClose(id){
+  const note=prompt('Closure / resolution note:')||undefined;
+  try{ await api('/cases/'+id+'/close',{method:'POST',body:JSON.stringify({note})}); toast('Closed','success'); refreshPage(); }catch(e){}
+}
+
+// ═══════════════════════ REGISTRIES / ADVANCED ═══════════════════════
+async function renderRegistries(){
+  const c=document.getElementById('content');
+  const cfg=await deskFetch('/cases/config');
+  if(!cfg){ c.innerHTML = deskWarming(); return; }
+  const desks=cfg.desks||[]; const k=cfg.config||{};
+  const deskRows=desks.map(d=>`<tr><td>${escAttr(d.code)}</td><td>${escAttr(d.label)}</td><td>${escAttr(d.email)}</td><td>${escAttr(d.team||'')}</td></tr>`).join('');
+  const deskOpts=desks.map(d=>`<option value="${escAttr(d.code)}">${escAttr(d.label)}</option>`).join('');
+  c.innerHTML=`
+   <h2 style="margin:0 0 12px">Registries / Advanced</h2>
+   <div class="card" style="padding:12px;margin-bottom:14px">
+     <div style="font-weight:600;margin-bottom:8px">Desk registry</div>
+     <table class="grid"><thead><tr><th>Code</th><th>Label</th><th>Mailbox</th><th>Team</th></tr></thead><tbody>${deskRows}</tbody></table>
+   </div>
+   <div class="card" style="padding:12px;margin-bottom:14px">
+     <div style="font-weight:600;margin-bottom:4px">Identifier registries <span style="font-size:11px;color:var(--muted)">· read-only lookup</span></div>
+     <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Look up KoreIDs, SKRs and securities (ISIN/CUSIP) against the platform's authoritative services. This view is read-only — it never issues, mints or alters identifiers.</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border,#2a2a2a);padding-bottom:8px;margin-bottom:10px">
+       <button class="topbar-btn" id="reg-tab-isin" onclick="regTab('isin')"><i class="fa-solid fa-building-columns"></i> Securities / ISIN</button>
+       <button class="topbar-btn" id="reg-tab-koreid" onclick="regTab('koreid')"><i class="fa-solid fa-fingerprint"></i> KoreID</button>
+       <button class="topbar-btn" id="reg-tab-skr" onclick="regTab('skr')"><i class="fa-solid fa-vault"></i> SKR</button>
+     </div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+       <input id="reg-q" placeholder="Search by identifier / reference…" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')regRun()"/>
+       <button class="topbar-btn" onclick="regRun()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+     </div>
+     <div id="reg-results" style="font-size:12px;color:var(--muted)">Select a registry and search.</div>
+   </div>
+   <div class="card" style="padding:12px;margin-bottom:14px">
+     <div style="font-weight:600;margin-bottom:8px">Configuration knobs (read-only)</div>
+     <table class="grid"><tbody>
+       <tr><td style="width:200px">EventBus topic</td><td>${escAttr(k.eventbus_topic||'')}</td></tr>
+       <tr><td>Email notify</td><td>${k.email_notify?'enabled':'disabled'}</td></tr>
+       <tr><td>Teams webhook</td><td>${k.teams_webhook_configured?'configured':'not set'}</td></tr>
+       <tr><td>Mail sender</td><td>${escAttr(k.mail_sender||'')}</td></tr>
+       <tr><td>Graph identity</td><td>${k.graph_configured?'configured':'not configured'}</td></tr>
+     </tbody></table>
+     <div style="font-size:11px;color:var(--muted);margin-top:6px">Override via env: CRM_OPS_DESK_EMAIL, CRM_TREASURY_OPS_DESK_EMAIL, CRM_SUPPORT_DESK_EMAIL, CRM_DEV_DESK_EMAIL, CRM_GBCC_DESK_EMAIL, CRM_CASE_EVENTBUS_TOPIC, CRM_CASE_EMAIL_NOTIFY, CRM_CASE_TEAMS_WEBHOOK, MAIL_SENDER_UPN, KOREID_PORTAL_URL, SKR_ISSUANCE_URL.</div>
+   </div>
+   <div class="card" style="padding:12px">
+     <div style="font-weight:600;margin-bottom:8px">Advanced features · Remediation · Urgent intervention</div>
+     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Raise a governed urgent-intervention incident. Registry-affecting remediation runs only through governed runbooks — no direct DB writes, and verification evidence is required before closure.</div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+       <select id="ui-desk">${deskOpts}</select>
+       <select id="ui-priority"><option>CRITICAL</option><option>URGENT</option><option>HIGH</option></select>
+       <input id="ui-subject" placeholder="Intervention subject" style="flex:1;min-width:240px"/>
+       <button class="topbar-btn" onclick="urgentIntervention()"><i class="fa-solid fa-bolt"></i> Raise intervention</button>
+     </div>
+     <textarea id="ui-desc" placeholder="Details, identifiers, evidence references…" style="width:100%;margin-top:8px;height:60px"></textarea>
+   </div>`;
+  regTab('isin');
+}
+async function urgentIntervention(){
+  const subject=(document.getElementById('ui-subject').value||'').trim();
+  if(!subject){toast('Subject required','error');return;}
+  const body={subject, desk:document.getElementById('ui-desk').value,
+    priority:document.getElementById('ui-priority').value, category:'REMEDIATION',
+    description:document.getElementById('ui-desc').value||undefined, source:'REGISTRY_ADVANCED'};
+  try{ const r=await api('/incidents',{method:'POST',body:JSON.stringify(body)});
+    toast('Intervention raised '+(r.reference||''),'success'); }catch(e){}
+}
+
+// ── Identifier registries (read-only lookups) ──
+let _regKind='isin';
+function regTab(kind){
+  _regKind=kind;
+  ['isin','koreid','skr'].forEach(t=>{
+    const b=document.getElementById('reg-tab-'+t);
+    if(b) b.style.opacity = (t===kind)?'1':'0.55';
+  });
+  const q=document.getElementById('reg-q');
+  if(q) q.placeholder = kind==='isin' ? 'Search by ISIN / CUSIP / name / instrument id…'
+    : kind==='koreid' ? 'KoreID (KID-TXN-…), UETR or TRN…'
+    : 'SKR reference…';
+  const r=document.getElementById('reg-results');
+  if(r) r.innerHTML='Enter a search term and press Search.';
+}
+function regCell(v){ return '<td>'+escAttr(v==null?'':String(v))+'</td>'; }
+function regTable(cols, rows){
+  if(!rows.length) return '<div style="color:var(--muted)">No records.</div>';
+  const head='<tr>'+cols.map(c=>'<th>'+escAttr(c.label)+'</th>').join('')+'</tr>';
+  const body=rows.map(row=>'<tr>'+cols.map(c=>regCell(row[c.key])).join('')+'</tr>').join('');
+  return '<table class="grid"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+}
+function regNotice(msg){ return '<div style="color:var(--muted);padding:6px 0">'+escAttr(msg)+'</div>'; }
+async function regRun(){
+  const q=(document.getElementById('reg-q').value||'').trim();
+  const out=document.getElementById('reg-results');
+  if(!out) return;
+  out.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Searching…';
+  if(_regKind==='isin'){
+    const d=await deskFetch('/instruments?include_archived=false&page_size=50'+(q?('&q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('Securities registry unreachable — no records shown.'); return; }
+    const rows=(d.instruments||d.data||[]).map(r=>({
+      instrument_id:r.instrument_id, name:r.name, type:r.instrument_type,
+      isin:r.isin||r.euroclear_isin||r.clearstream_isin||'', cusip:r.cusip||'',
+      currency:r.currency, maturity:formatDateInput(r.maturity_date)||'', status:r.status }));
+    out.innerHTML=regTable([
+      {key:'instrument_id',label:'Instrument ID'},{key:'name',label:'Name'},{key:'type',label:'Type'},
+      {key:'isin',label:'ISIN'},{key:'cusip',label:'CUSIP'},{key:'currency',label:'Ccy'},
+      {key:'maturity',label:'Maturity'},{key:'status',label:'Status'}], rows)
+      + '<div style="font-size:11px;color:var(--muted);margin-top:6px">Read-only. Showing '+rows.length+' record(s). Issuance & visibility changes run only through governed instrument workflows.</div>';
+  } else if(_regKind==='koreid'){
+    const d=await deskFetch('/registries/koreid'+(q?('?q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('KoreID service unreachable — no records shown.'); return; }
+    const rows=(d.results||[]).map(r=>({
+      koreId:r.koreId||r.kore_id||r.id||'', uetr:r.uetr||'', trn:r.trn||r.transactionRef||'',
+      amount:r.amount!=null?(String(r.amount)+' '+(r.currency||'')):'', status:r.status||'',
+      rail:r.rail||r.corridor||'' }));
+    out.innerHTML = rows.length
+      ? regTable([{key:'koreId',label:'KoreID'},{key:'uetr',label:'UETR'},{key:'trn',label:'TRN'},
+          {key:'amount',label:'Amount'},{key:'status',label:'Status'},{key:'rail',label:'Rail'}], rows)
+      : regNotice(d.note||'No KoreID record found.');
+  } else {
+    const d=await deskFetch('/registries/skr'+(q?('?q='+encodeURIComponent(q)):''));
+    if(!d){ out.innerHTML=regNotice('SKR service unreachable — no records shown.'); return; }
+    const rows=(d.results||[]).map(r=>({
+      reference:r.reference||r.skr_reference||r.id||'', holder:r.holder||r.holder_name||'',
+      status:r.status||'', issued:formatDateInput(r.issued_at||r.issue_date)||'',
+      expires:formatDateInput(r.expires_at||r.expiry_date)||'' }));
+    out.innerHTML = rows.length
+      ? regTable([{key:'reference',label:'SKR Reference'},{key:'holder',label:'Holder'},
+          {key:'status',label:'Status'},{key:'issued',label:'Issued'},{key:'expires',label:'Expires'}], rows)
+      : regNotice(d.note||'No SKR records returned.');
+  }
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }function parseDateValue(d) {
   if(!d) return null;
   const raw = String(d).trim();
   const displayMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
