@@ -18,6 +18,7 @@ orchestrationPhases:
   - CROSS_INTEGRATE
   - ORCHESTRATE
   - MONITOR
+  - PIPELINE_APEX_MESH
   - DEPLOY
 
 crossIntegrationTargets:
