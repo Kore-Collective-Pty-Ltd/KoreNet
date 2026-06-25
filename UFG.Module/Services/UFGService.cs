@@ -47,16 +47,88 @@ public class UFGService : IUFGService
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
         await _structuredLogger.LogAsync("UFG.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        var p = request.Parameters ?? new Dictionary<string, object>();
+        string S(string k) => p.TryGetValue(k, out var v) ? v?.ToString() ?? "" : "";
+        decimal Dec(string k) => decimal.TryParse(S(k), out var d) ? d : 0m;
         try
         {
-            var result = new Dictionary<string, object>
+            switch ((request.Operation ?? "").Trim().ToLowerInvariant())
             {
-                ["orchestrationLevel"] = "Military",
-                ["category"] = "financial",
-                ["timestamp"] = DateTime.UtcNow
-            };
-            await _auditTrail.LogAsync("UFG.Operation", new { request.Operation, Success = true });
-            return new ServiceResult(true, "Operation completed successfully", result);
+                case "get_exchange_rate":
+                case "getexchangerate":
+                {
+                    var rate = await GetExchangeRateAsync(S("fromCurrency"), S("toCurrency"));
+                    await _auditTrail.LogAsync("UFG.Operation", new { request.Operation, Success = true });
+                    return new ServiceResult(true, "Exchange rate retrieved", new Dictionary<string, object>
+                    {
+                        ["fromCurrency"] = rate.FromCurrency, ["toCurrency"] = rate.ToCurrency,
+                        ["bid"] = rate.Bid, ["ask"] = rate.Ask, ["mid"] = rate.Mid,
+                        ["source"] = rate.Source, ["timestamp"] = rate.Timestamp
+                    });
+                }
+                case "convert_currency":
+                case "convertcurrency":
+                {
+                    var c = await ConvertCurrencyAsync(new ConversionRequest(S("fromCurrency"), S("toCurrency"), Dec("amount")));
+                    await _auditTrail.LogAsync("UFG.Operation", new { request.Operation, Success = true });
+                    return new ServiceResult(true, "Currency converted", new Dictionary<string, object>
+                    {
+                        ["fromCurrency"] = c.FromCurrency, ["toCurrency"] = c.ToCurrency,
+                        ["fromAmount"] = c.FromAmount, ["toAmount"] = c.ToAmount,
+                        ["rate"] = c.Rate, ["fee"] = c.Fee, ["timestamp"] = c.Timestamp
+                    });
+                }
+                case "get_available_rails":
+                case "getavailablerails":
+                {
+                    var rails = await GetAvailableRailsAsync(new RailQueryRequest(
+                        string.IsNullOrEmpty(S("currency")) ? null : S("currency"),
+                        string.IsNullOrEmpty(S("country")) ? null : S("country"),
+                        string.IsNullOrEmpty(S("type")) ? null : S("type"),
+                        p.ContainsKey("amount") ? Dec("amount") : (decimal?)null));
+                    return new ServiceResult(true, "Rails retrieved", new Dictionary<string, object>
+                    {
+                        ["rails"] = rails.Select(r => r.RailId).ToList(), ["count"] = rails.Count()
+                    });
+                }
+                case "select_optimal_rail":
+                case "selectoptimalrail":
+                {
+                    var sel = await SelectOptimalRailAsync(new RailSelectionRequest(
+                        S("sourceCountry"), S("destinationCountry"), S("currency"), Dec("amount"),
+                        string.IsNullOrEmpty(S("priority")) ? "balanced" : S("priority")));
+                    return new ServiceResult(true, "Optimal rail selected", new Dictionary<string, object>
+                    {
+                        ["recommendedRailId"] = sel.RecommendedRailId, ["reason"] = sel.Reason,
+                        ["estimatedFee"] = sel.EstimatedFee, ["estimatedTimeMinutes"] = sel.EstimatedTime.TotalMinutes
+                    });
+                }
+                case "get_transaction_status":
+                case "gettransactionstatus":
+                {
+                    var st = await GetTransactionStatusAsync(S("transactionId"));
+                    return new ServiceResult(true, "Transaction status retrieved", new Dictionary<string, object>
+                    {
+                        ["transactionId"] = st.TransactionId, ["status"] = st.Status, ["rail"] = st.Rail,
+                        ["amount"] = st.Amount, ["currency"] = st.Currency, ["fee"] = st.Fee, ["initiatedAt"] = st.InitiatedAt
+                    });
+                }
+                case "calculate_fees":
+                case "calculatefees":
+                {
+                    var fee = await CalculateFeesAsync(new FeeCalculationRequest(S("railId"), Dec("amount"), S("currency"), S("transactionType")));
+                    return new ServiceResult(true, "Fees calculated", new Dictionary<string, object>
+                    {
+                        ["totalFee"] = fee.TotalFee, ["currency"] = fee.Currency,
+                        ["components"] = fee.Components.Select(x => $"{x.Name}:{x.Amount}").ToList()
+                    });
+                }
+                default:
+                    await _auditTrail.LogAsync("UFG.Operation.Unsupported", new { request.Operation });
+                    return new ServiceResult(false,
+                        $"Unsupported operation '{request.Operation}'. Invoke the typed UFG endpoint; generic ProcessAsync does not fabricate results.",
+                        new Dictionary<string, object> { ["operation"] = request.Operation ?? "" });
+            }
         }
         catch (Exception ex)
         {

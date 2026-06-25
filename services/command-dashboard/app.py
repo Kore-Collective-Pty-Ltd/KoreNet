@@ -1950,22 +1950,22 @@ def health():
     )
 
 
-  @app.route("/api/v1/ops/omega-ultra/profile")
-  def omega_ultra_profile():
+@app.route("/api/v1/ops/omega-ultra/profile")
+def omega_ultra_profile():
     return jsonify(
-      {
-        "profile": {
-          "mode": OMEGA_ULTRA_MODE,
-          "variant": OMEGA_ULTRA_VARIANT,
-          "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
-          "capabilities": [
-            "ops_dashboard_branding",
-            "m365_domain_access_control",
-            "lick_omega_ultra_variant",
-            "sovereign_security_headers",
-          ],
+        {
+            "profile": {
+                "mode": OMEGA_ULTRA_MODE,
+                "variant": OMEGA_ULTRA_VARIANT,
+                "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
+                "capabilities": [
+                    "ops_dashboard_branding",
+                    "m365_domain_access_control",
+                    "lick_omega_ultra_variant",
+                    "sovereign_security_headers",
+                ],
+            }
         }
-      }
     )
 
 

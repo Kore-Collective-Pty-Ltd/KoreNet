@@ -1,14 +1,12 @@
 name: Deploy CRM Portal
 
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  push:
-#    branches: [main]
-#    paths:
-#      - "services/crm-portal/**"
-#      - "services/shared/**"
-#      - ".github/workflows/deploy-crm-portal.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/crm-portal/**"
+      - "services/shared/**"
+      - ".github/workflows/deploy-crm-portal.yml"
   workflow_dispatch:
 
 permissions:

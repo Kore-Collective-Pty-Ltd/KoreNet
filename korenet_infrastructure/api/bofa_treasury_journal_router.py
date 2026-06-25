@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+"""BoFA treasury journal entry API routes (real implementation — no stubs)."""
+=======
 """BoFA treasury journal entry API routes (real implementation - no stubs)."""
+>>>>>>> origin/main
 
 from __future__ import annotations
 
@@ -42,14 +46,6 @@ async def treasury_journal_log(
     return service.log_journal_entry(body)
 
 
-@treasury_log_router.post("/journal/entry")
-async def treasury_journal_entry_alias(
-    body: Dict[str, Any] = Body(default_factory=dict),
-    service: BofaTreasuryJournalService = Depends(_service),
-) -> Dict[str, Any]:
-    return service.execute_journal_entry(body)
-
-
 @v1_bofa_router.post("/bofa/journal-entry")
 async def bofa_connector_journal_entry(
     body: Dict[str, Any] = Body(default_factory=dict),
@@ -84,3 +80,4 @@ router = APIRouter()
 router.include_router(v1_treasury_router)
 router.include_router(treasury_log_router)
 router.include_router(v1_bofa_router)
+

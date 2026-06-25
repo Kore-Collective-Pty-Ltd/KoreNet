@@ -35,6 +35,12 @@ logger = logging.getLogger("korenet.banking_rails.account_registry")
 # names are injected at deploy time (ConfigMap), never committed to the repo.
 REGISTRY_ENV = "BANK_LEDGER_REGISTRY"
 
+# Env var holding a JSON **array** of CRM account objects to merge into the
+# registry (one per crm_accounts row). Populated by the operator-run extract
+# generator (Scripts/extract_crm_accounts_to_registry.py), which reads the CRM
+# database via a DSN from env/Key Vault — never a hardcoded credential.
+CRM_ENV = "CRM_ACCOUNTS_JSON"
+
 # Sentinel prefix marking an unfilled placeholder value.
 _UNSET_PREFIX = "<"
 
@@ -94,15 +100,15 @@ class LedgerAccount:
 # bic is left "" and the entry stays non-pullable until supplied.
 # ---------------------------------------------------------------------------
 BUILTIN_ACCOUNTS: tuple[LedgerAccount, ...] = (
-    # --- FNB Botswana — Maiden (personal) ---
+    # --- FNB South Africa — BW Maiden (cheque account 63143136273) ---
     LedgerAccount(
         label="maiden-fnb-bw",
-        holder="B. Maiden",
-        bank="First National Bank Botswana",
-        bic="FIRNBWGX",
-        country="BW",
-        currency="BWP",
-        credential_secret="bank-fnb-bw-api",
+        holder="BW Maiden",
+        bank="First National Bank",
+        bic="FIRNZAJJ",
+        country="ZA",
+        currency="ZAR",
+        credential_secret="bank-fnb-api",
         rail="OPEN_BANKING_SA",
     ),
     # --- Capitec Business — Kore Collective (Pty) Ltd ---
@@ -147,15 +153,16 @@ BUILTIN_ACCOUNTS: tuple[LedgerAccount, ...] = (
         currency="ZAR",
         credential_secret="bank-dixon-attorneys-api",
     ),
-    # --- Ambient Morrison Connect — bank to be confirmed ---
+    # --- Ambient Morrison Connect — FNB South Africa (account 63137403232) ---
     LedgerAccount(
         label="ambient-morrison-connect",
         holder="Ambient Morrison Connect",
-        bank="<SET-bank>",
-        bic="",
+        bank="First National Bank",
+        bic="FIRNZAJJ",
         country="ZA",
         currency="ZAR",
-        credential_secret="bank-ambient-morrison-api",
+        credential_secret="bank-fnb-api",
+        rail="OPEN_BANKING_SA",
     ),
 )
 
@@ -196,12 +203,80 @@ def _apply_override(base: LedgerAccount | None, label: str, body: dict) -> Ledge
     return replace(base, **fields)
 
 
+def slugify(value: str) -> str:
+    """Lowercase, hyphenate, strip to a safe label slug."""
+    out = []
+    prev_dash = False
+    for ch in (value or "").strip().lower():
+        if ch.isalnum():
+            out.append(ch)
+            prev_dash = False
+        elif not prev_dash:
+            out.append("-")
+            prev_dash = True
+    return "".join(out).strip("-") or "account"
+
+
+def _crm_entry_to_account(entry: dict) -> "LedgerAccount | None":
+    """Map one CRM account dict to a LedgerAccount, or None if unusable."""
+    account = str(entry.get("account") or entry.get("account_number") or "").strip()
+    iban = str(entry.get("iban") or "").strip()
+    acct_id = account or iban  # prefer account number; fall back to IBAN
+    bic = str(entry.get("bic") or entry.get("swift_bic") or "").strip()
+    holder = str(entry.get("holder") or entry.get("beneficiary") or "").strip()
+    currency = (str(entry.get("currency") or "ZAR").strip() or "ZAR")
+    if len(currency) != 3:
+        return None
+    country = str(entry.get("country") or (bic[:2] if len(bic) >= 2 else "ZA")).strip()
+    explicit_label = str(entry.get("label") or "").strip()
+    label = explicit_label or f"crm-{slugify(holder or 'account')}-{slugify(acct_id or bic)}"
+    try:
+        return LedgerAccount(
+            label=label,
+            holder=holder or label,
+            bank=str(entry.get("bank") or entry.get("bank_name") or "").strip(),
+            bic=bic,
+            country=country or "ZA",
+            currency=currency,
+            account=acct_id,
+            credential_secret=str(entry.get("credential_secret") or "").strip(),
+            rail=str(entry.get("rail") or "").strip(),
+        )
+    except ValueError as exc:
+        logger.warning("skipping malformed CRM account %r: %s", label, exc)
+        return None
+
+
+def _load_crm_accounts(env: dict[str, str]) -> list[LedgerAccount]:
+    """Parse ``CRM_ACCOUNTS_JSON`` (a JSON array of CRM account objects)."""
+    raw = (env.get(CRM_ENV) or "").strip()
+    if not raw:
+        return []
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"invalid {CRM_ENV}: {exc}")
+    if not isinstance(data, list):
+        raise SystemExit(f"{CRM_ENV} must be a JSON array of account objects")
+    out: list[LedgerAccount] = []
+    seen: set[str] = set()
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        acct = _crm_entry_to_account(entry)
+        if acct is not None and acct.label not in seen:
+            seen.add(acct.label)
+            out.append(acct)
+    return out
+
+
 def load_registry(env: dict[str, str] | None = None) -> list[LedgerAccount]:
     """Return the effective registry: built-ins with config overrides applied.
 
     Config is read from ``BANK_LEDGER_REGISTRY`` (a JSON ``{label: overrides}``
     object). Overrides may fill in account numbers / BICs on built-in entries
-    and may add entirely new labelled accounts.
+    and may add entirely new labelled accounts. CRM accounts supplied via
+    ``CRM_ACCOUNTS_JSON`` (a JSON array) are also merged in.
     """
     env = env if env is not None else dict(os.environ)
     by_label: dict[str, LedgerAccount] = {a.label: a for a in BUILTIN_ACCOUNTS}
@@ -214,6 +289,11 @@ def load_registry(env: dict[str, str] | None = None) -> list[LedgerAccount]:
             raise SystemExit(f"invalid {REGISTRY_ENV}: {exc}")
         for label, body in overrides.items():
             by_label[label] = _apply_override(by_label.get(label), label, body)
+
+    # Merge CRM accounts (operator-generated). CRM entries are keyed by their own
+    # stable label and do not clobber built-ins unless the label collides.
+    for acct in _load_crm_accounts(env):
+        by_label.setdefault(acct.label, acct)
 
     return list(by_label.values())
 
