@@ -36,7 +36,14 @@
   "isin_registration_period": "2026-03-25 to 2036-03-25 (10 Years)",
   "cusip_registration_period": "2026-03-25 to 2036-03-25 (10 Years)",
   "cins_registration_period": "2026-03-25 to 2036-03-25 (10 Years)",
-  "protocols_applied": ["Omega777", "Godmode", "Eternal", "Genesis", "Life", "Satoshi"],
+  "protocols_applied": [
+    "Omega777",
+    "Godmode",
+    "Eternal",
+    "Genesis",
+    "Life",
+    "Satoshi"
+  ],
   "recertified_at": "2026-06-10T18:56:00Z",
   "recertification_authority": "KoreNet Sovereign Settlement Stack v7.7.7",
   "hashes": {
@@ -44,5 +51,22 @@
     "anchor": "cf84fa02f829c7a11769d2dc7e6d80016362b73a057a1cee8c672625d1f20738",
     "lick_sig": "34a966e56fde3a7d32565e5ab87eba6d92a7eb1cdbe2c09c869e47034b9f7550"
   },
-  "generated_at": "2026-04-24T23:45:18Z"
+  "generated_at": "2026-04-24T23:45:18Z",
+  "backing": {
+    "backing_bank": "JPMorgan Chase Bank, N.A.",
+    "backing_bank_swift": "CHASUS33",
+    "backing_vault_id": "CHASUS33_CORRIDOR",
+    "backing_account_id": "SOV-CHASUS33-595097828",
+    "backing_account_number": "595097828",
+    "backing_currency": "USD",
+    "backing_amount": 25000000000.0,
+    "backing_vault_total": 250000000000.0,
+    "coverage_ratio": 1.0,
+    "coverage_status": "FULLY_BACKED",
+    "linked_at": "2026-06-25T17:28:29.067035+00:00",
+    "link_hash": "76bc64ff2cc6a692b16308ca972997bc6c83c4b97e86176f0633dad2913e0934"
+  },
+  "backing_vault_id": "CHASUS33_CORRIDOR",
+  "backing_account_id": "SOV-CHASUS33-595097828",
+  "backing_bank": "JPMorgan Chase Bank, N.A."
 }
