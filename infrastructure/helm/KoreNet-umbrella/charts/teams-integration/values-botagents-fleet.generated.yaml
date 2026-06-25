@@ -78,11 +78,11 @@ botAgents:
     teamsBotSecret: true
   - slug: invisible-force
     name: InvisibleForce
-    appId: c3d4e5f6-a7b8-4901-c234-56789abcde02
+    appId: a28298cd-d4b9-49c9-bd09-e59e71a875db
     teamsBotSecret: true
   - slug: invisible-hand
     name: InvisibleHand
-    appId: b2c3d4e5-f6a7-4890-b123-456789abcd01
+    appId: e411b173-d423-4f55-a4b4-84e46c5bd18f
     teamsBotSecret: true
   - slug: king-kong
     name: KingKong
@@ -90,7 +90,7 @@ botAgents:
     teamsBotSecret: true
   - slug: koredoctor
     name: Koredoctor
-    appId: e5f6a7b8-c9d0-4123-e456-789abcdef104
+    appId: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
     teamsBotSecret: true
   - slug: korehq
     name: Korehq
@@ -130,7 +130,7 @@ botAgents:
     teamsBotSecret: true
   - slug: morrison
     name: Morrison
-    appId: d4e5f6a7-b8c9-4012-d345-6789abcdef03
+    appId: 00946523-fd8d-4c29-a05c-1159fdc57b9c
     teamsBotSecret: true
   - slug: quantum-satellite-mesh
     name: QuantumSatelliteMesh
