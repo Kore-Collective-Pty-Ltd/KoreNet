@@ -1,0 +1,206 @@
+{
+  "correlationId": "BWM-FNB-f17805e64e93",
+  "entity": "BW Maiden",
+  "account": "63143136273",
+  "bank": "First National Bank",
+  "bic": "FIRNZAJJ",
+  "koreId": "KORE-BWM-1a579706",
+  "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+  "onboarding": {
+    "applicationId": "APP-BWM-FNB-D8AEA504",
+    "workflowId": "WF-4BC7E00CD7814E41A561",
+    "status": "ACTIVE",
+    "stepsCompleted": 13
+  },
+  "treasuryLink": {
+    "linkId": "TLINK-7DD5A133",
+    "entity": "BW Maiden",
+    "account": "63143136273",
+    "bank": "First National Bank",
+    "bic": "FIRNZAJJ",
+    "treasuryAccount": "FNB-TREASURY-SOVEREIGN-001",
+    "linkType": "SOVEREIGN_DIRECT",
+    "status": "ACTIVE",
+    "rails": [
+      "SAMOS_RTGS",
+      "PASA",
+      "SOVEREIGN",
+      "OPEN_BANKING_SA"
+    ],
+    "koreId": "KORE-BWM-1a579706",
+    "linkedAt": "2026-06-25T22:02:15.186721+00:00",
+    "correlationId": "BWM-FNB-f17805e64e93",
+    "lickSignature": "942813c7a7fafee7d77a137d72b0e45aa536dd96644a836ec11919158461a40f"
+  },
+  "transfer": {
+    "transferId": "2f37a2c9-99d3-46b6-9e43-f600b5622aa0",
+    "from": "FNB-TREASURY-SOVEREIGN-001",
+    "to": "63143136273",
+    "amount": 50000.0,
+    "currency": "ZAR",
+    "rail": "SOVEREIGN",
+    "krptToken": "KRPT-1740BEA5D0874B18",
+    "krptSignature": "6ede974b245f41ed001c77faa5ef1cdeb6a268987b6c13e3f257dee8324dd58c",
+    "pipelinePhases": 8,
+    "status": "SETTLED",
+    "finality": "IRREVOCABLE"
+  },
+  "ledgerFabric": {
+    "totalEntries": 10,
+    "layers": [
+      "rail",
+      "core-ledger",
+      "GL",
+      "nostro",
+      "vault-mirror"
+    ]
+  },
+  "internalLedgerMirror": {
+    "mirrorId": "ULL-MIR-BWM-7bae3d8b",
+    "koreId": "KORE-BWM-1a579706",
+    "account": "63143136273",
+    "bank": "First National Bank",
+    "bic": "FIRNZAJJ",
+    "layers": [
+      "rail",
+      "core-ledger",
+      "GL",
+      "nostro",
+      "vault-mirror"
+    ],
+    "layerCount": 5,
+    "status": "ACTIVE",
+    "realTimeSync": true,
+    "field86Enabled": true,
+    "balanceVisible": true,
+    "statementVisible": true,
+    "postedAt": "2026-06-25T22:02:15.186721+00:00",
+    "correlationId": "BWM-FNB-f17805e64e93",
+    "lickSignature": "8c64c11c056335477e41422ab586308ccf29eab5d436e809e84cff3d5b99cc53"
+  },
+  "apoProgression": [
+    {
+      "phase": "APO_PENDING",
+      "phaseIndex": 1,
+      "totalPhases": 5,
+      "correlationId": "BWM-FNB-f17805e64e93",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "account": "63143136273",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "apoState": "PENDING",
+      "timestamp": "2026-06-25T22:02:15.186721+00:00",
+      "lickSignature": "b9a24d4cce1c37a804fca70fd5e11f93ddf228284204fb7b89083511e3431147"
+    },
+    {
+      "phase": "APO_VISIBLE",
+      "phaseIndex": 2,
+      "totalPhases": 5,
+      "correlationId": "BWM-FNB-f17805e64e93",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "account": "63143136273",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "apoState": "VISIBLE",
+      "timestamp": "2026-06-25T22:02:15.186721+00:00",
+      "lickSignature": "a213885688eb0a0a3456ebd9b301db0ed5d59252f44c2f65161c29f497a3de6f"
+    },
+    {
+      "phase": "APO_DEPENDABLE",
+      "phaseIndex": 3,
+      "totalPhases": 5,
+      "correlationId": "BWM-FNB-f17805e64e93",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "account": "63143136273",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "apoState": "DEPENDABLE",
+      "timestamp": "2026-06-25T22:02:15.186721+00:00",
+      "lickSignature": "98cac92d475e7d60923b02b20b2b9bf76a769925527b46bf7a6d56f73a788dbc"
+    },
+    {
+      "phase": "APO_AVAILABLE",
+      "phaseIndex": 4,
+      "totalPhases": 5,
+      "correlationId": "BWM-FNB-f17805e64e93",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "account": "63143136273",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "apoState": "AVAILABLE",
+      "timestamp": "2026-06-25T22:02:15.186721+00:00",
+      "lickSignature": "cbc51a944b91810f12e3297bb54f29c281fe890f54c089f5a40ca332e3f7f406"
+    },
+    {
+      "phase": "APO_SPENDABLE",
+      "phaseIndex": 5,
+      "totalPhases": 5,
+      "correlationId": "BWM-FNB-f17805e64e93",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "account": "63143136273",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "apoState": "SPENDABLE",
+      "timestamp": "2026-06-25T22:02:15.186721+00:00",
+      "lickSignature": "a0f6f222db9c50e5b26d3c87da7903d624a706966693d8ce82597ca44d7c41aa"
+    }
+  ],
+  "field86": "/BENM/BW Maiden/ACCT/63143136273/REMI/SOVEREIGN TREASURY TRANSFER R50,000 ZAR T+0 IRREVOCABLE/KRPT/KRPT-1740BEA5D0874B18/DATE/20260625/FEES/OUR",
+  "kMirrorToken": "kMIR-BWM-ddf750bc017c",
+  "gfo36": {
+    "forceLevel": 36,
+    "status": "EXECUTED",
+    "executedAt": "2026-06-25T22:02:15.186721+00:00"
+  },
+  "omniFinalMx": {
+    "phases": [
+      "ENHANCE",
+      "ORCHESTRATE",
+      "INTEGRATE",
+      "CROSS_INTEGRATE",
+      "VALIDATE",
+      "MONITOR"
+    ],
+    "phaseCount": 6,
+    "status": "COMPLETE",
+    "completedAt": "2026-06-25T22:02:15.186721+00:00"
+  },
+  "resyncResettle": {
+    "koreId": "KORE-BWM-1a579706",
+    "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+    "resyncStatus": "RESYNCED",
+    "resettleStatus": "RESETTLED",
+    "finality": "IRREVOCABLE",
+    "timestamp": "2026-06-25T22:02:15.186721+00:00"
+  },
+  "visibilityBroadcast": {
+    "broadcast_id": "VIS-2a5bcb39-b0b0-42ae-85b9-be25187fcaa9",
+    "kore_id": "KORE-BWM-1a579706",
+    "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+    "status": "FUNDS_SPENDABLE",
+    "beneficiary_name": "BW Maiden",
+    "amount": 50000.0,
+    "currency": "ZAR",
+    "hubs_notified": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "ULL"
+    ],
+    "hub_count": 6,
+    "broadcast_at": "2026-06-25T22:02:17.243526+00:00"
+  },
+  "customerVisible": true,
+  "portalVisibility": "FULLY_VISIBLE",
+  "senderPaysFees": true,
+  "life": "korenet",
+  "timestamp": "2026-06-25T22:02:15.186721+00:00",
+  "lickSignature": "ea87e96aa6578d30bc01c43b5f58dc6abb74f5a0eab4b4aa7df1db1a2d93cfc2"
+}
