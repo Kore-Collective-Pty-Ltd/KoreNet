@@ -18,10 +18,26 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     ca-certificates \
     python3 \
+    python3-pip \
     python3-requests \
     python-is-python3 \
     wget \
   && rm -rf /var/lib/apt/lists/*
+
+# kubectl: required by gated runbook scripts (PNR arm/route-repair) and the LIFE
+# ladder probe's Identity rung (verifies bond secret, fleet WI service-account
+# labels, and ZeroTrust deployment env via the Kubernetes API). Without it those
+# checks silently return empty and report false-negative RED rungs.
+# Pinned to the cluster server minor (AKS v1.32.x) — a kubectl >1 minor ahead of
+# the API server fails discovery ("could not find the requested resource").
+ARG KUBECTL_VERSION=v1.32.6
+RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" \
+  && chmod +x /usr/local/bin/kubectl \
+  && kubectl version --client=true --output=yaml >/dev/null 2>&1 || true
+
+# Python deps required by sovereign orchestration runbook scripts (reportlab, qrcode, azure sdks, etc.)
+COPY Scripts/requirements-orchestration.txt /tmp/requirements-orchestration.txt
+RUN pip3 install --no-cache-dir --break-system-packages --progress-bar off --quiet -r /tmp/requirements-orchestration.txt
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
@@ -53,9 +69,31 @@ COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py ./korenet_i
 COPY config/vaults/ ./config/vaults/
 COPY config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml ./config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
 COPY korenet_portal/visibility_settlements.json ./korenet_portal/visibility_settlements.json
+# LIFE ladder Finality rung reads REPO_ROOT/config/portal/visibility_settlements.json.
+COPY config/portal/visibility_settlements.json ./config/portal/visibility_settlements.json
+# LIFE ladder Evidence rung resolves Teams agent manifests under
+# /app/MSTeamsNotification.Module/TeamsAgentManifests (>=20 dirs with manifest.json).
+COPY MSTeamsNotification.Module/TeamsAgentManifests/ ./MSTeamsNotification.Module/TeamsAgentManifests/
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
+COPY generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py ./generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
 COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
+
+# Bundle the full Scripts/ and korenet_infrastructure/ trees so every registered
+# runbook script (godmode orchestrator, ULL dispatch, force-liquidity-lift,
+# sovereign-liquidity deploy, etc.) and its deep dependency tree is present.
+COPY Scripts/ ./Scripts/
+COPY korenet_infrastructure/ ./korenet_infrastructure/
+
+# mTLS bootstrap: auto-imported at python startup when /app/_pysite is on
+# PYTHONPATH; presents the SuperAdmin Universal client cert for zero-trust mTLS.
+COPY Tools/runbook-executor/sitecustomize.py /app/_pysite/sitecustomize.py
+
+# Runbook scripts seal evidence under /app/deployments/sovereign_evidence (and
+# other /app subpaths). Those dirs are root-owned from the COPYs above, so the
+# non-root `node` user cannot create the per-execution evidence subdirs. Make
+# /app writable by node so every gated runbook can persist its evidence.
+RUN chown -R node:node /app
 
 USER node
 

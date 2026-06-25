@@ -4,38 +4,142 @@
   "runbookId": "RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1",
   "sovereignProfile": "omega777 omega ultra godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
   "phase": "phase5-customer-layer-promotion",
-  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
-  "timestamp": "2026-06-17T16:17:13Z",
+  "correlationId": "cvgl-oplocal-003",
+  "timestamp": "2026-06-22T08:06:08Z",
   "executeMode": true,
   "m1SupplyMode": "M1_LEDGER",
   "registryUpdate": {
     "updated": true,
     "customerIdEnriched": 0,
     "paths": [
-      "/workspace/korenet_portal/visibility_settlements.json",
-      "/workspace/config/portal/visibility_settlements.json"
+      "C:\\Code\\KoreNetFinal\\KoreNet\\korenet_portal\\visibility_settlements.json",
+      "C:\\Code\\KoreNetFinal\\KoreNet\\config\\portal\\visibility_settlements.json"
     ]
   },
   "apiCalls": [
     {
-      "endpoint": "/api/v1/visibility/global-lift-blanket",
+      "step": "omega777_eternal_package",
+      "endpoint": "/api/bank-documentation/omega777/eternal-package",
+      "url": "https://api.korenet.cloud/api/bank-documentation/omega777/eternal-package",
       "httpStatus": 404,
       "ok": false,
-      "body": {
-        "detail": "Not Found"
-      },
-      "detail": "{\"detail\":\"Not Found\"}"
+      "legacyOptional": false,
+      "body": null,
+      "detail": ""
     },
     {
-      "endpoint": "/api/v1/visibility/promote-portal",
+      "step": "uv_visibility_lift",
+      "endpoint": "/api/bank-documentation/uv/visibility",
+      "url": "https://api.korenet.cloud/api/bank-documentation/uv/visibility",
+      "httpStatus": 400,
+      "ok": false,
+      "legacyOptional": false,
+      "body": {
+        "title": "One or more validation errors occurred.",
+        "status": 400,
+        "errors": {
+          "": [
+            "A non-empty request body is required."
+          ],
+          "request": [
+            "The request field is required."
+          ]
+        }
+      },
+      "detail": "{\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"\":[\"A non-empty request body is required.\"],\"request\":[\"The request field is required.\"]}}"
+    },
+    {
+      "step": "omega777_eternal_alias",
+      "endpoint": "/api/bank-documentation/omega777-eternal",
+      "url": "https://api.korenet.cloud/api/bank-documentation/omega777-eternal",
       "httpStatus": 404,
       "ok": false,
+      "legacyOptional": false,
+      "body": null,
+      "detail": ""
+    },
+    {
+      "step": "global_lift_blanket_legacy",
+      "endpoint": "/api/v1/visibility/global-lift-blanket",
+      "url": "https://api.korenet.cloud/api/v1/visibility/global-lift-blanket",
+      "httpStatus": 200,
+      "ok": true,
+      "legacyOptional": true,
       "body": {
-        "detail": "Not Found"
+        "success": true,
+        "operationId": "GBL-20260622080557-7D519B4E",
+        "koreId": "",
+        "uetr": "",
+        "scope": "GLOBAL",
+        "invisibilityBlanket": "LIFTED",
+        "visibilityBlanket": "LIFTED",
+        "globalRestriction": "REVOKED",
+        "fundsVisible": true,
+        "fundsSpendable": true,
+        "apoState": "SPENDABLE",
+        "ullBroadcast": "COMPLETED",
+        "timestamp": "2026-06-22T08:05:57.3813952Z"
       },
-      "detail": "{\"detail\":\"Not Found\"}"
+      "detail": null
+    },
+    {
+      "step": "promote_portal_legacy",
+      "endpoint": "/api/v1/visibility/promote-portal",
+      "url": "https://api.korenet.cloud/api/v1/visibility/promote-portal",
+      "httpStatus": 200,
+      "ok": true,
+      "legacyOptional": true,
+      "body": {
+        "success": true,
+        "operationId": "PROMOTE-20260622080557-F34FB98F",
+        "koreId": "",
+        "uetr": "",
+        "customerId": "",
+        "portalVisibility": "FULLY_VISIBLE",
+        "fundsVisible": true,
+        "fundsSpendable": true,
+        "apoState": "SPENDABLE",
+        "ullBroadcast": "COMPLETED",
+        "timestamp": "2026-06-22T08:05:57.4946701Z"
+      },
+      "detail": null
+    },
+    {
+      "endpoint": "/api/v1/client-apps/update",
+      "employeeId": "EMP-001",
+      "httpStatus": 400,
+      "ok": false,
+      "detail": "{\"success\":false,\"error\":\"Could not determine vault ID from account\"}"
+    },
+    {
+      "endpoint": "/api/v1/client-apps/update",
+      "employeeId": "EMP-002",
+      "httpStatus": 400,
+      "ok": false,
+      "detail": "{\"success\":false,\"error\":\"Could not determine vault ID from account\"}"
+    },
+    {
+      "endpoint": "/api/v1/client-apps/update",
+      "employeeId": "EMP-003",
+      "httpStatus": 400,
+      "ok": false,
+      "detail": "{\"success\":false,\"error\":\"Could not determine vault ID from account\"}"
+    },
+    {
+      "endpoint": "/api/v1/client-apps/update",
+      "employeeId": "EMP-004",
+      "httpStatus": 400,
+      "ok": false,
+      "detail": "{\"success\":false,\"error\":\"Could not determine vault ID from account\"}"
+    },
+    {
+      "endpoint": "/api/v1/client-apps/update",
+      "employeeId": "EMP-005",
+      "httpStatus": 400,
+      "ok": false,
+      "detail": "{\"success\":false,\"error\":\"Could not determine vault ID from account\"}"
     }
   ],
-  "lickSignatureHex": "9e908820fcee25b24d0f554700f95176de1f0bc157059fe5cf64b848baae160f",
-  "evidencePackPath": "/workspace/evidence/customer-visible-go-live/customer-layer-promotion-v1-1438e1fb7402.json"
+  "lickSignatureHex": "3e789bc1bb3524bd324740cbeaccba1722cf0b278bccd018137b6b75ecfdc770",
+  "evidencePackPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\customer-layer-promotion-v1-8bd664b2800f.json"
 }

@@ -839,7 +839,7 @@ class CitibankConnector(BankingRailConnector):
                         "value": str(request.amount),
                     },
                     "IntrBkSttlmDt": now.strftime("%Y-%m-%d"),
-                    "ChrgBr": "SHAR",
+                    "ChrgBr": "DEBT",
                     "InstgAgt": {"FinInstnId": {"BICFI": CITI_SWIFT}},
                     "InstdAgt": {
                         "FinInstnId": {
