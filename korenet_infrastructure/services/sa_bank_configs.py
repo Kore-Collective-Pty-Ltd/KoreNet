@@ -2,8 +2,9 @@
 South African Bank Configurations - Production-grade bank setup for 18 SA banks.
 Each bank has: name, BIC, universal branch code, supported rails, and config.
 """
+
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -12,6 +13,7 @@ from typing import Any, Dict, List, Optional
 @dataclass
 class SABankConfig:
     """Configuration for a South African bank."""
+
     bank_name: str = ""
     bic: str = ""
     universal_branch_code: str = ""
@@ -21,14 +23,18 @@ class SABankConfig:
     api_endpoint: str = ""
     status: str = "ACTIVE"
     enabled: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "bank_name": self.bank_name, "bic": self.bic,
+            "bank_name": self.bank_name,
+            "bic": self.bic,
             "universal_branch_code": self.universal_branch_code,
             "supported_rails": self.supported_rails,
-            "status": self.status, "enabled": self.enabled,
+            "status": self.status,
+            "enabled": self.enabled,
             "created_at": self.created_at,
         }
 
@@ -147,7 +153,7 @@ STANDARD_BANK_CONFIG = SABankConfig(
 
 DISCOVERY_BANK_CONFIG = SABankConfig(
     bank_name="Discovery Bank Limited",
-    bic="LOYDZA2X",
+    bic="DISCZAJJ",
     universal_branch_code="679000",
     supported_rails=["EFT", "PayShap", "RTGS"],
     account_formats={"length": "10", "prefix": ""},
@@ -157,7 +163,7 @@ DISCOVERY_BANK_CONFIG = SABankConfig(
 
 TYMEBANK_CONFIG = SABankConfig(
     bank_name="TymeBank Limited",
-    bic="CBZAZAJJ",
+    bic="TYMEZAJJ",
     universal_branch_code="678910",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "10", "prefix": ""},
@@ -167,7 +173,7 @@ TYMEBANK_CONFIG = SABankConfig(
 
 AFRICAN_BANK_CONFIG = SABankConfig(
     bank_name="African Bank Limited",
-    bic="AFRCZAJJ",
+    bic="AFBOZAJJ",
     universal_branch_code="430000",
     supported_rails=["EFT", "PayShap"],
     account_formats={"length": "13", "prefix": ""},
@@ -256,10 +262,16 @@ class SABankConfigManager:
     def list_all(self, tenant_id: Optional[str] = None) -> List[SABankConfig]:
         return list(self._configs.values())
 
-    def create(self, bank_name: str = "", bic: str = "", universal_branch_code: str = "",
-               supported_rails: Optional[List[str]] = None) -> SABankConfig:
+    def create(
+        self,
+        bank_name: str = "",
+        bic: str = "",
+        universal_branch_code: str = "",
+        supported_rails: Optional[List[str]] = None,
+    ) -> SABankConfig:
         cfg = SABankConfig(
-            bank_name=bank_name, bic=bic,
+            bank_name=bank_name,
+            bic=bic,
             universal_branch_code=universal_branch_code,
             supported_rails=supported_rails or [],
         )
@@ -277,7 +289,9 @@ class SABankConfigManager:
             "total_banks": len(configs),
             "active_banks": sum(1 for c in configs if c.enabled),
             "rtgs_capable": sum(1 for c in configs if "RTGS" in c.supported_rails),
-            "payshap_capable": sum(1 for c in configs if "PayShap" in c.supported_rails),
+            "payshap_capable": sum(
+                1 for c in configs if "PayShap" in c.supported_rails
+            ),
             "swift_capable": sum(1 for c in configs if "SWIFT" in c.supported_rails),
             "initialized_at": self._initialized_at,
         }

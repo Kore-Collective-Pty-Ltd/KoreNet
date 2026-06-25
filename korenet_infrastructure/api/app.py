@@ -2119,8 +2119,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
-        return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        stub_list = data.get("stubManifests")
+        if stub_list is None:
+            return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        slugs = [entry.get("slug") for entry in stub_list if entry.get("slug")]
+        return frozenset(slugs)
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
@@ -2531,40 +2534,16 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
-    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
-    from korenet_infrastructure.api.dashboard_upstream_router import (
-        dashboard_upstream_enabled,
-        dashboard_upstream_router,
-    )
-    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
-    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
-    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
-    from korenet_infrastructure.api.bank_connector_router import (
-        bank_connector_router,
-        swift_compat_router,
-        accounts_compat_router,
+    from korenet_infrastructure.api.bofa_treasury_journal_router import (
+        router as bofa_treasury_journal_router,
     )
 
     app.include_router(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    app.include_router(
-        rails_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        swift_pacs_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        transfer_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+    # BoFA treasury journal stubs — payment execution scripts (no auth; LICK/JWT on request)
     app.include_router(bofa_treasury_journal_router)
-    app.include_router(bank_connector_router)
-    app.include_router(swift_compat_router)
-    app.include_router(accounts_compat_router)
     # Bank onboarding / intake / open-banking / vault pairing (.NET API parity)
     app.include_router(onboard_router)
     app.include_router(intake_router)
