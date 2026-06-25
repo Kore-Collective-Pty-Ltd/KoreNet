@@ -3273,7 +3273,7 @@ kore-praetor:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3313,7 +3313,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3353,7 +3353,7 @@ kore-diplomat:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3393,7 +3393,7 @@ kore-veritas:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "77.7.39"
   serviceAccount:
     create: false
     name: "korenet-deploy"
