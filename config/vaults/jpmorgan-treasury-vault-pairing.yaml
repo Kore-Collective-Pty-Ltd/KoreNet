@@ -26,6 +26,14 @@ vaults:
     liquidity_pool_id: POOL-CHASUS33
     overdraft_limit_usd: 100000000
     edge_node_id: edge-jpmorgan-eastus
+    # Instruments backed by this J.P. Morgan vault (reciprocal of the
+    # backing link in each instrument certificate; see
+    # data/custody/instrument_backing_registry.json).
+    linked_instruments:
+      - instrument_id: TBILL-GS25B-20260424-C01CC6CC
+        isin: ZA38141GKN30
+        backing_amount_usd: 25000000000
+        coverage_status: FULLY_BACKED
     rails:
       - FEDWIRE
       - SWIFT
