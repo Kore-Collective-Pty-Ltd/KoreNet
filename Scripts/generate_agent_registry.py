@@ -118,6 +118,50 @@ def export_fleet_for_powershell() -> None:
     print(json.dumps({"agents": out, "stubFolders": [s["slug"] for s in data.get("stubManifests", [])]}))
 
 
+def sync_manifest_bot_ids(agents: list[dict]) -> int:
+    """Align Teams manifest botId with canonical agents.yaml botId."""
+    manifests_root = REPO_ROOT / "MSTeamsNotification.Module" / "TeamsAgentManifests"
+    updated = 0
+    by_slug = {a["slug"]: a for a in agents}
+    for slug, agent in sorted(by_slug.items()):
+        manifest_path = manifests_root / slug / "manifest.json"
+        if not manifest_path.exists():
+            continue
+        data = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        if not data.get("bots"):
+            continue
+        canonical = agent["botId"]
+        if data["bots"][0].get("botId") == canonical and data.get("id") == canonical:
+            continue
+        data["id"] = canonical
+        data["bots"][0]["botId"] = canonical
+        if "webApplicationInfo" in data:
+            data["webApplicationInfo"]["id"] = canonical
+            data["webApplicationInfo"]["resource"] = f"api://teams-bot.korenet.cloud/{canonical}"
+        manifest_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        updated += 1
+    return updated
+
+
+def _pascal_slug(slug: str) -> str:
+    return "".join(part.capitalize() for part in slug.split("-"))
+
+
+def sync_appsettings_bot_agents(agents: list[dict]) -> None:
+    """Rewrite MSTeamsNotification.Module/appsettings.json BotAgents from registry."""
+    appsettings_path = REPO_ROOT / "MSTeamsNotification.Module" / "appsettings.json"
+    data = json.loads(appsettings_path.read_text(encoding="utf-8"))
+    data["BotAgents"] = [
+        {
+            "Name": _pascal_slug(a["slug"]),
+            "AppId": a["botId"],
+            "AppPassword": f"${{BOT_SECRET_{_pascal_slug(a['slug']).upper()}}}",
+        }
+        for a in sorted(agents, key=lambda x: x["slug"])
+    ]
+    appsettings_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate KoreNet fleet registry artifacts")
     parser.add_argument(
@@ -135,8 +179,12 @@ def main() -> int:
     agents = production_agents(data)
     FLEET_CS.write_text(render_fleet_registry_cs(agents), encoding="utf-8")
     write_fleet_json(data, agents)
+    manifest_updates = sync_manifest_bot_ids(agents)
+    sync_appsettings_bot_agents(agents)
     print(f"Wrote {FLEET_CS} ({len(agents)} agents)")
     print(f"Wrote {FLEET_JSON}")
+    print(f"Synced {manifest_updates} manifest(s) botId from agents.yaml")
+    print(f"Synced MSTeamsNotification.Module/appsettings.json BotAgents ({len(agents)} agents)")
     return 0
 
 

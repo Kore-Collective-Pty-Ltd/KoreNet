@@ -29,4 +29,8 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="fleet-registry.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
