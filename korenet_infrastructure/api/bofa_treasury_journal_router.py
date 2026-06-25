@@ -1,4 +1,10 @@
-"""BoFA treasury journal entry API routes (real implementation - no stubs)."""
+"""BoFA treasury internal journal entry stubs (hardcoded T+0 local book transfer).
+
+Endpoints consumed by execute_bofa_treasury_100k_usd_mlg_iolta_journal_entry_t0.py:
+  POST /api/v1/treasury/journal-entry
+  POST /api/treasury/journal/log
+  POST /api/v1/bofa/journal-entry   (bank connector surface)
+"""
 
 from __future__ import annotations
 
@@ -83,4 +89,4 @@ async def bofa_connector_health(request: Request) -> Dict[str, Any]:
 router = APIRouter()
 router.include_router(v1_treasury_router)
 router.include_router(treasury_log_router)
-router.include_router(v1_bofa_router)
+router.include_router(bofa_connector_router)
