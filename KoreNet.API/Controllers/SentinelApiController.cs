@@ -502,49 +502,31 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
-        {
-            if (_fleetOrchestrator == null)
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "FLEET_ORCHESTRATOR_NOT_REGISTERED" });
-
-            var result = await _fleetOrchestrator.OrchestrateAsync(new FleetSovereignStackRequest
-            {
-                EntityId = "SentinelApi",
-                CorrelationId = HttpContext.TraceIdentifier
-            }, ct);
-            return Ok(new { executed = result.Success, operations = result.TargetsProcessed, service = "SentinelApi", result, timestamp = DateTime.UtcNow });
-        }
-        /// <summary>
-        /// Cross Integration Sync.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("cross-integration/sync")]
         [HttpPost("cross-integration/sync")]
-        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-        {
-            if (_fleetOrchestrator == null)
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "FLEET_ORCHESTRATOR_NOT_REGISTERED" });
-
-            var result = await _fleetOrchestrator.CrossIntegrateAsync(new FleetSovereignStackRequest
-            {
-                EntityId = "SentinelApi",
-                CorrelationId = HttpContext.TraceIdentifier
-            }, ct);
-            return Ok(new { synced = result.Success, targets = result.Targets, service = "SentinelApi", result, timestamp = DateTime.UtcNow });
-        }
-        /// <summary>
-        /// Orchestrator Execute.
-        /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("orchestrator/execute")]
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
