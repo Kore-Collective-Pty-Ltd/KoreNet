@@ -8,15 +8,53 @@ intervals vs odometer. All mutations are sealed, event-sourced and fanned out.
 
 from __future__ import annotations
 
+import ipaddress as _ipaddress
+import uuid as _uuid
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from .core import EntityStore, module_health, numeric_insights, status_breakdown
 from ..business_module_base import utc_now
 
 router = APIRouter(prefix="/api/v1/fleet", tags=["Business Suite - Fleet"])
+
+# --- Zero-trust ingress gate (nginx auth_request subrequest) ---------------
+# Restores /api/v1/fleet/zero-trust/validate, the auth-url that zero-trust
+# ingresses (omega777, korechain-besu, korenet-rpc, ...) call before proxying.
+# Faithful to Common.Fabric/Security/ZeroTrustMiddleware.ValidateRequestAsync:
+# allow the in-cluster sovereign-gate probe (header injected by the ingress
+# auth-snippet) or trusted-CIDR forwarded IPs; deny otherwise. A non-2xx here
+# makes nginx auth_request return 500 to the caller, so the gate must answer.
+_ZT_TRUSTED_CIDRS = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")
+
+
+def _zt_ip_trusted(ip: Optional[str]) -> bool:
+    if not ip:
+        return False
+    try:
+        addr = _ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in _ipaddress.ip_network(cidr) for cidr in _ZT_TRUSTED_CIDRS)
+
+
+@router.get("/zero-trust/validate", include_in_schema=False)
+async def zero_trust_validate(request: Request, response: Response) -> Dict[str, Any]:
+    probe = (request.headers.get("X-Zero-Trust-Probe") or "").lower()
+    correlation = request.headers.get("X-Correlation-Id") or str(_uuid.uuid4())
+    forwarded = (
+        request.headers.get("X-Real-IP")
+        or (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        or (request.client.host if request.client else None)
+    )
+    if probe == "sovereign-gate" or _zt_ip_trusted(forwarded):
+        response.headers["X-Correlation-Id"] = correlation
+        response.headers["X-Zero-Trust-RequestId"] = str(_uuid.uuid4())
+        response.headers["X-LICK-Validated"] = "true"
+        return {"status": "allow", "gate": "zero-trust", "correlationId": correlation}
+    raise HTTPException(status_code=403, detail="zero-trust: request denied")
 
 
 def _vehicle_reducers() -> Dict[str, Any]:
