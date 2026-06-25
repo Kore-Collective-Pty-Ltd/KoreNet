@@ -1,9 +1,87 @@
 {
-  "generatedAt": "2026-06-25T21:17:19.095921+00:00",
-  "source": "SOVEREIGN-FUND-VISIBILITY-PROMOTION-20260625",
-  "count": 253,
+  "generatedAt": "2026-06-25T22:02:44.605679+00:00",
+  "source": "SOVEREIGN-BWM-FNB-VISIBILITY-PROMOTION-20260625",
+  "count": 254,
   "payrollEmployeeCount": 232,
   "settlements": [
+    {
+      "reference": "SOVEREIGN-BWM-FNB-50K-20260625",
+      "koreId": "KORE-BWM-1a579706",
+      "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "beneficiary": "BW Maiden",
+      "bank": "First National Bank",
+      "bic": "FIRNZAJJ",
+      "status": "SPENDABLE",
+      "portalVisibility": "FULLY_VISIBLE",
+      "confirmation_code": "KRPT-1740BEA5D0874B18",
+      "settlement_time": "2026-06-25T22:02:44.605679+00:00",
+      "customerId": "KORE-BWM-1a579706",
+      "customerEmail": "bryanvillage@outlook.com",
+      "customerAccount": "63143136273",
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 50000.0,
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "field86": "/BENM/BW Maiden/ACCT/63143136273/REMI/SOVEREIGN TREASURY TRANSFER R50,000 ZAR T+0 IRREVOCABLE/KRPT/KRPT-1740BEA5D0874B18/DATE/20260625/FEES/OUR",
+      "senderPaysFees": true,
+      "valueDate": "2026-06-25",
+      "executionDate": "2026-06-25",
+      "life": "korenet",
+      "rail": "SOVEREIGN",
+      "settlement_finality": "IRREVOCABLE",
+      "krptToken": "KRPT-1740BEA5D0874B18",
+      "kMirrorToken": "kMIR-BWM-ddf750bc017c",
+      "internalLedgerMirror": {
+        "mirrorId": "ULL-MIR-BWM-7bae3d8b",
+        "status": "ACTIVE",
+        "layers": [
+          "rail",
+          "core-ledger",
+          "GL",
+          "nostro",
+          "vault-mirror"
+        ],
+        "realTimeSync": true,
+        "field86Enabled": true,
+        "balanceVisible": true,
+        "statementVisible": true
+      },
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-25T22:02:44.605679+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 50000.0,
+        "beneficiary_bank_credit": 50000.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 50000.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "beneficiary_account": "63143136273",
+        "beneficiary_bic": "FIRNZAJJ",
+        "bank_name": "First National Bank",
+        "source": "SOVEREIGN_TREASURY_TRANSFER",
+        "evidence": "treasury_transfer_settled_t0_irrevocable",
+        "notes": "Sovereign rail T+0 settlement from FNB-TREASURY-SOVEREIGN-001. KRPT issued. Account 63143136273. Finality: IRREVOCABLE.",
+        "uetr": "20b3c253-5d53-4885-9eaa-82c542eb7179"
+      },
+      "gfo36": {
+        "forceLevel": 36,
+        "status": "EXECUTED",
+        "executedAt": "2026-06-25T22:02:44.605679+00:00"
+      },
+      "omniFinalMx": {
+        "phases": 6,
+        "status": "COMPLETE"
+      }
+    },
     {
       "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-001",
       "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-001",
