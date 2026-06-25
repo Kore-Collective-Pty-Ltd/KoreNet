@@ -15,8 +15,8 @@
       </PmtId>
       <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
       <IntrBkSttlmAmt Ccy="EUR">120000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-02-21</IntrBkSttlmDt>
-      <ChrgBr>SLEV</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>Deutsche Bank AG Treasury</Nm>
         <PstlAdr><Ctry>DE</Ctry></PstlAdr>

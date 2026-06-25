@@ -6,7 +6,7 @@
       <CreDtTm>2026-04-18T01:41:26.263845+00:00</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlRtrdIntrBkSttlmAmt Ccy="USD">15000000000.00</TtlRtrdIntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
       <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>
       <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>
@@ -21,9 +21,9 @@
       <OrgnlEndToEndId>KORE-TXN-20251120-E52C6823</OrgnlEndToEndId>
       <OrgnlUETR>9b600e87-8673-400f-9564-bbbd1fe7a20d</OrgnlUETR>
       <RtrdIntrBkSttlmAmt Ccy="USD">15000000000.00</RtrdIntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <RtrdInstdAmt Ccy="USD">15000000000.00</RtrdInstdAmt>
-      <ChrgBr>SHAR</ChrgBr>
+      <ChrgBr>DEBT</ChrgBr>
       <RtrRsnInf>
         <Rsn><Cd>AC06</Cd></Rsn>
         <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>
