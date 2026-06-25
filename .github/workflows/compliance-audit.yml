@@ -1,12 +1,13 @@
 name: Compliance Audit
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
+  workflow_dispatch:
 
 jobs:
   run-audit:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
