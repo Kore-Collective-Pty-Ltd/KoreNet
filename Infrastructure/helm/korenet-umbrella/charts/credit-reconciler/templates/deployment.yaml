@@ -46,6 +46,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: JWT__SecretKey
+            - name: KORENET_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
               path: /api/v1/health

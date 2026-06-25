@@ -13,7 +13,7 @@ config:
 ingress:
   enabled: true
   className: nginx
-  annotations:
+  annotations: null
   hosts:
   - host: governance.korenet.cloud
     paths:

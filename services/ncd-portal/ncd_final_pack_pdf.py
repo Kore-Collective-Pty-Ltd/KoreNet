@@ -740,24 +740,59 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     els.extend(_korenation_footer(st))
     add_pdf(fn, "LICK Certification", els)
 
-    # MT950
+    # MT950 — issuer treasury statement.
+    #
+    # Field :86: (Information to Account Owner) now carries the FULL instrument
+    # detail AND the final credit to the beneficial owner, and the statement
+    # shows an onward leg so the deposit does not terminate at the treasury
+    # account: the NCD proceeds are credited into treasury and then paid out
+    # (final credit) to the beneficial owner. Both legs carry a structured :86:.
     mt950_acct = f"{swift}-TREASURY-{currency}-001"
-    opening = amount_f * 1.02
-    closing = amount_f * 0.02
+    ben_acct_disp = ben_acct or "SEE BENEFICIARY MANDATE"
+    ben_bank_disp = ben_bank or bank
+    ben_swift_disp = ben_swift or swift
+    treasury_float = amount_f * 0.02
+    opening = treasury_float
+    closing = treasury_float  # pass-through: proceeds delivered to beneficiary
+    d = now.strftime("%y%m%d")
+
+    # :86: narrative for the instrument issuance (credit-in) leg — full IDs.
+    f86_instrument = [
+        f":86:/INSTR/{instr_label} {ncd_id}",
+        "/ISIN/" + isin + "/CUSIP/" + cusip + (("/CINS/" + cins) if cins else ""),
+        f"/KOREID/{instrument_kore_id}/UETR/{uetr}",
+        f"/AMT/{currency}{amount_f:.2f}/ISSUER/{bank}/BIC/{swift}",
+    ]
+    # :86: narrative for the final credit to the beneficial owner (debit-out) leg.
+    f86_credit = [
+        ":86:/BENM/FINAL CREDIT TO BENEFICIAL OWNER",
+        f"/NAME/{ben_name}",
+        f"/ACCT/{ben_acct_disp}",
+        f"/BANK/{ben_bank_disp}/BIC/{ben_swift_disp}",
+    ]
+    if ben_routing:
+        f86_credit.append(f"/ROUTING/{ben_routing}")
+    f86_credit.append(f"/INSTR/{ncd_id}/ISIN/{isin}")
+
     mt950_fin = f"MT950_{ncd_id}_{ts}.fin"
     mt950_text = "\n".join(
         [
             "{1:F01" + swift + "AXXX0000000000}",
-            "{2:O9500900" + now.strftime("%y%m%d") + swift + "AXXX00000000000000N}",
+            "{2:O9500900" + d + swift + "AXXX00000000000000N}",
             "{4:",
             f":20:{ncd_id[:16]}",
             f":25:{mt950_acct}",
-            f":28C:{now.strftime('%y%m%d')}/1",
-            f":60F:C{now.strftime('%y%m%d')}{currency}{opening:.2f}",
-            f":61:{now.strftime('%y%m%d')}{now.strftime('%y%m%d')}D{amount_f:.2f}NTRF",
-            f"  {ncd_id}",
-            f":86:INSTRUMENT ISSUANCE {ncd_id} ISIN {isin}",
-            f":62F:C{now.strftime('%y%m%d')}{currency}{closing:.2f}",
+            f":28C:{d}/1",
+            f":60F:C{d}{currency}{opening:.2f}",
+            # Leg 1 — instrument proceeds credited INTO treasury.
+            f":61:{d}{d}C{amount_f:.2f}NTRF{ncd_id[:16]}",
+            f"//ISSUE-{instrument_kore_id}",
+            *f86_instrument,
+            # Leg 2 — onward final credit OUT to the beneficial owner.
+            f":61:{d}{d}D{amount_f:.2f}NTRF{ncd_id[:16]}",
+            f"//FINALCR-{instrument_kore_id}",
+            *f86_credit,
+            f":62F:C{d}{currency}{closing:.2f}",
             "-}",
         ]
     )

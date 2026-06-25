@@ -33,8 +33,8 @@
         </CtgyPurp>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="USD">5000000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-02-09</IntrBkSttlmDt>
-      <ChrgBr>OUR</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <InstgAgt>
         <FinInstnId>
           <BICFI>BARCUGKX</BICFI>

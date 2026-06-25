@@ -1,0 +1,73 @@
+# Least-privilege RBAC so the runbook-executor SA (mcp-eventbus-sa) can run the
+# LIFE ladder probe's Identity rung, which verifies real cluster state via the
+# Kubernetes API: the Service Bus bond secret key, the 4 fleet workload-identity
+# service accounts, and the ZeroTrust deployment env. Scoped to exact resource
+# names (get only) — no list, no write, no broad secret access.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: life-ladder-probe-read
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet
+    korenet.cloud/purpose: life-ladder-probe
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+    resourceNames: ["korenet-secrets"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get"]
+    resourceNames: ["korenet-api", "korenet-korenet-api"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: life-ladder-probe-read
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: life-ladder-probe-read
+subjects:
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: life-ladder-probe-read
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korenet
+    korenet.cloud/purpose: life-ladder-probe
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    verbs: ["get"]
+    resourceNames:
+      - "kore-orchestrator-sa"
+      - "sentinel-sa"
+      - "kors-golive-sa"
+      - "korenet-msteams-sa"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: life-ladder-probe-read
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korenet
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: life-ladder-probe-read
+subjects:
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
