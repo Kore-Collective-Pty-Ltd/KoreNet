@@ -478,7 +478,14 @@ def generate_lick_headers(
     key_bytes = _get_lick_key_bytes()
     ts = str(int(time.time()))
     nonce = uuid.uuid4().hex[:16]
-    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    # Insertion-order compact JSON — the server's LickHmac.Canonicalize
+    # (Common.Fabric/Security/LickHmac.cs) re-serializes the wire body via
+    # JsonDocument.Parse → JsonSerializer.Serialize(JsonElement, Compact),
+    # which preserves source property order. Sorting keys client-side
+    # produced a canonical that did not match the server's, causing 401
+    # "LICK authentication failed: invalid signature" on Authorize-gated
+    # endpoints (e.g. GfoForcedOperationsController force-* routes).
+    canonical = json.dumps(payload, separators=(",", ":"))
     message = f"{canonical}\n{ts}"
     sig = hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
 
