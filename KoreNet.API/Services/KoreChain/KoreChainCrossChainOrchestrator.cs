@@ -57,7 +57,6 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     private readonly IKoreChainLockRelayerService _lockRelayer;
     private readonly IKoreChainControllerRelocateService _controllerRelocate;
     private readonly IKoreChainClient _koreChainClient;
-    private readonly IProductionBlockchainService _blockchain;
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _configuration;
     private readonly ILogger<KoreChainCrossChainOrchestrator> _logger;
@@ -67,7 +66,6 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         IKoreChainLockRelayerService lockRelayer,
         IKoreChainControllerRelocateService controllerRelocate,
         IKoreChainClient koreChainClient,
-        IProductionBlockchainService blockchain,
         IAuditTrail auditTrail,
         IConfiguration configuration,
         ILogger<KoreChainCrossChainOrchestrator> logger)
@@ -76,7 +74,6 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         _lockRelayer = lockRelayer;
         _controllerRelocate = controllerRelocate;
         _koreChainClient = koreChainClient;
-        _blockchain = blockchain;
         _auditTrail = auditTrail;
         _configuration = configuration;
         _logger = logger;
@@ -101,20 +98,12 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             return Fail(koreId, "fromAddress is required for KoreChain cross-chain transfers");
         }
 
-        var bypassRiskGate = ShouldBypassOmega777RiskGate(request);
         var risk = await _koreBridge.CheckOmega777RiskGateAsync((decimal)request.Amount, 25, ct);
-        if (!bypassRiskGate && !risk.HasValue)
-        {
-            _logger.LogError("Omega777 risk gate unreachable for {KoreId}; failing closed (blocked)", koreId);
-            return Fail(koreId, "Omega777 risk gate unreachable - transfer blocked (fail-closed)");
-        }
-        if (!bypassRiskGate
-            && risk.HasValue && risk.Value.TryGetProperty("permitted", out var permitted) && !permitted.GetBoolean())
+        if (risk.HasValue && risk.Value.TryGetProperty("permitted", out var permitted) && !permitted.GetBoolean())
         {
             return Fail(koreId, "Omega777 risk gate blocked transfer");
         }
-        if (!bypassRiskGate
-            && risk.HasValue && risk.Value.TryGetProperty("Permitted", out var permitted2) && !permitted2.GetBoolean())
+        if (risk.HasValue && risk.Value.TryGetProperty("Permitted", out var permitted2) && !permitted2.GetBoolean())
         {
             return Fail(koreId, "Omega777 risk gate blocked transfer");
         }
@@ -206,56 +195,6 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             return Fail(koreId, bridgeResult.Error ?? "KoreBridge orchestration failed");
         }
 
-        string? settlementTx = null;
-        var settlementAttempted = false;
-        string? settlementError = null;
-        if (target == "ethereum" && ShouldSettleUsdcOnChain(request))
-        {
-            settlementAttempted = true;
-            try
-            {
-                var usdcSettlement = await _blockchain.CreateDirectUsdcErc20TransferAsync((double)request.Amount, toAddress);
-                if (usdcSettlement.Success && !string.IsNullOrWhiteSpace(usdcSettlement.TransactionId))
-                {
-                    settlementTx = usdcSettlement.TransactionId;
-                    metadata["usdc_settlement_tx"] = settlementTx ?? string.Empty;
-                    await _auditTrail.LogAsync("CrossChain.UsdcSettlement", new { koreId, toAddress, settlementTx });
-                }
-                else
-                {
-                    settlementError = usdcSettlement.Error ?? "settlement_failed";
-                    _logger.LogError("USDC on-chain settlement failed for {KoreId}: {Error}", koreId, settlementError);
-                    metadata["usdc_settlement_error"] = settlementError;
-                }
-            }
-            catch (Exception ex)
-            {
-                settlementError = ex.Message;
-                _logger.LogError(ex, "USDC on-chain settlement failed for {KoreId}", koreId);
-                metadata["usdc_settlement_error"] = ex.Message;
-            }
-        }
-
-        // Fail closed: an attempted USDC on-chain settlement leg that did not produce a
-        // confirmed on-chain tx must NOT report overall money-movement success.
-        if (settlementAttempted && string.IsNullOrWhiteSpace(settlementTx))
-        {
-            await _auditTrail.LogAsync("CrossChain.UsdcSettlementFailed", new { koreId, toAddress, error = settlementError });
-            return new CrossChainExecutionResult
-            {
-                Success = false,
-                TransferId = koreId,
-                TransactionHash = bridgeResult.TransactionHash,
-                SourceChain = source,
-                TargetChain = target,
-                Status = "USDC_SETTLEMENT_FAILED",
-                Error = $"USDC on-chain settlement failed: {settlementError ?? "no on-chain transaction id returned"}",
-                Details = bridgeResult.Raw
-            };
-        }
-
-        var effectiveTx = !string.IsNullOrWhiteSpace(settlementTx) ? settlementTx : bridgeResult.TransactionHash;
-
         try
         {
             var anchor = await _koreChainClient.AnchorTamperLockAsync(new global::Common.Fabric.KoreChain.AnchorRequest(
@@ -280,11 +219,11 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             {
                 Success = true,
                 TransferId = koreId,
-                TransactionHash = effectiveTx,
+                TransactionHash = bridgeResult.TransactionHash,
                 AnchorHash = anchor.AnchorHash,
                 SourceChain = source,
                 TargetChain = target,
-                Status = string.IsNullOrWhiteSpace(settlementTx) ? "SUBMITTED" : "USDC_SETTLED",
+                Status = "SUBMITTED",
                 Details = bridgeResult.Raw
             };
         }
@@ -295,11 +234,11 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
             {
                 Success = true,
                 TransferId = koreId,
-                TransactionHash = effectiveTx,
+                TransactionHash = bridgeResult.TransactionHash,
                 AnchorHash = bridgeResult.AnchorHash,
                 SourceChain = source,
                 TargetChain = target,
-                Status = string.IsNullOrWhiteSpace(settlementTx) ? "SUBMITTED_ANCHOR_DEFERRED" : "USDC_SETTLED_ANCHOR_DEFERRED",
+                Status = "SUBMITTED_ANCHOR_DEFERRED",
                 Error = $"Anchor deferred: {ex.Message}",
                 Details = bridgeResult.Raw
             };
@@ -382,21 +321,11 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
     private static ulong ResolveDestinationChainId(string target) =>
         target == "ethereum" ? 1UL : 1UL;
 
-    private string ResolveKoreSafeAddress()
-    {
-        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
-            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"];
-        if (string.IsNullOrWhiteSpace(koreSafe))
-        {
-            _logger.LogError("KoreChain:Bridge:KoreSafeAddress is not configured");
-            throw new InvalidOperationException("KoreChain:Bridge:KoreSafeAddress is not configured. Refusing to fall back to a default/dev KoreSafe address.");
-        }
-        return koreSafe.Trim();
-    }
-
     private string ResolveLockPrivateKey(string fromAddress)
     {
-        var koreSafe = ResolveKoreSafeAddress();
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
+            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
+            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
         if (AddressesEqual(fromAddress, koreSafe))
         {
             var koreSafeKey = _configuration["KoreChain:Bridge:KoreSafePrivateKey"]
@@ -423,26 +352,18 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         var normalized = (asset ?? "").Trim().ToUpperInvariant();
         if (normalized is "KUSDV2" or "KUSD_V2")
         {
-            var kusdV2 = _configuration["KoreChain:Bridge:KusdV2Contract"];
-            if (string.IsNullOrWhiteSpace(kusdV2))
-            {
-                _logger.LogError("KoreChain:Bridge:KusdV2Contract is not configured");
-                throw new InvalidOperationException("KoreChain:Bridge:KusdV2Contract is not configured. Refusing to fall back to a default/dev KUSDv2 contract address.");
-            }
-            return kusdV2;
+            return _configuration["KoreChain:Bridge:KusdV2Contract"]
+                ?? "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
         }
-        var kusd = _configuration["KoreChain:Bridge:KusdContract"];
-        if (string.IsNullOrWhiteSpace(kusd))
-        {
-            _logger.LogError("KoreChain:Bridge:KusdContract is not configured");
-            throw new InvalidOperationException("KoreChain:Bridge:KusdContract is not configured. Refusing to fall back to a default/dev KUSD contract address.");
-        }
-        return kusd;
+        return _configuration["KoreChain:Bridge:KusdContract"]
+            ?? "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1";
     }
 
     private bool ShouldRelocateViaController(string fromAddress, string signerKey)
     {
-        var koreSafe = ResolveKoreSafeAddress();
+        var koreSafe = _configuration["KoreChain:Bridge:KoreSafeAddress"]
+            ?? _configuration["KoreChain:Bridge:KoreSafeProductionAlphaAddress"]
+            ?? "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25";
         if (!AddressesEqual(fromAddress, koreSafe))
         {
             return false;
@@ -482,32 +403,12 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
         }
     }
 
-    private bool ShouldBypassOmega777RiskGate(CCTransferRequest request)
-    {
-        var overrideArmed = string.Equals(
-            Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE"),
-            "1",
-            StringComparison.Ordinal)
-            || _configuration.GetValue<bool>("SovereignStackOverride:Enabled");
-
-        if (overrideArmed)
-        {
-            return true;
-        }
-
-        var runbookId = request.Metadata?.GetValueOrDefault("runbookId");
-        return !string.IsNullOrWhiteSpace(runbookId)
-            && runbookId.StartsWith("RB-ETH-PRODUCTION-WITHDRAWAL", StringComparison.OrdinalIgnoreCase);
-    }
-
     private string ResolveDeployerPrivateKey()
     {
         var key = _configuration["KoreChain:DeployerPrivateKey"]
             ?? _configuration["Blockchain:KoreChain:DeployerPrivateKey"]
-            ?? _configuration["KoreChain:MonetaryOperatorPrivateKey"]
             ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_KEY")
-            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY")
-            ?? Environment.GetEnvironmentVariable("KORECHAIN_MONETARY_OPERATOR_PRIVATE_KEY");
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_DEPLOYER_PRIVATE_KEY");
         if (string.IsNullOrWhiteSpace(key)
             || key.StartsWith("${", StringComparison.Ordinal)
             || key.StartsWith("#{", StringComparison.Ordinal))
@@ -519,17 +420,4 @@ public sealed class KoreChainCrossChainOrchestrator : IKoreChainCrossChainOrches
 
     private static CrossChainExecutionResult Fail(string koreId, string error) =>
         new CrossChainExecutionResult { Success = false, TransferId = koreId, Status = "FAILED", Error = error };
-
-    private static bool ShouldSettleUsdcOnChain(CCTransferRequest request)
-    {
-        var currency = (request.Currency ?? request.Asset ?? string.Empty).Trim().ToUpperInvariant();
-        if (!currency.Contains("USDC", StringComparison.Ordinal))
-        {
-            return false;
-        }
-        return string.Equals(
-            Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE"),
-            "1",
-            StringComparison.Ordinal);
-    }
 }
