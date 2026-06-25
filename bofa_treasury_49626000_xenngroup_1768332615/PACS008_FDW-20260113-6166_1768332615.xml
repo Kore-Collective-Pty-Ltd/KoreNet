@@ -6,7 +6,7 @@
       <CreDtTm>2026-01-13T19:30:15.000Z</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy="USD">49626000.00</TtlIntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-13</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <SttlmInf>
         <SttlmMtd>CLRG</SttlmMtd>
         <ClrSys>
@@ -33,7 +33,7 @@
         </CtgyPurp>
       </PmtTpInf>
       <IntrBkSttlmAmt Ccy="USD">49626000.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-01-13</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <SttlmTmIndctn>
         <DbtDtTm>2026-01-13T19:30:15.000Z</DbtDtTm>
       </SttlmTmIndctn>
