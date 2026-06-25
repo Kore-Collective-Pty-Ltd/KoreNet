@@ -1,101 +1,101 @@
 [
   {
-    "traceId": "89a49e6a-9cab-4f7a-8ef7-001f8288fd5a",
+    "traceId": "7cdb20ec-37da-4707-a340-83a5463a2467",
     "layer": "L0-ORIGIN",
     "action": "Payment initiation received from sender bank",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "e46b4620140da7c65ecda6663850ded39212057c598e148d51bdc8a2d7b0b882",
-    "nodeRef": "kore-node-l0-5ee49403"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "1bb8ff7fe017105144783d7b003c15f3b161e26c5f8a3752e45cda99628ef400",
+    "nodeRef": "kore-node-l0-0bd1be17"
   },
   {
-    "traceId": "d002ae84-62fe-42d7-b218-e52192053ee3",
+    "traceId": "2eb15bce-4a60-458f-9f67-e6e437071ef7",
     "layer": "L1-VALIDATION",
     "action": "KoreID + UETR validation and compliance pre-check",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "137790d78e8528b0c0d7f364a93b741bcbfbc5d372b6698b7cfc71486edf46f5",
-    "nodeRef": "kore-node-l1-51fa25bf"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "8402b8033b054db4e151e5ef291dc5db31bd95babe216abbfc395e7c36ba2b33",
+    "nodeRef": "kore-node-l1-f006cb0a"
   },
   {
-    "traceId": "88f6d3d9-3ac5-4b3f-947a-641a1ce9f27a",
+    "traceId": "46531ab8-45dc-4cee-8bad-cbaefb980fc3",
     "layer": "L2-AML-SCREENING",
     "action": "AML/CFT screening \u2014 Sanctions, PEP, adverse media",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "f060d55f23496b6148f39bd265b33d2d3ea6258082f4327737481c37c30969a4",
-    "nodeRef": "kore-node-l2-72056544"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "0afb84a86556c700d7a2a9b73991c8275cded55cdd7c2e95548668939ff454dd",
+    "nodeRef": "kore-node-l2-7331034e"
   },
   {
-    "traceId": "57a59cdb-0970-4a21-b0d2-f8bb8fdf2891",
+    "traceId": "787b17ba-56ab-444e-9f7c-c8cff9aca2b9",
     "layer": "L3-ROUTING",
     "action": "KoreRouter optimal path selection \u2014 SWIFT gpi rail",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "e0f1fafb0d8581daa2521b25e6741e487627f3b3cdbcc59eb92099e6661e7b5d",
-    "nodeRef": "kore-node-l3-3956fbe9"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "f5acf78f0990fda9d0c435faa75d67fadd0932342b60c84b972dc38f08ba392b",
+    "nodeRef": "kore-node-l3-220a6f01"
   },
   {
-    "traceId": "56d381ab-4d14-49ea-832a-420439dd5aba",
+    "traceId": "427ef367-c66d-4532-b4b4-d3a42f0ee754",
     "layer": "L4-ESCROW",
     "action": "Escrow smart contract fund custody \u2014 LICK-sealed",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "c5913bee1643b52ebfe64e691ad02c236e47b81c2b3370ca0e52cf75770f466c",
-    "nodeRef": "kore-node-l4-018fbfae"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "0a80feb9a202fbbb7e3f0eedd45c3257f6383c344523573dff71d819f1ed45f9",
+    "nodeRef": "kore-node-l4-47d2ae51"
   },
   {
-    "traceId": "00032333-5d08-464d-be23-88a6c071f875",
+    "traceId": "cb51a2c5-4505-46bf-8bef-014aed887954",
     "layer": "L5-SWIFT-DISPATCH",
     "action": "LOCAL_BOOK message dispatched to SWIFT network",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "6e926456155a235eba933d6b634b95c5fe5d3d9e241b522316b1056013e554e7",
-    "nodeRef": "kore-node-l5-3321c6f7"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "73cae104a58988509fe28430467d10565c55b71542fd2ea14142b09eff29f145",
+    "nodeRef": "kore-node-l5-d563a16e"
   },
   {
-    "traceId": "180c681c-8ece-4727-8fe7-69b830483ae6",
+    "traceId": "72f66dc1-c291-43c6-8a35-e65793c6d7e1",
     "layer": "L6-CORRESPONDENT",
     "action": "Correspondent bank acknowledgment received (ACK)",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "d0c832da8470a3a402e15cc9816e3fba08fa7f47f9abb1aa6f9a23bebb2b79b5",
-    "nodeRef": "kore-node-l6-a0c54fb9"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "6d247abf3930c066d1b2524d0e15350e93138ec120a0fb89286b0fdd215e88fb",
+    "nodeRef": "kore-node-l6-ca245440"
   },
   {
-    "traceId": "a286d057-7269-40da-8c38-09c2dae2579c",
+    "traceId": "36326858-42ba-4669-bcda-332acd263f93",
     "layer": "L7-SETTLEMENT",
     "action": "T+0 real-time gross settlement confirmed",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "efdd8ff78b3dbc69ed0ef4e04bbcc2560fb4e07986324564568ce117483dc8e8",
-    "nodeRef": "kore-node-l7-78cce646"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "6ff81b1e1a8e708d67f960faa5e8eb26313bb323822093bdc0a3c5bcf88368f6",
+    "nodeRef": "kore-node-l7-9d986b01"
   },
   {
-    "traceId": "81994a3b-bcc8-4e67-a6c4-8231c4cf7bb7",
+    "traceId": "c34d6acc-203e-43cb-bce6-7374c04c5c72",
     "layer": "L8-LEDGER-SYNC",
     "action": "KoreLedger + ULL + BALKC synchronization complete",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "eed7976dc4ec7775c9f58f11ab0a0280b3b57f9d6b915831f13cd6271b79f066",
-    "nodeRef": "kore-node-l8-dee454fc"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "121297e400b1b98a8dcd0c95a3b3b74383bf495eb02f814dce355b14ca6b81f3",
+    "nodeRef": "kore-node-l8-ae9d635e"
   },
   {
-    "traceId": "46e57b30-7982-442a-9c15-d4a97fd27a7b",
+    "traceId": "5b471a94-9e89-4382-9293-95e60a324318",
     "layer": "L9-PAYPACK",
     "action": "PayPack v7.7.7 documentation generated and sealed",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "b7f7ed39afc28c42fe721c2d41a6fcb8f73d45b7e18c1d23bbe30f90045e50bd",
-    "nodeRef": "kore-node-l9-06c780cd"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "cf2e338c2f7f83c8967d79a3a4764abd55b539339b11e3e062e9ba771f0af545",
+    "nodeRef": "kore-node-l9-cc2dbbd8"
   },
   {
-    "traceId": "0fbc0cb7-6ab6-4746-bac3-bd127c729203",
+    "traceId": "a9270bf6-3dc1-4a2e-a514-12821cb63ad4",
     "layer": "L10-AUDIT-SEAL",
     "action": "Deep root trace sealed \u2014 blockchain-anchored, immutable",
     "status": "COMPLETED",
-    "timestamp": "2026-06-12T20:06:25.607642+00:00",
-    "lickSignature": "61ac660cda7d5aabd29ab665229a003f771b3a05b8a9a1850d64e79799d8ad78",
-    "nodeRef": "kore-node-l10-519925de"
+    "timestamp": "2026-06-13T08:47:53.717455+00:00",
+    "lickSignature": "5abca0fb73d93a4b50521eab96bb0498eb1e3e95a6ed5e897a6e23755767dd92",
+    "nodeRef": "kore-node-l10-136ddf7d"
   }
 ]

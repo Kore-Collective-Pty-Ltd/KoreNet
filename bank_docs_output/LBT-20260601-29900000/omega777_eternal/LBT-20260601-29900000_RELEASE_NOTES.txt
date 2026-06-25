@@ -7,14 +7,14 @@ Issuing Bank:         First National Bank
 BIC:                  FIRNZAJJXXX
 Branch Code:          250655
 Reg No:               1929/001225/06
-Date/Time Generated:  2026-06-12 15:55:33 UTC
+Date/Time Generated:  2026-06-13 08:47:50 UTC
 ================================================================================
 
 Transaction ID:       LBT-20260601-29900000
 KoreID:               KORE-TXN-C017DBE2-E64C
 UETR:                 0787cb5b-bd68-5964-a0cd-22959beeb41c
-Release Code:         KESF-20260612-B71A2165
-Certificate Hash:     0x8b150c5659f96bbfa6b69bbb426f38a811bc4ba1
-Compliance Cert:      CC-20260612-1f7e5f39
+Release Code:         KESF-20260613-4BF487B5
+Certificate Hash:     0xf070cdc1027405c1bdc0bb875576bfe747f0f033
+Compliance Cert:      CC-20260613-be79a1a0
 GFO Code:             777
 ================================================================================

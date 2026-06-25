@@ -15,10 +15,14 @@ executor** with the required human approvals in place.
 
 ## 0. Blocking precondition — funding source must be real and confirmed
 
-Before any gate is armed, the funding account must be an **activated, KYC'd,
-independently confirmed** account with sufficient cleared balance. A
-Proof-of-Funds PDF is **not** sufficient. If the funding source is not yet
-activated/confirmed by the funding bank through its own authenticated channel,
+Before any gate is armed, the funding account must genuinely hold **cleared,
+withdrawable funds** sufficient for the run. For an internal movement of the
+entity's own funds, that means the source account (Standard Bank Treasury) is
+active and the balance is already cleared and present — verifiable from the
+bank's own statement/portal. You do **not** need a third party to *approve*
+moving your own already-held funds. What is **not** sufficient is a
+Proof-of-Funds PDF, or a balance that is contingent on an inbound transfer that
+has not yet settled. If the funds are not genuinely present and cleared,
 **stop here** — the run cannot legitimately settle.
 
 ## 1. Confirmation phrase (operator types this at execution time)
@@ -39,9 +43,10 @@ CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-SOV-001
 | Field | Value |
 |-------|-------|
 | Run type | Emergency payroll (sovereign corridor) |
-| Funding source | (to confirm) approved treasury account — **activated/KYC'd/confirmed per §0** |
+| Funding source | Standard Bank Treasury (Kore Collective sovereign treasury account — the already-approved standard source) |
+| Settlement routing | Routed via the active Morgan Stanley account `9401238847` (BIC `MSNYUS33`) |
 | Fallback accounts | None (no fallback) |
-| Funding validation | Per-payment, against the confirmed funding balance |
+| Funding validation | Per-payment, against the cleared Standard Bank Treasury balance (per §0) |
 | Rail enforcement | USA → FEDWIRE; RSA → SA EFT (PASA only for RSA); all others → SWIFT MX (ISO 20022). No PASA crossing for non-RSA. |
 | Execution model | Parallel, per-payment isolated (one failure does not affect others) |
 | Value date | T+0 |

@@ -3,7 +3,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
-from korenet_api_proxy import proxy_to_korenet_api
+try:
+    from .korenet_api_proxy import proxy_to_korenet_api
+except ImportError:
+    try:
+        from korenet_api_proxy import proxy_to_korenet_api
+    except ImportError:
+        from korenet_external_fastapi.korenet_api_proxy import proxy_to_korenet_api
 
 # Every prefix previously served by _ok() stub routers in api/fastapi/*_endpoints.py
 SOVEREIGN_API_PREFIXES: tuple[str, ...] = (
