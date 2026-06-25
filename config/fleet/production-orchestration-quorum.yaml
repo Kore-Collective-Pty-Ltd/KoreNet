@@ -105,6 +105,33 @@ phases:
     primary: copilot-prime
     support: [the-scribe, inspector-gadget, admiral-togo, tokoloshe]
 
+  - id: PIPELINE_APEX_MESH
+    title: CI/CD pipeline orchestration — ACR build, AKS deploy, Helm validate, go-live gates
+    primary: bob-the-builder
+    support: [bryan-fury, sovereign-cloud, copilot-prime, koredoctor, hachiko]
+    pipelineRefs:
+      azureDevOps:
+        - pipelines/go-live-korenet-api.yml
+        - pipelines/go-live-fastapi-containerapp.yml
+        - .azure/pipelines/go-live-full-stack-deploy.yml
+        - .azure/pipelines/korenet-api-go-live-deploy.yml
+        - .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
+        - .azure/pipelines/dotnet-ci.yml
+      templates:
+        - pipelines/templates/helm-validate.yml
+        - pipelines/templates/aks-deploy.yml
+        - pipelines/templates/dotnet-build.yml
+      rolloutScripts:
+        - Scripts/rollout-mcp-new-servers.sh
+        - Scripts/manual-rollout-korenet-api.sh
+        - Scripts/Deploy-FullFleetSovereignStack.ps1
+    gates:
+      pnrPreflight: true
+      helmValidate: true
+      acrImageScan: true
+      rolloutStatus: true
+    failClosed: true
+
   - id: UNIFIED_ECOSYSTEM
     title: Full ecosystem enhance validate cross-integrate monitor deploy
     primary: general-benjii
