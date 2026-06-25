@@ -2834,8 +2834,7 @@ app.Use(async (context, next) =>
 });
 
 // Bank documentation + armed unified-api rollout waves forward to FastAPI upstream
-// only when gateway.fastapi_upstream_enabled is true in config/api/unified-api-rollout.yaml.
-// When false (dotnet-primary mode), this middleware is a no-op and KoreNet.API controllers serve traffic.
+// when fastapi_upstream_enabled is true in unified-api-rollout.yaml.
 app.Use(async (context, next) =>
 {
     var rollout = context.RequestServices.GetRequiredService<KoreNet.API.Infrastructure.UnifiedApiRolloutPolicy>();
@@ -2847,25 +2846,11 @@ app.Use(async (context, next) =>
 
     if (ShouldProxyBankDocumentationToFastApi(context.Request.Path))
     {
-        // Deploy/ingress health gates must be served by dotnet-primary stubs — never forwarded
-        // to FastAPI (upstream 5xx produced empty HTTP 500 on api.korenet.cloud probes).
-        if (IsUnifiedGatewayHealthProbe(context))
-        {
-            await next();
-            return;
-        }
-
-        if (await TryForwardHttpToFastApiAsync(context, fastApiUpstream))
-        {
-            return;
-        }
-
         await next();
         return;
     }
 
-    if (!IsUnifiedGatewayHealthProbe(context)
-        && await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
+    if (await TryForwardUnifiedApiWaveAsync(context, rollout, fastApiUpstream))
     {
         return;
     }
