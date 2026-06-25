@@ -300,6 +300,24 @@
       "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KOREORACLE"
+    },
+    {
+      "name": "auditor-mcp",
+      "description": "KoreNet Auditor MCP — READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth — no static JWT.",
+      "port": 9116,
+      "healthUrl": "https://mcp-auditor.korenet.cloud/health",
+      "mcpUrl": "https://mcp-auditor.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "accessLevel": "READ_ONLY",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": ["restart", "auditor-mcp"],
+      "fallbackRestartCommand": "node",
+      "fallbackRestartArgs": ["infra/mcp-watchdog/servers/auditor-mcp.js"],
+      "workingDirectory": "C:\\Code\\KoreNetFinal\\KoreNet",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }
   ]
 }
