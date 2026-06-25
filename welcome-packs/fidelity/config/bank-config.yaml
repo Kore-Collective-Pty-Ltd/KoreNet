@@ -32,7 +32,7 @@ regulators:
   - "OCC"
   - "SEC"
   - "FINRA"
-  - "FRB"
+  - "FED"
 
 branding:
   primaryColorHex: "#00945E"

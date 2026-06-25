@@ -100,26 +100,6 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "zaheer@korenet.cloud",
     "thabiso@korenet.cloud",
 }
-FLEET_ALLOWED_M365_DOMAINS = frozenset({
-    "korenet.cloud",
-    "korecollective.co.za",
-    "korenet.vip",
-    "korechain.cloud",
-})
-
-FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "brett@korenet.cloud",
-    "brett.riley@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "sarah@korenet.cloud",
-    "sarah.thompson@korenet.cloud",
-})
-
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 

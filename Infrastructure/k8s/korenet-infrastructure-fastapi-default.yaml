@@ -48,10 +48,9 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0
-# unless compat health routes require a live upstream (set replicas >= 1).
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -69,7 +68,7 @@ spec:
     spec:
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1-rails-d19c
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:5d0e5059d8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -78,6 +77,8 @@ spec:
         env:
         - name: PYTHONUNBUFFERED
           value: "1"
+        - name: PYTHONPATH
+          value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
           value: "2"
         - name: KORE_ENVIRONMENT
@@ -125,13 +126,30 @@ spec:
               optional: true
         - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
           value: "true"
+        - name: KORENET_PRODUCTION
+          value: "1"
+        - name: NO_STUBS
+          value: "1"
         - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
           value: "1"
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: UNIVERSAL_LICK_HMAC_KEY
+              key: LICK_HMAC_KEY
+              optional: true
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+              optional: true
         - name: UNIVERSAL_LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
@@ -210,9 +228,9 @@ spec:
           httpGet:
             path: /api/v1/health
             port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 10
-          failureThreshold: 36
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          failureThreshold: 60
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true
