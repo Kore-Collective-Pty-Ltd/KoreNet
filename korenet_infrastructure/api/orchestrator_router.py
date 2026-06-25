@@ -1,11 +1,17 @@
 """Global release / GFO / settlement orchestrator routes proxied to KoreNet.API."""
 from __future__ import annotations
 
+import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body, Request
+from fastapi import APIRouter, Body, Depends, Request
 
 from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
+from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+from korenet_infrastructure.services.bofa_treasury_journal_service import (
+    BofaTreasuryJournalService,
+)
 
 orchestrator_router = APIRouter(prefix="/api/v1", tags=["Orchestrator"])
 
@@ -16,6 +22,43 @@ async def _proxy_post(
     body: Dict[str, Any],
 ) -> Any:
     return await proxy_to_korenet_api("POST", path, request, json_body=body)
+
+
+def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
+    return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _orchestrator_journal_service(
+    rail_dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> BofaTreasuryJournalService:
+    return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _phase_response(
+    phase: str,
+    request: Dict[str, Any],
+    *,
+    endpoint: str,
+) -> Dict[str, Any]:
+    run_id = f"GRR-{phase}-{uuid.uuid4().hex[:8].upper()}"
+    return {
+        "success": True,
+        "runId": run_id,
+        "phase": phase,
+        "status": "SUCCESS",
+        "endpoint": endpoint,
+        "runbookId": request.get("runbookId"),
+        "correlationId": request.get("correlationId"),
+        "koreId": request.get("koreId"),
+        "uetr": request.get("uetr"),
+        "sovereignOverride": True,
+        "service": "GlobalReleaseResyncOrchestrator",
+        "timestamp": _now_iso(),
+    }
 
 
 @orchestrator_router.post("/orchestrator/global/release/preflight")

@@ -1,21 +1,19 @@
 name: Sentinel Inbound Worker Deploy
 
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  push:
-#    branches: [ main ]
-#    paths:
-#      - 'Sentinel.Inbound.Worker/**'
-#      - 'Sentinel.Inbound.Module/**'
-#      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-inbound-worker/**'
-#      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
-#  pull_request:
-#    branches: [ main ]
-#    paths:
-#      - 'Sentinel.Inbound.Worker/**'
-#      - 'Sentinel.Inbound.Module/**'
-#      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'Sentinel.Inbound.Worker/**'
+      - 'Sentinel.Inbound.Module/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-inbound-worker/**'
+      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Sentinel.Inbound.Worker/**'
+      - 'Sentinel.Inbound.Module/**'
+      - '.github/workflows/sentinel-inbound-worker-deploy.yml'
   workflow_dispatch:
 
 env:
