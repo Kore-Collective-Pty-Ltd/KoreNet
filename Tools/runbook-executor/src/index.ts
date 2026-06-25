@@ -1819,10 +1819,22 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+// Always render the full exception + inner-exception chain in a single
+// human-readable string so clients that only surface `message` (and the
+// VS Code tool layer) still show the root cause, not just the outer error.
+function errorMessageWithChain(error: unknown): string {
+  const chain = buildErrorChain(error);
+  if (chain.length <= 1) {
+    return errorMessage(error);
+  }
+  return chain.join(' | caused by: ');
+}
+
 function errorWithInnerException(error: unknown): Record<string, unknown> {
   const visible: Record<string, unknown> = {
     name: error instanceof Error ? error.name : typeof error,
     message: errorMessage(error),
+    fullMessage: errorMessageWithChain(error),
     innerExceptionChain: buildErrorChain(error),
   };
 
@@ -1845,7 +1857,7 @@ function buildVisibleRunbookError(
     runbookId,
     correlationId,
     severity,
-    message: errorMessage(error),
+    message: errorMessageWithChain(error),
     error: errorWithInnerException(error),
   };
 
