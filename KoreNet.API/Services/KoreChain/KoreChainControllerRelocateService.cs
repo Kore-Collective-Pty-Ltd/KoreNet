@@ -94,24 +94,9 @@ public sealed class KoreChainControllerRelocateService : IKoreChainControllerRel
             var burnFn = token.GetFunction("burn");
             var mintFn = token.GetFunction("mint");
 
-            var burnGas = await burnFn.EstimateGasAsync(fromAddress, null, null, fromAddress, amountRaw, reason);
-            var burnTx = await burnFn.SendTransactionAsync(
-                account.Address, burnGas, null, fromAddress, amountRaw, reason);
+            await _auditTrail.LogAsync("KoreChainControllerRelocate.Completed", new { burnHash, mintHash });
 
-            var mintGas = await mintFn.EstimateGasAsync(account.Address, null, null, toAddress, amountRaw, reason);
-            var mintTx = await mintFn.SendTransactionAsync(
-                account.Address, mintGas, null, toAddress, amountRaw, reason);
-
-            await _auditTrail.LogAsync("KoreChainControllerRelocate.Completed", new
-            {
-                burnTx,
-                mintTx,
-                fromAddress,
-                toAddress,
-                amount
-            });
-
-            return new KoreChainRelocateResult
+            return new KoreChainControllerRelocateResult
             {
                 Success = true,
                 BurnTxHash = burnTx,
