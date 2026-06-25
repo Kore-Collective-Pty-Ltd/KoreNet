@@ -341,6 +341,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         [HttpPost("payment/cross-integration/status")]
     public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
+
             => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);
     /// <summary>
     /// Lick Authenticate.
