@@ -71,15 +71,18 @@ def ensure_helper_using(text: str) -> str:
 
 
 def build_replacement(method_name: str, operation: str, has_body: bool) -> str:
-    if has_body:
-        return (
-            f"public async Task<IActionResult> {method_name}("
-            f"[FromBody] object request, CancellationToken ct = default)\n"
-            f'            => await ProductionEndpointHelper.ResolveAsync(this, "{operation}", request, ct);'
-        )
+    route = METHOD_ROUTES.get(method_name, operation)
+    signature = (
+        "[FromBody] object request, CancellationToken ct = default"
+        if has_body
+        else "CancellationToken ct = default"
+    )
     return (
-        f"public async Task<IActionResult> {method_name}(CancellationToken ct = default)\n"
-        f'            => await ProductionEndpointHelper.ResolveAsync(this, "{operation}", null, ct);'
+        f'[HttpPost("{route}")]\n'
+        f"    public async Task<IActionResult> {method_name}("
+        f"{signature})\n"
+        f'            => await ProductionEndpointHelper.ResolveAsync(this, "{operation}", '
+        f'{"request" if has_body else "null"}, ct);'
     )
 
 
