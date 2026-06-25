@@ -136,6 +136,9 @@ spec:
             - name: python-stub
               mountPath: /app/korenet_infrastructure/runbook/http_auth.py
               subPath: http_auth.py
+            - name: python-stub
+              mountPath: /app/Scripts/execute_customer_visible_full_stack_go_live_v1.py
+              subPath: execute_customer_visible_full_stack_go_live_v1.py
 
       volumes:
         - name: tmp

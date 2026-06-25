@@ -1,0 +1,30 @@
+{
+  "canonical_sha256": "e41e2b49c5aaa658ad538e4575eeecd6423b98c93ff30150b547d63ba9bbe8d1",
+  "evidence": {
+    "attestedTotal": 33905000.0,
+    "correlationId": "SL-PROD-DEPLOY-20260615",
+    "deployed": 27000000.0,
+    "escrow": 85000.0,
+    "inFlight": 125000.0,
+    "policyVersion": "1.0.0",
+    "reserved": 6700000.0,
+    "sovereignStack": {
+      "evidenceContract": "korenet_infrastructure.sovereign._evidence.seal_phase",
+      "lickKeyShim": "kore_lick_key_shim.fetch_lick_hmac_key_from_azure",
+      "modules": [
+        "KoreBridge",
+        "KoreVault",
+        "KoreOracle",
+        "KoreChain",
+        "PNR",
+        "Sentinel",
+        "ULL",
+        "KoreSwiftNet"
+      ],
+      "stackId": "korenet-sovereign-liquidity-v1"
+    },
+    "status": "ATTESTED",
+    "timestamp": "2026-06-15T10:16:30Z"
+  },
+  "lick_signature_hex": "fc60b1d6179827542a610186c7f33179d55a2e2bfe1153bcd23e606cad87a316"
+}
