@@ -2119,8 +2119,11 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         import yaml
 
         data = yaml.safe_load(AGENT_REGISTRY_YAML.read_text(encoding="utf-8"))
-        slugs = [entry.get("slug") for entry in data.get("stubManifests", []) if entry.get("slug")]
-        return frozenset(slugs) if slugs else AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        stub_list = data.get("stubManifests")
+        if stub_list is None:
+            return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
+        slugs = [entry.get("slug") for entry in stub_list if entry.get("slug")]
+        return frozenset(slugs)
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
@@ -2424,6 +2427,10 @@ def create_app(
 
     # Module managers with optional DB persistence (separate DB per module)
     db = get_database(module="persistence")
+<<<<<<< HEAD
+=======
+    app.state.rail_dispatcher = rail_dispatcher
+>>>>>>> origin/main
     app.state.persistence_db = db
     onboarding_db = get_database(module="onboarding")
     topology_db = get_database(module="topology")
@@ -2531,14 +2538,10 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
-    from korenet_infrastructure.api.ops_evidence_router import ops_evidence_router
     from korenet_infrastructure.api.dashboard_upstream_router import (
         dashboard_upstream_enabled,
         dashboard_upstream_router,
     )
-    from korenet_infrastructure.api.sovereign_ecosystem_router import sovereign_ecosystem_router
-    from korenet_infrastructure.api.portal_ecosystem_router import portal_ecosystem_router
-    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
     from korenet_infrastructure.api.bank_connector_router import (
         bank_connector_router,
         swift_compat_router,
@@ -2549,19 +2552,11 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    app.include_router(
-        rails_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        swift_pacs_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    app.include_router(
-        transfer_router,
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
+<<<<<<< HEAD
     app.include_router(bofa_treasury_journal_router)
+=======
+    app.include_router(bofa_journal_router)
+>>>>>>> origin/main
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2617,62 +2612,6 @@ def create_app(
         logger.info("Sovereign Business Suite mounted: %d routers", _suite_count)
     except Exception as _suite_exc:  # noqa: BLE001
         logger.warning("Business Suite mount skipped: %s", _suite_exc)
-
-    _no_stubs = os.environ.get("NO_STUBS", "").strip().lower() in ("1", "true", "yes")
-
-    try:
-        from korenet_infrastructure.api.institution_mesh_router import router as institution_mesh_router
-
-        app.include_router(institution_mesh_router)
-        logger.info("Institution mesh router mounted at /api/v1/institution-mesh")
-    except Exception as _mesh_exc:  # noqa: BLE001
-        logger.error("Institution mesh mount failed: %s", _mesh_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: institution mesh router required in production") from _mesh_exc
-
-    try:
-        from korenet_infrastructure.api.sovereign_mesh_router import router as sovereign_mesh_router
-
-        app.include_router(sovereign_mesh_router)
-        logger.info("Sovereign mesh router mounted (infinity/vortex/global/quantum-satellite)")
-    except Exception as _sov_mesh_exc:  # noqa: BLE001
-        logger.error("Sovereign mesh mount failed: %s", _sov_mesh_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: sovereign mesh router required in production") from _sov_mesh_exc
-
-    try:
-        from korenet_infrastructure.api.sovereign_wiring_router import router as sovereign_wiring_router
-
-        app.include_router(sovereign_wiring_router)
-        logger.info("Sovereign wiring router mounted (topology/treasury/ledger/vault-tiers)")
-    except Exception as _sov_wire_exc:  # noqa: BLE001
-        logger.error("Sovereign wiring mount failed: %s", _sov_wire_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: sovereign wiring router required in production") from _sov_wire_exc
-
-    try:
-        from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
-            activate_eventbus_two_way_integration,
-        )
-
-        _eb_two_way = activate_eventbus_two_way_integration(
-            start_receivers=os.environ.get("KORENET_EB_TWO_WAY_RECEIVERS", "true").lower()
-            not in ("0", "false", "no")
-        )
-        if _no_stubs and not _eb_two_way.get("hub"):
-            raise RuntimeError("FAIL-GATE: EventBus two-way hub failed to initialize")
-        if _no_stubs and os.environ.get("SERVICE_BUS_CONNECTION_STRING") and not _eb_two_way.get("receivers", {}).get("started"):
-            raise RuntimeError("FAIL-GATE: EventBus two-way receivers failed to start")
-        logger.info(
-            "EventBus two-way hub active: bindings=%s receivers=%s",
-            _eb_two_way.get("hub", {}).get("total_bindings")
-            or _eb_two_way.get("hub", {}).get("bindings", {}).get("total"),
-            _eb_two_way.get("receivers"),
-        )
-    except Exception as _eb_hub_exc:  # noqa: BLE001
-        logger.error("EventBus two-way hub startup failed: %s", _eb_hub_exc)
-        if _no_stubs:
-            raise RuntimeError("FAIL-GATE: EventBus two-way hub required in production") from _eb_hub_exc
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine

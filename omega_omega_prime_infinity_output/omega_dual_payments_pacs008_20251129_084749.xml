@@ -18,7 +18,7 @@
         <UETR>9593c71a-5d1f-4a2e-9eb0-c9bb18ea7b67</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="ZAR">2500000.0</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-11-29</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KoreNet INF-01-SOV Vault Custody</Nm>
@@ -76,7 +76,7 @@
         <UETR>27b73b5b-ebb1-4100-9701-397e23822606</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="EUR">45000.0</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2025-11-29</IntrBkSttlmDt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
       <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>KoreNet INF-01-SOV Vault Custody</Nm>

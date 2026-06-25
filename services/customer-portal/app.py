@@ -296,20 +296,12 @@ def fetch_proof_of_reserves():
                 if isinstance(payload, dict):
                     payload.setdefault("success", True)
                     payload["source"] = url
-                    payload["live"] = True
-                    payload.setdefault("authoritative", True)
                     return payload
         except RequestException as exc:
             print(f"Failed to fetch proof of reserves from {url}: {exc}")
 
     local = _load_local_proof_of_reserves()
     if local:
-        # Honesty flags: served from local cache because the live PoR endpoint
-        # was unreachable. Never present this as authoritative live reserves.
-        if isinstance(local, dict):
-            local["live"] = False
-            local["authoritative"] = False
-            local.setdefault("dataSource", "static-file-cache")
         return local
 
     return {
@@ -1628,3 +1620,4 @@ def add_security_headers(response):
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8080))
     app.run(host="0.0.0.0", port=port, debug=False)
+                                                                                                                                                                                                                                                                                       

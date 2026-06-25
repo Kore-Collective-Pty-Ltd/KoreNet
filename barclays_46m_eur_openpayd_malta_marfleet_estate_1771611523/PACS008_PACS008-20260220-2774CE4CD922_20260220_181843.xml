@@ -15,8 +15,8 @@
       </PmtId>
       <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf>
       <IntrBkSttlmAmt Ccy="EUR">46894231.00</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>2026-02-20</IntrBkSttlmDt>
-      <ChrgBr>SLEV</ChrgBr>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
       <Dbtr>
         <Nm>Kore Collective Pty Ltd</Nm>
         <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
