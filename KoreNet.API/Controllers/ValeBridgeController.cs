@@ -1,566 +1,287 @@
-using Microsoft.AspNetCore.Mvc;
-
-using Microsoft.AspNetCore.Authorization;
-
-using global::Common.Fabric.Audit;
-
-using global::Common.Fabric.Services;
-
-using KoreNet.API.Services;
-
-using System.Text.Json;
-
-
-
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using KoreNet.API.Services;
+using System.Text.Json;
+
 using KoreNet.API.Helpers;
 
-namespace KoreNet.API.Controllers;
-
-
-
-[ApiController]
-
-[Route("api/bridge/vale")]
-
-[Authorize]
-
-public class ValeBridgeController : ControllerBase
-
-{
-
-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
-
-    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
-    private readonly ILogger<ValeBridgeController> _logger;
-
-    private readonly IAuditTrail _auditTrail;
-
-    private readonly IKoreIdService _koreIdService;
-
-    private readonly IBitcoinTransferReleaseService _bitcoinTransferService;
-
-    private readonly IValeLiquidityBridgeService _valeBridgeService;
-
-    private readonly IConfiguration _configuration;
-
-
-
-    public ValeBridgeController(
-
-        ILogger<ValeBridgeController> logger,
-
-        IAuditTrail auditTrail,
-
-        IKoreIdService koreIdService,
-
-        IBitcoinTransferReleaseService bitcoinTransferService,
-
-        IValeLiquidityBridgeService valeBridgeService,
-
-        IConfiguration configuration,
-
-            global::Common.Fabric.Services.IUniversalLickService lickService,
-
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
-
-    {
-
-            _lickService = lickService;
-
-            _visibilityService = visibilityService;
-
-        _logger = logger;
-
-        _auditTrail = auditTrail;
-
-        _koreIdService = koreIdService;
-
-        _bitcoinTransferService = bitcoinTransferService;
-
-        _valeBridgeService = valeBridgeService;
-
-        _configuration = configuration;
-
-    }
-
-    /// <summary>
-
-    /// Execute Crypto Transfer.
-
-    /// </summary>
-
-    /// <param name="request">The request payload.</param>
-
-    /// <returns>An IActionResult with the operation result.</returns>
-
-    /// <response code="200">Success</response>
-
-    /// <response code="400">Bad Request</response>
-
-    /// <response code="401">Unauthorized</response>
-
-    /// <response code="500">Internal Server Error</response>
-
-    [HttpPost("crypto-transfer")]
-
-    public async Task<IActionResult> ExecuteCryptoTransfer([FromBody] ValeCryptoTransferRequest request)
-
-    {
-
-        try
-
-        {
-
-            _logger.LogInformation("Vale bridge crypto transfer initiated: {Amount} {Currency} to {ToAddress}", 
-
-                request.AmountBTC, request.Currency, request.ToAddress);
-
-
-
-            var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
-
-
-            await _auditTrail.LogAsync("ValeBridgeCryptoTransferInitiated", new
-
-            {
-
-                KoreId = koreId,
-
-                FromVaultId = request.FromVaultId,
-
-                ToAddress = request.ToAddress,
-
-                Amount = request.AmountBTC,
-
-                Currency = request.Currency,
-
-                Bridge = request.Bridge,
-
-                Priority = request.Priority,
-
-                Timestamp = DateTime.UtcNow
-
-            });
-
-
-
-            var bridgeResult = await _valeBridgeService.RouteThroughLiquidityBridgeAsync(
-
-                request.FromVaultId,
-
-                request.AmountBTC,
-
-                request.Currency);
-
-
-
-            if (!bridgeResult.Success)
-
-            {
-
-                return BadRequest(new { error = bridgeResult.Error, koreId });
-
-            }
-
-
-
-            var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
-
-                request.ToAddress,
-
-                request.AmountBTC,
-
-                request.FromVaultId);
-
-
-
-            if (!transferResult.Success)
-
-            {
-
-                return BadRequest(new { error = transferResult.Error, koreId });
-
-            }
-
-
-
-            await _auditTrail.LogAsync("ValeBridgeCryptoTransferCompleted", new
-
-            {
-
-                KoreId = koreId,
-
-                TransferId = transferResult.TransferId,
-
-                TransactionHash = transferResult.TransactionHash,
-
-                BridgeRoute = bridgeResult.Route,
-
-                LiquidityProvider = bridgeResult.LiquidityProvider,
-
-                Status = "completed",
-
-                Timestamp = DateTime.UtcNow
-
-            });
-
-
-
-            return Ok(new
-
-            {
-
-                success = true,
-
-                koreId,
-
-                transferId = transferResult.TransferId,
-
-                transactionHash = transferResult.TransactionHash,
-
-                status = "completed",
-
-                bridge = "vale_liquidity",
-
-                route = bridgeResult.Route,
-
-                liquidityProvider = bridgeResult.LiquidityProvider,
-
-                settlement = "T+0",
-
-                mode = "PRODUCTION",
-
-                documentationPack = transferResult.DocumentationPack?.ConsolidatedPDFPath,
-
-                timestamp = DateTime.UtcNow
-
-            });
-
-        }
-
-        catch (Exception ex)
-
-        {
-
-            _logger.LogError(ex, "Vale bridge crypto transfer failed");
-
-            return StatusCode(500, new { error = ex.Message });
-
-        }
-
-    }
-
-    /// <summary>
-
-    /// Execute Fiat To Crypto.
-
-    /// </summary>
-
-    /// <param name="request">The request payload.</param>
-
-    /// <returns>An IActionResult with the operation result.</returns>
-
-    /// <response code="200">Success</response>
-
-    /// <response code="400">Bad Request</response>
-
-    /// <response code="401">Unauthorized</response>
-
-    /// <response code="500">Internal Server Error</response>
-
-    [HttpPost("fiat-to-crypto")]
-
-    public async Task<IActionResult> ExecuteFiatToCrypto([FromBody] ValeFiatToCryptoRequest request)
-
-    {
-
-        try
-
-        {
-
-            _logger.LogInformation("Vale bridge fiat-to-crypto: {FiatAmount} {FiatCurrency} to {CryptoAmount} {CryptoCurrency}", 
-
-                request.FiatAmount, request.FiatCurrency, request.CryptoAmount, request.CryptoCurrency);
-
-
-
-            var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
-
-
-            await _auditTrail.LogAsync("ValeBridgeFiatToCryptoInitiated", new
-
-            {
-
-                KoreId = koreId,
-
-                SourceBank = request.SourceBank,
-
-                FiatAmount = request.FiatAmount,
-
-                FiatCurrency = request.FiatCurrency,
-
-                CryptoAmount = request.CryptoAmount,
-
-                CryptoCurrency = request.CryptoCurrency,
-
-                ToAddress = request.ToAddress,
-
-                Timestamp = DateTime.UtcNow
-
-            });
-
-
-
-            var conversionResult = await _valeBridgeService.ConvertFiatToCryptoAsync(
-
-                request.SourceBank,
-
-                request.FiatAmount,
-
-                request.FiatCurrency,
-
-                request.CryptoAmount,
-
-                request.CryptoCurrency);
-
-
-
-            if (!conversionResult.Success)
-
-            {
-
-                return BadRequest(new { error = conversionResult.Error, koreId });
-
-            }
-
-
-
-            var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
-
-                request.ToAddress,
-
-                request.CryptoAmount,
-
-                conversionResult.VaultId);
-
-
-
-            if (!transferResult.Success)
-
-            {
-
-                return BadRequest(new { error = transferResult.Error, koreId });
-
-            }
-
-
-
-            await _auditTrail.LogAsync("ValeBridgeFiatToCryptoCompleted", new
-
-            {
-
-                KoreId = koreId,
-
-                TransferId = transferResult.TransferId,
-
-                TransactionHash = transferResult.TransactionHash,
-
-                ConversionRate = conversionResult.ExchangeRate,
-
-                BridgeRoute = conversionResult.Route,
-
-                Status = "completed",
-
-                Timestamp = DateTime.UtcNow
-
-            });
-
-
-
-            return Ok(new
-
-            {
-
-                success = true,
-
-                koreId,
-
-                transferId = transferResult.TransferId,
-
-                transactionHash = transferResult.TransactionHash,
-
-                status = "completed",
-
-                bridge = "vale_liquidity",
-
-                conversionRate = conversionResult.ExchangeRate,
-
-                route = conversionResult.Route,
-
-                settlement = "T+0",
-
-                mode = "PRODUCTION",
-
-                timestamp = DateTime.UtcNow
-
-            });
-
-        }
-
-        catch (Exception ex)
-
-        {
-
-            _logger.LogError(ex, "Vale bridge fiat-to-crypto failed");
-
-            return StatusCode(500, new { error = ex.Message });
-
-        }
-
-    }
-
-    /// <summary>
-
-    /// Get Transfer Status.
-
-    /// </summary>
-
-    /// <param name="transferId">The unique identifier.</param>
-
-    /// <returns>An IActionResult with the operation result.</returns>
-
-    /// <response code="200">Success</response>
-
-    /// <response code="400">Bad Request</response>
-
-    /// <response code="401">Unauthorized</response>
-
-    /// <response code="500">Internal Server Error</response>
-
-    [HttpGet("status/{transferId}")]
-
-    public async Task<IActionResult> GetTransferStatus(string transferId)
-
-    {
-
-        try
-
-        {
-
-            _logger.LogInformation("Getting Vale bridge transfer status: {TransferId}", transferId);
-
-
-
-            var status = await _valeBridgeService.GetTransferStatusAsync(transferId);
-
-
-
-            return Ok(status);
-
-        }
-
-        catch (Exception ex)
-
-        {
-
-            _logger.LogError(ex, "Failed to get Vale bridge transfer status");
-
-            return StatusCode(500, new { error = ex.Message });
-
-        }
-
-    }
-
-
-
-public class ValeCryptoTransferRequest
-
-{
-
-    public string FromVaultId { get; set; } = string.Empty;
-
-    public string ToAddress { get; set; } = string.Empty;
-
-    public double AmountBTC { get; set; }
-
-    public string Currency { get; set; } = "BTC";
-
-    public string Bridge { get; set; } = "vale";
-
-    public string Priority { get; set; } = "high";
-
-}
-
-
-
-public class ValeFiatToCryptoRequest
-
-{
-
-    public string SourceBank { get; set; } = string.Empty;
-
-    public decimal FiatAmount { get; set; }
-
-    public string FiatCurrency { get; set; } = "USD";
-
-    public double CryptoAmount { get; set; }
-
-    public string CryptoCurrency { get; set; } = "BTC";
-
-    public string ToAddress { get; set; } = string.Empty;
-
-}
-
-    /// <summary>
-
-    /// Cross Integration Sync.
-
-    /// </summary>
-
-    /// <param name="request">The request payload.</param>
-
-    /// <returns>An IActionResult with the operation result.</returns>
-
-    /// <response code="200">Success</response>
-
-    /// <response code="400">Bad Request</response>
-
-    /// <response code="401">Unauthorized</response>
-
-    /// <response code="500">Internal Server Error</response>
-
+namespace KoreNet.API.Controllers;
+
+[ApiController]
+[Route("api/bridge/vale")]
+[Authorize]
+public class ValeBridgeController : ControllerBase
+{
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+    private readonly ILogger<ValeBridgeController> _logger;
+    private readonly IAuditTrail _auditTrail;
+    private readonly IKoreIdService _koreIdService;
+    private readonly IBitcoinTransferReleaseService _bitcoinTransferService;
+    private readonly IValeLiquidityBridgeService _valeBridgeService;
+    private readonly IConfiguration _configuration;
+
+    public ValeBridgeController(
+        ILogger<ValeBridgeController> logger,
+        IAuditTrail auditTrail,
+        IKoreIdService koreIdService,
+        IBitcoinTransferReleaseService bitcoinTransferService,
+        IValeLiquidityBridgeService valeBridgeService,
+        IConfiguration configuration,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+    {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+        _logger = logger;
+        _auditTrail = auditTrail;
+        _koreIdService = koreIdService;
+        _bitcoinTransferService = bitcoinTransferService;
+        _valeBridgeService = valeBridgeService;
+        _configuration = configuration;
+    }
+    /// <summary>
+    /// Execute Crypto Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("crypto-transfer")]
+    public async Task<IActionResult> ExecuteCryptoTransfer([FromBody] ValeCryptoTransferRequest request)
+    {
+        try
+        {
+            _logger.LogInformation("Vale bridge crypto transfer initiated: {Amount} {Currency} to {ToAddress}", 
+                request.AmountBTC, request.Currency, request.ToAddress);
+
+            var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+
+            await _auditTrail.LogAsync("ValeBridgeCryptoTransferInitiated", new
+            {
+                KoreId = koreId,
+                FromVaultId = request.FromVaultId,
+                ToAddress = request.ToAddress,
+                Amount = request.AmountBTC,
+                Currency = request.Currency,
+                Bridge = request.Bridge,
+                Priority = request.Priority,
+                Timestamp = DateTime.UtcNow
+            });
+
+            var bridgeResult = await _valeBridgeService.RouteThroughLiquidityBridgeAsync(
+                request.FromVaultId,
+                request.AmountBTC,
+                request.Currency);
+
+            if (!bridgeResult.Success)
+            {
+                return BadRequest(new { error = bridgeResult.Error, koreId });
+            }
+
+            var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
+                request.ToAddress,
+                request.AmountBTC,
+                request.FromVaultId);
+
+            if (!transferResult.Success)
+            {
+                return BadRequest(new { error = transferResult.Error, koreId });
+            }
+
+            await _auditTrail.LogAsync("ValeBridgeCryptoTransferCompleted", new
+            {
+                KoreId = koreId,
+                TransferId = transferResult.TransferId,
+                TransactionHash = transferResult.TransactionHash,
+                BridgeRoute = bridgeResult.Route,
+                LiquidityProvider = bridgeResult.LiquidityProvider,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                koreId,
+                transferId = transferResult.TransferId,
+                transactionHash = transferResult.TransactionHash,
+                status = "completed",
+                bridge = "vale_liquidity",
+                route = bridgeResult.Route,
+                liquidityProvider = bridgeResult.LiquidityProvider,
+                settlement = "T+0",
+                mode = "PRODUCTION",
+                documentationPack = transferResult.DocumentationPack?.ConsolidatedPDFPath,
+                timestamp = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Vale bridge crypto transfer failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+    /// <summary>
+    /// Execute Fiat To Crypto.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("fiat-to-crypto")]
+    public async Task<IActionResult> ExecuteFiatToCrypto([FromBody] ValeFiatToCryptoRequest request)
+    {
+        try
+        {
+            _logger.LogInformation("Vale bridge fiat-to-crypto: {FiatAmount} {FiatCurrency} to {CryptoAmount} {CryptoCurrency}", 
+                request.FiatAmount, request.FiatCurrency, request.CryptoAmount, request.CryptoCurrency);
+
+            var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+
+            await _auditTrail.LogAsync("ValeBridgeFiatToCryptoInitiated", new
+            {
+                KoreId = koreId,
+                SourceBank = request.SourceBank,
+                FiatAmount = request.FiatAmount,
+                FiatCurrency = request.FiatCurrency,
+                CryptoAmount = request.CryptoAmount,
+                CryptoCurrency = request.CryptoCurrency,
+                ToAddress = request.ToAddress,
+                Timestamp = DateTime.UtcNow
+            });
+
+            var conversionResult = await _valeBridgeService.ConvertFiatToCryptoAsync(
+                request.SourceBank,
+                request.FiatAmount,
+                request.FiatCurrency,
+                request.CryptoAmount,
+                request.CryptoCurrency);
+
+            if (!conversionResult.Success)
+            {
+                return BadRequest(new { error = conversionResult.Error, koreId });
+            }
+
+            var transferResult = await _bitcoinTransferService.ExecuteT0TransferWithReleaseWorkflowAsync(
+                request.ToAddress,
+                request.CryptoAmount,
+                conversionResult.VaultId);
+
+            if (!transferResult.Success)
+            {
+                return BadRequest(new { error = transferResult.Error, koreId });
+            }
+
+            await _auditTrail.LogAsync("ValeBridgeFiatToCryptoCompleted", new
+            {
+                KoreId = koreId,
+                TransferId = transferResult.TransferId,
+                TransactionHash = transferResult.TransactionHash,
+                ConversionRate = conversionResult.ExchangeRate,
+                BridgeRoute = conversionResult.Route,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                koreId,
+                transferId = transferResult.TransferId,
+                transactionHash = transferResult.TransactionHash,
+                status = "completed",
+                bridge = "vale_liquidity",
+                conversionRate = conversionResult.ExchangeRate,
+                route = conversionResult.Route,
+                settlement = "T+0",
+                mode = "PRODUCTION",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Vale bridge fiat-to-crypto failed");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+    /// <summary>
+    /// Get Transfer Status.
+    /// </summary>
+    /// <param name="transferId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpGet("status/{transferId}")]
+    public async Task<IActionResult> GetTransferStatus(string transferId)
+    {
+        try
+        {
+            _logger.LogInformation("Getting Vale bridge transfer status: {TransferId}", transferId);
+
+            var status = await _valeBridgeService.GetTransferStatusAsync(transferId);
+
+            return Ok(status);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to get Vale bridge transfer status");
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+public class ValeCryptoTransferRequest
+{
+    public string FromVaultId { get; set; } = string.Empty;
+    public string ToAddress { get; set; } = string.Empty;
+    public double AmountBTC { get; set; }
+    public string Currency { get; set; } = "BTC";
+    public string Bridge { get; set; } = "vale";
+    public string Priority { get; set; } = "high";
+}
+
+public class ValeFiatToCryptoRequest
+{
+    public string SourceBank { get; set; } = string.Empty;
+    public decimal FiatAmount { get; set; }
+    public string FiatCurrency { get; set; } = "USD";
+    public double CryptoAmount { get; set; }
+    public string CryptoCurrency { get; set; } = "BTC";
+    public string ToAddress { get; set; } = string.Empty;
+}
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("cross-integration/sync")]
     [HttpPost("cross-integration/sync")]
-
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
-    /// <summary>
-
-    /// Orchestrator Execute.
-
-    /// </summary>
-
-    /// <param name="request">The request payload.</param>
-
-    /// <returns>An IActionResult with the operation result.</returns>
-
-    /// <response code="200">Success</response>
-
-    /// <response code="400">Bad Request</response>
-
-    /// <response code="401">Unauthorized</response>
-
-    /// <response code="500">Internal Server Error</response>
-
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("orchestrator/execute")]
     [HttpPost("orchestrator/execute")]
-
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-
-
-}
-
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+
+}
