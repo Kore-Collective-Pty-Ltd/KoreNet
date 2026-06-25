@@ -42,8 +42,11 @@ RUN pip install \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1"
 
-COPY app /app/app
-COPY packs_meta /app/packs_meta
+COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
+COPY korenet_portal/app /app/app
+COPY korenet_portal/packs_meta /app/packs_meta
+COPY welcome-packs /app/welcome-packs
+COPY scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
 
 # Pre-built per-tenant welcome-pack ZIPs (see scripts/build_welcome_packs.py
 # at the repo root — that script writes here before docker build runs).
