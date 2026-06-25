@@ -174,13 +174,13 @@ env:
   - name: HTTP_PORT
     value: '8080'
   - name: Fleet__ApiBaseUrl
-    value: http://korenet-api
+    value: http://korenet-api:8080
   - name: Fleet__HeartbeatIntervalSeconds
     value: '120'
   - name: Fleet__HeartbeatReporterEnabled
     value: 'true'
   - name: SERVICE_BUS_NAMESPACE_FQDN
-    value: "korenet-servicebus.servicebus.windows.net"
+    value: "korenet-bond-servicebus.servicebus.windows.net"
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

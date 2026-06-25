@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute USD 100,000 BoFA treasury T+0 internal journal to MLG IOLTA."""
+"""Execute USD 100,000 BoFA treasury T+0 internal journal to MLG IOLTA with Pay Pack."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ SOURCE_ACCOUNT = "4881349780280985"
 DESTINATION_ACCOUNT = "138135116634"
 API_URL = os.getenv(
     "KORENET_JOURNAL_API_URL",
-    "https://api.korenet.cloud/api/treasury/journal/entry",
+    "https://api.korenet.cloud/api/v1/treasury/journal-entry",
 )
 OUTPUT_DIR = Path(
     os.getenv(
@@ -48,10 +48,9 @@ def _lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
     key = os.getenv("LICK_HMAC_SECRET") or fetch_lick_hmac_key_from_azure()
     if not key:
         raise RuntimeError("LICK HMAC key unavailable; refusing to proceed.")
-    key_bytes = key if isinstance(key, (bytes, bytearray)) else str(key).encode()
     ts = str(int(time.time()))
     canonical = payload["journalId"] + "\n" + ts
-    sig = hmac.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(key.encode(), canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Content-Type": "application/json",
         "x-lick-signature": sig,
@@ -85,6 +84,40 @@ def build_payload() -> Dict[str, Any]:
     }
 
 
+def write_pay_pack_summary(payload: Dict[str, Any], response: Dict[str, Any]) -> Path:
+    summary = {
+        "transferType": "INTERNAL_BANK_JOURNAL_ENTRY",
+        "amountUsd": AMOUNT_USD,
+        "sourceAccount": SOURCE_ACCOUNT,
+        "destinationAccount": DESTINATION_ACCOUNT,
+        "journalId": payload["journalId"],
+        "koreId": payload["koreId"],
+        "uetr": payload["uetr"],
+        "trn": payload["trn"],
+        "apiResponse": response,
+        "executedAt": TIMESTAMP.isoformat(),
+    }
+    path = OUTPUT_DIR / "execution_summary.json"
+    path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    slip = OUTPUT_DIR / f"JOURNAL_SLIP_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt"
+    slip.write_text(
+        "\n".join(
+            [
+                "BANK OF AMERICA - TREASURY INTERNAL JOURNAL ENTRY",
+                f"Amount: USD {AMOUNT_USD:,.2f}",
+                f"From: {SOURCE_ACCOUNT} (Kore Collective Treasury)",
+                f"To: {DESTINATION_ACCOUNT} (Media Law Group IOLTA)",
+                f"Journal ID: {payload['journalId']}",
+                f"Posting Ref: {response.get('postingReference', 'N/A')}",
+                f"Status: {response.get('status', 'N/A')}",
+                f"Mode: {response.get('mode', 'N/A')}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
 def main() -> int:
     payload = build_payload()
     logger.info("Submitting USD 100,000 BoFA treasury journal to %s", API_URL)
@@ -95,26 +128,17 @@ def main() -> int:
         logger.error("Non-JSON response (%s): %s", resp.status_code, resp.text[:500])
         return 1
 
-    summary = {
-        "amountUsd": AMOUNT_USD,
-        "journalId": payload["journalId"],
-        "koreId": payload["koreId"],
-        "uetr": payload["uetr"],
-        "apiResponse": body,
-        "executedAt": TIMESTAMP.isoformat(),
-    }
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / "execution_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    (OUTPUT_DIR / "JOURNAL_SLIP.txt").write_text(
-        f"USD {AMOUNT_USD:,.2f} journal {payload['journalId']} status={body.get('status')} ref={body.get('postingReference')}\n",
-        encoding="utf-8",
-    )
+    summary_path = write_pay_pack_summary(payload, body)
+    logger.info("Evidence written to %s", OUTPUT_DIR)
 
-    if resp.status_code != 200 or body.get("mode") != "api_2xx" or body.get("status") != "POSTED":
-        logger.error("Journal failed: HTTP %s body=%s", resp.status_code, body)
+    if resp.status_code != 200:
+        logger.error("Journal rejected: HTTP %s — %s", resp.status_code, body)
+        return 1
+    if body.get("mode") != "api_2xx" or body.get("status") != "POSTED":
+        logger.error("Journal not posted: %s", body)
         return 1
 
-    logger.info("Journal POSTED postingReference=%s evidence=%s", body.get("postingReference"), OUTPUT_DIR)
+    logger.info("Journal POSTED — postingReference=%s summary=%s", body.get("postingReference"), summary_path)
     print(json.dumps(body, indent=2))
     return 0
 

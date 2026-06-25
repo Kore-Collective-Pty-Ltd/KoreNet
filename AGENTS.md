@@ -66,8 +66,11 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
 | Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
+| Invisible Force | `.github/agents/invisible-force.agent.md` | Sovereign policy enforcement — hybrid signature gates, rate-limit buckets, compliance enforcement rails |
+| Invisible Hand | `.github/agents/invisible-hand.agent.md` | Market stability and liquidity management — adaptive economic engine, arbitrage detection, price stabilization |
 | King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
 | KoreHQ | `.github/agents/korehq.agent.md` | Executive command centre — cross-fleet orchestration, HQ dashboards, strategic operational summaries |
+| KoreDoctor | `.github/agents/koredoctor.agent.md` | System health and diagnostics — platform healing, performance tuning, predictive maintenance, self-healing orchestration |
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
@@ -75,6 +78,7 @@ the inventory or contract explicitly identifies a domain-specific difference.
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
+| Morrison | `.github/agents/morrison.agent.md` | Data intelligence and analytics — pattern recognition, trend analysis, predictive insights across settlement and infrastructure telemetry |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
 | Sniff Sniff | `.github/agents/sniff-sniff.agent.md` | Anomaly detection — payment/settlement stream forensics, compliance-adjacent triage (no offensive tooling) |
@@ -206,6 +210,37 @@ READ  : postgres.query          (read-only SELECT; no DDL/DML/stored-procedure e
 READ  : postgres.listSchemas    (schema enumeration)
 READ  : postgres.listTables     (table enumeration within a schema)
 READ  : postgres.describeTable  (column and index metadata)
+
+# Redis MCP — direct RESP reads + Fabric-gated writes for sovereign cache.
+# Reads bypass Fabric for latency; all writes/mutations route through the
+# Fabric gateway API to preserve audit trail and consistency guarantees.
+READ  : redis.get               (direct RESP read — key value retrieval)
+READ  : redis.exists            (direct RESP read — key existence check)
+READ  : redis.ttl               (direct RESP read — TTL inspection)
+WRITE : redis.set               (Fabric-gated write — key/value store with optional TTL)
+WRITE : redis.publish           (Fabric-gated write — pub/sub channel publish)
+
+# Fabric Proxy MCP — mandatory write/mutation gateway.
+# All database writes, state changes, and route confirmations MUST go through
+# Fabric to maintain the sovereign audit ledger and consistency guarantees.
+READ  : fabric.query            (read from transaction-store via Fabric)
+WRITE : fabric.execute          (generic Fabric execution — mutations, commands)
+WRITE : fabric.confirmRoute     (route confirmation — settlement/payment path lock)
+WRITE : fabric.postgresExecute  (write-only SQL via Fabric — no SELECT permitted)
+
+# Devin MCP — bridge to Devin API for autonomous engineering sessions.
+# Creates, monitors, and communicates with child Devin sessions. Gated to
+# apex agents and infrastructure automation workflows.
+WRITE : devin.createSession     (create autonomous engineering session)
+READ  : devin.getSession        (read session status + metadata)
+WRITE : devin.postMessage       (send instruction/message to active session)
+
+# Foundry Toolkit MCP — Azure AI Foundry / Azure OpenAI control surface.
+# Supports "openai" (resource-scoped) and "project" (AI Foundry project) modes.
+# Used for model invocation, fleet eval status, and deployment listing.
+READ  : foundry.listModels      (list deployments or project models)
+WRITE : foundry.invoke          (chat-completion invocation of a deployment)
+READ  : foundry.evalStatus      (continuous-eval / agent status — fleet intelligence)
 
 READ  : github.getRepo                  (App-installation token; only authorized agents)
 READ  : github.listPullRequests         (App-installation token; only authorized agents)

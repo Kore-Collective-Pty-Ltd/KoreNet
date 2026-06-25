@@ -636,18 +636,15 @@ def run_life_ladder_probe(
     )
 
     if seal_evidence:
-        try:
-            hmac_key = load_hmac_key_from_env(e)
-            root = evidence_dir(e)
-            sealed = seal_phase(
-                hmac_key,
-                Path(root),
-                "life-ladder-probe",
-                result.to_dict(),
-            )
-            result.evidence_path = str(sealed.get("evidence_path", ""))
-        except Exception as exc:
-            logger.warning("LIFE evidence seal skipped: %s", exc)
+        hmac_key = load_hmac_key_from_env(e)
+        root = evidence_dir(e)
+        sealed = seal_phase(
+            hmac_key,
+            Path(root),
+            "life-ladder-probe",
+            result.to_dict(),
+        )
+        result.evidence_path = str(sealed.get("evidence_path", ""))
 
     return result
 
@@ -659,7 +656,7 @@ def probe_single_rung(
 ) -> LifeRungResult:
     """Probe one LIFE rung (L, I, F, or E)."""
     e = dict(env if env is not None else os.environ)
-    bootstrap_life_ladder_env(e)
+    e.setdefault("REPO_ROOT", str(Path(__file__).resolve().parents[2]))
     key = rung.strip().upper()
     runners = {
         "L": _probe_liquidity,

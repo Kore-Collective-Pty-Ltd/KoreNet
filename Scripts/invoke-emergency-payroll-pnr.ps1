@@ -104,7 +104,7 @@ Post to Ops Teams Channel (REQUIRED before initiate):
 ?? EMERGENCY PAYROLL RELEASE (PNR) � INITIATED
 Batch: EMERGENCY PAYROLL | Value date: $(Get-Date -Format 'yyyy-MM-dd') T+0
 Source: Standard Bank Operational Account (SSI: KORE-STD-SETTLEMENT-ZAR-001)
-Rails: ZA=SAMOS_RTGS (RTGS over SAMOS, T+0) | INTL=SWIFT MX pacs.008
+Rails: ZA=PASA_199 | INTL=SWIFT MX pacs.008
 Authorisers: Zaheer Sheikh CFO AND Bryan Maiden CEO
 Process ACK: Guy Vandal Ops
 STATUS: Ticket pending � awaiting roster + CRM

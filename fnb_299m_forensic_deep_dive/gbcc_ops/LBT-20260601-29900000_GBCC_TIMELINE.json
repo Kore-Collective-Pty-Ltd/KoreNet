@@ -1,0 +1,112 @@
+[
+  {
+    "eventId": "GBCC-OPS-1B79D49343C4E283",
+    "module": "gbcc",
+    "transition": "MAP",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "paymentId": "LBT-20260601-29900000",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "correlationId": "21e4bea6-f391-454e-9568-45d71166e397",
+    "timestamp": "2026-06-12T13:49:56.000000+00:00",
+    "actor": "GBCC Autonomous",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo",
+    "detail": "Correspondent graph resolved FIRNZAJJ domestic book",
+    "payload": {
+      "hash": "f522e565aa8fb5f3f8160b0f76b7c3dfb48b059edd7abab1d42c8733b901cfb4",
+      "amount": 29900000.0
+    },
+    "sanctionsGating": "CLEARED",
+    "rail": "FNB_LOCAL_BOOK",
+    "correspondentBic": "FIRNZAJJXXX",
+    "lickHash": "77d1f9499553ba8d520f39c314071df6bb47efbb041b63c80cacbb823cda0b3e"
+  },
+  {
+    "eventId": "GBCC-OPS-54E0FCEDB0602EE7",
+    "module": "gbcc",
+    "transition": "ROUTE",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "paymentId": "LBT-20260601-29900000",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "correlationId": "622c9d92-2742-4553-abad-ac0e0a4797e5",
+    "timestamp": "2026-06-12T13:49:57.297062+00:00",
+    "actor": "GBCC Autonomous",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo",
+    "detail": "Rail selected: FNB LOCAL_BOOK / PAYSHAP-RTC domestic",
+    "payload": {
+      "hash": "1e0658cb56ba6ee87bb485024f0ac76f28f2070f90e1360222f995c418adb579",
+      "amount": 29900000.0
+    },
+    "sanctionsGating": "CLEARED",
+    "rail": "FNB_LOCAL_BOOK",
+    "correspondentBic": "FIRNZAJJXXX",
+    "lickHash": "5fb8c95138a3f3e92cd89fedf4e0f3585efb4746922010eaaa360568d9d6529a"
+  },
+  {
+    "eventId": "GBCC-OPS-3322B094249C2666",
+    "module": "gbcc",
+    "transition": "DISPATCH",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "paymentId": "LBT-20260601-29900000",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "correlationId": "d56febda-cdf9-4ea5-b5fb-b4b07e3c2537",
+    "timestamp": "2026-06-12T13:49:58.367838+00:00",
+    "actor": "GBCC Autonomous",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo",
+    "detail": "Payment instruction dispatched to FNB correspondent node",
+    "payload": {
+      "hash": "8f1e3ee086985263c5ee10203f286fc34b4d82f5be9b9229290f9c04f446998f",
+      "amount": 29900000.0
+    },
+    "sanctionsGating": "CLEARED",
+    "rail": "FNB_LOCAL_BOOK",
+    "correspondentBic": "FIRNZAJJXXX",
+    "lickHash": "92f3869d8f1f353290cf32421b12a631cd47223323d0994ef1f15c1f8fded71e"
+  },
+  {
+    "eventId": "GBCC-OPS-622AC0B38A86B34D",
+    "module": "gbcc",
+    "transition": "ACKNOWLEDGE",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "paymentId": "LBT-20260601-29900000",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "correlationId": "49381643-7f73-468f-948f-bd5f2a7e530c",
+    "timestamp": "2026-06-12T13:49:58.878430+00:00",
+    "actor": "GBCC Autonomous",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo",
+    "detail": "Bank ACK received - no NACK on instruction OD5Z3XWTW4P",
+    "payload": {
+      "hash": "468abca455b8a7570e44feb910c162680a82390873b8737afaaa7d6fe9e73326",
+      "amount": 29900000.0
+    },
+    "sanctionsGating": "CLEARED",
+    "rail": "FNB_LOCAL_BOOK",
+    "correspondentBic": "FIRNZAJJXXX",
+    "lickHash": "3dd31f48e850c00512bc46d73d9f3127cd5ad505979060ac23b7fdf5e217f8c0"
+  },
+  {
+    "eventId": "GBCC-OPS-64030D78C26016B5",
+    "module": "gbcc",
+    "transition": "RECONCILE",
+    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "paymentId": "LBT-20260601-29900000",
+    "koreId": "KORE-TXN-C017DBE2-E64C",
+    "correlationId": "93212726-b211-49ef-b677-274552059cbc",
+    "timestamp": "2026-06-12T13:49:59.255084+00:00",
+    "actor": "GBCC Autonomous",
+    "investigatorId": "admiral-togo",
+    "investigatorName": "Admiral Togo",
+    "detail": "GBCC reconcile: KoreNet ledger vs POP/deposit slip aligned",
+    "payload": {
+      "hash": "c67b1fc9e66adabfeb13ce486360e6524cae5a7c7aea497ab73accf55268021c",
+      "amount": 29900000.0
+    },
+    "sanctionsGating": "CLEARED",
+    "rail": "FNB_LOCAL_BOOK",
+    "correspondentBic": "FIRNZAJJXXX",
+    "lickHash": "273ccbd998daa78869596995aee685ab93e07f48677a20c7d09beecc3c4282c6"
+  }
+]

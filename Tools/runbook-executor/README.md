@@ -80,12 +80,10 @@ npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/
 
 Optional: pass runbook parameters with `--parameters-json '{"key":"value"}'`.
 
-Production `/mcp` is expected to run in stateless mode (`MCP_HTTP_STATELESS=true`) so the endpoint survives pod restarts and load-balanced follow-up requests without returning `Session not found`. If a client sees a stale stateful session, reconnect/retry with a fresh MCP client before falling back to local endpoints.
+Stripe + BaaS KoreOne settlement rail activation runbook:
 
-For local Windows operator terminals, `NODE_EXTRA_CA_CERTS` should point at the checked-in public GoDaddy fullchain bundle:
-
-```text
-.certs/godaddy/korenet-cloud-godaddy-fullchain.pem
+```bash
+npm run invoke:runbook -- --endpoint https://mcp-runbook-executor.korenet.cloud/mcp --runbook-id RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001 --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-STRIPE-BAAS-KOREONE-SETTLEMENT-001" --parameters-json '{"tenant":"korenet-global","product":"koreone","provider":"stripe","enableStripeService":true,"enableStripeCardIssuing":true,"enableSettlementRail":true,"approvedExecution":true}' --correlation-id <uuid>
 ```
 
 ### Endpoint Resolution Order
