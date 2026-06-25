@@ -151,50 +151,23 @@ foreach ($url in $publicUrls) {
 }
 Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
-Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
-$publicUrls = @(
-    'https://sentinel.korenet.cloud/health',
-    'https://sentinel-api.korenet.cloud/health',
-    'https://sentinelcli.korenet.cloud/health/live',
-    'https://sentinel-live-monitor.korenet.cloud/health/live',
-    'https://sentinel-omniview.korenet.cloud/health',
-    'https://sentinel-enforce.korenet.cloud/health'
-)
-$pass = 0
-foreach ($url in $publicUrls) {
-    try {
-        $r = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
-        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $pass++; Write-Host "  [PASS] $url" -ForegroundColor Green }
-        else { Write-Host "  [FAIL] $url HTTP $($r.StatusCode)" -ForegroundColor Red }
-    } catch {
-        Write-Host "  [FAIL] $url $($_.Exception.Message)" -ForegroundColor Red
-    }
+Write-Host "`nLIFE ladder probe (L/I/F/E):" -ForegroundColor Cyan
+$lifeArgs = @{
+    CorrelationId = "SENTINEL-REPAIR-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    ApiBaseUrl    = $ApiBaseUrl
+    GovernanceProbeKey = $GovernanceProbeKey
 }
-Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
-
-Write-Host "`nPublic HTTPS probes:" -ForegroundColor Cyan
-$publicUrls = @(
-    'https://sentinel.korenet.cloud/health',
-    'https://sentinel-api.korenet.cloud/health',
-    'https://sentinelcli.korenet.cloud/health/live',
-    'https://sentinel-live-monitor.korenet.cloud/health/live',
-    'https://sentinel-omniview.korenet.cloud/health',
-    'https://sentinel-enforce.korenet.cloud/health',
-    'https://sentinel-krpt.korenet.cloud/health',
-    'https://sentinel-dashboard.korenet.cloud/health',
-    'https://sentinel-web.korenet.cloud/',
-    'https://sentinelweb.korenet.cloud/'
-)
-$pass = 0
-foreach ($url in $publicUrls) {
-    try {
-        $r = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
-        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { $pass++; Write-Host "  [PASS] $url" -ForegroundColor Green }
-        else { Write-Host "  [FAIL] $url HTTP $($r.StatusCode)" -ForegroundColor Red }
-    } catch {
-        Write-Host "  [FAIL] $url $($_.Exception.Message)" -ForegroundColor Red
+try {
+    & (Join-Path $Root 'Scripts/Invoke-LifeLadderProbe.ps1') @lifeArgs
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  [PASS] LIFE ladder armed for cutover" -ForegroundColor Green
+    } elseif ($LASTEXITCODE -eq 2) {
+        Write-Host "  [BLOCKED] LIFE ladder not armed (exit 2) — review rung findings above" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [FAIL] LIFE ladder probe failed (exit $LASTEXITCODE)" -ForegroundColor Red
     }
+} catch {
+    Write-Host "  [FAIL] LIFE ladder probe: $($_.Exception.Message)" -ForegroundColor Red
 }
-Write-Host "Public health: $pass/$($publicUrls.Count)" -ForegroundColor $(if ($pass -eq $publicUrls.Count) { 'Green' } else { 'Yellow' })
 
 Write-Host "`nDone." -ForegroundColor Green
