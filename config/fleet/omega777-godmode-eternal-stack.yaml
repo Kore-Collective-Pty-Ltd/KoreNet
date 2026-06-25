@@ -124,6 +124,37 @@ k8sSecretKeys:
   lickHmac: UNIVERSAL_LICK_HMAC_KEY
   jwt: jwt-secret-key
 
+pipelineApexMesh:
+  description: CI/CD pipeline orchestration wired into sovereign stack go-live gates
+  phase: PIPELINE_APEX_MESH
+  primary: bob-the-builder
+  support: [bryan-fury, sovereign-cloud, copilot-prime, koredoctor]
+  azureDevOpsPipelines:
+    - pipelines/go-live-korenet-api.yml
+    - pipelines/go-live-fastapi-containerapp.yml
+    - .azure/pipelines/go-live-full-stack-deploy.yml
+    - .azure/pipelines/korenet-api-go-live-deploy.yml
+    - .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
+    - .azure/pipelines/dotnet-ci.yml
+  helmTemplates:
+    - pipelines/templates/helm-validate.yml
+    - pipelines/templates/aks-deploy.yml
+    - pipelines/templates/dotnet-build.yml
+  rolloutScripts:
+    - Scripts/rollout-mcp-new-servers.sh
+    - Scripts/manual-rollout-korenet-api.sh
+    - Scripts/Deploy-FullFleetSovereignStack.ps1
+  portalPipelines:
+    - azure-pipelines-portals.yml
+    - azure-pipelines-korenet-v777.yml
+  gates:
+    pnrPreflight: true
+    helmValidate: true
+    acrImageScan: true
+    rolloutStatus: true
+    killSwitchCheck: true
+  failClosed: true
+
 deployArtifacts:
   omega777: korenet-omega777/deploy/k8s-omega777.yaml
   apiConfigMap: k8s/korenet-api-configmap.yaml
