@@ -1,10 +1,8 @@
 ---
 name: Container Image Scan
 on:
-  # Auto-triggers disabled while org GitHub Actions billing/spending limits block
-  # hosted runners. Run manually via workflow_dispatch until billing is restored.
-#  push:
-#    branches: [ main ]
+  push:
+    branches: [ main ]
   workflow_dispatch:
 jobs:
   scan:
