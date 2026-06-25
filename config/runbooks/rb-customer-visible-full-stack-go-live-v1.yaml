@@ -1,4 +1,4 @@
-# Customer-visible full-stack production go-live  RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
+# Customer-visible full-stack production go-live ï¿½ RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
 # Fail-closed. No live customer-layer mutation without --execute + exact confirmation phrase.
 # Wires Omega777, Omega Ultra, Godmode, LIFE, Eternal, Genesis, Supreme Satoshi,
 # Apex Sovereign Quantum Global Audit, PNR, settlement?GL?M1?portal visibility.
@@ -21,12 +21,23 @@ m1TokenPolicy:
     - KMIRROR_TOKEN
   settlementSource: NOSTRO_GL_TRUTH
   chainAnchor: ULL_COIN_ATTESTATION_ONLY
+  senderVisibilityMirror:
+    token: KMIRROR
+    contract: "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc"
+    spendable: false
+    valueSource: ETH_CONFIRMED
+    purpose: >-
+      Customer-visible progress tracking only. The sender sees fund progress; the displayed
+      value is anchored to an ETH-confirmed on-chain amount. Never posted to the beneficiary
+      bank and never substituted for spendable M1.
   rule: >-
     Settlement posts treasury/GL settled truth. Beneficiary bank and customer SPENDABLE
     layers receive M1 credits adjusted by beneficiary bank reconciliation. KMIRROR is an
     on-chain ecosystem mirror token only and must NOT be posted to the bank or substituted
     for M1. On-chain coin/token mint does NOT substitute for M1 on fiat payroll corridors;
     chain anchoring is audit-only unless the corridor explicitly requires bridge settlement tokens.
+    KMIRROR MAY appear as a non-spendable, ETH-confirmed customer-visible progress mirror
+    (senderVisibilityMirror) so the sender can track fund progress.
 
 phases:
   phase0:
