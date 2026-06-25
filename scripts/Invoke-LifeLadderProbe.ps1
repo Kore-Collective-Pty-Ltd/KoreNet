@@ -25,12 +25,12 @@ if (-not $env:STD_BANK_LEDGER_BALANCE_ZAR) {
     $env:STD_BANK_LEDGER_BALANCE_ZAR = '100000000'
 }
 
-$probeArgs = @(
+$args = @(
     (Join-Path $Root 'Scripts/probe_life_ladder_phase0.py'),
     '--correlation-id', $CorrelationId
 )
-if ($AllowAmber) { $probeArgs += '--allow-amber' }
-if ($OutputJson) { $probeArgs += @('--output-json', $OutputJson) }
+if ($AllowAmber) { $args += '--allow-amber' }
+if ($OutputJson) { $args += @('--output-json', $OutputJson) }
 
-python @probeArgs
+python @args
 exit $LASTEXITCODE

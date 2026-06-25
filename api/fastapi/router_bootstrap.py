@@ -21,12 +21,15 @@ def _import_router(module_name: str, attr: str = "router"):
 def register_routers(app) -> None:
     """Mount local routers before sovereign catch-all proxies."""
     try:
-        citidirect_router = _import_router("citidirect_uetr_endpoints")
-        app.include_router(citidirect_router)
-        logger.info("Citidirect UETR registry loaded at /api/v1/citidirect/uetr")
+        from life_ladder_endpoints import router as life_ladder_router
+
+        app.include_router(life_ladder_router)
+        logger.info("LIFE ladder probe endpoints loaded")
     except Exception as exc:
-        logger.error("FAIL-GATE: Citidirect UETR registry unavailable: %s", exc)
-        raise
+        logger.warning("Could not load LIFE ladder endpoints: %s", exc)
+
+    try:
+        from sovereign_stack_live_proxy import router as sovereign_live_router
 
     try:
         sovereign_live_router = _import_router("sovereign_stack_live_proxy")
