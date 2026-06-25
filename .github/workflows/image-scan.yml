@@ -1,12 +1,12 @@
 ---
 name: Container Image Scan
 on:
-  push:
-    branches: [ main ]
+  # Diagnostic CI auto-triggers disabled (billing block). Manual runs only.
+  # Jobs use self-hosted Linux runners to avoid GitHub-hosted billing limits.
   workflow_dispatch:
 jobs:
   scan:
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
       security-events: write
