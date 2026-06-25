@@ -129,7 +129,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("api/sentinel/observations")]
-                public IActionResult CreateObservation([FromBody] SentinelObservationRequest request)
+        [HttpPost("api/v1/sentinel/observations")]
+        public IActionResult CreateObservation([FromBody] SentinelObservationRequest request)
         {
             _logger.LogInformation("Sentinel observation created - TransactionId: {TransactionId}, Type: {Type}", 
                 request?.TransactionId, request?.ObservationType);
@@ -328,7 +329,8 @@ namespace KoreNet.API.Controllers
         /// Modes: Observer, Active, Forensic, Autonomous
         /// </summary>
         [HttpPost("api/sentinel/mode")]
-                public async Task<IActionResult> SetMode([FromBody] SentinelModeRequest request)
+        [HttpPost("api/v1/sentinel/mode")]
+        public async Task<IActionResult> SetMode([FromBody] SentinelModeRequest request)
         {
             _logger.LogInformation(
                 "SENTINEL_MODE: Mode change requested to {Mode} by {RequestedBy}: {Reason}",
@@ -384,7 +386,8 @@ namespace KoreNet.API.Controllers
         /// Used for detecting non-posting conditions and other anomalies.
         /// </summary>
         [HttpPost("api/Sentinel/report-condition")]
-                public IActionResult ReportCondition([FromBody] SentinelConditionRequest request)
+        [HttpPost("api/v1/Sentinel/report-condition")]
+        public IActionResult ReportCondition([FromBody] SentinelConditionRequest request)
         {
             _logger.LogInformation(
                 "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
