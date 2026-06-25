@@ -1,4 +1,4 @@
-# JPMorgan Chase Bank, N.A. (CHASUS33) treasury vault pairing - hub MSNYUS33 sovereign origin
+# JPMorgan Chase Bank, N.A. (CHASUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin
 version: "1.0.0"
 pairingId: PAIR-CHASUS33
 parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
@@ -8,12 +8,12 @@ corridorId: CHASUS33_CORRIDOR
 swiftBic: CHASUS33
 
 vaults:
-  - vault_id: MSNYUS33_CORRIDOR
+  - vault_id: CITIUS33_USD_CORRIDOR
     currency: USD
     role: sovereign_hub
     state: ACTIVE
-    swift_bic: MSNYUS33
-    account_ref: "9401238847"
+    swift_bic: CITIUS33
+    account_ref: "10958274"
 
   - vault_id: CHASUS33_CORRIDOR
     currency: USD
@@ -41,9 +41,9 @@ vaults:
 
 hubToCorridor:
   pairing_id: PAIR-CHASUS33
-  from_vault_id: MSNYUS33_CORRIDOR
+  from_vault_id: CITIUS33_USD_CORRIDOR
   to_vault_id: CHASUS33_CORRIDOR
   direction: HUB_TO_CORRIDOR
   settlement_mode: T+0
-  sender_bic: MSNYUS33
+  sender_bic: CITIUS33
   receiver_bic: CHASUS33
